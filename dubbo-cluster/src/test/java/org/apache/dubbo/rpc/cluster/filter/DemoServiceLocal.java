@@ -16,19 +16,39 @@
  */
 package org.apache.dubbo.rpc.cluster.filter;
 
+/**
+ * 测试使用的 {@code DemoServiceLocal}，以 {@link org.apache.dubbo.rpc.cluster.filter.DemoService} 作为协作契约。
+ */
 class DemoServiceLocal implements DemoService {
 
+    /**
+     * 使用{@code demoService} 创建 {@code DemoServiceLocal}。
+     */
     public DemoServiceLocal(DemoService demoService) {}
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayHello(String name) {
         return name;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     public int plus(int a, int b) {
         return a + b;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void ondisconnect() {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void onconnect() {}
 }

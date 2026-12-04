@@ -22,6 +22,8 @@ import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 调用监控的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * MonitorFactory. (SPI, Singleton, ThreadSafe)
  */
 @Deprecated
@@ -29,6 +31,8 @@ import org.apache.dubbo.common.extension.SPI;
 public interface MonitorFactory {
 
     /**
+     * 读取监控器。
+     *
      * Create monitor.
      *
      * @param url

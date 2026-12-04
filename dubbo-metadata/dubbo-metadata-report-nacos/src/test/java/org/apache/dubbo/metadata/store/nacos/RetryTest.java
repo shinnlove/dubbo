@@ -33,6 +33,9 @@ import static com.alibaba.nacos.client.constant.Constants.HealthCheck.DOWN;
 import static com.alibaba.nacos.client.constant.Constants.HealthCheck.UP;
 import static org.mockito.ArgumentMatchers.any;
 
+/**
+ * {@code Retry} 的测试。可从 {@code testRetryCreate} 查看测试输入和断言。
+ */
 class RetryTest {
 
     @Test

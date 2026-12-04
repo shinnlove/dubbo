@@ -40,15 +40,33 @@ import static org.apache.dubbo.common.constants.MetricsConstants.TAG_INTERFACE_K
 import static org.apache.dubbo.common.constants.MetricsConstants.TAG_METHOD_KEY;
 import static org.apache.dubbo.common.constants.MetricsConstants.TAG_VERSION_KEY;
 
+/**
+ * {@link org.apache.dubbo.metrics.model.MethodMetric} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MethodMetricTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private static ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String interfaceName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String methodName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String group;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String version;
+
+    /** 测试使用的本次调用描述。 */
     private static RpcInvocation invocation;
 
+    /**
+     * 执行用例前调用 {@code config.setName}，准备测试环境。
+     */
     @BeforeAll
     public static void setup() {
 
@@ -70,11 +88,17 @@ class MethodMetricTest {
                 .setUrl(URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&side=consumer"));
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterAll
     public static void destroy() {
         ApplicationModel.defaultModel().destroy();
     }
 
+    /**
+     * 核对 {@code version} 的结果，预期为 {@code tags.get(TAG_VERSION_KEY)}。
+     */
     @Test
     void test() {
         MethodMetric metric =
@@ -93,6 +117,9 @@ class MethodMetricTest {
         Assertions.assertEquals(tags.get(TAG_VERSION_KEY), version);
     }
 
+    /**
+     * 核对 {@code version} 的结果，预期为 {@code tags.get(TAG_VERSION_KEY)}。
+     */
     @Test
     void testServiceMetrics() {
         MetricsConfig metricConfig = new MetricsConfig();

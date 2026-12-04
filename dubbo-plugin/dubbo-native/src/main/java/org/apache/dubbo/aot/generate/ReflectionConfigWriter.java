@@ -29,6 +29,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 预编译元数据中的 {@code ReflectionConfigWriter}。可从 {@code write} 查看具体处理。
+ *
  * Write {@link ReflectConfigMetadataRepository} to the JSON output expected by the GraalVM
  * {@code native-image} compiler, typically named {@code reflect-config.json}
  * or {@code jni-config.json}.
@@ -37,10 +39,19 @@ public class ReflectionConfigWriter {
 
     public static final ReflectionConfigWriter INSTANCE = new ReflectionConfigWriter();
 
+    /**
+     * 相关处理委托给 {@code writer.writeArray}。
+     *
+     * @param writer 写入器
+     * @param repository 仓库
+     */
     public void write(BasicJsonWriter writer, ReflectConfigMetadataRepository repository) {
         writer.writeArray(repository.getTypes().stream().map(this::toAttributes).collect(Collectors.toList()));
     }
 
+    /**
+     * 转换为属性集合。内部调用 {@link #handleCondition}。
+     */
     private Map<String, Object> toAttributes(TypeDescriber describer) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("name", describer.getName());
@@ -52,6 +63,11 @@ public class ReflectionConfigWriter {
         return attributes;
     }
 
+    /**
+     * 通过 {@code conditionAttributes} 记录键值映射。
+     *
+     * @param attributes 属性集合
+     */
     private void handleCondition(Map<String, Object> attributes, TypeDescriber describer) {
         if (describer.getReachableType() != null) {
             Map<String, Object> conditionAttributes = new LinkedHashMap<>();
@@ -60,6 +76,11 @@ public class ReflectionConfigWriter {
         }
     }
 
+    /**
+     * 处理字段集合。内部调用 {@link #addIfNotEmpty}。
+     *
+     * @param attributes 属性集合
+     */
     private void handleFields(Map<String, Object> attributes, Set<FieldDescriber> fieldDescribers) {
         addIfNotEmpty(
                 attributes,
@@ -67,12 +88,20 @@ public class ReflectionConfigWriter {
                 fieldDescribers.stream().map(this::toAttributes).collect(Collectors.toList()));
     }
 
+    /**
+     * 转换为属性集合。通过 {@code attributes} 记录键值映射。
+     */
     private Map<String, Object> toAttributes(FieldDescriber describer) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("name", describer.getName());
         return attributes;
     }
 
+    /**
+     * 内部调用 {@link #addIfNotEmpty}。
+     *
+     * @param attributes 属性集合
+     */
     private void handleExecutables(Map<String, Object> attributes, Set<ExecutableDescriber> executableDescribers) {
         addIfNotEmpty(
                 attributes,
@@ -90,6 +119,9 @@ public class ReflectionConfigWriter {
                         .collect(Collectors.toList()));
     }
 
+    /**
+     * 转换为属性集合。通过 {@code attributes} 记录键值映射。
+     */
     private Map<String, Object> toAttributes(ExecutableDescriber describer) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("name", describer.getName());
@@ -97,6 +129,11 @@ public class ReflectionConfigWriter {
         return attributes;
     }
 
+    /**
+     * 相关处理委托给 {@code categories.forEach}。
+     *
+     * @param attributes 属性集合
+     */
     private void handleCategories(Map<String, Object> attributes, Set<MemberCategory> categories) {
         categories.forEach(category -> {
             switch (category) {
@@ -142,6 +179,13 @@ public class ReflectionConfigWriter {
         });
     }
 
+    /**
+     * 通过 {@code attributes} 记录键值映射。
+     *
+     * @param attributes 属性集合
+     * @param name 名称
+     * @param value 值
+     */
     private void addIfNotEmpty(Map<String, Object> attributes, String name, Object value) {
         if ((value instanceof Collection<?> && ((Collection<?>) value).size() != 0)) {
             attributes.put(name, value);

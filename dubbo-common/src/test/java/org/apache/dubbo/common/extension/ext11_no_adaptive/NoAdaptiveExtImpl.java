@@ -16,8 +16,14 @@
  */
 package org.apache.dubbo.common.extension.ext11_no_adaptive;
 
+/**
+ * 测试使用的 {@code NoAdaptiveExtImpl}，以 {@link org.apache.dubbo.common.extension.ext11_no_adaptive.NoAdaptiveExt} 作为协作契约。
+ */
 public class NoAdaptiveExtImpl implements NoAdaptiveExt {
 
+    /**
+     * 该实现固定返回 {@code "NoAdaptiveExtImpl-echo"}。
+     */
     public String echo(String s) {
         return "NoAdaptiveExtImpl-echo";
     }

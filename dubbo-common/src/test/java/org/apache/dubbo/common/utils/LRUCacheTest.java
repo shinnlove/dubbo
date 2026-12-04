@@ -22,8 +22,15 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+/**
+ * {@link org.apache.dubbo.common.utils.LRUCache} 的测试。
+ * 可从 {@code testTrimWhenCapacityReduced} 查看测试输入和断言。
+ */
 class LRUCacheTest {
 
+    /**
+     * 验证 {@code cache.containsKey("2")} 为假。
+     */
     @Test
     void testTrimWhenCapacityReduced() {
         LRUCache<String, Integer> cache = new LRUCache<>(5);

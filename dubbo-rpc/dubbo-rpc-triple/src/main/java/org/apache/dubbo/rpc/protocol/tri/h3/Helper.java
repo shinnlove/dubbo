@@ -25,16 +25,25 @@ import org.apache.dubbo.remoting.http12.netty4.NettyHttpHeaders;
 
 import io.netty.handler.codec.http3.DefaultHttp3Headers;
 
+/**
+ * Triple 协议调用中的 {@code Helper}。可从 {@code encodeHttpMetadata} 查看具体处理。
+ */
 public final class Helper {
 
     private Helper() {}
 
+    /**
+     * 编码HTTP元数据。相关处理委托给 {@code headers.set}。
+     */
     public static HttpMetadata encodeHttpMetadata(boolean endStream) {
         HttpHeaders headers = new NettyHttpHeaders<>(new DefaultHttp3Headers(false, 8));
         headers.set(HttpHeaderNames.TE.getKey(), HttpConstants.TRAILERS);
         return new Http2MetadataFrame(headers, endStream);
     }
 
+    /**
+     * 新建并返回 {@code Http2MetadataFrame}。
+     */
     public static HttpMetadata encodeTrailers() {
         return new Http2MetadataFrame(new NettyHttpHeaders<>(new DefaultHttp3Headers(false, 4)), true);
     }

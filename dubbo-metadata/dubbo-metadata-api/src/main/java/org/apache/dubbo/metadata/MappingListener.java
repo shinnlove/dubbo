@@ -16,7 +16,15 @@
  */
 package org.apache.dubbo.metadata;
 
+/**
+ * 服务元数据的接口。实现者通过 {@code onEvent} 参与处理。
+ */
 public interface MappingListener {
+    /**
+     * 处理事件。
+     *
+     * @param event 事件
+     */
     void onEvent(MappingChangedEvent event);
 
     void stop();

@@ -32,6 +32,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code getDiagnostics} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "getDiagnostics",
         summary = "Query application diagnostics with event and state cursors.",
@@ -44,12 +48,26 @@ import java.util.Map;
         requiredPermissionLevel = PermissionLevel.PRIVATE)
 public class GetDiagnostics implements BaseCommand {
     static final int MAX_RESPONSE_BYTES = 512 * 1024;
+
+    /** 框架。 */
     private final FrameworkModel framework;
 
+    /**
+     * 构造时保存框架。
+     *
+     * @param framework 框架
+     */
     public GetDiagnostics(FrameworkModel framework) {
         this.framework = framework;
     }
 
+    /**
+     * 内部调用 {@link #collect}。
+     *
+     * @param context 上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext context, String[] args) {
         try {
@@ -66,6 +84,13 @@ public class GetDiagnostics implements BaseCommand {
         }
     }
 
+    /**
+     * {@code args.length > 5} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #argument}。
+     *
+     * @param framework 框架
+     * @param args 实参数组
+     */
     static Map<String, Object> collect(FrameworkModel framework, String[] args) {
         if (args == null) {
             args = new String[0];
@@ -127,10 +152,24 @@ public class GetDiagnostics implements BaseCommand {
         return result;
     }
 
+    /**
+     * 返回路径中使用 {@code args.length > index && !args[index].equals("-") ? args[index] : ""} 作为结果。
+     *
+     * @param args 实参数组
+     * @param index 下标
+     */
     private static String argument(String[] args, int index) {
         return args.length > index && !args[index].equals("-") ? args[index] : "";
     }
 
+    /**
+     * {@code args.length <= index} 成立时返回 {@code fallback}。
+     * 相关处理委托给 {@code Long.parseLong}。
+     *
+     * @param args 实参数组
+     * @param index 下标
+     * @param fallback 回退
+     */
     private static long number(String[] args, int index, long fallback) {
         if (args.length <= index) {
             return fallback;

@@ -23,9 +23,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.model.FrameworkModel} 的测试。
+ * 可从 {@code testInitialize} 查看测试输入和断言。
+ *
  * {@link FrameworkModel}
  */
 class FrameworkModelTest {
+    /**
+     * 验证 {@code frameworkModel.getApplicationModels().contains(applicationModel)} 为假。
+     */
     @Test
     void testInitialize() {
         FrameworkModel.destroyAll();
@@ -51,6 +57,9 @@ class FrameworkModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code "Dubbo Framework[" + frameworkModel.getInternalId() + "]"} 的结果，预期为 {@code desc}。
+     */
     @Test
     void testDefaultModel() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -60,6 +69,9 @@ class FrameworkModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code frameworkModel.getApplicationModels().contains(applicationModel)} 为假。
+     */
     @Test
     void testApplicationModel() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -80,6 +92,9 @@ class FrameworkModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code frameworkModel.isDestroyed()} 为真。
+     */
     @Test
     void destroyAll() {
         FrameworkModel frameworkModel = new FrameworkModel();

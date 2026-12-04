@@ -54,19 +54,40 @@ import static java.util.concurrent.TimeUnit.NANOSECONDS;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_CLIENT_CONNECT_TIMEOUT;
 import static org.apache.dubbo.remoting.transport.netty4.NettyEventLoopFactory.socketChannelClass;
 
+/**
+ * Netty 4 传输中的 {@code NettyConnectionClient}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient} 的约定。
+ * 主要处理入口为 {@code readyOnConnected}。
+ */
 public final class NettyConnectionClient extends AbstractNettyConnectionClient {
 
+    /** 启动。由 {@link #initBootstrap} 更新的状态。 */
     private Bootstrap bootstrap;
+
+    /** 由 {@link #performConnect} 更新，{@link #performConnect} 读取。 */
     private ChannelFuture tcpAttempt;
 
+    /** 通道初始化标志异步写入凭据业务实现的引用。由 {@link #initBootstrap} 更新的状态。 */
     private AtomicReference<Promise<Void>> channelInitializedPromiseRef;
 
+    /** 由 {@link #doConnect} 更新的{@code AtomicReference<Promise<Void>>}。 */
     private AtomicReference<Promise<Void>> connectionPrefaceReceivedPromiseRef;
 
+    /**
+     * 将 {@code url, handler} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyConnectionClient(URL url, ChannelHandler handler) throws RemotingException {
         super(url, handler);
     }
 
+    /**
+     * 初始化连接客户端。相关处理委托给 {@code super.initConnectionClient}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#initConnectionClient
+     */
     @Override
     protected void initConnectionClient() {
         protocol = getUrl().getOrDefaultFrameworkModel()
@@ -75,6 +96,9 @@ public final class NettyConnectionClient extends AbstractNettyConnectionClient {
         super.initConnectionClient();
     }
 
+    /**
+     * 初始化启动。相关处理委托给 {@code bootstrap.option}。
+     */
     protected void initBootstrap() {
         channelInitializedPromiseRef = new AtomicReference<>();
         Bootstrap bootstrap = new Bootstrap();
@@ -143,6 +167,11 @@ public final class NettyConnectionClient extends AbstractNettyConnectionClient {
         this.bootstrap = bootstrap;
     }
 
+    /**
+     * 将 {@code bootstrap.connect()} 保存到字段 {@code tcpAttempt}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#performConnect
+     */
     @Override
     protected ChannelFuture performConnect() {
         // ChannelInitializer#initChannel will be invoked by Netty client work thread.
@@ -150,6 +179,11 @@ public final class NettyConnectionClient extends AbstractNettyConnectionClient {
         return tcpAttempt;
     }
 
+    /**
+     * 内部调用 {@link #waitConnectionPreface}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#doConnect()
+     */
     @Override
     protected void doConnect() throws RemotingException {
         long start = System.currentTimeMillis();
@@ -192,6 +226,11 @@ public final class NettyConnectionClient extends AbstractNettyConnectionClient {
         }
     }
 
+    /**
+     * 判断可用状态条件是否成立。{@code !super.isAvailable()} 成立时返回 {@code false}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         if (!super.isAvailable()) {
@@ -200,17 +239,32 @@ public final class NettyConnectionClient extends AbstractNettyConnectionClient {
         return isConnected();
     }
 
+    /**
+     * 判断已连接条件是否成立。相关处理委托给 {@code channel.isActive}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#isConnected
+     */
     @Override
     public boolean isConnected() {
         Channel channel = getChannel(true);
         return channel != null && channel.isActive() && TlsConnectBudget.isReady(channel);
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#readyOnConnected
+     */
     @Override
     protected boolean readyOnConnected() {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code super.performClose}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#performClose
+     */
     @Override
     protected void performClose() {
         super.performClose();
@@ -222,6 +276,9 @@ public final class NettyConnectionClient extends AbstractNettyConnectionClient {
     }
 
     /**
+     * {@code connectionPrefaceReceivedPromiseRef}为空时直接结束处理。
+     * 相关处理委托给 {@code channelInitializedPromise.awaitUninterruptibly}。
+     *
      * Wait connection preface
      * <br>
      * Http2 client should set max header list size of http2 encoder based on server connection preface before

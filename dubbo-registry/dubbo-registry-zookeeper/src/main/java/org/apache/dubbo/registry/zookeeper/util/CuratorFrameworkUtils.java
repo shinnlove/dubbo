@@ -59,6 +59,9 @@ import static org.apache.dubbo.registry.zookeeper.util.CuratorFrameworkParams.MA
 import static org.apache.dubbo.registry.zookeeper.util.CuratorFrameworkParams.ROOT_PATH;
 
 /**
+ * ZooKeeper 注册与订阅中的 {@code CuratorFrameworkUtils}。
+ * 可从 {@code buildServiceDiscovery} 查看具体处理。
+ *
  * Curator Framework Utilities Class
  *
  * @since 2.7.5
@@ -67,6 +70,12 @@ public abstract class CuratorFrameworkUtils {
 
     protected static int DEFAULT_SESSION_TIMEOUT_MS = 60 * 1000;
 
+    /**
+     * 构造服务发现组件。相关处理委托给 {@code ServiceDiscoveryBuilder.builder}。
+     *
+     * @param curatorFramework Curator框架
+     * @param basePath 基础路径
+     */
     public static ServiceDiscovery<ZookeeperInstance> buildServiceDiscovery(
             CuratorFramework curatorFramework, String basePath) {
         return ServiceDiscoveryBuilder.builder(ZookeeperInstance.class)
@@ -75,6 +84,13 @@ public abstract class CuratorFrameworkUtils {
                 .build();
     }
 
+    /**
+     * 构造Curator框架。
+     * {@code !curatorFramework.getState().equals(CuratorFrameworkState.STARTED)} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param connectionURL 连接URL
+     * @param serviceDiscovery 服务发现组件
+     */
     public static CuratorFramework buildCuratorFramework(URL connectionURL, ZookeeperServiceDiscovery serviceDiscovery)
             throws Exception {
         int sessionTimeoutMs = connectionURL.getParameter(SESSION_KEY, DEFAULT_SESSION_TIMEOUT_MS);
@@ -126,6 +142,11 @@ public abstract class CuratorFrameworkUtils {
         return curatorFramework;
     }
 
+    /**
+     * 相关处理委托给 {@code BASE_SLEEP_TIME.getParameterValue}。
+     *
+     * @param connectionURL 连接URL
+     */
     public static RetryPolicy buildRetryPolicy(URL connectionURL) {
         int baseSleepTimeMs = BASE_SLEEP_TIME.getParameterValue(connectionURL);
         int maxRetries = MAX_RETRIES.getParameterValue(connectionURL);
@@ -133,11 +154,24 @@ public abstract class CuratorFrameworkUtils {
         return new ExponentialBackoffRetry(baseSleepTimeMs, maxRetries, getMaxSleepMs);
     }
 
+    /**
+     * 相关处理委托给 {@code instances.stream}。
+     *
+     * @param registryUrl 注册中心URL
+     * @param instances 实例集合
+     */
     public static List<ServiceInstance> build(
             URL registryUrl, Collection<org.apache.curator.x.discovery.ServiceInstance<ZookeeperInstance>> instances) {
         return instances.stream().map((i) -> build(registryUrl, i)).collect(Collectors.toList());
     }
 
+    /**
+     * 相关处理委托给 {@code serviceInstance.setMetadata}。
+     *
+     * @param registryUrl 注册中心URL
+     * @param instance 实例
+     * @return 应用服务实例
+     */
     public static ServiceInstance build(
             URL registryUrl, org.apache.curator.x.discovery.ServiceInstance<ZookeeperInstance> instance) {
         String name = instance.getName();
@@ -150,6 +184,11 @@ public abstract class CuratorFrameworkUtils {
         return serviceInstance;
     }
 
+    /**
+     * 其中生成标识的步骤交给 {@link #generateId}。
+     *
+     * @param serviceInstance 服务实例
+     */
     public static org.apache.curator.x.discovery.ServiceInstance<ZookeeperInstance> build(
             ServiceInstance serviceInstance) {
         ServiceInstanceBuilder builder;
@@ -168,10 +207,22 @@ public abstract class CuratorFrameworkUtils {
         return builder.build();
     }
 
+    /**
+     * 生成标识。
+     *
+     * @param host 主机名
+     * @param port 端口
+     */
     public static String generateId(String host, int port) {
         return host + ":" + port;
     }
 
+    /**
+     * 读取根节点路径。相关处理委托给 {@code ROOT_PATH.getParameterValue}。
+     *
+     * @param registryURL 注册中心URL
+     * @return 根节点路径
+     */
     public static String getRootPath(URL registryURL) {
         String group = ROOT_PATH.getParameterValue(registryURL);
         if (group.equalsIgnoreCase(DEFAULT_GROUP)) {

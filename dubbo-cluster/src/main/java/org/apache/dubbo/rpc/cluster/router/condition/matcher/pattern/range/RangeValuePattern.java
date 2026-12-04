@@ -27,17 +27,36 @@ import org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePatter
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_EXEC_CONDITION_ROUTER;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code range} 登记到 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern}。
+ * 所在模块负责消费者的候选地址路由。
+ *
  * Matches with patterns like 'key=1~100', 'key=~100' or 'key=1~'
  */
 @Activate(order = 100)
 public class RangeValuePattern implements ValuePattern {
+    /** 记录 RangeValuePattern 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(RangeValuePattern.class);
 
+    /**
+     * 判断是否应匹配。判定条件为 {@code pattern.contains("~")}。
+     *
+     * @param pattern 模式
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern#shouldMatch
+     */
     @Override
     public boolean shouldMatch(String pattern) {
         return pattern.contains("~");
     }
 
+    /**
+     * 相关处理委托给 {@code pattern.split}。
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern#match
+     */
     @Override
     public boolean match(String pattern, String value, URL url, Invocation invocation, boolean isWhenCondition) {
         boolean defaultValue = !isWhenCondition;

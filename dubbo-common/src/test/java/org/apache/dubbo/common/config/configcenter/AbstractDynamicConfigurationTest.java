@@ -40,12 +40,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
+ * {@link org.apache.dubbo.common.config.configcenter.AbstractDynamicConfiguration} 的测试。
+ * 可从 {@code testConstants} 查看测试输入和断言。
+ *
  * {@link AbstractDynamicConfiguration} Test
  *
  * @since 2.7.5
  */
 class AbstractDynamicConfigurationTest {
 
+    /** 测试使用的配置。 */
     private AbstractDynamicConfiguration configuration;
 
     @BeforeEach
@@ -66,6 +70,9 @@ class AbstractDynamicConfigurationTest {
         };
     }
 
+    /**
+     * 核对 {@code TIMEOUT_PARAM_NAME} 的结果，预期为 {@code "dubbo.config-center.timeout"}。
+     */
     @Test
     void testConstants() {
         assertEquals("dubbo.config-center.", PARAM_NAME_PREFIX);
@@ -81,6 +88,9 @@ class AbstractDynamicConfigurationTest {
         assertEquals("dubbo.config-center.timeout", TIMEOUT_PARAM_NAME);
     }
 
+    /**
+     * 核对 {@code thread.getName()} 的结果，预期为 {@code "test-thread-1"}。
+     */
     @Test
     void testConstructor() {
         URL url = URL.valueOf("default://")
@@ -115,6 +125,9 @@ class AbstractDynamicConfigurationTest {
         assertEquals("test-thread-1", thread.getName());
     }
 
+    /**
+     * 验证 {@code configuration.publishConfig(null, null, null)} 为假。
+     */
     @Test
     void testPublishConfig() {
         assertFalse(configuration.publishConfig(null, null));
@@ -126,41 +139,61 @@ class AbstractDynamicConfigurationTest {
     //        assertTrue(configuration.getConfigKeys(null).isEmpty());
     //    }
 
+    /**
+     * 验证 {@code configuration.getConfig(null, null, 200)} 为空。
+     */
     @Test
     void testGetConfig() {
         assertNull(configuration.getConfig(null, null));
         assertNull(configuration.getConfig(null, null, 200));
     }
 
+    /**
+     * 验证 {@code configuration.getInternalProperty(null)} 为空。
+     */
     @Test
     void testGetInternalProperty() {
         assertNull(configuration.getInternalProperty(null));
     }
 
+    /**
+     * 验证 {@code configuration.getProperties(null, null, 100L)} 为空。
+     */
     @Test
     void testGetProperties() {
         assertNull(configuration.getProperties(null, null));
         assertNull(configuration.getProperties(null, null, 100L));
     }
 
+    /**
+     * 本用例执行 {@code configuration.addListener}。
+     */
     @Test
     void testAddListener() {
         configuration.addListener(null, null);
         configuration.addListener(null, null, null);
     }
 
+    /**
+     * 本用例执行 {@code configuration.removeListener}。
+     */
     @Test
     void testRemoveListener() {
         configuration.removeListener(null, null);
         configuration.removeListener(null, null, null);
     }
 
+    /**
+     * 本用例执行 {@code configuration.close}。
+     */
     @Test
     void testClose() throws Exception {
         configuration.close();
     }
 
     /**
+     * 核对 {@code configuration.getDefaultGroup()} 的结果，预期为 {@code DEFAULT_GROUP}。
+     *
      * Test {@link AbstractDynamicConfiguration#getGroup()} and
      * {@link AbstractDynamicConfiguration#getDefaultGroup()} methods
      *
@@ -173,6 +206,8 @@ class AbstractDynamicConfigurationTest {
     }
 
     /**
+     * 核对 {@code configuration.getDefaultTimeout()} 的结果，预期为 {@code -1L}。
+     *
      * Test {@link AbstractDynamicConfiguration#getTimeout()} and
      * {@link AbstractDynamicConfiguration#getDefaultTimeout()} methods
      *
@@ -185,6 +220,8 @@ class AbstractDynamicConfigurationTest {
     }
 
     /**
+     * 验证 {@code configuration.removeConfig(key, group)} 为假。
+     *
      * Test {@link AbstractDynamicConfiguration#removeConfig(String, String)} and
      * {@link AbstractDynamicConfiguration#doRemoveConfig(String, String)} methods
      *

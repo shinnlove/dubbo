@@ -19,7 +19,13 @@ package org.apache.dubbo.common;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.ServiceKey} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 class ServiceKeyTest {
+    /**
+     * 验证{@code protocolServiceKey} 与 {@code serviceKey} 取值不同。
+     */
     @Test
     void test() {
         ServiceKey serviceKey = new ServiceKey("DemoService", "1.0.0", "group1");

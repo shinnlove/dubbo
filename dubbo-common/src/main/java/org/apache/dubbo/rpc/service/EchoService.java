@@ -17,12 +17,16 @@
 package org.apache.dubbo.rpc.service;
 
 /**
+ * RPC 调用的接口。调用方可通过 {@code $echo} 使用这一契约。
+ *
  * Echo service.
  * @export
  */
 public interface EchoService {
 
     /**
+     * 实现 {@code $echo} 时以消息为输入，返回 {@code Object} 类型的结果。
+     *
      * echo test.
      *
      * @param message message.

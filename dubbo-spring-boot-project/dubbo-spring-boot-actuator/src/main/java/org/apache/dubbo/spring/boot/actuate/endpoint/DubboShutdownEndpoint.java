@@ -26,6 +26,9 @@ import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;
 
 /**
+ * Spring Boot 集成中的 {@code DubboShutdownEndpoint}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ *
  * Dubbo Shutdown
  *
  * @since 2.7.0
@@ -33,9 +36,13 @@ import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;
 @Endpoint(id = "dubboshutdown")
 public class DubboShutdownEndpoint extends AbstractDubboMetadata {
 
+    /** 在 {@link #shutdown} 中通过 {@code shutdown} 访问的 {@code DubboShutdownMetadata}。 */
     @Autowired
     private DubboShutdownMetadata dubboShutdownMetadata;
 
+    /**
+     * 结果取自 {@code dubboShutdownMetadata.shutdown()}。
+     */
     @WriteOperation
     public Map<String, Object> shutdown() throws Exception {
         return dubboShutdownMetadata.shutdown();

@@ -28,7 +28,13 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@code MonitorConfig} 的测试。可从 {@code testAddress} 查看测试输入和断言。
+ */
 class MonitorConfigTest {
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code monitor.setAddress}。
+     */
     @Test
     void testAddress() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -39,6 +45,9 @@ class MonitorConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code monitor.setProtocol}。
+     */
     @Test
     void testProtocol() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -49,6 +58,9 @@ class MonitorConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code monitor.setUsername}。
+     */
     @Test
     void testUsername() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -59,6 +71,9 @@ class MonitorConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code monitor.setPassword}。
+     */
     @Test
     void testPassword() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -69,6 +84,9 @@ class MonitorConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code monitor.getGroup}。同时涉及 {@code monitor.setGroup}。
+     */
     @Test
     void testGroup() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -76,6 +94,9 @@ class MonitorConfigTest {
         assertThat(monitor.getGroup(), equalTo("group"));
     }
 
+    /**
+     * 本用例执行 {@code monitor.getVersion}。同时涉及 {@code monitor.setVersion}。
+     */
     @Test
     void testVersion() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -83,6 +104,9 @@ class MonitorConfigTest {
         assertThat(monitor.getVersion(), equalTo("1.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code monitor.getParameters}。同时涉及 {@code monitor.setParameters}。
+     */
     @Test
     void testParameters() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -91,6 +115,9 @@ class MonitorConfigTest {
         assertThat(monitor.getParameters(), hasEntry("k1", "v1"));
     }
 
+    /**
+     * 本用例执行 {@code monitor.isDefault}。同时涉及 {@code monitor.setDefault}。
+     */
     @Test
     void testDefault() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -98,6 +125,9 @@ class MonitorConfigTest {
         assertThat(monitor.isDefault(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code monitor.getInterval}。同时涉及 {@code monitor.setInterval}。
+     */
     @Test
     void testInterval() throws Exception {
         MonitorConfig monitor = new MonitorConfig();
@@ -105,6 +135,9 @@ class MonitorConfigTest {
         assertThat(monitor.getInterval(), equalTo("100"));
     }
 
+    /**
+     * 本用例执行 {@code metaData.size}。同时涉及 {@code config.getMetaData}。
+     */
     @Test
     void testMetaData() {
         MonitorConfig config = new MonitorConfig();

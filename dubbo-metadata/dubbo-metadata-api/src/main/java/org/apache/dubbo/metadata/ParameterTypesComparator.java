@@ -18,14 +18,28 @@ package org.apache.dubbo.metadata;
 
 import java.util.Arrays;
 
+/**
+ * 保存服务元数据所需的方法的形参类型数组。
+ */
 public class ParameterTypesComparator {
 
+    /** 方法的形参类型数组。 */
     private Class[] parameterTypes;
 
+    /**
+     * 构造时保存方法的形参类型数组。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     */
     public ParameterTypesComparator(Class[] parameterTypes) {
         this.parameterTypes = parameterTypes;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -34,11 +48,20 @@ public class ParameterTypesComparator {
         return Arrays.equals(parameterTypes, that.parameterTypes);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Arrays.hashCode(parameterTypes)}。
+     */
     @Override
     public int hashCode() {
         return Arrays.hashCode(parameterTypes);
     }
 
+    /**
+     * 新建并返回 {@code ParameterTypesComparator}。读取实例。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     * @return 实例
+     */
     public static ParameterTypesComparator getInstance(Class[] parameterTypes) {
         return new ParameterTypesComparator(parameterTypes);
     }

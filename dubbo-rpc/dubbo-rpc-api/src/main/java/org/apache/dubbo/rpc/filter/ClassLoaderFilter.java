@@ -29,11 +29,21 @@ import static org.apache.dubbo.common.constants.CommonConstants.STAGED_CLASSLOAD
 import static org.apache.dubbo.common.constants.CommonConstants.WORKING_CLASSLOADER_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code classloader} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * Set the current execution thread class loader to service interface's class loader.
  */
 @Activate(group = CommonConstants.PROVIDER, order = -30000)
 public class ClassLoaderFilter implements Filter, BaseFilter.Listener {
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         ClassLoader stagedClassLoader = Thread.currentThread().getContextClassLoader();
@@ -57,16 +67,35 @@ public class ClassLoaderFilter implements Filter, BaseFilter.Listener {
         }
     }
 
+    /**
+     * 处理响应。具体调用 {@code resetClassLoader(invoker, invocation)}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         resetClassLoader(invoker, invocation);
     }
 
+    /**
+     * 处理错误。具体调用 {@code resetClassLoader(invoker, invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         resetClassLoader(invoker, invocation);
     }
 
+    /**
+     * 重置类加载器。相关处理委托给 {@code Thread.currentThread}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     private void resetClassLoader(Invoker<?> invoker, Invocation invocation) {
         ClassLoader stagedClassLoader = (ClassLoader) invocation.get(STAGED_CLASSLOADER_KEY);
         if (stagedClassLoader != null) {

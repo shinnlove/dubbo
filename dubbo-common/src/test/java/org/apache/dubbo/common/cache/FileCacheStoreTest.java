@@ -26,9 +26,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.common.cache.FileCacheStore} 的测试。
+ * 可从 {@code testCache} 查看测试输入和断言。
+ */
 class FileCacheStoreTest {
+    /** 由 {@link #testCache} 更新的状态。 */
     private FileCacheStore cacheStore;
 
+    /**
+     * 核对 {@code propertiesLimitTo10.size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testCache() throws Exception {
         String directoryPath = getDirectoryOfClassPath();
@@ -53,6 +61,9 @@ class FileCacheStoreTest {
         cacheStore.destroy();
     }
 
+    /**
+     * 核对 {@code propertiesLimitTo1.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testFileSizeExceed() throws Exception {
         String directoryPath = getDirectoryOfClassPath();
@@ -67,6 +78,9 @@ class FileCacheStoreTest {
         assertEquals(0, propertiesLimitTo1.size());
     }
 
+    /**
+     * 相关处理委托给 {@code resource.toURI}。
+     */
     private String getDirectoryOfClassPath() throws URISyntaxException {
         URL resource = this.getClass().getResource("/log4j2-test.xml");
         String path = Paths.get(resource.toURI()).toFile().getAbsolutePath();

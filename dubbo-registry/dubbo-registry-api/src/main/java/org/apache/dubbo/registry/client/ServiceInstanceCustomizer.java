@@ -23,6 +23,8 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 
 /**
+ * 应用级服务发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * The interface to customize {@link ServiceInstance the service instance}
  *
  * @see ServiceInstance#getMetadata()
@@ -32,9 +34,12 @@ import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 public interface ServiceInstanceCustomizer extends Prioritized {
 
     /**
+     * 实现 {@code customize} 时以服务实例、应用作用域模型为输入。
+     *
      * Customizes {@link ServiceInstance the service instance}
      *
      * @param serviceInstance {@link ServiceInstance the service instance}
+     * @param applicationModel 应用作用域模型
      */
     void customize(ServiceInstance serviceInstance, ApplicationModel applicationModel);
 }

@@ -28,8 +28,15 @@ import com.alibaba.fastjson2.JSONObject;
 /** Invoked in a fresh JVM with exactly one chosen logging implementation (or none). */
 public final class LoggerLevelCompatibilityProbe {
     private static final String NAME = "org.apache.dubbo.loglevelprobe.Client";
+
+    /** 测试中创建并持有的 {@code LogLevel} 实例。 */
     private static final LogLevel COMMAND = new LogLevel();
 
+    /**
+     * 内部调用 {@link #require}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         Logger logger = LoggerFactory.getLogger(NAME);
         if (args[0].equals("jdk") || args[0].equals("unsupported-slf4j")) {
@@ -67,12 +74,20 @@ public final class LoggerLevelCompatibilityProbe {
         System.out.println("LOGLEVEL_COMPATIBILITY_OK");
     }
 
+    /**
+     * 相关处理委托给 {@code COMMAND.execute}。
+     *
+     * @param args 实参数组
+     */
     private static JSONObject command(String... args) {
         String result = COMMAND.execute(null, args);
         System.out.println(result);
         return JSON.parseObject(result);
     }
 
+    /**
+     * {@code !condition} 成立时抛出 {@code AssertionError}。
+     */
     private static void require(boolean condition) {
         if (!condition) {
             throw new AssertionError("Logger level compatibility check failed");

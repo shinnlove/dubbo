@@ -18,7 +18,16 @@ package org.apache.dubbo.remoting.zookeeper.curator5;
 
 import java.util.List;
 
+/**
+ * ZooKeeper 客户端适配的接口。调用方可通过 {@code childChanged} 使用这一契约。
+ */
 public interface ChildListener {
 
+    /**
+     * 实现 {@code childChanged} 时以路径、子节点为输入。
+     *
+     * @param path 路径
+     * @param children 子节点
+     */
     void childChanged(String path, List<String> children);
 }

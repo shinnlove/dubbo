@@ -23,9 +23,20 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code multivalued-map-creator} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentConverter}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(onClass = "javax.ws.rs.core.MultivaluedMap")
 public class MultivaluedMapCreator implements ArgumentConverter<Integer, MultivaluedMap<?, ?>> {
 
+    /**
+     * 新建并返回 {@code MultivaluedHashMap}。
+     *
+     * @param value 值
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentConverter#convert
+     */
     @Override
     public MultivaluedMap<?, ?> convert(Integer value, ParameterMeta parameter) {
         return new MultivaluedHashMap<>(value);

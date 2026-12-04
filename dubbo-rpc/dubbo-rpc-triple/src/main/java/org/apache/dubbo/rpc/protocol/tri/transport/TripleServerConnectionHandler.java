@@ -37,7 +37,11 @@ import io.netty.util.ReferenceCountUtil;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_RESPONSE;
 import static org.apache.dubbo.rpc.protocol.tri.transport.GracefulShutdown.GRACEFUL_SHUTDOWN_PING;
 
+/**
+ * Triple 协议调用中的处理器。承接 {@code Http2ChannelDuplexHandler} 的约定。
+ */
 public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
+    /** 记录 TripleServerConnectionHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(TripleServerConnectionHandler.class);
     // Some exceptions are not very useful and add too much noise to the log
@@ -50,8 +54,15 @@ public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
         QUIET_EXCEPTIONS_CLASS.add(SocketException.class);
     }
 
+    /** 在 {@link #channelRead} 中通过 {@code secondGoAwayAndClose} 访问的 {@code GracefulShutdown}。 */
     private GracefulShutdown gracefulShutdown;
 
+    /**
+     * 相关处理委托给 {@code ReferenceCountUtil.release}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof Http2PingFrame) {
@@ -74,6 +85,11 @@ public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 处理底层通道失效的事件。相关处理委托给 {@code super.channelInactive}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         super.channelInactive(ctx);
@@ -89,6 +105,12 @@ public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
         });
     }
 
+    /**
+     * {@code QUIET_EXCEPTIONS_CLASS.contains(t.getClass())} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code QUIET_EXCEPTIONS_CLASS.contains}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isQuiteException(Throwable t) {
         if (QUIET_EXCEPTIONS_CLASS.contains(t.getClass())) {
             return true;
@@ -97,6 +119,8 @@ public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
     }
 
     /**
+     * 相关处理委托给 {@code GracefulShutdown.sendGoAwayFrame}。
+     *
      * Handle user events triggered on the channel.
      * <p>
      * This method specifically handles {@link ReadOnlyEvent} for graceful shutdown:
@@ -128,6 +152,12 @@ public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
         super.userEventTriggered(ctx, evt);
     }
 
+    /**
+     * 处理通道流水线传入的异常。内部调用 {@link #isQuiteException}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         // this may be change in future follow https://github.com/apache/dubbo/pull/8644
@@ -141,6 +171,12 @@ public class TripleServerConnectionHandler extends Http2ChannelDuplexHandler {
         ctx.close();
     }
 
+    /**
+     * 相关处理委托给 {@code gracefulShutdown.gracefulShutdown}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     */
     @Override
     public void close(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {
         if (gracefulShutdown == null) {

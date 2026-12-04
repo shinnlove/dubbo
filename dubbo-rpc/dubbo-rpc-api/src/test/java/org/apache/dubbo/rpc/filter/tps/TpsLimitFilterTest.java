@@ -32,10 +32,18 @@ import static org.apache.dubbo.common.constants.CommonConstants.INTERFACE_KEY;
 import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_RATE_KEY;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.TpsLimitFilter} 的测试。
+ * 可从 {@code testWithoutCount} 查看测试输入和断言。
+ */
 class TpsLimitFilterTest {
 
+    /** 测试中创建并持有的 {@code TpsLimitFilter} 实例。 */
     private TpsLimitFilter filter = new TpsLimitFilter();
 
+    /**
+     * 本用例执行 {@code filter.invoke}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testWithoutCount() throws Exception {
         URL url = URL.valueOf("test://test");
@@ -46,6 +54,9 @@ class TpsLimitFilterTest {
         filter.invoke(invoker, invocation);
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testFail() throws Exception {
         Assertions.assertThrows(RpcException.class, () -> {

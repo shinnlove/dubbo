@@ -28,28 +28,56 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.metrics.service.MetricsService}。
+ * 所在模块负责运行指标采集。
+ *
  * Default implementation of {@link MetricsService}
  */
 public class DefaultMetricsService implements MetricsService {
 
+    /** 在 构造函数 中通过 {@code addAll} 访问的 {@code List}。 */
     @SuppressWarnings("rawtypes")
     protected final List<MetricsCollector> collectors = new ArrayList<>();
 
+    /**
+     * 使用应用作用域模型 创建 {@code DefaultMetricsService}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DefaultMetricsService(ApplicationModel applicationModel) {
         collectors.addAll(applicationModel.getBeanFactory().getBeansOfType(MetricsCollector.class));
     }
 
+    /**
+     * 结果取自 {@code getMetricsByCategories(null, categories)}。
+     *
+     * @see org.apache.dubbo.metrics.service.MetricsService#getMetricsByCategories(java.util.List)
+     */
     @Override
     public Map<MetricsCategory, List<MetricsEntity>> getMetricsByCategories(List<MetricsCategory> categories) {
         return getMetricsByCategories(null, categories);
     }
 
+    /**
+     * 结果取自 {@code getMetricsByCategories(serviceUniqueName, null, null, categories)}。
+     *
+     * @param serviceUniqueName 服务唯一名称
+     * @see org.apache.dubbo.metrics.service.MetricsService#getMetricsByCategories(String,java.util.List)
+     */
     @Override
     public Map<MetricsCategory, List<MetricsEntity>> getMetricsByCategories(
             String serviceUniqueName, List<MetricsCategory> categories) {
         return getMetricsByCategories(serviceUniqueName, null, null, categories);
     }
 
+    /**
+     * 内部调用 {@link #sampleToEntity}。
+     *
+     * @param serviceUniqueName 服务唯一名称
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @see org.apache.dubbo.metrics.service.MetricsService#getMetricsByCategories(String,String,Class[],java.util.List)
+     */
     @Override
     public Map<MetricsCategory, List<MetricsEntity>> getMetricsByCategories(
             String serviceUniqueName, String methodName, Class<?>[] parameterTypes, List<MetricsCategory> categories) {
@@ -67,6 +95,11 @@ public class DefaultMetricsService implements MetricsService {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code entity.setName}。
+     *
+     * @param sample 采样样本
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private MetricsEntity sampleToEntity(MetricSample sample) {
         MetricsEntity entity = new MetricsEntity();

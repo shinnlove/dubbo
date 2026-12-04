@@ -20,12 +20,16 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 自适应扩展的运行时编译的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Compiler. (SPI, Singleton, ThreadSafe)
  */
 @SPI(value = "javassist", scope = ExtensionScope.FRAMEWORK)
 public interface Compiler {
 
     /**
+     * 结果取自 {@code compile(null, code, classLoader)}。
+     *
      * Compile java source code.
      *
      * @param code        Java source code
@@ -39,6 +43,8 @@ public interface Compiler {
     }
 
     /**
+     * 结果取自 {@code compile(code, classLoader)}。
+     *
      * Compile java source code.
      *
      * @param neighbor    A class belonging to the same package that this

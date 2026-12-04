@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.metadata.report.identifier.KeyTypeEnum} 的测试。
+ * 可从 {@code testBuild} 查看测试输入和断言。
+ *
  * {@link KeyTypeEnum} Test-Cases
  *
  * @since 2.7.8
@@ -28,6 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class KeyTypeEnumTest {
 
     /**
+     * 核对 {@code KeyTypeEnum.UNIQUE_KEY.build("A", "B", "C")} 的结果，预期为 {@code "A:B:C"}。
+     *
      * {@link KeyTypeEnum#build(String, String...)}
      */
     @Test

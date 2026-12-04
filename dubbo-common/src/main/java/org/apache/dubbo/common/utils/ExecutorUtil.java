@@ -30,8 +30,13 @@ import java.util.concurrent.TimeUnit;
 import static org.apache.dubbo.common.constants.CommonConstants.THREAD_NAME_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXECUTORS_SHUTDOWN;
 
+/**
+ * 框架公共工具中的 {@code ExecutorUtil}。可从 {@code isTerminated} 查看具体处理。
+ */
 public class ExecutorUtil {
+    /** 记录 ExecutorUtil 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ExecutorUtil.class);
+
     private static final ThreadPoolExecutor SHUTDOWN_EXECUTOR = new ThreadPoolExecutor(
             0,
             1,
@@ -40,6 +45,12 @@ public class ExecutorUtil {
             new LinkedBlockingQueue<Runnable>(100),
             new NamedThreadFactory("Close-ExecutorService-Timer", true));
 
+    /**
+     * {@code !(executor instanceof ExecutorService)} 成立时返回 {@code false}。
+     *
+     * @param executor 执行器
+     * @return 条件是否成立
+     */
     public static boolean isTerminated(Executor executor) {
         if (!(executor instanceof ExecutorService)) {
             return false;
@@ -47,6 +58,12 @@ public class ExecutorUtil {
         return ((ExecutorService) executor).isTerminated();
     }
 
+    /**
+     * {@code !(executor instanceof ExecutorService)} 成立时返回 {@code false}。
+     *
+     * @param executor 执行器
+     * @return 条件是否成立
+     */
     public static boolean isShutdown(Executor executor) {
         if (!(executor instanceof ExecutorService)) {
             return false;
@@ -55,6 +72,9 @@ public class ExecutorUtil {
     }
 
     /**
+     * {@code !(executor instanceof ExecutorService) || isTerminated(executor)} 成立时直接结束处理。
+     * 内部调用 {@link #isTerminated}。
+     *
      * Use the shutdown pattern from:
      * https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ExecutorService.html
      *
@@ -86,6 +106,13 @@ public class ExecutorUtil {
         }
     }
 
+    /**
+     * {@code !(executor instanceof ExecutorService) || isTerminated(executor)} 成立时直接结束处理。
+     * 内部调用 {@link #isTerminated}。
+     *
+     * @param executor 执行器
+     * @param timeout 超时时间
+     */
     public static void shutdownNow(Executor executor, final int timeout) {
         if (!(executor instanceof ExecutorService) || isTerminated(executor)) {
             return;
@@ -106,6 +133,9 @@ public class ExecutorUtil {
         }
     }
 
+    /**
+     * 内部调用 {@link #isTerminated}。
+     */
     private static void newThreadToCloseExecutor(final ExecutorService es) {
         if (!isTerminated(es)) {
             SHUTDOWN_EXECUTOR.execute(() -> {
@@ -126,9 +156,13 @@ public class ExecutorUtil {
     }
 
     /**
+     * 设置线程名。相关处理委托给 {@code url.addParameter}。
+     *
      * append thread name with url address
      *
      * @return new url with updated thread name
+     * @param url 本次操作使用的 URL
+     * @param defaultName 默认名称
      */
     public static URL setThreadName(URL url, String defaultName) {
         String name = url.getParameter(THREAD_NAME_KEY, defaultName);
@@ -137,6 +171,11 @@ public class ExecutorUtil {
         return url;
     }
 
+    /**
+     * 取消定时调度异步结果。相关处理委托给 {@code future.cancel}。
+     *
+     * @param scheduledFuture 定时调度异步结果
+     */
     public static void cancelScheduledFuture(ScheduledFuture<?> scheduledFuture) {
         ScheduledFuture<?> future = scheduledFuture;
         if (future != null && !future.isCancelled()) {

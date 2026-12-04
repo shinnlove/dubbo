@@ -20,7 +20,16 @@ import org.apache.dubbo.metrics.model.key.MetricsKeyWrapper;
 
 import java.util.concurrent.atomic.LongAccumulator;
 
+/**
+ * 运行指标采集中的 {@code LongAccumulatorContainer}。
+ * 承接 {@link org.apache.dubbo.metrics.model.container.LongContainer} 的约定。
+ */
 public class LongAccumulatorContainer extends LongContainer<LongAccumulator> {
+    /**
+     * 使用指标键包装器、{@code accumulator} 创建 {@code LongAccumulatorContainer}。
+     *
+     * @param metricsKeyWrapper 指标键包装器
+     */
     public LongAccumulatorContainer(MetricsKeyWrapper metricsKeyWrapper, LongAccumulator accumulator) {
         super(
                 metricsKeyWrapper,

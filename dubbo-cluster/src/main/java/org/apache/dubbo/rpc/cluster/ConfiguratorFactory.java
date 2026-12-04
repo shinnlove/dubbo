@@ -22,6 +22,8 @@ import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 消费端集群调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * ConfiguratorFactory. (SPI, Singleton, ThreadSafe)
  *
  */
@@ -29,6 +31,8 @@ import org.apache.dubbo.common.extension.SPI;
 public interface ConfiguratorFactory {
 
     /**
+     * 实现 {@code getConfigurator} 时以URL为输入，返回 {@code Configurator} 类型的结果。
+     *
      * get the configurator instance.
      *
      * @param url - configurator url.

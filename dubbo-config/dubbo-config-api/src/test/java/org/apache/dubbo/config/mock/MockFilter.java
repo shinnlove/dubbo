@@ -22,7 +22,17 @@ import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 测试使用的 {@code MockFilter}，以 {@link org.apache.dubbo.rpc.Filter} 作为协作契约。
+ */
 public class MockFilter implements Filter {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return null;

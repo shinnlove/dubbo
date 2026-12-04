@@ -20,12 +20,28 @@ import org.apache.dubbo.common.URL;
 
 import static org.apache.dubbo.common.constants.RegistryConstants.REGISTRY_CLUSTER_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.registry.client.RegistryClusterIdentifier}。
+ * 所在模块负责应用级服务发现。
+ */
 public class DefaultRegistryClusterIdentifier implements RegistryClusterIdentifier {
+    /**
+     * 结果取自 {@code url.getParameter(REGISTRY_CLUSTER_KEY)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.client.RegistryClusterIdentifier#providerKey
+     */
     @Override
     public String providerKey(URL url) {
         return url.getParameter(REGISTRY_CLUSTER_KEY);
     }
 
+    /**
+     * 结果取自 {@code url.getParameter(REGISTRY_CLUSTER_KEY)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.client.RegistryClusterIdentifier#consumerKey
+     */
     @Override
     public String consumerKey(URL url) {
         return url.getParameter(REGISTRY_CLUSTER_KEY);

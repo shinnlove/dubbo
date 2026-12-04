@@ -39,7 +39,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.registry.client.migration.MigrationInvoker} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MigrationInvokerTest {
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeEach
     public void before() {
         FrameworkModel.destroyAll();
@@ -49,11 +56,17 @@ class MigrationInvokerTest {
         ApplicationModel.defaultModel().getBeanFactory().registerBean(FrameworkStatusReportService.class);
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 验证 {@code System.currentTimeMillis() - currentTimeMillis >= 2000} 为真。
+     */
     @SuppressWarnings("all")
     @Test
     void test() {
@@ -230,6 +243,10 @@ class MigrationInvokerTest {
         Assertions.assertTrue(System.currentTimeMillis() - currentTimeMillis >= 2000);
     }
 
+    /**
+     * 本用例执行 {@code registryProtocol.getInvoker}。
+     * 同时涉及 {@code invoker.getDirectory}。
+     */
     @SuppressWarnings("all")
     @Test
     void testDecide() {

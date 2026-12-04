@@ -23,8 +23,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metrics.aggregate.TimeWindowQuantile} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class TimeWindowQuantileTest {
 
+    /**
+     * 核对 {@code 100} 的结果，预期为 {@code quantile.quantile(0.99)}。
+     */
     @Test
     void test() {
         TimeWindowQuantile quantile = new TimeWindowQuantile(100, 10, 1);
@@ -36,6 +43,9 @@ class TimeWindowQuantileTest {
         Assertions.assertEquals(quantile.quantile(0.99), 100);
     }
 
+    /**
+     * 本例涉及 {@code executorService.shutdown}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     @RepeatedTest(100)
     void testMulti() {

@@ -26,7 +26,14 @@ import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.registry.multicast.MulticastRegistryFactory} 的测试。
+ * 可从 {@code shouldCreateRegistry} 查看测试输入和断言。
+ */
 class MulticastRegistryFactoryTest {
+    /**
+     * 本用例执行 {@code registry.isAvailable}。
+     */
     @Test
     void shouldCreateRegistry() {
         Registry registry = new MulticastRegistryFactory().createRegistry(URL.valueOf("multicast://239.255.255.255/"));

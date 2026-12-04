@@ -26,14 +26,24 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_UNSUPP
 import static org.apache.dubbo.rpc.Constants.DEPRECATED_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code deprecated} 登记到 {@link org.apache.dubbo.rpc.InvokerListener}。
+ * 所在模块负责RPC 调用。
+ *
  * DeprecatedProtocolFilter
  */
 @Activate(DEPRECATED_KEY)
 public class DeprecatedInvokerListener extends InvokerListenerAdapter {
 
+    /** 记录 DeprecatedInvokerListener 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(DeprecatedInvokerListener.class);
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.listener.InvokerListenerAdapter#referred
+     */
     @Override
     public void referred(Invoker<?> invoker) throws RpcException {
         if (invoker.getUrl().getParameter(DEPRECATED_KEY, false)) {

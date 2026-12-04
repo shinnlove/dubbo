@@ -31,6 +31,9 @@ import org.apache.dubbo.rpc.support.RpcUtils;
 import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_RATE_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code tps} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * TpsLimitFilter limit the TPS (transaction per second) for all method of a service or a particular method.
  * Service or method url can define <b>tps</b> or <b>tps.interval</b> to control this control.It use {@link DefaultTPSLimiter}
  * as it limit checker. If a provider service method is configured with <b>tps</b>(optionally with <b>tps.interval</b>),then
@@ -40,8 +43,16 @@ import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_RATE_KEY;
 @Activate(group = CommonConstants.PROVIDER, value = TPS_LIMIT_RATE_KEY)
 public class TpsLimitFilter implements Filter {
 
+    /** 在 {@link #invoke} 中通过 {@code isAllowable} 访问的 {@code TPSLimiter}。 */
     private final TPSLimiter tpsLimiter = new DefaultTPSLimiter();
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
 

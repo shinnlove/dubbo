@@ -20,8 +20,16 @@ import org.apache.dubbo.common.extension.activate.ActivateExt1;
 
 import com.alibaba.dubbo.common.extension.Activate;
 
+/**
+ * 测试使用的 {@code OldActivateExt1Impl2}，以 {@link org.apache.dubbo.common.extension.activate.ActivateExt1} 作为协作契约。
+ */
 @Activate(group = "old_group")
 public class OldActivateExt1Impl2 implements ActivateExt1 {
+    /**
+     * 返回路径中使用 {@code msg} 作为结果。
+     *
+     * @param msg 消息
+     */
     public String echo(String msg) {
         return msg;
     }

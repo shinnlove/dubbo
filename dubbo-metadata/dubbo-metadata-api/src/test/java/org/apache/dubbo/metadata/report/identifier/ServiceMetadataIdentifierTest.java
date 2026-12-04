@@ -21,8 +21,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metadata.report.identifier.ServiceMetadataIdentifier} 的测试。
+ * 可从 {@code testPutDuplicateIdentifier} 查看测试输入和断言。
+ */
 public class ServiceMetadataIdentifierTest {
 
+    /**
+     * 核对 {@code 1} 的结果，预期为 {@code map.size()}。
+     */
     @Test
     void testPutDuplicateIdentifier() {
         ConcurrentHashMap<ServiceMetadataIdentifier, Object> map = new ConcurrentHashMap<>();

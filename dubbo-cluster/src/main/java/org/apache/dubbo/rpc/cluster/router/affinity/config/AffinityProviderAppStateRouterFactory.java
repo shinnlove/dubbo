@@ -22,13 +22,24 @@ import org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory;
 import org.apache.dubbo.rpc.cluster.router.state.StateRouter;
 
 /**
+ * 消费者的候选地址路由中的工厂。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory} 的约定。
+ *
  * AffinityProvider router factory
  */
 @Activate(order = 135)
 public class AffinityProviderAppStateRouterFactory extends CacheableStateRouterFactory {
 
+    /** 字符串常量，取值为 {@code "affinity-provider-app"}。 */
     public static final String NAME = "affinity-provider-app";
 
+    /**
+     * 新建并返回 {@code AffinityProviderAppStateRouter}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory#createRouter
+     */
     @Override
     protected <T> StateRouter<T> createRouter(Class<T> interfaceClass, URL url) {
         return new AffinityProviderAppStateRouter<>(url);

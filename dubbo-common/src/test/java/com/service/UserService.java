@@ -16,4 +16,7 @@
  */
 package com.service;
 
+/**
+ * 测试使用的 {@code UserService}，以 {@link com.service.Service} 作为协作契约。
+ */
 public interface UserService extends Service<Params, User> {}

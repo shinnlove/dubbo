@@ -26,9 +26,17 @@ import org.slf4j.LoggerFactory;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.MemoryLimitedLinkedBlockingQueue} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MemoryLimitedLinkedBlockingQueueTest {
+    /** 记录 MemoryLimitedLinkedBlockingQueueTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MemoryLimitedLinkedBlockingQueueTest.class);
 
+    /**
+     * 本用例执行 {@code queue.setMemoryLimit}。同时涉及 {@code ByteBuddyAgent.install}。
+     */
     @Test
     void test() {
         ByteBuddyAgent.install();

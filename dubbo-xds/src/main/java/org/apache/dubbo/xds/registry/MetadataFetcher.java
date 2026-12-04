@@ -18,6 +18,16 @@ package org.apache.dubbo.xds.registry;
 
 import org.apache.dubbo.metadata.MetadataInfo;
 
+/**
+ * 服务注册与发现的接口。调用方可通过 {@code fetch} 使用这一契约。
+ */
 interface MetadataFetcher {
+    /**
+     * 实现 {@code fetch} 时以{@code business}、元数据为输入，返回 {@code MetadataInfo} 类型的结果。
+     *
+     * @param metadata 元数据
+     * @param options 选项
+     * @return 服务元数据
+     */
     MetadataInfo fetch(XdsEndpoint business, XdsEndpoint metadata, MetadataEntryOptions options) throws Exception;
 }

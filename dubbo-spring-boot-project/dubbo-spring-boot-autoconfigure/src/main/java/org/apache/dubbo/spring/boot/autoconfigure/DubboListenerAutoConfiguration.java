@@ -29,6 +29,9 @@ import org.springframework.context.annotation.Configuration;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboListenerAutoConfiguration}。
+ * 可从 {@code dubboConfigBeanDefinitionConflictApplicationListener} 查看具体处理。
+ *
  * Dubbo Listener Auto-{@link Configuration}
  *
  * @since 3.0.4
@@ -37,18 +40,27 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 @Configuration
 public class DubboListenerAutoConfiguration {
 
+    /**
+     * 新建并返回 {@code DubboConfigBeanDefinitionConflictApplicationListener}。
+     */
     @ConditionalOnMissingBean
     @Bean
     public DubboConfigBeanDefinitionConflictApplicationListener dubboConfigBeanDefinitionConflictApplicationListener() {
         return new DubboConfigBeanDefinitionConflictApplicationListener();
     }
 
+    /**
+     * 新建并返回 {@code AwaitingNonWebApplicationListener}。
+     */
     @ConditionalOnMissingBean
     @Bean
     public AwaitingNonWebApplicationListener awaitingNonWebApplicationListener() {
         return new AwaitingNonWebApplicationListener();
     }
 
+    /**
+     * 新建并返回 {@code DubboOpenAPIExportListener}。
+     */
     @ConditionalOnMissingBean
     @Bean
     @ConditionalOnProperty(prefix = Constants.H2_SETTINGS_OPENAPI_PREFIX, name = "enabled", havingValue = "true")

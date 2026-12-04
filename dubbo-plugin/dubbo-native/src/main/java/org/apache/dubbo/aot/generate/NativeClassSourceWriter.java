@@ -30,12 +30,17 @@ import java.util.regex.Matcher;
 import org.apache.commons.io.FileUtils;
 
 /**
+ * 预编译元数据中的 {@code NativeClassSourceWriter}。可从 {@code writeTo} 查看具体处理。
+ *
  * Write the Adaptive bytecode class dynamically generated.
  */
 public class NativeClassSourceWriter {
 
     public static final NativeClassSourceWriter INSTANCE = new NativeClassSourceWriter();
 
+    /**
+     * 相关处理委托给 {@code classes.forEach}。
+     */
     public void writeTo(List<Class<?>> classes, String generatedSources) {
         classes.forEach(it -> {
             SPI spi = it.getAnnotation(SPI.class);

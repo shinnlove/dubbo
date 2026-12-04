@@ -22,16 +22,27 @@ import org.apache.dubbo.config.spring.api.DemoService;
 
 import org.springframework.stereotype.Component;
 
+/**
+ * 测试使用的 {@code DemoServiceV1}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ */
 @Component("tri-demoServiceV1")
 public class DemoServiceV1 implements DemoService {
     @DubboReference(version = "1.0.0", group = "Group1", scope = "remote", protocol = "tri")
     private DemoService demoService;
 
+    /**
+     * 结果取自 {@code demoService.sayName(name)}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayName(String name) {
         return demoService.sayName(name);
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Box getBox() {
         return null;

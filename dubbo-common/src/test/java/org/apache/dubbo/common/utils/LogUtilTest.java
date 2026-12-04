@@ -27,12 +27,22 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.common.utils.LogUtil} 的测试。
+ * 可从 {@code testStartStop} 查看测试输入和断言。
+ */
 class LogUtilTest {
+    /**
+     * 用例结束后调用 {@code DubboAppender.logList.clear}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         DubboAppender.logList.clear();
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.start}。
+     */
     @Test
     void testStartStop() {
         LogUtil.start();
@@ -41,6 +51,9 @@ class LogUtilTest {
         assertThat(DubboAppender.available, is(false));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.checkNoError}。同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testCheckNoError() {
         Log log = mock(Log.class);
@@ -51,6 +64,9 @@ class LogUtilTest {
         assertThat(LogUtil.checkNoError(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.findName}。同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testFindName() {
         Log log = mock(Log.class);
@@ -59,6 +75,9 @@ class LogUtilTest {
         assertThat(LogUtil.findName("a"), equalTo(1));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.findLevel}。同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testFindLevel() {
         Log log = mock(Log.class);
@@ -68,6 +87,10 @@ class LogUtilTest {
         assertThat(LogUtil.findLevel(Level.INFO), equalTo(0));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.findLevelWithThreadName}。
+     * 同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testFindLevelWithThreadName() {
         Log log = mock(Log.class);
@@ -81,6 +104,9 @@ class LogUtilTest {
         assertThat(LogUtil.findLevelWithThreadName(Level.ERROR, "thread-2"), equalTo(1));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.findThread}。同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testFindThread() {
         Log log = mock(Log.class);
@@ -89,6 +115,9 @@ class LogUtilTest {
         assertThat(LogUtil.findThread("thread-1"), equalTo(1));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.findMessage}。同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testFindMessage1() {
         Log log = mock(Log.class);
@@ -97,6 +126,9 @@ class LogUtilTest {
         assertThat(LogUtil.findMessage("message"), equalTo(1));
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.findMessage}。同时涉及 {@code DubboAppender.logList.add}。
+     */
     @Test
     void testFindMessage2() {
         Log log = mock(Log.class);

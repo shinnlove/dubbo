@@ -23,6 +23,8 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
+ * 保存运行指标采集所需的{@code placeType}、{@code eventFunc}。
+ *
  * The behavior wrapper class of MetricsKey,
  * which saves the complete content of the key {@link MetricsPlaceValue},
  * the corresponding collector {@link CombMetricsCollector},
@@ -30,10 +32,15 @@ import java.util.function.Function;
  */
 public class MetricsCat {
 
+    /** 由 {@link #setPlaceType} 更新的状态。 */
     private MetricsPlaceValue placeType;
+
+    /** 保存 {@link #getEventFunc} 返回的值。 */
     private final Function<CombMetricsCollector, AbstractMetricsKeyListener> eventFunc;
 
     /**
+     * 使用指标键、{@code biFunc} 创建 {@code MetricsCat}。
+     *
      * @param metricsKey The key corresponding to the listening event, not necessarily the export key(export key may be dynamic)
      * @param biFunc Binary function, corresponding to MetricsKey with less content, corresponding to post event
      */
@@ -43,7 +50,10 @@ public class MetricsCat {
     }
 
     /**
+     * 使用指标键、{@code tpFunc} 创建 {@code MetricsCat}。
+     *
      * @param tpFunc   Ternary function, corresponding to finish and error events, because an additional record rt is required, and the type of metricsKey is required
+     * @param metricsKey 指标键
      */
     public MetricsCat(
             MetricsKey metricsKey,
@@ -51,17 +61,29 @@ public class MetricsCat {
         this.eventFunc = collector -> tpFunc.apply(metricsKey, placeType, collector);
     }
 
+    /**
+     * 将 {@code placeType} 保存到字段 {@code placeType}。返回当前对象以便连续配置。
+     */
     public MetricsCat setPlaceType(MetricsPlaceValue placeType) {
         this.placeType = placeType;
         return this;
     }
 
+    /**
+     * 返回字段 {@code eventFunc}。
+     */
     public Function<CombMetricsCollector, AbstractMetricsKeyListener> getEventFunc() {
         return eventFunc;
     }
 
+    /**
+     * 运行指标采集的接口。调用方可通过 {@code apply} 使用这一契约。
+     */
     @FunctionalInterface
     public interface TpFunction<T, U, K, R> {
+        /**
+         * 实现 {@code apply} 时以{@code t}、{@code u}为输入，返回 {@code R} 类型的结果。
+         */
         R apply(T t, U u, K k);
     }
 }

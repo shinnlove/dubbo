@@ -58,51 +58,77 @@ import static org.apache.dubbo.common.constants.RegistryConstants.CONSUMERS_CATE
 import static org.apache.dubbo.rpc.Constants.SCOPE_REMOTE;
 
 /**
+ * {@code SingleRegistryCenterDubboProtocolIntegration} 的测试。
+ * 可从 {@code integrate} 查看测试输入和断言。
+ *
  * This abstraction class will implement some methods as base for single registry center.
  */
 @DisabledForJreRange(min = JRE.JAVA_16)
 class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTest {
 
+    /** 记录 SingleRegistryCenterDubboProtocolIntegrationTest 的运行日志。 */
     private static final Logger logger =
             LoggerFactory.getLogger(SingleRegistryCenterDubboProtocolIntegrationTest.class);
+
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * Define the provider application name.
      */
     private static String PROVIDER_APPLICATION_NAME = "single-registry-center-provider-for-dubbo-protocol";
+
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * Define the protocol's name.
      */
     private static String PROTOCOL_NAME = CommonConstants.DUBBO;
+
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * Define the protocol's port.
      */
     private static int PROTOCOL_PORT = 20800;
 
     /**
+     * 由 {@link #setUp} 更新的状态。
+     *
      * Define the {@link ServiceConfig} instance.
      */
     private ServiceConfig<SingleRegistryCenterIntegrationServiceImpl> serviceConfig;
 
     /**
+     * 由 {@link #initConsumer} 更新的状态。
+     *
      * Define the {@link ReferenceConfig} instance.
      */
     private ReferenceConfig<SingleRegistryCenterIntegrationService> referenceConfig;
 
     /**
+     * 测试使用的注册中心配置。
+     *
      * Define the {@link RegistryConfig} instance.
      */
     private RegistryConfig registryConfig;
 
     /**
+     * 由 {@link #integrate} 更新的状态。
+     *
      * The service instance of {@link SingleRegistryCenterIntegrationService}
      */
     private SingleRegistryCenterIntegrationService singleRegistryCenterIntegrationService;
 
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * Define the {@link SingleRegistryCenterExportedServiceListener} instance to obtain the exported services.
      */
     private SingleRegistryCenterExportedServiceListener singleRegistryCenterExportedServiceListener;
 
+    /**
+     * 执行用例前调用 {@code getClass}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         logger.info(getClass().getSimpleName() + " testcase is beginning...");
@@ -121,6 +147,9 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
         DubboBootstrap.getInstance().registry(registryConfig);
     }
 
+    /**
+     * 本用例执行 {@code this.afterRefer}。同时涉及 {@code this.beforeExport}。
+     */
     @Test
     @Override
     public void integrate() {
@@ -137,6 +166,8 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
     }
 
     /**
+     * 在执行前处理导出。相关处理委托给 {@code Assertions.assertFalse}。
+     *
      * There are some checkpoints needed to check as follow :
      * <ul>
      *     <li>ServiceConfig is exported or not</li>
@@ -165,6 +196,8 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
     }
 
     /**
+     * 在完成后处理导出。其中读取服务发现注册中心的步骤交给 {@link #getServiceDiscoveryRegistry}。
+     *
      * There are some checkpoints needed to check as follow :
      * <ul>
      *     <li>DubboBootstrap is initialized or not</li>
@@ -298,9 +331,13 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
     }
 
     /**
+     * 读取服务发现注册中心。相关处理委托给 {@code RegistryManager.getInstance}。
+     *
      * Returns {@link ServiceDiscoveryRegistry} instance.
      * <p>
      * FIXME It's not a good way to obtain {@link ServiceDiscoveryRegistry} using Reflection.
+     *
+     * @return 服务发现注册中心
      */
     private ServiceDiscoveryRegistry getServiceDiscoveryRegistry() {
         Collection<Registry> registries =
@@ -314,6 +351,8 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
     }
 
     /**
+     * 初始化消费者。相关处理委托给 {@code referenceConfig.setInterface}。
+     *
      * Initialize the consumer.
      */
     private void initConsumer() {
@@ -327,6 +366,8 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
     }
 
     /**
+     * 相关处理委托给 {@code Assertions.assertEquals}。
+     *
      * There are some checkpoints needed to check before referring as follow :
      * <ul>
      *     <li>ReferenceConfig has integrated into DubboBootstrap or not</li>
@@ -340,6 +381,8 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
     }
 
     /**
+     * 相关处理委托给 {@code Assertions.assertNotNull}。
+     *
      * There are some checkpoints needed to check after referred as follow :
      * <ul>
      *     <li>SingleRegistryCenterIntegrationService instance can't be null</li>
@@ -395,6 +438,9 @@ class SingleRegistryCenterDubboProtocolIntegrationTest implements IntegrationTes
                 serviceDiscoveryRegistryDirectory.getInvokers(), serviceDiscoveryRegistryDirectory.getAllInvokers());
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();

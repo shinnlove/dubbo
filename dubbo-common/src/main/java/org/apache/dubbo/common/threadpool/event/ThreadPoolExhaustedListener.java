@@ -19,12 +19,19 @@ package org.apache.dubbo.common.threadpool.event;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 线程池与任务调度的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ThreadPoolExhaustedListener {
 
     /**
+     * 处理事件。
+     *
      * Notify when the thread pool is exhausted.
      * {@link org.apache.dubbo.common.threadpool.support.AbortPolicyWithReport}
+     *
+     * @param event 事件
      */
     void onEvent(ThreadPoolExhaustedEvent event);
 }

@@ -22,28 +22,57 @@ import java.util.Map;
 @SuppressWarnings("rawtypes")
 public class ResultWithRawCollections {
 
+    /** 由 {@link #setMap} 更新，{@link #getMap} 读取。 */
     private Map map;
+
+    /** 由 {@link #setList} 更新，{@link #getList} 读取。 */
     private List list;
 
     public ResultWithRawCollections() {}
 
+    /**
+     * 构造时保存映射表、列表。
+     *
+     * @param map 映射表
+     * @param list 列表
+     */
     public ResultWithRawCollections(Map map, List list) {
         this.map = map;
         this.list = list;
     }
 
+    /**
+     * 读取列表。
+     *
+     * @return 列表
+     */
     public List getList() {
         return list;
     }
 
+    /**
+     * 设置列表。
+     *
+     * @param list 列表
+     */
     public void setList(List list) {
         this.list = list;
     }
 
+    /**
+     * 读取映射表。
+     *
+     * @return 映射表
+     */
     public Map getMap() {
         return map;
     }
 
+    /**
+     * 设置映射表。
+     *
+     * @param map 映射表
+     */
     public void setMap(Map map) {
         this.map = map;
     }

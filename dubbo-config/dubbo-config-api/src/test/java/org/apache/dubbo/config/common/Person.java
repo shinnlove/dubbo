@@ -19,25 +19,48 @@ package org.apache.dubbo.config.common;
 import java.io.Serializable;
 
 /**
+ * 测试使用的 {@code Person}，以 {@code Serializable} 作为协作契约。
+ *
  * Person.java
  */
 public class Person implements Serializable {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
+
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
+
+    /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
     private int age;
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 返回字段 {@code age}。
+     */
     public int getAge() {
         return age;
     }
 
+    /**
+     * 将 {@code age} 保存到字段 {@code age}。
+     */
     public void setAge(int age) {
         this.age = age;
     }

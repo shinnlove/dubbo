@@ -32,6 +32,8 @@ import static org.apache.dubbo.rpc.cluster.Constants.CONFIG_VERSION_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RULE_VERSION_V31;
 
 /**
+ * 消费者的候选地址路由中的{@code ConditionRuleParser}。处理入口为 {@code parse}。
+ *
  * %YAML1.2
  *
  * scope: application
@@ -47,8 +49,14 @@ import static org.apache.dubbo.rpc.cluster.Constants.RULE_VERSION_V31;
  */
 public class ConditionRuleParser {
 
+    /** 记录 ConditionRuleParser 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ConditionRuleParser.class);
 
+    /**
+     * 相关处理委托给 {@code rule.setValid}。
+     *
+     * @param rawRule 原始内容规则
+     */
     public static AbstractRouterRule parse(String rawRule) {
         AbstractRouterRule rule;
         Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));

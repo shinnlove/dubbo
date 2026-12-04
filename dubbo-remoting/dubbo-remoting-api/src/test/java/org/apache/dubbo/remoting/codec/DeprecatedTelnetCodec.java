@@ -43,8 +43,12 @@ import static org.apache.dubbo.common.constants.CommonConstants.SIDE_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_EXCEED_PAYLOAD_LIMIT;
 import static org.apache.dubbo.remoting.Constants.CHARSET_KEY;
 
+/**
+ * 测试使用的 {@code DeprecatedTelnetCodec}，以 {@link org.apache.dubbo.remoting.Codec} 作为协作契约。
+ */
 public class DeprecatedTelnetCodec implements Codec {
 
+    /** 记录 DeprecatedTelnetCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DeprecatedTelnetCodec.class);
 
@@ -52,8 +56,10 @@ public class DeprecatedTelnetCodec implements Codec {
 
     private static final String HISTORY_INDEX_KEY = "telnet.history.index";
 
+    /** 测试中创建并持有的 {@code byte[]} 实例。 */
     private static final byte[] UP = new byte[] {27, 91, 65};
 
+    /** 测试中创建并持有的 {@code byte[]} 实例。 */
     private static final byte[] DOWN = new byte[] {27, 91, 66};
 
     private static final List<?> ENTER = Arrays.asList(
@@ -65,6 +71,12 @@ public class DeprecatedTelnetCodec implements Codec {
         new byte[] {-1, -19, -1, -3, 6} /* Linux Pause */
     });
 
+    /**
+     * 相关处理委托给 {@code channel.getUrl}。
+     *
+     * @param channel 通道
+     * @param size 大小
+     */
     static void checkPayload(Channel channel, long size) throws IOException {
         int payload = Constants.DEFAULT_PAYLOAD;
         if (channel != null && channel.getUrl() != null) {
@@ -78,6 +90,12 @@ public class DeprecatedTelnetCodec implements Codec {
         }
     }
 
+    /**
+     * 读取字符集。相关处理委托给 {@code channel.getAttribute}。
+     *
+     * @param channel 通道
+     * @return 字符集
+     */
     private static Charset getCharset(Channel channel) {
         if (channel != null) {
             Object attribute = channel.getAttribute(CHARSET_KEY);
@@ -110,6 +128,12 @@ public class DeprecatedTelnetCodec implements Codec {
         return Charset.defaultCharset();
     }
 
+    /**
+     * 转换为字符串。{@code index == 0} 成立时返回 {@code ""}。
+     *
+     * @param message 消息
+     * @param charset 字符集
+     */
     private static String toString(byte[] message, Charset charset) throws UnsupportedEncodingException {
         byte[] copy = new byte[message.length];
         int index = 0;
@@ -146,10 +170,25 @@ public class DeprecatedTelnetCodec implements Codec {
         return new String(copy, 0, index, charset.name()).trim();
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code message.length == command.length && endsWith(message, command)}。
+     *
+     * @param message 消息
+     * @param command 命令
+     * @return 条件是否成立
+     */
     private static boolean isEquals(byte[] message, byte[] command) throws IOException {
         return message.length == command.length && endsWith(message, command);
     }
 
+    /**
+     * {@code message.length < command.length} 成立时返回 {@code false}。
+     *
+     * @param message 消息
+     * @param command 命令
+     * @return 条件是否成立
+     */
     private static boolean endsWith(byte[] message, byte[] command) throws IOException {
         if (message.length < command.length) {
             return false;
@@ -163,6 +202,13 @@ public class DeprecatedTelnetCodec implements Codec {
         return true;
     }
 
+    /**
+     * {@code "client".equals(side)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     protected boolean isClientSide(Channel channel) {
         String side = (String) channel.getAttribute(SIDE_KEY);
         if ("client".equals(side)) {
@@ -181,6 +227,13 @@ public class DeprecatedTelnetCodec implements Codec {
         }
     }
 
+    /**
+     * 内部调用 {@link #isClientSide}。
+     *
+     * @param channel 通道
+     * @param output 输出
+     * @param message 消息
+     */
     public void encode(Channel channel, OutputStream output, Object message) throws IOException {
         if (message instanceof String) {
             if (isClientSide(channel)) {
@@ -197,6 +250,11 @@ public class DeprecatedTelnetCodec implements Codec {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code is.available}。
+     *
+     * @param channel 通道
+     */
     public Object decode(Channel channel, InputStream is) throws IOException {
         int readable = is.available();
         byte[] message = new byte[readable];
@@ -204,6 +262,13 @@ public class DeprecatedTelnetCodec implements Codec {
         return decode(channel, is, readable, message);
     }
 
+    /**
+     * {@code isClientSide(channel)} 成立时返回 {@code toString(message, getCharset(channel))}。
+     * 内部调用 {@link #isClientSide}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @SuppressWarnings("unchecked")
     protected Object decode(Channel channel, InputStream is, int readable, byte[] message) throws IOException {
         if (isClientSide(channel)) {

@@ -16,12 +16,26 @@
  */
 package org.apache.dubbo.common.beans;
 
+/**
+ * Dubbo 公共组件中传递的异常类型。
+ */
 public class ScopeBeanException extends RuntimeException {
 
+    /**
+     * 将 {@code message, cause} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public ScopeBeanException(String message, Throwable cause) {
         super(message, cause);
     }
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public ScopeBeanException(String message) {
         super(message);
     }

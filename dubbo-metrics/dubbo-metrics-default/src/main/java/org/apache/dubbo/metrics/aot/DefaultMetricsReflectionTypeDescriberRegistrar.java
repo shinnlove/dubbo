@@ -26,8 +26,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code defaultMetrics} 登记到 {@link org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar}。
+ * 所在模块负责运行指标采集。
+ */
 public class DefaultMetricsReflectionTypeDescriberRegistrar implements ReflectionTypeDescriberRegistrar {
 
+    /**
+     * 内部调用 {@link #buildTypeDescriberWithDeclaredConstructors}。
+     *
+     * @see org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar#getTypeDescribers
+     */
     @Override
     public List<TypeDescriber> getTypeDescribers() {
         List<TypeDescriber> typeDescribers = new ArrayList<>();
@@ -35,6 +44,9 @@ public class DefaultMetricsReflectionTypeDescriberRegistrar implements Reflectio
         return typeDescribers;
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithDeclaredConstructors(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_CONSTRUCTORS);

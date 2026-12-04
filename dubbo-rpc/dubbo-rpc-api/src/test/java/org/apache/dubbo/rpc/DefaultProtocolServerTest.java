@@ -36,14 +36,25 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.rpc.DefaultProtocolServer} 的测试。
+ * 可从 {@code testGetRemotingServer} 查看测试输入和断言。
+ *
  * Unit tests for {@link DefaultProtocolServer}.
  */
 class DefaultProtocolServerTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockServer;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private URL testUrl;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private DefaultProtocolServer protocolServer;
 
+    /**
+     * 执行用例前调用 {@code when}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         mockServer = Mockito.mock(RemotingServer.class);
@@ -53,6 +64,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 验证{@code protocolServer.getRemotingServer()} 与 {@code mockServer} 引用同一对象。
+     *
      * Test that getRemotingServer returns the underlying server.
      */
     @Test
@@ -61,6 +74,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 核对 {@code protocolServer.getUrl()} 的结果，预期为 {@code testUrl}。
+     *
      * Test that getUrl returns the server's URL.
      */
     @Test
@@ -69,6 +84,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 核对 {@code protocolServer.getAddress()} 的结果，预期为 {@code testUrl.getAddress()}。
+     *
      * Test that getAddress returns the server's address when no custom address is set.
      */
     @Test
@@ -77,6 +94,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 核对 {@code protocolServer.getAddress()} 的结果，预期为 {@code customAddress}。
+     *
      * Test that getAddress returns the custom address when set.
      */
     @Test
@@ -87,6 +106,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 核对 {@code protocolServer.getAddress()} 的结果，预期为 {@code address2}。
+     *
      * Test that setAddress updates the address.
      */
     @Test
@@ -102,6 +123,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 本用例执行 {@code protocolServer.reset}。
+     *
      * Test that reset delegates to the underlying server.
      */
     @Test
@@ -112,6 +135,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 本用例执行 {@code protocolServer.close}。
+     *
      * Test that close delegates to the underlying server.
      */
     @Test
@@ -121,6 +146,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 验证 {@code attributes} 有值。
+     *
      * Test that getAttributes returns a non-null map.
      */
     @Test
@@ -130,6 +157,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 核对 {@code attributes.get("key3")} 的结果，预期为 {@code true}。
+     *
      * Test that attributes can be stored and retrieved.
      */
     @Test
@@ -146,6 +175,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 验证{@code attributes2} 与 {@code attributes1} 引用同一对象。
+     *
      * Test that attributes are thread-safe (ConcurrentHashMap).
      */
     @Test
@@ -157,6 +188,8 @@ class DefaultProtocolServerTest {
     }
 
     /**
+     * 本用例执行 {@code protocolServer.getRemotingServer}。
+     *
      * Test fireChannelEvent with ReadOnlyEvent delegates to the underlying server.
      */
     @Test

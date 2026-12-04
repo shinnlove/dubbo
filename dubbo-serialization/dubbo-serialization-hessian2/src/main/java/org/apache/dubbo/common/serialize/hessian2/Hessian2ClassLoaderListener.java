@@ -19,12 +19,30 @@ package org.apache.dubbo.common.serialize.hessian2;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ScopeClassLoaderListener;
 
+/**
+ * 对象序列化中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.model.ScopeClassLoaderListener} 的约定。
+ */
 public class Hessian2ClassLoaderListener implements ScopeClassLoaderListener<FrameworkModel> {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeClassLoaderListener#onAddClassLoader
+     */
     @Override
     public void onAddClassLoader(FrameworkModel scopeModel, ClassLoader classLoader) {
         // noop
     }
 
+    /**
+     * 相关处理委托给 {@code scopeModel.getBeanFactory}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeClassLoaderListener#onRemoveClassLoader
+     */
     @Override
     public void onRemoveClassLoader(FrameworkModel scopeModel, ClassLoader classLoader) {
         Hessian2FactoryManager hessian2FactoryManager =

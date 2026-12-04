@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.config.configcenter;
 
 /**
+ * Dubbo 配置使用的枚举。可选值包括 {@code ADDED}、{@code MODIFIED}、{@code DELETED}。
+ *
  * Config change event type
  */
 public enum ConfigChangeType {

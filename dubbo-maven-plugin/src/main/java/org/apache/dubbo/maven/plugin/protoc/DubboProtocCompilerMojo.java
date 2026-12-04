@@ -74,6 +74,10 @@ import static org.codehaus.plexus.util.FileUtils.cleanDirectory;
 import static org.codehaus.plexus.util.FileUtils.copyStreamToFile;
 import static org.codehaus.plexus.util.FileUtils.getFiles;
 
+/**
+ * Dubbo 的 Maven 构建中的 {@code DubboProtocCompilerMojo}。
+ * 承接 {@code AbstractMojo} 的约定。主要处理入口为 {@code execute}。
+ */
 @Mojo(
     name = "compile",
     defaultPhase = LifecyclePhase.GENERATE_SOURCES,
@@ -81,10 +85,15 @@ import static org.codehaus.plexus.util.FileUtils.getFiles;
     threadSafe = true
 )
 public class DubboProtocCompilerMojo extends AbstractMojo {
+    /** 在 {@link #linkProtoSources} 中通过 {@code getAbsolutePath} 访问的 {@code File}。 */
     @Parameter(property = "protoSourceDir", defaultValue = "${basedir}/src/main/proto")
     private File protoSourceDir;
+
+    /** 在 {@link #execute} 中通过 {@code exists} 访问的 {@code File}。 */
     @Parameter(property = "outputDir", defaultValue = "${project.build.directory}/generated-sources/protobuf/java")
     private File outputDir;
+
+    /** Dubbo版本。 */
     @Parameter(required = false, property = "dubboVersion")
     private String dubboVersion;
     @Parameter(required = true, readonly = true, defaultValue = "${project.remoteArtifactRepositories}")
@@ -101,27 +110,54 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
     private File temporaryProtoFileDirectory;
     @Parameter(required = true, property = "dubboGenerateType", defaultValue = "tri")
     private String dubboGenerateType;
+
+    /** 在 {@link #linkGeneratedFiles} 中通过 {@code addCompileSourceRoot} 访问的 {@code MavenProject}。 */
     @Parameter(defaultValue = "${project}", readonly = true)
     protected MavenProject project;
+
+    /** 在 {@link #resolvePluginDependencies} 中通过 {@code isOffline} 访问的 {@code MavenSession}。 */
     @Parameter(defaultValue = "${session}", readonly = true)
     protected MavenSession session;
+
+    /** 本地仓库。 */
     @Parameter(required = true, readonly = true, property = "localRepository")
     private ArtifactRepository localRepository;
+
+    /** 在 {@link #resolvePluginDependencies} 中通过 {@code createDependencyArtifact} 访问的 {@code ArtifactFactory}。 */
     @Component
     private ArtifactFactory artifactFactory;
+
+    /** 仓库系统。 */
     @Component
     private RepositorySystem repositorySystem;
+
+    /** 在 {@link #resolvePluginDependencies} 中通过 {@code throwErrors} 访问的 {@code ResolutionErrorHandler}。 */
     @Component
     private ResolutionErrorHandler resolutionErrorHandler;
+
+    /** 在 {@link #linkProtoSources} 中通过 {@code addResource} 访问的 {@code MavenProjectHelper}。 */
     @Component
     protected MavenProjectHelper projectHelper;
+
+    /** 在 {@link #linkGeneratedFiles} 中通过 {@code refresh} 访问的 {@code BuildContext}。 */
     @Component
     protected BuildContext buildContext;
+
+    /** 输出。 */
     final CommandLineUtils.StringStreamConsumer output = new CommandLineUtils.StringStreamConsumer();
+
+    /** 错误。 */
     final CommandLineUtils.StringStreamConsumer error = new CommandLineUtils.StringStreamConsumer();
+
+    /** 在 {@link #execute} 中通过 {@code buildProtocCommandArgs} 访问的 {@code DefaultProtocCommandBuilder}。 */
     private final DefaultProtocCommandBuilder defaultProtocCommandBuilder = new DefaultProtocCommandBuilder();
+
+    /** 在 {@link #buildDubboProtocPlugin} 中通过 {@code findByOs} 访问的 {@code DubboProtocPluginWrapperFactory}。 */
     private final DubboProtocPluginWrapperFactory dubboProtocPluginWrapperFactory = new DubboProtocPluginWrapperFactory();
 
+    /**
+     * 内部调用 {@link #normalizeOs}。
+     */
     public void execute() throws MojoExecutionException, MojoFailureException {
         Properties versionMatrix = new Properties();
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
@@ -180,6 +216,12 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         }
     }
 
+    /**
+     * {@code value.startsWith("linux")} 成立时返回 {@code "linux"}。
+     * 内部调用 {@link #normalize}。
+     *
+     * @param value 值
+     */
     private static String normalizeOs(String value) {
         value = normalize(value);
         if (value.startsWith("linux")) {
@@ -195,6 +237,11 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return "unknown";
     }
 
+    /**
+     * 值为空时返回 {@code ""}。相关处理委托给 {@code value.toLowerCase}。
+     *
+     * @param value 值
+     */
     private static String normalize(String value) {
         if (value == null) {
             return "";
@@ -202,6 +249,12 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return value.toLowerCase(Locale.US).replaceAll("[^a-z0-9]+", "");
     }
 
+    /**
+     * {@code "aarch64".equals(value)} 成立时返回 {@code "aarch_64"}。
+     * 内部调用 {@link #normalize}。
+     *
+     * @param value 值
+     */
     private static String normalizeArch(String value) {
         value = normalize(value);
         if (value.matches("^(x8664|amd64|ia32e|em64t|x64)$")) {
@@ -213,21 +266,34 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return "unknown";
     }
 
+    /**
+     * 内部调用 {@link #linkProtoSources}。
+     */
     public void linkProtoFilesToMaven() {
         linkProtoSources();
         linkGeneratedFiles();
     }
 
+    /**
+     * 相关处理委托给 {@code projectHelper.addResource}。
+     */
     public void linkProtoSources() {
         projectHelper.addResource(project, protoSourceDir.getAbsolutePath(),
             Collections.singletonList("**/*.proto*"), Collections.singletonList(""));
     }
 
+    /**
+     * 相关处理委托给 {@code project.addCompileSourceRoot}。
+     */
     public void linkGeneratedFiles() {
         project.addCompileSourceRoot(outputDir.getAbsolutePath());
         buildContext.refresh(outputDir);
     }
 
+    /**
+     * {@code protoSourceDir}为空时抛出 {@code RuntimeException}。
+     * 相关处理委托给 {@code protoSourceDir.isDirectory}。
+     */
     public List<File> findAllProtoFiles(final File protoSourceDir) {
         if (protoSourceDir == null) {
             throw new RuntimeException("'protoSourceDir' is null");
@@ -245,6 +311,11 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return protoFilesInDirectory;
     }
 
+    /**
+     * 相关处理委托给 {@code cl.setExecutable}。
+     *
+     * @param commandArgs 命令实参数组
+     */
     public int executeCommandLine(List<String> commandArgs) throws CommandLineException {
         final Commandline cl = new Commandline();
         cl.setExecutable(protocExecutable);
@@ -269,6 +340,12 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         }
     }
 
+    /**
+     * {@code dubboGenerateTypeEnum}为空时抛出 {@code RuntimeException}。
+     * 内部调用 {@link #resolvePluginDependencies}。
+     *
+     * @param dubboVersion Dubbo版本
+     */
     private DubboProtocPlugin buildDubboProtocPlugin(String dubboVersion, String dubboGenerateType, File protocPluginDirectory) {
         DubboProtocPlugin dubboProtocPlugin = new DubboProtocPlugin();
         DubboGenerateTypeEnum dubboGenerateTypeEnum = DubboGenerateTypeEnum.getByType(dubboGenerateType);
@@ -291,6 +368,10 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return dubboProtocPlugin;
     }
 
+    /**
+     * {@code artifacts == null || artifacts.isEmpty()} 成立时抛出 {@code RuntimeException}。
+     * 通过 {@code resolvedJars} 追加条目。
+     */
     private List<File> resolvePluginDependencies() {
         List<File> resolvedJars = new ArrayList<>();
         final VersionRange versionSpec;
@@ -344,6 +425,10 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return resolvedJars;
     }
 
+    /**
+     * {@code parts.length < 3 || parts.length > 5} 成立时抛出 {@code RuntimeException}。
+     * 内部调用 {@link #createDependencyArtifact}。
+     */
     protected Artifact createProtocArtifact(final String artifactSpec) {
         final String[] parts = artifactSpec.split(":");
         if (parts.length < 3 || parts.length > 5) {
@@ -359,6 +444,13 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return createDependencyArtifact(parts[0], parts[1], parts[2], type, classifier);
     }
 
+    /**
+     * 相关处理委托给 {@code VersionRange.createFromVersionSpec}。
+     *
+     * @param groupId 分组标识
+     * @param version 版本
+     * @param type 类型
+     */
     protected Artifact createDependencyArtifact(
         final String groupId,
         final String artifactId,
@@ -381,6 +473,10 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
             Artifact.SCOPE_RUNTIME);
     }
 
+    /**
+     * {@code artifacts == null || artifacts.isEmpty()} 成立时抛出 {@code RuntimeException}。
+     * 相关处理委托给 {@code targetFile.setExecutable}。
+     */
     protected File resolveBinaryArtifact(final Artifact artifact) {
         final ArtifactResolutionResult result;
         final ArtifactResolutionRequest request = new ArtifactResolutionRequest()
@@ -450,6 +546,9 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return targetFile;
     }
 
+    /**
+     * 内部调用 {@link #hash}。
+     */
     protected Set<File> makeAllProtoPaths() {
         File temp = temporaryProtoFileDirectory;
         if (temp.exists()) {
@@ -510,6 +609,11 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         return protoDirectories;
     }
 
+    /**
+     * 相关处理委托给 {@code MessageDigest.getInstance}。
+     *
+     * @param input 输入
+     */
     private static String hash(String input) {
         try {
             byte[] bytes = MessageDigest.getInstance("MD5").digest(input.getBytes(StandardCharsets.UTF_8));
@@ -523,14 +627,29 @@ public class DubboProtocCompilerMojo extends AbstractMojo {
         }
     }
 
+    /**
+     * 读取错误。结果取自 {@code fixUnicodeOutput(error.getOutput())}。
+     *
+     * @return 错误
+     */
     public String getError() {
         return fixUnicodeOutput(error.getOutput());
     }
 
+    /**
+     * 读取输出。结果取自 {@code fixUnicodeOutput(output.getOutput())}。
+     *
+     * @return 输出
+     */
     public String getOutput() {
         return fixUnicodeOutput(output.getOutput());
     }
 
+    /**
+     * 新建并返回 {@code String}。
+     *
+     * @param message 消息
+     */
     private static String fixUnicodeOutput(final String message) {
         // TODO default charset is not UTF-8 ?
         return new String(message.getBytes(), StandardCharsets.UTF_8);

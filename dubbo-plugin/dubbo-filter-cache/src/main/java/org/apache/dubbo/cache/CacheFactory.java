@@ -22,6 +22,8 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.Invocation;
 
 /**
+ * 调用结果缓存的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Interface needs to be implemented by all the cache store provider.Along with implementing <b>CacheFactory</b> interface
  * entry needs to be added in org.apache.dubbo.cache.CacheFactory file in a classpath META-INF sub directories.
  *
@@ -31,6 +33,8 @@ import org.apache.dubbo.rpc.Invocation;
 public interface CacheFactory {
 
     /**
+     * 读取缓存。
+     *
      * CacheFactory implementation class needs to implement this return underlying cache instance for method against
      * url and invocation.
      * @param url

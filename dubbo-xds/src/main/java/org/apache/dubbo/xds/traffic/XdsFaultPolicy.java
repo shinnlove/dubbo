@@ -33,20 +33,40 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.http.fault.v3.F
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.http.fault.v3.HTTPFault;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.v3.FractionalPercent;
 
-/** Immutable A33 policy. Decisions own a process-wide active-fault permit, independent of RPC admission. */
+/**
+ * 保存xDS 配置与流量管理所需的延迟启用标志、首部延迟、{@code delayNanos}。相关操作从 {@code parse} 进入。
+ *
+ * Immutable A33 policy. Decisions own a process-wide active-fault permit, independent of RPC admission.
+ */
 public final class XdsFaultPolicy {
     private static final AtomicLong ACTIVE = new AtomicLong();
     private static final Decision NONE = new Decision(false, 0, null);
+
+    /** 延迟启用标志。 */
     private final boolean delayEnabled;
+
+    /** 首部延迟。 */
     private final boolean headerDelay;
+
     private final long delayNanos;
+
+    /** 在 {@code decide} 中通过 {@code selected} 访问的 {@code Fraction}。 */
     private final Fraction delayFraction;
+
     private final boolean abortEnabled;
     private final boolean headerAbort;
     private final TriRpcStatus abortStatus;
+
+    /** 在 {@code decide} 中通过 {@code selected} 访问的 {@code Fraction}。 */
     private final Fraction abortFraction;
+
     private final long maximum;
 
+    /**
+     * 使用配置 创建 {@code XdsFaultPolicy}。
+     *
+     * @param config 配置
+     */
     private XdsFaultPolicy(HTTPFault config) {
         SecurityFields.only(config, "delay", "abort", "max_active_faults");
         delayEnabled = config.hasDelay();
@@ -82,6 +102,11 @@ public final class XdsFaultPolicy {
                 : Long.MAX_VALUE;
     }
 
+    /**
+     * 相关处理委托给 {@code config.unpack}。
+     *
+     * @param config 配置
+     */
     public static XdsFaultPolicy parse(Any config) {
         try {
             return parse(config.unpack(HTTPFault.class));
@@ -90,14 +115,30 @@ public final class XdsFaultPolicy {
         }
     }
 
+    /**
+     * 新建并返回 {@code XdsFaultPolicy}。
+     *
+     * @param config 配置
+     */
     public static XdsFaultPolicy parse(HTTPFault config) {
         return new XdsFaultPolicy(config);
     }
 
+    /**
+     * 结果取自 {@code decide(headers, bound -> ThreadLocalRandom.current().nextInt(bound))}。
+     *
+     * @param headers 首部集合
+     */
     public Decision decide(Map<String, String> headers) {
         return decide(headers, bound -> ThreadLocalRandom.current().nextInt(bound));
     }
 
+    /**
+     * {@code ACTIVE.get() >= maximum} 成立时返回 {@code NONE}。
+     * 内部调用 {@link #grpcStatus}。
+     *
+     * @param headers 首部集合
+     */
     Decision decide(Map<String, String> headers, IntUnaryOperator random) {
         if (ACTIVE.get() >= maximum) return NONE;
         Long delay = null;
@@ -145,18 +186,36 @@ public final class XdsFaultPolicy {
         }
     }
 
+    /**
+     * 结果取自 {@code ACTIVE.get()}。
+     */
     public static long activeFaults() {
         return ACTIVE.get();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code delayEnabled || abortEnabled}。
+     *
+     * @return 条件是否成立
+     */
     public boolean hasActions() {
         return delayEnabled || abortEnabled;
     }
 
+    /**
+     * 结果取自 {@code TriRpcStatus.fromCode(Status.fromCodeValue(code).getCode().value())}。
+     *
+     * @param code 代码
+     */
     private static TriRpcStatus grpcStatus(int code) {
         return TriRpcStatus.fromCode(Status.fromCodeValue(code).getCode().value());
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.fromCode}。
+     *
+     * @param code 代码
+     */
     private static TriRpcStatus httpStatus(int code) {
         // Use gRPC's HTTP-to-status mapping, including HTTP 200 -> UNKNOWN for missing trailers.
         switch (code) {
@@ -178,10 +237,18 @@ public final class XdsFaultPolicy {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code numerator}、{@code denominator}。
+     */
     private static final class Fraction {
         private final long numerator;
         private final int denominator;
 
+        /**
+         * 使用配置 创建 {@code Fraction}。
+         *
+         * @param config 配置
+         */
         Fraction(FractionalPercent config) {
             SecurityFields.only(config, "numerator", "denominator");
             switch (config.getDenominator()) {
@@ -200,6 +267,12 @@ public final class XdsFaultPolicy {
             numerator = Math.min(Integer.toUnsignedLong(config.getNumerator()), denominator);
         }
 
+        /**
+         * 相关处理委托给 {@code Integer.parseInt}。
+         *
+         * @param header 首部
+         * @return 条件是否成立
+         */
         boolean selected(String header, IntUnaryOperator random) {
             long effective = numerator;
             if (header != null) {
@@ -210,31 +283,59 @@ public final class XdsFaultPolicy {
         }
     }
 
-    /** Release on delay completion, local abort delivery, cancellation or failure to enqueue execution. */
+    /**
+     * 保存xDS 配置与流量管理所需的{@code injected}、{@code delayNanos}、{@code abort}。
+     *
+     * Release on delay completion, local abort delivery, cancellation or failure to enqueue execution.
+     */
     public static final class Decision implements AutoCloseable {
+        /** 保存 {@link #isInjected} 返回的值。 */
         private final boolean injected;
+
+        /** 保存 {@link #getDelayNanos} 返回的值。 */
         private final long delayNanos;
+
+        /** 保存 {@link #getAbort} 返回的值。 */
         private final TriRpcStatus abort;
+
+        /** 由 {@link #close} 原子更新的{@code AtomicBoolean}。 */
         private final AtomicBoolean released = new AtomicBoolean();
 
+        /**
+         * 构造时保存{@code injected}、{@code delayNanos}、{@code abort}。
+         */
         private Decision(boolean injected, long delayNanos, TriRpcStatus abort) {
             this.injected = injected;
             this.delayNanos = delayNanos;
             this.abort = abort;
         }
 
+        /**
+         * 返回字段 {@code injected}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isInjected() {
             return injected;
         }
 
+        /**
+         * 返回字段 {@code delayNanos}。
+         */
         public long getDelayNanos() {
             return delayNanos;
         }
 
+        /**
+         * 返回字段 {@code abort}。
+         */
         public TriRpcStatus getAbort() {
             return abort;
         }
 
+        /**
+         * 相关处理委托给 {@code released.compareAndSet}。
+         */
         @Override
         public void close() {
             if (injected && released.compareAndSet(false, true)) ACTIVE.decrementAndGet();

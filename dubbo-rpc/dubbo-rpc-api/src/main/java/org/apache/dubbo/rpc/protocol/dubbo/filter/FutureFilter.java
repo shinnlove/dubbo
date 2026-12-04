@@ -36,15 +36,27 @@ import java.lang.reflect.Method;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_REQUEST;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code future} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责经典 Dubbo 协议调用。
+ *
  * EventFilter
  */
 @Activate(group = CommonConstants.CONSUMER)
 public class FutureFilter implements ClusterFilter, ClusterFilter.Listener {
 
+    /** 字符串常量，取值为 {@code "async-method-info"}。 */
     public static final String ASYNC_METHOD_INFO = "async-method-info";
 
+    /** 记录 FutureFilter 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(FutureFilter.class);
 
+    /**
+     * 内部调用 {@link #fireInvokeCallback}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(final Invoker<?> invoker, final Invocation invocation) throws RpcException {
         fireInvokeCallback(invoker, invocation);
@@ -53,6 +65,13 @@ public class FutureFilter implements ClusterFilter, ClusterFilter.Listener {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。内部调用 {@link #fireThrowCallback}。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result result, Invoker<?> invoker, Invocation invocation) {
         if (result.hasException()) {
@@ -62,11 +81,23 @@ public class FutureFilter implements ClusterFilter, ClusterFilter.Listener {
         }
     }
 
+    /**
+     * 处理错误。具体调用 {@code fireThrowCallback(invoker, invocation, t)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         fireThrowCallback(invoker, invocation, t);
     }
 
+    /**
+     * 异步方法信息为空时直接结束处理。其中读取异步方法信息的步骤交给 {@link #getAsyncMethodInfo}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     private void fireInvokeCallback(final Invoker<?> invoker, final Invocation invocation) {
         final AsyncMethodInfo asyncMethodInfo = getAsyncMethodInfo(invoker, invocation);
         if (asyncMethodInfo == null) {
@@ -97,6 +128,13 @@ public class FutureFilter implements ClusterFilter, ClusterFilter.Listener {
         }
     }
 
+    /**
+     * 异步方法信息为空时直接结束处理。其中读取异步方法信息的步骤交给 {@link #getAsyncMethodInfo}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param result 结果
+     */
     private void fireReturnCallback(final Invoker<?> invoker, final Invocation invocation, final Object result) {
         final AsyncMethodInfo asyncMethodInfo = getAsyncMethodInfo(invoker, invocation);
         if (asyncMethodInfo == null) {
@@ -145,6 +183,13 @@ public class FutureFilter implements ClusterFilter, ClusterFilter.Listener {
         }
     }
 
+    /**
+     * 异步方法信息为空时直接结束处理。其中读取异步方法信息的步骤交给 {@link #getAsyncMethodInfo}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param exception 异常
+     */
     private void fireThrowCallback(final Invoker<?> invoker, final Invocation invocation, final Throwable exception) {
         final AsyncMethodInfo asyncMethodInfo = getAsyncMethodInfo(invoker, invocation);
         if (asyncMethodInfo == null) {
@@ -206,6 +251,13 @@ public class FutureFilter implements ClusterFilter, ClusterFilter.Listener {
         }
     }
 
+    /**
+     * 读取异步方法信息。异步方法信息有值时返回 {@code asyncMethodInfo}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 异步方法信息
+     */
     private AsyncMethodInfo getAsyncMethodInfo(Invoker<?> invoker, Invocation invocation) {
         AsyncMethodInfo asyncMethodInfo = (AsyncMethodInfo) invocation.get(ASYNC_METHOD_INFO);
         if (asyncMethodInfo != null) {

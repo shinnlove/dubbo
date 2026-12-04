@@ -40,22 +40,36 @@ import static org.apache.dubbo.remoting.Constants.MAX_BUFFER_SIZE;
 import static org.apache.dubbo.remoting.Constants.MIN_BUFFER_SIZE;
 
 /**
+ * 网络传输与通道事件中的适配器。内部持有 {@code encoder}。
+ *
  * NettyCodecAdapter.
  */
 final class NettyCodecAdapter {
 
+    /** 编码器。保存 {@link #getEncoder} 返回的值。 */
     private final ChannelHandler encoder = new InternalEncoder();
 
+    /** 解码器。保存 {@link #getDecoder} 返回的值。 */
     private final ChannelHandler decoder = new InternalDecoder();
 
+    /** 编解码器。 */
     private final Codec2 codec;
 
     private final URL url;
 
+    /** 缓冲区大小。 */
     private final int bufferSize;
 
+    /** 处理器。 */
     private final org.apache.dubbo.remoting.ChannelHandler handler;
 
+    /**
+     * 构造时保存编解码器、URL、处理器。
+     *
+     * @param codec 编解码器
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyCodecAdapter(Codec2 codec, URL url, org.apache.dubbo.remoting.ChannelHandler handler) {
         this.codec = codec;
         this.url = url;
@@ -64,17 +78,36 @@ final class NettyCodecAdapter {
         this.bufferSize = b >= MIN_BUFFER_SIZE && b <= MAX_BUFFER_SIZE ? b : DEFAULT_BUFFER_SIZE;
     }
 
+    /**
+     * 读取编码器。
+     *
+     * @return 编码器
+     */
     public ChannelHandler getEncoder() {
         return encoder;
     }
 
+    /**
+     * 读取解码器。
+     *
+     * @return 解码器
+     */
     public ChannelHandler getDecoder() {
         return decoder;
     }
 
+    /**
+     * 网络传输与通道事件中的编码器。承接 {@code OneToOneEncoder} 的约定。
+     */
     @Sharable
     private class InternalEncoder extends OneToOneEncoder {
 
+        /**
+         * 相关处理委托给 {@code codec.encode}。
+         *
+         * @param ctx 当前上下文
+         * @param msg 消息
+         */
         @Override
         protected Object encode(ChannelHandlerContext ctx, Channel ch, Object msg) throws Exception {
             org.apache.dubbo.remoting.buffer.ChannelBuffer buffer =
@@ -89,11 +122,21 @@ final class NettyCodecAdapter {
         }
     }
 
+    /**
+     * 网络传输与通道事件中的解码器。承接 {@code SimpleChannelUpstreamHandler} 的约定。
+     */
     private class InternalDecoder extends SimpleChannelUpstreamHandler {
 
+        /** 缓冲区。 */
         private org.apache.dubbo.remoting.buffer.ChannelBuffer buffer =
                 org.apache.dubbo.remoting.buffer.ChannelBuffers.EMPTY_BUFFER;
 
+        /**
+         * {@code readable <= 0} 成立时直接结束处理。相关处理委托给 {@code ctx.sendUpstream}。
+         *
+         * @param ctx 当前上下文
+         * @param event 事件
+         */
         @Override
         public void messageReceived(ChannelHandlerContext ctx, MessageEvent event) throws Exception {
             Object o = event.getMessage();
@@ -162,6 +205,11 @@ final class NettyCodecAdapter {
             }
         }
 
+        /**
+         * 处理通道流水线传入的异常。具体调用 {@code ctx.sendUpstream(e)}。
+         *
+         * @param ctx 当前上下文
+         */
         @Override
         public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent e) throws Exception {
             ctx.sendUpstream(e);

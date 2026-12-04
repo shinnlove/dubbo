@@ -34,8 +34,21 @@ import io.netty.handler.codec.http2.Http2StreamChannel;
 import io.netty.handler.codec.http3.Http3RequestStreamInitializer;
 import io.netty.handler.codec.quic.QuicStreamChannel;
 
+/**
+ * Triple 协议调用中的 {@code Http3TripleClientStream}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.stream.AbstractTripleClientStream} 的约定。
+ */
 public final class Http3TripleClientStream extends AbstractTripleClientStream {
 
+    /**
+     * 将 {@code frameworkModel, executor, writeQueue, listener, parent} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param parent 父级
+     * @param listener 监听器
+     * @param writeQueue 写队列
+     */
     public Http3TripleClientStream(
             FrameworkModel frameworkModel,
             Executor executor,
@@ -46,7 +59,14 @@ public final class Http3TripleClientStream extends AbstractTripleClientStream {
     }
 
     /**
+     * 将 {@code frameworkModel, executor, writeQueue, listener, http2StreamChannel} 传给父类构造器。
+     *
      * For test only
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     * @param listener 监听器
      */
     public Http3TripleClientStream(
             FrameworkModel frameworkModel,
@@ -57,6 +77,12 @@ public final class Http3TripleClientStream extends AbstractTripleClientStream {
         super(frameworkModel, executor, writeQueue, listener, http2StreamChannel);
     }
 
+    /**
+     * 相关处理委托给 {@code writeQueue.enqueue}。
+     *
+     * @param parent 父级
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.AbstractTripleClientStream#initStreamChannel0
+     */
     @Override
     protected TripleStreamChannelFuture initStreamChannel0(Channel parent) {
         Http3RequestStreamInitializer initializer = new Http3RequestStreamInitializer() {
@@ -75,6 +101,12 @@ public final class Http3TripleClientStream extends AbstractTripleClientStream {
         return future;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param numBytes 数量字节数据
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.AbstractTripleClientStream#consumeBytes
+     */
     @Override
     protected void consumeBytes(int numBytes) {
         // HTTP/3 flow control is handled differently by QUIC layer

@@ -17,12 +17,19 @@
 package org.apache.dubbo.config.integration.single.exportmetadata;
 
 /**
+ * 供Dubbo 配置测试使用的 {@code SingleRegistryCenterExportMetadataService}。
+ * 可从 {@code hello} 访问这个对象。
+ *
  * This interface is used to check if the exported metadata service works well or not.
  */
 public interface SingleRegistryCenterExportMetadataService {
 
     /**
+     * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+     *
      * The simple method for testing.
+     *
+     * @param name 名称
      */
     String hello(String name);
 }

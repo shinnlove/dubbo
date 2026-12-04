@@ -19,6 +19,8 @@ package org.apache.dubbo.common.function;
 import java.util.function.Function;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code execute} 参与处理。
+ *
  * A function interface for action with {@link Throwable}
  *
  * @see Function
@@ -36,6 +38,8 @@ public interface ThrowableAction {
     void execute() throws Throwable;
 
     /**
+     * 相关处理委托给 {@code action.execute}。
+     *
      * Executes {@link ThrowableAction}
      *
      * @param action {@link ThrowableAction}

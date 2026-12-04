@@ -23,11 +23,21 @@ import org.apache.dubbo.springboot.demo.DemoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Spring Boot 示例中的服务实现。扫描阶段取得其接口和注解属性。请求到达提供者后，在 sayHello 可以看到最终被调用的业务对象。
+ */
 @DubboService
 public class DemoServiceImpl implements DemoService {
 
+    /** 记录 DemoServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DemoServiceImpl.class);
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getContext}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.springboot.demo.DemoService#sayHello
+     */
     @Override
     public String sayHello(String name) {
         logger.info("Hello " + name + ", request from consumer: "

@@ -30,10 +30,13 @@ import java.util.Objects;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_CLASS_NOT_FOUND;
 
 /**
+ * Dubbo 公共组件中的管理器。处理入口为 {@code loadOne}。
+ *
  * OperatingSystemBeanManager related.
  */
 public class OperatingSystemBeanManager {
 
+    /** 记录 OperatingSystemBeanManager 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(OperatingSystemBeanManager.class);
 
@@ -61,18 +64,33 @@ public class OperatingSystemBeanManager {
 
     private OperatingSystemBeanManager() {}
 
+    /**
+     * 返回字段 {@code OPERATING_SYSTEM_BEAN}。
+     */
     public static OperatingSystemMXBean getOperatingSystemBean() {
         return OPERATING_SYSTEM_BEAN;
     }
 
+    /**
+     * 相关处理委托给 {@code MethodUtils.invokeAndReturnDouble}。
+     */
     public static double getSystemCpuUsage() {
         return MethodUtils.invokeAndReturnDouble(SYSTEM_CPU_USAGE_METHOD, OPERATING_SYSTEM_BEAN);
     }
 
+    /**
+     * 相关处理委托给 {@code MethodUtils.invokeAndReturnDouble}。
+     */
     public static double getProcessCpuUsage() {
         return MethodUtils.invokeAndReturnDouble(PROCESS_CPU_USAGE_METHOD, OPERATING_SYSTEM_BEAN);
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @param classNames 类名称集合
+     * @return 对应的 Java 类型
+     */
     private static Class<?> loadOne(List<String> classNames) {
         for (String className : classNames) {
             try {
@@ -89,6 +107,12 @@ public class OperatingSystemBeanManager {
         return null;
     }
 
+    /**
+     * {@code Objects.isNull(OPERATING_SYSTEM_BEAN_CLASS)} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code OPERATING_SYSTEM_BEAN_CLASS.cast}。
+     *
+     * @param name 名称
+     */
     private static Method deduceMethod(String name) {
         if (Objects.isNull(OPERATING_SYSTEM_BEAN_CLASS)) {
             return null;

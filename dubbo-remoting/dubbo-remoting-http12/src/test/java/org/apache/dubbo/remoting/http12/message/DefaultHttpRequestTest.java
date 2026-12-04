@@ -37,12 +37,22 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.remoting.http12.message.DefaultHttpRequest} 的测试。
+ * 可从 {@code forwardedPortTakesPrecedenceOverHostPort} 查看测试输入和断言。
+ *
  * HTTP 请求的主机地址解析测试。
  *
  * @date 2026-10-27
  */
 class DefaultHttpRequestTest {
 
+    /**
+     * 核对 {@code request.serverPort()} 的结果，预期为 {@code expectedPort}。
+     *
+     * @param host 主机名
+     * @param expectedName 期望值名称
+     * @param expectedPort 期望值端口
+     */
     @ParameterizedTest
     @CsvSource({
         "127.0.0.1:8013, 127.0.0.1, 8013",
@@ -60,6 +70,9 @@ class DefaultHttpRequestTest {
         assertEquals(expectedPort, request.serverPort());
     }
 
+    /**
+     * 核对 {@code request.serverPort()} 的结果，预期为 {@code 9090}。
+     */
     @Test
     void forwardedPortTakesPrecedenceOverHostPort() {
         HttpHeaders headers = HttpHeaders.create();
@@ -70,6 +83,9 @@ class DefaultHttpRequestTest {
         assertEquals(9090, request.serverPort());
     }
 
+    /**
+     * 核对 {@code request.serverPort()} 的结果，预期为 {@code 8443}。
+     */
     @Test
     void parsesHttp2Authority() {
         HttpHeaders headers = HttpHeaders.create();
@@ -80,6 +96,9 @@ class DefaultHttpRequestTest {
         assertEquals(8443, request.serverPort());
     }
 
+    /**
+     * 核对 {@code request.serverPort()} 的结果，预期为 {@code 8013}。
+     */
     @Test
     void usesLocalPortWhenHostIsMissing() {
         HttpChannel channel = mock(HttpChannel.class);
@@ -90,6 +109,9 @@ class DefaultHttpRequestTest {
         assertEquals(8013, request.serverPort());
     }
 
+    /**
+     * 核对 {@code request.locale()} 的结果，预期为 {@code Locale.SIMPLIFIED_CHINESE}。
+     */
     @Test
     void parsesLocalesFromAcceptLanguageHeader() {
         HttpHeaders headers = HttpHeaders.create();

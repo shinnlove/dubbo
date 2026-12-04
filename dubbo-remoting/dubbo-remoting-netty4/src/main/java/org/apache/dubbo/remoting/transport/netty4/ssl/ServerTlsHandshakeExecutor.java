@@ -28,15 +28,26 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * Netty 4 传输中的 {@code ServerTlsHandshakeExecutor}。
+ * 承接 {@link org.apache.dubbo.common.resource.Disposable} 的约定。
+ *
  * Application-owned executor for server TLS delegated tasks.
  *
  * @date 2026/11/29
  */
 public final class ServerTlsHandshakeExecutor implements Disposable {
 
+    /** 字符串常量，取值为 {@code "dubbo.ssl.server-handshake."}。 */
     static final String PREFIX = "dubbo.ssl.server-handshake.";
+
+    /** 执行器。保存 {@link #executor} 返回的值。 */
     private final ThreadPoolExecutor executor;
 
+    /**
+     * 使用应用作用域模型 创建 {@code ServerTlsHandshakeExecutor}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ServerTlsHandshakeExecutor(ApplicationModel applicationModel) {
         Configuration configuration = ConfigurationUtils.getGlobalConfiguration(applicationModel);
         if (!configuration.getBoolean(PREFIX + "enabled", true)) {
@@ -61,10 +72,18 @@ public final class ServerTlsHandshakeExecutor implements Disposable {
         executor.allowCoreThreadTimeOut(true);
     }
 
+    /**
+     * 读取执行器。
+     */
     Executor executor() {
         return executor;
     }
 
+    /**
+     * 相关处理委托给 {@code executor.shutdown}。
+     *
+     * @see org.apache.dubbo.common.resource.Disposable#destroy
+     */
     @Override
     public void destroy() {
         if (executor != null) {

@@ -96,7 +96,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.xds.registry.XdsServiceDiscovery} 的测试。
+ * 可从 {@code normalServiceRegistryDispatcherLoadsTheNativeXdsRegistry} 查看测试输入和断言。
+ */
 class XdsServiceDiscoveryTest {
+    /**
+     * 本用例执行 {@code registry.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void normalServiceRegistryDispatcherLoadsTheNativeXdsRegistry() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -124,6 +131,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocol.export}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void metadataAndBusinessCallsUseRealTripleThroughTheNativeRegistryAndDirectory() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -234,6 +244,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code reference.setPath}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void eachInstanceSuppliesItsOwnMetadataWithoutRevisionsAndEmptyRemovesAddresses() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -309,6 +322,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code discovery.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void metadataCompletingAfterRemovalCannotResurrectAnEndpoint() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -354,6 +370,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code discovery.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void aFailedRefreshKeepsOnlyUnexpiredSameInstanceMetadata() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -389,6 +408,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void targetIncludesProtocolPortAndCanonicalKubernetesHostname() {
         assertEquals(
@@ -409,9 +431,17 @@ class XdsServiceDiscoveryTest {
     }
 
     public interface Business {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String hello(String value);
     }
 
+    /**
+     * 本例涉及 {@code framework.destroy}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void oneInstanceSuccessCannotEraseAnotherInstancesMetadataDenial() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -454,6 +484,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code KeyStoreException.class.getName}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void metadataTlsCausesAreSafeIsolatedImmutableAndClearedAfterRecovery() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -516,6 +549,9 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 验证 {@code XdsServiceDiscovery.failureCauses(null).isEmpty()} 为真。
+     */
     @Test
     void metadataCauseDiagnosticsBoundDeepChainsAndStopCycles() {
         Throwable deep = new KeyStoreException("private-key-secret");
@@ -531,6 +567,12 @@ class XdsServiceDiscoveryTest {
         assertTrue(XdsServiceDiscovery.failureCauses(null).isEmpty());
     }
 
+    /**
+     * 相关处理委托给 {@code info.getServices}。
+     *
+     * @param name 名称
+     * @return 服务元数据
+     */
     private static MetadataInfo metadata(String name) {
         MetadataInfo info = new MetadataInfo("provider-app");
         MetadataInfo.ServiceInfo service =
@@ -540,6 +582,13 @@ class XdsServiceDiscoveryTest {
         return info;
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param app 应用
+     * @param name 名称
+     * @return 本次操作得到的 URL
+     */
     private static URL reference(ApplicationModel app, String name) {
         return URL.valueOf(
                         "consumer://localhost/" + name
@@ -547,6 +596,12 @@ class XdsServiceDiscoveryTest {
                 .setScopeModel(app);
     }
 
+    /**
+     * 新建并返回 {@code NotifyListener}。通知监听器。
+     *
+     * @param consumer 消费者
+     * @param queue 队列
+     */
     private static NotifyListener notifyListener(URL consumer, BlockingQueue<List<URL>> queue) {
         return new NotifyListener() {
             public void notify(List<URL> urls) {
@@ -559,6 +614,12 @@ class XdsServiceDiscoveryTest {
         };
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     *
+     * @param queue 队列
+     * @param empty 空值
+     */
     private static List<URL> takeMatching(BlockingQueue<List<URL>> queue, boolean empty) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (System.nanoTime() < deadline) {
@@ -572,6 +633,9 @@ class XdsServiceDiscoveryTest {
         throw new AssertionError("No matching address notification");
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) {
@@ -580,6 +644,12 @@ class XdsServiceDiscoveryTest {
         assertTrue(condition.getAsBoolean());
     }
 
+    /**
+     * 相关处理委托给 {@code discovery.inspectTargets}。
+     *
+     * @param discovery 发现
+     * @param target 目标
+     */
     private static XdsServiceDiscovery.TargetStatus status(XdsServiceDiscovery discovery, String target) {
         try {
             return discovery.inspectTargets().get(5, TimeUnit.SECONDS).get(target);
@@ -588,34 +658,67 @@ class XdsServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Ads}，以 {@code AggregatedDiscoveryServiceGrpc.AggregatedDiscoveryServiceImplBase} 作为协作契约。
+     */
     static class Ads extends AggregatedDiscoveryServiceGrpc.AggregatedDiscoveryServiceImplBase
             implements AutoCloseable {
+        /** 测试使用的服务端。 */
         final Server server;
+
+        /** 测试使用的名称集合。 */
         final Map<String, List<String>> names = new ConcurrentHashMap<>();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger version = new AtomicInteger();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger rejected = new AtomicInteger();
+
         volatile String lastRejection;
+
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch emptyAccepted = new CountDownLatch(1);
+
+        /** 由 {@link #streamAggregatedResources} 更新的状态。 */
         volatile StreamObserver<DiscoveryResponse> response;
+
+        /** 测试使用的端点集合。 */
         volatile ClusterLoadAssignment endpoints;
+
         int workloadPort = 17070;
         volatile RouteConfiguration routeOverride;
+
+        /** 测试使用的监听器超时时间。 */
         volatile Duration listenerTimeout;
+
         final Map<String, Integer> clusterPorts = new ConcurrentHashMap<>();
         final Map<String, RouteConfiguration> listenerRoutes = new ConcurrentHashMap<>();
+
+        /** 测试使用的路由资源集合。 */
         final Map<String, RouteConfiguration> routeResources = new ConcurrentHashMap<>();
+
         final Map<String, Listener> listenerOverrides = new ConcurrentHashMap<>();
         final Map<String, Cluster> clusterOverrides = new ConcurrentHashMap<>();
         final Map<String, ClusterLoadAssignment> clusterAssignments = new ConcurrentHashMap<>();
         final Set<String> emptyClusters = ConcurrentHashMap.newKeySet();
         List<String> clusters = Collections.singletonList("outbound|7070||echo.test.svc.cluster.local");
 
+        /**
+         * 使用{@code additional} 创建 {@code Ads}。
+         */
         Ads(BindableService... additional) throws Exception {
             NettyServerBuilder builder = NettyServerBuilder.forPort(0).addService(this);
             for (BindableService service : additional) builder.addService(service);
             server = builder.build().start();
         }
 
+        /**
+         * 相关处理委托给 {@code server.getPort}。
+         *
+         * @param application 应用
+         * @return 本次操作得到的 URL
+         */
         URL registry(ApplicationModel application) {
             String bootstrap = "{\"xds_servers\":[{\"server_uri\":\"localhost:" + server.getPort()
                     + "\",\"channel_creds\":[{\"type\":\"insecure\"}],\"server_features\":[\"xds_v3\"]}],\"node\":{\"id\":\"test\"}}";
@@ -624,6 +727,9 @@ class XdsServiceDiscoveryTest {
                     .setScopeModel(application);
         }
 
+        /**
+         * 将 {@code observer} 保存到字段 {@code response}。
+         */
         @Override
         public StreamObserver<DiscoveryRequest> streamAggregatedResources(StreamObserver<DiscoveryResponse> observer) {
             response = observer;
@@ -653,6 +759,9 @@ class XdsServiceDiscoveryTest {
             };
         }
 
+        /**
+         * 相关处理委托给 {@code names.replaceAll}。
+         */
         private synchronized void released(StreamObserver<DiscoveryResponse> observer) {
             if (response == observer) {
                 // Stream cancellation releases every subscription even if its final request was not delivered.
@@ -661,6 +770,9 @@ class XdsServiceDiscoveryTest {
             }
         }
 
+        /**
+         * 内部调用 {@link #send}。
+         */
         synchronized void endpoints(String... hosts) {
             LocalityLbEndpoints.Builder locality = LocalityLbEndpoints.newBuilder();
             for (String host : hosts) {
@@ -678,6 +790,12 @@ class XdsServiceDiscoveryTest {
             send(XdsResourceType.EDS.getTypeUrl());
         }
 
+        /**
+         * {@code response == null || names.get(type) == null || names.get(type).isEmpty()} 成立时直接结束处理。
+         * 相关处理委托给 {@code action.setCluster}。
+         *
+         * @param type 类型
+         */
         synchronized void send(String type) {
             if (response == null || names.get(type) == null || names.get(type).isEmpty()) {
                 return;
@@ -793,6 +911,10 @@ class XdsServiceDiscoveryTest {
             response.onNext(update.build());
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code server.shutdownNow().awaitTermination(5, TimeUnit.SECONDS)}。
+         */
         public void close() throws Exception {
             server.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
         }

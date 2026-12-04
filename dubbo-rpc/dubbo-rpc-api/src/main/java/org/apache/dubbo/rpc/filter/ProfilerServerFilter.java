@@ -42,12 +42,26 @@ import static org.apache.dubbo.common.constants.CommonConstants.PROVIDER;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_TIMEOUT_RESPONSE;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code profiler-server} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ */
 @Activate(group = PROVIDER, order = Integer.MIN_VALUE)
 public class ProfilerServerFilter implements Filter, BaseFilter.Listener {
+    /** 参数键，取值为 {@code "client_ip"}。 */
     private static final String CLIENT_IP_KEY = "client_ip";
+
+    /** 记录 ProfilerServerFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ProfilerServerFilter.class);
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         if (ProfilerSwitch.isEnableSimpleProfiler()) {
@@ -66,17 +80,36 @@ public class ProfilerServerFilter implements Filter, BaseFilter.Listener {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。内部调用 {@link #afterInvoke}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         afterInvoke(invoker, invocation);
         addAdaptiveResponse(appResponse, invocation);
     }
 
+    /**
+     * 处理错误。具体调用 {@code afterInvoke(invoker, invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         afterInvoke(invoker, invocation);
     }
 
+    /**
+     * 内部调用 {@link #dumpIfNeed}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     private void afterInvoke(Invoker<?> invoker, Invocation invocation) {
         if (ProfilerSwitch.isEnableSimpleProfiler()) {
             Object fromInvocation = invocation.get(Profiler.PROFILER_KEY);
@@ -89,6 +122,12 @@ public class ProfilerServerFilter implements Filter, BaseFilter.Listener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code appResponse.setAttachment}。
+     *
+     * @param appResponse 应用响应
+     * @param invocation 本次调用描述
+     */
     private void addAdaptiveResponse(Result appResponse, Invocation invocation) {
         String adaptiveLoadAttachment = invocation.getAttachment(Constants.ADAPTIVE_LOADBALANCE_ATTACHMENT_KEY);
         if (StringUtils.isNotEmpty(adaptiveLoadAttachment)) {
@@ -106,6 +145,12 @@ public class ProfilerServerFilter implements Filter, BaseFilter.Listener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code RpcUtils.convertToNumber}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     private void dumpIfNeed(Invoker<?> invoker, Invocation invocation, ProfilerEntry profiler) {
         Long timeout = RpcUtils.convertToNumber(invocation.getObjectAttachmentWithoutConvert(TIMEOUT_KEY));
 

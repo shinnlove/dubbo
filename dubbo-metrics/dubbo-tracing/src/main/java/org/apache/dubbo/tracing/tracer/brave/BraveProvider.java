@@ -43,20 +43,38 @@ import io.micrometer.tracing.brave.bridge.W3CPropagation;
 import static org.apache.dubbo.tracing.utils.ObservationConstants.DEFAULT_APPLICATION_NAME;
 import static org.apache.dubbo.tracing.utils.ObservationSupportUtil.isSupportBraveURLSender;
 
+/**
+ * 分布式追踪中的 {@code BraveProvider}。
+ * 承接 {@link org.apache.dubbo.tracing.tracer.TracerProvider} 的约定。
+ */
 public class BraveProvider implements TracerProvider {
 
+    /** 记录 BraveProvider 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(BraveProvider.class);
 
     private static final BraveBaggageManager BRAVE_BAGGAGE_MANAGER = new BraveBaggageManager();
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 在 {@link #getSpanHandlers} 中通过 {@code getTracingExporter} 访问的 {@code TracingConfig}。 */
     private final TracingConfig tracingConfig;
 
+    /**
+     * 构造时保存应用作用域模型、{@code tracingConfig}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public BraveProvider(ApplicationModel applicationModel, TracingConfig tracingConfig) {
         this.applicationModel = applicationModel;
         this.tracingConfig = tracingConfig;
     }
 
+    /**
+     * 内部调用 {@link #getSpanHandlers}。
+     *
+     * @see org.apache.dubbo.tracing.tracer.TracerProvider#getTracer
+     */
     @Override
     public Tracer getTracer() {
         // [Brave component] SpanHandler is a component that gets called when a span is finished.
@@ -101,6 +119,9 @@ public class BraveProvider implements TracerProvider {
         return new BraveTracer(braveTracer, bridgeContext, BRAVE_BAGGAGE_MANAGER);
     }
 
+    /**
+     * {@code !isSupportBraveURLSender()} 成立时返回 {@code res}。通过 {@code res} 追加条目。
+     */
     private List<brave.handler.SpanHandler> getSpanHandlers() {
         ExporterConfig exporterConfig = tracingConfig.getTracingExporter();
         List<brave.handler.SpanHandler> res = new ArrayList<>();
@@ -115,10 +136,17 @@ public class BraveProvider implements TracerProvider {
         return res;
     }
 
+    /**
+     * 结果取自 {@code brave.sampler.Sampler.create(tracingConfig.getSampling().getProbability())}。
+     */
     private brave.sampler.Sampler getSampler() {
         return brave.sampler.Sampler.create(tracingConfig.getSampling().getProbability());
     }
 
+    /**
+     * {@code !enabled} 成立时返回 {@code Optional.empty()}。
+     * 相关处理委托给 {@code tracingConfig.getBaggage}。
+     */
     private Optional<brave.baggage.CorrelationScopeCustomizer> correlationFieldsCorrelationScopeCustomizer() {
         BaggageConfig.Correlation correlation = tracingConfig.getBaggage().getCorrelation();
         boolean enabled = correlation.isEnabled();
@@ -136,14 +164,24 @@ public class BraveProvider implements TracerProvider {
         });
     }
 
+    /**
+     * 内部调用 {@link #correlationFieldsCorrelationScopeCustomizer}。
+     */
     private brave.propagation.CurrentTraceContext.ScopeDecorator correlationScopeDecorator() {
         brave.baggage.CorrelationScopeDecorator.Builder builder = brave.context.slf4j.MDCScopeDecorator.newBuilder();
         correlationFieldsCorrelationScopeCustomizer().ifPresent((customizer) -> customizer.customize(builder));
         return builder.build();
     }
 
+    /**
+     * 分布式追踪中的工厂。
+     */
     static class PropagatorFactory {
 
+        /**
+         * {@code baggageConfig == null || !baggageConfig.getEnabled()} 成立时返回 {@code getPropagationFactoryWithoutBaggage(tracingConfig)}。
+         * 内部调用 {@link #getPropagationFactoryWithoutBaggage}。
+         */
         public static brave.propagation.Propagation.Factory getPropagationFactory(TracingConfig tracingConfig) {
             BaggageConfig baggageConfig = tracingConfig.getBaggage();
             if (baggageConfig == null || !baggageConfig.getEnabled()) {
@@ -152,6 +190,10 @@ public class BraveProvider implements TracerProvider {
             return getPropagationFactoryWithBaggage(tracingConfig);
         }
 
+        /**
+         * {@code PropagationType.W3C == propagationType} 成立时返回 {@code new io.micrometer.tracing.brave.bridge.W3CPropagation()}。
+         * 相关处理委托给 {@code PropagationType.forValue}。
+         */
         private static brave.propagation.Propagation.Factory getPropagationFactoryWithoutBaggage(
                 TracingConfig tracingConfig) {
             PropagationType propagationType =
@@ -166,6 +208,9 @@ public class BraveProvider implements TracerProvider {
             }
         }
 
+        /**
+         * 内部调用 {@link #getBaggageFactoryBuilder}。
+         */
         private static brave.propagation.Propagation.Factory getPropagationFactoryWithBaggage(
                 TracingConfig tracingConfig) {
             PropagationType propagationType =
@@ -182,6 +227,11 @@ public class BraveProvider implements TracerProvider {
             return getBaggageFactoryBuilder(delegate, tracingConfig).build();
         }
 
+        /**
+         * 内部调用 {@link #getBaggagePropagationCustomizers}。
+         *
+         * @param delegate 委托对象
+         */
         private static brave.baggage.BaggagePropagation.FactoryBuilder getBaggageFactoryBuilder(
                 brave.propagation.Propagation.Factory delegate, TracingConfig tracingConfig) {
             brave.baggage.BaggagePropagation.FactoryBuilder builder =
@@ -191,6 +241,9 @@ public class BraveProvider implements TracerProvider {
             return builder;
         }
 
+        /**
+         * 内部调用 {@link #remoteFieldsBaggagePropagationCustomizer}。
+         */
         private static List<brave.baggage.BaggagePropagationCustomizer> getBaggagePropagationCustomizers(
                 TracingConfig tracingConfig) {
             List<brave.baggage.BaggagePropagationCustomizer> res = new ArrayList<>();

@@ -27,10 +27,19 @@ import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporterBuilder;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
 
 /**
+ * 分布式追踪中的 {@code OTlpSpanExporter}。可从 {@code getSpanExporter} 查看具体处理。
+ *
  * OTlp span exporter for OTel.
  */
 public class OTlpSpanExporter {
 
+    /**
+     * 读取跨度导出句柄。
+     * {@code externalOTlpGrpcSpanExporter}有值时返回 {@code externalOTlpGrpcSpanExporter}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 跨度导出句柄
+     */
     public static SpanExporter getSpanExporter(
             ApplicationModel applicationModel, ExporterConfig.OtlpConfig otlpConfig) {
         OtlpGrpcSpanExporter externalOTlpGrpcSpanExporter =

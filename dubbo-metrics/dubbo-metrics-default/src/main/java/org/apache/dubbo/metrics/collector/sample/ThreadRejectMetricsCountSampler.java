@@ -27,12 +27,29 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.apache.dubbo.metrics.model.MetricsCategory.THREAD_POOL;
 
+/**
+ * 运行指标采集中的{@code ThreadRejectMetricsCountSampler}。
+ * 承接 {@link org.apache.dubbo.metrics.collector.sample.MetricsNameCountSampler} 的约定。
+ */
 public class ThreadRejectMetricsCountSampler extends MetricsNameCountSampler<String, String, ThreadPoolRejectMetric> {
 
+    /**
+     * 将 {@code collector, THREAD_POOL, MetricsKey.THREAD_POOL_THREAD_REJECT_COUNT} 传给父类构造器。
+     *
+     * @param collector 采集器
+     */
     public ThreadRejectMetricsCountSampler(DefaultMetricsCollector collector) {
         super(collector, THREAD_POOL, MetricsKey.THREAD_POOL_THREAD_REJECT_COUNT);
     }
 
+    /**
+     * 相关处理委托给 {@code metricsKey.getNameByType}。
+     *
+     * @param metric 指标
+     * @param count 数量
+     * @param metricsKey 指标键
+     * @see org.apache.dubbo.metrics.collector.sample.MetricsNameCountSampler#provideMetricsSample
+     */
     @Override
     protected MetricSample provideMetricsSample(
             ThreadPoolRejectMetric metric, AtomicLong count, MetricsKey metricsKey, MetricsCategory metricsCategory) {
@@ -45,6 +62,11 @@ public class ThreadRejectMetricsCountSampler extends MetricsNameCountSampler<Str
                 AtomicLong::get);
     }
 
+    /**
+     * 相关处理委托给 {@code sampleConfigure.configureMetrics}。
+     *
+     * @see org.apache.dubbo.metrics.collector.sample.SimpleMetricsCountSampler#countConfigure
+     */
     @Override
     protected void countConfigure(
             MetricsCountSampleConfigurer<String, String, ThreadPoolRejectMetric> sampleConfigure) {

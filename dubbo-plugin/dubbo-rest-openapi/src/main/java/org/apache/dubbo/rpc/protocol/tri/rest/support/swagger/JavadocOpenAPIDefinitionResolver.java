@@ -54,12 +54,26 @@ import com.github.therapi.runtimejavadoc.RuntimeJavadoc;
 import com.github.therapi.runtimejavadoc.internal.MethodSignature;
 import com.github.therapi.runtimejavadoc.internal.RuntimeJavadocHelper;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code resolver-javadoc} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = -10000, onClass = "com.github.therapi.runtimejavadoc.RuntimeJavadoc")
 public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolver, OpenAPISchemaResolver {
 
+    /** 缓存。 */
     private final LRUCache<Class<?>, WeakReference<ClassJavadocWrapper>> cache = new LRUCache<>(128);
+
+    /** 在 {@link #populateComment} 中通过 {@code format} 访问的 {@code CommentFormatter}。 */
     private final CommentFormatter formatter = new CommentFormatter();
 
+    /**
+     * 打开API为空时返回 {@code null}。内部调用 {@link #getClassJavadoc}。
+     *
+     * @param openAPI 打开API
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public OpenAPI resolve(OpenAPI openAPI, ServiceMeta serviceMeta, OpenAPIChain chain) {
         openAPI = chain.resolve(openAPI, serviceMeta);
@@ -85,11 +99,24 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
         return openAPI;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public Collection<HttpMethods> resolve(PathItem pathItem, MethodMeta methodMeta, OperationContext context) {
         return null;
     }
 
+    /**
+     * {@code operation}为空时返回 {@code null}。内部调用 {@link #getClassJavadoc}。
+     *
+     * @param ctx 当前上下文
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver
+     */
     @Override
     public Operation resolve(Operation operation, MethodMeta methodMeta, OperationContext ctx, OperationChain chain) {
         operation = chain.resolve(operation, methodMeta, ctx);
@@ -129,6 +156,14 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
         return operation;
     }
 
+    /**
+     * 模式定义为空时返回 {@code null}。内部调用 {@link #getClassJavadoc}。
+     *
+     * @param parameter 参数
+     * @param context 上下文
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public Schema resolve(ParameterMeta parameter, SchemaContext context, SchemaChain chain) {
         Schema schema = chain.resolve(parameter, context);
@@ -190,6 +225,11 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
         return schema;
     }
 
+    /**
+     * 通过 {@code cache} 记录键值映射。
+     *
+     * @param clazz Java类型
+     */
     private ClassJavadocWrapper getClassJavadoc(Class<?> clazz) {
         WeakReference<ClassJavadocWrapper> ref = cache.get(clazz);
         ClassJavadocWrapper javadoc = ref == null ? null : ref.get();
@@ -200,6 +240,9 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
         return javadoc;
     }
 
+    /**
+     * {@code comment}为空时直接结束处理。内部调用 {@link #getFirstSentence}。
+     */
     private void populateComment(Comment comment, Consumer<String> sConsumer, Consumer<String> dConsumer) {
         if (comment == null) {
             return;
@@ -219,6 +262,12 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
         dConsumer.accept(description);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(text)} 成立时返回 {@code text}。
+     * 相关处理委托给 {@code text.indexOf}。
+     *
+     * @param text 文本
+     */
     private static String getFirstSentence(String text) {
         if (StringUtils.isEmpty(text)) {
             return text;
@@ -244,14 +293,24 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
         return text;
     }
 
+    /**
+     * Triple 协议调用中的包装器。内部持有 {@code javadoc}。
+     */
     private static final class ClassJavadocWrapper {
 
         private static final Map<Field, Field> MAPPING = new LinkedHashMap<>();
         private static Field PARAMS;
 
+        /** 在 {@link #isEmpty} 中通过 {@code isEmpty} 访问的 {@code ClassJavadoc}。 */
         public final ClassJavadoc javadoc;
+
+        /** 字段集合的索引，映射类型为 {@code Map<String, FieldJavadoc>}。 */
         public Map<String, FieldJavadoc> fields;
+
+        /** 方法集合的索引，映射类型为 {@code Map<MethodSignature, MethodJavadoc>}。 */
         public Map<MethodSignature, MethodJavadoc> methods;
+
+        /** {@code recordComponents}的索引，映射类型为 {@code Map<String, ParamJavadoc>}。 */
         public Map<String, ParamJavadoc> recordComponents;
 
         static {
@@ -273,6 +332,9 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
             }
         }
 
+        /**
+         * 构造时保存{@code javadoc}。
+         */
         public ClassJavadocWrapper(ClassJavadoc javadoc) {
             this.javadoc = javadoc;
             try {
@@ -283,14 +345,28 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
             }
         }
 
+        /**
+         * 判断空值条件是否成立。判定条件为 {@code javadoc.isEmpty()}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isEmpty() {
             return javadoc.isEmpty();
         }
 
+        /**
+         * 结果取自 {@code javadoc.getComment()}。
+         */
         public Comment getClassComment() {
             return javadoc.getComment();
         }
 
+        /**
+         * 读取字段。字段集合为空时返回 {@code null}。
+         *
+         * @param field 字段
+         * @return 字段
+         */
         public FieldJavadoc getField(Field field) {
             if (fields == null) {
                 return null;
@@ -299,6 +375,12 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
             return fieldJavadoc == null || fieldJavadoc.isEmpty() ? null : fieldJavadoc;
         }
 
+        /**
+         * 读取方法。方法集合为空时返回 {@code null}。
+         *
+         * @param method 方法
+         * @return 方法
+         */
         public MethodJavadoc getMethod(Method method) {
             if (methods == null) {
                 return null;
@@ -317,6 +399,13 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
             return null;
         }
 
+        /**
+         * 读取参数。方法集合为空时返回 {@code null}。
+         *
+         * @param method 方法
+         * @param name 名称
+         * @return 参数
+         */
         @SuppressWarnings("unchecked")
         public Comment getParameter(Method method, String name) {
             if (methods == null) {
@@ -337,6 +426,11 @@ public class JavadocOpenAPIDefinitionResolver implements OpenAPIDefinitionResolv
             return null;
         }
 
+        /**
+         * 返回路径中使用 {@code recordComponents == null ? null : recordComponents.get(name)} 作为结果。
+         *
+         * @param name 名称
+         */
         public ParamJavadoc getRecordComponent(String name) {
             return recordComponents == null ? null : recordComponents.get(name);
         }

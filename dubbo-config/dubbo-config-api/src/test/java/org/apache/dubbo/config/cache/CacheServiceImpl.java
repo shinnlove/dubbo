@@ -19,12 +19,20 @@ package org.apache.dubbo.config.cache;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 测试使用的 {@code CacheServiceImpl}，以 {@link org.apache.dubbo.config.cache.CacheService} 作为协作契约。
+ *
  * ValidationServiceImpl
  */
 public class CacheServiceImpl implements CacheService {
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private final AtomicInteger i = new AtomicInteger();
 
+    /**
+     * 查找缓存。执行期间递增 {@code i}。
+     *
+     * @param id 标识
+     */
     public String findCache(String id) {
         return "request: " + id + ", response: " + i.getAndIncrement();
     }

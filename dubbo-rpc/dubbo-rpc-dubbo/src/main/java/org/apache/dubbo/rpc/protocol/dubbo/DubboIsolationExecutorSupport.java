@@ -28,19 +28,38 @@ import org.apache.dubbo.rpc.model.FrameworkServiceRepository;
 import org.apache.dubbo.rpc.model.ProviderModel;
 import org.apache.dubbo.rpc.model.ServiceModel;
 
+/**
+ * 经典 Dubbo 协议调用中的 {@code DubboIsolationExecutorSupport}。
+ * 承接 {@link org.apache.dubbo.rpc.executor.AbstractIsolationExecutorSupport} 的约定。
+ */
 public class DubboIsolationExecutorSupport extends AbstractIsolationExecutorSupport {
+    /** 记录 DubboIsolationExecutorSupport 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboIsolationExecutorSupport.class);
 
+    /** 框架服务仓库。 */
     private final FrameworkServiceRepository frameworkServiceRepository;
+
+    /** Dubbo协议。 */
     private final DubboProtocol dubboProtocol;
 
+    /**
+     * 使用URL 创建 {@code DubboIsolationExecutorSupport}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public DubboIsolationExecutorSupport(URL url) {
         super(url);
         frameworkServiceRepository = url.getOrDefaultFrameworkModel().getServiceRepository();
         dubboProtocol = DubboProtocol.getDubboProtocol(url.getOrDefaultFrameworkModel());
     }
 
+    /**
+     * 读取提供者模型。{@code !(data instanceof Request)} 成立时返回 {@code null}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.rpc.executor.AbstractIsolationExecutorSupport#getProviderModel
+     */
     @Override
     protected ProviderModel getProviderModel(Object data) {
         if (!(data instanceof Request)) {

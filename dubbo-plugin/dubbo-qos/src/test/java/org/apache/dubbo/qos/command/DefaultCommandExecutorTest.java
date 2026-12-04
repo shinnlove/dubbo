@@ -28,7 +28,14 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.qos.command.DefaultCommandExecutor} 的测试。
+ * 可从 {@code testExecute1} 查看测试输入和断言。
+ */
 class DefaultCommandExecutorTest {
+    /**
+     * 验证该场景会抛出 {@code NoSuchCommandException.class} 对应的异常。
+     */
     @Test
     void testExecute1() {
         Assertions.assertThrows(NoSuchCommandException.class, () -> {
@@ -37,6 +44,9 @@ class DefaultCommandExecutorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code executor.execute}。同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testExecute2() throws Exception {
         DefaultCommandExecutor executor = new DefaultCommandExecutor(FrameworkModel.defaultModel());
@@ -49,6 +59,9 @@ class DefaultCommandExecutorTest {
         assertThat(result, equalTo("greeting dubbo"));
     }
 
+    /**
+     * 本例涉及 {@code QosConfiguration.builder}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void shouldNotThrowPermissionDenyException_GivenPermissionConfigAndMatchDefaultPUBLICCmdPermissionLevel() {
         DefaultCommandExecutor executor = new DefaultCommandExecutor(FrameworkModel.defaultModel());
@@ -57,6 +70,9 @@ class DefaultCommandExecutorTest {
         Assertions.assertDoesNotThrow(() -> executor.execute(commandContext));
     }
 
+    /**
+     * 本例涉及 {@code QosConfiguration.builder}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void shouldNotThrowPermissionDenyException_GivenPermissionConfigAndNotMatchCmdPermissionLevel() {
         DefaultCommandExecutor executor = new DefaultCommandExecutor(FrameworkModel.defaultModel());

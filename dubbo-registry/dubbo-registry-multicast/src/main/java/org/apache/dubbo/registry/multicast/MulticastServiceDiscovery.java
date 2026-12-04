@@ -26,23 +26,55 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 服务注册与发现中的 {@code MulticastServiceDiscovery}。
+ * 承接 {@link org.apache.dubbo.registry.client.AbstractServiceDiscovery} 的约定。
+ * 主要处理入口为 {@code doRegister}。
+ *
  * TODO: make multicast protocol support Service Discovery
  */
 public class MulticastServiceDiscovery extends AbstractServiceDiscovery {
+    /**
+     * 将 {@code applicationModel, registryURL} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public MulticastServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         super(applicationModel, registryURL);
     }
 
+    /**
+     * 将 {@code serviceName, registryURL} 传给父类构造器。
+     *
+     * @param serviceName 服务名
+     * @param registryURL 注册中心URL
+     */
     public MulticastServiceDiscovery(String serviceName, URL registryURL) {
         super(serviceName, registryURL);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doDestroy
+     */
     @Override
     public void doDestroy() throws Exception {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doRegister
+     */
     @Override
     public void doRegister(ServiceInstance serviceInstance) throws RuntimeException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUpdate
+     */
     @Override
     public void doUpdate(ServiceInstance oldServiceInstance, ServiceInstance newServiceInstance)
             throws RuntimeException {}
@@ -52,16 +84,32 @@ public class MulticastServiceDiscovery extends AbstractServiceDiscovery {
         this.serviceInstance = null;
     }
 
+    /**
+     * 读取服务集合。结果取自 {@code Collections.singleton("Unsupported Operation")}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getServices
+     */
     @Override
     public Set<String> getServices() {
         return Collections.singleton("Unsupported Operation");
     }
 
+    /**
+     * 读取实例集合。该实现固定返回 {@code null}。
+     *
+     * @param serviceName 服务名
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getInstances
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) throws NullPointerException {
         return null;
     }
 
+    /**
+     * 读取URL。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#getUrl
+     */
     @Override
     public URL getUrl() {
         return registryURL;

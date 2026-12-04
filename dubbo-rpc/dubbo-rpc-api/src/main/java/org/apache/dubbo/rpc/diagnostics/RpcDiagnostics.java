@@ -38,17 +38,33 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
-/** Local call/attempt evidence. Stores identifiers and scalar summaries, never arguments or results. */
+/**
+ * RPC 调用中的 {@code RpcDiagnostics}。可从 {@code start} 查看具体处理。
+ *
+ * Local call/attempt evidence. Stores identifiers and scalar summaries, never arguments or results.
+ */
 public final class RpcDiagnostics {
+    /** 字符串常量，取值为 {@code "dubbo-diagnostic-call-id"}。 */
     public static final String CALL_ID = "dubbo-diagnostic-call-id";
+
+    /** 字符串常量，取值为 {@code "dubbo-diagnostic-attempt-id"}。 */
     public static final String ATTEMPT_ID = "dubbo-diagnostic-attempt-id";
+
     private static final String LOCAL_CODEC_ID = RpcDiagnostics.class.getName() + ".codec-id";
     private static final String LOCAL_CALL = RpcDiagnostics.class.getName() + ".call";
     private static final String LOCAL_ATTEMPT = RpcDiagnostics.class.getName() + ".attempt";
 
     private RpcDiagnostics() {}
 
-    /** Returns only a newly owned call; nested clusters reuse the existing call. */
+    /**
+     * {@code url == null || invocation == null} 成立时返回 {@code null}。
+     * 内部调用 {@link #call}。
+     *
+     * Returns only a newly owned call; nested clusters reuse the existing call.
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     public static Call start(URL url, Invocation invocation, String side) {
         if (url == null || invocation == null) {
             return null;
@@ -60,6 +76,12 @@ public final class RpcDiagnostics {
         return start(DiagnosticRecorder.get(url.getOrDefaultApplicationModel()), url.getServiceKey(), invocation, side);
     }
 
+    /**
+     * 本次调用描述为空时返回 {@code null}。内部调用 {@link #call}。
+     *
+     * @param service 服务
+     * @param invocation 本次调用描述
+     */
     public static Call start(DiagnosticRecorder recorder, String service, Invocation invocation, String side) {
         if (invocation == null) {
             return null;
@@ -110,7 +132,14 @@ public final class RpcDiagnostics {
         return call;
     }
 
-    /** Detached identity for codecs and header filters before a provider invocation starts. */
+    /**
+     * 准备提供者。{@code !recorder.isEnabled()} 成立时返回 {@code null}。
+     *
+     * Detached identity for codecs and header filters before a provider invocation starts.
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     public static DiagnosticSpan prepareProvider(URL url, Invocation invocation) {
         DiagnosticRecorder recorder = DiagnosticRecorder.get(url.getOrDefaultApplicationModel());
         if (!recorder.isEnabled()) {
@@ -158,6 +187,12 @@ public final class RpcDiagnostics {
         }
     }
 
+    /**
+     * 通过 {@code call} 完成等待结果。
+     *
+     * @param span 跨度
+     * @param error 错误
+     */
     public static void streamCompleted(DiagnosticSpan span, Throwable error) {
         Call call = span instanceof Attempt ? ((Attempt) span).call : span instanceof Call ? (Call) span : null;
         if (call != null) {
@@ -169,11 +204,23 @@ public final class RpcDiagnostics {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code value instanceof Call ? (Call) value : null} 作为结果。
+     *
+     * @param invocation 本次调用描述
+     */
     public static Call call(Invocation invocation) {
         Object value = invocation == null ? null : invocation.get(LOCAL_CALL);
         return value instanceof Call ? (Call) value : null;
     }
 
+    /**
+     * 内部调用 {@link #call}。
+     *
+     * @param invocation 本次调用描述
+     * @param traceId 跟踪标识
+     * @param spanId 跨度标识
+     */
     public static void correlate(Invocation invocation, String traceId, String spanId) {
         if (traceId == null
                 || !traceId.matches("[a-fA-F0-9]{16,32}")
@@ -190,6 +237,11 @@ public final class RpcDiagnostics {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code safe.accept}。
+     *
+     * @param result 结果
+     */
     public static void whenComplete(Result result, BiConsumer<Result, Throwable> observer) {
         BiConsumer<Result, Throwable> safe = (response, error) -> {
             try {
@@ -209,11 +261,24 @@ public final class RpcDiagnostics {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code invocation.put(LOCAL_CALL, previous)}。
+     *
+     * @param invocation 本次调用描述
+     * @param previous 上一个
+     */
     public static void restore(Invocation invocation, Call previous) {
         invocation.put(LOCAL_CALL, previous);
     }
 
-    /** Concurrent attempts share call identity but own mutable attachments and attributes. */
+    /**
+     * {@code call(invocation) == null} 成立时返回 {@code invocation}。
+     * 内部调用 {@link #call}。
+     *
+     * Concurrent attempts share call identity but own mutable attachments and attributes.
+     *
+     * @param invocation 本次调用描述
+     */
     public static Invocation copyForAttempt(Invocation invocation) {
         if (call(invocation) == null) {
             return invocation;
@@ -236,6 +301,11 @@ public final class RpcDiagnostics {
                 invocation instanceof RpcInvocation ? ((RpcInvocation) invocation).getInvokeMode() : null);
     }
 
+    /**
+     * 内部调用 {@link #call}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static DiagnosticSpan span(Invocation invocation) {
         Call call = call(invocation);
         if (call != null && call.side.equals("provider")) {
@@ -245,11 +315,23 @@ public final class RpcDiagnostics {
         return attempt == null ? call : attempt;
     }
 
+    /**
+     * 返回路径中使用 {@code value instanceof DiagnosticSpan ? (DiagnosticSpan) value : null} 作为结果。
+     *
+     * @param invocation 本次调用描述
+     */
     public static DiagnosticSpan attempt(Invocation invocation) {
         Object value = invocation == null ? null : invocation.get(LOCAL_ATTEMPT);
         return value instanceof DiagnosticSpan ? (DiagnosticSpan) value : null;
     }
 
+    /**
+     * {@code url == null || invocation == null} 成立时返回 {@code null}。
+     * 内部调用 {@link #call}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     public static Attempt beginAttempt(URL url, Invocation invocation) {
         if (url == null || invocation == null) {
             return null;
@@ -265,11 +347,20 @@ public final class RpcDiagnostics {
         return attempt;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code DiagnosticSpan.observe(span(invocation), stage, outcome, reason, details)}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void stage(
             Invocation invocation, String stage, String outcome, String reason, Map<String, ?> details) {
         DiagnosticSpan.observe(span(invocation), stage, outcome, reason, details);
     }
 
+    /**
+     * 内部调用 {@link #call}。
+     */
     public static void route(
             Invocation invocation, String router, int input, int output, boolean force, boolean runtime) {
         Call call = call(invocation);
@@ -278,6 +369,9 @@ public final class RpcDiagnostics {
         }
     }
 
+    /**
+     * 内部调用 {@link #fields}。
+     */
     public static void codec(
             URL url, Invocation invocation, long requestId, String phase, Throwable error, int serializationId) {
         String service = invocation == null ? "" : invocation.getTargetServiceUniqueName();
@@ -322,6 +416,12 @@ public final class RpcDiagnostics {
         }
     }
 
+    /**
+     * {@code values.length == 0} 成立时返回 {@code Collections.emptyMap()}。
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param values 多个值
+     */
     public static Map<String, Object> fields(Object... values) {
         if (values.length == 0) {
             return Collections.emptyMap();
@@ -333,6 +433,11 @@ public final class RpcDiagnostics {
         return result;
     }
 
+    /**
+     * 错误为空时返回 {@code ""}。内部调用 {@link #unwrap}。
+     *
+     * @param throwable 异常对象
+     */
     public static String reason(Throwable throwable) {
         Throwable error = unwrap(throwable);
         if (error == null) {
@@ -378,6 +483,11 @@ public final class RpcDiagnostics {
         return "RPC_ERROR";
     }
 
+    /**
+     * 相关处理委托给 {@code error.getCause}。
+     *
+     * @param error 错误
+     */
     private static Throwable unwrap(Throwable error) {
         for (int index = 0;
                 index < 8
@@ -389,6 +499,11 @@ public final class RpcDiagnostics {
         return error;
     }
 
+    /**
+     * 值为空时返回 {@code ""}。相关处理委托给 {@code value.length}。
+     *
+     * @param value 值
+     */
     private static String bounded(String value) {
         if (value == null) {
             return "";
@@ -396,37 +511,88 @@ public final class RpcDiagnostics {
         return value.length() <= 1024 ? value : value.substring(0, 1024);
     }
 
+    /**
+     * 相关处理委托给 {@code value.matches}。
+     *
+     * @param value 值
+     */
     private static String safeId(String value) {
         return value != null && value.matches("[a-zA-Z0-9_.:-]{1,96}") ? value : "";
     }
 
+    /**
+     * RPC 调用中的 {@code Call}。
+     * 承接 {@link org.apache.dubbo.common.diagnostics.DiagnosticSpan} 的约定。
+     * 主要处理入口为 {@code route}。
+     */
     public static final class Call implements DiagnosticSpan {
+        /** 在 {@link #detailed} 中通过 {@code isDetailed} 访问的 {@code DiagnosticRecorder}。 */
         private final DiagnosticRecorder recorder;
+
+        /** 标识。保存 {@link #getId} 返回的值。 */
         private final String id;
+
+        /** 服务。 */
         private final String service;
+
+        /** 方法。 */
         private final String method;
+
+        /** 在 {@link #complete} 中通过 {@code equals} 访问的 {@code String}。 */
         private final String side;
+
         private final String parentCall;
         private final String parentAttempt;
+
+        /** 已启动。 */
         private final long started = System.nanoTime();
+
+        /** 由 {@link #complete} 查询的{@code AtomicInteger}。 */
         private final AtomicInteger attempts = new AtomicInteger();
+
+        /** 由 {@link #complete} 原子更新的{@code AtomicBoolean}。 */
         private final AtomicBoolean finished = new AtomicBoolean();
+
+        /** 由 {@link #stage} 更新的状态。 */
         private volatile String lastStage = "call.start";
+
+        /** 由 {@link #directory} 更新的状态。 */
         private volatile String firstZero = "";
+
+        /** 调用目录标识。由 {@link #directory} 更新的状态。 */
         private volatile String directoryId = "";
+
+        /** 地址版本。由 {@link #directory} 更新的状态。 */
         private volatile long addressVersion;
+
         private volatile boolean failedAttempt;
         private volatile boolean deferredCompletion;
         private volatile String lastPeer = "";
         private volatile String lastAttemptId = "";
+
+        /** 请求标识。 */
         private volatile Object requestId;
+
+        /** 超时毫秒数。 */
         private volatile Object timeoutMillis;
+
+        /** 跟踪标识。 */
         private volatile String traceId = "";
+
+        /** 跨度标识。 */
         private volatile String spanId = "";
+
+        /** 发现模式。 */
         private volatile String discoveryMode = "";
+
+        /** 在 {@link #complete} 中通过 {@code isEmpty} 访问的 {@code String}。 */
         private volatile String failureReason = "";
+
         private volatile String failureStage = "";
 
+        /**
+         * 构造时保存{@code recorder}、{@code side}、{@code parentCall}。
+         */
         private Call(
                 String preparedId,
                 DiagnosticRecorder recorder,
@@ -445,11 +611,21 @@ public final class RpcDiagnostics {
             stage("call.start", "pending", "", fields());
         }
 
+        /**
+         * 读取标识。
+         *
+         * @see org.apache.dubbo.common.diagnostics.DiagnosticSpan#getId
+         */
         @Override
         public String getId() {
             return id;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code recorder.isDetailed(service, method)}。
+         *
+         * @return 条件是否成立
+         */
         private boolean detailed() {
             return recorder.isDetailed(service, method);
         }
@@ -474,6 +650,11 @@ public final class RpcDiagnostics {
                     spanId);
         }
 
+        /**
+         * 内部调用 {@link #observeFailure}。
+         *
+         * @see org.apache.dubbo.common.diagnostics.DiagnosticSpan#stage
+         */
         @Override
         public void stage(String stage, String outcome, String reason, Map<String, ?> details) {
             lastStage = stage;
@@ -496,6 +677,14 @@ public final class RpcDiagnostics {
             }
         }
 
+        /**
+         * 内部调用 {@link #stage}。
+         *
+         * @param id 标识
+         * @param version 版本
+         * @param total 总数
+         * @param available 可用状态
+         */
         public void directory(String id, long version, int total, int available) {
             directoryId = id;
             addressVersion = version;
@@ -507,6 +696,14 @@ public final class RpcDiagnostics {
                     fields("directoryId", id, "addressVersion", version, "total", total, "available", available));
         }
 
+        /**
+         * 内部调用 {@link #stage}。
+         *
+         * @param router 路由器
+         * @param input 输入
+         * @param output 输出
+         * @param runtime 运行时
+         */
         private void route(String router, int input, int output, boolean force, boolean runtime) {
             if (input != 0 && output == 0 && firstZero.isEmpty()) {
                 firstZero = router;
@@ -523,6 +720,12 @@ public final class RpcDiagnostics {
                     + ", addressVersion=" + addressVersion;
         }
 
+        /**
+         * {@code deferredCompletion && error == null} 成立时直接结束处理。
+         * 内部调用 {@link #detailed}。
+         *
+         * @param error 错误
+         */
         public void complete(Throwable error) {
             if (deferredCompletion && error == null) {
                 return;
@@ -604,16 +807,38 @@ public final class RpcDiagnostics {
         }
     }
 
-    /** One physical invocation, independent of the logical call and other retry attempts. */
+    /**
+     * RPC 调用中的 {@code Attempt}。
+     * 承接 {@link org.apache.dubbo.common.diagnostics.DiagnosticSpan} 的约定。
+     *
+     * One physical invocation, independent of the logical call and other retry attempts.
+     */
     public static final class Attempt implements DiagnosticSpan {
+        /** 在 {@link #stage} 中通过 {@code observeFailure} 访问的 {@code Call}。 */
         private final Call call;
+
+        /** 标识。保存 {@link #getId} 返回的值。 */
         private final String id = DiagnosticRecorder.newId("attempt");
+
+        /** 下标。 */
         private final int index;
+
         private final String peer;
+
+        /** 已启动。 */
         private final long started = System.nanoTime();
+
+        /** 由 {@link #complete} 原子更新的{@code AtomicBoolean}。 */
         private final AtomicBoolean finished = new AtomicBoolean();
+
+        /** 由 {@link #stage} 更新的状态。 */
         private volatile String lastStage = "attempt.start";
 
+        /**
+         * 构造时保存{@code call}、下标、{@code peer}。
+         *
+         * @param index 下标
+         */
         private Attempt(Call call, int index, String peer) {
             this.call = call;
             this.index = index;
@@ -624,11 +849,21 @@ public final class RpcDiagnostics {
             call.lastAttemptId = id;
         }
 
+        /**
+         * 读取标识。
+         *
+         * @see org.apache.dubbo.common.diagnostics.DiagnosticSpan#getId
+         */
         @Override
         public String getId() {
             return id;
         }
 
+        /**
+         * 相关处理委托给 {@code evidence.putAll}。
+         *
+         * @see org.apache.dubbo.common.diagnostics.DiagnosticSpan#stage
+         */
         @Override
         public void stage(String stage, String outcome, String reason, Map<String, ?> details) {
             lastStage = stage;
@@ -650,6 +885,12 @@ public final class RpcDiagnostics {
             }
         }
 
+        /**
+         * {@code call.deferredCompletion && error == null} 成立时直接结束处理。
+         * 内部调用 {@link #stage}。
+         *
+         * @param error 错误
+         */
         public void complete(Throwable error) {
             if (call.deferredCompletion && error == null) {
                 return;

@@ -57,12 +57,23 @@ import io.netty.handler.codec.quic.QuicStreamChannel;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_RECONNECT;
 
+/**
+ * Triple 协议调用中的编解码器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 @Sharable
 public class Http3ClientFrameCodec extends ChannelDuplexHandler {
 
+    /** 记录 Http3ClientFrameCodec 的运行日志。 */
     private static final FluentLogger LOGGER = FluentLogger.of(Http3ClientFrameCodec.class);
+
     public static final Http3ClientFrameCodec INSTANCE = new Http3ClientFrameCodec();
 
+    /**
+     * 内部调用 {@link #pingAck}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
         if (msg instanceof Http3HeadersFrame) {
@@ -82,12 +93,22 @@ public class Http3ClientFrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.channel}。
+     *
+     * @param ctx 当前上下文
+     */
     private void pingAck(ChannelHandlerContext ctx) {
         ChannelPipeline pipeline = ctx.channel().parent().pipeline();
         pipeline.fireChannelRead(new DefaultHttp2PingFrame(0, true));
         pipeline.fireChannelReadComplete();
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.fireChannelRead}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelReadComplete(ChannelHandlerContext ctx) {
         if (ctx instanceof QuicStreamChannel) {
@@ -97,6 +118,13 @@ public class Http3ClientFrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 内部调用 {@link #sendPing}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (msg instanceof Http2HeadersFrame) {
@@ -141,6 +169,11 @@ public class Http3ClientFrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Http3.newRequestStream}。
+     *
+     * @param channel 通道
+     */
     private void sendPing(QuicChannel channel) {
         Http3.newRequestStream(channel, new Http3RequestStreamInitializer() {
                     @Override
@@ -171,6 +204,12 @@ public class Http3ClientFrameCodec extends ChannelDuplexHandler {
                 });
     }
 
+    /**
+     * 处理通道流水线传入的异常。相关处理委托给 {@code e.errorCode}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         if (cause instanceof Http3Exception) {

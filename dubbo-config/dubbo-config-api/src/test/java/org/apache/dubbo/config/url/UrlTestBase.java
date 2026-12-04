@@ -41,7 +41,10 @@ public class UrlTestBase {
     protected static final int KEY = 0;
     protected static final int URL_KEY = 1;
     protected static final int TESTVALUE1 = 4;
+
+    /** 记录 UrlTestBase 的运行日志。 */
     private static final Logger log = LoggerFactory.getLogger(UrlTestBase.class);
+
     private static final int TYPE = 2;
     private static final int DEFAULT = 3;
     private static final int TESTVALUE2 = 5;
@@ -50,14 +53,31 @@ public class UrlTestBase {
     private static final int TESTVALUE5 = 8;
     private static final int TESTVALUE6 = 9;
     private static final int TESTVALUE7 = 10;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected ApplicationConfig application;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected RegistryConfig regConfForProvider;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected RegistryConfig regConfForService;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected ProviderConfig provConf;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected ProtocolConfig protoConfForProvider;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected ProtocolConfig protoConfForService;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected MethodConfig methodConfForService;
+
+    /** 由 {@link #initServConf} 更新的状态。 */
     protected ServiceConfig<DemoService> servConf;
+
     protected Object servConfTable[][] = {
         {"proxy", "proxy", "string", "javassist", "jdk", "javassist", "", "", "", ""},
         {"actives", "actives", "int", 0, 90, "", "", "", "", ""},
@@ -110,7 +130,10 @@ public class UrlTestBase {
         {"async", "sayName.async", "boolean", false, true, "", "", "", "", ""},
         {"timeout", "sayName.timeout", "int", 0, 90, "", "", "", "", ""},
     };
+
+    /** 测试中创建并持有的 {@code DemoService} 实例。 */
     protected DemoService demoService = new DemoServiceImpl();
+
     private Object appConfForProviderTable[][] = {
         {"", "", "", "", "", "", "", "", "", ""},
     };
@@ -130,11 +153,22 @@ public class UrlTestBase {
     // ======================================================
     //   data table manipulation utils
     // ======================================================
+    /**
+     * 返回路径中使用 {@code (String) urlKey + "=" + value.toString()} 作为结果。
+     *
+     * @param urlKey URL键
+     * @param value 值
+     */
     protected String genParamString(Object urlKey, Object value) {
 
         return (String) urlKey + "=" + value.toString();
     }
 
+    /**
+     * 内部调用 {@link #fillConfig}。
+     *
+     * @param table 表
+     */
     protected <T> void fillConfigs(T conf, Object[][] table, int column) {
 
         for (Object[] row : table) {
@@ -142,12 +176,18 @@ public class UrlTestBase {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code proxy.setValue}。
+     */
     protected <T> void fillConfig(T conf, Object[] row, int column) {
 
         RpcConfigGetSetProxy proxy = new RpcConfigGetSetProxy(conf);
         proxy.setValue((String) row[KEY], row[column]);
     }
 
+    /**
+     * 相关处理委托给 {@code application.setMetadataServicePort}。
+     */
     @SuppressWarnings("deprecation")
     protected void initServConf() {
         regConfForProvider = new RegistryConfig();
@@ -181,11 +221,18 @@ public class UrlTestBase {
         application.setName("ConfigTests");
     }
 
+    /**
+     * 读取提供者参数字符串。结果取自 {@code servConf.getExportedUrls().get(0).toString()}。
+     *
+     * @return 提供者参数字符串
+     */
     protected String getProviderParamString() {
         return servConf.getExportedUrls().get(0).toString();
     }
 
     /**
+     * 内部调用 {@link #genParamString}。
+     *
      * @param paramStringFromDb
      * @param dataTable
      * @param configName

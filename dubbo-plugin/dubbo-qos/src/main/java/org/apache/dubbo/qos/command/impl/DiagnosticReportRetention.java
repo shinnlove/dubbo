@@ -30,12 +30,22 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** Bounds reports across owned process directories. Marker files remain to keep lock identity stable. */
+/**
+ * QoS 管理命令中的 {@code DiagnosticReportRetention}。
+ * 可从 {@code collectReports} 查看具体处理。
+ *
+ * Bounds reports across owned process directories. Marker files remain to keep lock identity stable.
+ */
 final class DiagnosticReportRetention {
     static final String OWNER = ".dubbo-report-owner";
 
     private DiagnosticReportRetention() {}
 
+    /**
+     * 内部调用 {@link #collectReports}。
+     *
+     * @param directory 调用目录
+     */
     static void cleanup(Path directory, Path newest) throws IOException {
         List<Path> reports = new ArrayList<>();
         collectReports(directory, reports);
@@ -97,6 +107,9 @@ final class DiagnosticReportRetention {
         }
     }
 
+    /**
+     * 通过 {@code reports} 追加条目。
+     */
     private static void collectReports(Path process, List<Path> reports) throws IOException {
         try (DirectoryStream<Path> files = Files.newDirectoryStream(process)) {
             for (Path report : files) {
@@ -111,6 +124,11 @@ final class DiagnosticReportRetention {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Files.getLastModifiedTime}。
+     *
+     * @param path 路径
+     */
     private static long modified(Path path) {
         try {
             return Files.getLastModifiedTime(path).toMillis();

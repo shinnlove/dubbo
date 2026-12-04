@@ -28,8 +28,19 @@ import java.util.Optional;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code consumer-classloader} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责过滤器链组装。
+ */
 @Activate(group = CONSUMER, order = Integer.MIN_VALUE + 100)
 public class ConsumerClassLoaderFilter implements ClusterFilter {
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();

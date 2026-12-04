@@ -23,6 +23,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
+ * 保存Dubbo 公共组件所需的工厂、服务引用、{@code callable}。相关操作从 {@code initialize} 进入。
+ *
  * <p>
  * A safe and lazy and removable initializer implementation that wraps a
  * {@code Callable} object.
@@ -30,15 +32,30 @@ import java.util.function.Consumer;
  * @see org.apache.commons.lang3.concurrent.AtomicSafeInitializer
  */
 public class CallableSafeInitializer<T> {
-    /** A guard which ensures that initialize() is called only once. */
+    /**
+     * 工厂。
+     *
+     * A guard which ensures that initialize() is called only once.
+     */
     private final AtomicReference<CallableSafeInitializer<T>> factory = new AtomicReference<>();
 
-    /** Holds the reference to the managed object. */
+    /**
+     * 服务引用。
+     *
+     * Holds the reference to the managed object.
+     */
     private final AtomicReference<T> reference = new AtomicReference<>();
 
-    /** The Callable to be executed. */
+    /**
+     * 在 {@link #initialize} 中通过 {@code call} 访问的 {@code Callable}。
+     *
+     * The Callable to be executed.
+     */
     private final Callable<T> callable;
 
+    /**
+     * 构造时保存{@code callable}。
+     */
     public CallableSafeInitializer(Callable<T> callable) {
         this.callable = callable;
     }
@@ -50,6 +67,9 @@ public class CallableSafeInitializer<T> {
      * exception
      */
     // @Override
+    /**
+     * 内部调用 {@link #initialize}。
+     */
     public final T get() {
         T result;
 
@@ -63,6 +83,8 @@ public class CallableSafeInitializer<T> {
     }
 
     /**
+     * 相关处理委托给 {@code callable.call}。
+     *
      * Creates and initializes the object managed by this
      * {@code AtomicInitializer}. This method is called by {@link #get()} when
      * the managed object is not available yet. An implementation can focus on
@@ -80,10 +102,18 @@ public class CallableSafeInitializer<T> {
         }
     }
 
+    /**
+     * 结果取自 {@code this.remove(null)}。
+     */
     public T remove() {
         return this.remove(null);
     }
 
+    /**
+     * 相关处理委托给 {@code factory.set}。
+     *
+     * @param action 操作
+     */
     public T remove(Consumer<? super T> action) {
         // release
         T value = reference.getAndSet(null);

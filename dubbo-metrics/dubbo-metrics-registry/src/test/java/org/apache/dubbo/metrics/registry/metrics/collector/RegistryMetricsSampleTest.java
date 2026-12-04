@@ -37,10 +37,18 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.MetricsConstants.TAG_APPLICATION_NAME;
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_REGISTER;
 
+/**
+ * {@code RegistryMetricsSample} 的测试。
+ * 可从 {@code testRegisterMetrics} 查看测试输入和断言。
+ */
 class RegistryMetricsSampleTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -50,6 +58,9 @@ class RegistryMetricsSampleTest {
         applicationModel.getApplicationConfigManager().setApplication(config);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
@@ -58,6 +69,9 @@ class RegistryMetricsSampleTest {
     @Test
     void testRegisterMetrics() {}
 
+    /**
+     * 本用例执行 {@code sampleMap.get}。同时涉及 {@code collector.setCollectEnabled}。
+     */
     @Test
     void testRTMetrics() {
         RegistryMetricsCollector collector = new RegistryMetricsCollector(applicationModel);
@@ -88,6 +102,10 @@ class RegistryMetricsSampleTest {
                 sampleMap.get(new MetricsKeyWrapper(MetricsKey.METRIC_RT_SUM, OP_TYPE_REGISTER).targetKey()), 10L);
     }
 
+    /**
+     * 本用例执行 {@code collector.increment}。
+     * 同时涉及 {@code collector.setCollectEnabled}。
+     */
     @Test
     void testListener() {
         RegistryMetricsCollector collector = new RegistryMetricsCollector(applicationModel);

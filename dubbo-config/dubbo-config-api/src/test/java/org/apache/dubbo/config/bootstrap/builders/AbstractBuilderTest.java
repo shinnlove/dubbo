@@ -24,8 +24,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.AbstractBuilder} 的测试。
+ * 可从 {@code id} 查看测试输入和断言。
+ */
 class AbstractBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void id() {
         Builder builder = new Builder();
@@ -33,6 +40,9 @@ class AbstractBuilderTest {
         Assertions.assertEquals("id", builder.build().getId());
     }
 
+    /**
+     * 核对 {@code source.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         Map<String, String> source = null;
@@ -46,6 +56,9 @@ class AbstractBuilderTest {
         Assertions.assertEquals("ONE", source.get("num"));
     }
 
+    /**
+     * 核对 {@code source.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter2() {
         Map<String, String> source = new HashMap<>();
@@ -61,6 +74,9 @@ class AbstractBuilderTest {
         Assertions.assertEquals("ONE", source.get("num"));
     }
 
+    /**
+     * 核对 {@code source.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = null;
@@ -72,6 +88,9 @@ class AbstractBuilderTest {
         Assertions.assertEquals("ONE", source.get("num"));
     }
 
+    /**
+     * 核对 {@code source.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters2() {
         Map<String, String> source = new HashMap<>();
@@ -85,6 +104,9 @@ class AbstractBuilderTest {
         Assertions.assertEquals("ONE", source.get("num"));
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         Builder builder = new Builder();
@@ -98,7 +120,13 @@ class AbstractBuilderTest {
         Assertions.assertNotSame(config, config2);
     }
 
+    /**
+     * 测试使用的 {@code Builder}，以 {@link org.apache.dubbo.config.bootstrap.builders.AbstractBuilder} 作为协作契约。
+     */
     private static class Builder extends AbstractBuilder<Config, Builder> {
+        /**
+         * 相关处理委托给 {@code super.build}。
+         */
         public Config build() {
             Config parameterConfig = new Config();
             super.build(parameterConfig);
@@ -106,11 +134,17 @@ class AbstractBuilderTest {
             return parameterConfig;
         }
 
+        /**
+         * 返回当前对象，供调用方继续链式操作。
+         */
         @Override
         protected Builder getThis() {
             return this;
         }
     }
 
+    /**
+     * 测试使用的 {@code Config}，以 {@link org.apache.dubbo.config.AbstractConfig} 作为协作契约。
+     */
     private static class Config extends AbstractConfig {}
 }

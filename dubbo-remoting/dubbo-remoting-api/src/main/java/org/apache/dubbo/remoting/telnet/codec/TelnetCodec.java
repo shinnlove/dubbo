@@ -38,12 +38,19 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UN
 import static org.apache.dubbo.remoting.Constants.CHARSET_KEY;
 import static org.apache.dubbo.remoting.Constants.DEFAULT_CHARSET;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code telnet} 登记到 {@link org.apache.dubbo.remoting.Codec2}。
+ * 所在模块负责远程通信。
+ */
 public class TelnetCodec extends TransportCodec {
 
+    /** 记录 TelnetCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(TelnetCodec.class);
 
+    /** 参数键，取值为 {@code "telnet.history.list"}。 */
     private static final String HISTORY_LIST_KEY = "telnet.history.list";
 
+    /** 参数键，取值为 {@code "telnet.history.index"}。 */
     private static final String HISTORY_INDEX_KEY = "telnet.history.index";
 
     private static final byte[] UP = new byte[] {27, 91, 65};
@@ -58,6 +65,12 @@ public class TelnetCodec extends TransportCodec {
             new byte[] {-1, -12, -1, -3, 6} /* Linux Ctrl+C */,
             new byte[] {-1, -19, -1, -3, 6} /* Linux Pause */);
 
+    /**
+     * 读取字符集。相关处理委托给 {@code channel.getAttribute}。
+     *
+     * @param channel 通道
+     * @return 字符集
+     */
     private static Charset getCharset(Channel channel) {
         if (channel != null) {
             Object attribute = channel.getAttribute(CHARSET_KEY);
@@ -90,6 +103,12 @@ public class TelnetCodec extends TransportCodec {
         return Charset.defaultCharset();
     }
 
+    /**
+     * 转换为字符串。{@code index == 0} 成立时返回 {@code ""}。
+     *
+     * @param message 消息
+     * @param charset 字符集
+     */
     private static String toString(byte[] message, Charset charset) throws UnsupportedEncodingException {
         byte[] copy = new byte[message.length];
         int index = 0;
@@ -126,10 +145,25 @@ public class TelnetCodec extends TransportCodec {
         return new String(copy, 0, index, charset.name()).trim();
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code message.length == command.length && endsWith(message, command)}。
+     *
+     * @param message 消息
+     * @param command 命令
+     * @return 条件是否成立
+     */
     private static boolean isEquals(byte[] message, byte[] command) throws IOException {
         return message.length == command.length && endsWith(message, command);
     }
 
+    /**
+     * {@code message.length < command.length} 成立时返回 {@code false}。
+     *
+     * @param message 消息
+     * @param command 命令
+     * @return 条件是否成立
+     */
     private static boolean endsWith(byte[] message, byte[] command) throws IOException {
         if (message.length < command.length) {
             return false;
@@ -143,6 +177,14 @@ public class TelnetCodec extends TransportCodec {
         return true;
     }
 
+    /**
+     * 其中读取字符集的步骤交给 {@link #getCharset}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.transport.codec.TransportCodec#encode
+     */
     @Override
     public void encode(Channel channel, ChannelBuffer buffer, Object message) throws IOException {
         if (message instanceof String) {
@@ -156,6 +198,13 @@ public class TelnetCodec extends TransportCodec {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code buffer.readableBytes}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @see org.apache.dubbo.remoting.transport.codec.TransportCodec#decode
+     */
     @Override
     public Object decode(Channel channel, ChannelBuffer buffer) throws IOException {
         int readable = buffer.readableBytes();
@@ -164,6 +213,14 @@ public class TelnetCodec extends TransportCodec {
         return decode(channel, buffer, readable, message);
     }
 
+    /**
+     * {@code isClientSide(channel)} 成立时返回 {@code toString(message, getCharset(channel))}。
+     * 其中读取字符集的步骤交给 {@link #getCharset}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param message 消息
+     */
     @SuppressWarnings("unchecked")
     protected Object decode(Channel channel, ChannelBuffer buffer, int readable, byte[] message) throws IOException {
         if (isClientSide(channel)) {

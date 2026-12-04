@@ -26,8 +26,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.auth.DefaultAccessKeyStorage} 的测试。
+ * 可从 {@code testGetAccessKey} 查看测试输入和断言。
+ */
 class DefaultAccessKeyStorageTest {
 
+    /**
+     * 核对 {@code "sk"} 的结果，预期为 {@code accessKey.getSecretKey()}。
+     */
     @Test
     void testGetAccessKey() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")

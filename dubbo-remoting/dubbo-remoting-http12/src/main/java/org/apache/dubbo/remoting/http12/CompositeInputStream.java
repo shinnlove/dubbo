@@ -23,14 +23,26 @@ import java.io.InputStream;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+/**
+ * HTTP 消息与传输中的 {@code CompositeInputStream}。承接 {@code InputStream} 的约定。
+ * 主要处理入口为 {@code read}。
+ */
 public class CompositeInputStream extends InputStream {
 
+    /** 在 {@link #addInputStream} 中通过 {@code offer} 访问的 {@code Queue}。 */
     private final Queue<InputStream> inputStreams = new ConcurrentLinkedQueue<>();
 
+    /** 总数可用状态。 */
     private int totalAvailable = 0;
 
+    /** 读下标。 */
     private int readIndex = 0;
 
+    /**
+     * 添加输入流。相关处理委托给 {@code inputStreams.offer}。
+     *
+     * @param inputStream 输入流
+     */
     public void addInputStream(InputStream inputStream) {
         inputStreams.offer(inputStream);
         try {
@@ -40,6 +52,9 @@ public class CompositeInputStream extends InputStream {
         }
     }
 
+    /**
+     * 内部调用 {@link #releaseHeadStream}。
+     */
     @Override
     public int read() throws IOException {
         InputStream inputStream;
@@ -60,6 +75,10 @@ public class CompositeInputStream extends InputStream {
         return -1;
     }
 
+    /**
+     * {@code b}为空时抛出 {@code NullPointerException}。
+     * 内部调用 {@link #releaseHeadStream}。
+     */
     @Override
     public int read(byte[] b, int off, int len) throws IOException {
         if (b == null) {
@@ -96,11 +115,17 @@ public class CompositeInputStream extends InputStream {
         return total > 0 ? total : -1;
     }
 
+    /**
+     * 返回路径中使用 {@code totalAvailable - readIndex} 作为结果。
+     */
     @Override
     public int available() {
         return totalAvailable - readIndex;
     }
 
+    /**
+     * 执行期间关闭 {@code inputStream}。
+     */
     @Override
     public void close() throws IOException {
         IOException firstException = null;
@@ -121,6 +146,9 @@ public class CompositeInputStream extends InputStream {
         }
     }
 
+    /**
+     * 执行期间关闭 {@code removeStream}。
+     */
     private void releaseHeadStream() {
         InputStream removeStream = inputStreams.poll();
         if (removeStream != null) {
@@ -132,6 +160,11 @@ public class CompositeInputStream extends InputStream {
         }
     }
 
+    /**
+     * 内部调用 {@link #releaseHeadStream}。
+     *
+     * @param inputStream 输入流
+     */
     private void releaseIfNecessary(InputStream inputStream) throws IOException {
         int available = inputStream.available();
         if (available == 0) {

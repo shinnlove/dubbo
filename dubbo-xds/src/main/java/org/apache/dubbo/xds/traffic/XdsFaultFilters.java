@@ -32,18 +32,32 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.http.router.v3.
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpFilter;
 
-/** A39 named filter validation and most-specific configuration selection. Activation requires call execution. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code policies}。
+ *
+ * A39 named filter validation and most-specific configuration selection. Activation requires call execution.
+ */
 public final class XdsFaultFilters {
+    /** {@code policies}的索引，映射类型为 {@code Map<String, XdsFaultPolicy>}。 */
     private final Map<String, XdsFaultPolicy> policies;
 
+    /**
+     * 初始化 {@code XdsFaultFilters}。
+     */
     private XdsFaultFilters() {
         policies = Collections.emptyMap();
     }
 
+    /**
+     * 新建并返回 {@code XdsFaultFilters}。
+     */
     public static XdsFaultFilters empty() {
         return new XdsFaultFilters();
     }
 
+    /**
+     * 使用{@code hcm} 创建 {@code XdsFaultFilters}。
+     */
     public XdsFaultFilters(HttpConnectionManager hcm) {
         Map<String, XdsFaultPolicy> parsed = new LinkedHashMap<>();
         Set<String> names = new HashSet<>();
@@ -74,10 +88,18 @@ public final class XdsFaultFilters {
         policies = Collections.unmodifiableMap(parsed);
     }
 
+    /**
+     * 返回字段 {@code policies}。
+     */
     public Map<String, XdsFaultPolicy> getPolicies() {
         return policies;
     }
 
+    /**
+     * 相关处理委托给 {@code configs.forEach}。
+     *
+     * @param configs 配置集合
+     */
     public static Map<String, XdsFaultPolicy> overrides(Map<String, Any> configs) {
         Map<String, XdsFaultPolicy> result = new LinkedHashMap<>();
         configs.forEach((name, raw) -> {
@@ -103,6 +125,11 @@ public final class XdsFaultFilters {
         return Collections.unmodifiableMap(result);
     }
 
+    /**
+     * 相关处理委托给 {@code policies.forEach}。
+     *
+     * @param route 路由
+     */
     public Map<String, XdsFaultPolicy> effective(
             Map<String, XdsFaultPolicy> virtualHost,
             Map<String, XdsFaultPolicy> route,

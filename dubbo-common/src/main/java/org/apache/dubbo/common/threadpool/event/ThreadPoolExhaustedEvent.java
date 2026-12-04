@@ -17,16 +17,29 @@
 package org.apache.dubbo.common.threadpool.event;
 
 /**
+ * 保存线程池与任务调度所需的消息。
+ *
  * An Event when the Dubbo thread pool is exhausted.
  */
 public class ThreadPoolExhaustedEvent {
 
+    /** 消息。保存 {@link #getMsg} 返回的值。 */
     final String msg;
 
+    /**
+     * 构造时保存消息。
+     *
+     * @param msg 消息
+     */
     public ThreadPoolExhaustedEvent(String msg) {
         this.msg = msg;
     }
 
+    /**
+     * 读取消息。
+     *
+     * @return 消息
+     */
     public String getMsg() {
         return msg;
     }

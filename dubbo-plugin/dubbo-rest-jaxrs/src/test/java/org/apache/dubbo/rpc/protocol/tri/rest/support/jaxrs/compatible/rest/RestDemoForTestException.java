@@ -28,16 +28,25 @@ import javax.ws.rs.core.MediaType;
 @Path("/demoService")
 public interface RestDemoForTestException {
 
+    /**
+     * 测试服务的 {@code test404} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @POST
     @Path("/noFound")
     @Produces(MediaType.TEXT_PLAIN)
     String test404();
 
+    /**
+     * 测试服务的 {@code test400} 契约。调用方接收 {@code Integer} 类型的结果。
+     */
     @GET
     @Consumes({MediaType.TEXT_PLAIN})
     @Path("/hello")
     Integer test400(@QueryParam("a") String a, @QueryParam("b") String b);
 
+    /**
+     * 测试服务的 {@code testMethodDisallowed} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @POST
     @Path("{uid}")
     String testMethodDisallowed(@PathParam("uid") String uid);

@@ -23,8 +23,18 @@ import org.apache.dubbo.validation.support.AbstractValidation;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jvalidation} 登记到 {@link org.apache.dubbo.validation.Validation}。
+ * 所在模块负责方法参数校验。
+ */
 public class AdapterValidation extends AbstractValidation {
 
+    /**
+     * 创建校验器。相关处理委托给 {@code instance.getConstructor}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.validation.support.AbstractValidation#createValidator
+     */
     @Override
     protected Validator createValidator(URL url) {
         List<Class<? extends Validator>> validatorList = Arrays.asList(JValidator.class, JValidatorNew.class);

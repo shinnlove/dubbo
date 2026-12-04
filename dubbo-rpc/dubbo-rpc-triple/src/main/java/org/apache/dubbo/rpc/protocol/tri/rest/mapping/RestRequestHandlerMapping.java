@@ -46,17 +46,36 @@ import org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping;
 
 import java.util.Set;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code rest} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping}。
+ * 所在模块负责REST 请求到处理方法的映射。
+ */
 @Activate(order = -2000)
 public final class RestRequestHandlerMapping implements RequestHandlerMapping {
 
+    /** 记录 RestRequestHandlerMapping 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(RestRequestHandlerMapping.class);
 
+    /** 请求映射注册中心。 */
     private final RequestMappingRegistry requestMappingRegistry;
+
+    /** 实参解析器。 */
     private final ArgumentResolver argumentResolver;
+
+    /** 类型转换器。 */
     private final TypeConverter typeConverter;
+
+    /** 在 {@link #getRequestHandler} 中通过 {@code negotiate} 访问的 {@code ContentNegotiator}。 */
     private final ContentNegotiator contentNegotiator;
+
+    /** 编解码器工具。 */
     private final CodecUtils codecUtils;
 
+    /**
+     * 使用框架作用域模型 创建 {@code RestRequestHandlerMapping}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public RestRequestHandlerMapping(FrameworkModel frameworkModel) {
         ScopeBeanFactory beanFactory = frameworkModel.getBeanFactory();
         requestMappingRegistry = beanFactory.getOrRegisterBean(DefaultRequestMappingRegistry.class);
@@ -66,6 +85,14 @@ public final class RestRequestHandlerMapping implements RequestHandlerMapping {
         codecUtils = beanFactory.getOrRegisterBean(CodecUtils.class);
     }
 
+    /**
+     * 读取请求处理器。其中处理选项请求的步骤交给 {@link #handleOptionsRequest}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping#getRequestHandler
+     */
     @Override
     public RequestHandler getRequestHandler(URL url, HttpRequest request, HttpResponse response) {
         LOGGER.debug("Received http request: {}", request);
@@ -126,6 +153,11 @@ public final class RestRequestHandlerMapping implements RequestHandlerMapping {
         return handler;
     }
 
+    /**
+     * 处理选项请求。{@code condition}为空时抛出 {@code HttpResultPayloadException}。
+     *
+     * @param request 请求
+     */
     private static void handleOptionsRequest(HttpRequest request) {
         RequestMapping mapping = request.attribute(RestConstants.MAPPING_ATTRIBUTE);
         MethodsCondition condition = mapping == null ? null : mapping.getMethodsCondition();
@@ -145,6 +177,11 @@ public final class RestRequestHandlerMapping implements RequestHandlerMapping {
                 .build());
     }
 
+    /**
+     * 读取类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping#getType
+     */
     @Override
     public String getType() {
         return TripleConstants.TRIPLE_HANDLER_TYPE_REST;

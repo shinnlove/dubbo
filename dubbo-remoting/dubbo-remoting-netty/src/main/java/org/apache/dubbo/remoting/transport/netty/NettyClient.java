@@ -44,6 +44,9 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_DISCONNECT_PROVIDER;
 
 /**
+ * 网络传输与通道事件中的 {@code NettyClient}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractClient} 的约定。
+ *
  * NettyClient.
  */
 public class NettyClient extends AbstractClient {
@@ -54,14 +57,28 @@ public class NettyClient extends AbstractClient {
             Executors.newCachedThreadPool(new NamedThreadFactory("NettyClientBoss", true)),
             Executors.newCachedThreadPool(new NamedThreadFactory("NettyClientWorker", true)),
             Constants.DEFAULT_IO_THREADS);
+
+    /** 启动。由 {@link #doOpen} 更新的状态。 */
     private ClientBootstrap bootstrap;
 
+    /** 通道。保存 {@link #getNettyChannel} 返回的值。 */
     private volatile Channel channel; // volatile, please copy reference to use
 
+    /**
+     * 将 {@code url, wrapChannelHandler(url, handler)} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyClient(final URL url, final ChannelHandler handler) throws RemotingException {
         super(url, wrapChannelHandler(url, handler));
     }
 
+    /**
+     * 相关处理委托给 {@code NettyHelper.setNettyLoggerFactory}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doOpen
+     */
     @Override
     protected void doOpen() throws Throwable {
         NettyHelper.setNettyLoggerFactory();
@@ -85,6 +102,11 @@ public class NettyClient extends AbstractClient {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code newChannel.setInterestOps}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doConnect
+     */
     @Override
     protected void doConnect() throws Throwable {
         long start = System.currentTimeMillis();
@@ -190,6 +212,11 @@ public class NettyClient extends AbstractClient {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code NettyChannel.removeChannelIfDisconnected}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doDisConnect
+     */
     @Override
     protected void doDisConnect() throws Throwable {
         try {
@@ -199,6 +226,11 @@ public class NettyClient extends AbstractClient {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doClose
+     */
     @Override
     protected void doClose() throws Throwable {
         /*try {
@@ -208,6 +240,11 @@ public class NettyClient extends AbstractClient {
         }*/
     }
 
+    /**
+     * 读取通道。{@code c == null || !c.isConnected()} 成立时返回 {@code null}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#getChannel
+     */
     @Override
     protected org.apache.dubbo.remoting.Channel getChannel() {
         Channel c = channel;
@@ -217,6 +254,11 @@ public class NettyClient extends AbstractClient {
         return NettyChannel.getOrAddChannel(c, getUrl(), this);
     }
 
+    /**
+     * 读取通道。
+     *
+     * @return Netty通道
+     */
     Channel getNettyChannel() {
         return channel;
     }

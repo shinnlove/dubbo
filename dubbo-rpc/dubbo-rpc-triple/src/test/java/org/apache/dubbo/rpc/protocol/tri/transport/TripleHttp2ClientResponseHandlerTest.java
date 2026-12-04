@@ -32,13 +32,24 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.transport.TripleHttp2ClientResponseHandler} 的测试。
+ * 可从 {@code testUserEventTriggered} 查看测试输入和断言。
+ *
  * {@link TripleHttp2ClientResponseHandler }
  */
 class TripleHttp2ClientResponseHandlerTest {
+    /** 由 {@link #init} 更新的状态。 */
     private TripleHttp2ClientResponseHandler handler;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ChannelHandlerContext ctx;
+
+    /** 由 {@link #init} 更新的状态。 */
     private AbstractH2TransportListener transportListener;
 
+    /**
+     * 执行用例前调用 {@code ctx.channel}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         transportListener = Mockito.mock(AbstractH2TransportListener.class);
@@ -48,6 +59,10 @@ class TripleHttp2ClientResponseHandlerTest {
         Mockito.when(ctx.channel()).thenReturn(channel);
     }
 
+    /**
+     * 本用例执行 {@code handler.userEventTriggered}。
+     * 同时涉及 {@code ByteBufUtil.writeAscii}。
+     */
     @Test
     void testUserEventTriggered() throws Exception {
         // test Http2GoAwayFrame
@@ -62,6 +77,9 @@ class TripleHttp2ClientResponseHandlerTest {
         Mockito.verify(ctx, Mockito.times(2)).close();
     }
 
+    /**
+     * 本用例执行 {@code handler.channelRead0}。
+     */
     @Test
     void testChannelRead0() throws Exception {
         final Http2Headers headers = new DefaultHttp2Headers(true);
@@ -70,6 +88,10 @@ class TripleHttp2ClientResponseHandlerTest {
         Mockito.verify(transportListener, Mockito.times(1)).onHeader(headers, true);
     }
 
+    /**
+     * 本用例执行 {@code Http2Error.INTERNAL_ERROR.code}。
+     * 同时涉及 {@code handler.exceptionCaught}。
+     */
     @Test
     void testExceptionCaught() {
         RuntimeException exception = new RuntimeException();

@@ -31,23 +31,42 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXP
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_FAILED_EXPORT_SERVICE;
 import static org.apache.dubbo.metadata.MetadataConstants.NAMESPACE_KEY;
 
+/**
+ * 服务元数据中的工厂。
+ * 承接 {@link org.apache.dubbo.metadata.report.MetadataReportFactory} 的约定。
+ */
 public abstract class AbstractMetadataReportFactory implements MetadataReportFactory {
 
+    /** 记录 AbstractMetadataReportFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbstractMetadataReportFactory.class);
+
+    /** 参数键，取值为 {@code "export"}。 */
     private static final String EXPORT_KEY = "export";
+
+    /** 参数键，取值为 {@code "refer"}。 */
     private static final String REFER_KEY = "refer";
 
     /**
+     * 锁。
+     *
      * The lock for the acquisition process of the registry
      */
     private final ReentrantLock lock = new ReentrantLock();
 
     /**
+     * {@code serviceStoreMap}的索引，映射类型为 {@code Map<String, MetadataReport>}。
+     *
      * Registry Collection Map<metadataAddress, MetadataReport>
      */
     private final Map<String, MetadataReport> serviceStoreMap = new ConcurrentHashMap<>();
 
+    /**
+     * 读取元数据报告器。元数据报告器有值时返回 {@code metadataReport}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metadata.report.MetadataReportFactory#getMetadataReport
+     */
     @Override
     public MetadataReport getMetadataReport(URL url) {
         url = url.setPath(MetadataReport.class.getName()).removeParameters(EXPORT_KEY, REFER_KEY);
@@ -89,6 +108,11 @@ public abstract class AbstractMetadataReportFactory implements MetadataReportFac
         }
     }
 
+    /**
+     * 执行期间释放 {@code metadataReport}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReportFactory#destroy
+     */
     @Override
     public void destroy() {
         lock.lock();
@@ -107,5 +131,10 @@ public abstract class AbstractMetadataReportFactory implements MetadataReportFac
         }
     }
 
+    /**
+     * 创建元数据报告器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract MetadataReport createMetadataReport(URL url);
 }

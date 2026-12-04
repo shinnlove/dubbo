@@ -17,10 +17,14 @@
 package org.apache.dubbo.metadata.definition.common;
 
 /**
+ * 供服务元数据测试使用的 {@code TestService}。可从 {@code m1} 访问这个对象。
+ *
  * 16/9/22.
  */
 public interface TestService {
     /**
+     * 测试服务的 {@code m1} 契约。
+     *
      *
      * @param innerClass
      * @return
@@ -28,12 +32,16 @@ public interface TestService {
     void m1(OuterClass.InnerClass innerClass);
 
     /**
+     * 测试服务的 {@code m2} 契约。
+     *
      *
      * @param a
      */
     void m2(int[] a);
 
     /**
+     * 测试服务的 {@code m3} 契约。调用方接收 {@code ResultWithRawCollections} 类型的结果。
+     *
      *
      * @param s1
      * @return
@@ -41,12 +49,16 @@ public interface TestService {
     ResultWithRawCollections m3(String s1);
 
     /**
+     * 测试服务的 {@code m4} 契约。
+     *
      *
      * @param color
      */
     void m4(ColorEnum color);
 
     /**
+     * 测试服务的 {@code m5} 契约。调用方接收 {@code ClassExtendsMap} 类型的结果。
+     *
      *
      * @param s1
      * @return

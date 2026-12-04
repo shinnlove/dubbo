@@ -19,6 +19,8 @@ package org.apache.dubbo.remoting;
 import org.apache.dubbo.common.Resetable;
 
 /**
+ * 远程通信的接口。承接 {@link org.apache.dubbo.remoting.Endpoint} 的约定。
+ *
  * Remoting Client. (API/SPI, Prototype, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Client%E2%80%93server_model">Client/Server</a>
@@ -32,6 +34,11 @@ public interface Client extends Endpoint, Channel, Resetable, IdleSensible {
      */
     void reconnect() throws RemotingException;
 
+    /**
+     * 实现 {@code reset} 时以参数集合为输入。
+     *
+     * @param parameters 参数集合
+     */
     @Deprecated
     void reset(org.apache.dubbo.common.Parameters parameters);
 }

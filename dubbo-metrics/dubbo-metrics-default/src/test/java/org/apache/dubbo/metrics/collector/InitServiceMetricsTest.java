@@ -50,21 +50,38 @@ import static org.apache.dubbo.metrics.DefaultConstants.INIT_DEFAULT_METHOD_KEYS
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_PROCESSING;
 
+/**
+ * {@code InitServiceMetrics} 的测试。可从 {@code testMetricsInitEvent} 查看测试输入和断言。
+ */
 class InitServiceMetricsTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private String interfaceName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String methodName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String group;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String version;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private String side;
 
+    /** 测试使用的默认采集器。 */
     private DefaultMetricsCollector defaultCollector;
 
+    /** 测试使用的聚合指标采集器。 */
     private AggregateMetricsCollector aggregateMetricsCollector;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -105,11 +122,17 @@ class InitServiceMetricsTest {
                 applicationModel, invocation, MethodMetric.isServiceLevel(applicationModel)));
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 核对 {@code samples.size()} 的结果，预期为 {@code INIT_AGG_METHOD_KEYS.size() + 1 + 4 + 3}。
+     */
     @Test
     void testMetricsInitEvent() {
 

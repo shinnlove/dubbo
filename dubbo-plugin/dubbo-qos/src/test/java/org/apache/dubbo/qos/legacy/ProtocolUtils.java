@@ -29,10 +29,22 @@ import org.apache.dubbo.rpc.protocol.dubbo.DubboProtocol;
  */
 public class ProtocolUtils {
 
+    /**
+     * 结果取自 {@code refer(type, URL.valueOf(url))}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     */
     public static <T> T refer(Class<T> type, String url) {
         return refer(type, URL.valueOf(url));
     }
 
+    /**
+     * 相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     */
     public static <T> T refer(Class<T> type, URL url) {
         Protocol protocol = ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
         ProxyFactory proxy =
@@ -40,10 +52,26 @@ public class ProtocolUtils {
         return proxy.getProxy(protocol.refer(type, url));
     }
 
+    /**
+     * 结果取自 {@code export(instance, type, URL.valueOf(url))}。
+     *
+     * @param instance 实例
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 对应协议端点的导出句柄
+     */
     public static <T> Exporter<T> export(T instance, Class<T> type, String url) {
         return export(instance, type, URL.valueOf(url));
     }
 
+    /**
+     * 相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param instance 实例
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 对应协议端点的导出句柄
+     */
     public static <T> Exporter<T> export(T instance, Class<T> type, URL url) {
         Protocol protocol = ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
         ProxyFactory proxy =
@@ -51,6 +79,9 @@ public class ProtocolUtils {
         return protocol.export(proxy.getInvoker(instance, type, url));
     }
 
+    /**
+     * 相关处理委托给 {@code FrameworkModel.destroyAll}。
+     */
     public static void closeAll() {
         DubboProtocol.getDubboProtocol().destroy();
         ExtensionLoader.getExtensionLoader(Protocol.class).destroy();

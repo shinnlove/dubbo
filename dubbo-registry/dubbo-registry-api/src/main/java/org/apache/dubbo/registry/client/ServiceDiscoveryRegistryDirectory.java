@@ -89,25 +89,51 @@ import static org.apache.dubbo.common.constants.RegistryConstants.SERVICE_REGIST
 import static org.apache.dubbo.registry.Constants.CONFIGURATORS_SUFFIX;
 import static org.apache.dubbo.rpc.model.ScopeModelUtil.getModuleModel;
 
+/**
+ * 消费端保存应用级发现的地址快照。它将实例端点转换为可复用的协议 Invoker，并以一次目录刷新把新的候选集合提供给后续调用。
+ */
 public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
+    /** 记录 ServiceDiscoveryRegistryDirectory 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ServiceDiscoveryRegistryDirectory.class);
 
     /**
+     * 按协议服务键和地址索引的已建调用器。连续两批通知之间可复用连接与引用。
+     *
      * instance address to invoker mapping.
      * The initial value is null and the midway may be assigned to null, please use the local variable reference
      */
     private volatile Map<ProtocolServiceKeyWithAddress, Invoker<T>> urlInvokerMap;
 
+    /** 服务引用配置监听器。 */
     private volatile ReferenceConfigurationListener referenceConfigurationListener;
+
     private volatile boolean enableConfigurationListen = true;
+
+    /** 原始URL集合。由 {@link #unSubscribe} 更新的状态。 */
     private volatile List<URL> originalUrls = null;
+
+    /** {@code overrideQueryMap}的索引，映射类型为 {@code Map<String, String>}。 */
     private volatile Map<String, String> overrideQueryMap;
+
+    /** 提供者首项参数集合。 */
     private final Set<String> providerFirstParams;
+
+    /** 模块作用域模型。 */
     private final ModuleModel moduleModel;
+
+    /** 消费者协议服务键。 */
     private final ProtocolServiceKey consumerProtocolServiceKey;
+
+    /** {@code customizedConsumerUrlMap}的索引，映射类型为 {@code ConcurrentMap<ProtocolServiceKey, URL>}。 */
     private final ConcurrentMap<ProtocolServiceKey, URL> customizedConsumerUrlMap = new ConcurrentHashMap<>();
 
+    /**
+     * 使用服务接口类型、URL 创建 {@code ServiceDiscoveryRegistryDirectory}。
+     *
+     * @param serviceType 服务接口类型
+     * @param url 本次操作使用的 URL
+     */
     public ServiceDiscoveryRegistryDirectory(Class<T> serviceType, URL url) {
         super(serviceType, url);
         moduleModel = getModuleModel(url.getScopeModel());
@@ -141,6 +167,13 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
                 !CommonConstants.CONSUMER.equals(protocol) ? protocol : null);
     }
 
+    /**
+     * 相关处理委托给 {@code super.doList}。
+     *
+     * @param invokers 候选调用器集合
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#doList
+     */
     @Override
     public List<Invoker<T>> doList(
             SingleRouterChain<T> singleRouterChain, BitList<Invoker<T>> invokers, Invocation invocation) {
@@ -165,6 +198,12 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         }
     }
 
+    /**
+     * 其中读取消费者配置监听器的步骤交给 {@link #getConsumerConfigurationListener}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#subscribe
+     */
     @Override
     public void subscribe(URL url) {
         if (moduleModel
@@ -180,6 +219,12 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         super.subscribe(url);
     }
 
+    /**
+     * 读取消费者配置监听器。
+     *
+     * @param moduleModel 模块作用域模型
+     * @return 消费者配置监听器
+     */
     private ConsumerConfigurationListener getConsumerConfigurationListener(ModuleModel moduleModel) {
         return moduleModel
                 .getBeanFactory()
@@ -187,6 +232,12 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
                         ConsumerConfigurationListener.class, type -> new ConsumerConfigurationListener(moduleModel));
     }
 
+    /**
+     * 其中读取消费者配置监听器的步骤交给 {@link #getConsumerConfigurationListener}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#unSubscribe
+     */
     @Override
     public void unSubscribe(URL url) {
         super.unSubscribe(url);
@@ -200,6 +251,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         }
     }
 
+    /**
+     * 其中读取消费者配置监听器的步骤交给 {@link #getConsumerConfigurationListener}。
+     *
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#destroy
+     */
     @Override
     public void destroy() {
         super.destroy();
@@ -212,12 +268,24 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         }
     }
 
+    /**
+     * 构造路由链。相关处理委托给 {@code this.setRouterChain}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#buildRouterChain
+     */
     @Override
     public void buildRouterChain(URL url) {
         this.setRouterChain(
                 RouterChain.buildChain(getInterface(), url.addParameter(REGISTRY_TYPE_KEY, SERVICE_REGISTRY_TYPE)));
     }
 
+    /**
+     * 串行消费地址通知，按扩展点调整实例 URL 后刷新目录。
+     *
+     * @param instanceUrls 本次推送的实例地址
+     * @see org.apache.dubbo.registry.NotifyListener#notify
+     */
     @Override
     public synchronized void notify(List<URL> instanceUrls) {
         if (isDestroyed()) {
@@ -242,6 +310,12 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
     }
 
     // RefreshOverrideAndInvoker will be executed by registryCenter and configCenter, so it should be synchronized.
+    /**
+     * 内部调用 {@link #overrideDirectoryWithConfigurator}。
+     *
+     * @param instanceUrls 本次推送的实例地址
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#refreshOverrideAndInvoker
+     */
     @Override
     protected synchronized void refreshOverrideAndInvoker(List<URL> instanceUrls) {
         // mock zookeeper://xxx?mock=return null
@@ -249,6 +323,12 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         refreshInvoker(instanceUrls);
     }
 
+    /**
+     * 内部调用 {@code overrideWithConfigurators}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     protected URL overrideDirectoryWithConfigurator(URL url) {
         // override url with configurator from "app-name.configurators"
         url = overrideWithConfigurators(
@@ -262,6 +342,12 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         return url;
     }
 
+    /**
+     * 相关处理委托给 {@code interfaceAddressURL.getOverrideURL}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private URL overrideWithConfigurators(List<Configurator> configurators, URL url) {
         if (CollectionUtils.isNotEmpty(configurators)) {
             if (url instanceof DubboServiceAddressURL) {
@@ -293,6 +379,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         return url;
     }
 
+    /**
+     * 内部调用 {@code overrideWithConfigurators}。
+     *
+     * @param providerUrl 提供者URL
+     */
     protected InstanceAddressURL overrideWithConfigurator(InstanceAddressURL providerUrl) {
         // override url with configurator from "app-name.configurators"
         providerUrl = overrideWithConfigurators(
@@ -306,6 +397,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         return providerUrl;
     }
 
+    /**
+     * 相关处理委托给 {@code overrideInstanceAddressURL.addParameters}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private InstanceAddressURL overrideWithConfigurators(List<Configurator> configurators, InstanceAddressURL url) {
         if (CollectionUtils.isNotEmpty(configurators)) {
             // wrap url
@@ -324,15 +420,26 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         return url;
     }
 
+    /**
+     * 判断服务发现组件条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.cluster.Directory#isServiceDiscovery
+     */
     @Override
     public boolean isServiceDiscovery() {
         return true;
     }
 
     /**
+     * 相关处理委托给 {@code serviceListener.isDestroyed}。
+     *
      * This implementation makes sure all application names related to serviceListener received address notification.
      * <p>
      * FIXME, make sure deprecated "interface-application" mapping item be cleared in time.
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#isNotificationReceived
      */
     @Override
     public boolean isNotificationReceived() {
@@ -342,10 +449,17 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
                         == serviceListener.getServiceNames().size();
     }
 
+    /**
+     * 区分显式 empty 协议、普通空列表和有效地址。显式清空撤销旧 Invoker，普通空列表保留已有集合。
+     * 正常更新先构建新表，再切换列表并清理过期项。
+     *
+     * @param invokerUrls 本次推送的提供者地址
+     */
     private void refreshInvoker(List<URL> invokerUrls) {
         Assert.notNull(invokerUrls, "invokerUrls should not be null, use EMPTY url to clear current addresses.");
         this.originalUrls = invokerUrls;
 
+        // 单个 empty 协议地址明确要求撤销旧候选。普通空推送稍后走保护分支。
         if (invokerUrls.size() == 1 && EMPTY_PROTOCOL.equals(invokerUrls.get(0).getProtocol())) {
             logger.warn(
                     PROTOCOL_UNSUPPORTED,
@@ -360,6 +474,7 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             destroyAllInvokers(); // Close all invokers
         } else {
             this.forbidden = false; // Allow accessing
+            // 普通空集合可能是一次不完整推送，因此保留现有调用器。
             if (CollectionUtils.isEmpty(invokerUrls)) {
                 diagnostics.rejected("EMPTY_PROTECTION", 0);
                 logger.warn(
@@ -416,6 +531,7 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
                     multiGroup ? new BitList<>(toMergeInvokerList(newInvokers)) : new BitList<>(newInvokers);
             // pre-route and build cache
             refreshRouter(finalInvokers.clone(), () -> this.setInvokers(finalInvokers));
+            // 新地址与调用器的索引已就位，之后再清理旧表中不再使用的对象。
             this.urlInvokerMap = newUrlInvokerMap;
 
             if (oldUrlInvokerMap != null) {
@@ -440,6 +556,8 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
     }
 
     /**
+     * 匹配消费者需要的协议与服务键，复用仍有效的 Invoker。需要新端点时通过协议引用创建，供新目录快照使用。
+     *
      * Turn urls into invokers, and if url has been refer, will not re-reference.
      * the items that will be put into newUrlInvokeMap will be removed from oldUrlInvokerMap.
      *
@@ -557,6 +675,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         return newUrlInvokerMap;
     }
 
+    /**
+     * 相关处理委托给 {@code instanceAddressURL.getPort}。
+     *
+     * @param instanceAddressURL 实例地址URL
+     */
     private List<ProtocolServiceKey> getMatchedProtocolServiceKeys(
             InstanceAddressURL instanceAddressURL, boolean needPreferred) {
         int port = instanceAddressURL.getPort();
@@ -582,6 +705,14 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * {@code !newURL.getInstance().equals(oldURL.getInstance())} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @param protocolServiceKey 带协议的服务键
+     * @return 条件是否成立
+     */
     private boolean urlChanged(Invoker<T> invoker, InstanceAddressURL newURL, ProtocolServiceKey protocolServiceKey) {
         InstanceAddressURL oldURL = (InstanceAddressURL) invoker.getUrl();
 
@@ -611,6 +742,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         return !oldServiceInfo.equals(newURL.getMetadataInfo().getValidServiceInfo(protocolServiceKey.toString()));
     }
 
+    /**
+     * 相关处理委托给 {@code mergedInvokers.addAll}。
+     *
+     * @param invokers 候选调用器集合
+     */
     private List<Invoker<T>> toMergeInvokerList(List<Invoker<T>> invokers) {
         List<Invoker<T>> mergedInvokers = new ArrayList<>();
         Map<String, List<Invoker<T>>> groupMap = new HashMap<>();
@@ -635,7 +771,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
     }
 
     /**
+     * 执行期间释放 {@code invoker}。
+     *
      * Close all invokers
+     *
+     * @see org.apache.dubbo.registry.integration.DynamicDirectory#destroyAllInvokers
      */
     @Override
     protected void destroyAllInvokers() {
@@ -660,6 +800,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         this.destroyInvokers();
     }
 
+    /**
+     * 通过 {@code metas} 记录键值映射。
+     *
+     * @see org.apache.dubbo.rpc.cluster.directory.AbstractDirectory#getDirectoryMeta
+     */
     @Override
     protected Map<String, String> getDirectoryMeta() {
         String registryKey = Optional.ofNullable(getRegistry())
@@ -675,6 +820,9 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
     }
 
     /**
+     * {@code oldUrlInvokerMap == null || oldUrlInvokerMap.size() == 0} 成立时直接结束处理。
+     * 内部调用 {@link #destroyAllInvokers}。
+     *
      * Check whether the invoker in the cache needs to be destroyed
      * If set attribute of url: refer.autodestroy=false, the invokers will only increase without decreasing,there may be a refer leak
      *
@@ -714,10 +862,23 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         logger.info(oldUrlInvokerMap.size() + " deprecated invokers deleted.");
     }
 
+    /**
+     * 应用级服务发现中的监听器。
+     * 承接 {@link org.apache.dubbo.registry.integration.AbstractConfiguratorListener} 的约定。
+     */
     private class ReferenceConfigurationListener extends AbstractConfiguratorListener {
+        /** 调用目录。 */
         private final ServiceDiscoveryRegistryDirectory<?> directory;
+
         private final URL url;
 
+        /**
+         * 构造时保存调用目录、URL。
+         *
+         * @param moduleModel 模块作用域模型
+         * @param directory 调用目录
+         * @param url 本次操作使用的 URL
+         */
         ReferenceConfigurationListener(
                 ModuleModel moduleModel, ServiceDiscoveryRegistryDirectory<?> directory, URL url) {
             super(moduleModel);
@@ -726,10 +887,19 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             this.initWith(DynamicConfiguration.getRuleKey(url) + CONFIGURATORS_SUFFIX);
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code this.stopListen(DynamicConfiguration.getRuleKey(url) + CONFIGURATORS_SUFFIX)}。
+         */
         void stop() {
             this.stopListen(DynamicConfiguration.getRuleKey(url) + CONFIGURATORS_SUFFIX);
         }
 
+        /**
+         * 相关处理委托给 {@code directory.refreshOverrideAndInvoker}。
+         *
+         * @see org.apache.dubbo.registry.integration.AbstractConfiguratorListener#notifyOverrides
+         */
         @Override
         protected void notifyOverrides() {
             // to notify configurator/router changes
@@ -742,13 +912,28 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         }
     }
 
+    /**
+     * 应用级服务发现中的监听器。
+     * 承接 {@link org.apache.dubbo.registry.integration.AbstractConfiguratorListener} 的约定。
+     */
     private static class ConsumerConfigurationListener extends AbstractConfiguratorListener {
+        /** 监听器集合。 */
         private final List<ServiceDiscoveryRegistryDirectory<?>> listeners = new CopyOnWriteArrayList<>();
 
+        /**
+         * 将 {@code moduleModel} 传给父类构造器。
+         *
+         * @param moduleModel 模块作用域模型
+         */
         ConsumerConfigurationListener(ModuleModel moduleModel) {
             super(moduleModel);
         }
 
+        /**
+         * 添加地址通知监听器。通过 {@code this.listeners} 追加条目。
+         *
+         * @param listener 监听器
+         */
         void addNotifyListener(ServiceDiscoveryRegistryDirectory<?> listener) {
             if (listeners.isEmpty()) {
                 this.initWith(moduleModel.getApplicationModel().getApplicationName() + CONFIGURATORS_SUFFIX);
@@ -756,6 +941,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             this.listeners.add(listener);
         }
 
+        /**
+         * 移除地址通知监听器。通过 {@code this.listeners} 移除相应条目。
+         *
+         * @param listener 监听器
+         */
         void removeNotifyListener(ServiceDiscoveryRegistryDirectory<?> listener) {
             this.listeners.remove(listener);
             if (listeners.isEmpty()) {
@@ -763,6 +953,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code listeners.forEach}。
+         *
+         * @see org.apache.dubbo.registry.integration.AbstractConfiguratorListener#notifyOverrides
+         */
         @Override
         protected void notifyOverrides() {
             listeners.forEach(listener -> {
@@ -776,9 +971,20 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         }
     }
 
+    /**
+     * 应用级服务发现中的 {@code ProtocolServiceKeyWithAddress}。
+     * 承接 {@link org.apache.dubbo.common.ProtocolServiceKey} 的约定。
+     */
     public static final class ProtocolServiceKeyWithAddress extends ProtocolServiceKey {
+        /** 地址。保存 {@link #getAddress} 返回的值。 */
         private final String address;
 
+        /**
+         * 构造时保存地址。
+         *
+         * @param protocolServiceKey 带协议的服务键
+         * @param address 地址
+         */
         public ProtocolServiceKeyWithAddress(ProtocolServiceKey protocolServiceKey, String address) {
             super(
                     protocolServiceKey.getInterfaceName(),
@@ -788,10 +994,20 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             this.address = address;
         }
 
+        /**
+         * 读取地址。
+         *
+         * @return 地址
+         */
         public String getAddress() {
             return address;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @see org.apache.dubbo.common.ProtocolServiceKey#equals
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -807,17 +1023,36 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             return Objects.equals(address, that.address);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(super.hashCode(), address)}。
+         *
+         * @see org.apache.dubbo.common.ProtocolServiceKey#hashCode
+         */
         @Override
         public int hashCode() {
             return Objects.hash(super.hashCode(), address);
         }
     }
 
+    /**
+     * 应用级服务发现中的 {@code InstanceWrappedInvoker}。
+     * 承接 {@link org.apache.dubbo.rpc.Invoker} 的约定。主要处理入口为 {@code invoke}。
+     */
     public static final class InstanceWrappedInvoker<T> implements Invoker<T> {
+        /** 持有原始发布配置的调用器。 */
         private final Invoker<T> originInvoker;
+
         private final URL newConsumerUrl;
+
+        /** 带协议的服务键。 */
         private final ProtocolServiceKey protocolServiceKey;
 
+        /**
+         * 构造时保存持有原始发布配置的调用器、{@code newConsumerUrl}、带协议的服务键。
+         *
+         * @param originInvoker 持有原始发布配置的调用器
+         * @param protocolServiceKey 带协议的服务键
+         */
         public InstanceWrappedInvoker(
                 Invoker<T> originInvoker, URL newConsumerUrl, ProtocolServiceKey protocolServiceKey) {
             this.originInvoker = originInvoker;
@@ -825,11 +1060,22 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             this.protocolServiceKey = protocolServiceKey;
         }
 
+        /**
+         * 读取接口。结果取自 {@code originInvoker.getInterface()}。
+         *
+         * @see org.apache.dubbo.rpc.Invoker#getInterface
+         */
         @Override
         public Class<T> getInterface() {
             return originInvoker.getInterface();
         }
 
+        /**
+         * 相关处理委托给 {@code copiedInvocation.setObjectAttachment}。
+         *
+         * @param invocation 本次调用描述
+         * @see org.apache.dubbo.rpc.Invoker#invoke
+         */
         @Override
         public Result invoke(Invocation invocation) throws RpcException {
             // override consumer url with real protocol service key
@@ -858,18 +1104,33 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
             return originInvoker.invoke(copiedInvocation);
         }
 
+        /**
+         * 读取URL。相关处理委托给 {@code RpcContext.getServiceContext}。
+         *
+         * @see org.apache.dubbo.common.Node#getUrl
+         */
         @Override
         public URL getUrl() {
             RpcContext.getServiceContext().setConsumerUrl(newConsumerUrl);
             return originInvoker.getUrl();
         }
 
+        /**
+         * 判断可用状态条件是否成立。相关处理委托给 {@code RpcContext.getServiceContext}。
+         *
+         * @see org.apache.dubbo.common.Node#isAvailable
+         */
         @Override
         public boolean isAvailable() {
             RpcContext.getServiceContext().setConsumerUrl(newConsumerUrl);
             return originInvoker.isAvailable();
         }
 
+        /**
+         * 执行期间释放 {@code originInvoker}。
+         *
+         * @see org.apache.dubbo.common.Node#destroy
+         */
         @Override
         public void destroy() {
             RpcContext.getServiceContext().setConsumerUrl(newConsumerUrl);
@@ -877,6 +1138,11 @@ public class ServiceDiscoveryRegistryDirectory<T> extends DynamicDirectory<T> {
         }
     }
 
+    /**
+     * 转换为字符串。相关处理委托给 {@code serviceListener.getServiceNames}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.directory.AbstractDirectory#toString
+     */
     @Override
     public String toString() {
         return "ServiceDiscoveryRegistryDirectory(" + "registry: "

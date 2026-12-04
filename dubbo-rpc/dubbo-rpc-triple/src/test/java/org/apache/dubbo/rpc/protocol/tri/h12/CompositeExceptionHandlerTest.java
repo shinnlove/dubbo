@@ -44,6 +44,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.h12.CompositeExceptionHandler} 的测试。
+ * 可从 {@code leavesExtensionOwnedEncodedTrailersUnchanged} 查看测试输入和断言。
+ *
  * Verifies that framework error trailers preserve Unicode through HPACK.
  * @date 2026-11-10
  */
@@ -60,6 +63,9 @@ class CompositeExceptionHandlerTest {
         verifyMessage(message, true);
     }
 
+    /**
+     * 核对 {@code headers.getFirst("grpc-status")} 的结果，预期为 {@code "3"}。
+     */
     @Test
     void leavesExtensionOwnedEncodedTrailersUnchanged() {
         FrameworkModel framework = mock(FrameworkModel.class);
@@ -72,6 +78,9 @@ class CompositeExceptionHandlerTest {
         assertEquals("3", headers.getFirst("grpc-status"));
     }
 
+    /**
+     * 核对 {@code headers.getFirst("grpc-status")} 的结果，预期为 {@code "12"}。
+     */
     @Test
     void resolvesUnimplementedExceptionAsUnimplemented() {
         FrameworkModel framework = mock(FrameworkModel.class);
@@ -87,7 +96,19 @@ class CompositeExceptionHandlerTest {
         verifyMessage(null, false);
     }
 
+    /**
+     * 测试使用的 {@code EncodedHandler}，以 {@link org.apache.dubbo.remoting.http12.ExceptionHandler} 作为协作契约。
+     */
     private static class EncodedHandler implements ExceptionHandler<IllegalArgumentException, Object> {
+        /**
+         * 解析gRPC状态。相关处理委托给 {@code headers.set}。
+         *
+         * @param error 错误
+         * @param headers 首部集合
+         * @param metadata 元数据
+         * @param descriptor 描述符
+         * @return 条件是否成立
+         */
         @Override
         public boolean resolveGrpcStatus(
                 IllegalArgumentException error,
@@ -100,6 +121,11 @@ class CompositeExceptionHandlerTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.decodeMessage}。
+     *
+     * @param message 消息
+     */
     private void verifyMessage(String message, boolean verbose) throws Exception {
         FrameworkModel framework = mock(FrameworkModel.class);
         when(framework.getActivateExtensions(ExceptionHandler.class)).thenReturn(Collections.emptyList());

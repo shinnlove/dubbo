@@ -23,8 +23,18 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * JAX-RS 注解适配中的解析器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.AbstractAnnotationBaseArgumentResolver} 的约定。
+ */
 public abstract class AbstractJaxrsArgumentResolver extends AbstractAnnotationBaseArgumentResolver {
 
+    /**
+     * 新建并返回 {@code NamedValueMeta}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AbstractAnnotationBaseArgumentResolver#createNamedValueMeta
+     */
     @Override
     protected NamedValueMeta createNamedValueMeta(ParameterMeta param, AnnotationMeta<Annotation> anno) {
         return new NamedValueMeta(anno.getValue(), Helper.isRequired(param), Helper.defaultValue(param));

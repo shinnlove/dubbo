@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination.loadbalance;
 
+/**
+ * 服务网格路由规则中的 {@code ConsistentHashLB}。
+ */
 public class ConsistentHashLB {}

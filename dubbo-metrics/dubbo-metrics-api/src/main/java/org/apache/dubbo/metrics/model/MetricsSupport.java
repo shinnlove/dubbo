@@ -58,16 +58,30 @@ import static org.apache.dubbo.metrics.MetricsConstants.INVOCATION;
 import static org.apache.dubbo.metrics.MetricsConstants.METHOD_METRICS;
 import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
 
+/**
+ * 运行指标采集中的 {@code MetricsSupport}。可从 {@code applicationTags} 查看具体处理。
+ */
 public class MetricsSupport {
 
+    /** 版本。 */
     private static final String version = Version.getVersion();
 
     private static final String commitId = Version.getLastCommitId();
 
+    /**
+     * 结果取自 {@code applicationTags(applicationModel, null)}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static Map<String, String> applicationTags(ApplicationModel applicationModel) {
         return applicationTags(applicationModel, null);
     }
 
+    /**
+     * 通过 {@code tags} 记录键值映射。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static Map<String, String> applicationTags(
             ApplicationModel applicationModel, @Nullable Map<String, String> extraInfo) {
         Map<String, String> tags = new HashMap<>();
@@ -79,18 +93,34 @@ public class MetricsSupport {
         return tags;
     }
 
+    /**
+     * 通过 {@code tags} 记录键值映射。
+     *
+     * @param tags 标签集合
+     */
     public static Map<String, String> gitTags(Map<String, String> tags) {
         tags.put(MetricsKey.METADATA_GIT_COMMITID_METRIC.getName(), commitId);
         tags.put(TAG_APPLICATION_VERSION_KEY, version);
         return tags;
     }
 
+    /**
+     * 通过 {@code tags} 记录键值映射。
+     *
+     * @param tags 标签集合
+     */
     public static Map<String, String> hostTags(Map<String, String> tags) {
         tags.put(TAG_IP, getLocalHost());
         tags.put(TAG_HOSTNAME, getLocalHostName());
         return tags;
     }
 
+    /**
+     * 内部调用 {@code applicationTags}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param serviceKey 服务键
+     */
     public static Map<String, String> serviceTags(
             ApplicationModel applicationModel, String serviceKey, Map<String, String> extraInfo) {
         Map<String, String> tags = applicationTags(applicationModel, extraInfo);
@@ -98,6 +128,13 @@ public class MetricsSupport {
         return tags;
     }
 
+    /**
+     * 内部调用 {@code applicationTags}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param serviceKey 服务键
+     * @param methodName 方法名
+     */
     public static Map<String, String> methodTags(
             ApplicationModel applicationModel, String serviceKey, String methodName) {
         Map<String, String> tags = applicationTags(applicationModel);
@@ -106,6 +143,12 @@ public class MetricsSupport {
         return tags;
     }
 
+    /**
+     * 读取指标键。相关处理委托给 {@code e.isTimeout}。
+     *
+     * @param throwable 异常对象
+     * @return 指标键
+     */
     public static MetricsKey getMetricsKey(Throwable throwable) {
         MetricsKey targetKey = MetricsKey.METRIC_REQUESTS_FAILED;
         if (throwable instanceof RpcException) {
@@ -131,6 +174,11 @@ public class MetricsSupport {
         return targetKey;
     }
 
+    /**
+     * 相关处理委托给 {@code e.isTimeout}。
+     *
+     * @param throwable 异常对象
+     */
     public static MetricsKey getAggMetricsKey(Throwable throwable) {
         MetricsKey targetKey = MetricsKey.METRIC_REQUESTS_FAILED_AGG;
         if (throwable instanceof RpcException) {
@@ -156,11 +204,22 @@ public class MetricsSupport {
         return targetKey;
     }
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static String getSide(Invocation invocation) {
         Optional<? extends Invoker<?>> invoker = Optional.ofNullable(invocation.getInvoker());
         return invoker.isPresent() ? invoker.get().getUrl().getSide() : PROVIDER_SIDE;
     }
 
+    /**
+     * 读取接口全名。相关处理委托给 {@code invocation.getServiceModel}。
+     *
+     * @param invocation 本次调用描述
+     * @return 接口全名
+     */
     public static String getInterfaceName(Invocation invocation) {
         if (invocation.getServiceModel() != null && invocation.getServiceModel().getServiceMetadata() != null) {
             return invocation.getServiceModel().getServiceMetadata().getServiceInterfaceName();
@@ -181,6 +240,12 @@ public class MetricsSupport {
         }
     }
 
+    /**
+     * 读取分组。相关处理委托给 {@code invocation.getServiceModel}。
+     *
+     * @param invocation 本次调用描述
+     * @return 分组
+     */
     public static String getGroup(Invocation invocation) {
         if (invocation.getServiceModel() != null && invocation.getServiceModel().getServiceMetadata() != null) {
             return invocation.getServiceModel().getServiceMetadata().getGroup();
@@ -195,6 +260,12 @@ public class MetricsSupport {
         }
     }
 
+    /**
+     * 读取版本。相关处理委托给 {@code invocation.getServiceModel}。
+     *
+     * @param invocation 本次调用描述
+     * @return 版本
+     */
     public static String getVersion(Invocation invocation) {
         if (invocation.getServiceModel() != null && invocation.getServiceModel().getServiceMetadata() != null) {
             return invocation.getServiceModel().getServiceMetadata().getVersion();
@@ -212,7 +283,13 @@ public class MetricsSupport {
     }
 
     /**
+     * 相关处理委托给 {@code collector.increment}。
+     *
      * Incr service num
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     * @param event 事件
      */
     public static void increment(
             MetricsKey metricsKey,
@@ -226,7 +303,13 @@ public class MetricsSupport {
     }
 
     /**
+     * 相关处理委托给 {@code collector.addServiceRt}。
+     *
      * Incr service num&&rt
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     * @param event 事件
      */
     public static void incrAndAddRt(
             MetricsKey metricsKey,
@@ -250,7 +333,13 @@ public class MetricsSupport {
     }
 
     /**
+     * 相关处理委托给 {@code collector.increment}。
+     *
      * Incr method num
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     * @param event 事件
      */
     public static void increment(
             MetricsKey metricsKey,
@@ -263,6 +352,14 @@ public class MetricsSupport {
                 SELF_INCREMENT_SIZE);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code collector.init(event.getAttachmentValue(INVOCATION), new MetricsKeyWrapper(metricsKey, placeType))}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     * @param event 事件
+     */
     public static void init(
             MetricsKey metricsKey,
             MetricsPlaceValue placeType,
@@ -272,7 +369,13 @@ public class MetricsSupport {
     }
 
     /**
+     * 相关处理委托给 {@code collector.increment}。
+     *
      * Dec method num
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     * @param event 事件
      */
     public static void dec(
             MetricsKey metricsKey,
@@ -286,7 +389,13 @@ public class MetricsSupport {
     }
 
     /**
+     * 相关处理委托给 {@code collector.addMethodRt}。
+     *
      * Incr method num&&rt
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     * @param event 事件
      */
     public static void incrAndAddRt(
             MetricsKey metricsKey,
@@ -304,7 +413,12 @@ public class MetricsSupport {
     }
 
     /**
+     * {@code CollectionUtils.isEmptyMap(data)} 成立时直接结束处理。
+     * 相关处理委托给 {@code data.values}。
+     *
      * Generate a complete indicator item for an interface/method
+     *
+     * @param data 数据
      */
     public static <T> void fillZero(ConcurrentHashMap<?, ConcurrentHashMap<T, AtomicLong>> data) {
         if (CollectionUtils.isEmptyMap(data)) {

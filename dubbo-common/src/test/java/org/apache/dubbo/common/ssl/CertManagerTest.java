@@ -25,10 +25,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.common.ssl.CertManager} 的测试。
+ * 可从 {@code testGetConsumerConnectionConfig} 查看测试输入和断言。
+ */
 class CertManagerTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 测试场景使用的端点及参数。 */
     private URL url;
 
+    /**
+     * 执行用例前调用 {@code FirstCertProvider.setProviderCert}，准备测试环境。
+     */
     @BeforeEach
     void setup() {
         FirstCertProvider.setProviderCert(null);
@@ -43,11 +53,17 @@ class CertManagerTest {
         url = URL.valueOf("dubbo://").setScopeModel(frameworkModel.newApplication());
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     void teardown() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code certManager.getConsumerConnectionConfig(url)} 的结果，预期为 {@code cert2}。
+     */
     @Test
     void testGetConsumerConnectionConfig() {
         CertManager certManager = new CertManager(frameworkModel);
@@ -76,6 +92,9 @@ class CertManagerTest {
         Assertions.assertEquals(cert2, certManager.getConsumerConnectionConfig(url));
     }
 
+    /**
+     * 核对 {@code certManager.getProviderConnectionConfig(url, null)} 的结果，预期为 {@code providerCert2}。
+     */
     @Test
     void testGetProviderConnectionConfig() {
         CertManager certManager = new CertManager(frameworkModel);

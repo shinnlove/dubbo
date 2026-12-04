@@ -30,10 +30,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code TripleMutinyPublisher} 的测试。
+ * 可从 {@code testSubscribeAndRequest} 查看测试输入和断言。
+ *
  * Unit test for AbstractTripleMutinyPublisher
  */
 public class TripleMutinyPublisherTest {
 
+    /**
+     * 验证 {@code subscribed.get()} 为真。
+     */
     @Test
     public void testSubscribeAndRequest() {
         AtomicBoolean subscribed = new AtomicBoolean(false);
@@ -68,6 +74,9 @@ public class TripleMutinyPublisherTest {
         assertTrue(subscribed.get());
     }
 
+    /**
+     * 本用例执行 {@code publisher.request}。同时涉及 {@code publisher.onSubscribe}。
+     */
     @Test
     public void testRequestBeforeStartRequest() {
         CallStreamObserver<?> mockObserver = Mockito.mock(CallStreamObserver.class);
@@ -81,6 +90,9 @@ public class TripleMutinyPublisherTest {
         Mockito.verify(mockObserver).request(5);
     }
 
+    /**
+     * 验证 {@code shutdown.get()} 为真。
+     */
     @Test
     public void testCancelTriggersShutdownHook() {
         AtomicBoolean shutdown = new AtomicBoolean(false);
@@ -93,6 +105,9 @@ public class TripleMutinyPublisherTest {
         assertTrue(shutdown.get());
     }
 
+    /**
+     * 验证 {@code completed.get()} 为真。
+     */
     @Test
     public void testOnNextAndComplete() {
         List<String> received = new ArrayList<>();

@@ -17,27 +17,77 @@
 package org.apache.dubbo.config.spring.api;
 
 public interface MethodCallback {
+    /**
+     * 测试服务的 {@code oninvoke1} 契约。
+     *
+     * @param request 请求
+     */
     void oninvoke1(String request);
 
+    /**
+     * 测试服务的 {@code onreturn1} 契约。
+     *
+     * @param response 响应
+     * @param request 请求
+     */
     void onreturn1(String response, String request);
 
+    /**
+     * 测试服务的 {@code onthrow1} 契约。
+     *
+     * @param request 请求
+     */
     void onthrow1(Throwable ex, String request);
 
+    /**
+     * 测试服务的 {@code oninvoke2} 契约。
+     *
+     * @param request 请求
+     */
     void oninvoke2(String request);
 
+    /**
+     * 测试服务的 {@code onreturn2} 契约。
+     *
+     * @param response 响应
+     * @param request 请求
+     */
     void onreturn2(String response, String request);
 
+    /**
+     * 测试服务的 {@code onthrow2} 契约。
+     *
+     * @param request 请求
+     */
     void onthrow2(Throwable ex, String request);
 
+    /**
+     * 测试服务的 {@code getOnInvoke1} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String getOnInvoke1();
 
+    /**
+     * 测试服务的 {@code getOnReturn1} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String getOnReturn1();
 
+    /**
+     * 测试服务的 {@code getOnThrow1} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String getOnThrow1();
 
+    /**
+     * 测试服务的 {@code getOnInvoke2} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String getOnInvoke2();
 
+    /**
+     * 测试服务的 {@code getOnReturn2} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String getOnReturn2();
 
+    /**
+     * 测试服务的 {@code getOnThrow2} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String getOnThrow2();
 }

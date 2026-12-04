@@ -29,6 +29,10 @@ import com.alibaba.fastjson2.reader.ObjectReaderCreatorASM;
 import com.alibaba.fastjson2.writer.ObjectWriterCreator;
 import com.alibaba.fastjson2.writer.ObjectWriterCreatorASM;
 
+/**
+ * 对象序列化中的管理器。
+ * 承接 {@link org.apache.dubbo.rpc.model.ScopeClassLoaderListener} 的约定。
+ */
 public class Fastjson2CreatorManager implements ScopeClassLoaderListener<FrameworkModel> {
 
     /**
@@ -36,13 +40,26 @@ public class Fastjson2CreatorManager implements ScopeClassLoaderListener<Framewo
      */
     private static final ClassLoader SYSTEM_CLASSLOADER_KEY = new ClassLoader() {};
 
+    /** 读取器映射表的索引，映射类型为 {@code ConcurrentHashMap<ClassLoader, ObjectReaderCreator>}。 */
     private final ConcurrentHashMap<ClassLoader, ObjectReaderCreator> readerMap = new ConcurrentHashMap<>();
+
+    /** 写入器映射表的索引，映射类型为 {@code ConcurrentHashMap<ClassLoader, ObjectWriterCreator>}。 */
     private final ConcurrentHashMap<ClassLoader, ObjectWriterCreator> writerMap = new ConcurrentHashMap<>();
 
+    /**
+     * 使用框架作用域模型 创建 {@code Fastjson2CreatorManager}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Fastjson2CreatorManager(FrameworkModel frameworkModel) {
         frameworkModel.addClassLoaderListener(this);
     }
 
+    /**
+     * 相关处理委托给 {@code JSONFactory.setContextReaderCreator}。
+     *
+     * @param classLoader 类加载器
+     */
     public void setCreator(ClassLoader classLoader) {
         if (classLoader == null) {
             classLoader = SYSTEM_CLASSLOADER_KEY;
@@ -58,11 +75,25 @@ public class Fastjson2CreatorManager implements ScopeClassLoaderListener<Framewo
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeClassLoaderListener#onAddClassLoader
+     */
     @Override
     public void onAddClassLoader(FrameworkModel scopeModel, ClassLoader classLoader) {
         // nop
     }
 
+    /**
+     * 通过 {@code readerMap} 移除相应条目。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeClassLoaderListener#onRemoveClassLoader
+     */
     @Override
     public void onRemoveClassLoader(FrameworkModel scopeModel, ClassLoader classLoader) {
         readerMap.remove(classLoader);

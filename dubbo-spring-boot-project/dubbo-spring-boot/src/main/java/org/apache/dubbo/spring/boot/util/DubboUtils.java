@@ -30,6 +30,8 @@ import org.springframework.core.env.PropertyResolver;
 import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.SYSTEM_LINE_SEPARATOR;
 
 /**
+ * Spring Boot 集成中的 {@code DubboUtils}。
+ *
  * The utilities class for Dubbo
  *
  * @since 2.7.0
@@ -47,6 +49,8 @@ public abstract class DubboUtils {
     public static final String PROPERTY_NAME_SEPARATOR = ".";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo"}。
+     *
      * The prefix of property name of Dubbo
      */
     public static final String DUBBO_PREFIX = "dubbo";
@@ -64,6 +68,8 @@ public abstract class DubboUtils {
             DUBBO_PREFIX + PROPERTY_NAME_SEPARATOR + "config" + PROPERTY_NAME_SEPARATOR;
 
     /**
+     * 字符串常量，取值为 {@code "base-packages"}。
+     *
      * The property name of base packages to scan
      * <p>
      * The default value is empty set.
@@ -71,6 +77,8 @@ public abstract class DubboUtils {
     public static final String BASE_PACKAGES_PROPERTY_NAME = "base-packages";
 
     /**
+     * 字符串常量，取值为 {@code "multiple"}。
+     *
      * The property name of multiple properties binding from externalized configuration
      * <p>
      * The default value is {@link #DEFAULT_MULTIPLE_CONFIG_PROPERTY_VALUE}
@@ -101,22 +109,30 @@ public abstract class DubboUtils {
     public static final boolean DEFAULT_OVERRIDE_CONFIG_PROPERTY_VALUE = true;
 
     /**
+     * 字符串常量，取值为 {@code "https://github.com/apache/dubbo/tree/3.0/dubbo-spring-boot"}。
+     *
      * The github URL of Dubbo Spring Boot
      */
     public static final String DUBBO_SPRING_BOOT_GITHUB_URL =
             "https://github.com/apache/dubbo/tree/3.0/dubbo-spring-boot";
 
     /**
+     * 字符串常量，取值为 {@code "https://github.com/apache/dubbo.git"}。
+     *
      * The git URL of Dubbo Spring Boot
      */
     public static final String DUBBO_SPRING_BOOT_GIT_URL = "https://github.com/apache/dubbo.git";
 
     /**
+     * 字符串常量，取值为 {@code "https://github.com/apache/dubbo/issues"}。
+     *
      * The issues of Dubbo Spring Boot
      */
     public static final String DUBBO_SPRING_BOOT_ISSUES_URL = "https://github.com/apache/dubbo/issues";
 
     /**
+     * 字符串常量，取值为 {@code "https://github.com/apache/dubbo"}。
+     *
      * The github URL of Dubbo
      */
     public static final String DUBBO_GITHUB_URL = "https://github.com/apache/dubbo";
@@ -127,11 +143,15 @@ public abstract class DubboUtils {
     public static final String DUBBO_MAILING_LIST = "dev@dubbo.apache.org";
 
     /**
+     * 字符串常量，取值为 {@code "relaxedDubboConfigBinder"}。
+     *
      * The bean name of Relaxed-binding {@link DubboConfigBinder}
      */
     public static final String RELAXED_DUBBO_CONFIG_BINDER_BEAN_NAME = "relaxedDubboConfigBinder";
 
     /**
+     * 字符串常量，取值为 {@code "dubboScanBasePackagesPropertyResolver"}。
+     *
      * The bean name of {@link PropertyResolver} for {@link ServiceAnnotationPostProcessor}'s base-packages
      *
      * @deprecated 2.7.8 It will be remove in the future, please use {@link #BASE_PACKAGES_BEAN_NAME}
@@ -140,6 +160,8 @@ public abstract class DubboUtils {
     public static final String BASE_PACKAGES_PROPERTY_RESOLVER_BEAN_NAME = "dubboScanBasePackagesPropertyResolver";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo-service-class-base-packages"}。
+     *
      * The bean name of {@link Set} presenting {@link ServiceAnnotationPostProcessor}'s base-packages
      *
      * @since 2.7.8
@@ -147,6 +169,8 @@ public abstract class DubboUtils {
     public static final String BASE_PACKAGES_BEAN_NAME = "dubbo-service-class-base-packages";
 
     /**
+     * 字符串常量，取值为 {@code "spring.application.name"}。
+     *
      * The property name of Spring Application
      *
      * @see ContextIdApplicationContextInitializer
@@ -155,6 +179,8 @@ public abstract class DubboUtils {
     public static final String SPRING_APPLICATION_NAME_PROPERTY = "spring.application.name";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.application.id"}。
+     *
      * The property id of {@link ApplicationConfig} Bean
      *
      * @see EnableDubboConfig
@@ -163,6 +189,8 @@ public abstract class DubboUtils {
     public static final String DUBBO_APPLICATION_ID_PROPERTY = "dubbo.application.id";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.application.name"}。
+     *
      * The property name of {@link ApplicationConfig}
      *
      * @see EnableDubboConfig
@@ -171,6 +199,8 @@ public abstract class DubboUtils {
     public static final String DUBBO_APPLICATION_NAME_PROPERTY = "dubbo.application.name";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.application.qos-enable"}。
+     *
      * The property name of {@link ApplicationConfig#getQosEnable() application's QOS enable}
      *
      * @since 2.7.1
@@ -178,6 +208,8 @@ public abstract class DubboUtils {
     public static final String DUBBO_APPLICATION_QOS_ENABLE_PROPERTY = "dubbo.application.qos-enable";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.config.multiple"}。
+     *
      * The property name of {@link EnableDubboConfig#multiple() @EnableDubboConfig.multiple()}
      *
      * @since 2.7.1

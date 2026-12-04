@@ -19,19 +19,32 @@ package org.apache.dubbo.remoting.transport.netty4;
 import java.io.Serializable;
 
 /**
+ * 测试使用的 {@code RpcMessage}，以 {@code Serializable} 作为协作契约。
+ *
  * RpcMessage.
  */
 public class RpcMessage implements Serializable {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -5148079121106659095L;
 
+    /** 保存 {@link #getClassName} 返回的值。 */
     private String mClassName;
 
+    /** 保存 {@link #getMethodDesc} 返回的值。 */
     private String mMethodDesc;
 
+    /** 保存 {@link #getParameterTypes} 返回的值。 */
     private Class<?>[] mParameterTypes;
 
+    /** 保存 {@link #getArguments} 返回的值。 */
     private Object[] mArguments;
 
+    /**
+     * 构造时保存{@code mClassName}、{@code mMethodDesc}、{@code mParameterTypes}。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     * @param args 实参数组
+     */
     public RpcMessage(String cn, String desc, Class<?>[] parameterTypes, Object[] args) {
         mClassName = cn;
         mMethodDesc = desc;
@@ -39,18 +52,36 @@ public class RpcMessage implements Serializable {
         mArguments = args;
     }
 
+    /**
+     * 返回字段 {@code mClassName}。
+     *
+     * @return 类名
+     */
     public String getClassName() {
         return mClassName;
     }
 
+    /**
+     * 返回字段 {@code mMethodDesc}。
+     */
     public String getMethodDesc() {
         return mMethodDesc;
     }
 
+    /**
+     * 返回字段 {@code mParameterTypes}。
+     *
+     * @return 方法的形参类型数组
+     */
     public Class<?>[] getParameterTypes() {
         return mParameterTypes;
     }
 
+    /**
+     * 返回字段 {@code mArguments}。
+     *
+     * @return 实参数组
+     */
     public Object[] getArguments() {
         return mArguments;
     }

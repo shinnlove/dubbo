@@ -28,13 +28,30 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ModuleModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code dubbo-config-api} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责Dubbo 配置。
+ */
 public class ConfigScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 初始化框架作用域模型。
+     * 具体调用 {@code frameworkModel.addDestroyListener(new FrameworkModelCleaner())}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         frameworkModel.addDestroyListener(new FrameworkModelCleaner());
     }
 
+    /**
+     * 初始化应用作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeApplicationModel
+     */
     @Override
     public void initializeApplicationModel(ApplicationModel applicationModel) {
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();
@@ -44,6 +61,12 @@ public class ConfigScopeModelInitializer implements ScopeModelInitializer {
         applicationModel.setDeployer(applicationDeployer);
     }
 
+    /**
+     * 初始化模块作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param moduleModel 模块作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeModuleModel
+     */
     @Override
     public void initializeModuleModel(ModuleModel moduleModel) {
         ScopeBeanFactory beanFactory = moduleModel.getBeanFactory();

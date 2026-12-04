@@ -28,13 +28,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.model.ScopeModelUtil} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ScopeModelUtil}
  */
 class ScopeModelUtilTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = new FrameworkModel();
@@ -42,11 +53,17 @@ class ScopeModelUtilTest {
         moduleModel = applicationModel.newModule();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void test() {
 
@@ -102,19 +119,37 @@ class ScopeModelUtilTest {
 
     interface SPIDemo4 {}
 
+    /**
+     * 测试使用的 {@code MockScopeModel}，以 {@link org.apache.dubbo.rpc.model.ScopeModel} 作为协作契约。
+     */
     class MockScopeModel extends ScopeModel {
+        /**
+         * 将 {@code parent, scope, false} 传给父类构造器。
+         *
+         * @param parent 父级
+         * @param scope 作用域
+         */
         public MockScopeModel(ScopeModel parent, ExtensionScope scope) {
             super(parent, scope, false);
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         protected void onDestroy() {}
 
+        /**
+         * 此实现固定返回 {@code null}。
+         */
         @Override
         public Environment modelEnvironment() {
             return null;
         }
 
+        /**
+         * 此实现固定返回 {@code null}。
+         */
         @Override
         protected Lock acquireDestroyLock() {
             return null;

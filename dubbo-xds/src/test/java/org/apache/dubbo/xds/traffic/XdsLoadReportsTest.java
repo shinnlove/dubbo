@@ -31,14 +31,23 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsLoadReports} 的测试。
+ * 可从 {@code checkpointRetainsEventsBetweenCollectionAndHandoffAndFailedSendsDoNotReset} 查看测试输入和断言。
+ */
 class XdsLoadReportsTest {
+    /** 测试使用的集群。 */
     private final Cluster cluster = Cluster.newBuilder()
             .setName("cluster")
             .setLrsServer(ConfigSource.newBuilder().setSelf(SelfConfigSource.getDefaultInstance()))
             .build();
+
     private final Locality locality =
             Locality.newBuilder().setRegion("region").setZone("zone").build();
 
+    /**
+     * 核对 {@code delta.getDroppedRequests(0).getCategory()} 的结果，预期为 {@code "after-collection"}。
+     */
     @Test
     void checkpointRetainsEventsBetweenCollectionAndHandoffAndFailedSendsDoNotReset() throws Exception {
         ServerInfo server = servers().get(0);
@@ -73,6 +82,9 @@ class XdsLoadReportsTest {
                         .getUpstreamLocalityStatsCount());
     }
 
+    /**
+     * 核对 {@code current.getUpstreamLocalityStats(0).getTotalSuccessfulRequests()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void controlPlaneOriginsKeepInflightResultsAndPendingReportsSeparate() throws Exception {
         List<ServerInfo> servers = servers();
@@ -97,6 +109,9 @@ class XdsLoadReportsTest {
         assertEquals(0, current.getUpstreamLocalityStats(0).getTotalSuccessfulRequests());
     }
 
+    /**
+     * 验证 {@code reports.servers().isEmpty()} 为真。
+     */
     @Test
     void filtersAndEdsServiceChangesDoNotDiscardUnrequestedOrInflightCounters() throws Exception {
         ServerInfo server = servers().get(0);
@@ -129,6 +144,9 @@ class XdsLoadReportsTest {
         assertTrue(reports.servers().isEmpty());
     }
 
+    /**
+     * 验证 {@code stats.snapshot().isEmpty()} 为真。
+     */
     @Test
     void absentConfigurationHasNoReportingAndDiagnosticsRemainCumulative() throws Exception {
         ServerInfo server = servers().get(0);
@@ -152,6 +170,9 @@ class XdsLoadReportsTest {
         assertTrue(stats.snapshot().isEmpty());
     }
 
+    /**
+     * 相关处理委托给 {@code Bootstrapper.parse}。
+     */
     private static List<ServerInfo> servers() throws Exception {
         return Bootstrapper.parse(
                         "{\"xds_servers\":[{\"server_uri\":\"localhost:17070\",\"channel_creds\":[{\"type\":\"insecure\"}]},{\"server_uri\":\"localhost:17071\",\"channel_creds\":[{\"type\":\"insecure\"}]}],\"node\":{\"id\":\"test\"}}")

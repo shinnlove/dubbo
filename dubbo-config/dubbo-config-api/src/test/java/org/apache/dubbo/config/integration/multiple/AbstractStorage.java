@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 测试使用的 {@code AbstractStorage}，以 {@link org.apache.dubbo.config.integration.multiple.Storage} 作为协作契约。
+ *
  * This abstraction class to implement the basic methods for {@link Storage}.
  *
  * @param <T> The type to store
@@ -29,6 +31,8 @@ public abstract class AbstractStorage<T> implements Storage<T> {
     private Map<String, T> storage = new ConcurrentHashMap<>();
 
     /**
+     * 生成键。结果取自 {@code String.format("%s:%d", host, port)}。
+     *
      * Generate the key for storage
      *
      * @param host the host in the register center.
@@ -40,7 +44,12 @@ public abstract class AbstractStorage<T> implements Storage<T> {
     }
 
     /**
+     * 结果取自 {@code storage.get(generateKey(host, port))}。
+     *
      * {@inheritDoc}
+     *
+     * @param host 主机名
+     * @param port 端口
      */
     @Override
     public T get(String host, int port) {
@@ -48,7 +57,13 @@ public abstract class AbstractStorage<T> implements Storage<T> {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code storage.put(generateKey(host, port), value)}。
+     *
      * {@inheritDoc}
+     *
+     * @param host 主机名
+     * @param port 端口
+     * @param value 值
      */
     @Override
     public void put(String host, int port, T value) {
@@ -56,7 +71,13 @@ public abstract class AbstractStorage<T> implements Storage<T> {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code storage.containsKey(generateKey(host, port))}。
+     *
      * {@inheritDoc}
+     *
+     * @param host 主机名
+     * @param port 端口
+     * @return 条件是否成立
      */
     @Override
     public boolean contains(String host, int port) {
@@ -64,6 +85,8 @@ public abstract class AbstractStorage<T> implements Storage<T> {
     }
 
     /**
+     * 结果取自 {@code storage.size()}。
+     *
      * {@inheritDoc}
      */
     @Override
@@ -72,6 +95,8 @@ public abstract class AbstractStorage<T> implements Storage<T> {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code storage.clear()}。
+     *
      * {@inheritDoc}
      */
     @Override

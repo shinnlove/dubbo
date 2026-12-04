@@ -23,12 +23,32 @@ import java.net.InetSocketAddress;
 
 import io.netty.channel.Channel;
 
+/**
+ * Netty 4 传输的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ChannelAddressAccessor {
 
+    /**
+     * 读取协议。
+     *
+     * @return 协议
+     */
     String getProtocol();
 
+    /**
+     * 读取对端地址。
+     *
+     * @param channel 通道
+     * @return 对端地址
+     */
     InetSocketAddress getRemoteAddress(Channel channel);
 
+    /**
+     * 读取本地地址。
+     *
+     * @param channel 通道
+     * @return 本地地址
+     */
     InetSocketAddress getLocalAddress(Channel channel);
 }

@@ -39,13 +39,22 @@ import org.mockito.Mockito;
 
 import static org.apache.dubbo.common.constants.CommonConstants.REMOTE_APPLICATION_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.script.config.AppScriptStateRouter} 的测试。
+ * 可从 {@code testConfigScriptRoute} 查看测试输入和断言。
+ */
 @DisabledForJreRange(min = JRE.JAVA_16)
 public class AppScriptStateRouterTest {
     private static final String LOCAL_HOST = "127.0.0.1";
     private static final String RULE_SUFFIX = ".script-router";
 
+    /** 由 {@link #setUpBeforeClass} 更新的状态。 */
     private static GovernanceRuleRepository ruleRepository;
+
+    /** 测试场景使用的端点及参数。 */
     private URL url = URL.valueOf("dubbo://1.1.1.1/com.foo.BarService");
+
+    /** 测试使用的原始内容规则。 */
     private String rawRule = "---\n" + "configVersion: v3.0\n"
             + "key: demo-provider\n"
             + "type: javascript\n"
@@ -61,11 +70,17 @@ public class AppScriptStateRouterTest {
             + "  } (invokers, invocation, context)); // 表示立即执行方法\n"
             + "...";
 
+    /**
+     * 将 {@code Mockito.mock(GovernanceRuleRepository.class)} 保存到字段 {@code ruleRepository}。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {
         ruleRepository = Mockito.mock(GovernanceRuleRepository.class);
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testConfigScriptRoute() {
         AppScriptStateRouter<String> router = new AppScriptStateRouter<>(url);
@@ -84,6 +99,9 @@ public class AppScriptStateRouterTest {
         Assertions.assertEquals(1, result.size());
     }
 
+    /**
+     * 核对 {@code router.route(invokers.clone(), url, invocation, false, new Holder<>()) .size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void deletingRulePassesThroughAndRepublishingRestoresRouting() {
         AppScriptStateRouter<String> router = new AppScriptStateRouter<>(url);
@@ -114,6 +132,11 @@ public class AppScriptStateRouterTest {
                         .size());
     }
 
+    /**
+     * 读取候选调用器集合。通过 {@code originInvokers} 追加条目。
+     *
+     * @return 候选调用器集合
+     */
     private BitList<Invoker<String>> getInvokers() {
         List<Invoker<String>> originInvokers = new ArrayList<Invoker<String>>();
         Invoker<String> invoker1 = new MockInvoker<String>(

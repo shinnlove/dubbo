@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.utils.StringConstantFieldValuePredicate} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link StringConstantFieldValuePredicate} Test
  *
  * @since 2.7.8
@@ -37,6 +40,9 @@ class StringConstantFieldValuePredicateTest {
 
     public static final Object O2 = 3;
 
+    /**
+     * 验证 {@code predicate.test("3")} 为假。
+     */
     @Test
     void test() {
         Predicate<String> predicate = of(getClass());

@@ -20,29 +20,64 @@ import org.apache.dubbo.rpc.protocol.tri.rest.openapi.Context;
 
 import java.util.Map;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code ExternalDocs}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ */
 public final class ExternalDocs extends Node<ExternalDocs> {
 
+    /** 描述。由 {@link #setDescription} 更新，{@link #getDescription} 读取。 */
     private String description;
+
+    /** URL。由 {@link #setUrl} 更新，{@link #getUrl} 读取。 */
     private String url;
 
+    /**
+     * 读取描述。
+     *
+     * @return 描述
+     */
     public String getDescription() {
         return description;
     }
 
+    /**
+     * 设置描述。返回当前对象以便连续配置。
+     *
+     * @param description 描述
+     */
     public ExternalDocs setDescription(String description) {
         this.description = description;
         return this;
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     */
     public String getUrl() {
         return url;
     }
 
+    /**
+     * 设置URL。返回当前对象以便连续配置。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ExternalDocs setUrl(String url) {
         this.url = url;
         return this;
     }
 
+    /**
+     * 返回路径中使用 {@code node} 作为结果。
+     *
+     * @param node 节点
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#writeTo
+     */
     @Override
     public Map<String, Object> writeTo(Map<String, Object> node, Context context) {
         write(node, "description", description);

@@ -27,8 +27,15 @@ import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMET
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.config.MetricsConfig} 的测试。
+ * 可从 {@code testToUrl} 查看测试输入和断言。
+ */
 class MetricsConfigTest {
 
+    /**
+     * 本用例执行 {@code url.getParameter}。同时涉及 {@code metrics.setProtocol}。
+     */
     @Test
     void testToUrl() {
         MetricsConfig metrics = new MetricsConfig();
@@ -64,6 +71,9 @@ class MetricsConfigTest {
         assertThat(url.getParameter("histogram.enabled"), equalTo("true"));
     }
 
+    /**
+     * 本用例执行 {@code metrics.getProtocol}。同时涉及 {@code metrics.setProtocol}。
+     */
     @Test
     void testProtocol() {
         MetricsConfig metrics = new MetricsConfig();
@@ -71,6 +81,9 @@ class MetricsConfigTest {
         assertThat(metrics.getProtocol(), equalTo(PROTOCOL_PROMETHEUS));
     }
 
+    /**
+     * 本用例执行 {@code metrics.getPrometheus}。同时涉及 {@code exporter.setEnabled}。
+     */
     @Test
     void testPrometheus() {
         MetricsConfig metrics = new MetricsConfig();
@@ -105,6 +118,9 @@ class MetricsConfigTest {
         assertThat(metrics.getPrometheus().getPushgateway().getPushInterval(), equalTo(30));
     }
 
+    /**
+     * 本用例执行 {@code metrics.getAggregation}。同时涉及 {@code aggregation.setEnabled}。
+     */
     @Test
     void testAggregation() {
         MetricsConfig metrics = new MetricsConfig();

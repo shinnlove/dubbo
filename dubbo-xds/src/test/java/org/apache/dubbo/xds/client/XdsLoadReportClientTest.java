@@ -52,10 +52,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.client.XdsLoadReportClient} 的测试。
+ * 可从 {@code realProtocolNegotiatesNodeFiltersIntervalsAndStreamingGaugeWithoutResettingDiagnostics} 查看测试输入和断言。
+ */
 class XdsLoadReportClientTest {
     private static final Locality LOCALITY =
             Locality.newBuilder().setRegion("r").setZone("z").build();
 
+    /**
+     * 本用例执行 {@code report.getClusterName}。同时涉及 {@code controller.bootstrap}。
+     */
     @Test
     void realProtocolNegotiatesNodeFiltersIntervalsAndStreamingGaugeWithoutResettingDiagnostics() throws Exception {
         try (Controller controller = new Controller();
@@ -134,6 +141,10 @@ class XdsLoadReportClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code client.getLoadReportingStates}。
+     * 同时涉及 {@code controller.bootstrap}。
+     */
     @Test
     void lrsReconnectRetainsUnsentCountsAndLeavesAdsAlive() throws Exception {
         try (Controller controller = new Controller();
@@ -178,6 +189,9 @@ class XdsLoadReportClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code controller.adsStreams.get}。同时涉及 {@code controller.bootstrap}。
+     */
     @Test
     void malformedIntervalAndNonSelfCdsDoNotReplaceValidAdsResourcesAndDisablingClosesLrs() throws Exception {
         try (Controller controller = new Controller();
@@ -217,6 +231,9 @@ class XdsLoadReportClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code first.adsStreams.get}。同时涉及 {@code Bootstrapper.parse}。
+     */
     @Test
     void identicalCdsOnFallbackUpdatesWatchersAndLateOldSnapshotCallsReportToTheirOwnOrigin() throws Exception {
         try (Controller first = new Controller(true);
@@ -298,6 +315,11 @@ class XdsLoadReportClientTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code cluster.setLrsServer}。
+     *
+     * @param name 名称
+     */
     private static Cluster cluster(String name, boolean lrs) {
         Cluster.Builder cluster = Cluster.newBuilder()
                 .setName(name)
@@ -308,6 +330,9 @@ class XdsLoadReportClientTest {
         return cluster.build();
     }
 
+    /**
+     * 构造 {@code XdsClient.ResourceWatcher} 并返回给调用方。
+     */
     private static XdsClient.ResourceWatcher<Cluster> watcher() {
         return new XdsClient.ResourceWatcher<Cluster>() {
             public void onChanged(Cluster cluster) {}
@@ -318,12 +343,20 @@ class XdsLoadReportClientTest {
         };
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
         while (!condition.getAsBoolean() && System.nanoTime() < end) Thread.sleep(5);
         assertTrue(condition.getAsBoolean());
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     *
+     * @param queue 队列
+     */
     private static <T> T awaitQueue(BlockingQueue<T> queue, Predicate<T> predicate) throws Exception {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
         while (System.nanoTime() < end) {
@@ -333,19 +366,34 @@ class XdsLoadReportClientTest {
         throw new AssertionError("Missing protocol message");
     }
 
+    /**
+     * 测试使用的 {@code Controller}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class Controller implements AutoCloseable {
         final BlockingQueue<DiscoveryRequest> adsRequests = new LinkedBlockingQueue<>();
         final BlockingQueue<LoadStatsRequest> lrsRequests = new LinkedBlockingQueue<>();
         final CopyOnWriteArrayList<StreamObserver<DiscoveryResponse>> adsResponses = new CopyOnWriteArrayList<>();
         final CopyOnWriteArrayList<StreamObserver<LoadStatsResponse>> lrsResponses = new CopyOnWriteArrayList<>();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger adsStreams = new AtomicInteger();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger lrsStreams = new AtomicInteger();
+
+        /** 测试使用的服务端。 */
         final Server server;
 
+        /**
+         * 沿用本类的构造流程，以 {@code false} 作为委托参数。
+         */
         Controller() throws Exception {
             this(false);
         }
 
+        /**
+         * 使用{@code manualLrsReads} 创建 {@code Controller}。
+         */
         Controller(boolean manualLrsReads) throws Exception {
             server = NettyServerBuilder.forPort(0)
                     .addService(new AggregatedDiscoveryServiceGrpc.AggregatedDiscoveryServiceImplBase() {
@@ -396,11 +444,19 @@ class XdsLoadReportClientTest {
                     .start();
         }
 
+        /**
+         * 相关处理委托给 {@code Bootstrapper.parse}。
+         */
         BootstrapInfo bootstrap() throws Exception {
             return Bootstrapper.parse("{\"xds_servers\":[{\"server_uri\":\"localhost:" + server.getPort()
                     + "\",\"channel_creds\":[{\"type\":\"insecure\"}]}],\"node\":{\"id\":\"native-lrs-test\"}}");
         }
 
+        /**
+         * 相关处理委托给 {@code response.addResources}。
+         *
+         * @param version 版本
+         */
         void cds(String version, Cluster... clusters) {
             DiscoveryResponse.Builder response = DiscoveryResponse.newBuilder()
                     .setTypeUrl(XdsResourceType.CDS.getTypeUrl())
@@ -416,10 +472,16 @@ class XdsLoadReportClientTest {
                     request -> request.getResponseNonce().equals(nonce) && request.hasErrorDetail() == error);
         }
 
+        /**
+         * 结果取自 {@code lrsResponses.get(lrsResponses.size() - 1)}。
+         */
         StreamObserver<LoadStatsResponse> currentLrs() {
             return lrsResponses.get(lrsResponses.size() - 1);
         }
 
+        /**
+         * 内部调用 {@link #currentLrs}。
+         */
         void interval(int nanos, boolean all, String... clusters) {
             currentLrs()
                     .onNext(LoadStatsResponse.newBuilder()
@@ -429,6 +491,9 @@ class XdsLoadReportClientTest {
                             .build());
         }
 
+        /**
+         * 相关处理委托给 {@code server.shutdownNow}。
+         */
         @Override
         public void close() throws Exception {
             server.shutdownNow();

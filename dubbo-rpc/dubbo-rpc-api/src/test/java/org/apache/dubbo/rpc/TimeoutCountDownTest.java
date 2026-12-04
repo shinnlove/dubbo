@@ -21,8 +21,15 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.TimeoutCountDown} 的测试。
+ * 可从 {@code testTimeoutCountDown} 查看测试输入和断言。
+ */
 class TimeoutCountDownTest {
 
+    /**
+     * 验证 {@code timeoutCountDown.timeRemaining(TimeUnit.SECONDS) <= 0} 为真。
+     */
     @Test
     void testTimeoutCountDown() throws InterruptedException {
         TimeoutCountDown timeoutCountDown = TimeoutCountDown.newCountDown(5, TimeUnit.SECONDS);

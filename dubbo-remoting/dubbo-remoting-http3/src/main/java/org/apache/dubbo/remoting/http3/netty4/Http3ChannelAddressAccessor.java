@@ -25,14 +25,30 @@ import io.netty.channel.Channel;
 import io.netty.handler.codec.quic.QuicChannel;
 import io.netty.handler.codec.quic.QuicStreamChannel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code http3} 登记到 {@link org.apache.dubbo.remoting.transport.netty4.ChannelAddressAccessor}。
+ * 所在模块负责远程通信。
+ */
 @Activate(order = -100, onClass = "io.netty.handler.codec.quic.QuicChannel")
 public class Http3ChannelAddressAccessor implements ChannelAddressAccessor {
 
+    /**
+     * 读取协议。该实现固定返回 {@code "UDP"}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.ChannelAddressAccessor#getProtocol
+     */
     @Override
     public String getProtocol() {
         return "UDP";
     }
 
+    /**
+     * 读取对端地址。
+     * {@code channel instanceof QuicChannel} 成立时返回 {@code (InetSocketAddress) ((QuicChannel) channel).remoteSocketAddress()}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.transport.netty4.ChannelAddressAccessor#getRemoteAddress
+     */
     @Override
     public InetSocketAddress getRemoteAddress(Channel channel) {
         if (channel instanceof QuicStreamChannel) {
@@ -44,6 +60,13 @@ public class Http3ChannelAddressAccessor implements ChannelAddressAccessor {
         return null;
     }
 
+    /**
+     * 读取本地地址。
+     * {@code channel instanceof QuicChannel} 成立时返回 {@code (InetSocketAddress) ((QuicChannel) channel).localSocketAddress()}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.transport.netty4.ChannelAddressAccessor#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress(Channel channel) {
         if (channel instanceof QuicStreamChannel) {

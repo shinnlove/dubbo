@@ -39,9 +39,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.registry.integration.DynamicDirectory} 的测试。
+ * 可从 {@code testSimplifiedUrl} 查看测试输入和断言。
+ */
 class DynamicDirectoryTest {
 
     /**
+     * 核对 {@code dynamicDirectoryWithSimplified.getRegisteredConsumerUrl()} 的结果，预期为 {@code urlForSimplified}。
+     *
      * verify simplified consumer url information that needs to be registered
      */
     @Test
@@ -94,6 +100,9 @@ class DynamicDirectoryTest {
         Assertions.assertEquals(urlForSimplified, dynamicDirectoryWithSimplified.getRegisteredConsumerUrl());
     }
 
+    /**
+     * 核对 {@code demoDynamicDirectory.getSubscribeUrl()} 的结果，预期为 {@code subscribeUrl}。
+     */
     @Test
     void testSubscribe() {
 
@@ -124,23 +133,50 @@ class DynamicDirectoryTest {
         Assertions.assertEquals(subscribeUrl, demoDynamicDirectory.getSubscribeUrl());
     }
 
+    /**
+     * 测试使用的 {@code DemoDynamicDirectory}，以 {@link org.apache.dubbo.registry.integration.DynamicDirectory} 作为协作契约。
+     */
     static class DemoDynamicDirectory<T> extends DynamicDirectory<T> {
 
+        /**
+         * 将 {@code serviceType, url} 传给父类构造器。
+         *
+         * @param serviceType 服务接口类型
+         * @param url 本次操作使用的 URL
+         */
         public DemoDynamicDirectory(Class<T> serviceType, URL url) {
             super(serviceType, url);
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         protected void destroyAllInvokers() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param urls URL集合
+         */
         @Override
         protected void refreshOverrideAndInvoker(List<URL> urls) {}
 
+        /**
+         * 判断可用状态条件是否成立。该实现固定返回 {@code false}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isAvailable() {
             return false;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param urls URL集合
+         */
         @Override
         public void notify(List<URL> urls) {}
     }

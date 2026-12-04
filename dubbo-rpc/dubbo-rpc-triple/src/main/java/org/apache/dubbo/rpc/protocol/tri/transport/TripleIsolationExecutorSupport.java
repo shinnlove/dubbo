@@ -26,15 +26,32 @@ import org.apache.dubbo.rpc.protocol.tri.RequestPath;
 import org.apache.dubbo.rpc.protocol.tri.TripleHeaderEnum;
 import org.apache.dubbo.rpc.protocol.tri.rest.RestConstants;
 
+/**
+ * Triple 协议调用中的 {@code TripleIsolationExecutorSupport}。
+ * 承接 {@link org.apache.dubbo.rpc.executor.AbstractIsolationExecutorSupport} 的约定。
+ */
 public class TripleIsolationExecutorSupport extends AbstractIsolationExecutorSupport {
 
+    /** 记录 TripleIsolationExecutorSupport 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(TripleIsolationExecutorSupport.class);
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public TripleIsolationExecutorSupport(URL url) {
         super(url);
     }
 
+    /**
+     * 读取服务键。
+     * {@code data instanceof URL} 成立时返回 {@code ((URL) data).getServiceKey()}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.rpc.executor.AbstractIsolationExecutorSupport#getServiceKey
+     */
     @Override
     protected String getServiceKey(Object data) {
         if (data instanceof RequestMetadata) {
@@ -57,6 +74,13 @@ public class TripleIsolationExecutorSupport extends AbstractIsolationExecutorSup
         return null;
     }
 
+    /**
+     * 读取首部。相关处理委托给 {@code headers.getFirst}。
+     *
+     * @param headers 首部集合
+     * @param key 键
+     * @return 首部
+     */
     private static String getHeader(HttpHeaders headers, TripleHeaderEnum en, String key) {
         String value = headers.getFirst(en.getKey());
         if (value == null) {

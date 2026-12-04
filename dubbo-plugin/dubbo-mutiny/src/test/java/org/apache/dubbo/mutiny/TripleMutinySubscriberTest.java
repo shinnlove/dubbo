@@ -26,10 +26,16 @@ import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code TripleMutinySubscriber} 的测试。
+ * 可从 {@code testSubscribeBindsDownstreamAndRequests} 查看测试输入和断言。
+ *
  * Unit test for AbstractTripleMutinySubscriber
  */
 public class TripleMutinySubscriberTest {
 
+    /**
+     * 本用例执行 {@code subscriber.subscribe}。同时涉及 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testSubscribeBindsDownstreamAndRequests() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -42,6 +48,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(subscription).request(1);
     }
 
+    /**
+     * 本用例执行 {@code subscriber.subscribe}。同时涉及 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testOnNextPassesItemAndRequestsNext() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -57,6 +66,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(subscription, Mockito.times(2)).request(1); // 1st in subscribe, 2nd in onNext
     }
 
+    /**
+     * 本用例执行 {@code subscriber.subscribe}。同时涉及 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testOnErrorMarksDoneAndPropagates() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -72,6 +84,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(downstream).onError(error);
     }
 
+    /**
+     * 本用例执行 {@code subscriber.subscribe}。同时涉及 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testOnCompleteMarksDoneAndNotifies() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -86,6 +101,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(downstream).onCompleted();
     }
 
+    /**
+     * 验证 {@code subscriber.isCancelled()} 为真。
+     */
     @Test
     void testCancelCancelsSubscription() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -98,6 +116,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(subscription).cancel();
     }
 
+    /**
+     * 本用例执行 {@code subscriber.subscribe}。同时涉及 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testSubscribeTwiceDoesNotRebind() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -114,6 +135,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(downstream2, Mockito.never()).onNext(Mockito.any());
     }
 
+    /**
+     * 本用例执行 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testOnSubscribeTwiceCancelsSecond() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -127,6 +151,9 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(sub1, Mockito.never()).cancel();
     }
 
+    /**
+     * 本用例执行 {@code subscriber.subscribe}。同时涉及 {@code subscriber.onSubscribe}。
+     */
     @Test
     void testOnNextAfterDoneDoesNothing() {
         TestingSubscriber<String> subscriber = new TestingSubscriber<>();
@@ -142,5 +169,8 @@ public class TripleMutinySubscriberTest {
         Mockito.verify(downstream, Mockito.never()).onNext("after-done");
     }
 
+    /**
+     * 测试使用的 {@code TestingSubscriber}，以 {@link org.apache.dubbo.mutiny.AbstractTripleMutinySubscriber} 作为协作契约。
+     */
     static class TestingSubscriber<T> extends AbstractTripleMutinySubscriber<T> {}
 }

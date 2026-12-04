@@ -23,10 +23,20 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.not;
 
+/**
+ * {@link org.apache.dubbo.remoting.buffer.HeapChannelBuffer} 的测试。
+ * 可从 {@code testEqualsAndHashcode} 查看测试输入和断言。
+ */
 class HeapChannelBufferTest extends AbstractChannelBufferTest {
 
+    /** 由 {@link #newBuffer} 更新，{@link #newBuffer} 读取。 */
     private ChannelBuffer buffer;
 
+    /**
+     * 新建缓冲区。相关处理委托给 {@code buffer.writerIndex}。
+     *
+     * @param capacity 容量
+     */
     @Override
     protected ChannelBuffer newBuffer(int capacity) {
         buffer = ChannelBuffers.buffer(capacity);
@@ -39,6 +49,9 @@ class HeapChannelBufferTest extends AbstractChannelBufferTest {
         return new ChannelBuffer[] {buffer};
     }
 
+    /**
+     * 本用例执行 {@code b2.hashCode}。同时涉及 {@code b1.equals}。
+     */
     @Test
     void testEqualsAndHashcode() {
         HeapChannelBuffer b1 = new HeapChannelBuffer("hello-world".getBytes());

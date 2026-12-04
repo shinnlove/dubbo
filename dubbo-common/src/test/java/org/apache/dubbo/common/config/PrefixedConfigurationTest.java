@@ -22,8 +22,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.config.PrefixedConfiguration} 的测试。
+ * 可从 {@code testPrefixedConfiguration} 查看测试输入和断言。
+ */
 class PrefixedConfigurationTest {
 
+    /**
+     * 核对 {@code prefixedConfiguration.getProperty("port")} 的结果，预期为 {@code "2345"}。
+     */
     @Test
     void testPrefixedConfiguration() {
         Map<String, String> props = new LinkedHashMap<>();

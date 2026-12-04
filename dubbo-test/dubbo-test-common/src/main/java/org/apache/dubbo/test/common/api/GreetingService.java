@@ -16,6 +16,12 @@
  */
 package org.apache.dubbo.test.common.api;
 
+/**
+ * 测试基础设施的接口。调用方可通过 {@code hello} 使用这一契约。
+ */
 public interface GreetingService {
+    /**
+     * 实现 {@code hello} 时返回 {@code String} 类型的结果。
+     */
     String hello();
 }

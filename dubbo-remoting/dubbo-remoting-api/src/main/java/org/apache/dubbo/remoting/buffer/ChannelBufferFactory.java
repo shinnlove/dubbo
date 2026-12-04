@@ -18,11 +18,33 @@ package org.apache.dubbo.remoting.buffer;
 
 import java.nio.ByteBuffer;
 
+/**
+ * 远程通信的接口。调用方可通过 {@code getBuffer} 使用这一契约。
+ */
 public interface ChannelBufferFactory {
 
+    /**
+     * 读取缓冲区。
+     *
+     * @param capacity 容量
+     * @return 缓冲区
+     */
     ChannelBuffer getBuffer(int capacity);
 
+    /**
+     * 读取缓冲区。
+     *
+     * @param array 数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 缓冲区
+     */
     ChannelBuffer getBuffer(byte[] array, int offset, int length);
 
+    /**
+     * 读取缓冲区。
+     *
+     * @return 缓冲区
+     */
     ChannelBuffer getBuffer(ByteBuffer nioBuffer);
 }

@@ -22,8 +22,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
+/**
+ * {@link org.apache.dubbo.common.utils.SystemPropertyConfigUtils} 的测试。
+ * 可从 {@code testGetSystemProperty} 查看测试输入和断言。
+ */
 public class SystemPropertyConfigUtilsTest {
 
+    /**
+     * 核对 {@code "migration.xml"} 的结果，预期为 {@code value}。
+     */
     @Test
     public void testGetSystemProperty() {
         SystemPropertyConfigUtils.setSystemProperty("dubbo.migration.file", "migration.xml");
@@ -38,12 +45,18 @@ public class SystemPropertyConfigUtilsTest {
                 IllegalStateException.class, () -> SystemPropertyConfigUtils.getSystemProperty("dubbo.not.exist"));
     }
 
+    /**
+     * 核对 {@code "migration.xml"} 的结果，预期为 {@code value}。
+     */
     @Test
     public void testGetSystemPropertyWithDefaultValue() {
         String value = SystemPropertyConfigUtils.getSystemProperty("dubbo.migration.file", "migration.xml");
         assertEquals(value, "migration.xml");
     }
 
+    /**
+     * 核对 {@code "migration.xml"} 的结果，预期为 {@code expectValue}。
+     */
     @Test
     public void testSetSystemProperty() {
         SystemPropertyConfigUtils.setSystemProperty("dubbo.migration.file", "migration.xml");
@@ -52,6 +65,9 @@ public class SystemPropertyConfigUtilsTest {
         SystemPropertyConfigUtils.clearSystemProperty("dubbo.migration.file");
     }
 
+    /**
+     * 验证 {@code expectValue} 为空。
+     */
     @Test
     public void testClearSystemProperty() {
         SystemPropertyConfigUtils.setSystemProperty("dubbo.migration.file", "migration33.xml");

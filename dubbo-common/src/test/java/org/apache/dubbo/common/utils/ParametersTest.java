@@ -23,11 +23,23 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.common.Parameters} 的测试。
+ * 可从 {@code testMap2Parameters} 查看测试输入和断言。
+ */
 class ParametersTest {
+    /** 测试使用的服务名。 */
     final String ServiceName = "org.apache.dubbo.rpc.service.GenericService";
+
+    /** 测试使用的服务版本。 */
     final String ServiceVersion = "1.0.15";
+
+    /** 测试使用的负载均衡策略。 */
     final String LoadBalance = "lcr";
 
+    /**
+     * 核对 {@code LoadBalance} 的结果，预期为 {@code map.get("lb")}。
+     */
     @Test
     void testMap2Parameters() {
         Map<String, String> map = new HashMap<String, String>();
@@ -40,6 +52,9 @@ class ParametersTest {
         assertEquals(map.get("lb"), LoadBalance);
     }
 
+    /**
+     * 核对 {@code LoadBalance} 的结果，预期为 {@code map.get("lb")}。
+     */
     @Test
     void testString2Parameters() throws Exception {
         String qs = "name=org.apache.dubbo.rpc.service.GenericService&version=1.0.15&lb=lcr";

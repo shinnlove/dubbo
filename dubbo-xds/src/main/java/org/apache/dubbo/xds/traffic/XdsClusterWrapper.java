@@ -23,15 +23,34 @@ import org.apache.dubbo.rpc.cluster.Directory;
 
 import java.util.Collections;
 
-/** Native registry references cannot silently retain the default Failover/random combination. */
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds-native} 登记到 {@link org.apache.dubbo.rpc.cluster.Cluster}。
+ * 所在模块负责xDS 配置与流量管理。
+ *
+ * Native registry references cannot silently retain the default Failover/random combination.
+ */
 public final class XdsClusterWrapper implements Cluster {
+    /** 委托对象。 */
     private final Cluster delegate;
+
     private final XdsCluster nativeCluster = new XdsCluster();
 
+    /**
+     * 构造时保存委托对象。
+     *
+     * @param delegate 委托对象
+     */
     public XdsClusterWrapper(Cluster delegate) {
         this.delegate = delegate;
     }
 
+    /**
+     * {@code !nativeRegistry || "dubbo".equals(protocol)} 成立时返回 {@code delegate.join(directory, buildFilterChain)}。
+     * 相关处理委托给 {@code directory.getUrl}。
+     *
+     * @param directory 调用目录
+     * @see org.apache.dubbo.rpc.cluster.Cluster#join
+     */
     @Override
     public <T> Invoker<T> join(Directory<T> directory, boolean buildFilterChain) {
         URL registry = directory.getUrl();

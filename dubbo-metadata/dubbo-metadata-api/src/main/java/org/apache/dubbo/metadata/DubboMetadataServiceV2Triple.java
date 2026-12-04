@@ -41,10 +41,14 @@ import java.util.function.BiConsumer;
 
 import com.google.protobuf.Message;
 
+/**
+ * 服务元数据中的 {@code DubboMetadataServiceV2Triple}。可从 {@code newStub} 查看具体处理。
+ */
 public final class DubboMetadataServiceV2Triple {
 
     public static final String SERVICE_NAME = MetadataServiceV2.SERVICE_NAME;
 
+    /** 服务描述符。 */
     private static final StubServiceDescriptor serviceDescriptor =
             new StubServiceDescriptor(SERVICE_NAME, MetadataServiceV2.class);
 
@@ -57,6 +61,11 @@ public final class DubboMetadataServiceV2Triple {
         StubSuppliers.addDescriptor(MetadataServiceV2.JAVA_SERVICE_NAME, serviceDescriptor);
     }
 
+    /**
+     * 新建并返回 {@code MetadataServiceV2Stub}。
+     *
+     * @param invoker 调用器
+     */
     @SuppressWarnings("unchecked")
     public static MetadataServiceV2 newStub(Invoker<?> invoker) {
         return new MetadataServiceV2Stub((Invoker<MetadataServiceV2>) invoker);
@@ -129,47 +138,109 @@ public final class DubboMetadataServiceV2Triple {
         serviceDescriptor.addMethod(getOpenAPIInfoProxyAsyncMethod);
     }
 
+    /**
+     * 服务元数据中的 {@code MetadataServiceV2Stub}。
+     * 承接 {@link org.apache.dubbo.metadata.MetadataServiceV2} 的约定。
+     */
     public static class MetadataServiceV2Stub implements MetadataServiceV2, Destroyable {
+        /** 调用器。 */
         private final Invoker<MetadataServiceV2> invoker;
 
+        /**
+         * 构造时保存调用器。
+         *
+         * @param invoker 调用器
+         */
         public MetadataServiceV2Stub(Invoker<MetadataServiceV2> invoker) {
             this.invoker = invoker;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code invoker.destroy()}。
+         *
+         * @see org.apache.dubbo.rpc.service.Destroyable#$destroy
+         */
         @Override
         public void $destroy() {
             invoker.destroy();
         }
 
+        /**
+         * 读取服务元数据。
+         * 结果取自 {@code StubInvocationUtil.unaryCall(invoker, getMetadataInfoMethod, request)}。
+         *
+         * @param request 请求
+         * @see org.apache.dubbo.metadata.MetadataServiceV2#getMetadataInfo
+         */
         @Override
         public MetadataInfoV2 getMetadataInfo(MetadataRequest request) {
             return StubInvocationUtil.unaryCall(invoker, getMetadataInfoMethod, request);
         }
 
+        /**
+         * 读取元数据信息异步。
+         * 结果取自 {@code StubInvocationUtil.unaryCall(invoker, getMetadataInfoAsyncMethod, request)}。
+         *
+         * @param request 请求
+         * @return 元数据信息异步
+         */
         public CompletableFuture<MetadataInfoV2> getMetadataInfoAsync(MetadataRequest request) {
             return StubInvocationUtil.unaryCall(invoker, getMetadataInfoAsyncMethod, request);
         }
 
+        /**
+         * 读取服务元数据。
+         * 具体调用 {@code StubInvocationUtil.unaryCall(invoker, getMetadataInfoMethod, request, responseObserver)}。
+         *
+         * @param request 请求
+         */
         public void getMetadataInfo(MetadataRequest request, StreamObserver<MetadataInfoV2> responseObserver) {
             StubInvocationUtil.unaryCall(invoker, getMetadataInfoMethod, request, responseObserver);
         }
 
+        /**
+         * 读取打开API信息。
+         * 结果取自 {@code StubInvocationUtil.unaryCall(invoker, getOpenAPIInfoMethod, request)}。
+         *
+         * @param request 请求
+         * @see org.apache.dubbo.metadata.MetadataServiceV2#getOpenAPIInfo
+         */
         @Override
         public OpenAPIInfo getOpenAPIInfo(OpenAPIRequest request) {
             return StubInvocationUtil.unaryCall(invoker, getOpenAPIInfoMethod, request);
         }
 
+        /**
+         * 读取打开API信息异步。
+         * 结果取自 {@code StubInvocationUtil.unaryCall(invoker, getOpenAPIInfoAsyncMethod, request)}。
+         *
+         * @param request 请求
+         * @return 打开API信息异步
+         */
         public CompletableFuture<OpenAPIInfo> getOpenAPIInfoAsync(OpenAPIRequest request) {
             return StubInvocationUtil.unaryCall(invoker, getOpenAPIInfoAsyncMethod, request);
         }
 
+        /**
+         * 读取打开API信息。
+         * 具体调用 {@code StubInvocationUtil.unaryCall(invoker, getOpenAPIInfoMethod, request, responseObserver)}。
+         *
+         * @param request 请求
+         */
         public void getOpenAPIInfo(OpenAPIRequest request, StreamObserver<OpenAPIInfo> responseObserver) {
             StubInvocationUtil.unaryCall(invoker, getOpenAPIInfoMethod, request, responseObserver);
         }
     }
 
+    /**
+     * 服务元数据中的 {@code MetadataServiceV2ImplBase}。
+     * 承接 {@link org.apache.dubbo.metadata.MetadataServiceV2} 的约定。
+     */
     public abstract static class MetadataServiceV2ImplBase
             implements MetadataServiceV2, ServerService<MetadataServiceV2> {
+        /**
+         * 构造 {@code BiConsumer} 并返回给调用方。
+         */
         private <T, R> BiConsumer<T, StreamObserver<R>> syncToAsync(java.util.function.Function<T, R> syncFun) {
             return new BiConsumer<T, StreamObserver<R>>() {
                 @Override
@@ -185,11 +256,25 @@ public final class DubboMetadataServiceV2Triple {
             };
         }
 
+        /**
+         * 读取元数据信息异步。
+         * 结果取自 {@code CompletableFuture.completedFuture(getMetadataInfo(request))}。
+         *
+         * @param request 请求
+         * @see org.apache.dubbo.metadata.MetadataServiceV2#getMetadataInfoAsync
+         */
         @Override
         public CompletableFuture<MetadataInfoV2> getMetadataInfoAsync(MetadataRequest request) {
             return CompletableFuture.completedFuture(getMetadataInfo(request));
         }
 
+        /**
+         * 读取打开API信息异步。
+         * 结果取自 {@code CompletableFuture.completedFuture(getOpenAPIInfo(request))}。
+         *
+         * @param request 请求
+         * @see org.apache.dubbo.metadata.MetadataServiceV2#getOpenAPIInfoAsync
+         */
         @Override
         public CompletableFuture<OpenAPIInfo> getOpenAPIInfoAsync(OpenAPIRequest request) {
             return CompletableFuture.completedFuture(getOpenAPIInfo(request));
@@ -199,6 +284,11 @@ public final class DubboMetadataServiceV2Triple {
         // It will not be called if you are NOT using Dubbo3 generated triple stub and <b>DO NOT</b> implement this
         // method.
 
+        /**
+         * 读取服务元数据。其中读取元数据信息异步的步骤交给 {@link #getMetadataInfoAsync}。
+         *
+         * @param request 请求
+         */
         public void getMetadataInfo(MetadataRequest request, StreamObserver<MetadataInfoV2> responseObserver) {
             getMetadataInfoAsync(request).whenComplete((r, t) -> {
                 if (t != null) {
@@ -210,6 +300,11 @@ public final class DubboMetadataServiceV2Triple {
             });
         }
 
+        /**
+         * 读取打开API信息。其中读取打开API信息异步的步骤交给 {@link #getOpenAPIInfoAsync}。
+         *
+         * @param request 请求
+         */
         public void getOpenAPIInfo(OpenAPIRequest request, StreamObserver<OpenAPIInfo> responseObserver) {
             getOpenAPIInfoAsync(request).whenComplete((r, t) -> {
                 if (t != null) {
@@ -221,6 +316,12 @@ public final class DubboMetadataServiceV2Triple {
             });
         }
 
+        /**
+         * 读取调用器。内部调用 {@link #syncToAsync}。
+         *
+         * @param url 本次操作使用的 URL
+         * @see org.apache.dubbo.rpc.ServerService#getInvoker
+         */
         @Override
         public final Invoker<MetadataServiceV2> getInvoker(URL url) {
             PathResolver pathResolver = url.getOrDefaultFrameworkModel()
@@ -255,21 +356,43 @@ public final class DubboMetadataServiceV2Triple {
             return new StubInvoker<>(this, url, MetadataServiceV2.class, handlers);
         }
 
+        /**
+         * 读取服务元数据。内部调用 {@link #unimplementedMethodException}。
+         *
+         * @param request 请求
+         * @see org.apache.dubbo.metadata.MetadataServiceV2#getMetadataInfo
+         */
         @Override
         public MetadataInfoV2 getMetadataInfo(MetadataRequest request) {
             throw unimplementedMethodException(getMetadataInfoMethod);
         }
 
+        /**
+         * 读取打开API信息。内部调用 {@link #unimplementedMethodException}。
+         *
+         * @param request 请求
+         * @see org.apache.dubbo.metadata.MetadataServiceV2#getOpenAPIInfo
+         */
         @Override
         public OpenAPIInfo getOpenAPIInfo(OpenAPIRequest request) {
             throw unimplementedMethodException(getOpenAPIInfoMethod);
         }
 
+        /**
+         * 读取服务描述符。
+         *
+         * @see org.apache.dubbo.rpc.ServerService#getServiceDescriptor
+         */
         @Override
         public final ServiceDescriptor getServiceDescriptor() {
             return serviceDescriptor;
         }
 
+        /**
+         * 相关处理委托给 {@code serviceDescriptor.getInterfaceName}。
+         *
+         * @param methodDescriptor 方法描述符
+         */
         private RpcException unimplementedMethodException(StubMethodDescriptor methodDescriptor) {
             return TriRpcStatus.UNIMPLEMENTED
                     .withDescription(String.format(

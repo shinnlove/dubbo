@@ -21,26 +21,47 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 保存消费者的候选地址路由所需的{@code from}、{@code to}。
+ */
 public class MultiDestCondition {
+    /** {@code from}的索引，映射类型为 {@code Map<String, String>}。 */
     private Map<String, String> from = new HashMap<>();
+
+    /** 由 {@link #setTo} 更新，{@link #getTo} 读取。 */
     private List<Map<String, String>> to = new ArrayList<>();
 
+    /**
+     * 返回字段 {@code from}。
+     */
     public Map<String, String> getFrom() {
         return from;
     }
 
+    /**
+     * 将 {@code from} 保存到字段 {@code from}。
+     */
     public void setFrom(Map<String, String> from) {
         this.from = from;
     }
 
+    /**
+     * 返回字段 {@code to}。
+     */
     public List<Map<String, String>> getTo() {
         return to;
     }
 
+    /**
+     * 将 {@code to} 保存到字段 {@code to}。
+     */
     public void setTo(List<Map<String, String>> to) {
         this.to = to;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "MultiDestCondition{" + "from=" + from + ", to=" + to + '}';

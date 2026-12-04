@@ -20,11 +20,26 @@ import javax.annotation.Nullable;
 
 import java.lang.reflect.Type;
 
+/**
+ * REST 方法参数解析的接口。实现者通过 {@code convert} 参与处理。
+ */
 public interface TypeConverter {
 
+    /**
+     * 实现 {@code convert} 时以来源、目标类为输入，返回 {@code T} 类型的结果。
+     *
+     * @param source 来源
+     * @param targetClass 目标类
+     */
     @Nullable
     <T> T convert(Object source, Class<T> targetClass);
 
+    /**
+     * 实现 {@code convert} 时以来源、目标类型为输入，返回 {@code T} 类型的结果。
+     *
+     * @param source 来源
+     * @param targetType 目标类型
+     */
     @Nullable
     <T> T convert(Object source, Type targetType);
 }

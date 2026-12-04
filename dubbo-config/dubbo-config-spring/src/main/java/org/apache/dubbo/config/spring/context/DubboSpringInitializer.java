@@ -37,10 +37,13 @@ import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 /**
+ * 为 Spring 注册表绑定 Dubbo 作用域并登记公共基础设施。后续的服务定义、引用定义和部署事件需要找到同一个模块模型。
+ *
  * Dubbo spring initialization entry point
  */
 public class DubboSpringInitializer {
 
+    /** 记录 DubboSpringInitializer 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DubboSpringInitializer.class);
 
     private static final Map<BeanDefinitionRegistry, DubboSpringInitContext> REGISTRY_CONTEXT_MAP =
@@ -48,6 +51,12 @@ public class DubboSpringInitializer {
 
     public DubboSpringInitializer() {}
 
+    /**
+     * {@code REGISTRY_CONTEXT_MAP.putIfAbsent(registry, context) != null} 成立时直接结束处理。
+     * 其中查找Spring容器的步骤交给 {@link #findBeanFactory}。
+     *
+     * @param registry Spring Bean 定义注册表
+     */
     public static void initialize(BeanDefinitionRegistry registry) {
 
         // prepare context and do customize
@@ -65,10 +74,22 @@ public class DubboSpringInitializer {
         initContext(context, registry, beanFactory);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code REGISTRY_CONTEXT_MAP.remove(registry) != null}。
+     *
+     * @param registry Spring Bean 定义注册表
+     * @return 条件是否成立
+     */
     public static boolean remove(BeanDefinitionRegistry registry) {
         return REGISTRY_CONTEXT_MAP.remove(registry) != null;
     }
 
+    /**
+     * 内部调用 {@link #safeGetModelDesc}。
+     *
+     * @param springContext Spring上下文
+     * @return 条件是否成立
+     */
     public static boolean remove(ApplicationContext springContext) {
         AutowireCapableBeanFactory autowireCapableBeanFactory = springContext.getAutowireCapableBeanFactory();
         for (Map.Entry<BeanDefinitionRegistry, DubboSpringInitContext> entry : REGISTRY_CONTEXT_MAP.entrySet()) {
@@ -85,10 +106,20 @@ public class DubboSpringInitializer {
         return false;
     }
 
+    /**
+     * 读取注册中心上下文映射表。
+     *
+     * @return 上下文映射表
+     */
     static Map<BeanDefinitionRegistry, DubboSpringInitContext> getContextMap() {
         return REGISTRY_CONTEXT_MAP;
     }
 
+    /**
+     * 相关处理委托给 {@code REGISTRY_CONTEXT_MAP.values}。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     static DubboSpringInitContext findBySpringContext(ApplicationContext applicationContext) {
         for (DubboSpringInitContext initContext : REGISTRY_CONTEXT_MAP.values()) {
             if (initContext.getApplicationContext() == applicationContext) {
@@ -98,6 +129,13 @@ public class DubboSpringInitializer {
         return null;
     }
 
+    /**
+     * 初始化上下文。内部调用 {@link #customize}。
+     *
+     * @param context 上下文
+     * @param registry Spring Bean 定义注册表
+     * @param beanFactory Spring容器
+     */
     private static void initContext(
             DubboSpringInitContext context,
             BeanDefinitionRegistry registry,
@@ -151,10 +189,20 @@ public class DubboSpringInitializer {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code scopeModel.getDesc}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     private static String safeGetModelDesc(ScopeModel scopeModel) {
         return scopeModel != null ? scopeModel.getDesc() : null;
     }
 
+    /**
+     * 查找Spring容器。相关处理委托给 {@code genericApplicationContext.getBeanFactory}。
+     *
+     * @param registry Spring Bean 定义注册表
+     */
     private static ConfigurableListableBeanFactory findBeanFactory(BeanDefinitionRegistry registry) {
         ConfigurableListableBeanFactory beanFactory;
         if (registry instanceof ConfigurableListableBeanFactory) {
@@ -169,6 +217,12 @@ public class DubboSpringInitializer {
         return beanFactory;
     }
 
+    /**
+     * 其中注册单例的步骤交给 {@link #registerSingleton}。
+     *
+     * @param beanFactory Spring容器
+     * @param context 上下文
+     */
     private static void registerContextBeans(
             ConfigurableListableBeanFactory beanFactory, DubboSpringInitContext context) {
         // register singleton
@@ -184,10 +238,22 @@ public class DubboSpringInitializer {
         }
     }
 
+    /**
+     * 注册单例。
+     * 具体调用 {@code beanFactory.registerSingleton(bean.getClass().getName(), bean)}。
+     *
+     * @param beanFactory Spring容器
+     * @param bean Bean对象
+     */
     private static void registerSingleton(ConfigurableListableBeanFactory beanFactory, Object bean) {
         beanFactory.registerSingleton(bean.getClass().getName(), bean);
     }
 
+    /**
+     * 相关处理委托给 {@code REGISTRY_CONTEXT_MAP.values}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     private static DubboSpringInitContext findContextForApplication(ApplicationModel applicationModel) {
         for (DubboSpringInitContext initializationContext : REGISTRY_CONTEXT_MAP.values()) {
             if (initializationContext.getApplicationModel() == applicationModel) {
@@ -197,6 +263,11 @@ public class DubboSpringInitializer {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code customizerHolder.clearCustomizers}。
+     *
+     * @param context 上下文
+     */
     private static void customize(DubboSpringInitContext context) {
 
         // find initialization customizers

@@ -19,6 +19,11 @@ package com.service;
 public abstract class DemoService4<T, R, Param extends DemoService5<T, R, Param>> {
     public DemoService4() {}
 
+    /**
+     * 读取包装器。该实现固定返回 {@code null}。
+     *
+     * @return 适配目标类型的 Wrapper
+     */
     public DemoService5<T, R, Param> getWrapper() {
         return null;
     }

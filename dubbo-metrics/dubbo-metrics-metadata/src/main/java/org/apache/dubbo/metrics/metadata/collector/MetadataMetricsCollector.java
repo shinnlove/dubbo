@@ -40,14 +40,24 @@ import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_SUBSCRIBE;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code metadata-collector} 登记到 {@link org.apache.dubbo.metrics.collector.MetricsCollector}。
+ * 所在模块负责服务元数据。
+ *
  * Registry implementation of {@link MetricsCollector}
  */
 @Activate
 public class MetadataMetricsCollector extends CombMetricsCollector<MetadataEvent> {
 
     private Boolean collectEnabled = null;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public MetadataMetricsCollector(ApplicationModel applicationModel) {
         super(new BaseStatComposite(applicationModel) {
             @Override
@@ -78,6 +88,11 @@ public class MetadataMetricsCollector extends CombMetricsCollector<MetadataEvent
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#isCollectEnabled
+     */
     @Override
     public boolean isCollectEnabled() {
         if (collectEnabled == null) {
@@ -87,6 +102,12 @@ public class MetadataMetricsCollector extends CombMetricsCollector<MetadataEvent
         return Optional.ofNullable(collectEnabled).orElse(false);
     }
 
+    /**
+     * {@code !isCollectEnabled()} 成立时返回 {@code list}。
+     * 内部调用 {@link #isCollectEnabled}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#collect
+     */
     @Override
     public List<MetricSample> collect() {
         List<MetricSample> list = new ArrayList<>();
@@ -97,6 +118,11 @@ public class MetadataMetricsCollector extends CombMetricsCollector<MetadataEvent
         return list;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code stats.calSamplesChanged()}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         return stats.calSamplesChanged();

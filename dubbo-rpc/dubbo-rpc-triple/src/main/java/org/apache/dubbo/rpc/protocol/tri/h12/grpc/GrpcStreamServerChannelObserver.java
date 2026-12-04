@@ -25,15 +25,37 @@ import org.apache.dubbo.remoting.http12.message.MediaType;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.protocol.tri.h12.http2.Http2StreamServerChannelObserver;
 
+/**
+ * Triple 协议调用中的 {@code GrpcStreamServerChannelObserver}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.Http2StreamServerChannelObserver} 的约定。
+ */
 public class GrpcStreamServerChannelObserver extends Http2StreamServerChannelObserver {
 
+    /**
+     * 将 {@code frameworkModel, h2StreamChannel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GrpcStreamServerChannelObserver(FrameworkModel frameworkModel, H2StreamChannel h2StreamChannel) {
         super(frameworkModel, h2StreamChannel);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#doOnError
+     */
     @Override
     protected void doOnError(Throwable throwable) {}
 
+    /**
+     * 相关处理委托给 {@code headers.set}。
+     *
+     * @param headers 首部集合
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#customizeTrailers
+     */
     @Override
     protected void customizeTrailers(HttpHeaders headers, Throwable throwable) {
         if (!isHeaderSent()) {
@@ -43,6 +65,11 @@ public class GrpcStreamServerChannelObserver extends Http2StreamServerChannelObs
         super.customizeTrailers(headers, throwable);
     }
 
+    /**
+     * 读取内容类型。结果取自 {@code MediaType.APPLICATION_GRPC.getName()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#getContentType
+     */
     @Override
     protected String getContentType() {
         return MediaType.APPLICATION_GRPC.getName();

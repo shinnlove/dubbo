@@ -19,8 +19,14 @@ package org.apache.dubbo.common;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ProtocolServiceKeyMatcher} 的测试。可从 {@code testProtocol} 查看测试输入和断言。
+ */
 class ProtocolServiceKeyMatcherTest {
 
+    /**
+     * 本用例执行 {@code ProtocolServiceKey.Matcher.isMatch}。
+     */
     @Test
     void testProtocol() {
         Assertions.assertTrue(ProtocolServiceKey.Matcher.isMatch(

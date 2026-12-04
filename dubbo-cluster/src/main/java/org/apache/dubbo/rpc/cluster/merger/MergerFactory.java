@@ -32,19 +32,33 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_LOAD_MERGER;
 
+/**
+ * 多个调用结果的合并中的工厂。承接 {@link org.apache.dubbo.rpc.model.ScopeModelAware} 的约定。
+ */
 public class MergerFactory implements ScopeModelAware {
 
+    /** 记录 MergerFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MergerFactory.class);
 
     private ConcurrentMap<Class<?>, Merger<?>> MERGER_CACHE = new ConcurrentHashMap<>();
+
+    /** 当前作用域模型。由 {@link #setScopeModel} 更新的状态。 */
     private ScopeModel scopeModel;
 
+    /**
+     * 设置当前作用域模型。
+     *
+     * @param scopeModel 当前作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setScopeModel
+     */
     @Override
     public void setScopeModel(ScopeModel scopeModel) {
         this.scopeModel = scopeModel;
     }
 
     /**
+     * 返回类型为空时抛出 {@code IllegalArgumentException}。内部调用 {@link #loadMergers}。
+     *
      * Find the merger according to the returnType class, the merger will
      * merge an array of returnType into one
      *
@@ -67,6 +81,9 @@ public class MergerFactory implements ScopeModelAware {
         return merger;
     }
 
+    /**
+     * 其中读取实际值类型实参的步骤交给 {@link #getActualTypeArgument}。
+     */
     private void loadMergers() {
         Set<String> names = scopeModel.getExtensionLoader(Merger.class).getSupportedExtensions();
         for (String name : names) {
@@ -86,6 +103,8 @@ public class MergerFactory implements ScopeModelAware {
     }
 
     /**
+     * 读取实际值类型实参。相关处理委托给 {@code superClass.getGenericInterfaces}。
+     *
      * get merger's actual type argument (same as return type)
      * @param mergerCls
      * @return

@@ -29,14 +29,31 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metrics.model.sample.GaugeMetricSample} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class GaugeMetricSampleTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private static String name;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String description;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static Map<String, String> tags;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static MetricsCategory category;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String baseUnit;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static AtomicLong value;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static ToDoubleFunction<AtomicLong> apply;
 
     @BeforeAll
@@ -50,6 +67,9 @@ class GaugeMetricSampleTest {
         apply = AtomicLong::longValue;
     }
 
+    /**
+     * 核对 {@code sample.applyAsLong()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void test() {
         GaugeMetricSample<?> sample =

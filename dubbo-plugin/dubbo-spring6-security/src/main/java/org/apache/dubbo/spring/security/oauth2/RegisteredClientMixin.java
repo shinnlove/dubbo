@@ -29,6 +29,9 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 
+/**
+ * Spring Security 集成中的 {@code RegisteredClientMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -38,6 +41,9 @@ import org.springframework.security.oauth2.server.authorization.settings.TokenSe
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class RegisteredClientMixin {
 
+    /**
+     * 使用标识、客户端标识、{@code clientIdIssuedAt} 创建 {@code RegisteredClientMixin}。
+     */
     @JsonCreator
     public RegisteredClientMixin(
             @JsonProperty("id") String id,

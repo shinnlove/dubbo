@@ -33,8 +33,14 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ErrorCodeSample} 的测试。可从 {@code testErrorCodeMetric} 查看测试输入和断言。
+ */
 public class ErrorCodeSampleTest {
 
+    /**
+     * 验证 {@code samples.size() == 4} 为真。
+     */
     @Test
     void testErrorCodeMetric() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -70,6 +76,9 @@ public class ErrorCodeSampleTest {
                 ((AtomicLong) ((CounterMetricSample<?>) metricSample).getValue()).get() == 2L, "Sample count error."));
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         FrameworkModel.defaultModel().destroy();

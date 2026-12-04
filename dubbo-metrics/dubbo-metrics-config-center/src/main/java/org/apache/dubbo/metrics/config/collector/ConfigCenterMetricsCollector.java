@@ -39,17 +39,30 @@ import java.util.concurrent.atomic.AtomicLong;
 import static org.apache.dubbo.metrics.model.MetricsCategory.CONFIGCENTER;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code config-collector} 登记到 {@link org.apache.dubbo.metrics.collector.MetricsCollector}。
+ * 所在模块负责Dubbo 配置。
+ *
  * Config center implementation of {@link MetricsCollector}
  */
 @Activate
 public class ConfigCenterMetricsCollector extends CombMetricsCollector<ConfigCenterEvent> {
 
     private Boolean collectEnabled = null;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 由 {@link #increase} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /** {@code updatedMetrics}的索引，映射类型为 {@code ConcurrentHashMap<ConfigCenterMetric, AtomicLong>}。 */
     private final ConcurrentHashMap<ConfigCenterMetric, AtomicLong> updatedMetrics = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ConfigCenterMetricsCollector(ApplicationModel applicationModel) {
         super(null);
         this.applicationModel = applicationModel;
@@ -62,6 +75,11 @@ public class ConfigCenterMetricsCollector extends CombMetricsCollector<ConfigCen
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#isCollectEnabled
+     */
     @Override
     public boolean isCollectEnabled() {
         if (collectEnabled == null) {
@@ -71,6 +89,15 @@ public class ConfigCenterMetricsCollector extends CombMetricsCollector<ConfigCen
         return Optional.ofNullable(collectEnabled).orElse(false);
     }
 
+    /**
+     * {@code !isCollectEnabled()} 成立时直接结束处理。内部调用 {@link #isCollectEnabled}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param protocol 协议
+     * @param changeTypeName 变更类型名称
+     * @param size 大小
+     */
     public void increase(String key, String group, String protocol, String changeTypeName, int size) {
         if (!isCollectEnabled()) {
             return;
@@ -85,6 +112,12 @@ public class ConfigCenterMetricsCollector extends CombMetricsCollector<ConfigCen
         metrics.addAndGet(size);
     }
 
+    /**
+     * {@code !isCollectEnabled()} 成立时返回 {@code list}。
+     * 内部调用 {@link #isCollectEnabled}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#collect
+     */
     @Override
     public List<MetricSample> collect() {
         // Add metrics to reporter
@@ -97,6 +130,11 @@ public class ConfigCenterMetricsCollector extends CombMetricsCollector<ConfigCen
         return list;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

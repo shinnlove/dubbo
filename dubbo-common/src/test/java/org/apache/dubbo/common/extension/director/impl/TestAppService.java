@@ -23,48 +23,100 @@ import org.apache.dubbo.common.extension.director.FooFrameworkProvider;
 import org.apache.dubbo.common.extension.director.FooFrameworkService;
 import org.apache.dubbo.common.extension.director.FooModuleProvider;
 
+/**
+ * 测试使用的 {@code TestAppService}，以 {@link org.apache.dubbo.common.extension.director.impl.BaseTestService} 作为协作契约。
+ */
 public class TestAppService extends BaseTestService implements FooAppService {
 
+    /** 由 {@link #setFrameworkService} 更新，{@link #getFrameworkService} 读取。 */
     private FooFrameworkService frameworkService;
 
+    /** 由 {@link #setFrameworkProvider} 更新，{@link #getFrameworkProvider} 读取。 */
     private FooFrameworkProvider frameworkProvider;
 
+    /** 由 {@link #setAppProvider} 更新，{@link #getAppProvider} 读取。 */
     private FooAppProvider appProvider;
 
+    /** 由 {@link #setModuleProvider} 更新，{@link #getModuleProvider} 读取。 */
     private FooModuleProvider moduleProvider;
 
+    /**
+     * 读取框架服务。
+     *
+     * @return 框架服务
+     */
     public FooFrameworkService getFrameworkService() {
         return frameworkService;
     }
 
+    /**
+     * 设置框架服务。
+     *
+     * @param frameworkService 框架服务
+     */
     public void setFrameworkService(FooFrameworkService frameworkService) {
         this.frameworkService = frameworkService;
     }
 
+    /**
+     * 读取应用提供者。
+     *
+     * @return 应用提供者
+     */
     public FooAppProvider getAppProvider() {
         return appProvider;
     }
 
+    /**
+     * 设置应用提供者。
+     *
+     * @param appProvider 应用提供者
+     */
     public void setAppProvider(FooAppProvider appProvider) {
         this.appProvider = appProvider;
     }
 
+    /**
+     * 读取模块提供者。
+     *
+     * @return 模块提供者
+     */
     public FooModuleProvider getModuleProvider() {
         return moduleProvider;
     }
 
+    /**
+     * 设置模块提供者。
+     *
+     * @param moduleProvider 模块提供者
+     */
     public void setModuleProvider(FooModuleProvider moduleProvider) {
         this.moduleProvider = moduleProvider;
     }
 
+    /**
+     * 读取框架提供者。
+     *
+     * @return 框架提供者
+     */
     public FooFrameworkProvider getFrameworkProvider() {
         return frameworkProvider;
     }
 
+    /**
+     * 设置框架提供者。
+     *
+     * @param frameworkProvider 框架提供者
+     */
     public void setFrameworkProvider(FooFrameworkProvider frameworkProvider) {
         this.frameworkProvider = frameworkProvider;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public void process(URL url) {}
 }

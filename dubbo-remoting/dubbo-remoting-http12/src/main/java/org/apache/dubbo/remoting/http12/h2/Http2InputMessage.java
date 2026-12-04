@@ -18,4 +18,8 @@ package org.apache.dubbo.remoting.http12.h2;
 
 import org.apache.dubbo.remoting.http12.HttpInputMessage;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpInputMessage} 的约定。
+ */
 public interface Http2InputMessage extends HttpInputMessage, Http2StreamFrame {}

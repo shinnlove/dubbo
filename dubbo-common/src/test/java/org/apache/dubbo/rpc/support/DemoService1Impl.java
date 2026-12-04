@@ -18,13 +18,27 @@ package org.apache.dubbo.rpc.support;
 
 import org.apache.dubbo.common.stream.StreamObserver;
 
+/**
+ * 测试使用的 {@code DemoService1Impl}，以 {@link org.apache.dubbo.rpc.support.DemoService1} 作为协作契约。
+ */
 public class DemoService1Impl implements DemoService1 {
+    /**
+     * 相关处理委托给 {@code request.onNext}。
+     *
+     * @param request 请求
+     */
     @Override
     public StreamObserver<String> sayHello(StreamObserver<String> request) {
         request.onNext("BI_STREAM");
         return request;
     }
 
+    /**
+     * 相关处理委托给 {@code request.onNext}。
+     *
+     * @param msg 消息
+     * @param request 请求
+     */
     @Override
     public void sayHello(String msg, StreamObserver<String> request) {
         request.onNext(msg);

@@ -18,17 +18,35 @@ package org.apache.dubbo.common.config;
 
 import org.apache.dubbo.common.utils.StringUtils;
 
+/**
+ * Dubbo 配置中的 {@code PrefixedConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.Configuration} 的约定。
+ */
 public class PrefixedConfiguration implements Configuration {
 
+    /** 前缀。 */
     private final String prefix;
 
+    /** 在 {@link #getInternalProperty} 中通过 {@code getInternalProperty} 访问的 {@code Configuration}。 */
     private final Configuration origin;
 
+    /**
+     * 构造时保存{@code origin}、前缀。
+     *
+     * @param prefix 前缀
+     */
     public PrefixedConfiguration(Configuration origin, String prefix) {
         this.origin = origin;
         this.prefix = prefix;
     }
 
+    /**
+     * 读取内部属性。
+     * {@code StringUtils.isBlank(prefix)} 成立时返回 {@code origin.getInternalProperty(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.Configuration#getInternalProperty
+     */
     @Override
     public Object getInternalProperty(String key) {
         if (StringUtils.isBlank(prefix)) {

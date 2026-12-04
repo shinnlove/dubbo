@@ -44,9 +44,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code basic-param} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class ParamArgumentResolver extends AbstractAnnotationBaseArgumentResolver {
 
+    /**
+     * 相关处理委托给 {@code anno.getString}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AbstractAnnotationBaseArgumentResolver#createNamedValueMeta
+     */
     @Override
     protected NamedValueMeta createNamedValueMeta(ParameterMeta param, AnnotationMeta<Annotation> anno) {
         String defaultValue = anno.getString("defaultValue");
@@ -57,11 +67,23 @@ public class ParamArgumentResolver extends AbstractAnnotationBaseArgumentResolve
                 .setParamType(anno.getEnum("type"));
     }
 
+    /**
+     * 结果取自 {@code Annotations.Param.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.Param.type();
     }
 
+    /**
+     * 解析值。内部调用 {@link #resolvePathVariable}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         switch (meta.paramType()) {
@@ -90,11 +112,24 @@ public class ParamArgumentResolver extends AbstractAnnotationBaseArgumentResolve
         return null;
     }
 
+    /**
+     * 筛选值。相关处理委托给 {@code meta.defaultValue}。
+     *
+     * @param value 值
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#filterValue
+     */
     @Override
     protected Object filterValue(Object value, NamedValueMeta meta) {
         return StringUtils.EMPTY_STRING.equals(value) ? meta.defaultValue() : value;
     }
 
+    /**
+     * 解析集合值。内部调用 {@link #resolvePathVariable}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         switch (meta.paramType()) {
@@ -143,6 +178,13 @@ public class ParamArgumentResolver extends AbstractAnnotationBaseArgumentResolve
         return null;
     }
 
+    /**
+     * 解析映射表值。内部调用 {@link #resolvePathVariable}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         switch (meta.paramType()) {
@@ -189,6 +231,11 @@ public class ParamArgumentResolver extends AbstractAnnotationBaseArgumentResolve
         return null;
     }
 
+    /**
+     * 值为空时返回 {@code null}。相关处理委托给 {@code RequestUtils.decodePath}。
+     *
+     * @param request 请求
+     */
     private static String resolvePathVariable(NamedValueMeta meta, HttpRequest request) {
         Map<String, String> variableMap = request.attribute(RestConstants.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
         if (variableMap == null) {
@@ -205,6 +252,11 @@ public class ParamArgumentResolver extends AbstractAnnotationBaseArgumentResolve
         return RequestUtils.decodePath(index == -1 ? value : value.substring(0, index));
     }
 
+    /**
+     * 相关处理委托给 {@code request.attribute}。
+     *
+     * @param request 请求
+     */
     private static List<String> resolveMatrixVariable(NamedValueMeta meta, HttpRequest request) {
         Map<String, String> variableMap = request.attribute(RestConstants.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
         return RequestUtils.parseMatrixVariableValues(variableMap, meta.name());

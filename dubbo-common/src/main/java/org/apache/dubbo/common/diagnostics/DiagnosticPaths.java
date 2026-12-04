@@ -24,7 +24,11 @@ import java.nio.file.Paths;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
 
-/** Locations shared by the default logging output and exported diagnostic reports. */
+/**
+ * 调用过程诊断中的 {@code DiagnosticPaths}。可从 {@code processId} 查看具体处理。
+ *
+ * Locations shared by the default logging output and exported diagnostic reports.
+ */
 public final class DiagnosticPaths {
     private static final String PROCESS_ID = "process-"
             + ManagementFactory.getRuntimeMXBean().getName().split("@", 2)[0].replaceAll("[^a-zA-Z0-9_-]", "_")
@@ -32,10 +36,18 @@ public final class DiagnosticPaths {
 
     private DiagnosticPaths() {}
 
+    /**
+     * 返回字段 {@code PROCESS_ID}。
+     */
     public static String processId() {
         return PROCESS_ID;
     }
 
+    /**
+     * 相关处理委托给 {@code path.startsWith}。
+     *
+     * @param path 路径
+     */
     public static Path resolve(String path) {
         if (path.equals("~")) {
             path = System.getProperty("user.home");
@@ -51,15 +63,32 @@ public final class DiagnosticPaths {
                 .normalize();
     }
 
-    /** Restrict newly created artifacts; never change permissions on an existing user directory. */
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code Files.createDirectories(directory, permissions(directory, "rwx------"))}。
+     *
+     * Restrict newly created artifacts; never change permissions on an existing user directory.
+     *
+     * @param directory 调用目录
+     */
     public static void createPrivateDirectories(Path directory) throws IOException {
         Files.createDirectories(directory, permissions(directory, "rwx------"));
     }
 
+    /**
+     * 结果取自 {@code permissions(path, "rw-------")}。
+     *
+     * @param path 路径
+     */
     public static FileAttribute<?>[] privateFilePermissions(Path path) {
         return permissions(path, "rw-------");
     }
 
+    /**
+     * 相关处理委托给 {@code path.getFileSystem}。
+     *
+     * @param path 路径
+     */
     private static FileAttribute<?>[] permissions(Path path, String permissions) {
         return path.getFileSystem().supportedFileAttributeViews().contains("posix")
                 ? new FileAttribute<?>[] {

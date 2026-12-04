@@ -31,6 +31,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 
 /**
+ * 线程池与任务调度中的 {@code ThreadlessExecutor}。
+ * 承接 {@code AbstractExecutorService} 的约定。主要处理入口为 {@code execute}。
+ *
  * The most important difference between this Executor and other normal Executor is that this one doesn't manage
  * any thread.
  * <p>
@@ -39,20 +42,30 @@ import java.util.concurrent.locks.LockSupport;
  * is exactly the same as the one calling waitAndDrain.
  */
 public class ThreadlessExecutor extends AbstractExecutorService {
+    /** 记录 ThreadlessExecutor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ThreadlessExecutor.class.getName());
 
     private static final Object SHUTDOWN = new Object();
 
+    /** 队列。 */
     private final Queue<Runnable> queue = new ConcurrentLinkedQueue<>();
+
+    /** 由 {@link #addShutdownHook} 添加元素的{@code Queue<RunnableWrapper>}。 */
     private final Queue<RunnableWrapper> shutdownHooks = new ConcurrentLinkedQueue<>();
+
+    /** 由 {@link #shutdownNow} 更新的状态。 */
     private volatile boolean shutdownHooksExecuted;
 
     /**
+     * 由 {@link #waitAndDrain} 原子更新的{@code AtomicReference<Object>}。
+     *
      * Wait thread. It must be visible to other threads and does not need to be thread-safe
      */
     private final AtomicReference<Object> waiter = new AtomicReference<>();
 
     /**
+     * 内部调用 {@link #throwIfInterrupted}。
+     *
      * Waits until there is a task, executes the task and all queued tasks (if there're any). The task is either a normal
      * response or a timeout response.
      */
@@ -82,6 +95,10 @@ public class ThreadlessExecutor extends AbstractExecutorService {
         } while ((runnable = queue.poll()) != null);
     }
 
+    /**
+     * {@code Thread.interrupted()} 成立时抛出 {@code InterruptedException}。
+     * 相关处理委托给 {@code Thread.interrupted}。
+     */
     private static void throwIfInterrupted() throws InterruptedException {
         if (Thread.interrupted()) {
             throw new InterruptedException();
@@ -89,6 +106,8 @@ public class ThreadlessExecutor extends AbstractExecutorService {
     }
 
     /**
+     * 通过 {@code queue} 追加条目。
+     *
      * If the calling thread is still waiting for a callback task, add the task into the blocking queue to wait for schedule.
      * Otherwise, submit to shared callback executor directly.
      *
@@ -107,6 +126,8 @@ public class ThreadlessExecutor extends AbstractExecutorService {
     }
 
     /**
+     * 通过 {@code shutdownHooks} 追加条目。
+     *
      * Registers cleanup to run once after shutdown drains the queued tasks.
      * If shutdown has already drained the queue, runs the cleanup immediately.
      */
@@ -123,6 +144,8 @@ public class ThreadlessExecutor extends AbstractExecutorService {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code shutdownNow()}。
+     *
      * The following methods are still not supported
      */
     @Override
@@ -130,6 +153,10 @@ public class ThreadlessExecutor extends AbstractExecutorService {
         shutdownNow();
     }
 
+    /**
+     * {@code previousWaiter == SHUTDOWN} 成立时返回 {@code Collections.emptyList()}。
+     * 相关处理委托给 {@code waiter.getAndSet}。
+     */
     @Override
     public List<Runnable> shutdownNow() {
         Object previousWaiter = waiter.getAndSet(SHUTDOWN);
@@ -148,28 +175,54 @@ public class ThreadlessExecutor extends AbstractExecutorService {
         return Collections.emptyList();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code waiter.get() == SHUTDOWN}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isShutdown() {
         return waiter.get() == SHUTDOWN;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code isShutdown()}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isTerminated() {
         return isShutdown();
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @param timeout 超时时间
+     * @return 条件是否成立
+     */
     @Override
     public boolean awaitTermination(long timeout, TimeUnit unit) {
         return false;
     }
 
+    /**
+     * 线程池与任务调度中的包装器。内部持有 {@code runnable}。
+     */
     private static class RunnableWrapper implements Runnable {
+        /** 在 {@link #run} 中通过 {@code run} 访问的 {@code Runnable}。 */
         private final Runnable runnable;
 
+        /**
+         * 构造时保存{@code runnable}。
+         */
         public RunnableWrapper(Runnable runnable) {
             this.runnable = runnable;
         }
 
+        /**
+         * 相关处理委托给 {@code runnable.run}。
+         */
         @Override
         public void run() {
             try {

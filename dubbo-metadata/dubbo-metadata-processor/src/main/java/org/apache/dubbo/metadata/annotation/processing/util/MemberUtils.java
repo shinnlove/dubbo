@@ -36,20 +36,40 @@ import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.get
 import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.ofTypeElement;
 
 /**
+ * 服务元数据的接口。调用方可通过 {@code matches} 使用这一契约。
+ *
  * The utilities class for the members in the package "javax.lang.model.", such as "field", "method", "constructor"
  *
  * @since 2.7.6
  */
 public interface MemberUtils {
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code member == null || kind == null ? false : kind.equals(member.getKind())}。
+     *
+     * @return 条件是否成立
+     */
     static boolean matches(Element member, ElementKind kind) {
         return member == null || kind == null ? false : kind.equals(member.getKind());
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code hasModifiers(member, PUBLIC) && !hasModifiers(member, STATIC)}。
+     *
+     * @return 条件是否成立
+     */
     static boolean isPublicNonStatic(Element member) {
         return hasModifiers(member, PUBLIC) && !hasModifiers(member, STATIC);
     }
 
+    /**
+     * {@code member == null || modifiers == null} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code member.getModifiers}。
+     *
+     * @return 条件是否成立
+     */
     static boolean hasModifiers(Element member, Modifier... modifiers) {
         if (member == null || modifiers == null) {
             return false;
@@ -63,11 +83,21 @@ public interface MemberUtils {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code element.getEnclosedElements}。
+     *
+     * @param type 类型
+     */
     static List<? extends Element> getDeclaredMembers(TypeMirror type) {
         TypeElement element = ofTypeElement(type);
         return element == null ? emptyList() : element.getEnclosedElements();
     }
 
+    /**
+     * 相关处理委托给 {@code Collectors.toList}。
+     *
+     * @param type 类型
+     */
     static List<? extends Element> getAllDeclaredMembers(TypeMirror type) {
         return getHierarchicalTypes(type).stream()
                 .map(MemberUtils::getDeclaredMembers)
@@ -75,6 +105,13 @@ public interface MemberUtils {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 匹配方法的形参类型数组。{@code size != parameterTypes.length} 成立时返回 {@code false}。
+     *
+     * @param parameters 参数集合
+     * @param parameterTypes 方法的形参类型数组
+     * @return 条件是否成立
+     */
     static boolean matchParameterTypes(List<? extends VariableElement> parameters, CharSequence... parameterTypes) {
 
         int size = parameters.size();

@@ -49,6 +49,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
+ * {@link org.apache.dubbo.config.context.ConfigManager} 的测试。
+ * 可从 {@code testDestroy} 查看测试输入和断言。
+ *
  * {@link AbstractConfigManager} Test
  * {@link ConfigManager} Test
  * {@link ModuleConfigManager} Test
@@ -57,9 +60,15 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class ConfigManagerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private ConfigManager configManager;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ModuleConfigManager moduleConfigManager;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         ApplicationModel.defaultModel().destroy();
@@ -69,11 +78,17 @@ class ConfigManagerTest {
         FrameworkModel.defaultModel().getBeanFactory().registerBean(TestPreferSerializationProvider.class);
     }
 
+    /**
+     * 验证 {@code configManager.configsCache.isEmpty()} 为真。
+     */
     @Test
     void testDestroy() {
         assertTrue(configManager.configsCache.isEmpty());
     }
 
+    /**
+     * 验证 {@code moduleConfigManager.getConsumers().isEmpty()} 为真。
+     */
     @Test
     void testDefaultValues() {
         // assert single
@@ -108,6 +123,9 @@ class ConfigManagerTest {
     }
 
     // Test ApplicationConfig correlative methods
+    /**
+     * 核对 {@code moduleConfigManager.getApplication().get()} 的结果，预期为 {@code config}。
+     */
     @Test
     void testApplicationConfig() {
         ApplicationConfig config = new ApplicationConfig("ConfigManagerTest");
@@ -118,6 +136,9 @@ class ConfigManagerTest {
     }
 
     // Test MonitorConfig correlative methods
+    /**
+     * 核对 {@code moduleConfigManager.getMonitor().get()} 的结果，预期为 {@code monitorConfig}。
+     */
     @Test
     void testMonitorConfig() {
         MonitorConfig monitorConfig = new MonitorConfig();
@@ -129,6 +150,9 @@ class ConfigManagerTest {
     }
 
     // Test ModuleConfig correlative methods
+    /**
+     * 核对 {@code moduleConfigManager.getModule().get()} 的结果，预期为 {@code config}。
+     */
     @Test
     void testModuleConfig() {
         ModuleConfig config = new ModuleConfig();
@@ -138,6 +162,9 @@ class ConfigManagerTest {
     }
 
     // Test MetricsConfig correlative methods
+    /**
+     * 核对 {@code moduleConfigManager.getMetrics().get()} 的结果，预期为 {@code config}。
+     */
     @Test
     void testMetricsConfig() {
         MetricsConfig config = new MetricsConfig();
@@ -149,6 +176,9 @@ class ConfigManagerTest {
     }
 
     // Test ProviderConfig correlative methods
+    /**
+     * 核对 {@code configs.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testProviderConfig() {
         ProviderConfig config = new ProviderConfig();
@@ -168,6 +198,9 @@ class ConfigManagerTest {
     }
 
     // Test ConsumerConfig correlative methods
+    /**
+     * 核对 {@code configs.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testConsumerConfig() {
         ConsumerConfig config = new ConsumerConfig();
@@ -187,6 +220,9 @@ class ConfigManagerTest {
     }
 
     // Test ProtocolConfig correlative methods
+    /**
+     * 核对 {@code "fastjson2"} 的结果，预期为 {@code config.getSerialization()}。
+     */
     @Test
     void testProtocolConfig() {
         ProtocolConfig config = new ProtocolConfig();
@@ -207,6 +243,9 @@ class ConfigManagerTest {
     }
 
     // Test RegistryConfig correlative methods
+    /**
+     * 核对 {@code moduleConfigManager.getRegistries()} 的结果，预期为 {@code configs}。
+     */
     @Test
     void testRegistryConfig() {
         RegistryConfig config = new RegistryConfig();
@@ -219,6 +258,9 @@ class ConfigManagerTest {
     }
 
     // Test ConfigCenterConfig correlative methods
+    /**
+     * 核对 {@code moduleConfigManager.getConfigCenters()} 的结果，预期为 {@code configs}。
+     */
     @Test
     void testConfigCenterConfig() {
         String address = "zookeeper://127.0.0.1:2181";
@@ -240,6 +282,9 @@ class ConfigManagerTest {
         assertEquals(configs, moduleConfigManager.getConfigCenters());
     }
 
+    /**
+     * 验证 {@code moduleConfigManager.getProviders().isEmpty()} 为假。
+     */
     @Test
     void testAddConfig() {
         configManager.addConfig(new ApplicationConfig("ConfigManagerTest"));
@@ -251,6 +296,9 @@ class ConfigManagerTest {
         assertFalse(moduleConfigManager.getProviders().isEmpty());
     }
 
+    /**
+     * 验证 {@code configManager.getRegistry("CustomConfigManagerTest").isPresent()} 为真。
+     */
     @Test
     void testAddCustomConfig() {
         configManager.addConfig(new CustomRegistryConfig("CustomConfigManagerTest"));
@@ -258,20 +306,35 @@ class ConfigManagerTest {
         assertTrue(configManager.getRegistry("CustomConfigManagerTest").isPresent());
     }
 
+    /**
+     * 测试使用的 {@code CustomRegistryConfig}，以 {@link org.apache.dubbo.config.RegistryConfig} 作为协作契约。
+     */
     static class CustomRegistryConfig extends RegistryConfig {
 
+        /**
+         * 使用标识 创建 {@code CustomRegistryConfig}。
+         *
+         * @param id 标识
+         */
         CustomRegistryConfig(String id) {
             super();
             this.setId(id);
         }
     }
 
+    /**
+     * 本用例执行 {@code moduleConfigManager.refreshAll}。
+     * 同时涉及 {@code configManager.refreshAll}。
+     */
     @Test
     void testRefreshAll() {
         configManager.refreshAll();
         moduleConfigManager.refreshAll();
     }
 
+    /**
+     * 验证 {@code ConfigManager.isDefaultConfig(protocolConfig)} 为假。
+     */
     @Test
     void testDefaultConfig() {
         ProviderConfig providerConfig = new ProviderConfig();
@@ -290,6 +353,10 @@ class ConfigManagerTest {
         assertFalse(ConfigManager.isDefaultConfig(protocolConfig));
     }
 
+    /**
+     * 本用例执行 {@code applicationConfig33.getParameters}。
+     * 同时涉及 {@code ApplicationModel.reset}。
+     */
     @Test
     void testConfigMode() {
         ApplicationConfig applicationConfig1 = new ApplicationConfig("app1");
@@ -376,6 +443,9 @@ class ConfigManagerTest {
         }
     }
 
+    /**
+     * 核对 {@code registryConfig} 的结果，预期为 {@code config.get()}。
+     */
     @Test
     void testGetConfigByIdOrName() {
         RegistryConfig registryConfig = new RegistryConfig();
@@ -437,6 +507,10 @@ class ConfigManagerTest {
         Assertions.assertEquals(config.get(), registryConfig);
     }
 
+    /**
+     * 本用例执行 {@code e.getMessage}。
+     * 同时涉及 {@code configManager.loadConfigsOfTypeFromProps}。
+     */
     @Test
     void testLoadConfigsOfTypeFromProps() {
         try {
@@ -472,6 +546,9 @@ class ConfigManagerTest {
         }
     }
 
+    /**
+     * 验证 {@code moduleConfigManager.getConsumers().isEmpty()} 为假。
+     */
     @Test
     void testLoadConfig() {
         configManager.loadConfigs();
@@ -502,7 +579,13 @@ class ConfigManagerTest {
         Assertions.assertFalse(moduleConfigManager.getConsumers().isEmpty());
     }
 
+    /**
+     * 测试使用的 {@code TestPreferSerializationProvider}，以 {@link org.apache.dubbo.common.serialization.PreferSerializationProvider} 作为协作契约。
+     */
     public static class TestPreferSerializationProvider implements PreferSerializationProvider {
+        /**
+         * 该实现固定返回 {@code "hessian2"}。
+         */
         @Override
         public String getPreferSerialization() {
             return "hessian2";

@@ -38,27 +38,52 @@ import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.core.v3.Node;
 
-/** Reads the gRPC bootstrap contract injected by Istio's grpc-agent template. */
+/**
+ * xDS 配置与流量管理中的 {@code Bootstrapper}。可从 {@code load} 查看具体处理。
+ *
+ * Reads the gRPC bootstrap contract injected by Istio's grpc-agent template.
+ */
 public final class Bootstrapper {
+    /** 字符串常量，取值为 {@code "GRPC_XDS_BOOTSTRAP"}。 */
     public static final String FILE_ENV = "GRPC_XDS_BOOTSTRAP";
+
+    /** 字符串常量，取值为 {@code "GRPC_XDS_BOOTSTRAP_CONFIG"}。 */
     public static final String CONFIG_ENV = "GRPC_XDS_BOOTSTRAP_CONFIG";
+
     private static final int MAX_BYTES = 1024 * 1024;
     private static final DefaultBootstrap DEFAULT = new DefaultBootstrap();
 
     private Bootstrapper() {}
 
+    /**
+     * 结果取自 {@code load(System.getenv(), null, null, 30_000)}。
+     */
     public static BootstrapInfo load() throws IOException {
         return load(System.getenv(), null, null, 30_000);
     }
 
-    /** The process default is immutable after its first successful load, matching the gRPC bootstrap contract. */
+    /**
+     * 加载默认。结果取自 {@code DEFAULT.load(System.getenv(), waitMillis)}。
+     *
+     * The process default is immutable after its first successful load, matching the gRPC bootstrap contract.
+     */
     public static BootstrapInfo loadDefault(long waitMillis) throws IOException {
         return DEFAULT.load(System.getenv(), waitMillis);
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code snapshot}。相关操作从 {@code load} 进入。
+     */
     static final class DefaultBootstrap {
+        /** 保存 {@link #load} 返回的值。 */
         private BootstrapInfo snapshot;
 
+        /**
+         * {@code waitMillis < 0} 成立时抛出 {@code IllegalArgumentException}。
+         * 相关处理委托给 {@code Bootstrapper.load}。
+         *
+         * @param environment 配置环境
+         */
         synchronized BootstrapInfo load(Map<String, String> environment, long waitMillis) throws IOException {
             if (waitMillis < 0) throw new IllegalArgumentException("Bootstrap wait must be non-negative");
             if (snapshot == null) snapshot = Bootstrapper.load(environment, null, null, waitMillis);
@@ -66,7 +91,14 @@ public final class Bootstrapper {
         }
     }
 
-    /** Explicit sources precede standard environment sources; an invalid source never falls through. */
+    /**
+     * {@code waitMillis < 0} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #present}。
+     *
+     * Explicit sources precede standard environment sources; an invalid source never falls through.
+     *
+     * @param environment 配置环境
+     */
     public static BootstrapInfo load(
             Map<String, String> environment, String explicitFile, String explicitConfig, long waitMillis)
             throws IOException {
@@ -113,6 +145,12 @@ public final class Bootstrapper {
         return parse(config);
     }
 
+    /**
+     * {@code json.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES} 成立时抛出 {@code IOException}。
+     * 内部调用 {@link #required}。
+     *
+     * @param json JSON
+     */
     public static BootstrapInfo parse(String json) throws IOException {
         Objects.requireNonNull(json, "bootstrap JSON");
         if (json.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
@@ -221,6 +259,11 @@ public final class Bootstrapper {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code value.matches}。
+     *
+     * @param value 值
+     */
     public static Duration parseDuration(String value) {
         if (!value.matches("[0-9]+(\\.[0-9]{1,9})?s")) {
             throw new IllegalArgumentException("Invalid bootstrap duration");
@@ -238,10 +281,24 @@ public final class Bootstrapper {
         }
     }
 
+    /**
+     * 内部调用 {@link #string}。
+     *
+     * @param object 对象
+     * @param field 字段
+     * @param fallback 回退
+     */
     public static String optionalString(Struct object, String field, String fallback) {
         return object.containsFields(field) ? string(object, field) : fallback;
     }
 
+    /**
+     * {@code !present(value)} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #required}。
+     *
+     * @param object 对象
+     * @param field 字段
+     */
     private static String string(Struct object, String field) {
         String value = required(object, field, Value.KindCase.STRING_VALUE).getStringValue();
         if (!present(value)) {
@@ -250,6 +307,13 @@ public final class Bootstrapper {
         return value;
     }
 
+    /**
+     * {@code value.getKindCase() != Value.KindCase.STRUCT_VALUE} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code value.getKindCase}。
+     *
+     * @param value 值
+     * @param field 字段
+     */
     private static Struct object(Value value, String field) {
         if (value.getKindCase() != Value.KindCase.STRUCT_VALUE) {
             throw new IllegalArgumentException("Expected an object for " + field);
@@ -257,6 +321,13 @@ public final class Bootstrapper {
         return value.getStructValue();
     }
 
+    /**
+     * {@code value == null || value.getKindCase() != kind} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code object.getFieldsMap}。
+     *
+     * @param object 对象
+     * @param field 字段
+     */
     private static Value required(Struct object, String field, Value.KindCase kind) {
         Value value = object.getFieldsMap().get(field);
         if (value == null || value.getKindCase() != kind) {
@@ -265,6 +336,9 @@ public final class Bootstrapper {
         return value;
     }
 
+    /**
+     * 相关处理委托给 {@code template.indexOf}。
+     */
     private static void validateTemplate(String template) {
         int index = template.indexOf("%s");
         if (index < 0
@@ -274,10 +348,21 @@ public final class Bootstrapper {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code value != null && !value.trim().isEmpty()}。
+     *
+     * @param value 值
+     * @return 条件是否成立
+     */
     private static boolean present(String value) {
         return value != null && !value.trim().isEmpty();
     }
 
+    /**
+     * 相关处理委托给 {@code MessageDigest.getInstance}。
+     *
+     * @param value 值
+     */
     private static String fingerprint(String value) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
@@ -291,14 +376,31 @@ public final class Bootstrapper {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code servers}、节点、{@code providers}。
+     */
     public static final class BootstrapInfo {
+        /** 保存 {@link #getServers} 返回的值。 */
         private final List<ServerInfo> servers;
+
+        /** 节点。保存 {@link #getNode} 返回的值。 */
         private final Node node;
+
+        /** {@code providers}的索引，映射类型为 {@code Map<String, CertificateProviderInfo>}。 */
         private final Map<String, CertificateProviderInfo> providers;
+
+        /** 在 {@link #serverListenerName} 中通过 {@code replace} 访问的 {@code String}。 */
         private final String serverTemplate;
+
+        /** 在 {@link #clientListenerName} 中通过 {@code replace} 访问的 {@code String}。 */
         private final String clientTemplate;
+
+        /** 保存 {@link #getFingerprint} 返回的值。 */
         private final String fingerprint;
 
+        /**
+         * 构造时保存节点、{@code serverTemplate}、{@code clientTemplate}。
+         */
         private BootstrapInfo(
                 List<ServerInfo> servers,
                 Node node,
@@ -314,26 +416,49 @@ public final class Bootstrapper {
             this.fingerprint = fingerprint;
         }
 
+        /**
+         * 返回字段 {@code servers}。
+         */
         public List<ServerInfo> getServers() {
             return servers;
         }
 
+        /**
+         * 读取节点。
+         *
+         * @return 节点
+         */
         public Node getNode() {
             return node;
         }
 
+        /**
+         * 返回字段 {@code providers}。
+         */
         public Map<String, CertificateProviderInfo> getCertificateProviders() {
             return providers;
         }
 
+        /**
+         * 返回字段 {@code fingerprint}。
+         */
         public String getFingerprint() {
             return fingerprint;
         }
 
+        /**
+         * 结果取自 {@code clientTemplate.replace("%s", target)}。
+         *
+         * @param target 目标
+         */
         public String clientListenerName(String target) {
             return clientTemplate.replace("%s", target);
         }
 
+        /**
+         * {@code serverTemplate}为空时抛出 {@code IllegalStateException}。
+         * 相关处理委托给 {@code serverTemplate.replace}。
+         */
         public String serverListenerName(String bindAddress) {
             if (serverTemplate == null) {
                 throw new IllegalStateException("Bootstrap has no server listener template");
@@ -342,43 +467,84 @@ public final class Bootstrapper {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code uri}、{@code credential}、{@code features}。
+     */
     public static final class ServerInfo {
+        /** 保存 {@link #getUri} 返回的值。 */
         private final String uri;
+
+        /** 保存 {@link #getCredential} 返回的值。 */
         private final String credential;
+
+        /** 在 {@link #ignoresResourceDeletion} 中通过 {@code contains} 访问的 {@code List}。 */
         private final List<String> features;
 
+        /**
+         * 构造时保存{@code uri}、{@code credential}。
+         */
         private ServerInfo(String uri, String credential, List<String> features) {
             this.uri = uri;
             this.credential = credential;
             this.features = Collections.unmodifiableList(new ArrayList<>(features));
         }
 
+        /**
+         * 返回字段 {@code uri}。
+         */
         public String getUri() {
             return uri;
         }
 
+        /**
+         * 返回字段 {@code credential}。
+         */
         public String getCredential() {
             return credential;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code features.contains("ignore_resource_deletion")}。
+         *
+         * @return 条件是否成立
+         */
         public boolean ignoresResourceDeletion() {
             return features.contains("ignore_resource_deletion");
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code plugin}、配置。
+     */
     public static final class CertificateProviderInfo {
+        /** 保存 {@link #getPlugin} 返回的值。 */
         private final String plugin;
+
+        /** 配置。保存 {@link #getConfig} 返回的值。 */
         private final Struct config;
 
+        /**
+         * 构造时保存{@code plugin}、配置。
+         *
+         * @param config 配置
+         */
         private CertificateProviderInfo(String plugin, Struct config) {
             this.plugin = plugin;
             this.config = config;
         }
 
+        /**
+         * 返回字段 {@code plugin}。
+         */
         public String getPlugin() {
             return plugin;
         }
 
+        /**
+         * 读取配置。
+         *
+         * @return 配置
+         */
         public Struct getConfig() {
             return config;
         }

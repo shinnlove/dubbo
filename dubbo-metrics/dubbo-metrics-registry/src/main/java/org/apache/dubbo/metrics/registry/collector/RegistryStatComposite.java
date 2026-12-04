@@ -39,18 +39,36 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
 
+/**
+ * 服务注册与发现中的 {@code RegistryStatComposite}。
+ * 承接 {@link org.apache.dubbo.metrics.report.AbstractMetricsExport} 的约定。
+ * 主要处理入口为 {@code export}。
+ */
 public class RegistryStatComposite extends AbstractMetricsExport {
 
+    /** {@code appStats}的索引，映射类型为 {@code ConcurrentHashMap<MetricsKey, ConcurrentHashMap<ApplicationMetric, AtomicLong>>}。 */
     private final ConcurrentHashMap<MetricsKey, ConcurrentHashMap<ApplicationMetric, AtomicLong>> appStats =
             new ConcurrentHashMap<>();
 
+    /** 由 {@link #init} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /**
+     * 使用应用作用域模型 创建 {@code RegistryStatComposite}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public RegistryStatComposite(ApplicationModel applicationModel) {
         super(applicationModel);
         init(RegistryMetricsConstants.REGISTER_LEVEL_KEYS);
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(appKeys)} 成立时直接结束处理。
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param appKeys 应用键集合
+     */
     public void init(List<MetricsKey> appKeys) {
         if (CollectionUtils.isEmpty(appKeys)) {
             return;
@@ -61,6 +79,11 @@ public class RegistryStatComposite extends AbstractMetricsExport {
         samplesChanged.set(true);
     }
 
+    /**
+     * 通过 {@code list} 追加条目。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsExport#export
+     */
     @Override
     public List<MetricSample> export(MetricsCategory category) {
         List<MetricSample> list = new ArrayList<>();
@@ -76,6 +99,13 @@ public class RegistryStatComposite extends AbstractMetricsExport {
         return list;
     }
 
+    /**
+     * {@code !appStats.containsKey(metricsKey)} 成立时直接结束处理。
+     * 相关处理委托给 {@code applicationMetric.setExtraInfo}。
+     *
+     * @param metricsKey 指标键
+     * @param name 名称
+     */
     public void incrMetricsNum(MetricsKey metricsKey, String name) {
         if (!appStats.containsKey(metricsKey)) {
             return;
@@ -93,10 +123,18 @@ public class RegistryStatComposite extends AbstractMetricsExport {
         MetricsSupport.fillZero(appStats);
     }
 
+    /**
+     * 返回字段 {@code appStats}。
+     */
     public ConcurrentHashMap<MetricsKey, ConcurrentHashMap<ApplicationMetric, AtomicLong>> getAppStats() {
         return appStats;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsExport#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

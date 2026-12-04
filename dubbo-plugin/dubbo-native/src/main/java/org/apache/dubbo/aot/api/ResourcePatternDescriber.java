@@ -21,28 +21,51 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 预编译元数据中的 {@code ResourcePatternDescriber}。
+ * 承接 {@link org.apache.dubbo.aot.api.ConditionalDescriber} 的约定。
+ *
  * A describer that describes resources that should be made available at runtime.
  */
 public class ResourcePatternDescriber implements ConditionalDescriber {
 
+    /** 模式。保存 {@link #getPattern} 返回的值。 */
     private final String pattern;
 
+    /** 保存 {@link #getReachableType} 返回的值。 */
     private final String reachableType;
 
+    /**
+     * 构造时保存模式、{@code reachableType}。
+     *
+     * @param pattern 模式
+     */
     public ResourcePatternDescriber(String pattern, String reachableType) {
         this.pattern = pattern;
         this.reachableType = reachableType;
     }
 
+    /**
+     * 读取模式。
+     *
+     * @return 模式
+     */
     public String getPattern() {
         return pattern;
     }
 
+    /**
+     * 返回字段 {@code reachableType}。
+     *
+     * @see org.apache.dubbo.aot.api.ConditionalDescriber#getReachableType
+     */
     @Override
     public String getReachableType() {
         return reachableType;
     }
 
+    /**
+     * 相关处理委托给 {@code this.pattern.startsWith}。
+     */
     public Pattern toRegex() {
         String prefix = (this.pattern.startsWith("*") ? ".*" : "");
         String suffix = (this.pattern.endsWith("*") ? ".*" : "");

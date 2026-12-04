@@ -47,29 +47,68 @@ import org.mockito.Mockito;
 
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code ConnectivityValidation} 的测试。可从 {@code testBasic} 查看测试输入和断言。
+ */
 @SuppressWarnings("all")
 class ConnectivityValidationTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker1;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker2;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker3;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker4;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker5;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker6;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker7;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker8;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker9;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker10;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker11;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker12;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker13;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker14;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Invoker invoker15;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private List<Invoker> invokerList;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private StaticDirectory directory;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ConnectivityClusterInvoker clusterInvoker;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         ApplicationModel.defaultModel().getBeanFactory().registerBean(MetricsDispatcher.class);
@@ -116,26 +155,45 @@ class ConnectivityValidationTest {
         clusterInvoker = new ConnectivityClusterInvoker(directory);
     }
 
+    /**
+     * 用例结束后调用 {@code clusterInvoker.destroy}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         clusterInvoker.destroy();
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     */
     private void configInvoker(Invoker invoker) {
         when(invoker.getUrl()).thenReturn(URL.valueOf(""));
         when(invoker.isAvailable()).thenReturn(true);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code System.setProperty(CommonConstants.RECONNECT_TASK_PERIOD, "1")}。
+     */
     @BeforeAll
     public static void setupClass() {
         System.setProperty(CommonConstants.RECONNECT_TASK_PERIOD, "1");
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code System.clearProperty(CommonConstants.RECONNECT_TASK_PERIOD)}。
+     */
     @AfterAll
     public static void clearAfterClass() {
         System.clearProperty(CommonConstants.RECONNECT_TASK_PERIOD);
     }
 
+    /**
+     * 核对 {@code directory.list(invocation).size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testBasic() throws InterruptedException {
         Invocation invocation = new RpcInvocation();
@@ -188,6 +246,9 @@ class ConnectivityValidationTest {
                 clusterInvoker.select(loadBalance, invocation, directory.list(invocation), Collections.emptyList()));
     }
 
+    /**
+     * 核对 {@code directory.list(invocation).size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testRetry() throws InterruptedException {
         Invocation invocation = new RpcInvocation();
@@ -214,6 +275,9 @@ class ConnectivityValidationTest {
         Assertions.assertEquals(2, directory.list(invocation).size());
     }
 
+    /**
+     * 验证 {@code directory.list(invocation).size() > 1} 为真。
+     */
     @Test
     void testRandomSelect() throws InterruptedException {
         Invocation invocation = new RpcInvocation();
@@ -298,11 +362,27 @@ class ConnectivityValidationTest {
         Assertions.assertTrue(directory.list(invocation).size() > 1);
     }
 
+    /**
+     * 测试使用的 {@code ConnectivityClusterInvoker}，以 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 作为协作契约。
+     */
     private static class ConnectivityClusterInvoker<T> extends AbstractClusterInvoker<T> {
+        /**
+         * 将 {@code directory} 传给父类构造器。
+         *
+         * @param directory 调用目录
+         */
         public ConnectivityClusterInvoker(Directory<T> directory) {
             super(directory);
         }
 
+        /**
+         * 结果取自 {@code super.select(loadbalance, invocation, invokers, selected)}。
+         *
+         * @param loadbalance 负载均衡策略
+         * @param invocation 本次调用描述
+         * @param invokers 候选调用器集合
+         * @return 供上层发起调用的 Invoker
+         */
         @Override
         public Invoker<T> select(
                 LoadBalance loadbalance, Invocation invocation, List<Invoker<T>> invokers, List<Invoker<T>> selected)
@@ -310,6 +390,14 @@ class ConnectivityValidationTest {
             return super.select(loadbalance, invocation, invokers, selected);
         }
 
+        /**
+         * 此实现固定返回 {@code null}。
+         *
+         * @param invocation 本次调用描述
+         * @param invokers 候选调用器集合
+         * @param loadbalance 负载均衡策略
+         * @return 此次调用的 Dubbo 结果
+         */
         @Override
         protected Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
                 throws RpcException {
@@ -317,6 +405,11 @@ class ConnectivityValidationTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code directory.checkConnectivity}。
+     *
+     * @param invokerSet 调用器集合
+     */
     private void waitRefresh(Set<Invoker> invokerSet) throws InterruptedException {
         directory.checkConnectivity();
         while (true) {
@@ -329,7 +422,18 @@ class ConnectivityValidationTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code RandomLoadBalance}，以 {@link org.apache.dubbo.rpc.cluster.LoadBalance} 作为协作契约。
+     */
     private static class RandomLoadBalance implements LoadBalance {
+        /**
+         * 相关处理委托给 {@code ThreadLocalRandom.current}。
+         *
+         * @param invokers 候选调用器集合
+         * @param url 本次操作使用的 URL
+         * @param invocation 本次调用描述
+         * @return 供上层发起调用的 Invoker
+         */
         @Override
         public <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) throws RpcException {
             return CollectionUtils.isNotEmpty(invokers)

@@ -48,15 +48,20 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
 /**
+ * Spring 容器中的服务配置的接口。调用方可通过 {@code registerCommonBeans} 使用这一契约。
+ *
  * Dubbo Bean utilities class
  *
  * @since 2.7.6
  */
 public interface DubboBeanUtils {
 
+    /** 在 {@link #registerInfrastructureBean} 中通过 {@code isDebugEnabled} 访问的 {@code Log}。 */
     Log log = LogFactory.getLog(DubboBeanUtils.class);
 
     /**
+     * 内部调用 {@link #registerInfrastructureBean}。
+     *
      * Register the common beans
      *
      * @param registry {@link BeanDefinitionRegistry}
@@ -106,6 +111,8 @@ public interface DubboBeanUtils {
     }
 
     /**
+     * 相关处理委托给 {@code beanDefinition.setRole}。
+     *
      * Register Infrastructure Bean
      *
      * @param beanDefinitionRegistry {@link BeanDefinitionRegistry}
@@ -134,6 +141,8 @@ public interface DubboBeanUtils {
     }
 
     /**
+     * 内部调用 {@link #checkBeanExists}。
+     *
      * Register a placeholder configurer beans if not exists.
      * Call this method in BeanDefinitionRegistryPostProcessor,
      * in order to enable the registered BeanFactoryPostProcessor bean to be loaded and executed.
@@ -160,6 +169,15 @@ public interface DubboBeanUtils {
         }
     }
 
+    /**
+     * 注册Bean定义。
+     * {@code registry.containsBeanDefinition(beanName)} 成立时返回 {@code false}。
+     *
+     * @param registry Spring Bean 定义注册表
+     * @param beanName Bean名称
+     * @param beanClass Bean类型
+     * @return 条件是否成立
+     */
     static boolean registerBeanDefinition(
             BeanDefinitionRegistry registry,
             String beanName,
@@ -181,11 +199,23 @@ public interface DubboBeanUtils {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code beanFactory.getBeanNamesForType}。
+     *
+     * @param beanFactory Spring容器
+     * @param targetClass 目标类
+     * @return 条件是否成立
+     */
     static boolean checkBeanExists(ConfigurableListableBeanFactory beanFactory, Class<?> targetClass) {
         String[] beanNames = beanFactory.getBeanNamesForType(targetClass, true, false);
         return (beanNames != null && beanNames.length > 0);
     }
 
+    /**
+     * 相关处理委托给 {@code beanFactory.getBeanPostProcessors}。
+     *
+     * @param beanFactory Spring容器
+     */
     static ReferenceAnnotationBeanPostProcessor getReferenceAnnotationBeanPostProcessor(
             AbstractBeanFactory beanFactory) {
         for (BeanPostProcessor beanPostProcessor : beanFactory.getBeanPostProcessors()) {
@@ -196,12 +226,23 @@ public interface DubboBeanUtils {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationContext.getAutowireCapableBeanFactory}。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     static ReferenceAnnotationBeanPostProcessor getReferenceAnnotationBeanPostProcessor(
             ApplicationContext applicationContext) {
         return getReferenceAnnotationBeanPostProcessor(
                 (AbstractBeanFactory) applicationContext.getAutowireCapableBeanFactory());
     }
 
+    /**
+     * {@code beanFactory != null && beanFactory.containsBean(beanName)} 成立时返回 {@code beanFactory.getBean(beanName, DubboSpringInitContext.class)}。
+     * 相关处理委托给 {@code beanFactory.containsBean}。
+     *
+     * @param beanFactory Spring容器
+     */
     static DubboSpringInitContext getInitializationContext(BeanFactory beanFactory) {
         String beanName = DubboSpringInitContext.class.getName();
         if (beanFactory != null && beanFactory.containsBean(beanName)) {
@@ -210,6 +251,13 @@ public interface DubboBeanUtils {
         return null;
     }
 
+    /**
+     * 读取应用作用域模型。
+     * {@code beanFactory != null && beanFactory.containsBean(beanName)} 成立时返回 {@code beanFactory.getBean(beanName, ApplicationModel.class)}。
+     *
+     * @param beanFactory Spring容器
+     * @return 应用作用域模型
+     */
     static ApplicationModel getApplicationModel(BeanFactory beanFactory) {
         String beanName = ApplicationModel.class.getName();
         if (beanFactory != null && beanFactory.containsBean(beanName)) {
@@ -218,6 +266,13 @@ public interface DubboBeanUtils {
         return null;
     }
 
+    /**
+     * 读取模块作用域模型。
+     * {@code beanFactory != null && beanFactory.containsBean(beanName)} 成立时返回 {@code beanFactory.getBean(beanName, ModuleModel.class)}。
+     *
+     * @param beanFactory Spring容器
+     * @return 模块作用域模型
+     */
     static ModuleModel getModuleModel(BeanFactory beanFactory) {
         String beanName = ModuleModel.class.getName();
         if (beanFactory != null && beanFactory.containsBean(beanName)) {
@@ -226,6 +281,13 @@ public interface DubboBeanUtils {
         return null;
     }
 
+    /**
+     * 读取配置管理器。
+     * {@code beanFactory.containsBean(beanName)} 成立时返回 {@code beanFactory.getBean(beanName, ConfigManager.class)}。
+     *
+     * @param beanFactory Spring容器
+     * @return 配置管理器
+     */
     static ConfigManager getConfigManager(BeanFactory beanFactory) {
         String beanName = ConfigManager.BEAN_NAME;
         if (beanFactory.containsBean(beanName)) {

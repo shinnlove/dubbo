@@ -29,15 +29,25 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Service;
 
+/**
+ * 保存示例服务所需的{@code demoService}。
+ */
 @SpringBootApplication
 @Service
 @EnableDubbo
 public class ConsumerApplication {
+    /** 记录 ConsumerApplication 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ConsumerApplication.class);
 
+    /** 在 {@link #doSayHello} 中通过 {@code sayHello} 访问的 {@code GreeterService}。 */
     @DubboReference
     private GreeterService demoService;
 
+    /**
+     * 相关处理委托给 {@code SpringApplication.run}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
 
         ConfigurableApplicationContext context = SpringApplication.run(ConsumerApplication.class, args);
@@ -46,6 +56,11 @@ public class ConsumerApplication {
         logger.info("result: {}", result.getMessage());
     }
 
+    /**
+     * 结果取自 {@code demoService.sayHello(HelloRequest.newBuilder().setName(name).build())}。
+     *
+     * @param name 名称
+     */
     public HelloReply doSayHello(String name) {
         return demoService.sayHello(HelloRequest.newBuilder().setName(name).build());
     }

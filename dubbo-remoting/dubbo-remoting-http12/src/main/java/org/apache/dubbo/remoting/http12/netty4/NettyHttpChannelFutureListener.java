@@ -21,8 +21,16 @@ import java.util.concurrent.CompletableFuture;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 
+/**
+ * HTTP 消息与传输中的监听器。承接 {@code CompletableFuture} 的约定。
+ */
 public class NettyHttpChannelFutureListener extends CompletableFuture<Void> implements ChannelFutureListener {
 
+    /**
+     * 通过 {@code this} 将等待结果以异常结束。
+     *
+     * @param future 异步结果
+     */
     @Override
     public void operationComplete(ChannelFuture future) throws Exception {
         if (!future.isSuccess()) {

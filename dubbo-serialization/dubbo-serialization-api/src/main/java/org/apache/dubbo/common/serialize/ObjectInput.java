@@ -21,11 +21,15 @@ import java.lang.reflect.Type;
 import java.util.Map;
 
 /**
+ * 对象序列化的接口。实现者通过 {@code readObject} 参与处理。
+ *
  * Object input interface.
  */
 public interface ObjectInput extends DataInput {
 
     /**
+     * 读取对象。
+     *
      * Consider use {@link #readObject(Class)} or {@link #readObject(Class, Type)} where possible
      *
      * @return object
@@ -35,6 +39,8 @@ public interface ObjectInput extends DataInput {
     Object readObject() throws IOException, ClassNotFoundException;
 
     /**
+     * 读取对象。
+     *
      * read object
      *
      * @param cls object class
@@ -45,6 +51,8 @@ public interface ObjectInput extends DataInput {
     <T> T readObject(Class<T> cls) throws IOException, ClassNotFoundException;
 
     /**
+     * 读取对象。
+     *
      * read object
      *
      * @param cls object class
@@ -56,6 +64,8 @@ public interface ObjectInput extends DataInput {
     <T> T readObject(Class<T> cls, Type type) throws IOException, ClassNotFoundException;
 
     /**
+     * 读取异常对象。{@code !(obj instanceof Throwable)} 成立时抛出 {@code IOException}。
+     *
      * The following methods are customized for the requirement of Dubbo's RPC protocol implementation. Legacy protocol
      * implementation will try to write Map, Throwable and Null value directly to the stream, which does not meet the
      * restrictions of all serialization protocols.
@@ -77,10 +87,16 @@ public interface ObjectInput extends DataInput {
         return (Throwable) obj;
     }
 
+    /**
+     * 读取事件。结果取自 {@code readUTF()}。
+     */
     default String readEvent() throws IOException, ClassNotFoundException {
         return readUTF();
     }
 
+    /**
+     * 读取调用附加信息。结果取自 {@code readObject(Map.class)}。
+     */
     default Map<String, Object> readAttachments() throws IOException, ClassNotFoundException {
         return readObject(Map.class);
     }

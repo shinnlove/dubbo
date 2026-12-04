@@ -43,8 +43,19 @@ import static org.apache.dubbo.common.constants.CommonConstants.THREAD_NAME_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMESTAMP_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.rpc.cluster.ProviderURLMergeProcessor}。
+ * 所在模块负责集群调用与容错。
+ */
 public class DefaultProviderURLMergeProcessor implements ProviderURLMergeProcessor {
 
+    /**
+     * 合并URL。相关处理委托给 {@code map.putAll}。
+     *
+     * @param remoteUrl 远端URL
+     * @param localParametersMap 本地参数集合映射表
+     * @see org.apache.dubbo.rpc.cluster.ProviderURLMergeProcessor#mergeUrl
+     */
     @Override
     public URL mergeUrl(URL remoteUrl, Map<String, String> localParametersMap) {
         Map<String, String> map = new HashMap<>();

@@ -24,23 +24,48 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
 import io.netty.handler.codec.http2.DefaultHttp2DataFrame;
 
+/**
+ * Triple 协议调用中的 {@code TextDataQueueCommand}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.command.StreamQueueCommand} 的约定。
+ * 主要处理入口为 {@code createCommand}。
+ */
 public class TextDataQueueCommand extends StreamQueueCommand {
 
+    /** 数据。 */
     private final String data;
 
     private final boolean endStream;
 
+    /**
+     * 构造时保存数据、{@code endStream}。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     * @param text 文本
+     */
     private TextDataQueueCommand(TripleStreamChannelFuture streamChannelFuture, String text, boolean endStream) {
         super(streamChannelFuture);
         this.data = text;
         this.endStream = endStream;
     }
 
+    /**
+     * 新建并返回 {@code TextDataQueueCommand}。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     * @param data 数据
+     */
     public static TextDataQueueCommand createCommand(
             TripleStreamChannelFuture streamChannelFuture, String data, boolean endStream) {
         return new TextDataQueueCommand(streamChannelFuture, data, endStream);
     }
 
+    /**
+     * 相关处理委托给 {@code ByteBufUtil.writeUtf8}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#doSend
+     */
     @Override
     public void doSend(ChannelHandlerContext ctx, ChannelPromise promise) {
         ByteBuf buf = ByteBufUtil.writeUtf8(ctx.alloc(), data);

@@ -20,11 +20,28 @@ import com.alibaba.dubbo.common.DelegateURL;
 import com.alibaba.dubbo.common.URL;
 import com.alibaba.dubbo.rpc.Invocation;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.cache.CacheFactory}。
+ */
 @Deprecated
 public interface CacheFactory extends org.apache.dubbo.cache.CacheFactory {
 
+    /**
+     * 读取缓存。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 缓存
+     */
     Cache getCache(URL url, Invocation invocation);
 
+    /**
+     * 读取缓存。相关处理委托给 {@code this.getCache}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 缓存
+     */
     default org.apache.dubbo.cache.Cache getCache(
             org.apache.dubbo.common.URL url, org.apache.dubbo.rpc.Invocation invocation) {
         return this.getCache(new DelegateURL(url), new Invocation.CompatibleInvocation(invocation));

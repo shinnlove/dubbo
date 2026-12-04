@@ -22,10 +22,19 @@ import org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension;
 
 import java.util.function.Function;
 
+/**
+ * Triple 协议调用中的 {@code RestUtils}。可从 {@code hasPlaceholder} 查看具体处理。
+ */
 public final class RestUtils {
 
     private RestUtils() {}
 
+    /**
+     * 文本为空时返回 {@code false}。相关处理委托给 {@code text.length}。
+     *
+     * @param text 文本
+     * @return 条件是否成立
+     */
     public static boolean hasPlaceholder(String text) {
         if (text == null) {
             return false;
@@ -53,6 +62,12 @@ public final class RestUtils {
         return false;
     }
 
+    /**
+     * 文本为空时返回 {@code null}。相关处理委托给 {@code text.length}。
+     *
+     * @param text 文本
+     * @param resolver 解析器
+     */
     public static String replacePlaceholder(String text, Function<String, String> resolver) {
         if (text == null) {
             return null;
@@ -186,6 +201,9 @@ public final class RestUtils {
         return buf.toString();
     }
 
+    /**
+     * Triple 协议调用的接口。用于标记具备这一角色的对象。
+     */
     private interface State {
 
         int START = 0;
@@ -197,6 +215,11 @@ public final class RestUtils {
         int VALUE_START = 6;
     }
 
+    /**
+     * {@code str}为空时返回 {@code false}。相关处理委托给 {@code str.length}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isMaybeJSONObject(String str) {
         if (str == null) {
             return false;
@@ -227,6 +250,12 @@ public final class RestUtils {
         return false;
     }
 
+    /**
+     * 读取优先级。相关处理委托给 {@code activate.order}。
+     *
+     * @param obj 对象
+     * @return 优先级
+     */
     public static int getPriority(Object obj) {
         if (obj instanceof Prioritized) {
             int priority = ((Prioritized) obj).getPriority();
@@ -238,6 +267,11 @@ public final class RestUtils {
         return activate == null ? 0 : activate.order();
     }
 
+    /**
+     * 返回路径中使用 {@code obj instanceof RestExtension ? ((RestExtension) obj).getPatterns() : null} 作为结果。
+     *
+     * @param obj 对象
+     */
     public static String[] getPattens(Object obj) {
         return obj instanceof RestExtension ? ((RestExtension) obj).getPatterns() : null;
     }

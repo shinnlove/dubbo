@@ -22,10 +22,15 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.Invocation;
 
+/**
+ * org.apache.dubbo.auth.spi的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK, value = "basic")
 public interface Authenticator {
 
     /**
+     * 实现 {@code sign} 时以本次调用描述、URL为输入。
+     *
      * give a sign to request
      *
      * @param invocation
@@ -34,6 +39,8 @@ public interface Authenticator {
     void sign(Invocation invocation, URL url);
 
     /**
+     * 实现 {@code authenticate} 时以本次调用描述、URL为输入。
+     *
      * verify the signature of the request is valid or not
      * @param invocation
      * @param url

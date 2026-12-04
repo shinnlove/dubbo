@@ -24,10 +24,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@code OneToOneMethodHandler} 的测试。可从 {@code testInvoke} 查看测试输入和断言。
+ *
  * Unit test for OneToOneMethodHandler
  */
 public final class OneToOneMethodHandlerTest {
 
+    /**
+     * 核对 {@code future.get()} 的结果，预期为 {@code "requestTest"}。
+     */
     @Test
     void testInvoke() throws ExecutionException, InterruptedException {
         String request = "request";

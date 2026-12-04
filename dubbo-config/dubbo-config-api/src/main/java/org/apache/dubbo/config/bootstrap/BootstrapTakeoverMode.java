@@ -19,6 +19,9 @@ package org.apache.dubbo.config.bootstrap;
 import org.apache.dubbo.config.ServiceConfig;
 
 /**
+ * Dubbo 启动配置使用的枚举。
+ * 可选值包括 {@code SPRING}、{@code MANUAL}、{@code AUTO}、{@code SERVLET}。
+ *
  * Mode of which of DubboBootstrap lifecycle being takeover
  * SPRING: will be controlled by spring context
  * MANUAL: will be controlled by users, after all services init, should call {@link DubboBootstrap#start()} to init app-level env

@@ -24,9 +24,18 @@ import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.timeout.IdleStateEvent;
 
+/**
+ * QoS 管理命令中的处理器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class TelnetIdleEventHandler extends ChannelDuplexHandler {
+    /** 记录 TelnetIdleEventHandler 的运行日志。 */
     private static final Logger log = LoggerFactory.getLogger(TelnetIdleEventHandler.class);
 
+    /**
+     * 执行期间关闭 {@code channel}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         // server will close channel when server don't receive any request from client util timeout.

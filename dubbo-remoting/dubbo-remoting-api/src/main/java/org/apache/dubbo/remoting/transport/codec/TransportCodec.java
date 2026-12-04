@@ -31,12 +31,23 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code transport} 登记到 {@link org.apache.dubbo.remoting.Codec2}。
+ * 所在模块负责网络传输与通道事件。
+ *
  * Subclasses {@link org.apache.dubbo.remoting.telnet.codec.TelnetCodec} and {@link org.apache.dubbo.remoting.exchange.codec.ExchangeCodec}
  * both override all the methods declared in this class.
  */
 @Deprecated
 public class TransportCodec extends AbstractCodec {
 
+    /**
+     * 其中编码数据的步骤交给 {@code encodeData}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Codec2#encode
+     */
     @Override
     public void encode(Channel channel, ChannelBuffer buffer, Object message) throws IOException {
         OutputStream output = new ChannelBufferOutputStream(buffer);
@@ -48,6 +59,13 @@ public class TransportCodec extends AbstractCodec {
         }
     }
 
+    /**
+     * 其中解码数据的步骤交给 {@code decodeData}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @see org.apache.dubbo.remoting.Codec2#decode
+     */
     @Override
     public Object decode(Channel channel, ChannelBuffer buffer) throws IOException {
         InputStream input = new ChannelBufferInputStream(buffer);
@@ -59,18 +77,42 @@ public class TransportCodec extends AbstractCodec {
         return object;
     }
 
+    /**
+     * 编码数据。具体调用 {@code encodeData(output, message)}。
+     *
+     * @param channel 通道
+     * @param output 输出
+     * @param message 消息
+     */
     protected void encodeData(Channel channel, ObjectOutput output, Object message) throws IOException {
         encodeData(output, message);
     }
 
+    /**
+     * 解码数据。结果取自 {@code decodeData(input)}。
+     *
+     * @param channel 通道
+     * @param input 输入
+     */
     protected Object decodeData(Channel channel, ObjectInput input) throws IOException {
         return decodeData(input);
     }
 
+    /**
+     * 编码数据。具体调用 {@code output.writeObject(message)}。
+     *
+     * @param output 输出
+     * @param message 消息
+     */
     protected void encodeData(ObjectOutput output, Object message) throws IOException {
         output.writeObject(message);
     }
 
+    /**
+     * 解码数据。相关处理委托给 {@code input.readObject}。
+     *
+     * @param input 输入
+     */
     protected Object decodeData(ObjectInput input) throws IOException {
         try {
             return input.readObject();

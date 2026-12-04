@@ -48,12 +48,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsRingHash} 的测试。
+ * 可从 {@code aSingleRingCombinesLocalityAndEndpointWeightsWithoutRandomLocalitySelection} 查看测试输入和断言。
+ */
 class XdsRingHashTest {
     private static final Cluster CLUSTER = Cluster.newBuilder()
             .setName("ring")
             .setLbPolicy(Cluster.LbPolicy.RING_HASH)
             .build();
 
+    /**
+     * 核对 {@code ring.size()} 的结果，预期为 {@code 1024}。
+     */
     @Test
     void aSingleRingCombinesLocalityAndEndpointWeightsWithoutRandomLocalitySelection() {
         Snapshot snapshot = snapshot();
@@ -68,6 +75,9 @@ class XdsRingHashTest {
         assertEquals(1024, ring.size());
     }
 
+    /**
+     * 验证{@code XdsRingHash.update(ring, replacement, CLUSTER, original.get(0).getUrl())} 与 {@code ring} 引用同一对象。
+     */
     @Test
     void orderingAndInvokerReplacementKeepTheRingAndEndpointChangesHaveBoundedChurn() {
         Snapshot snapshot = snapshot();
@@ -100,6 +110,9 @@ class XdsRingHashTest {
                 XdsRingHash.update(ring, replacement, CLUSTER, original.get(0).getUrl()));
     }
 
+    /**
+     * 验证 {@code second.listeners.isEmpty()} 为真。
+     */
     @Test
     void aConnectingHashedEndpointBuffersAndFailureUsesItsRingSuccessorThenRecoveryRestoresIt() {
         Snapshot snapshot = snapshot();
@@ -136,6 +149,9 @@ class XdsRingHashTest {
         assertTrue(second.listeners.isEmpty());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void ringsRespectTheConfiguredMemoryCapAndInvalidConfigurationsAndWeightsAreRejected() {
         List<Invoker<Object>> all = Arrays.asList(invoker(snapshot(), "a", 1, 0, 17070, 1));
@@ -195,6 +211,9 @@ class XdsRingHashTest {
                 .build());
     }
 
+    /**
+     * 本用例执行 {@code lb.selectReady}。同时涉及 {@code connecting.change}。
+     */
     @Test
     void twoExplicitRingFailuresPermitPriorityFallbackEvenWhileAnotherEndpointConnects() {
         Snapshot snapshot = snapshot();
@@ -214,6 +233,9 @@ class XdsRingHashTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code snapshot.getTarget}。
+     */
     static Snapshot snapshot() {
         Snapshot snapshot = mock(Snapshot.class);
         when(snapshot.getTarget()).thenReturn(new DiscoveryTarget("echo.test.svc.cluster.local", 7070, "tri"));
@@ -221,6 +243,9 @@ class XdsRingHashTest {
         return snapshot;
     }
 
+    /**
+     * 返回路径中使用 {@code invocation} 作为结果。
+     */
     static Invocation invocation(Snapshot snapshot, long hash) {
         Invocation invocation = mock(Invocation.class);
         when(invocation.get(XdsRouteSelection.ATTRIBUTE))
@@ -229,6 +254,11 @@ class XdsRingHashTest {
         return invocation;
     }
 
+    /**
+     * 相关处理委托给 {@code LbEndpoint.newBuilder}。
+     *
+     * @return 供上层发起调用的 Invoker
+     */
     @SuppressWarnings("unchecked")
     static Invoker<Object> invoker(
             Snapshot snapshot, String zone, int localityWeight, int priority, int port, int weight) {
@@ -254,24 +284,48 @@ class XdsRingHashTest {
         return invoker;
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     */
     private static XdsEndpoint endpoint(Invoker<?> invoker) {
         return (XdsEndpoint) invoker.getUrl().getAttribute(XdsEndpoint.ATTRIBUTE);
     }
 
+    /**
+     * 测试使用的 {@code Source}，以 {@link org.apache.dubbo.remoting.api.connection.ConnectionStateProvider} 作为协作契约。
+     */
     private static final class Source implements ConnectionStateProvider {
+        /** 由 {@link #change} 更新，{@link #getConnectivityState} 读取。 */
         volatile State state = State.READY;
+
+        /** 测试使用的监听器集合。 */
         final List<Consumer<State>> listeners = new CopyOnWriteArrayList<>();
 
+        /**
+         * 读取状态。
+         */
         public State getConnectivityState() {
             return state;
         }
 
+        /**
+         * 通过 {@code listeners} 追加条目。
+         *
+         * @param listener 监听器
+         */
         public AutoCloseable addConnectivityListener(Consumer<State> listener) {
             listeners.add(listener);
             listener.accept(state);
             return () -> listeners.remove(listener);
         }
 
+        /**
+         * 设置状态。
+         *
+         * @param state 状态
+         */
         void change(State state) {
             this.state = state;
             listeners.forEach(listener -> listener.accept(state));

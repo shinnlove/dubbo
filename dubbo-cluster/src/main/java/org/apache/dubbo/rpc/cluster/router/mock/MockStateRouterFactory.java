@@ -21,10 +21,22 @@ import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.rpc.cluster.router.state.StateRouter;
 import org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code mock} 登记到 {@link org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory}。
+ * 所在模块负责消费者的候选地址路由。
+ */
 @Activate(order = -100)
 public class MockStateRouterFactory implements StateRouterFactory {
+    /** 字符串常量，取值为 {@code "mock"}。 */
     public static final String NAME = "mock";
 
+    /**
+     * 新建并返回 {@code MockInvokersSelector}。读取路由器。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory#getRouter
+     */
     @Override
     public <T> StateRouter<T> getRouter(Class<T> interfaceClass, URL url) {
         return new MockInvokersSelector<>(url);

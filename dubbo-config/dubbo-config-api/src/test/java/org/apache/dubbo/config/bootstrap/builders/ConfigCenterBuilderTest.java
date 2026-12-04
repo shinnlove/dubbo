@@ -24,8 +24,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ConfigCenterBuilder} 的测试。
+ * 可从 {@code protocol} 查看测试输入和断言。
+ */
 class ConfigCenterBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getProtocol()} 的结果，预期为 {@code "protocol"}。
+     */
     @Test
     void protocol() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -33,6 +40,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("protocol", builder.build().getProtocol());
     }
 
+    /**
+     * 核对 {@code builder.build().getAddress()} 的结果，预期为 {@code "address"}。
+     */
     @Test
     void address() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -40,6 +50,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("address", builder.build().getAddress());
     }
 
+    /**
+     * 核对 {@code builder.build().getCluster()} 的结果，预期为 {@code "cluster"}。
+     */
     @Test
     void cluster() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -47,6 +60,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("cluster", builder.build().getCluster());
     }
 
+    /**
+     * 核对 {@code builder.build().getNamespace()} 的结果，预期为 {@code "namespace"}。
+     */
     @Test
     void namespace() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -54,6 +70,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("namespace", builder.build().getNamespace());
     }
 
+    /**
+     * 核对 {@code builder.build().getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void group() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -61,6 +80,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("group", builder.build().getGroup());
     }
 
+    /**
+     * 核对 {@code builder.build().getUsername()} 的结果，预期为 {@code "username"}。
+     */
     @Test
     void username() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -68,6 +90,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("username", builder.build().getUsername());
     }
 
+    /**
+     * 核对 {@code builder.build().getPassword()} 的结果，预期为 {@code "password"}。
+     */
     @Test
     void password() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -75,6 +100,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("password", builder.build().getPassword());
     }
 
+    /**
+     * 核对 {@code builder.build().getTimeout()} 的结果，预期为 {@code 1000L}。
+     */
     @Test
     void timeout() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -82,6 +110,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals(1000L, builder.build().getTimeout());
     }
 
+    /**
+     * 验证 {@code builder.build().isHighestPriority()} 为真。
+     */
     @Test
     void highestPriority() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -89,6 +120,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertTrue(builder.build().isHighestPriority());
     }
 
+    /**
+     * 验证 {@code builder.build().isCheck()} 为真。
+     */
     @Test
     void check() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -96,6 +130,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertTrue(builder.build().isCheck());
     }
 
+    /**
+     * 核对 {@code builder.build().getConfigFile()} 的结果，预期为 {@code "configFile"}。
+     */
     @Test
     void configFile() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -103,6 +140,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("configFile", builder.build().getConfigFile());
     }
 
+    /**
+     * 核对 {@code builder.build().getAppConfigFile()} 的结果，预期为 {@code "appConfigFile"}。
+     */
     @Test
     void appConfigFile() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -110,6 +150,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("appConfigFile", builder.build().getAppConfigFile());
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();
@@ -121,6 +164,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = new HashMap<>();
@@ -136,6 +182,9 @@ class ConfigCenterBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         ConfigCenterBuilder builder = ConfigCenterBuilder.newBuilder();

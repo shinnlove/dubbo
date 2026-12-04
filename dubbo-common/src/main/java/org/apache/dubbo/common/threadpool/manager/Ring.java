@@ -21,18 +21,29 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * 保存线程池与任务调度所需的数量、{@code itemList}。
+ */
 public class Ring<T> {
 
+    /** 数量。 */
     AtomicInteger count = new AtomicInteger();
 
+    /** 由 {@link #addItem} 添加元素的{@code List<T>}。 */
     private final List<T> itemList = new CopyOnWriteArrayList<>();
 
+    /**
+     * 通过 {@code itemList} 追加条目。
+     */
     public void addItem(T t) {
         if (t != null) {
             itemList.add(t);
         }
     }
 
+    /**
+     * {@code itemList.isEmpty()} 成立时返回 {@code null}。相关处理委托给 {@code count.set}。
+     */
     public T pollItem() {
         if (itemList.isEmpty()) {
             return null;
@@ -49,6 +60,9 @@ public class Ring<T> {
         return itemList.get(index);
     }
 
+    /**
+     * {@code itemList.isEmpty()} 成立时返回 {@code null}。
+     */
     public T peekItem() {
         if (itemList.isEmpty()) {
             return null;
@@ -60,6 +74,9 @@ public class Ring<T> {
         return itemList.get(index);
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableList(itemList)}。
+     */
     public List<T> listItems() {
         return Collections.unmodifiableList(itemList);
     }

@@ -20,11 +20,24 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ext2.Ext2;
 import org.apache.dubbo.common.extension.ext2.UrlHolder;
 
+/**
+ * 测试使用的 {@code Ext2Impl2}，以 {@link org.apache.dubbo.common.extension.ext2.Ext2} 作为协作契约。
+ */
 public class Ext2Impl2 implements Ext2 {
+    /**
+     * 该实现固定返回 {@code "Ext2Impl2-echo"}。
+     *
+     * @param holder 持有者
+     */
     public String echo(UrlHolder holder, String s) {
         return "Ext2Impl2-echo";
     }
 
+    /**
+     * 该实现固定返回 {@code "bang2"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String bang(URL url, int i) {
         return "bang2";
     }

@@ -17,6 +17,8 @@
 package org.apache.dubbo.remoting;
 
 /**
+ * 远程通信的接口。用于标记具备这一角色的对象。
+ *
  * Channel event that can be fired to channels.
  * <p>
  * This interface represents a custom event that can be fired to all connected channels

@@ -25,9 +25,21 @@ import org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener;
 
 import javax.ws.rs.core.Response;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jaxrs-response} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(order = -10000, onClass = "javax.ws.rs.Path")
 public class JaxrsResponseRestFilter implements RestFilter, Listener {
 
+    /**
+     * 处理响应。{@code result.hasException()} 成立时直接结束处理。
+     *
+     * @param result 结果
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener#onResponse
+     */
     @Override
     public void onResponse(Result result, HttpRequest request, HttpResponse response) {
         if (result.hasException()) {

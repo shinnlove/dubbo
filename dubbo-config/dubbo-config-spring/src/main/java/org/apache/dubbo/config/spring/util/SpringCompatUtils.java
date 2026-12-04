@@ -34,14 +34,25 @@ import org.springframework.core.type.MethodMetadata;
 import org.springframework.core.type.StandardMethodMetadata;
 
 /**
+ * Spring 容器中的服务配置中的 {@code SpringCompatUtils}。
+ * 可从 {@code getPropertyValue} 查看具体处理。
+ *
  * Spring Compatibility Utils for spring 3.x/4.x/5.x/6.x
  */
 public class SpringCompatUtils {
 
+    /** 工厂方法元数据启用标志。保存 {@link #isFactoryMethodMetadataEnabled} 返回的值。 */
     private static volatile Boolean factoryMethodMetadataEnabled = null;
 
+    /** 日志记录器。 */
     private static final Log logger = LogFactory.getLog(SpringCompatUtils.class);
 
+    /**
+     * 读取属性值。相关处理委托给 {@code pvs.getPropertyValue}。
+     *
+     * @param propertyName 属性名称
+     * @return 属性值
+     */
     public static <T> T getPropertyValue(PropertyValues pvs, String propertyName) {
         PropertyValue pv = pvs.getPropertyValue(propertyName);
         Object val = pv != null ? pv.getValue() : null;
@@ -52,6 +63,11 @@ public class SpringCompatUtils {
         return (T) val;
     }
 
+    /**
+     * 判断工厂方法元数据启用条件是否成立。相关处理委托给 {@code AnnotatedBeanDefinition.class.getMethod}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isFactoryMethodMetadataEnabled() {
         if (factoryMethodMetadataEnabled == null) {
             try {
@@ -69,6 +85,11 @@ public class SpringCompatUtils {
         return factoryMethodMetadataEnabled;
     }
 
+    /**
+     * 其中判断工厂方法元数据启用条件是否成立的步骤交给 {@link #isFactoryMethodMetadataEnabled}。
+     *
+     * @param annotatedBeanDefinition 带注解的Bean对象定义
+     */
     public static String getFactoryMethodReturnType(AnnotatedBeanDefinition annotatedBeanDefinition) {
         try {
             if (isFactoryMethodMetadataEnabled()) {
@@ -92,6 +113,13 @@ public class SpringCompatUtils {
         return null;
     }
 
+    /**
+     * 读取工厂方法元数据。
+     * {@code isFactoryMethodMetadataEnabled()} 成立时返回 {@code annotatedBeanDefinition.getFactoryMethodMetadata()}。
+     *
+     * @param annotatedBeanDefinition 带注解的Bean对象定义
+     * @return 工厂方法元数据
+     */
     public static MethodMetadata getFactoryMethodMetadata(AnnotatedBeanDefinition annotatedBeanDefinition) {
         if (isFactoryMethodMetadataEnabled()) {
             return annotatedBeanDefinition.getFactoryMethodMetadata();
@@ -105,6 +133,8 @@ public class SpringCompatUtils {
     }
 
     /**
+     * 相关处理委托给 {@code introspectedMethod.getGenericReturnType}。
+     *
      * Get the generic type of return type of the method.
      *
      * <pre>
@@ -132,6 +162,11 @@ public class SpringCompatUtils {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<?> referenceAnnotationBeanPostProcessor() {
         try {
             return Class.forName(
@@ -141,6 +176,11 @@ public class SpringCompatUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<?> serviceAnnotationPostProcessor() {
         try {
             return Class.forName(
@@ -150,6 +190,11 @@ public class SpringCompatUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<?> dubboInfraBeanRegisterPostProcessor() {
         try {
             return Class.forName("org.apache.dubbo.config.spring6.context.DubboInfraBeanRegisterPostProcessor");

@@ -16,12 +16,25 @@
  */
 package com.alibaba.dubbo.remoting;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.remoting.Channel}。
+ */
 @Deprecated
 public interface Channel extends org.apache.dubbo.remoting.Channel {
 
+    /**
+     * 读取URL。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getUrl
+     */
     @Override
     com.alibaba.dubbo.common.URL getUrl();
 
+    /**
+     * 读取通道处理器。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getChannelHandler
+     */
     @Override
     com.alibaba.dubbo.remoting.ChannelHandler getChannelHandler();
 }

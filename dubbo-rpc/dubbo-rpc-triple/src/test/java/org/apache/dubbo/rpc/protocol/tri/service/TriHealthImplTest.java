@@ -31,10 +31,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.service.TriHealthImpl} 的测试。
+ * 可从 {@code testCheck} 查看测试输入和断言。
+ *
  * {@link TriHealthImpl}
  */
 class TriHealthImplTest {
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testCheck() {
         TriHealthImpl triHealth = new TriHealthImpl();
@@ -48,6 +54,9 @@ class TriHealthImplTest {
         Assertions.assertThrows(RpcException.class, () -> triHealth.check(badRequest));
     }
 
+    /**
+     * 验证 {@code watches.isEmpty()} 为真。
+     */
     @Test
     void testWatch() throws Exception {
         TriHealthImpl triHealth = new TriHealthImpl();
@@ -93,12 +102,18 @@ class TriHealthImplTest {
         Assertions.assertTrue(watches.isEmpty());
     }
 
+    /**
+     * 相关处理委托给 {@code terminalField.setAccessible}。
+     */
     private void turnOffTerminal(TriHealthImpl triHealth) throws NoSuchFieldException, IllegalAccessException {
         Field terminalField = triHealth.getClass().getDeclaredField("terminal");
         terminalField.setAccessible(true);
         terminalField.set(triHealth, false);
     }
 
+    /**
+     * 相关处理委托给 {@code watchersField.setAccessible}。
+     */
     private HashMap<String, IdentityHashMap<StreamObserver<HealthCheckResponse>, Boolean>> getWatches(
             TriHealthImpl triHealth) throws Exception {
         Field watchersField = triHealth.getClass().getDeclaredField("watchers");
@@ -109,27 +124,56 @@ class TriHealthImplTest {
         return watches;
     }
 
+    /**
+     * 测试使用的 {@code MockStreamObserver}，以 {@link org.apache.dubbo.common.stream.StreamObserver} 作为协作契约。
+     */
     class MockStreamObserver implements StreamObserver<HealthCheckResponse> {
 
+        /** 保存 {@link #getCount} 返回的值。 */
         private int count = 0;
+
+        /** 由 {@link #onNext} 更新，{@link #getResponse} 读取。 */
         private HealthCheckResponse response;
 
+        /**
+         * 将 {@code data} 保存到字段 {@code response}。
+         *
+         * @param data 数据
+         */
         @Override
         public void onNext(HealthCheckResponse data) {
             count++;
             response = data;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param throwable 异常对象
+         */
         @Override
         public void onError(Throwable throwable) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void onCompleted() {}
 
+        /**
+         * 读取数量。
+         *
+         * @return 数量
+         */
         public int getCount() {
             return count;
         }
 
+        /**
+         * 读取响应。
+         *
+         * @return 响应
+         */
         public HealthCheckResponse getResponse() {
             return response;
         }

@@ -25,14 +25,25 @@ import org.apache.dubbo.rpc.Exporter;
 import org.apache.dubbo.rpc.protocol.dubbo.DubboProtocol;
 
 /**
+ * QoS 管理命令中的处理器。
+ * 承接 {@link org.apache.dubbo.remoting.telnet.TelnetHandler} 的约定。
+ *
  * ChangeServiceTelnetHandler
  */
 @Activate
 @Help(parameter = "[service]", summary = "Change default service.", detail = "Change default service.")
 public class ChangeTelnetHandler implements TelnetHandler {
 
+    /** 参数键，取值为 {@code "telnet.service"}。 */
     public static final String SERVICE_KEY = "telnet.service";
 
+    /**
+     * 相关处理委托给 {@code channel.removeAttribute}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         if (StringUtils.isEmpty(message)) {

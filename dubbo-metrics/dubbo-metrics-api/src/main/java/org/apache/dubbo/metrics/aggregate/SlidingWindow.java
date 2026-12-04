@@ -24,6 +24,8 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 保存运行指标采集所需的{@code paneCount}、{@code intervalInMs}、{@code paneIntervalInMs}。
+ *
  * SlidingWindow adopts sliding window algorithm for statistics.
  * <p>
  * A window contains {@code paneCount} panes,
@@ -39,25 +41,36 @@ public abstract class SlidingWindow<T> {
     protected int paneCount;
 
     /**
+     * 保存 {@link #getIntervalInMs} 返回的值。
+     *
      * Total time interval of the sliding window in milliseconds.
      */
     protected long intervalInMs;
 
     /**
+     * 保存 {@link #getPaneIntervalInMs} 返回的值。
+     *
      * Time interval of a pane in milliseconds.
      */
     protected long paneIntervalInMs;
 
     /**
+     * 服务引用数组。
+     *
      * The panes reference, supports atomic operations.
      */
     protected final AtomicReferenceArray<Pane<T>> referenceArray;
 
     /**
+     * 在 {@code currentPane} 中通过 {@code tryLock} 访问的 {@code ReentrantLock}。
+     *
      * The lock is used only when current pane is deprecated.
      */
     private final ReentrantLock updateLock = new ReentrantLock();
 
+    /**
+     * 构造时保存{@code paneCount}、{@code intervalInMs}。
+     */
     protected SlidingWindow(int paneCount, long intervalInMs) {
         Assert.assertTrue(paneCount > 0, "pane count is invalid: " + paneCount);
         Assert.assertTrue(intervalInMs > 0, "total time interval of the sliding window should be positive");
@@ -70,6 +83,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 结果取自 {@code currentPane(System.currentTimeMillis())}。
+     *
      * Get the pane at the current timestamp.
      *
      * @return the pane at current timestamp.
@@ -79,6 +94,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * {@code timeMillis < 0} 成立时返回 {@code null}。内部调用 {@link #calculatePaneIdx}。
+     *
      * Get the pane at the specified timestamp in milliseconds.
      *
      * @param timeMillis a timestamp in milliseconds.
@@ -131,6 +148,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * {@code timeMillis < 0} 成立时返回 {@code null}。内部调用 {@link #calculatePaneIdx}。
+     *
      * Get statistic value from pane at the specified timestamp.
      *
      * @param timeMillis the specified timestamp in milliseconds.
@@ -153,6 +172,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 新建空值值。
+     *
      * Create a new statistic value for pane.
      *
      * @param timeMillis the specified timestamp in milliseconds.
@@ -161,6 +182,8 @@ public abstract class SlidingWindow<T> {
     public abstract T newEmptyValue(long timeMillis);
 
     /**
+     * 实现 {@code resetPaneTo} 时以{@code pane}、{@code startInMs}为输入，返回 {@code Pane<T>} 类型的结果。
+     *
      * Reset given pane to the specified start time and reset the value.
      *
      * @param pane      the given pane.
@@ -170,6 +193,8 @@ public abstract class SlidingWindow<T> {
     protected abstract Pane<T> resetPaneTo(final Pane<T> pane, long startInMs);
 
     /**
+     * 返回路径中使用 {@code (int) ((timeMillis / paneIntervalInMs) % paneCount)} 作为结果。
+     *
      * Calculate the pane index corresponding to the specified timestamp.
      *
      * @param timeMillis the specified timestamp.
@@ -180,6 +205,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 返回路径中使用 {@code timeMillis - timeMillis % paneIntervalInMs} 作为结果。
+     *
      * Calculate the pane start corresponding to the specified timestamp.
      *
      * @param timeMillis the specified timestamp.
@@ -190,6 +217,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code isPaneDeprecated(System.currentTimeMillis(), pane)}。
+     *
      * Checks if the specified pane is deprecated at the current timestamp.
      *
      * @param pane the specified pane.
@@ -200,6 +229,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code (timeMillis - pane.getStartInMs()) > intervalInMs}。
+     *
      * Checks if the specified pane is deprecated at the specified timestamp.
      *
      * @param timeMillis the specified time.
@@ -212,6 +243,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 结果取自 {@code list(System.currentTimeMillis())}。
+     *
      * Get valid pane list for entire sliding window at the current time.
      * The list will only contain "valid" panes.
      *
@@ -222,6 +255,9 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * {@code timeMillis < 0} 成立时返回 {@code new ArrayList<>()}。
+     * 内部调用 {@code isPaneDeprecated}。
+     *
      * Get valid pane list for entire sliding window at the specified time.
      * The list will only contain "valid" panes.
      *
@@ -247,6 +283,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 结果取自 {@code values(System.currentTimeMillis())}。
+     *
      * Get aggregated value list for entire sliding window at the current time.
      * The list will only contain value from "valid" panes.
      *
@@ -257,10 +295,14 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * {@code timeMillis < 0} 成立时返回 {@code new ArrayList<>()}。
+     * 内部调用 {@code isPaneDeprecated}。
+     *
      * Get aggregated value list for entire sliding window at the specified time.
      * The list will only contain value from "valid" panes.
      *
      * @return aggregated value list for entire sliding window.
+     * @param timeMillis 时间毫秒
      */
     public List<T> values(long timeMillis) {
         if (timeMillis < 0) {
@@ -280,6 +322,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 返回字段 {@code intervalInMs}。
+     *
      * Get total interval of the sliding window in milliseconds.
      *
      * @return the total interval in milliseconds.
@@ -289,6 +333,8 @@ public abstract class SlidingWindow<T> {
     }
 
     /**
+     * 返回字段 {@code paneIntervalInMs}。
+     *
      * Get pane interval of the sliding window in milliseconds.
      *
      * @return the interval of a pane in milliseconds.

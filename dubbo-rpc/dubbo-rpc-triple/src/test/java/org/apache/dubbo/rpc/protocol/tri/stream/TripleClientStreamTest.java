@@ -70,8 +70,14 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code TripleClientStream} 的测试。可从 {@code progress} 查看测试输入和断言。
+ */
 class TripleClientStreamTest {
 
+    /**
+     * 核对 {@code listener.message.length} 的结果，预期为 {@code 1}。
+     */
     @Test
     void progress() {
         final URL url = URL.valueOf("tri://127.0.0.1:8080/foo.bar.service");
@@ -143,6 +149,9 @@ class TripleClientStreamTest {
         channel.finishAndReleaseAll();
     }
 
+    /**
+     * 本用例执行 {@code late.refCnt}。同时涉及 {@code fixture.receiveBufferedMessage}。
+     */
     @ParameterizedTest
     @EnumSource(Termination.class)
     void releasesBufferedAndLateDataWhenStreamTerminates(Termination termination) {
@@ -172,6 +181,9 @@ class TripleClientStreamTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code executor.shutdown}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void synchronousTimeoutReleasesBufferedDataAndDropsLaterFrames() throws Exception {
         ThreadlessExecutor executor = new ThreadlessExecutor();
@@ -194,6 +206,10 @@ class TripleClientStreamTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code fixture.stream.request}。
+     * 同时涉及 {@code fixture.receiveBufferedMessage}。
+     */
     @Test
     void preservesBufferedMessageWhenChannelClosesAfterNormalTrailers() {
         try (ClientStreamFixture fixture = new ClientStreamFixture(ImmediateEventExecutor.INSTANCE)) {
@@ -218,12 +234,27 @@ class TripleClientStreamTest {
         CHANNEL_CLOSE
     }
 
+    /**
+     * 测试使用的 {@code ClientStreamFixture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class ClientStreamFixture implements AutoCloseable {
+        /** 测试中创建并持有的 {@code EmbeddedChannel} 实例。 */
         final EmbeddedChannel channel = new EmbeddedChannel();
+
+        /** 测试中创建并持有的 {@code MockClientStreamListener} 实例。 */
         final MockClientStreamListener listener = new MockClientStreamListener();
+
+        /** 测试使用的流。 */
         final AbstractTripleClientStream stream;
+
+        /** 测试使用的传输。 */
         final H2TransportListener transport;
 
+        /**
+         * 使用执行器 创建 {@code ClientStreamFixture}。
+         *
+         * @param executor 执行器
+         */
         ClientStreamFixture(Executor executor) {
             URL url = URL.valueOf("tri://127.0.0.1:8080/foo.bar.service");
             Http2StreamChannel streamChannel = mock(Http2StreamChannel.class);
@@ -235,6 +266,9 @@ class TripleClientStreamTest {
             transport = stream.createTransportListener();
         }
 
+        /**
+         * 相关处理委托给 {@code headers.set}。
+         */
         ByteBuf receiveBufferedMessage() {
             DefaultHttp2Headers headers = new DefaultHttp2Headers();
             headers.status(HttpResponseStatus.OK.codeAsText());
@@ -245,6 +279,9 @@ class TripleClientStreamTest {
             return data;
         }
 
+        /**
+         * 相关处理委托给 {@code stream.cancelByLocal}。
+         */
         @Override
         public void close() {
             stream.cancelByLocal(TriRpcStatus.CANCELLED);
@@ -252,6 +289,9 @@ class TripleClientStreamTest {
         }
     }
 
+    /**
+     * 核对 {@code status.description} 的结果，预期为 {@code "C++ quota 100% used"}。
+     */
     @Test
     void statusDetailsMessageWithPercentSign() {
         // grpc-java and grpc-go percent-encode grpc-message, but not the message inside grpc-status-details-bin
@@ -261,6 +301,9 @@ class TripleClientStreamTest {
         Assertions.assertEquals("C++ quota 100% used", status.description);
     }
 
+    /**
+     * 核对 {@code status.description} 的结果，预期为 {@code message}。
+     */
     @Test
     void statusDetailsMessageWithPercentEscape() {
         String message = "redirect_uri https%3A%2F%2Fa.example%2Fcb not registered";
@@ -269,6 +312,9 @@ class TripleClientStreamTest {
         Assertions.assertEquals(message, status.description);
     }
 
+    /**
+     * 核对 {@code receiveErrorTrailers(null, encoded).description} 的结果，预期为 {@code "not found: 中文 a+b"}。
+     */
     @Test
     void statusDetailsMessageFromDubbo32Provider() {
         // Dubbo 3.0 to 3.2 providers percent-encode the message in grpc-message and in the status details
@@ -278,7 +324,11 @@ class TripleClientStreamTest {
     }
 
     /**
+     * 相关处理委托给 {@code trailers.set}。
+     *
      * Sends a trailers-only INVALID_ARGUMENT response with grpc-status-details-bin to a client stream.
+     *
+     * @param grpcMessage gRPC消息
      */
     private static TriRpcStatus receiveErrorTrailers(String grpcMessage, String detailsMessage) {
         final URL url = URL.valueOf("tri://127.0.0.1:8080/foo.bar.service");

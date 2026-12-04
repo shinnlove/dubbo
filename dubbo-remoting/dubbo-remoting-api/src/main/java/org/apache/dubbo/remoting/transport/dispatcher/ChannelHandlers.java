@@ -22,24 +22,49 @@ import org.apache.dubbo.remoting.Dispatcher;
 import org.apache.dubbo.remoting.exchange.support.header.HeartbeatHandler;
 import org.apache.dubbo.remoting.transport.MultiMessageHandler;
 
+/**
+ * 网络传输与通道事件中的 {@code ChannelHandlers}。可从 {@code wrap} 查看具体处理。
+ */
 public class ChannelHandlers {
 
     private static ChannelHandlers INSTANCE = new ChannelHandlers();
 
     protected ChannelHandlers() {}
 
+    /**
+     * 结果取自 {@code ChannelHandlers.getInstance().wrapInternal(handler, url)}。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     public static ChannelHandler wrap(ChannelHandler handler, URL url) {
         return ChannelHandlers.getInstance().wrapInternal(handler, url);
     }
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static ChannelHandlers getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 将 {@code instance} 保存到字段 {@code INSTANCE}。
+     *
+     * @param instance 实例
+     */
     static void setTestingChannelHandlers(ChannelHandlers instance) {
         INSTANCE = instance;
     }
 
+    /**
+     * 包装内部。相关处理委托给 {@code url.getOrDefaultFrameworkModel}。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     protected ChannelHandler wrapInternal(ChannelHandler handler, URL url) {
         return new MultiMessageHandler(new HeartbeatHandler(url.getOrDefaultFrameworkModel()
                 .getExtensionLoader(Dispatcher.class)

@@ -44,6 +44,9 @@ import static org.apache.dubbo.remoting.http12.HttpMethods.PATCH;
 import static org.apache.dubbo.remoting.http12.HttpMethods.POST;
 import static org.apache.dubbo.remoting.http12.HttpMethods.PUT;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code Helper}。可从 {@code parseFormat} 查看具体处理。
+ */
 public final class Helper {
 
     private static final String[][] VERBS_TABLE = {
@@ -82,6 +85,11 @@ public final class Helper {
 
     private Helper() {}
 
+    /**
+     * 相关处理委托给 {@code method.getMethod}。
+     *
+     * @param method 方法
+     */
     public static Collection<String> guessHttpMethod(MethodMeta method) {
         String name = method.getMethod().getName();
         for (String[] verbs : VERBS_TABLE) {
@@ -114,6 +122,11 @@ public final class Helper {
         return Collections.singletonList(POST.name());
     }
 
+    /**
+     * 通过 {@code variables} 追加条目。
+     *
+     * @param path 路径
+     */
     public static List<String> extractVariables(String path) {
         List<String> variables = null;
         for (int i = 0, len = path.length(), start = 0; i < len; i++) {
@@ -146,6 +159,11 @@ public final class Helper {
         }
     }
 
+    /**
+     * 版本为空时返回 {@code null}。相关处理委托给 {@code version.startsWith}。
+     *
+     * @param version 版本
+     */
     public static String formatSpecVersion(String version) {
         if (version == null) {
             return null;
@@ -156,6 +174,11 @@ public final class Helper {
         return Constants.VERSION_30;
     }
 
+    /**
+     * 请求为空时返回 {@code new OpenAPIRequest()}。内部调用 {@code trim}。
+     *
+     * @param request 请求
+     */
     public static OpenAPIRequest formatRequest(OpenAPIRequest request) {
         if (request == null) {
             return new OpenAPIRequest();
@@ -180,6 +203,11 @@ public final class Helper {
         return request;
     }
 
+    /**
+     * 相关处理委托给 {@code contentType.indexOf}。
+     *
+     * @param contentType 内容类型
+     */
     public static String parseFormat(String contentType) {
         if (contentType != null) {
             int index = contentType.indexOf('/');
@@ -190,6 +218,10 @@ public final class Helper {
         return "json";
     }
 
+    /**
+     * {@code str == null || str.isEmpty()} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code str.trim}。
+     */
     public static String trim(String str) {
         if (str == null || str.isEmpty()) {
             return null;
@@ -198,6 +230,11 @@ public final class Helper {
         return str.isEmpty() ? null : str;
     }
 
+    /**
+     * 数组为空时返回 {@code null}。
+     *
+     * @param array 数组
+     */
     public static String[] trim(String[] array) {
         if (array == null) {
             return null;
@@ -217,6 +254,11 @@ public final class Helper {
         return newLen == len ? array : Arrays.copyOf(array, newLen);
     }
 
+    /**
+     * 转换为属性集合。数组为空时返回 {@code Collections.emptyMap()}。
+     *
+     * @param array 数组
+     */
     public static Map<String, String> toProperties(String[] array) {
         if (array == null) {
             return Collections.emptyMap();
@@ -237,6 +279,11 @@ public final class Helper {
         return properties;
     }
 
+    /**
+     * 解析服务端。内部调用 {@code trim}。
+     *
+     * @param server 服务端
+     */
     public static Server parseServer(String server) {
         String url = null;
         String description = null;
@@ -254,6 +301,9 @@ public final class Helper {
         return new Server().setDescription(description).setUrl(url);
     }
 
+    /**
+     * 设置值。内部调用 {@code trim}。
+     */
     public static void setValue(Supplier<String> getter, Consumer<String> setter) {
         String value = trim(getter.get());
         if (value != null) {
@@ -261,6 +311,9 @@ public final class Helper {
         }
     }
 
+    /**
+     * 设置布尔值。内部调用 {@code trim}。
+     */
     public static void setBoolValue(Supplier<String> getter, Consumer<Boolean> setter) {
         String value = trim(getter.get());
         if (value != null) {
@@ -268,6 +321,12 @@ public final class Helper {
         }
     }
 
+    /**
+     * 设置值。内部调用 {@code trim}。
+     *
+     * @param schema 模式定义
+     * @param key 键
+     */
     public static void setValue(AnnotationMeta<?> schema, String key, Consumer<String> setter) {
         String value = trim(schema.getString(key));
         if (value != null) {
@@ -275,6 +334,12 @@ public final class Helper {
         }
     }
 
+    /**
+     * 设置布尔值。相关处理委托给 {@code schema.getBoolean}。
+     *
+     * @param schema 模式定义
+     * @param key 键
+     */
     public static void setBoolValue(AnnotationMeta<?> schema, String key, Consumer<Boolean> setter) {
         Boolean value = schema.getBoolean(key);
         if (Boolean.TRUE.equals(value)) {
@@ -282,6 +347,11 @@ public final class Helper {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code path.length}。
+     *
+     * @param path 路径
+     */
     public static String pathToRef(String path) {
         StringBuilder sb = new StringBuilder(path.length() + 16);
         sb.append("#/paths/");
@@ -298,6 +368,11 @@ public final class Helper {
         return sb.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code version1.length}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isVersionGreaterOrEqual(String version1, String version2) {
         int i = 0, j = 0, len1 = version1.length(), len2 = version2.length();
         while (i < len1 || j < len2) {
@@ -332,6 +407,11 @@ public final class Helper {
         return true;
     }
 
+    /**
+     * 文本为空时返回 {@code null}。相关处理委托给 {@code PLACEHOLDER_PATTERN.matcher}。
+     *
+     * @param text 文本
+     */
     public static String render(String text, Function<String, String> fn) {
         if (text == null) {
             return null;

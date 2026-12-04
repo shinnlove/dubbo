@@ -59,23 +59,45 @@ import java.util.stream.Collectors;
 
 import static org.apache.dubbo.rpc.protocol.tri.rest.openapi.Helper.setValue;
 
+/**
+ * 保存REST 接口的 OpenAPI 描述所需的扩展工厂、配置工厂、{@code openAPINamingStrategy}。
+ */
 final class DefinitionMerger {
 
+    /** 记录 DefinitionMerger 的运行日志。 */
     private static final FluentLogger LOG = FluentLogger.of(DefinitionMerger.class);
+
+    /** 字符串常量，取值为 {@code "naming-strategy-"}。 */
     private static final String NAMING_STRATEGY_PREFIX = "naming-strategy-";
+
+    /** 字符串常量，取值为 {@code "default"}。 */
     private static final String NAMING_STRATEGY_DEFAULT = "default";
+
     private static Type SECURITY_SCHEMES_TYPE;
     private static Type SECURITY_TYPE;
 
+    /** 扩展工厂。 */
     private final ExtensionFactory extensionFactory;
+
+    /** 配置工厂。 */
     private final ConfigFactory configFactory;
+
+    /** 保存 {@link #getNamingStrategy} 返回的值。 */
     private OpenAPINamingStrategy openAPINamingStrategy;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DefinitionMerger}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     DefinitionMerger(FrameworkModel frameworkModel) {
         extensionFactory = frameworkModel.getOrRegisterBean(ExtensionFactory.class);
         configFactory = frameworkModel.getOrRegisterBean(ConfigFactory.class);
     }
 
+    /**
+     * 相关处理委托给 {@code configFactory.getGlobalConfig}。
+     */
     private OpenAPINamingStrategy getNamingStrategy() {
         if (openAPINamingStrategy == null) {
             String strategy = configFactory.getGlobalConfig().getNameStrategy();
@@ -86,6 +108,12 @@ final class DefinitionMerger {
         return openAPINamingStrategy;
     }
 
+    /**
+     * {@code openAPIs.isEmpty()} 成立时返回 {@code target}。
+     * 其中应用配置的步骤交给 {@link #applyConfig}。
+     *
+     * @param request 请求
+     */
     public OpenAPI merge(List<OpenAPI> openAPIs, OpenAPIRequest request) {
         Info info = new Info();
         OpenAPI target = new OpenAPI().setInfo(info);
@@ -142,6 +170,12 @@ final class DefinitionMerger {
         return target;
     }
 
+    /**
+     * 应用配置。配置为空时直接结束处理。
+     *
+     * @param target 目标
+     * @param config 配置
+     */
     private void applyConfig(OpenAPI target, OpenAPIConfig config) {
         if (config == null) {
             return;
@@ -201,6 +235,12 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * 其中合并信息的步骤交给 {@link #mergeInfo}。
+     *
+     * @param target 目标
+     * @param source 来源
+     */
     private void mergeBasic(OpenAPI target, OpenAPI source) {
         mergeInfo(target, source);
 
@@ -224,6 +264,12 @@ final class DefinitionMerger {
         target.addExtensions(source.getExtensions());
     }
 
+    /**
+     * 合并信息。来源信息为空时直接结束处理。
+     *
+     * @param target 目标
+     * @param source 来源
+     */
     private void mergeInfo(OpenAPI target, OpenAPI source) {
         Info sourceInfo = source.getInfo();
         if (sourceInfo == null) {
@@ -261,6 +307,15 @@ final class DefinitionMerger {
         info.addExtensions(sourceInfo.getExtensions());
     }
 
+    /**
+     * {@code sourcePaths}为空时直接结束处理。其中合并路径的步骤交给 {@link #mergePath}。
+     *
+     * @param target 目标
+     * @param source 来源
+     * @param group 分组
+     * @param version 版本
+     * @param tags 标签集合
+     */
     private void mergePaths(OpenAPI target, OpenAPI source, String group, String version, String[] tags) {
         Map<String, PathItem> sourcePaths = source.getPaths();
         if (sourcePaths == null) {
@@ -289,6 +344,9 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * 合并路径。内部调用 {@link #isGroupNotMatch}。
+     */
     private void mergePath(String path, PathItem target, PathItem source, String group, String version, String[] tags) {
         if (target.getRef() == null) {
             target.setRef(source.getRef());
@@ -345,6 +403,14 @@ final class DefinitionMerger {
         target.addExtensions(source.getExtensions());
     }
 
+    /**
+     * {@code apiService == null || services == null} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code apiService.regionMatches}。
+     *
+     * @param apiService API服务
+     * @param services 服务集合
+     * @return 条件是否成立
+     */
     private static boolean isServiceNotMatch(String apiService, String[] services) {
         if (apiService == null || services == null) {
             return false;
@@ -363,10 +429,24 @@ final class DefinitionMerger {
                 || group.equals(sourceGroup));
     }
 
+    /**
+     * 相关处理委托给 {@code Helper.isVersionGreaterOrEqual}。
+     *
+     * @param version 版本
+     * @param sourceVersion 来源版本
+     * @return 条件是否成立
+     */
     private static boolean isVersionNotMatch(String version, String sourceVersion) {
         return !(version == null || sourceVersion == null || Helper.isVersionGreaterOrEqual(sourceVersion, version));
     }
 
+    /**
+     * {@code tags == null || operationTags == null} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code operationTags.contains}。
+     *
+     * @param tags 标签集合
+     * @return 条件是否成立
+     */
     private static boolean isTagNotMatch(String[] tags, Set<String> operationTags) {
         if (tags == null || operationTags == null) {
             return false;
@@ -379,6 +459,13 @@ final class DefinitionMerger {
         return true;
     }
 
+    /**
+     * {@code sourceComponents}为空时直接结束处理。
+     * 相关处理委托给 {@code components.setSecuritySchemes}。
+     *
+     * @param target 目标
+     * @param source 来源
+     */
     private void mergeSecuritySchemes(OpenAPI target, OpenAPI source) {
         Components sourceComponents = source.getComponents();
         if (sourceComponents == null) {
@@ -402,6 +489,12 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * 合并标签集合。来源标签集合为空时直接结束处理。
+     *
+     * @param target 目标
+     * @param source 来源
+     */
     private void mergeTags(OpenAPI target, OpenAPI source) {
         List<Tag> sourceTags = source.getTags();
         if (sourceTags == null) {
@@ -417,6 +510,13 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * {@code paths}为空时直接结束处理。其中添加模式定义的步骤交给 {@link #addSchema}。
+     *
+     * @param target 目标
+     * @param version 版本
+     * @param group 分组
+     */
     private void addSchemas(OpenAPI target, String version, String group) {
         Map<String, PathItem> paths = target.getPaths();
         if (paths == null) {
@@ -513,6 +613,13 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * 添加模式定义。模式定义为空时直接结束处理。
+     *
+     * @param schema 模式定义
+     * @param group 分组
+     * @param version 版本
+     */
     private void addSchema(Schema schema, Map<Schema, Schema> schemas, String group, String version) {
         if (schema == null) {
             return;
@@ -574,6 +681,11 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * {@code paths}为空时直接结束处理。内部调用 {@link #getNamingStrategy}。
+     *
+     * @param target 目标
+     */
     private void completeOperations(OpenAPI target) {
         Map<String, PathItem> paths = target.getPaths();
         if (paths == null) {
@@ -623,6 +735,12 @@ final class DefinitionMerger {
         }
     }
 
+    /**
+     * {@code CollectionUtils.isEmptyMap(target.getPaths())} 成立时直接结束处理。
+     * 相关处理委托给 {@code info.setTitle}。
+     *
+     * @param target 目标
+     */
     private void completeModel(OpenAPI target) {
         Info info = target.getInfo();
         if (info.getTitle() == null) {

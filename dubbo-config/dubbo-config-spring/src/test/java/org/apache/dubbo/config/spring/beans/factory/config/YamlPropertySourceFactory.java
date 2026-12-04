@@ -39,6 +39,8 @@ import org.yaml.snakeyaml.representer.Representer;
 import org.yaml.snakeyaml.resolver.Resolver;
 
 /**
+ * 测试使用的 {@code YamlPropertySourceFactory}，以 {@code YamlProcessor} 作为协作契约。
+ *
  * YAML {@link PropertySourceFactory} implementation, some source code is copied Spring Boot
  * org.springframework.boot.env.YamlPropertySourceLoader , see {@link #createYaml()} and {@link #process()}
  *
@@ -46,12 +48,21 @@ import org.yaml.snakeyaml.resolver.Resolver;
  */
 public class YamlPropertySourceFactory extends YamlProcessor implements PropertySourceFactory {
 
+    /**
+     * 创建属性来源。内部调用 {@link #process}。
+     *
+     * @param name 名称
+     * @param resource 资源
+     */
     @Override
     public PropertySource<?> createPropertySource(String name, EncodedResource resource) throws IOException {
         setResources(resource.getResource());
         return new MapPropertySource(name, process());
     }
 
+    /**
+     * 构造 {@code Yaml} 并返回给调用方。
+     */
     @Override
     protected Yaml createYaml() {
         return new Yaml(
@@ -102,9 +113,18 @@ public class YamlPropertySourceFactory extends YamlProcessor implements Property
     }
 
     /**
+     * 测试使用的 {@code LimitedResolver}，以 {@code Resolver} 作为协作契约。
+     *
      * {@link Resolver} that limits {@link Tag#TIMESTAMP} tags.
      */
     private static class LimitedResolver extends Resolver {
+        /**
+         * {@code tag == Tag.TIMESTAMP} 成立时直接结束处理。
+         * 相关处理委托给 {@code super.addImplicitResolver}。
+         *
+         * @param tag 标签
+         * @param first 首项
+         */
         @Override
         public void addImplicitResolver(Tag tag, Pattern regexp, String first) {
             if (tag == Tag.TIMESTAMP) {
@@ -114,6 +134,9 @@ public class YamlPropertySourceFactory extends YamlProcessor implements Property
         }
     }
 
+    /**
+     * 返回路径中使用 {@code result} 作为结果。
+     */
     public Map<String, Object> process() {
         final Map<String, Object> result = new LinkedHashMap<String, Object>();
         process((properties, map) -> result.putAll(getFlattenedMap(map)));

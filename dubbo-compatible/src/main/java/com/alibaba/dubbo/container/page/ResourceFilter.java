@@ -37,14 +37,25 @@ import java.util.List;
 
 import com.alibaba.dubbo.common.Constants;
 
+/**
+ * com.alibaba.dubbo.container.page中的过滤器。承接 {@code Filter} 的约定。
+ */
 public class ResourceFilter implements Filter {
 
+    /** 字符串常量，取值为 {@code "classpath:"}。 */
     private static final String CLASSPATH_PREFIX = "classpath:";
 
+    /** 启动。保存 {@link #getLastModified} 返回的值。 */
     private final long start = System.currentTimeMillis();
 
+    /** 资源集合。 */
     private final List<String> resources = new ArrayList<>();
 
+    /**
+     * 通过 {@code resources} 追加条目。
+     *
+     * @param filterConfig 过滤器配置
+     */
     public void init(FilterConfig filterConfig) throws ServletException {
         String config = filterConfig.getInitParameter("resources");
         if (config != null && config.length() > 0) {
@@ -61,8 +72,18 @@ public class ResourceFilter implements Filter {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void destroy() {}
 
+    /**
+     * {@code response.isCommitted()} 成立时直接结束处理。内部调用 {@link #getLastModified}。
+     *
+     * @param req 请求
+     * @param res 响应
+     * @param chain 链
+     */
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) req;
@@ -109,10 +130,19 @@ public class ResourceFilter implements Filter {
         output.flush();
     }
 
+    /**
+     * 判断文件条件是否成立。判定条件为 {@code path.startsWith("/") || path.indexOf(":") <= 1}。
+     *
+     * @param path 路径
+     * @return 条件是否成立
+     */
     private boolean isFile(String path) {
         return path.startsWith("/") || path.indexOf(":") <= 1;
     }
 
+    /**
+     * 其中判断文件条件是否成立的步骤交给 {@link #isFile}。
+     */
     private long getLastModified(String uri) {
         for (String resource : resources) {
             if (resource != null && resource.length() > 0) {
@@ -128,6 +158,11 @@ public class ResourceFilter implements Filter {
         return start;
     }
 
+    /**
+     * 读取输入流。其中判断文件条件是否成立的步骤交给 {@link #isFile}。
+     *
+     * @return 输入流
+     */
     private InputStream getInputStream(String uri) {
         for (String resource : resources) {
             String path = resource + uri;

@@ -20,6 +20,9 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationEnum;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * JAX-RS 注解适配使用的枚举。
+ */
 public enum Annotations implements AnnotationEnum {
     Path,
     HttpMethod,
@@ -32,29 +35,50 @@ public enum Annotations implements AnnotationEnum {
     CookieParam,
     FormParam,
     BeanParam,
+    /** 消息体。 */
     Body("org.jboss.resteasy.annotations.Body"),
     Form("org.jboss.resteasy.annotations.Form"),
+    /** 上下文。 */
     Context("javax.ws.rs.core.Context"),
     Suspended("javax.ws.rs.container.Suspended"),
     DefaultValue,
     Encoded,
     Nonnull("javax.annotation.Nonnull");
 
+    /** 类名。保存 {@link #className} 返回的值。 */
     private final String className;
+
+    /** 类型。保存 {@link #type} 返回的值。 */
     private Class<Annotation> type;
 
+    /**
+     * 构造时保存类名。
+     *
+     * @param className 类名
+     */
     Annotations(String className) {
         this.className = className;
     }
 
+    /**
+     * 初始化 {@code Annotations}。
+     */
     Annotations() {
         className = "javax.ws.rs." + name();
     }
 
+    /**
+     * 读取类名。
+     */
     public String className() {
         return className;
     }
 
+    /**
+     * 返回路径中使用 {@code type} 作为结果。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationEnum#type
+     */
     @Override
     public Class<Annotation> type() {
         if (type == null) {

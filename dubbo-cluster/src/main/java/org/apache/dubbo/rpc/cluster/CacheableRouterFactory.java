@@ -23,16 +23,30 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 消费端集群调用中的工厂。承接 {@link org.apache.dubbo.rpc.cluster.RouterFactory} 的约定。
+ *
  * If you want to provide a router implementation based on design of v2.7.0, please extend from this abstract class.
  * For 2.6.x style router, please implement and use RouterFactory directly.
  */
 public abstract class CacheableRouterFactory implements RouterFactory {
+    /** 路由器映射表的索引，映射类型为 {@code ConcurrentMap<String, Router>}。 */
     private ConcurrentMap<String, Router> routerMap = new ConcurrentHashMap<>();
 
+    /**
+     * 读取路由器。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.RouterFactory#getRouter
+     */
     @Override
     public Router getRouter(URL url) {
         return ConcurrentHashMapUtils.computeIfAbsent(routerMap, url.getServiceKey(), k -> createRouter(url));
     }
 
+    /**
+     * 创建路由器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract Router createRouter(URL url);
 }

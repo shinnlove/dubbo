@@ -24,9 +24,16 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.qos.legacy.service.DemoService} 作为协作契约。
+ */
 public class DemoServiceImpl implements DemoService {
+    /** 记录 DemoServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DemoServiceImpl.class);
 
+    /**
+     * 初始化 {@code DemoServiceImpl}。
+     */
     public DemoServiceImpl() {
         super();
     }
@@ -35,32 +42,66 @@ public class DemoServiceImpl implements DemoService {
         logger.info("hello {}", name);
     }
 
+    /**
+     * 返回路径中使用 {@code text} 作为结果。
+     *
+     * @param text 文本
+     */
     public String echo(String text) {
         return text;
     }
 
+    /**
+     * 返回路径中使用 {@code map} 作为结果。
+     *
+     * @param map 映射表
+     */
     public Map echo(Map map) {
         return map;
     }
 
+    /**
+     * 结果取自 {@code System.currentTimeMillis()}。
+     */
     public long timestamp() {
         return System.currentTimeMillis();
     }
 
+    /**
+     * 读取线程名。结果取自 {@code Thread.currentThread().getName()}。
+     *
+     * @return 线程名
+     */
     public String getThreadName() {
         return Thread.currentThread().getName();
     }
 
+    /**
+     * 读取大小。{@code strs}为空时返回 {@code -1}。
+     *
+     * @return 大小
+     */
     public int getSize(String[] strs) {
         if (strs == null) return -1;
         return strs.length;
     }
 
+    /**
+     * 读取大小。{@code os}为空时返回 {@code -1}。
+     *
+     * @return 大小
+     */
     public int getSize(Object[] os) {
         if (os == null) return -1;
         return os.length;
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getServiceContext}。
+     *
+     * @param service 服务
+     * @param method 方法
+     */
     public Object invoke(String service, String method) throws Exception {
         logger.info(
                 "RpcContext.getServerAttachment().getRemoteHost()={}",
@@ -68,65 +109,125 @@ public class DemoServiceImpl implements DemoService {
         return service + ":" + method;
     }
 
+    /**
+     * {@code types.length == 0} 成立时返回 {@code Type.Lower}。
+     *
+     * @param types 类型集合
+     */
     public Type enumlength(Type... types) {
         if (types.length == 0) return Type.Lower;
         return types[0];
     }
 
+    /**
+     * 读取类型。
+     *
+     * @param type 类型
+     * @return 类型
+     */
     public Type getType(Type type) {
         return type;
     }
 
+    /**
+     * 结果取自 {@code str.length()}。
+     */
     public int stringLength(String str) {
         return str.length();
     }
 
+    /**
+     * 结果取自 {@code arg1.toString()}。
+     */
     public String get(CustomArgument arg1) {
         return arg1.toString();
     }
 
+    /**
+     * 返回路径中使用 {@code arg} 作为结果。
+     *
+     * @return 字节
+     */
     public byte getbyte(byte arg) {
         return arg;
     }
 
+    /**
+     * 返回路径中使用 {@code person} 作为结果。
+     */
     public Person gerPerson(Person person) {
         return person;
     }
 
+    /**
+     * 相关处理委托给 {@code map.keySet}。
+     *
+     * @param map 映射表
+     */
     public Set<String> keys(Map<String, String> map) {
         return map == null ? null : map.keySet();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void nonSerializedParameter(NonSerialized ns) {}
 
+    /**
+     * 新建并返回 {@code NonSerialized}。
+     */
     public NonSerialized returnNonSerialized() {
         return new NonSerialized();
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     public long add(int a, long b) {
         return a + b;
     }
 
+    /**
+     * 结果取自 {@code person.getAge()}。
+     */
     @Override
     public int getPerson(Person person) {
         return person.getAge();
     }
 
+    /**
+     * 结果取自 {@code person1.getAge() + person2.getAge()}。
+     */
     @Override
     public int getPerson(Person person1, Person person2) {
         return person1.getAge() + person2.getAge();
     }
 
+    /**
+     * 结果取自 {@code man.getName()}。
+     */
     @Override
     public String getPerson(Man man) {
         return man.getName();
     }
 
+    /**
+     * 读取远端应用名称。
+     * 结果取自 {@code RpcContext.getServiceContext().getRemoteApplicationName()}。
+     *
+     * @return 远端应用名称
+     */
     @Override
     public String getRemoteApplicationName() {
         return RpcContext.getServiceContext().getRemoteApplicationName();
     }
 
+    /**
+     * 读取映射表。
+     *
+     * @param map 映射表
+     * @return 映射表
+     */
     @Override
     public Map<Integer, Object> getMap(Map<Integer, Object> map) {
         return map;

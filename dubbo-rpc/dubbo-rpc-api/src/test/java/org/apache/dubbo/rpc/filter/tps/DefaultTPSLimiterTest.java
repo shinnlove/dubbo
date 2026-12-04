@@ -31,11 +31,20 @@ import static org.apache.dubbo.common.constants.CommonConstants.INTERFACE_KEY;
 import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_INTERVAL_KEY;
 import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_RATE_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.tps.DefaultTPSLimiter} 的测试。
+ * 可从 {@code testIsAllowable} 查看测试输入和断言。
+ */
 class DefaultTPSLimiterTest {
 
     private static final int TEST_LIMIT_RATE = 2;
+
+    /** 测试中创建并持有的 {@code DefaultTPSLimiter} 实例。 */
     private final DefaultTPSLimiter defaultTPSLimiter = new DefaultTPSLimiter();
 
+    /**
+     * 本用例执行 {@code defaultTPSLimiter.isAllowable}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testIsAllowable() {
         Invocation invocation = new MockInvocation();
@@ -48,6 +57,9 @@ class DefaultTPSLimiterTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code defaultTPSLimiter.isAllowable}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testIsNotAllowable() {
         Invocation invocation = new MockInvocation();
@@ -64,6 +76,9 @@ class DefaultTPSLimiterTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code defaultTPSLimiter.isAllowable}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testMethodLevelTpsOverridesServiceLevel() {
         Invocation invocation = new MockInvocation();
@@ -83,6 +98,9 @@ class DefaultTPSLimiterTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code defaultTPSLimiter.isAllowable}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testServiceLevelTpsWhenOtherMethodsHaveTps() {
         Invocation invocation = new MockInvocation();
@@ -102,6 +120,9 @@ class DefaultTPSLimiterTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code defaultTPSLimiter.isAllowable}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testMethodLevelTpsIsolation() {
         Invocation invocation = new MockInvocation();
@@ -122,6 +143,9 @@ class DefaultTPSLimiterTest {
         }
     }
 
+    /**
+     * 验证 {@code defaultTPSLimiter.isAllowable(url, invocation)} 为假。
+     */
     @Test
     void testConfigChange() {
         Invocation invocation = new MockInvocation();
@@ -141,6 +165,9 @@ class DefaultTPSLimiterTest {
         Assertions.assertFalse(defaultTPSLimiter.isAllowable(url, invocation));
     }
 
+    /**
+     * 核对 {@code 100} 的结果，预期为 {@code taskList.stream().map(Task::getCount).reduce(Integer::sum).get()}。
+     */
     @Test
     void testMultiThread() throws InterruptedException {
         Invocation invocation = new MockInvocation();
@@ -163,14 +190,30 @@ class DefaultTPSLimiterTest {
                 taskList.stream().map(Task::getCount).reduce(Integer::sum).get(), 100);
     }
 
+    /**
+     * 测试使用的 {@code Task}，以 {@code Runnable} 作为协作契约。
+     */
     static class Task implements Runnable {
         private final DefaultTPSLimiter defaultTPSLimiter;
+
+        /** 测试场景使用的端点及参数。 */
         private final URL url;
+
+        /** 测试使用的本次调用描述。 */
         private final Invocation invocation;
+
         private final CountDownLatch startLatch;
         private final CountDownLatch stopLatch;
+
+        /** 保存 {@link #getCount} 返回的值。 */
         private int count;
 
+        /**
+         * 构造时保存{@code defaultTPSLimiter}、URL、本次调用描述。
+         *
+         * @param url 本次操作使用的 URL
+         * @param invocation 本次调用描述
+         */
         public Task(
                 DefaultTPSLimiter defaultTPSLimiter,
                 URL url,
@@ -185,6 +228,9 @@ class DefaultTPSLimiterTest {
             new Thread(this).start();
         }
 
+        /**
+         * 相关处理委托给 {@code startLatch.await}。
+         */
         @Override
         public void run() {
             try {
@@ -198,6 +244,11 @@ class DefaultTPSLimiterTest {
             stopLatch.countDown();
         }
 
+        /**
+         * 读取数量。
+         *
+         * @return 数量
+         */
         public int getCount() {
             return count;
         }

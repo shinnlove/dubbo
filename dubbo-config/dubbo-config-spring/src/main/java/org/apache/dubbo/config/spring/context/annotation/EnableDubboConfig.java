@@ -34,6 +34,8 @@ import java.lang.annotation.Target;
 import org.springframework.context.annotation.Import;
 
 /**
+ * Spring 容器中的服务配置使用的注解。可通过 {@code multiple} 指定相应的元数据。
+ *
  * As a convenient and multiple {@link EnableConfigurationBeanBinding}
  * in default behavior , is equal to single bean bindings with below convention prefixes of properties:
  * <ul>
@@ -70,6 +72,8 @@ import org.springframework.context.annotation.Import;
 public @interface EnableDubboConfig {
 
     /**
+     * 声明注解属性 {@code multiple}。缺省值为 {@code true}。
+     *
      * It indicates whether binding to multiple Spring Beans.
      *
      * @return the default value is <code>true</code>

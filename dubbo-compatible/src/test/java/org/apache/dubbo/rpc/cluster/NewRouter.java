@@ -23,27 +23,57 @@ import org.apache.dubbo.rpc.RpcException;
 
 import java.util.List;
 
+/**
+ * 测试使用的 {@code NewRouter}，以 {@link org.apache.dubbo.rpc.cluster.Router} 作为协作契约。
+ */
 public class NewRouter implements Router {
+    /**
+     * 读取URL。该实现固定返回 {@code null}。
+     *
+     * @return URL
+     */
     @Override
     public URL getUrl() {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     @Override
     public <T> List<Invoker<T>> route(List<Invoker<T>> invokers, URL url, Invocation invocation) throws RpcException {
         return null;
     }
 
+    /**
+     * 判断运行时条件是否成立。该实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isRuntime() {
         return false;
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isForce() {
         return false;
     }
 
+    /**
+     * 读取优先级。该实现固定返回 {@code 0}。
+     *
+     * @return 优先级
+     */
     @Override
     public int getPriority() {
         return 0;

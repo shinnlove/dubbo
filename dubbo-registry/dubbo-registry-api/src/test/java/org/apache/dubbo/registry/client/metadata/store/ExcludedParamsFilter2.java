@@ -21,20 +21,31 @@ import org.apache.dubbo.metadata.MetadataParamsFilter;
 
 import static org.apache.dubbo.common.constants.CommonConstants.GROUP_KEY;
 
+/**
+ * 测试使用的 {@code ExcludedParamsFilter2}，以 {@link org.apache.dubbo.metadata.MetadataParamsFilter} 作为协作契约。
+ */
 @Activate
 public class ExcludedParamsFilter2 implements MetadataParamsFilter {
 
+    /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     */
     @Override
     public String[] serviceParamsIncluded() {
         return new String[0];
     }
 
+    /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     */
     @Override
     public String[] serviceParamsExcluded() {
         return new String[0];
     }
 
     /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     *
      * Not included in this test
      */
     @Override

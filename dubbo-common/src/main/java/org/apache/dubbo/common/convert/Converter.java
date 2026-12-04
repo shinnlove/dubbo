@@ -24,6 +24,8 @@ import static org.apache.dubbo.common.utils.ClassUtils.isAssignableFrom;
 import static org.apache.dubbo.common.utils.TypeUtils.findActualTypeArgument;
 
 /**
+ * 配置值类型转换的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * A class to convert the source-typed value to the target-typed value
  *
  * @param <S> The source type
@@ -35,6 +37,8 @@ import static org.apache.dubbo.common.utils.TypeUtils.findActualTypeArgument;
 public interface Converter<S, T> extends Prioritized {
 
     /**
+     * 其中读取源类型的步骤交给 {@link #getSourceType}。
+     *
      * Accept the source type and target type or not
      *
      * @param sourceType the source type
@@ -46,6 +50,8 @@ public interface Converter<S, T> extends Prioritized {
     }
 
     /**
+     * 实现 {@code convert} 时以来源为输入，返回 {@code T} 类型的结果。
+     *
      * Convert the source-typed value to the target-typed value
      *
      * @param source the source-typed value
@@ -54,6 +60,8 @@ public interface Converter<S, T> extends Prioritized {
     T convert(S source);
 
     /**
+     * 读取源类型。结果取自 {@code findActualTypeArgument(getClass(), Converter.class, 0)}。
+     *
      * Get the source type
      *
      * @return non-null
@@ -63,6 +71,9 @@ public interface Converter<S, T> extends Prioritized {
     }
 
     /**
+     * 读取目标类型。
+     * 结果取自 {@code findActualTypeArgument(getClass(), Converter.class, 1)}。
+     *
      * Get the target type
      *
      * @return non-null

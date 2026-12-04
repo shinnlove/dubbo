@@ -30,6 +30,9 @@ import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.TransactionStatus;
 
 /**
+ * 供Spring 容器中的服务配置测试使用的 {@code ServiceAnnotationTestConfiguration}。
+ * 可从 {@code applicationConfig} 访问这个对象。
+ *
  * {@link Service} Bean
  *
  * @since 2.6.5
@@ -38,6 +41,8 @@ import org.springframework.transaction.TransactionStatus;
 public class ServiceAnnotationTestConfiguration {
 
     /**
+     * 相关处理委托给 {@code applicationConfig.setName}。
+     *
      * Current application configuration, to replace XML config:
      * <prev>
      * &lt;dubbo:application name="dubbo-demo-application"/&gt;
@@ -53,6 +58,8 @@ public class ServiceAnnotationTestConfiguration {
     }
 
     /**
+     * 相关处理委托给 {@code registryConfig.setAddress}。
+     *
      * Current registry center configuration, to replace XML config:
      * <prev>
      * &lt;dubbo:registry id="my-registry" address="N/A"/&gt;
@@ -68,6 +75,8 @@ public class ServiceAnnotationTestConfiguration {
     }
 
     /**
+     * 相关处理委托给 {@code protocolConfig.setName}。
+     *
      * Current protocol configuration, to replace XML config:
      * <prev>
      * &lt;dubbo:protocol name="dubbo" port="12345"/&gt;
@@ -83,6 +92,9 @@ public class ServiceAnnotationTestConfiguration {
         return protocolConfig;
     }
 
+    /**
+     * 构造 {@code PlatformTransactionManager} 并返回给调用方。
+     */
     @Primary
     @Bean
     public PlatformTransactionManager platformTransactionManager() {

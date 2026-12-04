@@ -16,15 +16,29 @@
  */
 package com.alibaba.dubbo.config;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.config.RegistryConfig}。
+ */
 @Deprecated
 public class RegistryConfig extends org.apache.dubbo.config.RegistryConfig {
 
     public RegistryConfig() {}
 
+    /**
+     * 将 {@code address} 传给父类构造器。
+     *
+     * @param address 地址
+     */
     public RegistryConfig(String address) {
         super(address);
     }
 
+    /**
+     * 将 {@code address, protocol} 传给父类构造器。
+     *
+     * @param address 地址
+     * @param protocol 协议
+     */
     public RegistryConfig(String address, String protocol) {
         super(address, protocol);
     }

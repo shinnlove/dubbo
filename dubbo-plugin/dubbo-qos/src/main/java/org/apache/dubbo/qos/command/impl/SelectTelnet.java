@@ -30,6 +30,10 @@ import java.util.List;
 import io.netty.channel.Channel;
 import io.netty.util.AttributeKey;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code select} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "select",
         summary = "Select the index of the method you want to invoke",
@@ -38,12 +42,26 @@ public class SelectTelnet implements BaseCommand {
     public static final AttributeKey<Boolean> SELECT_KEY = AttributeKey.valueOf("telnet.select");
     public static final AttributeKey<Method> SELECT_METHOD_KEY = AttributeKey.valueOf("telnet.select.method");
 
+    /** 由 {@link #execute} 提交任务的{@code InvokeTelnet}。 */
     private final InvokeTelnet invokeTelnet;
 
+    /**
+     * 使用框架作用域模型 创建 {@code SelectTelnet}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SelectTelnet(FrameworkModel frameworkModel) {
         this.invokeTelnet = new InvokeTelnet(frameworkModel);
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(methodList)} 成立时返回 {@code "Please use the invoke command first."}。
+     * 相关处理委托给 {@code invokeTelnet.execute}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (ArrayUtils.isEmpty(args)) {

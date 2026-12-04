@@ -42,12 +42,22 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code TransportDiagnostics} 的测试。
+ * 可从 {@code timeoutSeparatesSendFromClientObservedResponseWaitAndCorrelatesLateResponse} 查看测试输入和断言。
+ */
 class TransportDiagnosticsTest {
+    /**
+     * 用例结束后调用 {@code DefaultFuture.destroy}，完成测试清理。
+     */
     @AfterEach
     void cleanup() {
         DefaultFuture.destroy();
     }
 
+    /**
+     * 核对 {@code DefaultFuture.findDiagnosticSpan(request.getId())} 的结果，预期为 {@code null}。
+     */
     @Test
     void timeoutSeparatesSendFromClientObservedResponseWaitAndCorrelatesLateResponse() {
         Channel channel = new MockedChannel();
@@ -73,6 +83,9 @@ class TransportDiagnosticsTest {
         assertEquals(null, DefaultFuture.findDiagnosticSpan(request.getId()));
     }
 
+    /**
+     * 验证 {@code future.isCompletedExceptionally()} 为真。
+     */
     @Test
     void cancellationClearsTheFutureAndCanRaceWithACompletedResponseWithoutThrowing() {
         Channel channel = new MockedChannel();
@@ -91,6 +104,9 @@ class TransportDiagnosticsTest {
         assertTrue(future.isCompletedExceptionally());
     }
 
+    /**
+     * 核对 {@code future.get(1, TimeUnit.SECONDS)} 的结果，预期为 {@code "ok"}。
+     */
     @Test
     void failingObserverDoesNotChangeTransportCompletion() throws Exception {
         Channel channel = new MockedChannel();
@@ -109,6 +125,9 @@ class TransportDiagnosticsTest {
         assertEquals("ok", future.get(1, TimeUnit.SECONDS));
     }
 
+    /**
+     * 核对 {@code observer.event("codec.client.encode").get("reason")} 的结果，预期为 {@code "SERIALIZATION"}。
+     */
     @Test
     void encodingFailureIsMarkedAsClientEncodeAndKeepsTheOriginalIOException() {
         Observer observer = new Observer();
@@ -137,14 +156,28 @@ class TransportDiagnosticsTest {
         assertEquals("SERIALIZATION", observer.event("codec.client.encode").get("reason"));
     }
 
+    /**
+     * 测试使用的 {@code Observer}，以 {@link org.apache.dubbo.common.diagnostics.DiagnosticSpan} 作为协作契约。
+     */
     private static class Observer implements DiagnosticSpan {
+        /** 测试使用的事件集合。 */
         private final List<Map<String, Object>> events = new ArrayList<>();
 
+        /**
+         * 读取标识。该实现固定返回 {@code "attempt-test"}。
+         *
+         * @return 标识
+         */
         @Override
         public String getId() {
             return "attempt-test";
         }
 
+        /**
+         * 通过 {@code event} 记录键值映射。
+         *
+         * @param fields 字段集合
+         */
         @Override
         public void stage(String stage, String outcome, String reason, Map<String, ?> fields) {
             Map<String, Object> event = new LinkedHashMap<>(fields);
@@ -154,6 +187,9 @@ class TransportDiagnosticsTest {
             events.add(event);
         }
 
+        /**
+         * 相关处理委托给 {@code events.stream}。
+         */
         private Map<String, Object> event(String stage) {
             return events.stream()
                     .filter(event -> event.get("stage").equals(stage))

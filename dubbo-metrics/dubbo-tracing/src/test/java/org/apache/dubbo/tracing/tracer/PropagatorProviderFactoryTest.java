@@ -23,8 +23,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.tracing.tracer.PropagatorProviderFactory} 的测试。
+ * 可从 {@code testPropagatorProviderFactory} 查看测试输入和断言。
+ */
 class PropagatorProviderFactoryTest {
 
+    /**
+     * 核对 {@code propagatorProvider.getClass()} 的结果，预期为 {@code OTelPropagatorProvider.class}。
+     */
     @Test
     void testPropagatorProviderFactory() {
         PropagatorProvider propagatorProvider = PropagatorProviderFactory.getPropagatorProvider();

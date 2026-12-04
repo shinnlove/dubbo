@@ -17,12 +17,23 @@
 package com.pojo;
 
 public class Demo1 {
+    /** 由 {@link #setSimple} 更新，{@link #getSimple} 读取。 */
     private Simple simple;
 
+    /**
+     * 读取简单。
+     *
+     * @return 简单
+     */
     public Simple getSimple() {
         return simple;
     }
 
+    /**
+     * 设置简单。
+     *
+     * @param simple 简单
+     */
     public void setSimple(Simple simple) {
         this.simple = simple;
     }

@@ -16,8 +16,15 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination;
 
+/**
+ * 保存服务网格路由规则所需的{@code probes}、时间、间隔。
+ */
 public class TcpKeepalive {
     private int probes;
+
+    /** 时间。 */
     private int time;
+
+    /** 间隔。 */
     private int interval;
 }

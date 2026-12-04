@@ -26,18 +26,33 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import java.util.Collection;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code registry} 登记到 {@link org.apache.dubbo.common.status.StatusChecker}。
+ * 所在模块负责服务注册与发现。
+ *
  * RegistryStatusChecker
  *
  */
 @Activate
 public class RegistryStatusChecker implements StatusChecker {
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public RegistryStatusChecker(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * {@code registries.isEmpty()} 成立时返回 {@code new Status(Status.Level.UNKNOWN)}。
+     * 相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     public Status check() {
         RegistryManager registryManager = applicationModel.getBeanFactory().getBean(RegistryManager.class);

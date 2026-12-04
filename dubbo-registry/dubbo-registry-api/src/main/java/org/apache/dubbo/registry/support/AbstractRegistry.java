@@ -79,6 +79,8 @@ import static org.apache.dubbo.registry.Constants.DUBBO_REGISTRY;
 import static org.apache.dubbo.registry.Constants.REGISTRY_FILESAVE_SYNC_KEY;
 
 /**
+ * 服务注册与发现中的注册中心。承接 {@link org.apache.dubbo.registry.Registry} 的约定。
+ *
  * <p>
  * Provides a fail-safe registry service backed by cache file. The consumer/provider can still find each other when registry center crashed.
  * <p>
@@ -96,29 +98,57 @@ public abstract class AbstractRegistry implements Registry {
     private static final long DEFAULT_INTERVAL_SAVE_PROPERTIES = 500L;
 
     // Log output
+    /** 记录 AbstractRegistry 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     // Local disk cache, where the special key value.registries records the list of registry centers, and the others are
     // the list of notified service providers
+    /** 属性集合。保存 {@link #getCacheProperties} 返回的值。 */
     private final Properties properties = new Properties();
     // File cache timing writing
+    /** 注册中心缓存执行器。 */
     private final ScheduledExecutorService registryCacheExecutor;
+
+    /** 末项缓存变化。保存 {@link #getLastCacheChanged} 返回的值。 */
     private final AtomicLong lastCacheChanged = new AtomicLong();
+
+    /** 由 {@link #doSaveProperties} 查询的{@code AtomicInteger}。 */
     private final AtomicInteger savePropertiesRetryTimes = new AtomicInteger();
+
+    /** 已注册。 */
     private final Set<URL> registered = new ConcurrentHashSet<>();
+
+    /** 已订阅的索引，映射类型为 {@code ConcurrentMap<URL, Set<NotifyListener>>}。 */
     private final ConcurrentMap<URL, Set<NotifyListener>> subscribed = new ConcurrentHashMap<>();
+
+    /** {@code notified}的索引，映射类型为 {@code ConcurrentMap<URL, Map<String, List<URL>>>}。 */
     private final ConcurrentMap<URL, Map<String, List<URL>>> notified = new ConcurrentHashMap<>();
     // Is it synchronized to save the file
     private boolean syncSaveFile;
+
+    /** 注册中心URL。由 {@link #setUrl} 更新，{@link #getUrl} 读取。 */
     private URL registryUrl;
     // Local disk cache file
+    /** 文件。保存 {@link #getCacheFile} 返回的值。 */
     private File file;
+
+    /** 本地缓存启用标志。 */
     private final boolean localCacheEnabled;
+
+    /** 注册中心管理器。 */
     protected RegistryManager registryManager;
+
+    /** 应用作用域模型。 */
     protected ApplicationModel applicationModel;
 
+    /** 字符串常量，取值为 {@code "multiple Dubbo instance are using the same file"}。 */
     private static final String CAUSE_MULTI_DUBBO_USING_SAME_FILE = "multiple Dubbo instance are using the same file";
 
+    /**
+     * 使用URL 创建 {@code AbstractRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected AbstractRegistry(URL url) {
         setUrl(url);
         registryManager = url.getOrDefaultApplicationModel().getBeanFactory().getBean(RegistryManager.class);
@@ -173,6 +203,12 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * 筛选空值。通过 {@code result} 追加条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @param urls URL集合
+     */
     protected static List<URL> filterEmpty(URL url, List<URL> urls) {
         if (CollectionUtils.isEmpty(urls)) {
             List<URL> result = new ArrayList<>(1);
@@ -182,11 +218,21 @@ public abstract class AbstractRegistry implements Registry {
         return urls;
     }
 
+    /**
+     * 读取注册中心URL。
+     *
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return registryUrl;
     }
 
+    /**
+     * 将 {@code url} 保存到字段 {@code registryUrl}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected void setUrl(URL url) {
         if (url == null) {
             throw new IllegalArgumentException("registry url == null");
@@ -194,30 +240,63 @@ public abstract class AbstractRegistry implements Registry {
         this.registryUrl = url;
     }
 
+    /**
+     * 读取已注册。结果取自 {@code Collections.unmodifiableSet(registered)}。
+     *
+     * @return 已注册
+     */
     public Set<URL> getRegistered() {
         return Collections.unmodifiableSet(registered);
     }
 
+    /**
+     * 读取已订阅。结果取自 {@code Collections.unmodifiableMap(subscribed)}。
+     *
+     * @return 已订阅
+     */
     public Map<URL, Set<NotifyListener>> getSubscribed() {
         return Collections.unmodifiableMap(subscribed);
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableMap(notified)}。
+     */
     public Map<URL, Map<String, List<URL>>> getNotified() {
         return Collections.unmodifiableMap(notified);
     }
 
+    /**
+     * 读取文件。
+     *
+     * @return 缓存文件
+     */
     public File getCacheFile() {
         return file;
     }
 
+    /**
+     * 读取属性集合。
+     *
+     * @return 缓存属性集合
+     */
     public Properties getCacheProperties() {
         return properties;
     }
 
+    /**
+     * 读取末项缓存变化。
+     *
+     * @return 末项缓存变化
+     */
     public AtomicLong getLastCacheChanged() {
         return lastCacheChanged;
     }
 
+    /**
+     * 保存属性集合。{@code version < lastCacheChanged.get()} 成立时直接结束处理。
+     *
+     * @param version 版本
+     */
     public void doSaveProperties(long version) {
         if (version < lastCacheChanged.get()) {
             return;
@@ -336,6 +415,9 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * 加载属性集合。{@code file == null || !file.exists()} 成立时直接结束处理。
+     */
     private void loadProperties() {
         if (file == null || !file.exists()) {
             return;
@@ -361,6 +443,12 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * 读取缓存URL集合。通过 {@code urls} 追加条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 缓存URL集合
+     */
     public List<URL> getCacheUrls(URL url) {
         Map<String, List<URL>> categoryNotified = notified.get(url);
         if (CollectionUtils.isNotEmptyMap(categoryNotified)) {
@@ -388,6 +476,12 @@ public abstract class AbstractRegistry implements Registry {
         return null;
     }
 
+    /**
+     * 内部调用 {@link #getNotified}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.RegistryService#lookup
+     */
     @Override
     public List<URL> lookup(URL url) {
         List<URL> result = new ArrayList<>();
@@ -416,6 +510,12 @@ public abstract class AbstractRegistry implements Registry {
         return result;
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。通过 {@code registered} 追加条目。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.RegistryService#register
+     */
     @Override
     public void register(URL url) {
         if (url == null) {
@@ -429,6 +529,12 @@ public abstract class AbstractRegistry implements Registry {
         registered.add(url);
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。通过 {@code registered} 移除相应条目。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.RegistryService#unregister
+     */
     @Override
     public void unregister(URL url) {
         if (url == null) {
@@ -442,6 +548,13 @@ public abstract class AbstractRegistry implements Registry {
         registered.remove(url);
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。通过 {@code listeners} 追加条目。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.RegistryService#subscribe
+     */
     @Override
     public void subscribe(URL url, NotifyListener listener) {
         if (url == null) {
@@ -458,6 +571,13 @@ public abstract class AbstractRegistry implements Registry {
         listeners.add(listener);
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。通过 {@code listeners} 移除相应条目。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.RegistryService#unsubscribe
+     */
     @Override
     public void unsubscribe(URL url, NotifyListener listener) {
         if (url == null) {
@@ -478,6 +598,9 @@ public abstract class AbstractRegistry implements Registry {
         notified.remove(url);
     }
 
+    /**
+     * 其中读取已注册的步骤交给 {@link #getRegistered}。
+     */
     protected void recover() throws Exception {
         // register
         Set<URL> recoverRegistered = new HashSet<>(getRegistered());
@@ -504,6 +627,12 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(urls)} 成立时直接结束处理。
+     * 其中读取已订阅的步骤交给 {@link #getSubscribed}。
+     *
+     * @param urls URL集合
+     */
     protected void notify(List<URL> urls) {
         if (CollectionUtils.isEmpty(urls)) {
             return;
@@ -536,6 +665,9 @@ public abstract class AbstractRegistry implements Registry {
     }
 
     /**
+     * URL为空时抛出 {@code IllegalArgumentException}。
+     * 其中保存属性集合的步骤交给 {@link #saveProperties}。
+     *
      * Notify changes from the provider side.
      *
      * @param url      consumer side url
@@ -586,6 +718,11 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * 保存属性集合。文件为空时直接结束处理。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void saveProperties(URL url) {
         if (file == null) {
             return;
@@ -617,6 +754,11 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * 其中读取已注册的步骤交给 {@link #getRegistered}。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {
         if (logger.isInfoEnabled()) {
@@ -670,6 +812,12 @@ public abstract class AbstractRegistry implements Registry {
         registryManager.removeDestroyedRegistry(this);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(pattern)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code registryUrl.getParameter}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean acceptable(URL urlToRegistry) {
         String pattern = registryUrl.getParameter(ACCEPTS_KEY);
         if (StringUtils.isEmpty(pattern)) {
@@ -697,6 +845,9 @@ public abstract class AbstractRegistry implements Registry {
         }
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code getUrl().toString()}。
+     */
     @Override
     public String toString() {
         return getUrl().toString();

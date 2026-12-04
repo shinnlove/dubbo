@@ -23,14 +23,26 @@ package org.apache.dubbo.common.utils.json;
 // }
 
 public class Range {
+    /** 测试使用的左侧值。 */
     private Integer left;
+
+    /** 测试使用的右侧值。 */
     private Integer right;
 
+    /**
+     * 构造时保存左侧值、右侧值。
+     *
+     * @param left 左侧值
+     * @param right 右侧值
+     */
     public Range(Integer left, Integer right) {
         this.left = left;
         this.right = right;
     }
 
+    /**
+     * 返回路径中使用 {@code left + right} 作为结果。
+     */
     public Integer sum() {
         return left + right;
     }

@@ -45,24 +45,39 @@ import static org.apache.dubbo.metadata.util.MetadataServiceVersionUtils.V1;
 import static org.apache.dubbo.metadata.util.MetadataServiceVersionUtils.V2;
 
 /**
+ * 保存Dubbo 配置所需的元数据服务、{@code metadataServiceV2}、服务发布配置。
+ * 相关操作从 {@code export} 进入。
+ *
  * Export metadata service
  */
 public class ConfigurableMetadataServiceExporter {
 
+    /** 记录 ConfigurableMetadataServiceExporter 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 元数据服务。 */
     @Deprecated
     private final MetadataServiceDelegation metadataService;
 
+    /** 在 {@link #exportV2} 中通过 {@code setMetadataUrl} 访问的 {@code MetadataServiceDelegationV2}。 */
     private final MetadataServiceDelegationV2 metadataServiceV2;
 
+    /** 服务发布配置。 */
     @Deprecated
     private volatile ServiceConfig<MetadataService> serviceConfig;
 
+    /** 在 {@link #getExportedUrls} 中通过 {@code getExportedUrls} 访问的 {@code ServiceConfig}。 */
     private volatile ServiceConfig<MetadataServiceV2> serviceConfigV2;
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型、元数据服务、{@code metadataServiceV2}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param metadataService 元数据服务
+     */
     public ConfigurableMetadataServiceExporter(
             ApplicationModel applicationModel,
             MetadataServiceDelegation metadataService,
@@ -72,6 +87,9 @@ public class ConfigurableMetadataServiceExporter {
         this.metadataServiceV2 = metadataServiceV2;
     }
 
+    /**
+     * 其中判断导出条件是否成立的步骤交给 {@link #isExported}。
+     */
     public synchronized ConfigurableMetadataServiceExporter export() {
         if (!isExported()) {
             if (MetadataServiceVersionUtils.needExportV1(applicationModel)) {
@@ -94,6 +112,8 @@ public class ConfigurableMetadataServiceExporter {
     }
 
     /**
+     * 读取导出标志URL集合。相关处理委托给 {@code urls.addAll}。
+     *
      * Get exported urls which include v1 and v2 if existed
      * @return exported urls
      */
@@ -108,8 +128,12 @@ public class ConfigurableMetadataServiceExporter {
         return urls;
     }
 
+    /** 字符串常量，取值为 {@code "internal-metadata-registry"}。 */
     private static final String INTERNAL_METADATA_REGISTRY_ID = "internal-metadata-registry";
 
+    /**
+     * 其中读取应用配置的步骤交给 {@link #getApplicationConfig}。
+     */
     private void exportV1() {
         ExecutorService internalServiceExecutor = applicationModel
                 .getFrameworkModel()
@@ -135,6 +159,9 @@ public class ConfigurableMetadataServiceExporter {
         }
     }
 
+    /**
+     * 其中读取应用配置的步骤交给 {@link #getApplicationConfig}。
+     */
     private void exportV2() {
         ExecutorService internalServiceExecutor = applicationModel
                 .getFrameworkModel()
@@ -160,6 +187,9 @@ public class ConfigurableMetadataServiceExporter {
         }
     }
 
+    /**
+     * 其中判断导出条件是否成立的步骤交给 {@link #isExported}。
+     */
     public ConfigurableMetadataServiceExporter unexport() {
         if (isExported()) {
             serviceConfig.unexport();
@@ -169,23 +199,46 @@ public class ConfigurableMetadataServiceExporter {
         return this;
     }
 
+    /**
+     * 相关处理委托给 {@code serviceConfig.isExported}。
+     *
+     * @return 条件是否成立
+     */
     private boolean v1Exported() {
         return serviceConfig != null && serviceConfig.isExported() && !serviceConfig.isUnexported();
     }
 
+    /**
+     * 相关处理委托给 {@code serviceConfigV2.isExported}。
+     *
+     * @return 条件是否成立
+     */
     private boolean v2Exported() {
         return serviceConfigV2 != null && serviceConfigV2.isExported() && !serviceConfigV2.isUnexported();
     }
 
+    /**
+     * 判断导出条件是否成立。判定条件为 {@code v1Exported() || v2Exported()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isExported() {
         return v1Exported() || v2Exported();
     }
 
+    /**
+     * 读取应用配置。
+     * 结果取自 {@code applicationModel.getApplicationConfigManager().getApplication().get()}。
+     *
+     * @return 应用配置
+     */
     private ApplicationConfig getApplicationConfig() {
         return applicationModel.getApplicationConfigManager().getApplication().get();
     }
 
     /**
+     * 生成方法配置。相关处理委托给 {@code methodConfig.setName}。
+     *
      * Generate Method Config for Service Discovery Metadata <p/>
      * <p>
      * Make {@link MetadataService} support argument callback,

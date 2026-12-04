@@ -43,16 +43,39 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.service.load_stats.v3.LoadReportin
 import io.grpc.xds.shaded.io.envoyproxy.envoy.service.load_stats.v3.LoadStatsRequest;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.service.load_stats.v3.LoadStatsResponse;
 
-/** Opt-in SELF LRS streams share ADS's protocol executor, but failures never restart ADS. */
+/**
+ * 保存xDS 配置与流量管理所需的启动、节点、{@code reports}。
+ *
+ * Opt-in SELF LRS streams share ADS's protocol executor, but failures never restart ADS.
+ */
 final class XdsLoadReportClient implements AutoCloseable {
+    /** 启动。 */
     private final BootstrapInfo bootstrap;
+
+    /** 节点。 */
     private final Node node;
+
+    /** 在 {@link #refresh} 中通过 {@code servers} 访问的 {@code XdsLoadReports}。 */
     private final XdsLoadReports reports;
+
+    /** 执行器。 */
     private final ScheduledExecutorService executor;
+
+    /** {@code reporters}的索引，映射类型为 {@code Map<ServerInfo, Reporter>}。 */
     private final Map<ServerInfo, Reporter> reporters = new LinkedHashMap<>();
+
+    /** {@code states}的索引，映射类型为 {@code Map<String, String>}。 */
     private volatile Map<String, String> states = Collections.emptyMap();
+
+    /** 关闭标志。由 {@link #close} 更新的状态。 */
     private volatile boolean closed;
 
+    /**
+     * 构造时保存启动、{@code reports}、执行器。
+     *
+     * @param bootstrap 启动
+     * @param executor 执行器
+     */
     XdsLoadReportClient(BootstrapInfo bootstrap, XdsLoadReports reports, ScheduledExecutorService executor) {
         this.bootstrap = bootstrap;
         this.reports = reports;
@@ -63,10 +86,16 @@ final class XdsLoadReportClient implements AutoCloseable {
         this.node = node.build();
     }
 
+    /**
+     * 返回字段 {@code states}。
+     */
     Map<String, String> getStates() {
         return states;
     }
 
+    /**
+     * {@code closed} 成立时直接结束处理。内部调用 {@link #publish}。
+     */
     void refresh() {
         if (closed) return;
         Set<ServerInfo> required = reports.servers();
@@ -83,6 +112,11 @@ final class XdsLoadReportClient implements AutoCloseable {
         publish();
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param task 任务
+     */
     private void enqueue(Runnable task) {
         if (!closed) {
             try {
@@ -104,6 +138,9 @@ final class XdsLoadReportClient implements AutoCloseable {
         states = Collections.unmodifiableMap(snapshot);
     }
 
+    /**
+     * 执行期间清空 {@code reporters}。
+     */
     @Override
     public void close() {
         closed = true;
@@ -112,23 +149,54 @@ final class XdsLoadReportClient implements AutoCloseable {
         states = Collections.emptyMap();
     }
 
+    /**
+     * xDS 配置与流量管理中的报告器。处理入口为 {@code start}。
+     */
     private final class Reporter implements AutoCloseable {
+        /** 服务端。 */
         final ServerInfo server;
+
+        /** 传输。由 {@link #stop} 更新的状态。 */
         XdsTransport transport;
+
+        /** 流。由 {@link #failed} 更新的状态。 */
         ClientCallStreamObserver<LoadStatsRequest> stream;
+
+        /** 定时器。由 {@link #send} 更新的状态。 */
         ScheduledFuture<?> timer;
+
         long generation;
+
+        /** 间隔。 */
         long interval;
+
+        /** 由 {@link #response} 更新的状态。 */
         int failures;
+
+        /** 已停止。由 {@link #stop} 更新的状态。 */
         boolean stopped;
+
+        /** 由 {@link #response} 更新的状态。 */
         boolean all;
+
+        /** 由 {@link #response} 更新的状态。 */
         Set<String> clusters = Collections.emptySet();
+
+        /** 状态。由 {@link #start} 更新的状态。 */
         String state = "CONNECTING";
 
+        /**
+         * 构造时保存服务端。
+         *
+         * @param server 服务端
+         */
         Reporter(ServerInfo server) {
             this.server = server;
         }
 
+        /**
+         * {@code stopped || closed} 成立时直接结束处理。内部调用 {@link #failed}。
+         */
         void start() {
             if (stopped || closed) return;
             state = "CONNECTING";
@@ -166,10 +234,23 @@ final class XdsLoadReportClient implements AutoCloseable {
             }
         }
 
+        /**
+         * 检查当前状态。
+         * 判定条件为 {@code !closed && !stopped && generation == expected && stream != null}。
+         *
+         * @param expected 期望值
+         * @return 条件是否成立
+         */
         boolean active(long expected) {
             return !closed && !stopped && generation == expected && stream != null;
         }
 
+        /**
+         * 内部调用 {@link #failed}。
+         *
+         * @param response 响应
+         * @param expected 期望值
+         */
         void response(LoadStatsResponse response, long expected) {
             try {
                 if (!response.hasLoadReportingInterval() || !Durations.isValid(response.getLoadReportingInterval()))
@@ -188,6 +269,11 @@ final class XdsLoadReportClient implements AutoCloseable {
             publish();
         }
 
+        /**
+         * 内部调用 {@link #active}。
+         *
+         * @param expected 期望值
+         */
         void schedule(long expected) {
             if (timer != null) timer.cancel(false);
             timer = interval > 0 && active(expected)
@@ -195,6 +281,11 @@ final class XdsLoadReportClient implements AutoCloseable {
                     : null;
         }
 
+        /**
+         * {@code !active(expected)} 成立时直接结束处理。内部调用 {@link #active}。
+         *
+         * @param expected 期望值
+         */
         void send(long expected) {
             timer = null;
             if (!active(expected)) return;
@@ -216,6 +307,13 @@ final class XdsLoadReportClient implements AutoCloseable {
             }
         }
 
+        /**
+         * {@code stopped || closed || generation != expected} 成立时直接结束处理。
+         * 相关处理委托给 {@code timer.cancel}。
+         *
+         * @param expected 期望值
+         * @param status 状态
+         */
         void failed(long expected, Status status) {
             if (stopped || closed || generation != expected) return;
             ++generation;
@@ -237,11 +335,17 @@ final class XdsLoadReportClient implements AutoCloseable {
                     TimeUnit.MILLISECONDS);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code stop(false)}。
+         */
         @Override
         public void close() {
             stop(false);
         }
 
+        /**
+         * 相关处理委托给 {@code timer.cancel}。
+         */
         void stop(boolean graceful) {
             stopped = true;
             ++generation;

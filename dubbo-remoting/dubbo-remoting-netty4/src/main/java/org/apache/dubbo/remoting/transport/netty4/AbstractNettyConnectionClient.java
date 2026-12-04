@@ -49,39 +49,74 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_RECONNECT;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UNEXPECTED_EXCEPTION;
 
+/**
+ * Netty 4 传输中的 {@code AbstractNettyConnectionClient}。
+ * 承接 {@link org.apache.dubbo.remoting.api.connection.AbstractConnectionClient} 的约定。
+ * 主要处理入口为 {@code readyOnConnected}。
+ */
 public abstract class AbstractNettyConnectionClient extends AbstractConnectionClient {
 
+    /** 由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicReference<Promise<Object>> connectingPromiseRef;
 
+    /** 通道业务实现的引用。由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicReference<io.netty.channel.Channel> channelRef;
 
+    /** 已连接异步写入凭据。由 {@link #initConnectionClient} 更新的状态。 */
     private Promise<Void> connectedPromise;
 
+    /** 断连异步写入凭据。由 {@link #initConnectionClient} 更新的状态。 */
     private Promise<Void> disconnectedPromise;
 
+    /** 关闭异步写入凭据。由 {@link #initConnectionClient} 更新，{@link #getClosePromise} 读取。 */
     private Promise<Void> closePromise;
 
+    /** 由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicBoolean isReconnecting;
 
+    /** 连接监听器。由 {@link #initConnectionClient} 更新的状态。 */
     private ConnectionListener connectionListener;
 
+    /** 由 {@link #initConnectionClient} 更新的状态。 */
     private StateTracker states;
+
+    /** 由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicInteger failedAttempts;
+
+    /** 重连定时调度。由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicBoolean reconnectScheduled;
+
+    /** 由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicReference<ChannelFuture> connectAttempt;
 
     public static final AttributeKey<AbstractConnectionClient> CONNECTION = AttributeKey.valueOf("connection");
 
+    /**
+     * 将 {@code url, handler} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public AbstractNettyConnectionClient(URL url, ChannelHandler handler) throws RemotingException {
         super(url, handler);
     }
 
+    /**
+     * 其中初始化连接客户端的步骤交给 {@link #initConnectionClient}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doOpen
+     */
     @Override
     protected void doOpen() throws Throwable {
         initConnectionClient();
         initBootstrap();
     }
 
+    /**
+     * 初始化连接客户端。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#initConnectionClient
+     */
     @Override
     protected void initConnectionClient() {
         remote = getConnectAddress();
@@ -100,8 +135,16 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         increase();
     }
 
+    /**
+     * 初始化启动。
+     */
     protected abstract void initBootstrap() throws Exception;
 
+    /**
+     * 内部调用 {@link #performClose}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doClose
+     */
     @Override
     protected void doClose() {
         // AbstractPeer close can set closed true.
@@ -114,6 +157,9 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         }
     }
 
+    /**
+     * 其中读取Netty通道的步骤交给 {@link #getNettyChannel}。
+     */
     protected void performClose() {
         if (states != null) states.update(State.SHUTDOWN);
         ChannelFuture attempt = connectAttempt == null ? null : connectAttempt.getAndSet(null);
@@ -130,11 +176,21 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         clearNettyChannel();
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code doConnect(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(getConnectTimeout()))}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doConnect
+     */
     @Override
     protected void doConnect() throws RemotingException {
         doConnect(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(getConnectTimeout()));
     }
 
+    /**
+     * {@code !isReconnecting.compareAndSet(false, true)} 成立时直接结束处理。
+     * 内部调用 {@link #getOrCreateConnectingPromise}。
+     */
     protected final void doConnect(long deadline) throws RemotingException {
         if (!isReconnecting.compareAndSet(false, true)) {
             return;
@@ -210,13 +266,25 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         }
     }
 
+    /**
+     * 实现 {@code performConnect} 时返回 {@code ChannelFuture} 类型的结果。
+     */
     protected abstract ChannelFuture performConnect();
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code NettyChannel.removeChannelIfDisconnected(getNettyChannel())}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doDisConnect
+     */
     @Override
     protected void doDisConnect() {
         NettyChannel.removeChannelIfDisconnected(getNettyChannel());
     }
 
+    /**
+     * 其中重连延迟毫秒的步骤交给 {@link #reconnectDelayMillis}。
+     */
     protected void scheduleReconnect(long reconnectDuration, TimeUnit unit) {
         boolean exponential = Boolean.TRUE.equals(getUrl().getAttribute(ConnectionStateProvider.BACKOFF_ATTRIBUTE));
         if (isClosed() || (exponential && !reconnectScheduled.compareAndSet(false, true))) return;
@@ -243,11 +311,17 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
     }
 
     // gRPC-style bounded exponential delay with +/-20% jitter; explicit native opt-in only.
+    /**
+     * 重连延迟毫秒。
+     */
     static long reconnectDelayMillis(int failures, double jitter) {
         double base = Math.min(120_000, 1_000 * Math.pow(1.6, Math.min(32, Math.max(0, failures))));
         return (long) (base * (0.8 + 0.4 * jitter));
     }
 
+    /**
+     * 相关处理委托给 {@code states.update}。
+     */
     protected final void connectionReady() {
         if (!isConnected()) {
             states.update(isClosed() ? State.SHUTDOWN : State.TRANSIENT_FAILURE);
@@ -258,25 +332,50 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         connectedPromise.trySuccess(null);
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean readyOnConnected() {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code failedAttempts.updateAndGet}。
+     */
     protected final void connectionFailed() {
         failedAttempts.updateAndGet(value -> Math.min(32, value + 1));
         states.update(State.TRANSIENT_FAILURE);
     }
 
+    /**
+     * 返回路径中使用 {@code states.state} 作为结果。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#getConnectivityState
+     */
     @Override
     public State getConnectivityState() {
         return states.state;
     }
 
+    /**
+     * 结果取自 {@code states.subscribe(listener)}。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addConnectivityListener
+     */
     @Override
     public AutoCloseable addConnectivityListener(Consumer<State> listener) {
         return states.subscribe(listener);
     }
 
+    /**
+     * 处理已连接。{@code !(channel instanceof io.netty.channel.Channel)} 成立时直接结束处理。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#onConnected
+     */
     @Override
     public void onConnected(Object channel) {
         if (!(channel instanceof io.netty.channel.Channel)) {
@@ -315,6 +414,13 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         }
     }
 
+    /**
+     * {@code !(channel instanceof io.netty.channel.Channel)} 成立时直接结束处理。
+     * 相关处理委托给 {@code states.update}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#onGoaway
+     */
     @Override
     public void onGoaway(Object channel) {
         if (!(channel instanceof io.netty.channel.Channel)) {
@@ -335,6 +441,12 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         }
     }
 
+    /**
+     * 处理断连。相关处理委托给 {@code states.update}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#onDisconnected
+     */
     @Override
     public void onDisconnected(Object channel) {
         if (channel instanceof io.netty.channel.Channel
@@ -343,6 +455,11 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         }
     }
 
+    /**
+     * 读取通道。{@code c}为空时返回 {@code null}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#getChannel
+     */
     @Override
     protected Channel getChannel() {
         io.netty.channel.Channel c = getNettyChannel();
@@ -352,20 +469,39 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         return NettyChannel.getOrAddChannel(c, getUrl(), this);
     }
 
+    /**
+     * 读取Netty通道。结果取自 {@code channelRef.get()}。
+     *
+     * @return Netty通道
+     */
     private io.netty.channel.Channel getNettyChannel() {
         return channelRef.get();
     }
 
+    /**
+     * 清除Netty通道。具体调用 {@code channelRef.set(null)}。
+     */
     protected void clearNettyChannel() {
         channelRef.set(null);
     }
 
+    /**
+     * 读取通道。
+     * 结果取自 {@code Boolean.TRUE.equals(generalizable) ? (T) getNettyChannel() : (T) getChannel()}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#getChannel
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getChannel(Boolean generalizable) {
         return Boolean.TRUE.equals(generalizable) ? (T) getNettyChannel() : (T) getChannel();
     }
 
+    /**
+     * 判断可用状态条件是否成立。{@code isClosed()} 成立时返回 {@code false}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         if (isClosed()) {
@@ -394,19 +530,38 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         return nettyChannel != null && nettyChannel.isActive();
     }
 
+    /**
+     * 相关处理委托给 {@code connectingPromiseRef.compareAndSet}。
+     */
     private Promise<Object> getOrCreateConnectingPromise() {
         connectingPromiseRef.compareAndSet(null, new DefaultPromise<>(GlobalEventExecutor.INSTANCE));
         return connectingPromiseRef.get();
     }
 
+    /**
+     * 读取关闭异步写入凭据。
+     *
+     * @return 关闭异步写入凭据
+     */
     public Promise<Void> getClosePromise() {
         return closePromise;
     }
 
+    /**
+     * 结果取自 {@code channel.attr(CONNECTION).get()}。
+     *
+     * @param channel 通道
+     */
     public static AbstractConnectionClient getConnectionClientFromChannel(io.netty.channel.Channel channel) {
         return channel.attr(CONNECTION).get();
     }
 
+    /**
+     * {@code !isAvailable()} 成立时抛出 {@code RemotingException}。
+     * 其中判断可用状态条件是否成立的步骤交给 {@link #isAvailable}。
+     *
+     * @param request 请求
+     */
     public ChannelFuture write(Object request) throws RemotingException {
         if (!isAvailable()) {
             throw new RemotingException(
@@ -417,26 +572,52 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         return getNettyChannel().writeAndFlush(request);
     }
 
+    /**
+     * 添加已连接监听器。具体调用 {@code connectedPromise.addListener(future -> func.run())}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addConnectedListener
+     */
     @Override
     public void addConnectedListener(Runnable func) {
         connectedPromise.addListener(future -> func.run());
     }
 
+    /**
+     * 添加断连监听器。
+     * 具体调用 {@code disconnectedPromise.addListener(future -> func.run())}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addDisconnectedListener
+     */
     @Override
     public void addDisconnectedListener(Runnable func) {
         disconnectedPromise.addListener(future -> func.run());
     }
 
+    /**
+     * 添加关闭监听器。具体调用 {@code closePromise.addListener(future -> func.run())}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addCloseListener
+     */
     @Override
     public void addCloseListener(Runnable func) {
         closePromise.addListener(future -> func.run());
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code close()}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#destroy
+     */
     @Override
     public void destroy() {
         close();
     }
 
+    /**
+     * 转换为字符串。其中读取通道的步骤交给 {@code getChannel}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#toString
+     */
     @Override
     public String toString() {
         return super.toString() + " (Ref=" + getCounter() + ",local="
@@ -445,8 +626,17 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
                         .orElse(null) + ",remote=" + getRemoteAddress();
     }
 
+    /**
+     * Netty 4 传输中的监听器。承接 {@code ChannelFutureListener} 的约定。
+     */
     class ConnectionListener implements ChannelFutureListener {
 
+        /**
+         * {@code !isReconnecting.compareAndSet(true, false)} 成立时直接结束处理。
+         * 相关处理委托给 {@code isReconnecting.compareAndSet}。
+         *
+         * @param future 异步结果
+         */
         @Override
         public void operationComplete(ChannelFuture future) {
             if (!isReconnecting.compareAndSet(true, false)) {
@@ -482,10 +672,21 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
         }
     }
 
+    /**
+     * 保存Netty 4 传输所需的状态、监听器集合。
+     */
     private final class StateTracker {
+        /** 状态。由 {@link #update} 更新的状态。 */
         private volatile State state = State.IDLE;
+
+        /** 监听器集合。 */
         private final Set<Consumer<State>> listeners = new LinkedHashSet<>();
 
+        /**
+         * 其中通知监听器的步骤交给 {@link #notifyListener}。
+         *
+         * @param listener 监听器
+         */
         synchronized AutoCloseable subscribe(Consumer<State> listener) {
             Objects.requireNonNull(listener, "listener");
             Consumer<State> registration = listener::accept;
@@ -498,6 +699,12 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
             };
         }
 
+        /**
+         * {@code state == State.SHUTDOWN || state == next} 成立时直接结束处理。
+         * 其中通知监听器的步骤交给 {@link #notifyListener}。
+         *
+         * @param next 下一项
+         */
         synchronized void update(State next) {
             if (state == State.SHUTDOWN || state == next) return;
             state = next;
@@ -507,6 +714,11 @@ public abstract class AbstractNettyConnectionClient extends AbstractConnectionCl
             if (next == State.SHUTDOWN) listeners.clear();
         }
 
+        /**
+         * 通知监听器。相关处理委托给 {@code listener.accept}。
+         *
+         * @param listener 监听器
+         */
         private void notifyListener(Consumer<State> listener) {
             try {
                 listener.accept(state);

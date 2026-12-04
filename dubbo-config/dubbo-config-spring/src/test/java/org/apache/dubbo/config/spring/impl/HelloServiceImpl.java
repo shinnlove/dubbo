@@ -18,8 +18,16 @@ package org.apache.dubbo.config.spring.impl;
 
 import org.apache.dubbo.config.spring.api.HelloService;
 
+/**
+ * 测试使用的 {@code HelloServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ */
 public class HelloServiceImpl implements HelloService {
 
+    /**
+     * 返回路径中使用 {@code "Hello, " + name} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayHello(String name) {
         return "Hello, " + name;
     }

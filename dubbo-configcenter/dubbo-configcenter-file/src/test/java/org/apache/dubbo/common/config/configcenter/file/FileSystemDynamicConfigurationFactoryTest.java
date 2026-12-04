@@ -24,12 +24,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.config.configcenter.file.FileSystemDynamicConfigurationFactory} 的测试。
+ * 可从 {@code testGetFactory} 查看测试输入和断言。
+ *
  * {@link FileSystemDynamicConfigurationFactory} Test
  *
  * @since 2.7.5
  */
 class FileSystemDynamicConfigurationFactoryTest {
 
+    /**
+     * 本用例执行 {@code ApplicationModel.defaultModel}。
+     * 同时涉及 {@code ConfigurationUtils.getDynamicConfigurationFactory}。
+     */
     @Test
     void testGetFactory() {
         assertEquals(

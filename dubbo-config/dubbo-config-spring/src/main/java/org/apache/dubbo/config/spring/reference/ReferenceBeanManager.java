@@ -42,26 +42,47 @@ import org.springframework.context.ApplicationContextAware;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_DUBBO_BEAN_INITIALIZER;
 
+/**
+ * 维护 Spring 引用名称、配置键和 {@link org.apache.dubbo.config.spring.ReferenceBean} 之间的对应关系。
+ * 把收集到的声明转换成模块可部署的引用配置。
+ */
 public class ReferenceBeanManager implements ApplicationContextAware {
+    /** 字符串常量，取值为 {@code "dubboReferenceBeanManager"}。 */
     public static final String BEAN_NAME = "dubboReferenceBeanManager";
+
+    /** 记录 ReferenceBeanManager 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     // reference key -> reference bean names
+    /** 服务引用键映射表的索引，映射类型为 {@code ConcurrentMap<String, CopyOnWriteArrayList<String>>}。 */
     private ConcurrentMap<String, CopyOnWriteArrayList<String>> referenceKeyMap = new ConcurrentHashMap<>();
 
     // reference alias -> reference bean name
+    /** {@code referenceAliasMap}的索引，映射类型为 {@code ConcurrentMap<String, String>}。 */
     private ConcurrentMap<String, String> referenceAliasMap = new ConcurrentHashMap<>();
 
     // reference bean name -> ReferenceBean
+    /** 服务引用Bean对象映射表的索引，映射类型为 {@code ConcurrentMap<String, ReferenceBean>}。 */
     private ConcurrentMap<String, ReferenceBean> referenceBeanMap = new ConcurrentHashMap<>();
 
     // reference key -> ReferenceConfig instance
+    /** 服务引用配置映射表的索引，映射类型为 {@code ConcurrentMap<String, ReferenceConfig>}。 */
     private ConcurrentMap<String, ReferenceConfig> referenceConfigMap = new ConcurrentHashMap<>();
 
+    /** Spring应用上下文。由 {@link #setApplicationContext} 更新的状态。 */
     private ApplicationContext applicationContext;
+
+    /** 初始化标志。由 {@link #prepareReferenceBeans} 更新的状态。 */
     private volatile boolean initialized = false;
+
+    /** 模块作用域模型。由 {@link #prepareReferenceBeans} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 添加服务引用。内部调用 {@link #getReferenceKeyByBeanName}。
+     *
+     * @param referenceBean 服务引用Bean对象
+     */
     public void addReference(ReferenceBean referenceBean) throws Exception {
         String referenceBeanName = referenceBean.getId();
         Assert.notEmptyString(referenceBeanName, "The id of ReferenceBean cannot be empty");
@@ -101,6 +122,11 @@ public class ReferenceBeanManager implements ApplicationContextAware {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code referenceKeyMap.entrySet}。
+     *
+     * @param referenceBeanName 服务引用Bean对象名称
+     */
     private String getReferenceKeyByBeanName(String referenceBeanName) {
         Set<Map.Entry<String, CopyOnWriteArrayList<String>>> entries = referenceKeyMap.entrySet();
         for (Map.Entry<String, CopyOnWriteArrayList<String>> entry : entries) {
@@ -111,6 +137,11 @@ public class ReferenceBeanManager implements ApplicationContextAware {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code list.addIfAbsent}。
+     *
+     * @param referenceKey 服务引用键
+     */
     public void registerReferenceKeyAndBeanName(String referenceKey, String referenceBeanNameOrAlias) {
         CopyOnWriteArrayList<String> list = ConcurrentHashMapUtils.computeIfAbsent(
                 referenceKeyMap, referenceKey, (key) -> new CopyOnWriteArrayList<>());
@@ -120,30 +151,54 @@ public class ReferenceBeanManager implements ApplicationContextAware {
         }
     }
 
+    /**
+     * 内部调用 {@link #transformName}。
+     */
     public ReferenceBean getById(String referenceBeanNameOrAlias) {
         String referenceBeanName = transformName(referenceBeanNameOrAlias);
         return referenceBeanMap.get(referenceBeanName);
     }
 
     // convert reference name/alias to referenceBeanName
+    /**
+     * 相关处理委托给 {@code referenceAliasMap.getOrDefault}。
+     */
     private String transformName(String referenceBeanNameOrAlias) {
         return referenceAliasMap.getOrDefault(referenceBeanNameOrAlias, referenceBeanNameOrAlias);
     }
 
+    /**
+     * 相关处理委托给 {@code referenceKeyMap.getOrDefault}。
+     *
+     * @param key 键
+     */
     public List<String> getBeanNamesByKey(String key) {
         return Collections.unmodifiableList(referenceKeyMap.getOrDefault(key, new CopyOnWriteArrayList<>()));
     }
 
+    /**
+     * 新建并返回 {@code HashSet}。读取引用集合。
+     *
+     * @return 引用集合
+     */
     public Collection<ReferenceBean> getReferences() {
         return new HashSet<>(referenceBeanMap.values());
     }
 
+    /**
+     * 设置Spring应用上下文。
+     *
+     * @param applicationContext Spring应用上下文
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
     }
 
     /**
+     * 其中读取引用集合的步骤交给 {@link #getReferences}。
+     *
      * Initialize all reference beans, call at Dubbo starting
      *
      * @throws Exception
@@ -158,6 +213,8 @@ public class ReferenceBeanManager implements ApplicationContextAware {
     }
 
     /**
+     * 根据引用 Bean 的属性初始化或关联 ReferenceConfig。惰性代理随后从这份配置取得调用目标。
+     *
      * NOTE: This method should only call after all dubbo config beans and all property resolvers is loaded.
      *
      * @param referenceBean

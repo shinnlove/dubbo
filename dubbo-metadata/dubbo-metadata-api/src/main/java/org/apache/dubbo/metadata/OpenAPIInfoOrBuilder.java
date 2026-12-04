@@ -16,12 +16,17 @@
  */
 package org.apache.dubbo.metadata;
 
+/**
+ * 服务元数据的接口。承接 {@code com.google.protobuf.MessageOrBuilder} 的约定。
+ */
 public interface OpenAPIInfoOrBuilder
         extends
         // @@protoc_insertion_point(interface_extends:org.apache.dubbo.metadata.OpenAPIInfo)
         com.google.protobuf.MessageOrBuilder {
 
     /**
+     * 读取定义。
+     *
      * <pre>
      * The OpenAPI definition.
      * </pre>
@@ -32,6 +37,8 @@ public interface OpenAPIInfoOrBuilder
     String getDefinition();
 
     /**
+     * 读取定义字节数据。
+     *
      * <pre>
      * The OpenAPI definition.
      * </pre>

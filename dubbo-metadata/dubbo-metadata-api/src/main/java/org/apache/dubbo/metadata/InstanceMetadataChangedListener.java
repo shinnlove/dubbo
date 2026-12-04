@@ -16,8 +16,13 @@
  */
 package org.apache.dubbo.metadata;
 
+/**
+ * 服务元数据的接口。实现者通过 {@code onEvent} 参与处理。
+ */
 public interface InstanceMetadataChangedListener {
     /**
+     * 处理事件。
+     *
      * Call when metadata in provider side update <p/>
      * Used to notify consumer to update metadata of ServiceInstance
      *
@@ -26,8 +31,12 @@ public interface InstanceMetadataChangedListener {
     void onEvent(String metadata);
 
     /**
+     * 返回路径中使用 {@code msg} 作为结果。
+     *
      * Echo test
      * Used to check consumer still online
+     *
+     * @param msg 消息
      */
     default String echo(String msg) {
         return msg;

@@ -28,6 +28,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * Spring Boot 集成中的 {@code DubboHealthIndicatorAutoConfiguration}。
+ * 可从 {@code dubboHealthIndicator} 查看具体处理。
+ *
  * Dubbo {@link DubboHealthIndicator} Auto Configuration
  *
  * @see HealthIndicator
@@ -42,6 +45,9 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(DubboHealthIndicatorProperties.class)
 public class DubboHealthIndicatorAutoConfiguration {
 
+    /**
+     * 新建并返回 {@code DubboHealthIndicator}。
+     */
     @Bean
     @ConditionalOnMissingBean
     public DubboHealthIndicator dubboHealthIndicator() {

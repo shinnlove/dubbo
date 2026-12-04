@@ -59,16 +59,22 @@ import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 
 /**
+ * 经典 dubbo 协议在消费者一侧的端点调用器。它已经对应选中的提供者地址，接下来只需选连接、计算剩余时间并发出请求。
+ *
  * DubboInvoker
  */
 public class DubboInvoker<T> extends AbstractInvoker<T> {
 
+    /** 由 {@link #destroy} 关闭的{@code ClientsProvider}。 */
     private final ClientsProvider clientsProvider;
 
+    /** 下标。 */
     private final AtomicPositiveInteger index = new AtomicPositiveInteger();
 
+    /** 由 {@link #destroy} 加锁的{@code ReentrantLock}。 */
     private final ReentrantLock destroyLock = new ReentrantLock();
 
+    /** 候选调用器集合。 */
     private final Set<Invoker<?>> invokers;
 
     private final int serverShutdownTimeout;
@@ -76,10 +82,23 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
     private static final boolean setFutureWhenSync = Boolean.parseBoolean(SystemPropertyConfigUtils.getSystemProperty(
             CommonConstants.ThirdPartyProperty.SET_FUTURE_IN_SYNC_MODE, "true"));
 
+    /**
+     * 沿用本类的构造流程，以 {@code serviceType, url, clientsProvider, null} 作为委托参数。
+     *
+     * @param serviceType 服务接口类型
+     * @param url 本次操作使用的 URL
+     */
     public DubboInvoker(Class<T> serviceType, URL url, ClientsProvider clientsProvider) {
         this(serviceType, url, clientsProvider, null);
     }
 
+    /**
+     * 构造时保存{@code clientsProvider}、候选调用器集合。
+     *
+     * @param serviceType 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @param invokers 候选调用器集合
+     */
     public DubboInvoker(Class<T> serviceType, URL url, ClientsProvider clientsProvider, Set<Invoker<?>> invokers) {
         super(serviceType, url, new String[] {INTERFACE_KEY, GROUP_KEY, TOKEN_KEY});
         this.clientsProvider = clientsProvider;
@@ -87,6 +106,14 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
         this.serverShutdownTimeout = ConfigurationUtils.getServerShutdownTimeout(getUrl().getScopeModel());
     }
 
+    /**
+     * 从关联的客户端中选择连接，把路径、版本和超时等信息放进本次调用。时间预算耗尽时提前返回。
+     * 单向请求走 send，双向请求用 request 建立应答 Future。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#doInvoke
+     */
     @Override
     protected Result doInvoke(final Invocation invocation) throws Throwable {
         RpcInvocation inv = (RpcInvocation) invocation;
@@ -113,6 +140,7 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
                     timeout <= 0 ? "failure" : "success",
                     timeout <= 0 ? "TIMEOUT" : "",
                     RpcDiagnostics.fields("timeoutMillis", timeout, "timeoutSource", timeoutSource));
+            // 上游留下的时间预算已经用完，直接结束此次尝试，避免继续发包。
             if (timeout <= 0) {
                 return AsyncRpcResult.newDefaultAsyncResult(
                         new RpcException(
@@ -147,15 +175,18 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
             if (payload != null) {
                 request.setPayload(payload);
             }
+            // 交换层 Request 携带请求 ID，业务方法与参数仍保存在 RpcInvocation。
             request.setData(inv);
             request.setVersion(Version.getProtocolVersion());
 
             if (isOneway) {
                 boolean isSent = getUrl().getMethodParameter(methodName, Constants.SENT_KEY, false);
                 request.setTwoWay(false);
+                // 单向请求只发消息。isSent 控制是否等本端发送动作完成。
                 currentClient.send(request, isSent);
                 return AsyncRpcResult.newDefaultAsyncResult(invocation);
             } else {
+                // 双向请求需要等待同一请求 ID 的应答，因此走 request 而不是只调用 send。
                 request.setTwoWay(true);
                 ExecutorService executor = getCallbackExecutor(getUrl(), inv);
                 CompletableFuture<AppResponse> appResponseFuture =
@@ -185,6 +216,12 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
         }
     }
 
+    /**
+     * 判断可用状态条件是否成立。{@code !super.isAvailable()} 成立时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         if (!super.isAvailable()) {
@@ -199,6 +236,11 @@ public class DubboInvoker<T> extends AbstractInvoker<T> {
         return false;
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#destroy
+     */
     @Override
     public void destroy() {
         // in order to avoid closing a client multiple times, a counter is used in case of connection per jvm, every

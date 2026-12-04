@@ -42,6 +42,9 @@ import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.web.client.RestTemplate;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.actuate.autoconfigure.DubboEndpointAutoConfiguration} 的测试。
+ * 可从 {@code testShutdown} 查看测试输入和断言。
+ *
  * {@link DubboEndpointAutoConfiguration} Test
  *
  * @since 2.7.0
@@ -79,32 +82,43 @@ import org.springframework.web.client.RestTemplate;
 @Ignore
 public class DubboEndpointAutoConfigurationTest {
 
+    /** 从测试用 Spring 容器注入的 {@code DubboEndpoint}。 */
     @Autowired
     private DubboEndpoint dubboEndpoint;
 
+    /** 从测试用 Spring 容器注入的 {@code DubboConfigsMetadata}。 */
     @Autowired
     private DubboConfigsMetadata dubboConfigsMetadata;
 
+    /** 从测试用 Spring 容器注入的 {@code DubboPropertiesMetadata}。 */
     @Autowired
     private DubboPropertiesMetadata dubboProperties;
 
+    /** 从测试用 Spring 容器注入的 {@code DubboReferencesMetadata}。 */
     @Autowired
     private DubboReferencesMetadata dubboReferencesMetadata;
 
+    /** 从测试用 Spring 容器注入的 {@code DubboServicesMetadata}。 */
     @Autowired
     private DubboServicesMetadata dubboServicesMetadata;
 
+    /** 从测试用 Spring 容器注入的 {@code DubboShutdownMetadata}。 */
     @Autowired
     private DubboShutdownMetadata dubboShutdownMetadata;
 
+    /** 测试中创建并持有的 {@code RestTemplate} 实例。 */
     private RestTemplate restTemplate = new RestTemplate();
 
+    /** 从测试用 Spring 容器注入的 {@code ObjectMapper}。 */
     @Autowired
     private ObjectMapper objectMapper;
 
     @Value("http://127.0.0.1:${local.management.port}${management.contextPath:}")
     private String actuatorBaseURL;
 
+    /**
+     * 核对 {@code shutdownCounts.get("references")} 的结果，预期为 {@code 0}。
+     */
     @Test
     public void testShutdown() throws Exception {
 
@@ -118,6 +132,9 @@ public class DubboEndpointAutoConfigurationTest {
         Assert.assertEquals(0, shutdownCounts.get("references"));
     }
 
+    /**
+     * 验证 {@code beansMetadata.isEmpty()} 为假。
+     */
     @Test
     public void testConfigs() {
 
@@ -155,6 +172,9 @@ public class DubboEndpointAutoConfigurationTest {
         Assert.assertFalse(beansMetadata.isEmpty());
     }
 
+    /**
+     * 核对 {@code demoServiceMeta.get("version")} 的结果，预期为 {@code "1.0.0"}。
+     */
     @Test
     public void testServices() {
 
@@ -168,6 +188,9 @@ public class DubboEndpointAutoConfigurationTest {
         Assert.assertEquals("1.0.0", demoServiceMeta.get("version"));
     }
 
+    /**
+     * 验证 {@code references.isEmpty()} 为真。
+     */
     @Test
     public void testReferences() {
 
@@ -176,6 +199,9 @@ public class DubboEndpointAutoConfigurationTest {
         Assert.assertTrue(references.isEmpty());
     }
 
+    /**
+     * 核对 {@code properties.get("dubbo.scan.basePackages")} 的结果，预期为 {@code "org.apache.dubbo.spring.boot.actuate.autoconfigure"}。
+     */
     @Test
     public void testProperties() {
 
@@ -205,16 +231,30 @@ public class DubboEndpointAutoConfigurationTest {
         testHttpEndpoint("/dubbo/properties", dubboProperties::properties);
     }
 
+    /**
+     * 相关处理委托给 {@code objectMapper.writeValueAsString}。
+     */
     private void testHttpEndpoint(String actuatorURI, Supplier<Map> resultsSupplier) throws JsonProcessingException {
         String actuatorURL = actuatorBaseURL + actuatorURI;
         String response = restTemplate.getForObject(actuatorURL, String.class);
         Assert.assertEquals(objectMapper.writeValueAsString(resultsSupplier.get()), response);
     }
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code DemoService}。可从 {@code sayHello} 访问这个对象。
+     */
     interface DemoService {
+        /**
+         * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param name 名称
+         */
         String sayHello(String name);
     }
 
+    /**
+     * 测试使用的 {@code DefaultDemoService}，以 {@link org.apache.dubbo.spring.boot.actuate.autoconfigure.DubboEndpointAutoConfigurationTest.DemoService} 作为协作契约。
+     */
     @DubboService(
             version = "${dubbo.service.version}",
             application = "${dubbo.application.id}",
@@ -222,6 +262,11 @@ public class DubboEndpointAutoConfigurationTest {
             registry = "${dubbo.registry.id}")
     static class DefaultDemoService implements DemoService {
 
+        /**
+         * 返回路径中使用 {@code "Hello, " + name + " (from Spring Boot)"} 作为结果。
+         *
+         * @param name 名称
+         */
         public String sayHello(String name) {
             return "Hello, " + name + " (from Spring Boot)";
         }

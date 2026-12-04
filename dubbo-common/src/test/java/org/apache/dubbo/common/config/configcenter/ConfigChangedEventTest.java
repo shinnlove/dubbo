@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@link org.apache.dubbo.common.config.configcenter.ConfigChangedEvent} 的测试。
+ * 可从 {@code testGetter} 查看测试输入和断言。
+ *
  * {@link ConfigChangedEvent} Test
  *
  * @since 2.7.5
@@ -34,6 +37,9 @@ class ConfigChangedEventTest {
 
     private static final String CONTENT = "c";
 
+    /**
+     * 核对 {@code event.getSource()} 的结果，预期为 {@code "k,g"}。
+     */
     @Test
     void testGetter() {
 
@@ -54,6 +60,9 @@ class ConfigChangedEventTest {
         assertEquals("k,g", event.getSource());
     }
 
+    /**
+     * 本用例执行 {@code ConfigChangeType.values}。
+     */
     @Test
     void testEqualsAndHashCode() {
         for (ConfigChangeType type : ConfigChangeType.values()) {
@@ -69,6 +78,9 @@ class ConfigChangedEventTest {
         }
     }
 
+    /**
+     * 验证 {@code event.toString()} 有值。
+     */
     @Test
     void testToString() {
         ConfigChangedEvent event = new ConfigChangedEvent(KEY, GROUP, CONTENT);

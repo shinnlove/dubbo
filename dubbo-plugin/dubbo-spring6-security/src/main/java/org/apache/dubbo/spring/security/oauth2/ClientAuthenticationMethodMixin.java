@@ -22,6 +22,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+/**
+ * Spring Security 集成中的 {@code ClientAuthenticationMethodMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -31,6 +34,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class ClientAuthenticationMethodMixin {
 
+    /**
+     * 使用值 创建 {@code ClientAuthenticationMethodMixin}。
+     *
+     * @param value 值
+     */
     @JsonCreator
     public ClientAuthenticationMethodMixin(@JsonProperty("value") String value) {}
 }

@@ -17,11 +17,23 @@
 package org.apache.dubbo.metadata.store;
 
 /**
+ * 供服务元数据测试使用的 {@code RetryTestService}。可从 {@code sayHello} 访问这个对象。
+ *
  * 2018/10/26
  */
 public interface RetryTestService {
 
+    /**
+     * 测试服务的 {@code sayHello} 契约。
+     *
+     * @param input 输入
+     */
     void sayHello(String input);
 
+    /**
+     * 测试服务的 {@code getName} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @return 名称
+     */
     String getName();
 }

@@ -20,23 +20,31 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 /**
+ * Dubbo SPI 扩展加载使用的注解。可通过 {@code matches、mismatches、order} 指定相应的元数据。
+ *
  * The annotated class will only work as a wrapper when the condition matches.
  */
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Wrapper {
 
     /**
+     * 声明注解属性 {@code matches}。缺省值为 {}。
+     *
      * the extension names that need to be wrapped.
      * default is matching when this array is empty.
      */
     String[] matches() default {};
 
     /**
+     * 声明注解属性 {@code mismatches}。缺省值为 {}。
+     *
      * the extension names that need to be excluded.
      */
     String[] mismatches() default {};
 
     /**
+     * 声明注解属性 {@code order}。缺省值为 {@code 0}。
+     *
      * absolute ordering, optional
      * ascending order, smaller values will be in the front of the list.
      * @return

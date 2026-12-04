@@ -18,6 +18,9 @@ package org.apache.dubbo.config.spring6.utils;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code DemoA}，以 {@code Serializable} 作为协作契约。
+ */
 public class DemoA implements Serializable {
     private DemoB b;
 }

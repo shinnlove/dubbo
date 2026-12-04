@@ -53,9 +53,14 @@ import io.netty.handler.timeout.IdleStateHandler;
 
 import static org.apache.dubbo.remoting.http3.netty4.Constants.PIPELINE_CONFIGURATOR_KEY;
 
+/**
+ * Triple 协议调用中的 {@code Http3Exchanger}。可从 {@code init} 查看具体处理。
+ */
 public final class Http3Exchanger {
 
+    /** 记录 Http3Exchanger 的运行日志。 */
     private static final FluentLogger LOGGER = FluentLogger.of(Http3Exchanger.class);
+
     private static final boolean HAS_NETTY_HTTP3 = ClassUtils.isPresent("io.netty.handler.codec.http3.Http3");
     private static final ConcurrentHashMap<String, RemotingServer> SERVERS = new ConcurrentHashMap<>();
     private static final Map<String, AbstractConnectionClient> CLIENTS = new ConcurrentHashMap<>(16);
@@ -66,6 +71,12 @@ public final class Http3Exchanger {
 
     private Http3Exchanger() {}
 
+    /**
+     * {@code ENABLED && !HAS_NETTY_HTTP3} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code configuration.getBoolean}。
+     *
+     * @param configuration 配置
+     */
     public static void init(Configuration configuration) {
         ENABLED = configuration.getBoolean(Constants.H3_SETTINGS_HTTP3_ENABLED, false);
         NEGOTIATION_ENABLED = configuration.getBoolean(Constants.H3_SETTINGS_HTTP3_NEGOTIATION, true);
@@ -75,10 +86,22 @@ public final class Http3Exchanger {
         }
     }
 
+    /**
+     * 判断启用条件是否成立。
+     * 判定条件为 {@code ENABLED || HAS_NETTY_HTTP3 && url.getParameter(Constants.HTTP3_KEY, false)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isEnabled(URL url) {
         return ENABLED || HAS_NETTY_HTTP3 && url.getParameter(Constants.HTTP3_KEY, false);
     }
 
+    /**
+     * 其中判断启用条件是否成立的步骤交给 {@link #isEnabled}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static RemotingServer bind(URL url) {
         if (isEnabled(url)) {
             return ConcurrentHashMapUtils.computeIfAbsent(SERVERS, url.getAddress(), addr -> {
@@ -93,6 +116,11 @@ public final class Http3Exchanger {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code ScopeModelUtil.getFrameworkModel}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static Consumer<ChannelPipeline> configServerPipeline(URL url) {
         NettyHttp3ProtocolSelectorHandler selectorHandler =
                 new NettyHttp3ProtocolSelectorHandler(url, ScopeModelUtil.getFrameworkModel(url.getScopeModel()));
@@ -111,6 +139,11 @@ public final class Http3Exchanger {
         };
     }
 
+    /**
+     * 相关处理委托给 {@code CLIENTS.compute}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static AbstractConnectionClient connect(URL url) {
         return CLIENTS.compute(url.getAddress(), (address, client) -> {
             if (client == null) {
@@ -127,6 +160,11 @@ public final class Http3Exchanger {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code UrlUtils.getHeartbeat}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static Consumer<ChannelPipeline> configClientPipeline(URL url) {
         int heartbeat = UrlUtils.getHeartbeat(url);
         int closeTimeout = UrlUtils.getCloseTimeout(url);
@@ -137,6 +175,9 @@ public final class Http3Exchanger {
         };
     }
 
+    /**
+     * {@code SERVERS.isEmpty()} 成立时直接结束处理。执行期间清空 {@code SERVERS}。
+     */
     public static void close() {
         if (SERVERS.isEmpty()) {
             return;

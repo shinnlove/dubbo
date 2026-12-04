@@ -33,6 +33,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_SHUTDOWN_HOOK;
 
 /**
+ * 保存Dubbo 配置所需的应用作用域模型、已注册、销毁标志。
+ *
  * The shutdown hook thread to do the cleanup stuff.
  * This is a singleton in order to ensure there is only one shutdown hook registered.
  * Because {@link ApplicationShutdownHooks} use {@link java.util.IdentityHashMap}
@@ -40,16 +42,22 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILE
  */
 public class DubboShutdownHook extends Thread {
 
+    /** 记录 DubboShutdownHook 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(DubboShutdownHook.class);
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
     /**
+     * 已注册。
+     *
      * Has it already been registered or not?
      */
     private final AtomicBoolean registered = new AtomicBoolean(false);
 
     /**
+     * 销毁标志。
+     *
      * Has it already been destroyed or not?
      */
     private final AtomicBoolean destroyed = new AtomicBoolean(false);
@@ -59,6 +67,11 @@ public class DubboShutdownHook extends Thread {
      */
     private final boolean ignoreListenShutdownHook;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DubboShutdownHook(ApplicationModel applicationModel) {
         super("DubboShutdownHook");
         this.applicationModel = applicationModel;
@@ -71,6 +84,9 @@ public class DubboShutdownHook extends Thread {
         }
     }
 
+    /**
+     * 内部调用 {@link #doDestroy}。
+     */
     @Override
     public void run() {
 
@@ -83,6 +99,9 @@ public class DubboShutdownHook extends Thread {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ConfigurationUtils.setExpectedShutdownTime}。
+     */
     private void doDestroy() {
         int timeout = ConfigurationUtils.getServerShutdownTimeout(applicationModel);
         ConfigurationUtils.setExpectedShutdownTime(System.currentTimeMillis() + timeout);
@@ -144,6 +163,8 @@ public class DubboShutdownHook extends Thread {
     }
 
     /**
+     * 相关处理委托给 {@code registered.compareAndSet}。
+     *
      * Register the ShutdownHook
      */
     public void register() {
@@ -159,6 +180,8 @@ public class DubboShutdownHook extends Thread {
     }
 
     /**
+     * 相关处理委托给 {@code registered.compareAndSet}。
+     *
      * Unregister the ShutdownHook
      */
     public void unregister() {
@@ -179,6 +202,11 @@ public class DubboShutdownHook extends Thread {
         }
     }
 
+    /**
+     * 读取已注册。判定条件为 {@code registered.get()}。
+     *
+     * @return 已注册
+     */
     public boolean getRegistered() {
         return registered.get();
     }

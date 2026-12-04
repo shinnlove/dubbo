@@ -23,14 +23,26 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * Dubbo URL 参数模型中的 {@code URLPlainParam}。
+ * 承接 {@link org.apache.dubbo.common.url.component.URLParam} 的约定。
+ *
  * Act like URLParam, will not use DynamicParamTable to compress parameters,
  * which can support serializer serialization and deserialization.
  * DynamicParamTable is environment hard related.
  */
 public class URLPlainParam extends URLParam implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 4722019979665434393L;
 
+    /**
+     * 使用键、值、{@code extraParams} 创建 {@code URLPlainParam}。
+     *
+     * @param key 键
+     * @param value 值
+     * @param methodParameters 方法参数集合
+     * @param rawParam 原始内容参数
+     */
     protected URLPlainParam(
             BitSet key,
             int[] value,
@@ -41,6 +53,11 @@ public class URLPlainParam extends URLParam implements Serializable {
         this.enableCompressed = false;
     }
 
+    /**
+     * 相关处理委托给 {@code urlParam.getParameters}。
+     *
+     * @param urlParam URL参数
+     */
     public static URLPlainParam toURLPlainParam(URLParam urlParam) {
         Map<String, String> params = Collections.unmodifiableMap(new HashMap<>(urlParam.getParameters()));
         return new URLPlainParam(

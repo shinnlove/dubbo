@@ -28,13 +28,22 @@ import org.springframework.beans.factory.config.DependencyDescriptor;
 import org.springframework.core.log.LogMessage;
 
 /**
+ * Spring 容器中的服务配置中的解析器。
+ *
  * Base class for resolvers that support autowiring related to an
  * {@link Element}.
  */
 abstract class AutowiredElementResolver {
 
+    /** 日志记录器。 */
     private final Log logger = LogFactory.getLog(getClass());
 
+    /**
+     * 相关处理委托给 {@code beanFactory.registerDependentBean}。
+     *
+     * @param beanFactory Spring容器
+     * @param beanName Bean名称
+     */
     protected final void registerDependentBeans(
             ConfigurableBeanFactory beanFactory, String beanName, Set<String> autowiredBeanNames) {
 
@@ -48,6 +57,9 @@ abstract class AutowiredElementResolver {
     }
 
     /**
+     * Spring 容器中的服务配置中的 {@code ShortcutDependencyDescriptor}。
+     * 承接 {@code DependencyDescriptor} 的约定。主要处理入口为 {@code resolveShortcut}。
+     *
      * {@link DependencyDescriptor} that supports shortcut bean resolution.
      */
     @SuppressWarnings("serial")
@@ -55,14 +67,26 @@ abstract class AutowiredElementResolver {
 
         private final String shortcut;
 
+        /** 必填标志类型。 */
         private final Class<?> requiredType;
 
+        /**
+         * 构造时保存{@code shortcut}、必填标志类型。
+         *
+         * @param original 原始
+         * @param requiredType 必填标志类型
+         */
         public ShortcutDependencyDescriptor(DependencyDescriptor original, String shortcut, Class<?> requiredType) {
             super(original);
             this.shortcut = shortcut;
             this.requiredType = requiredType;
         }
 
+        /**
+         * 结果取自 {@code beanFactory.getBean(this.shortcut, this.requiredType)}。
+         *
+         * @param beanFactory Spring容器
+         */
         @Override
         public Object resolveShortcut(BeanFactory beanFactory) {
             return beanFactory.getBean(this.shortcut, this.requiredType);

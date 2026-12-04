@@ -20,14 +20,24 @@ import org.apache.dubbo.config.spring.api.Box;
 import org.apache.dubbo.config.spring.api.DemoService;
 
 /**
+ * 测试使用的 {@code UnserializableBoxDemoServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ *
  * DemoServiceImpl
  */
 public class UnserializableBoxDemoServiceImpl implements DemoService {
 
+    /**
+     * 返回路径中使用 {@code "say:" + name} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayName(String name) {
         return "say:" + name;
     }
 
+    /**
+     * 新建并返回 {@code UnserializableBox}。
+     */
     public Box getBox() {
         return new UnserializableBox();
     }

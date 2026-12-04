@@ -35,9 +35,18 @@ import static org.apache.dubbo.metrics.model.key.MetricsKey.STORE_PROVIDER_METAD
 import static org.apache.dubbo.metrics.model.key.MetricsKey.STORE_PROVIDER_METADATA_SUCCEED;
 
 /**
+ * 服务元数据中的 {@code MetadataEvent}。
+ * 承接 {@link org.apache.dubbo.metrics.event.TimeCounterEvent} 的约定。
+ *
  * Registry related events
  */
 public class MetadataEvent extends TimeCounterEvent {
+    /**
+     * 使用应用作用域模型、类型包装器 创建 {@code MetadataEvent}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param typeWrapper 类型包装器
+     */
     public MetadataEvent(ApplicationModel applicationModel, TypeWrapper typeWrapper) {
         super(applicationModel, typeWrapper);
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();
@@ -48,6 +57,11 @@ public class MetadataEvent extends TimeCounterEvent {
         }
     }
 
+    /**
+     * 构造 {@code MetadataEvent} 并返回给调用方。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static MetadataEvent toPushEvent(ApplicationModel applicationModel) {
         return new MetadataEvent(
                 applicationModel,
@@ -58,6 +72,11 @@ public class MetadataEvent extends TimeCounterEvent {
                         METADATA_PUSH_METRIC_NUM_FAILED));
     }
 
+    /**
+     * 转换为订阅事件。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static MetadataEvent toSubscribeEvent(ApplicationModel applicationModel) {
         return new MetadataEvent(
                 applicationModel,
@@ -68,6 +87,12 @@ public class MetadataEvent extends TimeCounterEvent {
                         METADATA_SUBSCRIBE_METRIC_NUM_FAILED));
     }
 
+    /**
+     * 转换为服务订阅事件。相关处理委托给 {@code metadataEvent.putAttachment}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param serviceKey 服务键
+     */
     public static MetadataEvent toServiceSubscribeEvent(ApplicationModel applicationModel, String serviceKey) {
         MetadataEvent metadataEvent = new MetadataEvent(
                 applicationModel,

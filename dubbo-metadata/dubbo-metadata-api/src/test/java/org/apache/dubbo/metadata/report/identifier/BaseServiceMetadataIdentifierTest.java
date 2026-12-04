@@ -19,6 +19,10 @@ package org.apache.dubbo.metadata.report.identifier;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metadata.report.identifier.BaseServiceMetadataIdentifier} 的测试。
+ * 可从 {@code getUniqueKey} 查看测试输入和断言。
+ */
 class BaseServiceMetadataIdentifierTest {
 
     private BaseServiceMetadataIdentifier baseServiceMetadataIdentifier;
@@ -31,6 +35,9 @@ class BaseServiceMetadataIdentifierTest {
         baseServiceMetadataIdentifier.serviceInterface = "BaseServiceMetadataIdentifierTest";
     }
 
+    /**
+     * 核对 {@code "metadata/BaseServiceMetadataIdentifierTest/1.0.0/test/provider/appName"} 的结果，预期为 {@code uniqueKey2}。
+     */
     @Test
     void getUniqueKey() {
         String uniqueKey = baseServiceMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY, "appName");
@@ -40,6 +47,9 @@ class BaseServiceMetadataIdentifierTest {
         Assertions.assertEquals(uniqueKey2, "metadata/BaseServiceMetadataIdentifierTest/1.0.0/test/provider/appName");
     }
 
+    /**
+     * 核对 {@code "BaseServiceMetadataIdentifierTest:1.0.0:test:provider:appName"} 的结果，预期为 {@code identifierKey}。
+     */
     @Test
     void getIdentifierKey() {
         String identifierKey = baseServiceMetadataIdentifier.getIdentifierKey("appName");

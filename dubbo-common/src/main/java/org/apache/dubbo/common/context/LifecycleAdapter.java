@@ -16,14 +16,32 @@
  */
 package org.apache.dubbo.common.context;
 
+/**
+ * Dubbo 公共组件中的适配器。承接 {@link org.apache.dubbo.common.context.Lifecycle} 的约定。
+ */
 public abstract class LifecycleAdapter implements Lifecycle {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.context.Lifecycle#initialize
+     */
     @Override
     public void initialize() throws IllegalStateException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.context.Lifecycle#start
+     */
     @Override
     public void start() throws IllegalStateException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.context.Lifecycle#destroy
+     */
     @Override
     public void destroy() throws IllegalStateException {}
 }

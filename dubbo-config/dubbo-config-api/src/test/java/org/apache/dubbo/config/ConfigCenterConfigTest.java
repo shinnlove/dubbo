@@ -33,8 +33,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.remoting.Constants.CLIENT_KEY;
 
+/**
+ * {@link org.apache.dubbo.config.ConfigCenterConfig} 的测试。
+ * 可从 {@code testPrefix} 查看测试输入和断言。
+ */
 class ConfigCenterConfigTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
@@ -43,12 +50,18 @@ class ConfigCenterConfigTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code config.getPrefixes()} 的结果，预期为 {@code Arrays.asList("dubbo.config-centers.configcenterA", "dubbo.config-center")}。
+     */
     @Test
     void testPrefix() {
         ConfigCenterConfig config = new ConfigCenterConfig();
@@ -59,6 +72,9 @@ class ConfigCenterConfigTest {
                 Arrays.asList("dubbo.config-centers.configcenterA", "dubbo.config-center"), config.getPrefixes());
     }
 
+    /**
+     * 本用例执行 {@code config.toUrl}。同时涉及 {@code config.setNamespace}。
+     */
     @Test
     void testToUrl() {
         ConfigCenterConfig config = new ConfigCenterConfig();
@@ -75,6 +91,9 @@ class ConfigCenterConfigTest {
                 config.toUrl().toFullString());
     }
 
+    /**
+     * 核对 {@code configCenter.isCheck()} 的结果，预期为 {@code false}。
+     */
     @Test
     void testOverrideConfig() {
 
@@ -107,6 +126,9 @@ class ConfigCenterConfigTest {
         DubboBootstrap.getInstance().stop();
     }
 
+    /**
+     * 核对 {@code configCenter.isCheck()} 的结果，预期为 {@code false}。
+     */
     @Test
     void testOverrideConfig2() {
 
@@ -134,6 +156,9 @@ class ConfigCenterConfigTest {
         DubboBootstrap.getInstance().stop();
     }
 
+    /**
+     * 核对 {@code configCenter.isCheck()} 的结果，预期为 {@code false}。
+     */
     @Test
     void testOverrideConfigBySystemProps() {
 
@@ -160,6 +185,10 @@ class ConfigCenterConfigTest {
         DubboBootstrap.getInstance().stop();
     }
 
+    /**
+     * 本用例执行 {@code configCenter.isCheck}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testOverrideConfigByDubboProps() {
 
@@ -200,6 +229,9 @@ class ConfigCenterConfigTest {
         }
     }
 
+    /**
+     * 核对 {@code configCenter.isCheck()} 的结果，预期为 {@code false}。
+     */
     @Test
     void testOverrideConfigBySystemPropsWithId() {
 
@@ -227,6 +259,10 @@ class ConfigCenterConfigTest {
         DubboBootstrap.getInstance().stop();
     }
 
+    /**
+     * 本用例执行 {@code configCenter.isCheck}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testOverrideConfigByDubboPropsWithId() {
 
@@ -268,6 +304,9 @@ class ConfigCenterConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code metaData.size}。同时涉及 {@code configCenter.getMetaData}。
+     */
     @Test
     void testMetaData() {
         ConfigCenterConfig configCenter = new ConfigCenterConfig();
@@ -275,6 +314,9 @@ class ConfigCenterConfigTest {
         Assertions.assertEquals(0, metaData.size(), "Expect empty metadata but found: " + metaData);
     }
 
+    /**
+     * 核对 {@code StringUtils.parseParameters(encodedParametersStr).size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testParameters() {
         ConfigCenterConfig cc = new ConfigCenterConfig();
@@ -293,6 +335,9 @@ class ConfigCenterConfigTest {
                 0, StringUtils.parseParameters(encodedParametersStr).size());
     }
 
+    /**
+     * 核对 {@code attributes.get("refreshed")} 的结果，预期为 {@code null}。
+     */
     @Test
     void testAttributes() {
         ConfigCenterConfig cc = new ConfigCenterConfig();
@@ -307,6 +352,9 @@ class ConfigCenterConfigTest {
         Assertions.assertEquals(null, attributes.get("refreshed"));
     }
 
+    /**
+     * 核对 {@code cc.getPassword()} 的结果，预期为 {@code "pass123"}。
+     */
     @Test
     void testSetAddress() {
         String address = ZookeeperRegistryCenterConfig.getConnectionAddress();

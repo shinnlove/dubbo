@@ -55,15 +55,26 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.GenericHttp2ServerTransportListener} 的测试。
+ * 可从 {@code releasesRejectedDataWithoutWaitingForClose} 查看测试输入和断言。
+ *
  * Tests ownership of DATA bodies across the server executor boundary.
  *
  * @date 2026-11-10
  */
 class GenericHttp2ServerTransportListenerTest {
+    /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
     private final FrameworkModel framework = new FrameworkModel();
+
+    /** 由 {@link #deliversWebSocketFinalFragmentWithoutClosingStream} 更新的状态。 */
     private TestListener listener;
+
+    /** 由 {@link #releasesSilentlyDiscardedDataOnClose} 更新的状态。 */
     private CountingInput input;
 
+    /**
+     * 用例结束后调用 {@code listener.close}，完成测试清理。
+     */
     @AfterEach
     void tearDown() throws IOException {
         if (listener != null) {
@@ -75,6 +86,9 @@ class GenericHttp2ServerTransportListenerTest {
         framework.destroy();
     }
 
+    /**
+     * 本用例执行 {@code pool.awaitTermination}。同时涉及 {@code pool.execute}。
+     */
     @Test
     void releasesRejectedDataWithoutWaitingForClose() throws Exception {
         CountDownLatch running = new CountDownLatch(1);
@@ -110,6 +124,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code listener.close}。同时涉及 {@code pool.shutdown}。
+     */
     @Test
     void releasesSilentlyDiscardedDataOnClose() throws Exception {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1));
@@ -122,6 +139,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code listener.close}。同时涉及 {@code pool.shutdown}。
+     */
     @Test
     void releasesSilentlyDiscardedDataOnRemoteCancel() throws Exception {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1));
@@ -136,6 +156,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 核对 {@code input.closes} 的结果，预期为 {@code 0}。
+     */
     @Test
     void preservesAcceptedPartialDataUntilStreamClose() {
         initialize(Runnable::run);
@@ -149,6 +172,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 核对 {@code input.closes} 的结果，预期为 {@code 0}。
+     */
     @Test
     void queuedDataIsReleasedOnCloseBeforeExecution() {
         Queue<Runnable> queue = new ArrayDeque<>();
@@ -164,6 +190,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code listener.close}。同时涉及 {@code Unpooled.buffer}。
+     */
     @Test
     void decoderConsumesAcceptedDataExactlyOnce() {
         initialize(Runnable::run);
@@ -175,6 +204,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code listener.onData}。同时涉及 {@code listener.close}。
+     */
     @Test
     void dataAfterCloseIsReleasedWithoutEnteringDecoder() {
         initialize(Runnable::run);
@@ -184,6 +216,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code pool.shutdownNow}。同时涉及 {@code listener.onData}。
+     */
     @Test
     void closeDuringDataCallbackDefersPendingCleanupUntilCallbackReturns() throws Exception {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1));
@@ -211,6 +246,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code next.close}。同时涉及 {@code Unpooled.buffer}。
+     */
     @Test
     void remoteCancelDefersBufferedInputsWhileAnotherDataCallbackReadsThem() throws Exception {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1));
@@ -249,6 +287,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 核对 {@code input.closes} 的结果，预期为 {@code 0}。
+     */
     @Test
     void remoteCancelLeavesAcceptedPartialInputToDecoder() {
         initialize(Runnable::run);
@@ -261,6 +302,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code pool.shutdownNow}。同时涉及 {@code listener.onData}。
+     */
     @Test
     void closeAfterHandoffDefersInputToClosedDecoder() throws Exception {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1));
@@ -287,6 +331,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 核对 {@code messageCloses.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void preservesFrameMetadataAndOriginalMessageClose() {
         initialize(Runnable::run);
@@ -326,6 +373,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertEquals(1, messageCloses.get());
     }
 
+    /**
+     * 本用例执行 {@code listener.onData}。同时涉及 {@code listener.onMetadata}。
+     */
     @Test
     void deliversWebSocketFinalFragmentWithoutClosingStream() {
         listener = new WebSocketTestListener(framework);
@@ -336,6 +386,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 核对 {@code first.buffer.refCnt()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void buffersWebSocketFragmentsUntilFinalAndKeepsStreamReusable() {
         listener = new WebSocketTestListener(framework);
@@ -354,21 +407,39 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 测试使用的 {@code FragmentInput}，以 {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.GenericHttp2ServerTransportListenerTest.CountingInput} 作为协作契约。
+     */
     private static final class FragmentInput extends CountingInput
             implements org.apache.dubbo.remoting.websocket.FinalFragment {
+        /** 保存 {@link #isFinalFragment} 返回的值。 */
         private final boolean last;
 
+        /**
+         * 构造时保存末项。
+         *
+         * @param last 末项
+         * @param data 数据
+         */
         FragmentInput(boolean last, byte[] data) {
             super(Unpooled.wrappedBuffer(data));
             this.last = last;
         }
 
+        /**
+         * 读取末项。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isFinalFragment() {
             return last;
         }
     }
 
+    /**
+     * 核对 {@code closes.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void closesOriginalMessageOnceEvenWhenCloseThrows() {
         initialize(Runnable::run);
@@ -408,6 +479,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertEquals(1, closes.get());
     }
 
+    /**
+     * 核对 {@code listener.dataFinalizations} 的结果，预期为 {@code 1}。
+     */
     @Test
     void listenerFailureBeforeConsumptionReleasesInputOnce() {
         initialize(Runnable::run);
@@ -420,6 +494,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code late.close}。同时涉及 {@code listener.onData}。
+     */
     @Test
     void closeCallbackCanWaitForConcurrentLateData() throws Exception {
         initialize(Runnable::run);
@@ -449,6 +526,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code other.close}，并用 {@code assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void runtimeCloseFailureDoesNotAbandonOtherPendingBodies() throws IOException {
         initialize(Runnable::run);
@@ -475,6 +555,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code queued.close}。同时涉及 {@code listener.onData}。
+     */
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void terminalCloseReleasesQueuedBodyWhileAnotherInputIsPreparing(boolean remoteCancel) throws Exception {
@@ -515,6 +598,9 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 核对 {@code listener.dataFinalizations} 的结果，预期为 {@code 1}。
+     */
     @Test
     void rejectionErrorHandlerFailureStillFinalizesData() {
         initialize(Runnable::run);
@@ -532,6 +618,9 @@ class GenericHttp2ServerTransportListenerTest {
         assertEquals(1, listener.dataFinalizations);
     }
 
+    /**
+     * 验证 {@code listener.decoded} 为空。
+     */
     @Test
     void preparationFailureClosesUndeliveredBodyExactlyOnce() {
         initialize(Runnable::run);
@@ -544,6 +633,10 @@ class GenericHttp2ServerTransportListenerTest {
         assertReleasedOnce();
     }
 
+    /**
+     * 本用例执行 {@code pool.awaitTermination}。
+     * 同时涉及 {@code Executors.newSingleThreadExecutor}。
+     */
     @Test
     void dataRacingWithCloseBeforeRegistrationIsReleased() throws Exception {
         ExecutorService pool = Executors.newSingleThreadExecutor();
@@ -567,32 +660,63 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 将 {@code new TestListener(framework, executor)} 保存到字段 {@code listener}。
+     *
+     * @param executor 执行器
+     */
     private void initialize(Executor executor) {
         listener = new TestListener(framework, executor);
         listener.onMetadata(mock(Http2Header.class));
     }
 
+    /**
+     * 相关处理委托给 {@code input.buffer.refCnt}。
+     */
     private void assertReleasedOnce() {
         assertEquals(0, input.buffer.refCnt());
         assertEquals(1, input.closes);
     }
 
+    /**
+     * 测试使用的 {@code CountingInput}，以 {@code ByteBufInputStream} 作为协作契约。
+     */
     private static class CountingInput extends ByteBufInputStream {
+        /** 测试使用的缓冲区。 */
         private final ByteBuf buffer;
+
         private int closes;
         private Runnable afterClose;
+
+        /** 测试使用的读已启动。 */
         private CountDownLatch readStarted;
+
         private CountDownLatch resumeRead;
 
+        /**
+         * 沿用本类的构造流程，以 {@code Unpooled.buffer().writeShort(0)} 作为委托参数。
+         */
         CountingInput() {
             this(Unpooled.buffer().writeShort(0));
         }
 
+        /**
+         * 构造时保存缓冲区。
+         *
+         * @param buffer 缓冲区
+         */
         private CountingInput(ByteBuf buffer) {
             super(buffer, true);
             this.buffer = buffer;
         }
 
+        /**
+         * 相关处理委托给 {@code readStarted.countDown}。
+         *
+         * @param bytes 字节数据
+         * @param offset 偏移量
+         * @param length 长度
+         */
         @Override
         public int read(byte[] bytes, int offset, int length) throws IOException {
             if (readStarted != null) {
@@ -607,6 +731,9 @@ class GenericHttp2ServerTransportListenerTest {
             return super.read(bytes, offset, length);
         }
 
+        /**
+         * 执行期间关闭 {@code super}。
+         */
         @Override
         public void close() throws IOException {
             closes++;
@@ -615,50 +742,101 @@ class GenericHttp2ServerTransportListenerTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code WebSocketTestListener}，以 {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.GenericHttp2ServerTransportListenerTest.TestListener} 作为协作契约。
+     */
     private static final class WebSocketTestListener extends TestListener {
+        /**
+         * 将 {@code framework, Runnable::run} 传给父类构造器。
+         *
+         * @param framework 框架
+         */
         WebSocketTestListener(FrameworkModel framework) {
             super(framework, Runnable::run);
         }
 
+        /**
+         * 新建并返回 {@code org.apache.dubbo.remoting.websocket.FinalFragmentStreamingDecoder}。
+         */
         @Override
         protected StreamingDecoder newStreamingDecoder() {
             return new org.apache.dubbo.remoting.websocket.FinalFragmentStreamingDecoder();
         }
     }
 
+    /**
+     * 测试使用的 {@code TestListener}，以 {@link org.apache.dubbo.rpc.protocol.tri.websocket.DefaultWebSocketServerTransportListener} 作为协作契约。
+     */
     private static class TestListener
             extends org.apache.dubbo.rpc.protocol.tri.websocket.DefaultWebSocketServerTransportListener {
+        /** 测试使用的数据执行器。 */
         private Executor dataExecutor;
+
         private byte[] decoded;
         private CountDownLatch dataPrepared;
         private CountDownLatch resumeData;
         private CountDownLatch deliveryStarted;
         private CountDownLatch resumeDelivery;
+
+        /** 由 {@link #onPrepareData} 更新的状态。 */
         private long frameId;
+
+        /** 由 {@link #onPrepareData} 更新的状态。 */
         private boolean endStream;
+
         private int dataFinalizations;
         private RuntimeException deliveryFailure;
+
+        /** 测试使用的错误失败。 */
         private RuntimeException errorFailure;
+
         private RuntimeException prepareFailure;
         private CountDownLatch inputCreated;
         private CountDownLatch resumeInput;
 
+        /**
+         * 构造时保存数据执行器。
+         *
+         * @param framework 框架
+         * @param executor 执行器
+         */
         TestListener(FrameworkModel framework, Executor executor) {
             super(mock(H2StreamChannel.class), URL.valueOf("tri://127.0.0.1:50051"), framework);
             dataExecutor = executor;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param metadata 元数据
+         */
         @Override
         protected void onBeforeMetadata(Http2Header metadata) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param metadata 元数据
+         */
         @Override
         protected void onPrepareMetadata(Http2Header metadata) {}
 
+        /**
+         * 初始化执行器。
+         *
+         * @param url 本次操作使用的 URL
+         * @param metadata 元数据
+         */
         @Override
         protected Executor initializeExecutor(URL url, Http2Header metadata) {
             return task -> dataExecutor.execute(task);
         }
 
+        /**
+         * 相关处理委托给 {@code super.newPendingInput}。
+         *
+         * @param message 消息
+         */
         @Override
         protected PendingInput newPendingInput(Http2InputMessage message) {
             PendingInput pending = super.newPendingInput(message);
@@ -674,6 +852,11 @@ class GenericHttp2ServerTransportListenerTest {
             return pending;
         }
 
+        /**
+         * 相关处理委托给 {@code message.id}。
+         *
+         * @param message 消息
+         */
         @Override
         protected void onPrepareData(Http2InputMessage message) {
             frameId = message.id();
@@ -690,6 +873,9 @@ class GenericHttp2ServerTransportListenerTest {
             if (prepareFailure != null) throw prepareFailure;
         }
 
+        /**
+         * 构造HTTP消息监听器。
+         */
         @Override
         protected HttpMessageListener buildHttpMessageListener() {
             return message -> {
@@ -729,11 +915,19 @@ class GenericHttp2ServerTransportListenerTest {
             getStreamingDecoder().request(1);
         }
 
+        /**
+         * 新建并返回 {@code GrpcStreamingDecoder}。
+         */
         @Override
         protected StreamingDecoder newStreamingDecoder() {
             return new GrpcStreamingDecoder();
         }
 
+        /**
+         * 新建并返回 {@code Http2ServerChannelObserver}。
+         *
+         * @param channel 通道
+         */
         @Override
         protected Http2ServerChannelObserver newResponseObserver(H2StreamChannel channel) {
             return new Http2ServerChannelObserver(channel);
@@ -744,6 +938,11 @@ class GenericHttp2ServerTransportListenerTest {
             dataFinalizations++;
         }
 
+        /**
+         * 处理错误。
+         *
+         * @param throwable 异常对象
+         */
         @Override
         protected void onError(Throwable throwable) {
             if (errorFailure != null) throw errorFailure;

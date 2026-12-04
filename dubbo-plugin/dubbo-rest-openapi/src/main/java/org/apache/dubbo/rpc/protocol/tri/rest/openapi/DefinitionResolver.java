@@ -62,15 +62,30 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * REST 接口的 OpenAPI 描述中的解析器。处理入口为 {@code resolve}。
+ */
 final class DefinitionResolver {
 
+    /** 记录 DefinitionResolver 的运行日志。 */
     private static final FluentLogger LOG = FluentLogger.of(DefinitionResolver.class);
 
+    /** 扩展工厂。 */
     private final ExtensionFactory extensionFactory;
+
+    /** 配置工厂。 */
     private final ConfigFactory configFactory;
+
+    /** 模式定义解析器。 */
     private final SchemaResolver schemaResolver;
+
     private final OpenAPIDefinitionResolver[] resolvers;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DefinitionResolver}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     DefinitionResolver(FrameworkModel frameworkModel) {
         extensionFactory = frameworkModel.getOrRegisterBean(ExtensionFactory.class);
         configFactory = frameworkModel.getOrRegisterBean(ConfigFactory.class);
@@ -78,6 +93,9 @@ final class DefinitionResolver {
         resolvers = extensionFactory.getExtensions(OpenAPIDefinitionResolver.class);
     }
 
+    /**
+     * 定义为空时返回 {@code null}。其中解析路径的步骤交给 {@link #resolvePath}。
+     */
     public OpenAPI resolve(ServiceMeta serviceMeta, Collection<List<Registration>> registrationsByMethod) {
         OpenAPI definition = new OpenAPIChainImpl(resolvers, openAPI -> {
                     if (StringUtils.isEmpty(openAPI.getGroup())) {
@@ -139,6 +157,11 @@ final class DefinitionResolver {
         return definition;
     }
 
+    /**
+     * 解析路径。内部调用 {@link #determineHttpMethods}。
+     *
+     * @return 条件是否成立
+     */
     private boolean resolvePath(
             String path,
             PathItem pathItem,
@@ -183,6 +206,12 @@ final class DefinitionResolver {
         return added;
     }
 
+    /**
+     * 相关处理委托给 {@code mapping.getMethodsCondition}。
+     *
+     * @param openAPI 打开API
+     * @param mapping 映射
+     */
     private Collection<String> determineHttpMethods(OpenAPI openAPI, MethodMeta meta, RequestMapping mapping) {
         Collection<String> httpMethods = null;
         MethodsCondition condition = mapping.getMethodsCondition();
@@ -200,6 +229,9 @@ final class DefinitionResolver {
         return httpMethods;
     }
 
+    /**
+     * 其中解析参数的步骤交给 {@link #resolveParameter}。
+     */
     private Operation resolveOperation(
             String path,
             HttpMethods httpMethod,
@@ -270,6 +302,11 @@ final class DefinitionResolver {
         return operation;
     }
 
+    /**
+     * 解析参数。名称为空时直接结束处理。
+     *
+     * @param httpMethod HTTP请求方法
+     */
     private void resolveParameter(HttpMethods httpMethod, Operation operation, ParameterMeta meta, boolean traverse) {
         String name = meta.getName();
         if (name == null) {
@@ -331,6 +368,13 @@ final class DefinitionResolver {
         }
     }
 
+    /**
+     * 解析请求消息体。相关处理委托给 {@code content.setSchema}。
+     *
+     * @param body 消息体
+     * @param openAPI 打开API
+     * @param mapping 映射
+     */
     private void resolveRequestBody(RequestBody body, OpenAPI openAPI, MethodMeta meta, RequestMapping mapping) {
         Collection<MediaType> mediaTypes = null;
         if (mapping.getConsumesCondition() != null) {
@@ -376,6 +420,14 @@ final class DefinitionResolver {
         }
     }
 
+    /**
+     * 解析响应。{@code httpStatus > 201 && httpStatus < 400} 成立时直接结束处理。
+     *
+     * @param httpStatusCode HTTP状态代码
+     * @param response 响应
+     * @param openAPI 打开API
+     * @param mapping 映射
+     */
     private void resolveResponse(
             String httpStatusCode, ApiResponse response, OpenAPI openAPI, MethodMeta meta, RequestMapping mapping) {
         int httpStatus = Integer.parseInt(httpStatusCode);
@@ -414,24 +466,55 @@ final class DefinitionResolver {
         }
     }
 
+    /**
+     * REST 接口的 OpenAPI 描述中的 {@code OperationContextImpl}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.AbstractContext} 的约定。
+     */
     private static final class OperationContextImpl extends AbstractContext implements OperationContext {
 
+        /**
+         * 将 {@code openAPI, schemaResolver, extensionFactory} 传给父类构造器。
+         *
+         * @param openAPI 打开API
+         * @param schemaResolver 模式定义解析器
+         * @param extensionFactory 扩展工厂
+         */
         OperationContextImpl(OpenAPI openAPI, SchemaResolver schemaResolver, ExtensionFactory extensionFactory) {
             super(openAPI, schemaResolver, extensionFactory);
         }
     }
 
+    /**
+     * REST 接口的 OpenAPI 描述中的 {@code OpenAPIChainImpl}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver.OpenAPIChain} 的约定。
+     * 主要处理入口为 {@code resolve}。
+     */
     private static final class OpenAPIChainImpl implements OpenAPIChain {
 
         private final OpenAPIDefinitionResolver[] resolvers;
+
+        /** 回退。 */
         private final Function<OpenAPI, OpenAPI> fallback;
+
         private int cursor;
 
+        /**
+         * 构造时保存{@code resolvers}、回退。
+         *
+         * @param fallback 回退
+         */
         OpenAPIChainImpl(OpenAPIDefinitionResolver[] resolvers, Function<OpenAPI, OpenAPI> fallback) {
             this.resolvers = resolvers;
             this.fallback = fallback;
         }
 
+        /**
+         * {@code cursor < resolvers.length} 成立时返回 {@code resolvers[cursor++].resolve(openAPI, serviceMeta, this)}。
+         * 相关处理委托给 {@code fallback.apply}。
+         *
+         * @param openAPI 打开API
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver.OpenAPIChain#resolve
+         */
         @Override
         public OpenAPI resolve(OpenAPI openAPI, ServiceMeta serviceMeta) {
             if (cursor < resolvers.length) {
@@ -441,17 +524,37 @@ final class DefinitionResolver {
         }
     }
 
+    /**
+     * REST 接口的 OpenAPI 描述中的 {@code OperationChainImpl}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver.OperationChain} 的约定。
+     * 主要处理入口为 {@code resolve}。
+     */
     private static final class OperationChainImpl implements OperationChain {
 
         private final OpenAPIDefinitionResolver[] resolvers;
+
+        /** 回退。 */
         private final Function<Operation, Operation> fallback;
+
         private int cursor;
 
+        /**
+         * 构造时保存{@code resolvers}、回退。
+         *
+         * @param fallback 回退
+         */
         OperationChainImpl(OpenAPIDefinitionResolver[] resolvers, Function<Operation, Operation> fallback) {
             this.resolvers = resolvers;
             this.fallback = fallback;
         }
 
+        /**
+         * {@code cursor < resolvers.length} 成立时返回 {@code resolvers[cursor++].resolve(operation, methodMeta, chain, this)}。
+         * 相关处理委托给 {@code fallback.apply}。
+         *
+         * @param chain 链
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver.OperationChain#resolve
+         */
         @Override
         public Operation resolve(Operation operation, MethodMeta methodMeta, OperationContext chain) {
             if (cursor < resolvers.length) {

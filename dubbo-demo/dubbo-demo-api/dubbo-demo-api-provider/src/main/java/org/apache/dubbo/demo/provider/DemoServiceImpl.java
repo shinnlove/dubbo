@@ -22,9 +22,20 @@ import org.apache.dubbo.rpc.RpcContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 示例服务中的 {@code DemoServiceImpl}。
+ * 承接 {@link org.apache.dubbo.api.demo.DemoService} 的约定。
+ */
 public class DemoServiceImpl implements DemoService {
+    /** 记录 DemoServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DemoServiceImpl.class);
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getServiceContext}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.api.demo.DemoService#sayHello
+     */
     @Override
     public String sayHello(String name) {
         logger.info("Hello " + name + ", request from consumer: "

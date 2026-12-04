@@ -22,16 +22,33 @@ import org.apache.dubbo.qos.api.CommandContext;
 import org.apache.dubbo.rpc.cluster.router.RouterSnapshotSwitcher;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code getEnabledRouterSnapshot} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "getEnabledRouterSnapshot",
         summary = "Get enabled Dubbo invocation level router snapshot print service list")
 public class GetEnabledRouterSnapshot implements BaseCommand {
+    /** 在 {@link #execute} 中通过 {@code getEnabledService} 访问的 {@code RouterSnapshotSwitcher}。 */
     private final RouterSnapshotSwitcher routerSnapshotSwitcher;
 
+    /**
+     * 使用框架作用域模型 创建 {@code GetEnabledRouterSnapshot}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GetEnabledRouterSnapshot(FrameworkModel frameworkModel) {
         this.routerSnapshotSwitcher = frameworkModel.getBeanFactory().getBean(RouterSnapshotSwitcher.class);
     }
 
+    /**
+     * 结果取自 {@code String.join("\n", routerSnapshotSwitcher.getEnabledService())}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         return String.join("\n", routerSnapshotSwitcher.getEnabledService());

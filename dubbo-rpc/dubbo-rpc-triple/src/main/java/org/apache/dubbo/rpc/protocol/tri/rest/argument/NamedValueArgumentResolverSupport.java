@@ -30,10 +30,21 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 
+/**
+ * 保存REST 方法参数解析所需的缓存。相关操作从 {@code resolve} 进入。
+ */
 public abstract class NamedValueArgumentResolverSupport {
 
+    /** 缓存的索引，映射类型为 {@code Map<ParameterMeta, NamedValueMeta>}。 */
     protected final Map<ParameterMeta, NamedValueMeta> cache = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * {@code type.isArray() || Collection.class.isAssignableFrom(type)} 成立时返回 {@code resolveCollectionValue(meta, request, response)}。
+     * 其中解析集合值的步骤交给 {@link #resolveCollectionValue}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     protected final Object resolve(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Class<?> type = meta.type();
         if (type.isArray() || Collection.class.isAssignableFrom(type)) {
@@ -56,6 +67,11 @@ public abstract class NamedValueArgumentResolverSupport {
         return null;
     }
 
+    /**
+     * 其中读取参数类型的步骤交给 {@link #getParamType}。
+     *
+     * @param parameter 参数
+     */
     protected final NamedValueMeta updateNamedValueMeta(ParameterMeta parameter, NamedValueMeta meta) {
         if (meta.isNameEmpty()) {
             meta.setName(parameter.getName());
@@ -75,24 +91,55 @@ public abstract class NamedValueArgumentResolverSupport {
         return meta;
     }
 
+    /**
+     * 读取参数类型。该实现固定返回 {@code null}。
+     *
+     * @return 参数类型
+     */
     protected ParamType getParamType(NamedValueMeta meta) {
         return null;
     }
 
+    /**
+     * 结果取自 {@code meta.defaultValue()}。
+     */
     protected String emptyDefaultValue(NamedValueMeta meta) {
         return meta.defaultValue();
     }
 
+    /**
+     * 解析值。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     protected abstract Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response);
 
+    /**
+     * 筛选值。
+     *
+     * @param value 值
+     */
     protected Object filterValue(Object value, NamedValueMeta meta) {
         return value;
     }
 
+    /**
+     * 解析集合值。结果取自 {@code resolveValue(meta, request, response)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return resolveValue(meta, request, response);
     }
 
+    /**
+     * 解析映射表值。其中解析值的步骤交给 {@link #resolveValue}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Object value = resolveValue(meta, request, response);
         return value instanceof Map ? value : Collections.singletonMap(meta.name(), value);

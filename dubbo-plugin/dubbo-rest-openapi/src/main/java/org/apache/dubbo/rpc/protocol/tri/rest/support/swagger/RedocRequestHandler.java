@@ -39,20 +39,38 @@ import java.util.Map;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code handler-redoc} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class RedocRequestHandler implements OpenAPIRequestHandler {
 
+    /** 字符串常量，取值为 {@code "https://cdn.redoc.ly/redoc/latest/bundles"}。 */
     private static final String DEFAULT_CDN = "https://cdn.redoc.ly/redoc/latest/bundles";
+
     private static final String INDEX_PATH = "/META-INF/resources/redoc/index.html";
 
+    /** 配置工厂。 */
     private final ConfigFactory configFactory;
 
+    /** 配置。保存 {@link #getConfig} 返回的值。 */
     private OpenAPIConfig config;
 
+    /**
+     * 使用框架作用域模型 创建 {@code RedocRequestHandler}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public RedocRequestHandler(FrameworkModel frameworkModel) {
         configFactory = frameworkModel.getOrRegisterBean(ConfigFactory.class);
     }
 
+    /**
+     * 读取配置。相关处理委托给 {@code configFactory.getGlobalConfig}。
+     *
+     * @return 配置
+     */
     private OpenAPIConfig getConfig() {
         if (config == null) {
             config = configFactory.getGlobalConfig();
@@ -65,6 +83,15 @@ public class RedocRequestHandler implements OpenAPIRequestHandler {
         return new String[] {"/redoc/{*path}"};
     }
 
+    /**
+     * {@code requestPath.equals("index")} 成立时返回 {@code handleIndex(request.parameter("group", Constants.DEFAULT_GROUP))}。
+     * 其中处理下标的步骤交给 {@link #handleIndex}。
+     *
+     * @param path 路径
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIRequestHandler#handle
+     */
     @Override
     public HttpResult<?> handle(String path, HttpRequest request, HttpResponse response) {
         String resPath = RequestUtils.getPathVariable(request, "path");
@@ -80,6 +107,11 @@ public class RedocRequestHandler implements OpenAPIRequestHandler {
         throw new HttpStatusException(HttpStatus.NOT_FOUND.getCode());
     }
 
+    /**
+     * 处理下标。其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param group 分组
+     */
     private HttpResult<?> handleIndex(String group) {
         Map<String, String> variables = new HashMap<>(4);
 

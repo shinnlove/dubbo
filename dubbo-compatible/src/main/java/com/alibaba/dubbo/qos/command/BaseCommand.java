@@ -18,11 +18,27 @@ package com.alibaba.dubbo.qos.command;
 
 import org.apache.dubbo.qos.api.CommandContext;
 
+/**
+ * QoS 管理命令的接口。实现者通过 {@code execute} 参与处理。
+ */
 @Deprecated
 public interface BaseCommand extends org.apache.dubbo.qos.api.BaseCommand {
 
+    /**
+     * 实现 {@code execute} 时以命令上下文、实参数组为输入，返回 {@code String} 类型的结果。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     */
     String execute(com.alibaba.dubbo.qos.command.CommandContext commandContext, String[] args);
 
+    /**
+     * 相关处理委托给 {@code this.execute}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     default String execute(CommandContext commandContext, String[] args) {
         return this.execute(new com.alibaba.dubbo.qos.command.CommandContext(commandContext), args);

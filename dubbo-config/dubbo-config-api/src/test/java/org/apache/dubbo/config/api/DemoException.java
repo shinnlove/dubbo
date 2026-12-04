@@ -16,22 +16,45 @@
  */
 package org.apache.dubbo.config.api;
 
+/**
+ * 测试使用的 {@code DemoException}，以 {@code Exception} 作为协作契约。
+ */
 public class DemoException extends Exception {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -8213943026163641747L;
 
+    /**
+     * 初始化 {@code DemoException}。
+     */
     public DemoException() {
         super();
     }
 
+    /**
+     * 将 {@code message, cause} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public DemoException(String message, Throwable cause) {
         super(message, cause);
     }
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public DemoException(String message) {
         super(message);
     }
 
+    /**
+     * 将 {@code cause} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     */
     public DemoException(Throwable cause) {
         super(cause);
     }

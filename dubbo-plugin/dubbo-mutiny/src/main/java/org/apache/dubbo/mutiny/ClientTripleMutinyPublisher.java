@@ -22,6 +22,9 @@ import org.apache.dubbo.rpc.protocol.tri.observer.ClientCallToObserverAdapter;
 import java.util.function.Consumer;
 
 /**
+ * org.apache.dubbo.mutiny中的 {@code ClientTripleMutinyPublisher}。
+ * 承接 {@link org.apache.dubbo.mutiny.AbstractTripleMutinyPublisher} 的约定。
+ *
  * Used in OneToMany & ManyToOne & ManyToMany in client. <br>
  * It is a Publisher for user subscriber to subscribe. <br>
  * It is a StreamObserver for responseStream. <br>
@@ -31,10 +34,18 @@ public class ClientTripleMutinyPublisher<T> extends AbstractTripleMutinyPublishe
 
     public ClientTripleMutinyPublisher() {}
 
+    /**
+     * 将 {@code onSubscribe, shutdownHook} 传给父类构造器。
+     */
     public ClientTripleMutinyPublisher(Consumer<CallStreamObserver<?>> onSubscribe, Runnable shutdownHook) {
         super(onSubscribe, shutdownHook);
     }
 
+    /**
+     * 在执行前处理启动。具体调用 {@code super.onSubscribe(clientCallToObserverAdapter)}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.CancelableStreamObserver#beforeStart
+     */
     @Override
     public void beforeStart(ClientCallToObserverAdapter<T> clientCallToObserverAdapter) {
         super.onSubscribe(clientCallToObserverAdapter);

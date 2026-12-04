@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.logger;
 
 /**
+ * 框架日志的接口。调用方可通过 {@code trace} 使用这一契约。
+ *
  * Logger interface
  * <p>
  * This interface is referred from commons-logging
@@ -24,6 +26,8 @@ package org.apache.dubbo.common.logger;
 public interface Logger {
 
     /**
+     * 实现 {@code trace} 时以消息为输入。
+     *
      * Logs a message with trace log level.
      *
      * @param msg log this message
@@ -31,6 +35,8 @@ public interface Logger {
     void trace(String msg);
 
     /**
+     * 实现 {@code trace} 时以消息、实参数组为输入。
+     *
      * Logs a message with trace log level.
      *
      * @param msg log this message
@@ -39,6 +45,8 @@ public interface Logger {
     void trace(String msg, Object... arguments);
 
     /**
+     * 实现 {@code trace} 时以{@code e}为输入。
+     *
      * Logs an error with trace log level.
      *
      * @param e log this cause
@@ -46,6 +54,8 @@ public interface Logger {
     void trace(Throwable e);
 
     /**
+     * 实现 {@code trace} 时以消息、{@code e}为输入。
+     *
      * Logs an error with trace log level.
      *
      * @param msg log this message
@@ -54,6 +64,8 @@ public interface Logger {
     void trace(String msg, Throwable e);
 
     /**
+     * 实现 {@code debug} 时以消息为输入。
+     *
      * Logs a message with debug log level.
      *
      * @param msg log this message
@@ -61,6 +73,8 @@ public interface Logger {
     void debug(String msg);
 
     /**
+     * 实现 {@code debug} 时以消息、实参数组为输入。
+     *
      * Logs a message with debug log level.
      *
      * @param msg log this message
@@ -69,6 +83,8 @@ public interface Logger {
     void debug(String msg, Object... arguments);
 
     /**
+     * 实现 {@code debug} 时以{@code e}为输入。
+     *
      * Logs an error with debug log level.
      *
      * @param e log this cause
@@ -76,6 +92,8 @@ public interface Logger {
     void debug(Throwable e);
 
     /**
+     * 实现 {@code debug} 时以消息、{@code e}为输入。
+     *
      * Logs an error with debug log level.
      *
      * @param msg log this message
@@ -84,6 +102,8 @@ public interface Logger {
     void debug(String msg, Throwable e);
 
     /**
+     * 实现 {@code info} 时以消息为输入。
+     *
      * Logs a message with info log level.
      *
      * @param msg log this message
@@ -91,6 +111,8 @@ public interface Logger {
     void info(String msg);
 
     /**
+     * 实现 {@code info} 时以消息、实参数组为输入。
+     *
      * Logs a message with info log level.
      *
      * @param msg log this message
@@ -99,6 +121,8 @@ public interface Logger {
     void info(String msg, Object... arguments);
 
     /**
+     * 实现 {@code info} 时以{@code e}为输入。
+     *
      * Logs an error with info log level.
      *
      * @param e log this cause
@@ -106,6 +130,8 @@ public interface Logger {
     void info(Throwable e);
 
     /**
+     * 实现 {@code info} 时以消息、{@code e}为输入。
+     *
      * Logs an error with info log level.
      *
      * @param msg log this message
@@ -114,6 +140,8 @@ public interface Logger {
     void info(String msg, Throwable e);
 
     /**
+     * 实现 {@code warn} 时以消息为输入。
+     *
      * Logs a message with warn log level.
      *
      * @param msg log this message
@@ -121,6 +149,8 @@ public interface Logger {
     void warn(String msg);
 
     /**
+     * 实现 {@code warn} 时以消息、实参数组为输入。
+     *
      * Logs a message with warn log level.
      *
      * @param msg log this message
@@ -129,6 +159,8 @@ public interface Logger {
     void warn(String msg, Object... arguments);
 
     /**
+     * 实现 {@code warn} 时以{@code e}为输入。
+     *
      * Logs a message with warn log level.
      *
      * @param e log this message
@@ -136,6 +168,8 @@ public interface Logger {
     void warn(Throwable e);
 
     /**
+     * 实现 {@code warn} 时以消息、{@code e}为输入。
+     *
      * Logs a message with warn log level.
      *
      * @param msg log this message
@@ -144,6 +178,8 @@ public interface Logger {
     void warn(String msg, Throwable e);
 
     /**
+     * 实现 {@code error} 时以消息为输入。
+     *
      * Logs a message with error log level.
      *
      * @param msg log this message
@@ -151,6 +187,8 @@ public interface Logger {
     void error(String msg);
 
     /**
+     * 实现 {@code error} 时以消息、实参数组为输入。
+     *
      * Logs a message with error log level.
      *
      * @param msg log this message
@@ -159,6 +197,8 @@ public interface Logger {
     void error(String msg, Object... arguments);
 
     /**
+     * 实现 {@code error} 时以{@code e}为输入。
+     *
      * Logs an error with error log level.
      *
      * @param e log this cause
@@ -166,6 +206,8 @@ public interface Logger {
     void error(Throwable e);
 
     /**
+     * 实现 {@code error} 时以消息、{@code e}为输入。
+     *
      * Logs an error with error log level.
      *
      * @param msg log this message
@@ -174,6 +216,8 @@ public interface Logger {
     void error(String msg, Throwable e);
 
     /**
+     * 判断跟踪启用条件是否成立。
+     *
      * Is trace logging currently enabled?
      *
      * @return true if trace is enabled
@@ -181,6 +225,8 @@ public interface Logger {
     boolean isTraceEnabled();
 
     /**
+     * 实现 {@code isDebugEnabled} 时返回 {@code boolean} 类型的结果。
+     *
      * Is debug logging currently enabled?
      *
      * @return true if debug is enabled
@@ -188,6 +234,8 @@ public interface Logger {
     boolean isDebugEnabled();
 
     /**
+     * 判断信息启用条件是否成立。
+     *
      * Is info logging currently enabled?
      *
      * @return true if info is enabled
@@ -195,6 +243,8 @@ public interface Logger {
     boolean isInfoEnabled();
 
     /**
+     * 实现 {@code isWarnEnabled} 时返回 {@code boolean} 类型的结果。
+     *
      * Is warn logging currently enabled?
      *
      * @return true if warn is enabled
@@ -202,6 +252,8 @@ public interface Logger {
     boolean isWarnEnabled();
 
     /**
+     * 判断错误启用条件是否成立。
+     *
      * Is error logging currently enabled?
      *
      * @return true if error is enabled

@@ -22,12 +22,28 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.lang.reflect.Type;
 
+/**
+ * 同 JVM 服务调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ParamDeepCopyUtil {
 
+    /**
+     * 结果取自 {@code copy(url, src, targetClass, null)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param targetClass 目标类
+     */
     default <T> T copy(URL url, Object src, Class<T> targetClass) {
         return copy(url, src, targetClass, null);
     }
 
+    /**
+     * 实现 {@code copy} 时以URL、{@code src}为输入，返回 {@code T} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param targetClass 目标类
+     * @param type 类型
+     */
     <T> T copy(URL url, Object src, Class<T> targetClass, Type type);
 }

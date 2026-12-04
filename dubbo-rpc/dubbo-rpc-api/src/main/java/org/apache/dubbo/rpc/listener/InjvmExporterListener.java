@@ -26,6 +26,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * RPC 调用中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.listener.ExporterListenerAdapter} 的约定。
+ *
  * The InjvmExporterListener class is an implementation of the ExporterListenerAdapter abstract class,
  * <p>
  * which is used to listen for changes to the InjvmExporter instances.
@@ -46,19 +49,24 @@ public class InjvmExporterListener extends ExporterListenerAdapter {
     /*
      * A ConcurrentHashMap to keep track of the ExporterChangeListeners registered for each service.
      */
+    /** 导出句柄变更监听器集合的索引，映射类型为 {@code Map<String, Set<ExporterChangeListener>>}。 */
     private final Map<String, Set<ExporterChangeListener>> exporterChangeListeners = new ConcurrentHashMap<>();
     /*
      * A ConcurrentHashMap to keep track of the currently exported services and their associated Exporter instances
      */
+    /** {@code exporters}的索引，映射类型为 {@code Map<String, Exporter<?>>}。 */
     private final Map<String, Exporter<?>> exporters = new ConcurrentHashMap<>();
 
     /**
+     * 通过 {@code exporters} 保留先前已登记的值。
+     *
      * Overrides the exported method to add the given exporter to the exporters ConcurrentHashMap,
      * <p>
      * and to notify all registered ExporterChangeListeners of the export event.
      *
      * @param exporter The Exporter instance that has been exported.
      * @throws RpcException If there is an error during the export process.
+     * @see org.apache.dubbo.rpc.listener.ExporterListenerAdapter#exported
      */
     @Override
     public void exported(Exporter<?> exporter) throws RpcException {
@@ -74,12 +82,15 @@ public class InjvmExporterListener extends ExporterListenerAdapter {
     }
 
     /**
+     * 通过 {@code exporters} 移除相应条目。
+     *
      * Overrides the unexported method to remove the given exporter from the exporters ConcurrentHashMap,
      * <p>
      * and to notify all registered ExporterChangeListeners of the unexport event.
      *
      * @param exporter The Exporter instance that has been unexported.
      * @throws RpcException If there is an error during the unexport process.
+     * @see org.apache.dubbo.rpc.listener.ExporterListenerAdapter#unexported
      */
     @Override
     public void unexported(Exporter<?> exporter) throws RpcException {
@@ -96,6 +107,8 @@ public class InjvmExporterListener extends ExporterListenerAdapter {
     }
 
     /**
+     * 添加导出句柄变更监听器。通过 {@code exporterChangeListeners} 保留先前已登记的值。
+     *
      * Adds an ExporterChangeListener for a specific service, and notifies the listener of the current Exporter instance
      * <p>
      * if it exists.
@@ -113,6 +126,8 @@ public class InjvmExporterListener extends ExporterListenerAdapter {
     }
 
     /**
+     * 移除导出句柄变更监听器。{@code CollectionUtils.isEmpty(listeners)} 成立时直接结束处理。
+     *
      * Removes an ExporterChangeListener for a specific service.
      *
      * @param listener    The ExporterChangeListener to remove.

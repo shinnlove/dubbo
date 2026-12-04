@@ -20,9 +20,20 @@ import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code openapi} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责REST 接口的 OpenAPI 描述。
+ */
 @Activate
 public class OpenAPIScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 初始化框架作用域模型。
+     * 具体调用 {@code frameworkModel.getBeanFactory().registerBeanDefinition(DefaultOpenAPIService.class)}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         frameworkModel.getBeanFactory().registerBeanDefinition(DefaultOpenAPIService.class);

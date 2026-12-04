@@ -17,12 +17,26 @@
 package org.apache.dubbo.validation;
 
 /**
+ * 方法参数校验的接口。调用方可通过 {@code validate} 使用这一契约。
+ *
  * Instance of validator class is an extension to perform validation on method input parameter before the actual method invocation.
  *
  */
 public interface Validator {
 
+    /**
+     * 实现 {@code validate} 时以方法名、方法的形参类型数组为输入。
+     *
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @param arguments 实参数组
+     */
     void validate(String methodName, Class<?>[] parameterTypes, Object[] arguments) throws Exception;
 
+    /**
+     * 判断支持工具条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     boolean isSupport();
 }

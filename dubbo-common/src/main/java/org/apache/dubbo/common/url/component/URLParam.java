@@ -40,6 +40,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.METHODS_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMESTAMP_KEY;
 
 /**
+ * 保存Dubbo URL 参数模型所需的原始内容参数、时间戳、{@code enableCompressed}。
+ * 相关操作从 {@code parse} 进入。
+ *
  * A class which store parameters for {@link URL}
  * <br/>
  * Using {@link DynamicParamTable} to compress common keys (i.e. side, version)
@@ -69,6 +72,8 @@ public class URLParam {
     private static final int ADD_PARAMETER_ON_MOVE_THRESHOLD = 1;
 
     /**
+     * 原始内容参数。保存 {@link #toString} 返回的值。
+     *
      * the original parameters string, empty if parameters have been modified or init by {@link Map}
      */
     private final String rawParam;
@@ -100,6 +105,7 @@ public class URLParam {
      */
     private final Map<String, Map<String, String>> METHOD_PARAMETERS;
 
+    /** 时间戳。由 {@link #setTimestamp} 更新，{@link #getTimestamp} 读取。 */
     private transient long timestamp;
 
     /**
@@ -110,6 +116,9 @@ public class URLParam {
     private static final URLParam EMPTY_PARAM =
             new URLParam(new BitSet(0), Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), "");
 
+    /**
+     * 初始化 {@code URLParam}。
+     */
     protected URLParam() {
         this.rawParam = null;
         this.KEY = null;
@@ -119,6 +128,14 @@ public class URLParam {
         this.enableCompressed = true;
     }
 
+    /**
+     * 构造时保存键、原始内容参数。
+     *
+     * @param key 键
+     * @param value 值
+     * @param methodParameters 方法参数集合
+     * @param rawParam 原始内容参数
+     */
     protected URLParam(
             BitSet key,
             Map<Integer, Integer> value,
@@ -144,6 +161,14 @@ public class URLParam {
         this.enableCompressed = true;
     }
 
+    /**
+     * 构造时保存键、值、原始内容参数。
+     *
+     * @param key 键
+     * @param value 值
+     * @param methodParameters 方法参数集合
+     * @param rawParam 原始内容参数
+     */
     protected URLParam(
             BitSet key,
             int[] value,
@@ -162,6 +187,8 @@ public class URLParam {
     }
 
     /**
+     * 检查当前对象是否包含方法参数。方法为空时返回 {@code false}。
+     *
      * Weather there contains some parameter match method
      *
      * @param method method name
@@ -188,6 +215,8 @@ public class URLParam {
     }
 
     /**
+     * 读取方法参数。内部调用 {@link #getMethodParameterStrict}。
+     *
      * Get method related parameter. If not contains, use getParameter(key) instead.
      * Specially, in some situation like `method1.1.callback=true`, key is `1.callback`.
      *
@@ -201,6 +230,9 @@ public class URLParam {
     }
 
     /**
+     * {@code CollectionUtils.isNotEmptyMap(methodMap)} 成立时返回 {@code methodMap.get(method)}。
+     * 其中读取参数的步骤交给 {@link #getParameter}。
+     *
      * Get method related parameter. If not contains, return null.
      * Specially, in some situation like `method1.1.callback=true`, key is `1.callback`.
      *
@@ -224,6 +256,11 @@ public class URLParam {
         }
     }
 
+    /**
+     * 初始化方法参数集合。参数集合为空时返回 {@code methodParameters}。
+     *
+     * @param parameters 参数集合
+     */
     public static Map<String, Map<String, String>> initMethodParameters(Map<String, String> parameters) {
         Map<String, Map<String, String>> methodParameters = new HashMap<>();
         if (parameters == null) {
@@ -258,42 +295,82 @@ public class URLParam {
     }
 
     /**
+     * Dubbo URL 参数模型中的 {@code URLParamMap}。承接 {@code AbstractMap} 的约定。
+     *
      * An embedded Map adapt to URLParam
      * <br/>
      * copy-on-write mode, urlParam reference will be changed after modify actions.
      * If wishes to get the result after modify, please use {@link URLParamMap#getUrlParam()}
      */
     public static class URLParamMap extends AbstractMap<String, String> {
+        /** URL参数。由 {@link #put} 更新，{@link #getUrlParam} 读取。 */
         private URLParam urlParam;
 
+        /**
+         * 构造时保存URL参数。
+         *
+         * @param urlParam URL参数
+         */
         public URLParamMap(URLParam urlParam) {
             this.urlParam = urlParam;
         }
 
+        /**
+         * 保存Dubbo URL 参数模型所需的键、值。
+         */
         public static class Node implements Map.Entry<String, String> {
+            /** 键。保存 {@link #getKey} 返回的值。 */
             private final String key;
+
+            /** 值。保存 {@link #getValue} 返回的值。 */
             private String value;
 
+            /**
+             * 构造时保存键、值。
+             *
+             * @param key 键
+             * @param value 值
+             */
             public Node(String key, String value) {
                 this.key = key;
                 this.value = value;
             }
 
+            /**
+             * 读取键。
+             *
+             * @return 键
+             */
             @Override
             public String getKey() {
                 return key;
             }
 
+            /**
+             * 读取值。
+             *
+             * @return 值
+             */
             @Override
             public String getValue() {
                 return value;
             }
 
+            /**
+             * 设置值。
+             *
+             * @param value 值
+             */
             @Override
             public String setValue(String value) {
                 throw new UnsupportedOperationException();
             }
 
+            /**
+             * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+             *
+             * @return 条件是否成立
+             */
             @Override
             public boolean equals(Object o) {
                 if (this == o) {
@@ -306,22 +383,40 @@ public class URLParam {
                 return Objects.equals(key, node.key) && Objects.equals(value, node.value);
             }
 
+            /**
+             * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(key, value)}。
+             */
             @Override
             public int hashCode() {
                 return Objects.hash(key, value);
             }
         }
 
+        /**
+         * 结果取自 {@code urlParam.KEY.cardinality() + urlParam.EXTRA_PARAMS.size()}。
+         */
         @Override
         public int size() {
             return urlParam.KEY.cardinality() + urlParam.EXTRA_PARAMS.size();
         }
 
+        /**
+         * 判断空值条件是否成立。判定条件为 {@code size() == 0}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isEmpty() {
             return size() == 0;
         }
 
+        /**
+         * 检查是否包含键。
+         * {@code key instanceof String} 成立时返回 {@code urlParam.hasParameter((String) key)}。
+         *
+         * @param key 键
+         * @return 条件是否成立
+         */
         @Override
         public boolean containsKey(Object key) {
             if (key instanceof String) {
@@ -331,11 +426,23 @@ public class URLParam {
             }
         }
 
+        /**
+         * 检查是否包含值。判定条件为 {@code values().contains(value)}。
+         *
+         * @param value 值
+         * @return 条件是否成立
+         */
         @Override
         public boolean containsValue(Object value) {
             return values().contains(value);
         }
 
+        /**
+         * {@code key instanceof String} 成立时返回 {@code urlParam.getParameter((String) key)}。
+         * 相关处理委托给 {@code urlParam.getParameter}。
+         *
+         * @param key 键
+         */
         @Override
         public String get(Object key) {
             if (key instanceof String) {
@@ -345,6 +452,12 @@ public class URLParam {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code urlParam.addParameter}。
+         *
+         * @param key 键
+         * @param value 值
+         */
         @Override
         public String put(String key, String value) {
             String previous = urlParam.getParameter(key);
@@ -352,6 +465,11 @@ public class URLParam {
             return previous;
         }
 
+        /**
+         * 相关处理委托给 {@code urlParam.removeParameters}。
+         *
+         * @param key 键
+         */
         @Override
         public String remove(Object key) {
             if (key instanceof String) {
@@ -363,16 +481,25 @@ public class URLParam {
             }
         }
 
+        /**
+         * 将 {@code urlParam.addParameters((Map<String, String>) m)} 保存到字段 {@code urlParam}。
+         */
         @Override
         public void putAll(Map<? extends String, ? extends String> m) {
             urlParam = urlParam.addParameters((Map<String, String>) m);
         }
 
+        /**
+         * 将 {@code urlParam.clearParameters()} 保存到字段 {@code urlParam}。
+         */
         @Override
         public void clear() {
             urlParam = urlParam.clearParameters();
         }
 
+        /**
+         * 通过 {@code set} 追加条目。
+         */
         @Override
         public Set<String> keySet() {
             Set<String> set =
@@ -386,6 +513,9 @@ public class URLParam {
             return Collections.unmodifiableSet(set);
         }
 
+        /**
+         * 通过 {@code set} 追加条目。
+         */
         @Override
         public Collection<String> values() {
             Set<String> set =
@@ -403,6 +533,9 @@ public class URLParam {
             return Collections.unmodifiableSet(set);
         }
 
+        /**
+         * 通过 {@code set} 追加条目。
+         */
         @Override
         public Set<Entry<String, String>> entrySet() {
             Set<Entry<String, String>> set =
@@ -420,10 +553,20 @@ public class URLParam {
             return Collections.unmodifiableSet(set);
         }
 
+        /**
+         * 读取URL参数。
+         *
+         * @return URL参数
+         */
         public URLParam getUrlParam() {
             return urlParam;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -436,6 +579,9 @@ public class URLParam {
             return Objects.equals(urlParam, that.urlParam);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(urlParam)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(urlParam);
@@ -443,6 +589,8 @@ public class URLParam {
     }
 
     /**
+     * 新建并返回 {@code URLParamMap}。读取参数集合。
+     *
      * Get a Map like URLParam
      *
      * @return a {@link URLParamMap} adapt to URLParam
@@ -452,6 +600,8 @@ public class URLParam {
     }
 
     /**
+     * 其中读取参数的步骤交给 {@link #getParameter}。
+     *
      * Get any method related parameter which match key
      *
      * @param key key
@@ -476,6 +626,9 @@ public class URLParam {
     }
 
     /**
+     * 添加参数。
+     * {@code StringUtils.isEmpty(key) || StringUtils.isEmpty(value)} 成立时返回 {@code this}。
+     *
      * Add parameters to a new URLParam.
      *
      * @param key   key
@@ -490,6 +643,9 @@ public class URLParam {
     }
 
     /**
+     * {@code StringUtils.isEmpty(key) || StringUtils.isEmpty(value)} 成立时返回 {@code this}。
+     * 其中检查当前对象是否包含参数的步骤交给 {@link #hasParameter}。
+     *
      * Add absent parameters to a new URLParam.
      *
      * @param key   key
@@ -507,6 +663,8 @@ public class URLParam {
     }
 
     /**
+     * 添加参数集合。{@code CollectionUtils.isEmptyMap(parameters)} 成立时返回 {@code this}。
+     *
      * Add parameters to a new URLParam.
      * If key-pair is present, this will cover it.
      *
@@ -543,6 +701,9 @@ public class URLParam {
     }
 
     /**
+     * {@code CollectionUtils.isEmptyMap(parameters)} 成立时返回 {@code this}。
+     * 其中添加参数集合的步骤交给 {@link #doAddParameters}。
+     *
      * Add absent parameters to a new URLParam.
      *
      * @param parameters parameters in key-value pairs
@@ -556,6 +717,11 @@ public class URLParam {
         return doAddParameters(parameters, true);
     }
 
+    /**
+     * 添加参数集合。其中检查当前对象是否包含参数的步骤交给 {@link #hasParameter}。
+     *
+     * @param parameters 参数集合
+     */
     private URLParam doAddParameters(Map<String, String> parameters, boolean skipIfPresent) {
         // lazy init, null if no modify
         BitSet newKey = null;
@@ -643,6 +809,9 @@ public class URLParam {
         }
     }
 
+    /**
+     * 恢复值。通过 {@code map} 记录键值映射。
+     */
     private Map<Integer, Integer> recoverValue() {
         Map<Integer, Integer> map = new HashMap<>((int) (KEY.size() / 0.75) + 1);
         for (int i = KEY.nextSetBit(0), offset = 0; i >= 0; i = KEY.nextSetBit(i + 1)) {
@@ -651,6 +820,13 @@ public class URLParam {
         return map;
     }
 
+    /**
+     * {@code index < 0 || index > array.length} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param array 数组
+     * @param index 下标
+     * @param value 值
+     */
     private int[] addByMove(int[] array, int index, Integer value) {
         if (index < 0 || index > array.length) {
             throw new IllegalArgumentException();
@@ -665,6 +841,13 @@ public class URLParam {
         return result;
     }
 
+    /**
+     * {@code index < 0 || index > array.length} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param array 数组
+     * @param index 下标
+     * @param value 值
+     */
     private int[] replaceOffset(int[] array, int index, Integer value) {
         if (index < 0 || index > array.length) {
             throw new IllegalArgumentException();
@@ -679,6 +862,8 @@ public class URLParam {
     }
 
     /**
+     * 移除参数集合。{@code keys == null || keys.length == 0} 成立时返回 {@code this}。
+     *
      * remove specified parameters in URLParam
      *
      * @param keys keys to being removed
@@ -750,6 +935,11 @@ public class URLParam {
         }
     }
 
+    /**
+     * {@code total == 0} 成立时返回 {@code new int[0]}。
+     *
+     * @param array 数组
+     */
     private int[] compressArray(int[] array) {
         int total = 0;
         for (int i : array) {
@@ -772,6 +962,8 @@ public class URLParam {
     }
 
     /**
+     * 读取空值参数。
+     *
      * remove all of the parameters in URLParam
      *
      * @return An empty URLParam
@@ -781,6 +973,9 @@ public class URLParam {
     }
 
     /**
+     * 检查当前对象是否包含参数。
+     * {@code keyIndex < 0} 成立时返回 {@code EXTRA_PARAMS.containsKey(key)}。
+     *
      * check if specified key is present in URLParam
      *
      * @param key specified key
@@ -795,6 +990,8 @@ public class URLParam {
     }
 
     /**
+     * 读取参数。{@code keyIndex < 0} 成立时返回 {@code EXTRA_PARAMS.get(key)}。
+     *
      * get value of specified key in URLParam
      *
      * @param key specified key
@@ -822,16 +1019,29 @@ public class URLParam {
         return null;
     }
 
+    /**
+     * 结果取自 {@code key.get(0, keyIndex).cardinality()}。
+     *
+     * @param key 键
+     * @param keyIndex 键下标
+     */
     private int keyIndexToIndex(BitSet key, int keyIndex) {
         return key.get(0, keyIndex).cardinality();
     }
 
+    /**
+     * 内部调用 {@link #keyIndexToIndex}。
+     *
+     * @param keyIndex 键下标
+     */
     private int keyIndexToOffset(int keyIndex) {
         int arrayOffset = keyIndexToIndex(KEY, keyIndex);
         return VALUE[arrayOffset];
     }
 
     /**
+     * 读取原始内容参数。结果取自 {@code toString()}。
+     *
      * get raw string like parameters
      *
      * @return raw string like parameters
@@ -842,18 +1052,38 @@ public class URLParam {
         return toString();
     }
 
+    /**
+     * 读取方法参数集合。
+     *
+     * @return 方法参数集合
+     */
     protected Map<String, Map<String, String>> getMethodParameters() {
         return METHOD_PARAMETERS;
     }
 
+    /**
+     * 读取时间戳。
+     *
+     * @return 时间戳
+     */
     public long getTimestamp() {
         return timestamp;
     }
 
+    /**
+     * 设置时间戳。
+     *
+     * @param timestamp 时间戳
+     */
     public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -885,8 +1115,12 @@ public class URLParam {
         return false;
     }
 
+    /** 保存 {@link #hashCode} 返回的值。 */
     private int hashCodeCache = -1;
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。相关处理委托给 {@code EXTRA_PARAMS.entrySet}。
+     */
     @Override
     public int hashCode() {
         if (hashCodeCache == -1) {
@@ -905,6 +1139,9 @@ public class URLParam {
         return hashCodeCache;
     }
 
+    /**
+     * 转换为字符串。{@code StringUtils.isNotEmpty(rawParam)} 成立时返回 {@code rawParam}。
+     */
     @Override
     public String toString() {
         if (StringUtils.isNotEmpty(rawParam)) {
@@ -932,6 +1169,8 @@ public class URLParam {
     }
 
     /**
+     * 结果取自 {@code parse(params, null)}。
+     *
      * Parse URLParam
      * Init URLParam by constructor is not allowed
      * rawParam field in result will be null while {@link URLParam#getRawParam()} will automatically create it
@@ -944,6 +1183,8 @@ public class URLParam {
     }
 
     /**
+     * 相关处理委托给 {@code parameters.putAll}。
+     *
      * Parse URLParam
      * Init URLParam by constructor is not allowed
      *
@@ -961,6 +1202,8 @@ public class URLParam {
     }
 
     /**
+     * 其中添加参数的步骤交给 {@code addParameter}。
+     *
      * Parse URLParam
      * Init URLParam by constructor is not allowed
      *
@@ -1004,6 +1247,8 @@ public class URLParam {
     }
 
     /**
+     * 其中添加参数的步骤交给 {@code addParameter}。
+     *
      * Parse URLParam
      * Init URLParam by constructor is not allowed
      *
@@ -1046,6 +1291,9 @@ public class URLParam {
         }
     }
 
+    /**
+     * 添加参数。通过 {@code extraParam} 记录键值映射。
+     */
     private static void addParameter(
             BitSet keyBit,
             Map<Integer, Integer> valueMap,

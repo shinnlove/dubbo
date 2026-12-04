@@ -40,17 +40,32 @@ import io.micrometer.core.instrument.Timer;
 
 import static org.apache.dubbo.metrics.model.MetricsCategory.RT;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code histogramMetricsCollector} 登记到 {@link org.apache.dubbo.metrics.collector.MetricsCollector}。
+ * 所在模块负责运行指标采集。
+ */
 public class HistogramMetricsCollector extends AbstractMetricsListener<RequestEvent>
         implements MetricsCollector<RequestEvent> {
 
+    /** {@code rt}的索引，映射类型为 {@code ConcurrentHashMap<MethodMetric, Timer>}。 */
     private final ConcurrentHashMap<MethodMetric, Timer> rt = new ConcurrentHashMap<>();
+
+    /** 指标注册。 */
     private HistogramMetricRegister metricRegister;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
     private static final Integer[] DEFAULT_BUCKETS_MS = new Integer[] {100, 300, 500, 1000, 3000, 5000, 10000};
 
+    /** 服务级别。 */
     private boolean serviceLevel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public HistogramMetricsCollector(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
 
@@ -79,6 +94,9 @@ public class HistogramMetricsCollector extends AbstractMetricsListener<RequestEv
         }
     }
 
+    /**
+     * 注册监听器。
+     */
     private void registerListener() {
         applicationModel
                 .getBeanFactory()
@@ -87,19 +105,42 @@ public class HistogramMetricsCollector extends AbstractMetricsListener<RequestEv
                 .addListener(this);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsListener#onEvent
+     */
     @Override
     public void onEvent(RequestEvent event) {}
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code onRTEvent(event)}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsLifeListener#onEventFinish
+     */
     @Override
     public void onEventFinish(RequestEvent event) {
         onRTEvent(event);
     }
 
+    /**
+     * 处理事件错误。具体调用 {@code onRTEvent(event)}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsLifeListener#onEventError
+     */
     @Override
     public void onEventError(RequestEvent event) {
         onRTEvent(event);
     }
 
+    /**
+     * 相关处理委托给 {@code event.getAttachmentValue}。
+     *
+     * @param event 事件
+     */
     private void onRTEvent(RequestEvent event) {
         if (metricRegister != null) {
             MethodMetric metric = new MethodMetric(
@@ -117,11 +158,21 @@ public class HistogramMetricsCollector extends AbstractMetricsListener<RequestEv
         }
     }
 
+    /**
+     * 新建并返回 {@code ArrayList}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#collect
+     */
     @Override
     public List<MetricSample> collect() {
         return new ArrayList<>();
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // Histogram is directly register micrometer

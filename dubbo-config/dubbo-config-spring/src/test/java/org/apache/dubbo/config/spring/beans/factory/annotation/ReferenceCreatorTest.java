@@ -58,6 +58,9 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 import static org.springframework.util.ReflectionUtils.findField;
 
 /**
+ * {@link org.apache.dubbo.config.spring.reference.ReferenceCreator} 的测试。
+ * 可从 {@code testBuild} 查看测试输入和断言。
+ *
  * {@link ReferenceCreator} Test
  *
  * @see ReferenceCreator
@@ -134,17 +137,25 @@ class ReferenceCreatorTest {
                             arguments = @Argument(index = 0, callback = true)))
     private HelloService helloService;
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
     @Autowired
     private ApplicationContext context;
 
+    /** 从测试用 Spring 容器注入的 {@code NotifyService}。 */
     @Autowired
     private NotifyService notifyService;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 验证 {@code referenceBean.getMonitor()} 有值。
+     */
     @Test
     void testBuild() throws Exception {
 
@@ -237,29 +248,48 @@ class ReferenceCreatorTest {
         Assertions.assertNotNull(referenceBean.getMonitor());
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     * 可从 {@code notifyService} 访问这个对象。
+     */
     @Configuration
     public static class ConsumerConfiguration {
 
+        /**
+         * 新建并返回 {@code NotifyService}。通知服务。
+         */
         @Bean
         public NotifyService notifyService() {
             return new NotifyService();
         }
 
+        /**
+         * 结果取自 {@code ApplicationModel.defaultModel().getDefaultModule()}。
+         */
         @Bean("org.apache.dubbo.rpc.model.ModuleModel")
         public ModuleModel moduleModel() {
             return ApplicationModel.defaultModel().getDefaultModule();
         }
 
+        /**
+         * 新建并返回 {@code ConsumerConfig}。
+         */
         @Bean(CONSUMER_CONFIG_ID)
         public ConsumerConfig consumerConfig() {
             return new ConsumerConfig();
         }
 
+        /**
+         * 新建并返回 {@code MonitorConfig}。
+         */
         @Bean(MONITOR_CONFIG_ID)
         public MonitorConfig monitorConfig() {
             return new MonitorConfig();
         }
 
+        /**
+         * 新建并返回 {@code ModuleConfig}。
+         */
         @Bean(MODULE_CONFIG_ID)
         public ModuleConfig moduleConfig() {
             return new ModuleConfig();

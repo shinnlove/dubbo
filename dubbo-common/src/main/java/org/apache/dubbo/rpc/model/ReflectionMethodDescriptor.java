@@ -36,23 +36,55 @@ import static org.apache.dubbo.common.constants.CommonConstants.$INVOKE_ASYNC;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_REFLECTIVE_OPERATION_FAILED;
 import static org.apache.dubbo.common.utils.MethodUtils.toShortString;
 
+/**
+ * 保存 Java Method 的参数、返回类型、描述符与 RPC 调用形态。运行时可以复用这些描述，避免每次请求都从头扫描接口。
+ */
 public class ReflectionMethodDescriptor implements MethodDescriptor {
+    /** 记录 ReflectionMethodDescriptor 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ReflectionMethodDescriptor.class);
 
+    /** 属性映射表的索引，映射类型为 {@code ConcurrentMap<String, Object>}。 */
     private final ConcurrentMap<String, Object> attributeMap = new ConcurrentHashMap<>();
+
+    /** 方法名。保存 {@link #getMethodName} 返回的值。 */
     public final String methodName;
+
+    /** 保存 {@link #getCompatibleParamSignatures} 返回的值。 */
     private final String[] compatibleParamSignatures;
+
+    /** 保存 {@link #getParameterClasses} 返回的值。 */
     private final Class<?>[] parameterClasses;
+
+    /** 保存 {@link #getReturnClass} 返回的值。 */
     private final Class<?> returnClass;
+
+    /** 返回类型集合。保存 {@link #getReturnTypes} 返回的值。 */
     private final Type[] returnTypes;
+
+    /** 保存 {@link #getParamDesc} 返回的值。 */
     private final String paramDesc;
+
+    /** 方法。保存 {@link #getMethod} 返回的值。 */
     private final Method method;
+
+    /** 泛化调用标记。保存 {@link #isGeneric} 返回的值。 */
     private final boolean generic;
+
+    /** 保存 {@link #getRpcType} 返回的值。 */
     private final RpcType rpcType;
+
+    /** 实际值请求类型集合。保存 {@link #getActualRequestTypes} 返回的值。 */
     private Class<?>[] actualRequestTypes;
+
+    /** 实际值响应类型。保存 {@link #getActualResponseType} 返回的值。 */
     private Class<?> actualResponseType;
 
+    /**
+     * 构造时保存方法。
+     *
+     * @param method 方法
+     */
     public ReflectionMethodDescriptor(Method method) {
         this.method = method;
         this.methodName = method.getName();
@@ -79,6 +111,10 @@ public class ReflectionMethodDescriptor implements MethodDescriptor {
         this.rpcType = determineRpcType();
     }
 
+    /**
+     * {@code generic} 成立时返回 {@code RpcType.UNARY}。
+     * 其中判断流类型条件是否成立的步骤交给 {@link #isStreamType}。
+     */
     private RpcType determineRpcType() {
         if (generic) {
             return RpcType.UNARY;
@@ -120,73 +156,160 @@ public class ReflectionMethodDescriptor implements MethodDescriptor {
         return RpcType.UNARY;
     }
 
+    /**
+     * 判断流类型条件是否成立。
+     * 判定条件为 {@code StreamObserver.class.isAssignableFrom(classType)}。
+     *
+     * @param classType 类类型
+     * @return 条件是否成立
+     */
     private boolean isStreamType(Class<?> classType) {
         return StreamObserver.class.isAssignableFrom(classType);
     }
 
+    /**
+     * 读取方法名。
+     *
+     * @return 方法名
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getMethodName
+     */
     @Override
     public String getMethodName() {
         return methodName;
     }
 
+    /**
+     * 结果取自 {@code method.getName()}。
+     *
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getJavaMethodName
+     */
     @Override
     public String getJavaMethodName() {
         return method.getName();
     }
 
+    /**
+     * 读取方法。
+     *
+     * @return 方法
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getMethod
+     */
     @Override
     public Method getMethod() {
         return method;
     }
 
+    /**
+     * 返回字段 {@code compatibleParamSignatures}。
+     *
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getCompatibleParamSignatures
+     */
     @Override
     public String[] getCompatibleParamSignatures() {
         return compatibleParamSignatures;
     }
 
+    /**
+     * 返回字段 {@code parameterClasses}。
+     *
+     * @return 对应的 Java 类型
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getParameterClasses
+     */
     @Override
     public Class<?>[] getParameterClasses() {
         return parameterClasses;
     }
 
+    /**
+     * 返回字段 {@code paramDesc}。
+     *
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getParamDesc
+     */
     @Override
     public String getParamDesc() {
         return paramDesc;
     }
 
+    /**
+     * 返回字段 {@code returnClass}。
+     *
+     * @return 对应的 Java 类型
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getReturnClass
+     */
     @Override
     public Class<?> getReturnClass() {
         return returnClass;
     }
 
+    /**
+     * 读取返回类型集合。
+     *
+     * @return 返回类型集合
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getReturnTypes
+     */
     @Override
     public Type[] getReturnTypes() {
         return returnTypes;
     }
 
+    /**
+     * 返回字段 {@code rpcType}。
+     *
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getRpcType
+     */
     @Override
     public RpcType getRpcType() {
         return rpcType;
     }
 
+    /**
+     * 读取泛化调用标记。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#isGeneric
+     */
     @Override
     public boolean isGeneric() {
         return generic;
     }
 
+    /**
+     * 添加属性。具体调用 {@code this.attributeMap.put(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     */
     public void addAttribute(String key, Object value) {
         this.attributeMap.put(key, value);
     }
 
+    /**
+     * 读取属性。结果取自 {@code this.attributeMap.get(key)}。
+     *
+     * @param key 键
+     * @return 属性
+     */
     public Object getAttribute(String key) {
         return this.attributeMap.get(key);
     }
 
+    /**
+     * 读取实际值请求类型集合。
+     *
+     * @return 实际值请求类型集合
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getActualRequestTypes
+     */
     @Override
     public Class<?>[] getActualRequestTypes() {
         return actualRequestTypes;
     }
 
+    /**
+     * 读取实际值响应类型。
+     *
+     * @return 实际值响应类型
+     * @see org.apache.dubbo.rpc.model.MethodDescriptor#getActualResponseType
+     */
     @Override
     public Class<?> getActualResponseType() {
         return actualResponseType;
@@ -199,6 +322,11 @@ public class ReflectionMethodDescriptor implements MethodDescriptor {
                         : typeInStreamObserver);
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -219,6 +347,9 @@ public class ReflectionMethodDescriptor implements MethodDescriptor {
                 && Objects.equals(attributeMap, that.attributeMap);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     */
     @Override
     public int hashCode() {
         int result = Objects.hash(method, paramDesc, returnClass, methodName, generic, attributeMap);
@@ -228,6 +359,9 @@ public class ReflectionMethodDescriptor implements MethodDescriptor {
         return result;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "ReflectionMethodDescriptor{method='" + toShortString(method) + "', rpcType=" + rpcType + '}';

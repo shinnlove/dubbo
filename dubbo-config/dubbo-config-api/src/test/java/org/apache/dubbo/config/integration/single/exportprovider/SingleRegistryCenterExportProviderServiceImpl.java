@@ -17,11 +17,17 @@
 package org.apache.dubbo.config.integration.single.exportprovider;
 
 /**
+ * 测试使用的 {@code SingleRegistryCenterExportProviderServiceImpl}，以 {@link org.apache.dubbo.config.integration.single.exportprovider.SingleRegistryCenterExportProviderService} 作为协作契约。
+ *
  * The implementation of {@link SingleRegistryCenterExportProviderService}
  */
 public class SingleRegistryCenterExportProviderServiceImpl implements SingleRegistryCenterExportProviderService {
     /**
+     * 返回路径中使用 {@code "Hello " + name} 作为结果。
+     *
      * {@inheritDoc}
+     *
+     * @param name 名称
      */
     @Override
     public String hello(String name) {

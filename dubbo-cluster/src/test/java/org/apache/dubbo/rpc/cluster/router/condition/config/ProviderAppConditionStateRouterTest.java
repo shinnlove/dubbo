@@ -35,12 +35,20 @@ import org.mockito.Mockito;
 
 import static org.apache.dubbo.common.constants.CommonConstants.REMOTE_APPLICATION_KEY;
 
+/**
+ * {@code ProviderAppConditionStateRouter} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 public class ProviderAppConditionStateRouterTest {
     private static final String LOCAL_HOST = "127.0.0.1";
     private static final String RULE_SUFFIX = ".condition-router";
 
+    /** 由 {@link #setUpBeforeClass} 更新的状态。 */
     private static GovernanceRuleRepository ruleRepository;
+
+    /** 测试场景使用的端点及参数。 */
     private URL url = URL.valueOf("consumer://1.1.1.1/com.foo.BarService");
+
+    /** 测试使用的原始内容规则。 */
     private String rawRule = "---\n" + "configVersion: v3.0\n"
             + "scope: application\n"
             + "force: true\n"
@@ -52,11 +60,17 @@ public class ProviderAppConditionStateRouterTest {
             + "- method=sayHello => region=hangzhou\n"
             + "...";
 
+    /**
+     * 将 {@code Mockito.mock(GovernanceRuleRepository.class)} 保存到字段 {@code ruleRepository}。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {
         ruleRepository = Mockito.mock(GovernanceRuleRepository.class);
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void test() {
         ProviderAppStateRouter<String> router = new ProviderAppStateRouter<>(url);
@@ -79,6 +93,11 @@ public class ProviderAppConditionStateRouterTest {
         Assertions.assertEquals(3, result.size());
     }
 
+    /**
+     * 读取候选调用器集合。通过 {@code originInvokers} 追加条目。
+     *
+     * @return 候选调用器集合
+     */
     private BitList<Invoker<String>> getInvokers() {
         List<Invoker<String>> originInvokers = new ArrayList<Invoker<String>>();
         Invoker<String> invoker1 = new MockInvoker<String>(

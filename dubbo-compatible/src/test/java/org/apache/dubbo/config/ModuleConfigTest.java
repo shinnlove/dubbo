@@ -33,8 +33,14 @@ import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.sameInstance;
 
+/**
+ * {@code ModuleConfig} 的测试。可从 {@code testName2} 查看测试输入和断言。
+ */
 class ModuleConfigTest {
 
+    /**
+     * 本用例执行 {@code ModuleConfig.appendParameters}。同时涉及 {@code module.setName}。
+     */
     @Test
     void testName2() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -46,6 +52,9 @@ class ModuleConfigTest {
         assertThat(parameters, hasEntry("module", "module-name"));
     }
 
+    /**
+     * 本用例执行 {@code ModuleConfig.appendParameters}。同时涉及 {@code module.setName}。
+     */
     @Test
     void testVersion() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -57,6 +66,9 @@ class ModuleConfigTest {
         assertThat(parameters, hasEntry("module.version", "1.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code module.getOwner}。同时涉及 {@code module.setOwner}。
+     */
     @Test
     void testOwner() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -64,6 +76,9 @@ class ModuleConfigTest {
         assertThat(module.getOwner(), equalTo("owner"));
     }
 
+    /**
+     * 本用例执行 {@code module.getOrganization}。同时涉及 {@code module.setOrganization}。
+     */
     @Test
     void testOrganization() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -71,6 +86,9 @@ class ModuleConfigTest {
         assertThat(module.getOrganization(), equalTo("org"));
     }
 
+    /**
+     * 本用例执行 {@code module.getRegistry}。同时涉及 {@code module.setRegistry}。
+     */
     @Test
     void testRegistry() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -79,6 +97,9 @@ class ModuleConfigTest {
         assertThat(module.getRegistry(), sameInstance(registry));
     }
 
+    /**
+     * 本用例执行 {@code module.getRegistries}。同时涉及 {@code module.setRegistries}。
+     */
     @Test
     void testRegistries() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -88,6 +109,9 @@ class ModuleConfigTest {
         assertThat(module.getRegistries(), contains(registry));
     }
 
+    /**
+     * 本用例执行 {@code module.getMonitor}。同时涉及 {@code module.setMonitor}。
+     */
     @Test
     void testMonitor() throws Exception {
         ModuleConfig module = new ModuleConfig();
@@ -97,6 +121,9 @@ class ModuleConfigTest {
         assertThat(module.getMonitor().getAddress(), equalTo("monitor-addr2"));
     }
 
+    /**
+     * 本用例执行 {@code module.isDefault}。同时涉及 {@code module.setDefault}。
+     */
     @Test
     void testDefault() throws Exception {
         ModuleConfig module = new ModuleConfig();

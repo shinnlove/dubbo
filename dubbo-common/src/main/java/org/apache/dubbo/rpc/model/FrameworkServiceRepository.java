@@ -32,22 +32,37 @@ import static org.apache.dubbo.common.BaseServiceMetadata.interfaceFromServiceKe
 import static org.apache.dubbo.common.BaseServiceMetadata.versionFromServiceKey;
 
 /**
+ * 保存服务运行时模型所需的框架作用域模型、{@code providers}、{@code providersWithoutGroup}。
+ *
  * Service repository for framework
  */
 public class FrameworkServiceRepository {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
     // useful to find a provider model quickly with group/serviceInterfaceName:version
+    /** {@code providers}的索引，映射类型为 {@code ConcurrentMap<String, ProviderModel>}。 */
     private final ConcurrentMap<String, ProviderModel> providers = new ConcurrentHashMap<>();
 
     // useful to find a provider model quickly with serviceInterfaceName:version
+    /** {@code providersWithoutGroup}的索引，映射类型为 {@code ConcurrentMap<String, List<ProviderModel>>}。 */
     private final ConcurrentMap<String, List<ProviderModel>> providersWithoutGroup = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public FrameworkServiceRepository(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 注册提供者。内部调用 {@link #keyWithoutGroup}。
+     *
+     * @param providerModel 提供者模型
+     */
     public void registerProvider(ProviderModel providerModel) {
         String key = providerModel.getServiceKey();
         ProviderModel previous = providers.putIfAbsent(key, providerModel);
@@ -61,12 +76,22 @@ public class FrameworkServiceRepository {
                 .add(providerModel);
     }
 
+    /**
+     * 撤销注册提供者。内部调用 {@link #keyWithoutGroup}。
+     *
+     * @param providerModel 提供者模型
+     */
     public void unregisterProvider(ProviderModel providerModel) {
         providers.remove(providerModel.getServiceKey());
         String keyWithoutGroup = keyWithoutGroup(providerModel.getServiceKey());
         providersWithoutGroup.remove(keyWithoutGroup);
     }
 
+    /**
+     * 相关处理委托给 {@code providersWithoutGroup.containsKey}。
+     *
+     * @param key 键
+     */
     public ProviderModel lookupExportedServiceWithoutGroup(String key) {
         if (providersWithoutGroup.containsKey(key)) {
             List<ProviderModel> providerModels = providersWithoutGroup.get(key);
@@ -76,18 +101,34 @@ public class FrameworkServiceRepository {
         }
     }
 
+    /**
+     * 结果取自 {@code providersWithoutGroup.get(key)}。
+     *
+     * @param key 键
+     */
     public List<ProviderModel> lookupExportedServicesWithoutGroup(String key) {
         return providersWithoutGroup.get(key);
     }
 
+    /**
+     * 查询导出标志服务。结果取自 {@code providers.get(serviceKey)}。
+     *
+     * @param serviceKey 服务键
+     */
     public ProviderModel lookupExportedService(String serviceKey) {
         return providers.get(serviceKey);
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableList(new ArrayList<>(providers.values()))}。
+     */
     public List<ProviderModel> allProviderModels() {
         return Collections.unmodifiableList(new ArrayList<>(providers.values()));
     }
 
+    /**
+     * 返回路径中使用 {@code Collections.unmodifiableList(consumerModels)} 作为结果。
+     */
     public List<ConsumerModel> allConsumerModels() {
         List<ConsumerModel> consumerModels = new LinkedList<>();
         frameworkModel
@@ -97,6 +138,11 @@ public class FrameworkServiceRepository {
         return Collections.unmodifiableList(consumerModels);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(version)} 成立时返回 {@code interfaceName}。
+     *
+     * @param serviceKey 服务键
+     */
     private static String keyWithoutGroup(String serviceKey) {
         String interfaceName = interfaceFromServiceKey(serviceKey);
         String version = versionFromServiceKey(serviceKey);

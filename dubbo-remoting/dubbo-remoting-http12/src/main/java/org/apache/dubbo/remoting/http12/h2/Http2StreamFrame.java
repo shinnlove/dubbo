@@ -16,11 +16,25 @@
  */
 package org.apache.dubbo.remoting.http12.h2;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code id} 使用这一契约。
+ */
 public interface Http2StreamFrame {
 
+    /**
+     * 实现 {@code id} 时返回 {@code long} 类型的结果。
+     */
     long id();
 
+    /**
+     * 实现 {@code name} 时返回 {@code String} 类型的结果。
+     */
     String name();
 
+    /**
+     * 实现 {@code isEndStream} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     boolean isEndStream();
 }

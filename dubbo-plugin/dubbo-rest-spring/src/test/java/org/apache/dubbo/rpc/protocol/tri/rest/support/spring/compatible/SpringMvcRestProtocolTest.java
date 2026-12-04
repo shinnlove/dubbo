@@ -47,16 +47,28 @@ import static org.apache.dubbo.remoting.Constants.SERVER_KEY;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@code SpringMvcRestProtocol} 的测试。可从 {@code testRestProtocol} 查看测试输入和断言。
+ */
 @Disabled
 public class SpringMvcRestProtocolTest {
     private final Protocol tProtocol =
             ApplicationModel.defaultModel().getExtensionLoader(Protocol.class).getExtension("tri");
+
+    /** 测试使用的协议。 */
     private final Protocol protocol =
             ApplicationModel.defaultModel().getExtensionLoader(Protocol.class).getExtension("rest");
+
+    /** 测试使用的代理对象。 */
     private final ProxyFactory proxy = ApplicationModel.defaultModel()
             .getExtensionLoader(ProxyFactory.class)
             .getAdaptiveExtension();
 
+    /**
+     * 读取URL。相关处理委托给 {@code URL.valueOf}。
+     *
+     * @return URL
+     */
     private static URL getUrl() {
         return URL.valueOf("tri://127.0.0.1:" + NetUtils.getAvailablePort() + "/rest?interface="
                 + SpringRestDemoService.class.getName());
@@ -64,9 +76,13 @@ public class SpringMvcRestProtocolTest {
 
     private static final String SERVER = "netty4";
 
+    /** 测试使用的仓库。 */
     private final ModuleServiceRepository repository =
             ApplicationModel.defaultModel().getDefaultModule().getServiceRepository();
 
+    /**
+     * 用例结束后调用 {@code tProtocol.destroy}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         tProtocol.destroy();
@@ -74,19 +90,37 @@ public class SpringMvcRestProtocolTest {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 新建并返回 {@code SpringDemoServiceImpl}。
+     */
     public SpringRestDemoService getServerImpl() {
         return new SpringDemoServiceImpl();
     }
 
+    /**
+     * 读取服务端类。
+     *
+     * @return 服务端类
+     */
     public Class<SpringRestDemoService> getServerClass() {
         return SpringRestDemoService.class;
     }
 
+    /**
+     * 读取导出。其中读取服务端类的步骤交给 {@link #getServerClass}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param server 服务端
+     * @return 导出
+     */
     public Exporter<SpringRestDemoService> getExport(URL url, SpringRestDemoService server) {
         url = url.addParameter(SERVER_KEY, SERVER);
         return tProtocol.export(proxy.getInvoker(server, getServerClass(), url));
     }
 
+    /**
+     * 核对 {@code headerInt} 的结果，预期为 {@code "1"}。
+     */
     @Test
     void testRestProtocol() {
         int port = NetUtils.getAvailablePort();
@@ -116,6 +150,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Hello, haha"}。
+     */
     @Test
     void testRestProtocolWithContextPath() {
         SpringRestDemoService server = getServerImpl();
@@ -139,6 +176,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code this.proxy.getProxy}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testExport() {
         SpringRestDemoService server = getServerImpl();
@@ -156,6 +196,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code this.proxy.getProxy}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testNettyServer() {
         SpringRestDemoService server = getServerImpl();
@@ -172,6 +215,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code exporter.getInvoker}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testInvoke() {
         SpringRestDemoService server = getServerImpl();
@@ -191,6 +237,9 @@ public class SpringMvcRestProtocolTest {
         assertThat(result.getValue(), CoreMatchers.<Object>is(5));
     }
 
+    /**
+     * 本用例执行 {@code this.proxy.getProxy}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testFilter() {
         SpringRestDemoService server = getServerImpl();
@@ -208,11 +257,17 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code protocol.getDefaultPort}。
+     */
     @Test
     void testDefaultPort() {
         assertThat(protocol.getDefaultPort(), is(80));
     }
 
+    /**
+     * 核对 {@code demoService.testFormMapBody(forms)} 的结果，预期为 {@code Arrays.asList("F1")}。
+     */
     @Test
     void testFormConsumerParser() {
         SpringRestDemoService server = getServerImpl();
@@ -238,6 +293,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code this.proxy.getProxy}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testPrimitive() {
         SpringRestDemoService server = getServerImpl();
@@ -261,6 +319,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code proxy.getProxy}。
+     */
     @Test
     void testExceptionHandler() {
         SpringRestDemoService server = getServerImpl();
@@ -276,6 +337,9 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code aopProxy.getProxy}。同时涉及 {@code advisedSupport.setTarget}。
+     */
     @Test
     void testProxyDoubleCheck() {
 
@@ -305,6 +369,13 @@ public class SpringMvcRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 注册提供者。相关处理委托给 {@code repository.registerService}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param interfaceClass 服务接口类型
+     * @return 本次操作得到的 URL
+     */
     private URL registerProvider(URL url, Object impl, Class<?> interfaceClass) {
         ServiceDescriptor serviceDescriptor = repository.registerService(interfaceClass);
         ProviderModel providerModel = new ProviderModel(url.getServiceKey(), impl, serviceDescriptor, null, null);

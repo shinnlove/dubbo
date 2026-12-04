@@ -47,15 +47,32 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.registry.client.metadata.MetadataServiceNameMapping} 的测试。
+ * 可从 {@code testMap} 查看测试输入和断言。
+ */
 class MetadataServiceNameMappingTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MetadataServiceNameMapping mapping;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private URL url;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ConfigManager configManager;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private MetadataReport metadataReport;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ApplicationModel applicationModel;
+
     private Map<String, MetadataReport> metadataReportList = new HashMap<>();
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         applicationModel = ApplicationModel.defaultModel();
@@ -67,11 +84,17 @@ class MetadataServiceNameMappingTest {
         url = URL.valueOf("dubbo://127.0.0.1:20880/TestService?version=1.0.0");
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 验证 {@code mapping.map(url)} 为假。
+     */
     @Test
     void testMap() {
         ApplicationModel mockedApplicationModel = spy(applicationModel);
@@ -121,6 +144,8 @@ class MetadataServiceNameMappingTest {
     }
 
     /**
+     * 核对 {@code result} 的结果，预期为 {@code set}。
+     *
      * This test currently doesn't make any sense
      */
     @Test

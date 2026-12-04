@@ -38,16 +38,26 @@ import static org.apache.dubbo.common.constants.RegistryConstants.SERVICE_REGIST
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.qos.command.impl.Online} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ *
  * {@link BaseOnline}
  * {@link Online}
  * {@link OnlineApp}
  * {@link OnlineInterface}
  */
 class OnlineTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 测试使用的仓库。 */
     private ModuleServiceRepository repository;
+
     private ProviderModel.RegisterStatedURL registerStatedURL;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = new FrameworkModel();
@@ -55,11 +65,17 @@ class OnlineTest {
         registerProvider();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code registerStatedURL.isRegistered()} 为真。
+     */
     @Test
     void testExecute() {
         Online online = new Online(frameworkModel);
@@ -82,6 +98,9 @@ class OnlineTest {
         Assertions.assertTrue(registerStatedURL.isRegistered());
     }
 
+    /**
+     * 注册提供者。相关处理委托给 {@code repository.registerService}。
+     */
     private void registerProvider() {
         ServiceDescriptor serviceDescriptor = repository.registerService(DemoService.class);
         ServiceMetadata serviceMetadata = new ServiceMetadata();

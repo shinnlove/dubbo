@@ -24,16 +24,29 @@ import io.micrometer.observation.ObservationHandler;
 import io.micrometer.tracing.TraceContext;
 import io.micrometer.tracing.Tracer;
 
+/**
+ * 分布式追踪中的处理器。承接 {@code ObservationHandler} 的约定。
+ */
 public class DubboServerTracingObservationHandler<T extends DubboServerContext> implements ObservationHandler<T> {
 
+    /** 参数键，取值为 {@code "traceId"}。 */
     private static final String DEFAULT_TRACE_ID_KEY = "traceId";
 
+    /** 在 {@link #onScopeOpened} 中通过 {@code currentTraceContext} 访问的 {@code Tracer}。 */
     private final Tracer tracer;
 
+    /**
+     * 构造时保存{@code tracer}。
+     */
     public DubboServerTracingObservationHandler(Tracer tracer) {
         this.tracer = tracer;
     }
 
+    /**
+     * 跟踪上下文为空时直接结束处理。相关处理委托给 {@code tracer.currentTraceContext}。
+     *
+     * @param context 上下文
+     */
     @Override
     public void onScopeOpened(T context) {
         TraceContext traceContext = tracer.currentTraceContext().context();
@@ -43,6 +56,12 @@ public class DubboServerTracingObservationHandler<T extends DubboServerContext> 
         RpcContext.getServerContext().setAttachment(DEFAULT_TRACE_ID_KEY, traceContext.traceId());
     }
 
+    /**
+     * 判断是否支持上下文。判定条件为 {@code context instanceof DubboServerContext}。
+     *
+     * @param context 上下文
+     * @return 条件是否成立
+     */
     @Override
     public boolean supportsContext(Observation.Context context) {
         return context instanceof DubboServerContext;

@@ -35,20 +35,41 @@ import java.util.List;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_ERROR_RESPONSE;
 
 /**
+ * 集群调用与容错中的 {@code BroadcastClusterInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * BroadcastClusterInvoker
  */
 public class BroadcastClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
+    /** 记录 BroadcastClusterInvoker 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(BroadcastClusterInvoker.class);
+
+    /** 参数键，取值为 {@code "broadcast.fail.percent"}。 */
     private static final String BROADCAST_FAIL_PERCENT_KEY = "broadcast.fail.percent";
+
     private static final int MAX_BROADCAST_FAIL_PERCENT = 100;
     private static final int MIN_BROADCAST_FAIL_PERCENT = 0;
 
+    /**
+     * 将 {@code directory} 传给父类构造器。
+     *
+     * @param directory 调用目录
+     */
     public BroadcastClusterInvoker(Directory<T> directory) {
         super(directory);
     }
 
+    /**
+     * 内部调用 {@link #getRpcException}。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Result doInvoke(final Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
@@ -145,6 +166,11 @@ public class BroadcastClusterInvoker<T> extends AbstractClusterInvoker<T> {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code throwable.getMessage}。
+     *
+     * @param throwable 异常对象
+     */
     private RpcException getRpcException(Throwable throwable) {
         RpcException rpcException;
         if (throwable instanceof RpcException) {

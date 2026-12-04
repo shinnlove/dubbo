@@ -23,15 +23,29 @@ import io.micrometer.tracing.propagation.Propagator;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.propagation.ContextPropagators;
 
+/**
+ * 分布式追踪中的 {@code OTelPropagatorProvider}。
+ * 承接 {@link org.apache.dubbo.tracing.tracer.PropagatorProvider} 的约定。
+ * 主要处理入口为 {@code createMicrometerPropagator}。
+ */
 public class OTelPropagatorProvider implements PropagatorProvider {
 
+    /** 由 {@link #createMicrometerPropagator} 更新，{@link #getPropagator} 读取。 */
     private static Propagator propagator;
 
+    /**
+     * 返回字段 {@code propagator}。
+     *
+     * @see org.apache.dubbo.tracing.tracer.PropagatorProvider#getPropagator
+     */
     @Override
     public Propagator getPropagator() {
         return propagator;
     }
 
+    /**
+     * 将 {@code new OtelPropagator(contextPropagators, tracer)} 保存到字段 {@code propagator}。
+     */
     protected static void createMicrometerPropagator(ContextPropagators contextPropagators, Tracer tracer) {
         propagator = new OtelPropagator(contextPropagators, tracer);
     }

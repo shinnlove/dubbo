@@ -21,12 +21,16 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.Invocation;
 
 /**
+ * 服务网格路由规则的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * SPI to get tracing context from 3rd-party tracing utils ( e.g. OpenTracing )
  */
 @SPI(scope = ExtensionScope.APPLICATION)
 public interface TracingContextProvider {
 
     /**
+     * 读取值。
+     *
      * Get value from context
      *
      * @param invocation invocation

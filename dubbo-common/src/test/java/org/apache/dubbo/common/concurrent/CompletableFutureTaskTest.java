@@ -38,8 +38,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@code CompletableFutureTask} 的测试。可从 {@code testCreate} 查看测试输入和断言。
+ */
 class CompletableFutureTaskTest {
 
+    /** 测试使用的执行器。 */
     private static final ExecutorService executor = new ThreadPoolExecutor(
             0,
             10,
@@ -48,6 +52,10 @@ class CompletableFutureTaskTest {
             new SynchronousQueue<Runnable>(),
             new NamedThreadFactory("DubboMonitorCreator", true));
 
+    /**
+     * 本用例执行 {@code countDownLatch.await}。
+     * 同时涉及 {@code CompletableFuture.supplyAsync}。
+     */
     @Test
     void testCreate() throws InterruptedException {
 
@@ -61,6 +69,9 @@ class CompletableFutureTaskTest {
         countDownLatch.await();
     }
 
+    /**
+     * 验证 {@code completableFuture.getNow(null)} 为空。
+     */
     @Test
     void testRunnableResponse() throws ExecutionException, InterruptedException {
         CountDownLatch latch = new CountDownLatch(1);
@@ -80,6 +91,9 @@ class CompletableFutureTaskTest {
         assertThat(result, is(true));
     }
 
+    /**
+     * 验证 {@code run.get()} 为真。
+     */
     @Test
     void testListener() throws InterruptedException {
         AtomicBoolean run = new AtomicBoolean(false);
@@ -95,6 +109,9 @@ class CompletableFutureTaskTest {
         Assertions.assertTrue(run.get());
     }
 
+    /**
+     * 本用例执行 {@code CompletableFuture.supplyAsync}。
+     */
     @Test
     void testCustomExecutor() {
         Executor mockedExecutor = mock(Executor.class);

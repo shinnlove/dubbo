@@ -36,14 +36,24 @@ import java.util.List;
 import java.util.Optional;
 
 /**
+ * 服务注册与发现中的采集器。
+ * 承接 {@link org.apache.dubbo.metrics.collector.CombMetricsCollector} 的约定。
+ *
  * Netty implementation of {@link MetricsCollector}
  */
 @Activate
 public class NettyMetricsCollector extends CombMetricsCollector<NettyEvent> {
 
     private Boolean collectEnabled = null;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public NettyMetricsCollector(ApplicationModel applicationModel) {
         super(new BaseStatComposite(applicationModel) {
             @Override
@@ -72,6 +82,11 @@ public class NettyMetricsCollector extends CombMetricsCollector<NettyEvent> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#isCollectEnabled
+     */
     @Override
     public boolean isCollectEnabled() {
         if (collectEnabled == null) {
@@ -81,6 +96,12 @@ public class NettyMetricsCollector extends CombMetricsCollector<NettyEvent> {
         return Optional.ofNullable(collectEnabled).orElse(false);
     }
 
+    /**
+     * {@code !isCollectEnabled()} 成立时返回 {@code list}。
+     * 内部调用 {@link #isCollectEnabled}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#collect
+     */
     @Override
     public List<MetricSample> collect() {
         List<MetricSample> list = new ArrayList<>();
@@ -91,6 +112,11 @@ public class NettyMetricsCollector extends CombMetricsCollector<NettyEvent> {
         return list;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code stats.calSamplesChanged()}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         return stats.calSamplesChanged();

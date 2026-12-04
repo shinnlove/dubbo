@@ -18,6 +18,9 @@ package org.apache.dubbo.rpc.proxy.jdk;
 
 import org.apache.dubbo.rpc.proxy.AbstractProxyTest;
 
+/**
+ * {@link org.apache.dubbo.rpc.proxy.jdk.JdkProxyFactory} 的测试。
+ */
 class JdkProxyFactoryTest extends AbstractProxyTest {
 
     static {

@@ -20,14 +20,29 @@ import org.apache.dubbo.remoting.http12.HttpInputMessage;
 
 import java.io.InputStream;
 
+/**
+ * HTTP 消息与传输中的 {@code Http1InputMessage}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpInputMessage} 的约定。
+ */
 public final class Http1InputMessage implements HttpInputMessage {
 
+    /** 消息体。保存 {@link #getBody} 返回的值。 */
     private final InputStream body;
 
+    /**
+     * 构造时保存消息体。
+     *
+     * @param body 消息体
+     */
     public Http1InputMessage(InputStream body) {
         this.body = body;
     }
 
+    /**
+     * 读取消息体。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpInputMessage#getBody
+     */
     @Override
     public InputStream getBody() {
         return body;

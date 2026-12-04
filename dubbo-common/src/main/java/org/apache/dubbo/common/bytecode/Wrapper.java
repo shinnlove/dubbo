@@ -39,6 +39,9 @@ import javassist.ClassPool;
 import javassist.CtMethod;
 
 /**
+ * 为一个 Java 类型生成属性访问和方法调用的适配器。
+ * <a href="https://github.com/shinnlove/dubbo/blob/3f7cd67fce4352e3e1c612b5f5f1e8e906adf0cc/dubbo-rpc/dubbo-rpc-api/src/main/java/org/apache/dubbo/rpc/proxy/javassist/JavassistProxyFactory.java#L79">JavassistProxyFactory.getInvoker</a> 使用其中的 invokeMethod 分派业务调用。
+ *
  * Wrapper.
  */
 public abstract class Wrapper {
@@ -106,6 +109,8 @@ public abstract class Wrapper {
     private static AtomicLong WRAPPER_CLASS_COUNTER = new AtomicLong(0);
 
     /**
+     * 为目标类型查找或生成 Wrapper，复用按类保存的结果，供后续调用直接分派。
+     *
      * get wrapper.
      *
      * @param c Class instance.
@@ -125,6 +130,9 @@ public abstract class Wrapper {
         });
     }
 
+    /**
+     * 枚举目标类型的方法和属性，为方法名、参数数量和重载形参生成匹配代码，将检查后的实参传给目标方法。
+     */
     private static Wrapper makeWrapper(Class<?> c) {
         if (c.isPrimitive()) {
             throw new IllegalArgumentException("Can not create wrapper for primitive type: " + c);
@@ -366,6 +374,11 @@ public abstract class Wrapper {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code cl.isPrimitive}。
+     *
+     * @param name 名称
+     */
     private static String arg(Class<?> cl, String name) {
         if (cl.isPrimitive()) {
             if (cl == Boolean.TYPE) {
@@ -397,6 +410,11 @@ public abstract class Wrapper {
         return "(" + ReflectUtils.getName(cl) + ")" + name;
     }
 
+    /**
+     * {@code len == 0} 成立时返回 {@code ""}。内部调用 {@link #arg}。
+     *
+     * @param name 名称
+     */
     private static String args(Class<?>[] cs, String name) {
         int len = cs.length;
         if (len == 0) {
@@ -412,6 +430,9 @@ public abstract class Wrapper {
         return sb.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code pn.length}。
+     */
     private static String propertyName(String pn) {
         return pn.length() == 1 || Character.isLowerCase(pn.charAt(1))
                 ? Character.toLowerCase(pn.charAt(0)) + pn.substring(1)
@@ -419,6 +440,8 @@ public abstract class Wrapper {
     }
 
     /**
+     * 读取属性名称集合。
+     *
      * get property name array.
      *
      * @return property name array.
@@ -426,6 +449,8 @@ public abstract class Wrapper {
     public abstract String[] getPropertyNames();
 
     /**
+     * 读取属性类型。
+     *
      * get property type.
      *
      * @param pn property name.
@@ -434,6 +459,8 @@ public abstract class Wrapper {
     public abstract Class<?> getPropertyType(String pn);
 
     /**
+     * 检查当前对象是否包含属性。
+     *
      * has property.
      *
      * @param name property name.
@@ -442,31 +469,40 @@ public abstract class Wrapper {
     public abstract boolean hasProperty(String name);
 
     /**
+     * 读取属性值。
+     *
      * get property value.
      *
      * @param instance instance.
      * @param pn       property name.
      * @return value.
+     * @throws IllegalArgumentException 输入不符合方法约定
      */
     public abstract Object getPropertyValue(Object instance, String pn)
             throws NoSuchPropertyException, IllegalArgumentException;
 
     /**
+     * 设置属性值。
+     *
      * set property value.
      *
      * @param instance instance.
      * @param pn       property name.
      * @param pv       property value.
+     * @throws IllegalArgumentException 输入不符合方法约定
      */
     public abstract void setPropertyValue(Object instance, String pn, Object pv)
             throws NoSuchPropertyException, IllegalArgumentException;
 
     /**
+     * 读取属性多个值。其中读取属性值的步骤交给 {@link #getPropertyValue}。
+     *
      * get property value.
      *
      * @param instance instance.
      * @param pns      property name array.
      * @return value array.
+     * @throws IllegalArgumentException 输入不符合方法约定
      */
     public Object[] getPropertyValues(Object instance, String[] pns)
             throws NoSuchPropertyException, IllegalArgumentException {
@@ -478,11 +514,15 @@ public abstract class Wrapper {
     }
 
     /**
+     * 设置属性多个值。
+     * {@code pns.length != pvs.length} 成立时抛出 {@code IllegalArgumentException}。
+     *
      * set property value.
      *
      * @param instance instance.
      * @param pns      property name array.
      * @param pvs      property value array.
+     * @throws IllegalArgumentException 输入不符合方法约定
      */
     public void setPropertyValues(Object instance, String[] pns, Object[] pvs)
             throws NoSuchPropertyException, IllegalArgumentException {
@@ -496,6 +536,8 @@ public abstract class Wrapper {
     }
 
     /**
+     * 读取方法名集合。
+     *
      * get method name array.
      *
      * @return method name array.
@@ -503,6 +545,8 @@ public abstract class Wrapper {
     public abstract String[] getMethodNames();
 
     /**
+     * 读取声明的方法名称集合。
+     *
      * get method name array.
      *
      * @return method name array.
@@ -510,6 +554,8 @@ public abstract class Wrapper {
     public abstract String[] getDeclaredMethodNames();
 
     /**
+     * 检查当前对象是否包含方法。其中读取方法名集合的步骤交给 {@link #getMethodNames}。
+     *
      * has method.
      *
      * @param name method name.
@@ -525,6 +571,8 @@ public abstract class Wrapper {
     }
 
     /**
+     * 实现 {@code invokeMethod} 时以实例、{@code mn}为输入，返回 {@code Object} 类型的结果。
+     *
      * invoke method.
      *
      * @param instance instance.
@@ -532,6 +580,8 @@ public abstract class Wrapper {
      * @param types
      * @param args     argument array.
      * @return return value.
+     * @throws NoSuchMethodException 找不到匹配的方法签名
+     * @throws InvocationTargetException 目标方法抛出异常
      */
     public abstract Object invokeMethod(Object instance, String mn, Class<?>[] types, Object[] args)
             throws NoSuchMethodException, InvocationTargetException;

@@ -95,12 +95,26 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.common.extension.ExtensionLoader} 的测试。
+ * 可从 {@code test_getExtensionLoader_Null} 查看测试输入和断言。
+ */
 class ExtensionLoaderTest {
 
+    /**
+     * 读取扩展加载器。
+     * 结果取自 {@code ApplicationModel.defaultModel().getExtensionDirector().getExtensionLoader(type)}。
+     *
+     * @param type 类型
+     * @return 扩展加载器
+     */
     private <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
         return ApplicationModel.defaultModel().getExtensionDirector().getExtensionLoader(type);
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getExtensionLoader_Null() {
         try {
@@ -111,6 +125,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getExtensionLoader_NotInterface() {
         try {
@@ -124,6 +141,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getExtensionLoader_NotSpiAnnotation() {
         try {
@@ -139,6 +159,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 核对 {@code name} 的结果，预期为 {@code "impl1"}。
+     */
     @Test
     void test_getDefaultExtension() {
         SimpleExt ext = getExtensionLoader(SimpleExt.class).getDefaultExtension();
@@ -148,6 +171,9 @@ class ExtensionLoaderTest {
         assertEquals("impl1", name);
     }
 
+    /**
+     * 验证 {@code name} 为空。
+     */
     @Test
     void test_getDefaultExtension_NULL() {
         Ext2 ext = getExtensionLoader(Ext2.class).getDefaultExtension();
@@ -157,12 +183,18 @@ class ExtensionLoaderTest {
         assertNull(name);
     }
 
+    /**
+     * 验证 {@code getExtensionLoader(SimpleExt.class).getExtension("impl2") instanceof SimpleExtImpl2} 为真。
+     */
     @Test
     void test_getExtension() {
         assertTrue(getExtensionLoader(SimpleExt.class).getExtension("impl1") instanceof SimpleExtImpl1);
         assertTrue(getExtensionLoader(SimpleExt.class).getExtension("impl2") instanceof SimpleExtImpl2);
     }
 
+    /**
+     * 核对 {@code Ext6Wrapper2.echoCount.get()} 的结果，预期为 {@code echoCount2 + 1}。
+     */
     @Test
     void test_getExtension_WithWrapper() {
         WrappedExt impl1 = getExtensionLoader(WrappedExt.class).getExtension("impl1");
@@ -192,6 +224,9 @@ class ExtensionLoaderTest {
         assertEquals(echoCount2 + 1, Ext6Wrapper2.echoCount.get());
     }
 
+    /**
+     * 核对 {@code Ext6Wrapper4.echoCount.get()} 的结果，预期为 {@code echoCount4 + 1}。
+     */
     @Test
     void test_getExtension_withWrapperAnnotation() {
         WrappedExt impl3 = getExtensionLoader(WrappedExt.class).getExtension("impl3");
@@ -219,6 +254,9 @@ class ExtensionLoaderTest {
         assertEquals(echoCount4 + 1, Ext6Wrapper4.echoCount.get());
     }
 
+    /**
+     * 核对 {@code list.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void test_getActivateExtension_WithWrapper1() {
         URL url = URL.valueOf("test://localhost/test");
@@ -227,6 +265,9 @@ class ExtensionLoaderTest {
         assertEquals(2, list.size());
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getExtension_ExceptionNoExtension() {
         try {
@@ -239,6 +280,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getExtension_ExceptionNoExtension_WrapperNotAffactName() {
         try {
@@ -252,6 +296,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getExtension_ExceptionNullArg() {
         try {
@@ -262,6 +309,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 验证 {@code getExtensionLoader(SimpleExt.class).hasExtension("xxx")} 为假。
+     */
     @Test
     void test_hasExtension() {
         assertTrue(getExtensionLoader(SimpleExt.class).hasExtension("impl1"));
@@ -276,6 +326,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 验证 {@code getExtensionLoader(WrappedExt.class).hasExtension("wrapper1")} 为假。
+     */
     @Test
     void test_hasExtension_wrapperIsNotExt() {
         assertTrue(getExtensionLoader(WrappedExt.class).hasExtension("impl1"));
@@ -292,6 +345,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 核对 {@code exts} 的结果，预期为 {@code expected}。
+     */
     @Test
     void test_getSupportedExtensions() {
         Set<String> exts = getExtensionLoader(SimpleExt.class).getSupportedExtensions();
@@ -304,6 +360,9 @@ class ExtensionLoaderTest {
         assertEquals(expected, exts);
     }
 
+    /**
+     * 核对 {@code exts} 的结果，预期为 {@code expected}。
+     */
     @Test
     void test_getSupportedExtensions_wrapperIsNotExt() {
         Set<String> exts = getExtensionLoader(WrappedExt.class).getSupportedExtensions();
@@ -317,6 +376,9 @@ class ExtensionLoaderTest {
         assertEquals(expected, exts);
     }
 
+    /**
+     * 核对 {@code getExtensionLoader(AddExt1.class).getExtensionName(AddExt1_ManualAdd1.class)} 的结果，预期为 {@code "Manual1"}。
+     */
     @Test
     void test_AddExtension() {
         try {
@@ -336,6 +398,9 @@ class ExtensionLoaderTest {
         assertEquals("Manual1", getExtensionLoader(AddExt1.class).getExtensionName(AddExt1_ManualAdd1.class));
     }
 
+    /**
+     * 核对 {@code getExtensionLoader(Ext9Empty.class).getExtensionName(Ext9EmptyImpl.class)} 的结果，预期为 {@code "ext9"}。
+     */
     @Test
     void test_AddExtension_NoExtend() {
         getExtensionLoader(Ext9Empty.class).addExtension("ext9", Ext9EmptyImpl.class);
@@ -345,6 +410,9 @@ class ExtensionLoaderTest {
         assertEquals("ext9", getExtensionLoader(Ext9Empty.class).getExtensionName(Ext9EmptyImpl.class));
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_AddExtension_ExceptionWhenExistedExtension() {
         SimpleExt ext = getExtensionLoader(SimpleExt.class).getExtension("impl1");
@@ -360,6 +428,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 验证 {@code adaptive instanceof AddExt2_ManualAdaptive} 为真。
+     */
     @Test
     void test_AddExtension_Adaptive() {
         ExtensionLoader<AddExt2> loader = getExtensionLoader(AddExt2.class);
@@ -369,6 +440,10 @@ class ExtensionLoaderTest {
         assertTrue(adaptive instanceof AddExt2_ManualAdaptive);
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code loader.getAdaptiveExtension}。
+     */
     @Test
     void test_AddExtension_Adaptive_ExceptionWhenExistedAdaptive() {
         ExtensionLoader<AddExt1> loader = getExtensionLoader(AddExt1.class);
@@ -386,6 +461,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_addExtension_with_error_class() {
         try {
@@ -399,6 +477,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_addExtension_with_interface() {
         try {
@@ -411,6 +492,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_addExtension_without_adaptive_annotation() {
         try {
@@ -424,6 +508,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_getLoadedExtension_name_with_null() {
         try {
@@ -433,6 +520,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 验证 {@code impl1} 为空。
+     */
     @Test
     void test_getLoadedExtension_null() {
         SimpleExt impl1 = getExtensionLoader(SimpleExt.class).getLoadedExtension("XXX");
@@ -448,6 +538,9 @@ class ExtensionLoaderTest {
         assertThat(simpleExt1, instanceOf(SimpleExtImpl1.class));
     }
 
+    /**
+     * 验证 {@code loadedExtensions} 有值。
+     */
     @Test
     void test_getLoadedExtensions() {
         SimpleExt simpleExt1 = getExtensionLoader(SimpleExt.class).getExtension("impl1");
@@ -460,6 +553,9 @@ class ExtensionLoaderTest {
         Assertions.assertNotNull(loadedExtensions);
     }
 
+    /**
+     * 验证 {@code loadedExtensionInstances} 有值。
+     */
     @Test
     void test_getLoadedExtensionInstances() {
         SimpleExt simpleExt1 = getExtensionLoader(SimpleExt.class).getExtension("impl1");
@@ -473,6 +569,9 @@ class ExtensionLoaderTest {
         Assertions.assertNotNull(loadedExtensionInstances);
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_replaceExtension_with_error_class() {
         try {
@@ -486,6 +585,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_replaceExtension_with_interface() {
         try {
@@ -498,6 +600,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_replaceExtension() {
         try {
@@ -525,6 +630,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 验证 {@code adaptive instanceof AddExt3_ManualAdaptive} 为真。
+     */
     @Test
     void test_replaceExtension_Adaptive() {
         ExtensionLoader<AddExt3> loader = getExtensionLoader(AddExt3.class);
@@ -538,6 +646,9 @@ class ExtensionLoaderTest {
         assertTrue(adaptive instanceof AddExt3_ManualAdaptive);
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     */
     @Test
     void test_replaceExtension_ExceptionWhenNotExistedExtension() {
         AddExt1 ext = getExtensionLoader(AddExt1.class).getExtension("impl1");
@@ -553,6 +664,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。同时涉及 {@code loader.replaceExtension}。
+     */
     @Test
     void test_replaceExtension_Adaptive_ExceptionWhenNotExistedExtension() {
         ExtensionLoader<AddExt4> loader = getExtensionLoader(AddExt4.class);
@@ -568,6 +682,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code loader.getExtension}。
+     */
     @Test
     void test_InitError() {
         ExtensionLoader<InitErrorExt> loader = getExtensionLoader(InitErrorExt.class);
@@ -586,6 +703,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 验证{@code OrderActivateExtImpl2.class} 与 {@code list.get(1).getClass()} 引用同一对象。
+     */
     @Test
     void testLoadActivateExtension() {
         // test default
@@ -618,6 +738,9 @@ class ExtensionLoaderTest {
         assertSame(list.get(1).getClass(), OrderActivateExtImpl2.class);
     }
 
+    /**
+     * 验证{@code OrderActivateExtImpl1.class} 与 {@code list.get(1).getClass()} 引用同一对象。
+     */
     @Test
     void testLoadDefaultActivateExtension1() {
         // test default
@@ -641,6 +764,9 @@ class ExtensionLoaderTest {
         assertSame(list.get(1).getClass(), OrderActivateExtImpl1.class);
     }
 
+    /**
+     * 验证{@code OrderActivateExtImpl1.class} 与 {@code list.get(1).getClass()} 引用同一对象。
+     */
     @Test
     void testLoadDefaultActivateExtension2() {
         // test default
@@ -664,6 +790,9 @@ class ExtensionLoaderTest {
         assertSame(list.get(1).getClass(), OrderActivateExtImpl1.class);
     }
 
+    /**
+     * 验证{@code injectExtImpl.getDemo()} 与 {@code demoBean} 引用同一对象。
+     */
     @Test
     void testInjectExtension() {
         // register bean for test ScopeBeanExtensionInjector
@@ -678,6 +807,9 @@ class ExtensionLoaderTest {
         Assertions.assertSame(demoBean, injectExtImpl.getDemo());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testMultiNames() {
         Ext10MultiNames ext10MultiNames =
@@ -689,6 +821,9 @@ class ExtensionLoaderTest {
                 .getExtension("impl,implMultiName"));
     }
 
+    /**
+     * 核对 {@code loader.getOrDefaultExtension("injection").getClass()} 的结果，预期为 {@code InjectExtImpl.class}。
+     */
     @Test
     void testGetOrDefaultExtension() {
         ExtensionLoader<InjectExt> loader = getExtensionLoader(InjectExt.class);
@@ -698,6 +833,9 @@ class ExtensionLoaderTest {
                 InjectExtImpl.class, loader.getOrDefaultExtension("injection").getClass());
     }
 
+    /**
+     * 核对 {@code loader.getSupportedExtensions()} 的结果，预期为 {@code Collections.singleton("injection")}。
+     */
     @Test
     void testGetSupported() {
         ExtensionLoader<InjectExt> loader = getExtensionLoader(InjectExt.class);
@@ -706,6 +844,8 @@ class ExtensionLoaderTest {
     }
 
     /**
+     * 核对 {@code loader.getExtensionName(StringToIntegerConverter.class)} 的结果，预期为 {@code "string-to-integer"}。
+     *
      * @since 2.7.7
      */
     @Test
@@ -732,6 +872,8 @@ class ExtensionLoaderTest {
     }
 
     /**
+     * 核对 {@code loadingStrategy.getPriority()} 的结果，预期为 {@code Prioritized.MIN_PRIORITY}。
+     *
      * @since 2.7.7
      */
     @Test
@@ -759,6 +901,10 @@ class ExtensionLoaderTest {
         assertEquals(Prioritized.MIN_PRIORITY, loadingStrategy.getPriority());
     }
 
+    /**
+     * 本用例执行 {@code extensionLoader.getExtension}。
+     * 同时涉及 {@code ExtensionLoader.getLoadingStrategies}。
+     */
     @Test
     void testDuplicatedImplWithoutOverriddenStrategy() {
         List<LoadingStrategy> loadingStrategies = ExtensionLoader.getLoadingStrategies();
@@ -785,6 +931,9 @@ class ExtensionLoaderTest {
         }
     }
 
+    /**
+     * 核对 {@code duplicatedOverriddenExt.echo()} 的结果，预期为 {@code "DuplicatedOverriddenExt1"}。
+     */
     @Test
     void testDuplicatedImplWithOverriddenStrategy() {
         List<LoadingStrategy> loadingStrategies = ExtensionLoader.getLoadingStrategies();
@@ -797,6 +946,9 @@ class ExtensionLoaderTest {
         ExtensionLoader.setLoadingStrategies(loadingStrategies.toArray(new LoadingStrategy[loadingStrategies.size()]));
     }
 
+    /**
+     * 验证 {@code spi4} 有值。
+     */
     @Test
     void testLoadByDubboInternalSPI() {
         ExtensionLoader<SPI1> extensionLoader = getExtensionLoader(SPI1.class);
@@ -822,6 +974,9 @@ class ExtensionLoaderTest {
         assertNotNull(spi4);
     }
 
+    /**
+     * 验证 {@code getExtensionLoader(Demo.class).isWrapperClass(DemoWrapper2.class)} 为真。
+     */
     @Test
     void isWrapperClass() {
         assertFalse(getExtensionLoader(Demo.class).isWrapperClass(DemoImpl.class));
@@ -830,26 +985,45 @@ class ExtensionLoaderTest {
     }
 
     /**
+     * 测试使用的 {@code DubboExternalLoadingStrategyTest}，以 {@link org.apache.dubbo.common.extension.LoadingStrategy} 作为协作契约。
+     *
      * The external {@link LoadingStrategy}, which can set if it supports overriding.
      */
     private static class DubboExternalLoadingStrategyTest implements LoadingStrategy {
 
+        /**
+         * 构造时保存{@code overridden}。
+         */
         public DubboExternalLoadingStrategyTest(boolean overridden) {
             this.overridden = overridden;
         }
 
+        /** 保存 {@link #overridden} 返回的值。 */
         private boolean overridden;
 
+        /**
+         * 该实现固定返回 {@code "META-INF/dubbo/external/"}。
+         */
         @Override
         public String directory() {
             return "META-INF/dubbo/external/";
         }
 
+        /**
+         * 返回字段 {@code overridden}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean overridden() {
             return this.overridden;
         }
 
+        /**
+         * 读取优先级。
+         *
+         * @return 优先级
+         */
         @Override
         public int getPriority() {
             return MAX_PRIORITY + 1;
@@ -857,26 +1031,45 @@ class ExtensionLoaderTest {
     }
 
     /**
+     * 测试使用的 {@code DubboInternalLoadingStrategyTest}，以 {@link org.apache.dubbo.common.extension.LoadingStrategy} 作为协作契约。
+     *
      * The internal {@link LoadingStrategy}, which can set if it support overridden
      */
     private static class DubboInternalLoadingStrategyTest implements LoadingStrategy {
 
+        /**
+         * 构造时保存{@code overridden}。
+         */
         public DubboInternalLoadingStrategyTest(boolean overridden) {
             this.overridden = overridden;
         }
 
+        /** 保存 {@link #overridden} 返回的值。 */
         private boolean overridden;
 
+        /**
+         * 该实现固定返回 {@code "META-INF/dubbo/internal/"}。
+         */
         @Override
         public String directory() {
             return "META-INF/dubbo/internal/";
         }
 
+        /**
+         * 返回字段 {@code overridden}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean overridden() {
             return this.overridden;
         }
 
+        /**
+         * 读取优先级。
+         *
+         * @return 优先级
+         */
         @Override
         public int getPriority() {
             return MAX_PRIORITY;

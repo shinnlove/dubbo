@@ -19,23 +19,44 @@ package org.apache.dubbo.common.threadlocal;
 import org.apache.dubbo.common.utils.NamedThreadFactory;
 
 /**
+ * Dubbo 公共组件中的工厂。
+ * 承接 {@link org.apache.dubbo.common.utils.NamedThreadFactory} 的约定。
+ *
  * NamedInternalThreadFactory
  * This is a threadFactory which produce {@link InternalThread}
  */
 public class NamedInternalThreadFactory extends NamedThreadFactory {
 
+    /**
+     * 初始化 {@code NamedInternalThreadFactory}。
+     */
     public NamedInternalThreadFactory() {
         super();
     }
 
+    /**
+     * 将 {@code prefix, false} 传给父类构造器。
+     *
+     * @param prefix 前缀
+     */
     public NamedInternalThreadFactory(String prefix) {
         super(prefix, false);
     }
 
+    /**
+     * 将 {@code prefix, daemon} 传给父类构造器。
+     *
+     * @param prefix 前缀
+     */
     public NamedInternalThreadFactory(String prefix, boolean daemon) {
         super(prefix, daemon);
     }
 
+    /**
+     * 新建线程。相关处理委托给 {@code ret.setDaemon}。
+     *
+     * @see org.apache.dubbo.common.utils.NamedThreadFactory#newThread
+     */
     @Override
     public Thread newThread(Runnable runnable) {
         String name = mPrefix + mThreadNum.getAndIncrement();

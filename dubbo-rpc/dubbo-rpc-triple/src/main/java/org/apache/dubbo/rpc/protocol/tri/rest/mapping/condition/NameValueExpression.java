@@ -25,24 +25,49 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+/**
+ * 保存REST 请求到处理方法的映射所需的名称、值、{@code negated}。相关操作从 {@code parse} 进入。
+ */
 public final class NameValueExpression {
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private final String name;
+
+    /** 值。保存 {@link #getValue} 返回的值。 */
     private final String value;
+
     private final boolean negated;
 
+    /**
+     * 构造时保存名称、值、{@code negated}。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private NameValueExpression(String name, String value, boolean negated) {
         this.name = name;
         this.value = value;
         this.negated = negated;
     }
 
+    /**
+     * 构造时保存名称、值。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public NameValueExpression(String name, String value) {
         this.name = name;
         this.value = value;
         negated = false;
     }
 
+    /**
+     * {@code ArrayUtils.isEmpty(params)} 成立时返回 {@code Collections.emptySet()}。
+     * 通过 {@code expressions} 追加条目。
+     *
+     * @param params 参数集合
+     */
     public static Set<NameValueExpression> parse(String... params) {
         if (ArrayUtils.isEmpty(params)) {
             return Collections.emptySet();
@@ -55,6 +80,9 @@ public final class NameValueExpression {
         return expressions;
     }
 
+    /**
+     * 相关处理委托给 {@code expr.indexOf}。
+     */
     public static NameValueExpression parse(String expr) {
         int index = expr.indexOf('=');
         if (index == -1) {
@@ -69,14 +97,29 @@ public final class NameValueExpression {
         }
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 读取值。
+     *
+     * @return 值
+     */
     public String getValue() {
         return value;
     }
 
+    /**
+     * 相关处理委托给 {@code nameFn.test}。
+     *
+     * @return 条件是否成立
+     */
     public boolean match(Predicate<String> nameFn, Function<String, String> valueFn) {
         boolean matched;
         if (value == null) {
@@ -87,15 +130,29 @@ public final class NameValueExpression {
         return matched != negated;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code match(n -> valueFn.apply(n) != null, valueFn)}。
+     *
+     * @return 条件是否成立
+     */
     public boolean match(Function<String, String> valueFn) {
         return match(n -> valueFn.apply(n) != null, valueFn);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(name, value, negated)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(name, value, negated);
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -108,6 +165,9 @@ public final class NameValueExpression {
         return negated == other.negated && Objects.equals(name, other.name) && Objects.equals(value, other.value);
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return name + (negated ? "!=" : "=") + value;

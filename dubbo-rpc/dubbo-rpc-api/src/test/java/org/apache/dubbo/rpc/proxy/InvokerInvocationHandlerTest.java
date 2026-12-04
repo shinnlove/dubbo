@@ -28,11 +28,21 @@ import org.mockito.Mockito;
 
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.proxy.InvokerInvocationHandler} 的测试。
+ * 可从 {@code testInvokeToString} 查看测试输入和断言。
+ */
 class InvokerInvocationHandlerTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private Invoker<?> invoker;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private InvokerInvocationHandler invokerInvocationHandler;
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         URL url = URL.valueOf("mock://localhost:8080/FooService?group=mock&version=1.0.0");
@@ -41,6 +51,9 @@ class InvokerInvocationHandlerTest {
         invokerInvocationHandler = new InvokerInvocationHandler(invoker);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code methodName}。
+     */
     @Test
     void testInvokeToString() throws Throwable {
         String methodName = "toString";

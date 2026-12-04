@@ -23,8 +23,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.JsonSchemaType} 的测试。
+ * 可从 {@code testBooleanTypes} 查看测试输入和断言。
+ */
 class JsonSchemaTypeTest {
 
+    /**
+     * 核对 {@code JsonSchemaType.BOOLEAN_OBJ.getJavaType()} 的结果，预期为 {@code Boolean.class}。
+     */
     @Test
     void testBooleanTypes() {
         assertEquals("boolean", JsonSchemaType.BOOLEAN.getJsonSchemaType());
@@ -35,6 +42,9 @@ class JsonSchemaTypeTest {
         assertEquals(Boolean.class, JsonSchemaType.BOOLEAN_OBJ.getJavaType());
     }
 
+    /**
+     * 核对 {@code JsonSchemaType.BIG_INTEGER.getJsonSchemaFormat()} 的结果，预期为 {@code "int64"}。
+     */
     @Test
     void testIntegerTypes() {
         assertEquals("integer", JsonSchemaType.INT.getJsonSchemaType());
@@ -50,6 +60,9 @@ class JsonSchemaTypeTest {
         assertEquals("int64", JsonSchemaType.BIG_INTEGER.getJsonSchemaFormat());
     }
 
+    /**
+     * 验证 {@code JsonSchemaType.BIG_DECIMAL.getJsonSchemaFormat()} 为空。
+     */
     @Test
     void testNumberTypes() {
         assertEquals("number", JsonSchemaType.FLOAT.getJsonSchemaType());
@@ -65,6 +78,9 @@ class JsonSchemaTypeTest {
         assertNull(JsonSchemaType.BIG_DECIMAL.getJsonSchemaFormat());
     }
 
+    /**
+     * 核对 {@code JsonSchemaType.BYTE_ARRAY.getJsonSchemaFormat()} 的结果，预期为 {@code "byte"}。
+     */
     @Test
     void testStringTypes() {
         assertEquals("string", JsonSchemaType.STRING.getJsonSchemaType());
@@ -79,6 +95,9 @@ class JsonSchemaTypeTest {
         assertEquals("byte", JsonSchemaType.BYTE_ARRAY.getJsonSchemaFormat());
     }
 
+    /**
+     * 验证 {@code JsonSchemaType.STRING_SCHEMA.getJavaType()} 为空。
+     */
     @Test
     void testGenericSchemaTypes() {
         assertEquals("object", JsonSchemaType.OBJECT_SCHEMA.getJsonSchemaType());
@@ -91,6 +110,9 @@ class JsonSchemaTypeTest {
         assertNull(JsonSchemaType.STRING_SCHEMA.getJavaType());
     }
 
+    /**
+     * 验证 {@code JsonSchemaType.DATE_TIME_FORMAT.getJsonSchemaType()} 为空。
+     */
     @Test
     void testDateTimeFormats() {
         assertEquals("date", JsonSchemaType.DATE_FORMAT.getJsonSchemaFormat());
@@ -103,6 +125,9 @@ class JsonSchemaTypeTest {
         assertNull(JsonSchemaType.DATE_TIME_FORMAT.getJsonSchemaType());
     }
 
+    /**
+     * 验证 {@code JsonSchemaType.fromJavaType(Object.class)} 为空。
+     */
     @Test
     void testFromJavaType() {
         assertEquals(JsonSchemaType.STRING, JsonSchemaType.fromJavaType(String.class));

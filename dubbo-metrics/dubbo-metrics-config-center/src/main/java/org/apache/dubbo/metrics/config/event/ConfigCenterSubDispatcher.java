@@ -29,8 +29,17 @@ import static org.apache.dubbo.metrics.config.ConfigCenterMetricsConstants.ATTAC
 import static org.apache.dubbo.metrics.config.ConfigCenterMetricsConstants.ATTACHMENT_KEY_CONFIG_GROUP;
 import static org.apache.dubbo.metrics.config.ConfigCenterMetricsConstants.ATTACHMENT_KEY_CONFIG_PROTOCOL;
 
+/**
+ * Dubbo 配置中的 {@code ConfigCenterSubDispatcher}。
+ * 承接 {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的约定。
+ */
 public final class ConfigCenterSubDispatcher extends SimpleMetricsEventMulticaster {
 
+    /**
+     * 使用采集器 创建 {@code ConfigCenterSubDispatcher}。
+     *
+     * @param collector 采集器
+     */
     public ConfigCenterSubDispatcher(ConfigCenterMetricsCollector collector) {
 
         super.addListener(new AbstractMetricsKeyListener(MetricsKey.CONFIGCENTER_METRIC_TOTAL) {

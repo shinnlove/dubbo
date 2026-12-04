@@ -31,14 +31,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ConnectChannelHandler} 的测试。可从 {@code testConnectBlocked} 查看测试输入和断言。
+ */
 class ConnectChannelHandlerTest extends WrappedChannelHandlerTest {
 
+    /**
+     * 执行用例前调用 {@code url.setScopeModel}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         url = url.setScopeModel(ApplicationModel.defaultModel());
         handler = new ConnectionOrderedChannelHandler(new BizChannelHandler(true), url);
     }
 
+    /**
+     * 核对 {@code executor.getCompletedTaskCount()} 的结果，预期为 {@code taskCount}。
+     */
     @Test
     void testConnectBlocked() throws RemotingException {
         handler = new ConnectionOrderedChannelHandler(new BizChannelHandler(false), url);
@@ -63,18 +72,27 @@ class ConnectChannelHandlerTest extends WrappedChannelHandlerTest {
         Assertions.assertEquals(taskCount, executor.getCompletedTaskCount());
     }
 
+    /**
+     * 本用例执行 {@code handler.connected}。
+     */
     @Test // biz error should not throw and affect biz thread.
     public void testConnectBizError() throws RemotingException {
         handler = new ConnectionOrderedChannelHandler(new BizChannelHandler(true), url);
         handler.connected(new MockedChannel());
     }
 
+    /**
+     * 本用例执行 {@code handler.disconnected}。
+     */
     @Test // biz error should not throw and affect biz thread.
     public void testDisconnectBizError() throws RemotingException {
         handler = new ConnectionOrderedChannelHandler(new BizChannelHandler(true), url);
         handler.disconnected(new MockedChannel());
     }
 
+    /**
+     * 验证该场景会抛出 {@code ExecutionException.class} 对应的异常。
+     */
     @Test
     void testConnectExecuteError() throws RemotingException {
         Assertions.assertThrows(ExecutionException.class, () -> {
@@ -85,6 +103,9 @@ class ConnectChannelHandlerTest extends WrappedChannelHandlerTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code ExecutionException.class} 对应的异常。
+     */
     @Test
     void testDisconnectExecuteError() throws RemotingException {
         Assertions.assertThrows(ExecutionException.class, () -> {
@@ -96,17 +117,26 @@ class ConnectChannelHandlerTest extends WrappedChannelHandlerTest {
     }
 
     // throw  ChannelEventRunnable.runtimeExeception(int logger) not in execute exception
+    /**
+     * 本用例执行 {@code handler.received}。
+     */
     @Test // (expected = RemotingException.class)
     public void testMessageReceivedBizError() throws RemotingException {
         handler.received(new MockedChannel(), "");
     }
 
     // throw  ChannelEventRunnable.runtimeExeception(int logger) not in execute exception
+    /**
+     * 本用例执行 {@code handler.caught}。
+     */
     @Test
     void testCaughtBizError() throws RemotingException {
         handler.caught(new MockedChannel(), new BizException());
     }
 
+    /**
+     * 验证该场景会抛出 {@code ExecutionException.class} 对应的异常。
+     */
     @Test
     @Disabled("FIXME")
     public void testReceivedInvokeInExecutor() throws RemotingException {
@@ -121,6 +151,8 @@ class ConnectChannelHandlerTest extends WrappedChannelHandlerTest {
     }
 
     /**
+     * 本用例执行 {@code handler.received}。同时涉及 {@code executor.shutdown}。
+     *
      * Events do not pass through the thread pool and execute directly on the IO
      */
     @SuppressWarnings("deprecation")

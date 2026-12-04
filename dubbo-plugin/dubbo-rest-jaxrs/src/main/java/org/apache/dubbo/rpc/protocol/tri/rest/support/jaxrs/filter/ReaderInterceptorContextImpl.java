@@ -30,13 +30,28 @@ import javax.ws.rs.ext.ReaderInterceptorContext;
 import java.io.IOException;
 import java.io.InputStream;
 
+/**
+ * JAX-RS 注解适配中的 {@code ReaderInterceptorContextImpl}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.filter.InterceptorContextImpl} 的约定。
+ */
 final class ReaderInterceptorContextImpl extends InterceptorContextImpl implements ReaderInterceptorContext {
 
+    /** 响应。 */
     private final HttpResponse response;
+
+    /** 链。 */
     private final FilterChain chain;
 
+    /** 首部集合。保存 {@link #getHeaders} 返回的值。 */
     private MultivaluedMap<String, String> headers;
 
+    /**
+     * 构造时保存响应、链。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @param chain 链
+     */
     public ReaderInterceptorContextImpl(HttpRequest request, HttpResponse response, FilterChain chain) {
         super(request);
         this.response = response;
@@ -44,6 +59,9 @@ final class ReaderInterceptorContextImpl extends InterceptorContextImpl implemen
         headers = new MultivaluedMapWrapper<>(request.headers());
     }
 
+    /**
+     * 相关处理委托给 {@code chain.doFilter}。
+     */
     @Override
     public Object proceed() throws IOException, WebApplicationException {
         try {
@@ -56,16 +74,29 @@ final class ReaderInterceptorContextImpl extends InterceptorContextImpl implemen
         return null;
     }
 
+    /**
+     * 读取输入流。结果取自 {@code request.inputStream()}。
+     *
+     * @return 输入流
+     */
     @Override
     public InputStream getInputStream() {
         return request.inputStream();
     }
 
+    /**
+     * 设置输入流。具体调用 {@code request.setInputStream(is)}。
+     */
     @Override
     public void setInputStream(InputStream is) {
         request.setInputStream(is);
     }
 
+    /**
+     * 读取首部集合。相关处理委托给 {@code request.headers}。
+     *
+     * @return 首部集合
+     */
     @Override
     public MultivaluedMap<String, String> getHeaders() {
         MultivaluedMap<String, String> headers = this.headers;
@@ -76,11 +107,21 @@ final class ReaderInterceptorContextImpl extends InterceptorContextImpl implemen
         return headers;
     }
 
+    /**
+     * 读取媒体类型。结果取自 {@code Helper.toMediaType(request.mediaType())}。
+     *
+     * @return 媒体类型
+     */
     @Override
     public MediaType getMediaType() {
         return Helper.toMediaType(request.mediaType());
     }
 
+    /**
+     * 设置媒体类型。具体调用 {@code request.setContentType(Helper.toString(mediaType))}。
+     *
+     * @param mediaType 媒体类型
+     */
     @Override
     public void setMediaType(MediaType mediaType) {
         request.setContentType(Helper.toString(mediaType));

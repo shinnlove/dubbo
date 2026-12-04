@@ -27,6 +27,10 @@ import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 
 /**
+ * org.apache.dubbo.reactive中的 {@code AbstractTripleReactorPublisher}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.CancelableStreamObserver} 的约定。
+ * 主要处理入口为 {@code startRequest}。
+ *
  * The middle layer between {@link CallStreamObserver} and Reactive API. <p>
  * 1. passing the data received by CallStreamObserver to Reactive consumer <br>
  * 2. passing the request of Reactive API to CallStreamObserver
@@ -41,16 +45,20 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
     // weather publisher has been subscribed
     private final AtomicBoolean SUBSCRIBED = new AtomicBoolean();
 
+    /** 在 {@link #onNext} 中通过 {@code onNext} 访问的 {@code Subscriber}。 */
     private volatile Subscriber<? super T> downstream;
 
+    /** 订阅。 */
     protected volatile CallStreamObserver<?> subscription;
 
     private final AtomicBoolean HAS_SUBSCRIPTION = new AtomicBoolean();
 
     // cancel status
+    /** 由 {@link #cancel} 更新，{@link #isCancelled} 读取。 */
     private volatile boolean isCancelled;
 
     // complete status
+    /** 由 {@link #onError} 更新的状态。 */
     private volatile boolean isDone;
 
     // to help bind TripleSubscriber
@@ -62,11 +70,19 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
 
     public AbstractTripleReactorPublisher() {}
 
+    /**
+     * 构造时保存{@code onSubscribe}、{@code shutdownHook}。
+     */
     public AbstractTripleReactorPublisher(Consumer<CallStreamObserver<?>> onSubscribe, Runnable shutdownHook) {
         this.onSubscribe = onSubscribe;
         this.shutdownHook = shutdownHook;
     }
 
+    /**
+     * 处理订阅。相关处理委托给 {@code subscription.setOnReadyHandler}。
+     *
+     * @param subscription 订阅
+     */
     protected void onSubscribe(final CallStreamObserver<?> subscription) {
         if (subscription != null && this.subscription == null && HAS_SUBSCRIPTION.compareAndSet(false, true)) {
             this.subscription = subscription;
@@ -92,6 +108,12 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         throw new IllegalStateException(getClass().getSimpleName() + " supports only a single subscription");
     }
 
+    /**
+     * 处理下一项。{@code isDone || isCancelled} 成立时直接结束处理。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.common.stream.StreamObserver#onNext
+     */
     @Override
     public void onNext(T data) {
         if (isDone || isCancelled) {
@@ -100,6 +122,12 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         downstream.onNext(data);
     }
 
+    /**
+     * 处理错误。{@code isDone || isCancelled} 成立时直接结束处理。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.common.stream.StreamObserver#onError
+     */
     @Override
     public void onError(Throwable throwable) {
         if (isDone || isCancelled) {
@@ -110,6 +138,11 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         doPostShutdown();
     }
 
+    /**
+     * 处理完成状态。{@code isDone || isCancelled} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.common.stream.StreamObserver#onCompleted
+     */
     @Override
     public void onCompleted() {
         if (isDone || isCancelled) {
@@ -120,6 +153,9 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         doPostShutdown();
     }
 
+    /**
+     * 相关处理委托给 {@code CALLED_SHUT_DOWN_HOOK.compareAndSet}。
+     */
     private void doPostShutdown() {
         Runnable r = shutdownHook;
         // CAS to confirm shutdownHook will be run only once.
@@ -129,6 +165,10 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         }
     }
 
+    /**
+     * {@code subscriber}为空时抛出 {@code NullPointerException}。
+     * 相关处理委托给 {@code SUBSCRIBED.compareAndSet}。
+     */
     @Override
     public void subscribe(Subscriber<? super T> subscriber) {
         if (subscriber == null) {
@@ -144,6 +184,9 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         }
     }
 
+    /**
+     * 相关处理委托给 {@code subscription.request}。
+     */
     @Override
     public void request(long l) {
         synchronized (this) {
@@ -155,6 +198,11 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         }
     }
 
+    /**
+     * 启动请求。相关处理委托给 {@code subscription.request}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.CancelableStreamObserver#startRequest
+     */
     @Override
     public void startRequest() {
         synchronized (this) {
@@ -169,6 +217,9 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         }
     }
 
+    /**
+     * {@code isCancelled} 成立时直接结束处理。内部调用 {@link #doPostShutdown}。
+     */
     @Override
     public void cancel() {
         if (isCancelled) {
@@ -178,6 +229,11 @@ public abstract class AbstractTripleReactorPublisher<T> extends CancelableStream
         doPostShutdown();
     }
 
+    /**
+     * 返回字段 {@code isCancelled}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCancelled() {
         return isCancelled;
     }

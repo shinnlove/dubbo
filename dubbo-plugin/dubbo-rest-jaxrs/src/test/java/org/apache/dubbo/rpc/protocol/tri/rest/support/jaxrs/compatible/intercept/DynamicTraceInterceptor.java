@@ -27,17 +27,26 @@ import javax.ws.rs.ext.WriterInterceptorContext;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * 测试使用的 {@code DynamicTraceInterceptor}，以 {@code ReaderInterceptor} 作为协作契约。
+ */
 @Priority(Priorities.USER)
 public class DynamicTraceInterceptor implements ReaderInterceptor, WriterInterceptor {
 
     public DynamicTraceInterceptor() {}
 
+    /**
+     * 结果取自 {@code readerInterceptorContext.proceed()}。
+     */
     @Override
     public Object aroundReadFrom(ReaderInterceptorContext readerInterceptorContext)
             throws IOException, WebApplicationException {
         return readerInterceptorContext.proceed();
     }
 
+    /**
+     * 相关处理委托给 {@code writerInterceptorContext.getOutputStream}。
+     */
     @Override
     public void aroundWriteTo(WriterInterceptorContext writerInterceptorContext)
             throws IOException, WebApplicationException {

@@ -16,19 +16,39 @@
  */
 package com.alibaba.dubbo.qos.command;
 
+/**
+ * QoS 管理命令中的 {@code CommandContext}。
+ * 承接 {@link org.apache.dubbo.qos.api.CommandContext} 的约定。
+ */
 @Deprecated
 public class CommandContext extends org.apache.dubbo.qos.api.CommandContext {
 
+    /**
+     * 使用上下文 创建 {@code CommandContext}。
+     *
+     * @param context 上下文
+     */
     public CommandContext(org.apache.dubbo.qos.api.CommandContext context) {
         super(context.getCommandName(), context.getArgs(), context.isHttp());
         setRemote(context.getRemote());
         setOriginRequest(context.getOriginRequest());
     }
 
+    /**
+     * 将 {@code commandName} 传给父类构造器。
+     *
+     * @param commandName 命令名称
+     */
     public CommandContext(String commandName) {
         super(commandName);
     }
 
+    /**
+     * 将 {@code commandName, args, isHttp} 传给父类构造器。
+     *
+     * @param commandName 命令名称
+     * @param args 实参数组
+     */
     public CommandContext(String commandName, String[] args, boolean isHttp) {
         super(commandName, args, isHttp);
     }

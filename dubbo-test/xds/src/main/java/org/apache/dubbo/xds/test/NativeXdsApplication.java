@@ -80,21 +80,42 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.RouteConfiguration
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.transport_sockets.tls.v3.SubjectAltNameMatcher;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.StringMatcher;
 
-/** Agent-only provider/consumer started entirely through normal Dubbo configuration APIs. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeXdsApplication}。可从 {@code execute} 查看具体处理。
+ *
+ * Agent-only provider/consumer started entirely through normal Dubbo configuration APIs.
+ */
 public final class NativeXdsApplication {
+    /** 字符串常量，取值为 {@code "native-xds"}。 */
     private static final String GROUP = "native-xds";
     private static final String VERSION = "1.0.0";
+
+    /** Triple端口的取值为 {@code 17070}。 */
     private static final int TRIPLE_PORT = 17070;
+
+    /** {@code BINARY_PORT}的取值为 {@code 20880}。 */
     private static final int BINARY_PORT = 20880;
+
+    /** 字符串常量，取值为 {@code "native-xds-provider"}。 */
     private static final String PROVIDER_APP = "native-xds-provider";
 
     private NativeXdsApplication() {}
 
-    /** Diagnostics use the same process default as normal Registry initialization. */
+    /**
+     * 结果取自 {@code Bootstrapper.loadDefault(30_000)}。
+     *
+     * Diagnostics use the same process default as normal Registry initialization.
+     */
     static BootstrapInfo diagnosticBootstrap() throws IOException {
         return Bootstrapper.loadDefault(30_000);
     }
 
+    /**
+     * {@code args.length < 2 || args.length > 3} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #provider}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2 || args.length > 3) {
             throw new IllegalArgumentException(
@@ -111,17 +132,33 @@ public final class NativeXdsApplication {
         else throw new IllegalArgumentException("Unknown application role");
     }
 
+    /**
+     * 返回路径中使用 {@code value == null ? fallback : value} 作为结果。
+     *
+     * @param name 名称
+     * @param fallback 回退
+     */
     private static String environment(String name, String fallback) {
         String value = System.getenv(name);
         return value == null ? fallback : value;
     }
 
+    /**
+     * {@code value < 1 || value > 65535} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #environment}。
+     *
+     * @param name 名称
+     * @param fallback 回退
+     */
     private static int port(String name, int fallback) {
         int value = Integer.parseInt(environment(name, Integer.toString(fallback)));
         if (value < 1 || value > 65535) throw new IllegalArgumentException("Invalid native test port: " + name);
         return value;
     }
 
+    /**
+     * 相关处理委托给 {@code registry.setRegisterMode}。
+     */
     private static RegistryConfig registry() {
         RegistryConfig registry = new RegistryConfig("xds://localhost");
         registry.setRegisterMode("instance");
@@ -138,12 +175,20 @@ public final class NativeXdsApplication {
         return registry;
     }
 
+    /**
+     * 相关处理委托给 {@code metrics.setExportMetricsService}。
+     */
     private static MetricsConfig metrics() {
         MetricsConfig metrics = new MetricsConfig();
         metrics.setExportMetricsService(false);
         return metrics;
     }
 
+    /**
+     * 内部调用 {@link #environment}。
+     *
+     * @param runtime 运行时
+     */
     private static void provider(String identity, Path runtime, boolean observeRotation) throws Exception {
         ApplicationConfig application = new ApplicationConfig(environment("NATIVE_XDS_PROVIDER_APP", PROVIDER_APP));
         int triplePort = port("NATIVE_XDS_TRIPLE_PORT", TRIPLE_PORT);
@@ -183,10 +228,25 @@ public final class NativeXdsApplication {
         bootstrap.await();
     }
 
+    /**
+     * 结果取自 {@code reference(NativeEcho.class, service, protocol, port)}。
+     *
+     * @param service 服务
+     * @param protocol 协议
+     * @param port 端口
+     */
     private static ReferenceConfig<NativeEcho> reference(String service, String protocol, int port) {
         return reference(NativeEcho.class, service, protocol, port);
     }
 
+    /**
+     * 内部调用 {@link #environment}。
+     *
+     * @param type 类型
+     * @param service 服务
+     * @param protocol 协议
+     * @param port 端口
+     */
     private static <T> ReferenceConfig<T> reference(Class<T> type, String service, String protocol, int port) {
         ReferenceConfig<T> reference = new ReferenceConfig<>();
         reference.setInterface(type);
@@ -213,6 +273,12 @@ public final class NativeXdsApplication {
         return reference;
     }
 
+    /**
+     * 内部调用 {@code reference}。
+     *
+     * @param service 服务
+     * @param runtime 运行时
+     */
     private static void consumer(String service, Path runtime) throws Exception {
         ReferenceConfig<NativeEcho> triple = reference(service, "tri", 7070);
         ReferenceConfig<NativeEcho> binary = reference(service, "dubbo", 7071);
@@ -275,6 +341,14 @@ public final class NativeXdsApplication {
         }
     }
 
+    /**
+     * {@code method.startsWith("hold-")} 成立时返回 {@code NativeInFlightProbe.execute(command, triple, streams)}。
+     * 内部调用 {@link #inspect}。
+     *
+     * @param command 命令
+     * @param triple Triple
+     * @param application 应用
+     */
     private static Map<String, Object> execute(
             Properties command,
             NativeEcho triple,
@@ -343,6 +417,14 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * {@code terminals.get() != 1} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code remote.watch}。
+     *
+     * @param remote 远端
+     * @param message 消息
+     * @param timeout 超时时间
+     */
     private static List<String> stream(NativeEcho remote, String message, int timeout) throws Exception {
         List<String> values = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch done = new CountDownLatch(1);
@@ -373,6 +455,13 @@ public final class NativeXdsApplication {
         return new ArrayList<>(values);
     }
 
+    /**
+     * 新建注册中心。
+     * {@code service == null || service.isEmpty()} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param command 命令
+     * @param original 原始
+     */
     private static Map<String, Object> newRegistry(Properties command, ApplicationModel original) throws Exception {
         String service = command.getProperty("service");
         if (service == null || service.isEmpty()) throw new IllegalArgumentException("Missing test Service FQDN");
@@ -422,6 +511,11 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #diagnosticBootstrap}。
+     *
+     * @param application 应用
+     */
     private static Map<String, Object> inspect(ApplicationModel application) throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("process_start_ms", ManagementFactory.getRuntimeMXBean().getStartTime());
@@ -612,6 +706,12 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #diagnosticBootstrap}。
+     *
+     * @param command 命令
+     * @param remote 远端
+     */
     private static Map<String, Object> admission(Properties command, NativeEcho remote) throws Exception {
         String token = command.getProperty("message", "");
         String name = command.getProperty("key", "");
@@ -654,6 +754,14 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * 通过 {@code failed} 将等待结果以异常结束。
+     *
+     * @param remote 远端
+     * @param token 令牌
+     * @param delay 延迟
+     * @return 表示后续完成结果的 Future
+     */
     private static CompletableFuture<String> startProbe(NativeEcho remote, String token, int delay) {
         RpcContext.getClientAttachment().setAttachment("x-user", "native-admission");
         RpcContext.getClientAttachment().setAttachment("timeout", 5000);
@@ -668,6 +776,11 @@ public final class NativeXdsApplication {
         }
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param timeout 超时时间
+     */
     private static Map<String, Object> outcome(CompletableFuture<String> call, int timeout) throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         try {
@@ -682,6 +795,11 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.MILLISECONDS.toNanos}。
+     *
+     * @param timeout 超时时间
+     */
     private static void await(BooleanSupplier ready, int timeout) throws Exception {
         long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeout);
         while (!ready.getAsBoolean()) {
@@ -690,10 +808,16 @@ public final class NativeXdsApplication {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toMillis}。
+     */
     private static long millis(Duration duration) {
         return TimeUnit.SECONDS.toMillis(duration.getSeconds()) + TimeUnit.NANOSECONDS.toMillis(duration.getNanos());
     }
 
+    /**
+     * 内部调用 {@link #sanMatcher}。
+     */
     static Map<String, Object> tlsDescription(TlsPolicy policy) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("enabled", policy.isTls());
@@ -709,6 +833,12 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param type 类型
+     * @param matcher 匹配器
+     */
     private static Map<String, Object> sanMatcher(String type, StringMatcher matcher) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("san_type", type);
@@ -736,6 +866,13 @@ public final class NativeXdsApplication {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code client.watch}。
+     *
+     * @param client 客户端
+     * @param type 类型
+     * @param name 名称
+     */
     private static <T extends Message> T accepted(XdsClient client, XdsResourceType<T> type, String name)
             throws Exception {
         CompletableFuture<T> accepted = new CompletableFuture<>();

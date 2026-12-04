@@ -25,6 +25,8 @@ import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
 
 /**
+ * Spring 容器中的服务配置中的处理器。承接 {@code BeanDefinitionRegistryPostProcessor} 的约定。
+ *
  * Register some infrastructure beans if not exists.
  * This post-processor MUST impl BeanDefinitionRegistryPostProcessor,
  * in order to enable the registered BeanFactoryPostProcessor bean to be loaded and executed.
@@ -35,17 +37,30 @@ import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProce
 public class DubboInfraBeanRegisterPostProcessor implements BeanDefinitionRegistryPostProcessor {
 
     /**
+     * 字符串常量，取值为 {@code "dubboInfraBeanRegisterPostProcessor"}。
+     *
      * The bean name of {@link ReferenceAnnotationBeanPostProcessor}
      */
     public static final String BEAN_NAME = "dubboInfraBeanRegisterPostProcessor";
 
+    /** 注册中心。由 {@link #postProcessBeanDefinitionRegistry} 更新的状态。 */
     private BeanDefinitionRegistry registry;
 
+    /**
+     * 设置注册中心。
+     *
+     * @param registry Spring Bean 定义注册表
+     */
     @Override
     public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) throws BeansException {
         this.registry = registry;
     }
 
+    /**
+     * 相关处理委托给 {@code beanFactory.addBeanPostProcessor}。
+     *
+     * @param beanFactory Spring容器
+     */
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
 

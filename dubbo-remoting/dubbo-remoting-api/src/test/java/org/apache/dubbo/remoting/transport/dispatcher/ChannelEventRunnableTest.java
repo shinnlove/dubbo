@@ -27,10 +27,16 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.remoting.transport.dispatcher.ChannelEventRunnable} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ChannelEventRunnable}
  */
 class ChannelEventRunnableTest {
 
+    /**
+     * 核对 {@code "[CONNECTED, DISCONNECTED, SENT, RECEIVED, CAUGHT]"} 的结果，预期为 {@code Arrays.toString(values)}。
+     */
     @Test
     void test() throws Exception {
         ChannelEventRunnable.ChannelState[] values = ChannelEventRunnable.ChannelState.values();

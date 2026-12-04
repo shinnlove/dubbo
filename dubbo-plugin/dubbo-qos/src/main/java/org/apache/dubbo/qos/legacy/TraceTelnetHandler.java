@@ -28,10 +28,22 @@ import org.apache.dubbo.rpc.protocol.dubbo.filter.TraceFilter;
 
 import java.lang.reflect.Method;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code trace} 登记到 {@link org.apache.dubbo.remoting.telnet.TelnetHandler}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Activate
 @Help(parameter = "[service] [method] [times]", summary = "Trace the service.", detail = "Trace the service.")
 public class TraceTelnetHandler implements TelnetHandler {
 
+    /**
+     * {@code !StringUtils.isNumber(times)} 成立时返回 {@code "Illegal times " + times + ", must be integer."}。
+     * 相关处理委托给 {@code TraceFilter.addTracer}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         String service = (String) channel.getAttribute(ChangeTelnetHandler.SERVICE_KEY);

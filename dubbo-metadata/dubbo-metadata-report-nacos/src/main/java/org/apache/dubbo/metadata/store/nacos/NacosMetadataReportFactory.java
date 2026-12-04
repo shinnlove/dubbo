@@ -21,9 +21,18 @@ import org.apache.dubbo.metadata.report.MetadataReport;
 import org.apache.dubbo.metadata.report.support.AbstractMetadataReportFactory;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code nacos} 登记到 {@link org.apache.dubbo.metadata.report.MetadataReportFactory}。
+ * 所在模块负责服务元数据。
+ *
  * metadata report factory impl for nacos
  */
 public class NacosMetadataReportFactory extends AbstractMetadataReportFactory {
+    /**
+     * 新建并返回 {@code NacosMetadataReport}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metadata.report.support.AbstractMetadataReportFactory#createMetadataReport
+     */
     @Override
     protected MetadataReport createMetadataReport(URL url) {
         return new NacosMetadataReport(url);

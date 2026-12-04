@@ -21,10 +21,19 @@ import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/**
+ * 示例服务中的 {@code ProviderApplication}。可从 {@code main} 查看具体处理。
+ */
 @SpringBootApplication
 @EnableDubbo
 public class ProviderApplication {
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code SpringApplication.run(ProviderApplication.class, args)}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         SpringApplication.run(ProviderApplication.class, args);
     }

@@ -17,32 +17,58 @@
 package org.apache.dubbo.common.utils.json;
 
 public class TestObjectB {
+    /** 由 {@link #setInnerA} 更新，{@link #getInnerA} 读取。 */
     private Inner innerA;
+
+    /** 由 {@link #setInnerB} 更新，{@link #getInnerB} 读取。 */
     private Inner innerB;
 
+    /**
+     * 返回字段 {@code innerA}。
+     */
     public Inner getInnerA() {
         return innerA;
     }
 
+    /**
+     * 将 {@code innerA} 保存到字段 {@code innerA}。
+     */
     public void setInnerA(Inner innerA) {
         this.innerA = innerA;
     }
 
+    /**
+     * 返回字段 {@code innerB}。
+     */
     public Inner getInnerB() {
         return innerB;
     }
 
+    /**
+     * 将 {@code innerB} 保存到字段 {@code innerB}。
+     */
     public void setInnerB(Inner innerB) {
         this.innerB = innerB;
     }
 
     public static class Inner {
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }

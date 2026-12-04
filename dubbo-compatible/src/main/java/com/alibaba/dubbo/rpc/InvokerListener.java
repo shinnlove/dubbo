@@ -19,18 +19,45 @@ package com.alibaba.dubbo.rpc;
 import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.InvokerListener}。
+ */
 @Deprecated
 public interface InvokerListener extends org.apache.dubbo.rpc.InvokerListener {
 
+    /**
+     * 实现 {@code referred} 时以调用器为输入。
+     *
+     * @param invoker 调用器
+     */
     void referred(com.alibaba.dubbo.rpc.Invoker<?> invoker) throws com.alibaba.dubbo.rpc.RpcException;
 
+    /**
+     * 实现 {@code destroyed} 时以调用器为输入。
+     *
+     * @param invoker 调用器
+     */
     void destroyed(com.alibaba.dubbo.rpc.Invoker<?> invoker);
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code this.referred(new com.alibaba.dubbo.rpc.Invoker.CompatibleInvoker<>(invoker))}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.InvokerListener#referred
+     */
     @Override
     default void referred(Invoker<?> invoker) throws RpcException {
         this.referred(new com.alibaba.dubbo.rpc.Invoker.CompatibleInvoker<>(invoker));
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code this.destroyed(new com.alibaba.dubbo.rpc.Invoker.CompatibleInvoker<>(invoker))}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.InvokerListener#destroyed
+     */
     @Override
     default void destroyed(Invoker<?> invoker) {
         this.destroyed(new com.alibaba.dubbo.rpc.Invoker.CompatibleInvoker<>(invoker));

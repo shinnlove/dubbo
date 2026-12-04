@@ -27,11 +27,21 @@ import org.apache.log4j.Appender;
 import org.apache.log4j.FileAppender;
 import org.apache.log4j.LogManager;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code log4j} 登记到 {@link org.apache.dubbo.common.logger.LoggerAdapter}。
+ * 所在模块负责框架日志。
+ */
 public class Log4jLoggerAdapter implements LoggerAdapter {
 
+    /** 字符串常量，取值为 {@code "log4j"}。 */
     public static final String NAME = "log4j";
+
+    /** 文件。保存 {@link #getFile} 返回的值。 */
     private File file;
 
+    /**
+     * 初始化 {@code Log4jLoggerAdapter}。相关处理委托给 {@code LogManager.getRootLogger}。
+     */
     @SuppressWarnings("unchecked")
     public Log4jLoggerAdapter() {
         try {
@@ -55,6 +65,11 @@ public class Log4jLoggerAdapter implements LoggerAdapter {
         }
     }
 
+    /**
+     * {@code level == Level.ALL} 成立时返回 {@code org.apache.log4j.Level.ALL}。
+     *
+     * @param level 级别
+     */
     private static org.apache.log4j.Level toLog4jLevel(Level level) {
         if (level == Level.ALL) {
             return org.apache.log4j.Level.ALL;
@@ -78,6 +93,11 @@ public class Log4jLoggerAdapter implements LoggerAdapter {
         return org.apache.log4j.Level.OFF;
     }
 
+    /**
+     * {@code level == org.apache.log4j.Level.ALL} 成立时返回 {@code Level.ALL}。
+     *
+     * @param level 级别
+     */
     private static Level fromLog4jLevel(org.apache.log4j.Level level) {
         if (level == org.apache.log4j.Level.ALL) {
             return Level.ALL;
@@ -101,46 +121,98 @@ public class Log4jLoggerAdapter implements LoggerAdapter {
         return Level.OFF;
     }
 
+    /**
+     * 新建并返回 {@code Log4jLogger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(Class)
+     */
     @Override
     public Logger getLogger(Class<?> key) {
         return new Log4jLogger(LogManager.getLogger(key));
     }
 
+    /**
+     * 新建并返回 {@code Log4jLogger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(String)
+     */
     @Override
     public Logger getLogger(String key) {
         return new Log4jLogger(LogManager.getLogger(key));
     }
 
+    /**
+     * 新建并返回 {@code Log4jLogger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(String,Class)
+     */
     @Override
     public Logger getLogger(String fqcn, Class<?> key) {
         return new Log4jLogger(fqcn, LogManager.getLogger(key));
     }
 
+    /**
+     * 新建并返回 {@code Log4jLogger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(String,String)
+     */
     @Override
     public Logger getLogger(String fqcn, String key) {
         return new Log4jLogger(fqcn, LogManager.getLogger(key));
     }
 
+    /**
+     * 读取级别。结果取自 {@code fromLog4jLevel(LogManager.getRootLogger().getLevel())}。
+     *
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLevel
+     */
     @Override
     public Level getLevel() {
         return fromLog4jLevel(LogManager.getRootLogger().getLevel());
     }
 
+    /**
+     * 设置级别。
+     * 具体调用 {@code LogManager.getRootLogger().setLevel(toLog4jLevel(level))}。
+     *
+     * @param level 级别
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#setLevel
+     */
     @Override
     public void setLevel(Level level) {
         LogManager.getRootLogger().setLevel(toLog4jLevel(level));
     }
 
+    /**
+     * 读取文件。
+     *
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getFile
+     */
     @Override
     public File getFile() {
         return file;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param file 文件
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#setFile
+     */
     @Override
     public void setFile(File file) {
         // ignore
     }
 
+    /**
+     * 相关处理委托给 {@code LogManager.getRootLogger}。
+     *
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#isConfigured
+     */
     @Override
     public boolean isConfigured() {
         boolean hasAppender = false;

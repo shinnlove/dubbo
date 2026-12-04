@@ -20,5 +20,8 @@ import org.apache.dubbo.common.extension.SPI;
 
 @SPI
 public interface Ext9Empty {
+    /**
+     * 测试服务的 {@code empty} 契约。
+     */
     void empty();
 }

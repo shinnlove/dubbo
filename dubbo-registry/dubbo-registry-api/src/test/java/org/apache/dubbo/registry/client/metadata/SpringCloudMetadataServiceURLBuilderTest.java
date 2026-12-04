@@ -28,14 +28,21 @@ import static org.apache.dubbo.registry.client.metadata.MetadataServiceURLBuilde
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.registry.client.metadata.SpringCloudMetadataServiceURLBuilder} 的测试。
+ * 可从 {@code testBuild} 查看测试输入和断言。
+ *
  * {@link SpringCloudMetadataServiceURLBuilder} Test
  *
  * @since 2.7.5
  */
 class SpringCloudMetadataServiceURLBuilderTest {
 
+    /** 测试中创建并持有的 {@code SpringCloudMetadataServiceURLBuilder} 实例。 */
     private SpringCloudMetadataServiceURLBuilder builder = new SpringCloudMetadataServiceURLBuilder();
 
+    /**
+     * 核对 {@code url.getServiceInterface()} 的结果，预期为 {@code "com.alibaba.cloud.dubbo.service.DubboMetadataService"}。
+     */
     @Test
     void testBuild() {
         List<URL> urls =

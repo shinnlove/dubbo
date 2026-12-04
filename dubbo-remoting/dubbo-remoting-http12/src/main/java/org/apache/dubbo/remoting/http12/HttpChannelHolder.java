@@ -16,7 +16,15 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code getHttpChannel} 使用这一契约。
+ */
 public interface HttpChannelHolder {
 
+    /**
+     * 读取HTTP通道。
+     *
+     * @return HTTP通道
+     */
     HttpChannel getHttpChannel();
 }

@@ -17,11 +17,15 @@
 package org.apache.dubbo.common;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code getUrl} 使用这一契约。
+ *
  * Node. (API/SPI, Prototype, ThreadSafe)
  */
 public interface Node {
 
     /**
+     * 读取URL。
+     *
      * get url.
      *
      * @return url.
@@ -29,6 +33,8 @@ public interface Node {
     URL getUrl();
 
     /**
+     * 判断可用状态条件是否成立。
+     *
      * is available.
      *
      * @return available.

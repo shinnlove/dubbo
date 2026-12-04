@@ -37,14 +37,26 @@ import static org.apache.dubbo.rpc.cluster.Constants.OVERRIDE_PROVIDERS_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.WEIGHT_KEY;
 import static org.apache.dubbo.rpc.cluster.configurator.parser.model.ConfiguratorConfig.MATCH_CONDITION;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.configurator.parser.ConfigParser} 的测试。
+ * 可从 {@code snakeYamlBasicTest} 查看测试输入和断言。
+ */
 class ConfigParserTest {
 
+    /**
+     * 相关处理委托给 {@code stream.available}。
+     *
+     * @param stream 流
+     */
     private String streamToString(InputStream stream) throws IOException {
         byte[] bytes = new byte[stream.available()];
         stream.read(bytes);
         return new String(bytes);
     }
 
+    /**
+     * 本用例执行 {@code ConfiguratorConfig.parseFromMap}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void snakeYamlBasicTest() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ServiceNoApp.yml")) {
@@ -55,6 +67,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getParameter}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConfiguratorsServiceNoAppTest() throws Exception {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ServiceNoApp.yml")) {
@@ -67,6 +82,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getVersion}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConfiguratorsServiceGroupVersionTest() throws Exception {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ServiceGroupVersion.yml")) {
@@ -79,6 +97,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getApplication}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConfiguratorsServiceMultiAppsTest() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ServiceMultiApps.yml")) {
@@ -92,6 +113,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void parseConfiguratorsServiceNoRuleTest() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -102,6 +126,9 @@ class ConfigParserTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code url.getApplication}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConfiguratorsAppMultiServicesTest() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/AppMultiServices.yml")) {
@@ -118,6 +145,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getApplication}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConfiguratorsAppAnyServicesTest() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/AppAnyServices.yml")) {
@@ -133,6 +163,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getApplication}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConfiguratorsAppNoServiceTest() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/AppNoService.yml")) {
@@ -148,6 +181,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getApplication}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseConsumerSpecificProvidersTest() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ConsumerSpecificProviders.yml")) {
@@ -164,6 +200,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code notMatchURL3.getAddress}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseProviderConfigurationV3() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ConfiguratorV3.yml")) {
@@ -193,6 +232,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code notMatchURL.getAddress}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseProviderConfigurationV3Compatibility() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ConfiguratorV3Compatibility.yml")) {
@@ -215,6 +257,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code notMatchURL.getAddress}。同时涉及 {@code this.getClass}。
+     */
     @Test
     void parseProviderConfigurationV3Conflict() throws IOException {
         try (InputStream yamlStream = this.getClass().getResourceAsStream("/ConfiguratorV3Duplicate.yml")) {
@@ -237,6 +282,9 @@ class ConfigParserTest {
         }
     }
 
+    /**
+     * 核对 {@code url.getParameter(TIMEOUT_KEY, 0)} 的结果，预期为 {@code 6666}。
+     */
     @Test
     void parseURLJsonArrayCompatible() {
 

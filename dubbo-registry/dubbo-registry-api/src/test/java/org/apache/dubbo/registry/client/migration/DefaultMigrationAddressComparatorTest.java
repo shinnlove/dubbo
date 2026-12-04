@@ -33,8 +33,15 @@ import org.mockito.Mockito;
 import static org.apache.dubbo.registry.client.migration.DefaultMigrationAddressComparator.NEW_ADDRESS_SIZE;
 import static org.apache.dubbo.registry.client.migration.DefaultMigrationAddressComparator.OLD_ADDRESS_SIZE;
 
+/**
+ * {@link org.apache.dubbo.registry.client.migration.DefaultMigrationAddressComparator} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class DefaultMigrationAddressComparatorTest {
 
+    /**
+     * 核对 {@code comparator.getAddressSize("test").get(OLD_ADDRESS_SIZE)} 的结果，预期为 {@code 2}。
+     */
     @SuppressWarnings("all")
     @Test
     void test() {

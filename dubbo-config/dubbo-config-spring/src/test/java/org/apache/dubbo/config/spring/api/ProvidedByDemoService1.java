@@ -24,5 +24,10 @@ import org.apache.dubbo.config.annotation.ProvidedBy;
 @ProvidedBy(name = "provided-demo-service-interface")
 public interface ProvidedByDemoService1 {
 
+    /**
+     * 测试服务的 {@code sayName} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayName(String name);
 }

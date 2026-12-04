@@ -18,13 +18,36 @@ package org.apache.dubbo.metrics.event;
 
 import org.apache.dubbo.metrics.listener.MetricsListener;
 
+/**
+ * 运行指标采集的接口。调用方可通过 {@code addListener} 使用这一契约。
+ */
 public interface MetricsEventMulticaster {
 
+    /**
+     * 添加监听器。
+     *
+     * @param listener 监听器
+     */
     void addListener(MetricsListener<?> listener);
 
+    /**
+     * 发布事件。
+     *
+     * @param event 事件
+     */
     void publishEvent(MetricsEvent event);
 
+    /**
+     * 实现 {@code publishFinishEvent} 时以事件为输入。
+     *
+     * @param event 事件
+     */
     void publishFinishEvent(TimeCounterEvent event);
 
+    /**
+     * 发布错误事件。
+     *
+     * @param event 事件
+     */
     void publishErrorEvent(TimeCounterEvent event);
 }

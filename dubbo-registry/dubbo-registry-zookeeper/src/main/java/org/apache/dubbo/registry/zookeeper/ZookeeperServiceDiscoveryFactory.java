@@ -20,8 +20,18 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory;
 import org.apache.dubbo.registry.client.ServiceDiscovery;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code zookeeper} 登记到 {@link org.apache.dubbo.registry.client.ServiceDiscoveryFactory}。
+ * 所在模块负责ZooKeeper 注册与订阅。
+ */
 public class ZookeeperServiceDiscoveryFactory extends AbstractServiceDiscoveryFactory {
 
+    /**
+     * 新建并返回 {@code ZookeeperServiceDiscovery}。
+     *
+     * @param registryURL 注册中心URL
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory#createDiscovery
+     */
     @Override
     protected ServiceDiscovery createDiscovery(URL registryURL) {
         return new ZookeeperServiceDiscovery(applicationModel, registryURL);

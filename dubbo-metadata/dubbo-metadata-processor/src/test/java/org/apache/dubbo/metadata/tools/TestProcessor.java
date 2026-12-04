@@ -29,6 +29,8 @@ import java.util.Set;
 import static javax.lang.model.SourceVersion.latestSupported;
 
 /**
+ * 测试使用的 {@code TestProcessor}，以 {@code AbstractProcessor} 作为协作契约。
+ *
  * {@link Processor} for test
  *
  * @since 2.7.6
@@ -36,15 +38,29 @@ import static javax.lang.model.SourceVersion.latestSupported;
 @SupportedAnnotationTypes("*")
 public class TestProcessor extends AbstractProcessor {
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @param annotations 注解集合
+     * @return 条件是否成立
+     */
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
         return false;
     }
 
+    /**
+     * 返回路径中使用 {@code super.processingEnv} 作为结果。
+     */
     public ProcessingEnvironment getProcessingEnvironment() {
         return super.processingEnv;
     }
 
+    /**
+     * 读取支持的来源版本。结果取自 {@code latestSupported()}。
+     *
+     * @return 支持的来源版本
+     */
     public SourceVersion getSupportedSourceVersion() {
         return latestSupported();
     }

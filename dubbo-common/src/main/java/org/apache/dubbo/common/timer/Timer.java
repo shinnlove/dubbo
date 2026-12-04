@@ -21,12 +21,16 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code newTimeout} 使用这一契约。
+ *
  * Schedules {@link TimerTask}s for one-time future execution in a background
  * thread.
  */
 public interface Timer {
 
     /**
+     * 新建超时时间。
+     *
      * Schedules the specified {@link TimerTask} for one-time execution after
      * the specified delay.
      *
@@ -34,10 +38,14 @@ public interface Timer {
      * @throws IllegalStateException      if this timer has been {@linkplain #stop() stopped} already
      * @throws RejectedExecutionException if the pending timeouts are too many and creating new timeout
      *                                    can cause instability in the system.
+     * @param task 任务
+     * @param delay 延迟
      */
     Timeout newTimeout(TimerTask task, long delay, TimeUnit unit);
 
     /**
+     * 实现 {@code stop} 时返回 {@code Set<Timeout>} 类型的结果。
+     *
      * Releases all resources acquired by this {@link Timer} and cancels all
      * tasks which were scheduled but not executed yet.
      *
@@ -47,6 +55,8 @@ public interface Timer {
     Set<Timeout> stop();
 
     /**
+     * 判断停止条件是否成立。
+     *
      * the timer is stop
      *
      * @return true for stop

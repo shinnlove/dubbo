@@ -40,8 +40,15 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.rpc.Constants.INPUT_KEY;
 import static org.apache.dubbo.rpc.Constants.OUTPUT_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.DubboCountCodec} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class DubboCountCodecTest {
 
+    /**
+     * 核对 {@code 10} 的结果，预期为 {@code responseCount}。
+     */
     @Test
     void test() throws Exception {
         DubboCountCodec dubboCountCodec = new DubboCountCodec(FrameworkModel.defaultModel());

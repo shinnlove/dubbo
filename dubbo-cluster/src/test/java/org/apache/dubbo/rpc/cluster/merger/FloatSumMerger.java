@@ -21,8 +21,14 @@ import org.apache.dubbo.rpc.cluster.Merger;
 import java.util.Arrays;
 import java.util.Objects;
 
+/**
+ * 测试使用的 {@code FloatSumMerger}，以 {@link org.apache.dubbo.rpc.cluster.Merger} 作为协作契约。
+ */
 public class FloatSumMerger implements Merger<Float> {
 
+    /**
+     * 结果取自 {@code Arrays.stream(items).filter(Objects::nonNull).reduce(0.0F, (f1, f2) -> f1 + f2)}。
+     */
     @Override
     public Float merge(Float... items) {
         return Arrays.stream(items).filter(Objects::nonNull).reduce(0.0F, (f1, f2) -> f1 + f2);

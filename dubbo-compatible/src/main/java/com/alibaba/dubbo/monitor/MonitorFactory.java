@@ -19,11 +19,27 @@ package com.alibaba.dubbo.monitor;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.monitor.Monitor;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.monitor.MonitorFactory}。
+ */
 @Deprecated
 public interface MonitorFactory extends org.apache.dubbo.monitor.MonitorFactory {
 
+    /**
+     * 读取监控器。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 监控器
+     */
     com.alibaba.dubbo.monitor.Monitor getMonitor(com.alibaba.dubbo.common.URL url);
 
+    /**
+     * 读取监控器。
+     * 结果取自 {@code this.getMonitor(new com.alibaba.dubbo.common.DelegateURL(url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.monitor.MonitorFactory#getMonitor
+     */
     @Override
     default Monitor getMonitor(URL url) {
         return this.getMonitor(new com.alibaba.dubbo.common.DelegateURL(url));

@@ -18,7 +18,15 @@ package org.apache.dubbo.rpc.protocol.tri.h12;
 
 import java.io.InputStream;
 
+/**
+ * Triple 协议调用的接口。调用方可通过 {@code onMessage} 使用这一契约。
+ */
 public interface HttpMessageListener {
 
+    /**
+     * 处理消息。
+     *
+     * @param inputStream 输入流
+     */
     void onMessage(InputStream inputStream);
 }

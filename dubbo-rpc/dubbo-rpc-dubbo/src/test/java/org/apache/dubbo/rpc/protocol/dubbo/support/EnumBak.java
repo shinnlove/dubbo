@@ -34,14 +34,25 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * {@code EnumBak} 的测试。可从 {@code testNormal} 查看测试输入和断言。
+ */
 public class EnumBak {
 
+    /** 记录 EnumBak 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(EnumBak.class);
+
+    /** 测试使用的协议。 */
     private Protocol protocol =
             ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
+
+    /** 测试使用的代理对象。 */
     private ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
 
+    /**
+     * 核对 {@code demoProxy.getInt(Integer.MIN_VALUE)} 的结果，预期为 {@code Integer.MIN_VALUE}。
+     */
     @Test
     public void testNormal() {
         int port = NetUtils.getAvailablePort();
@@ -66,6 +77,9 @@ public class EnumBak {
         reference.destroy();
     }
 
+    /**
+     * 本用例执行 {@code proxy.getInvoker}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Disabled
     @Test
     public void testExportService() throws InterruptedException {
@@ -88,6 +102,9 @@ public class EnumBak {
         //        reference.destroy();
     }
 
+    /**
+     * 核对 {@code type} 的结果，预期为 {@code Type.High}。
+     */
     @Test
     public void testNormalEnum() {
         int port = NetUtils.getAvailablePort();
@@ -113,6 +130,9 @@ public class EnumBak {
     }
 
     // verify compatibility when 2.0.5 invokes 2.0.3
+    /**
+     * 核对 {@code type} 的结果，预期为 {@code Type.High}。
+     */
     @Disabled
     @Test
     public void testEnumCompat() {
@@ -132,6 +152,9 @@ public class EnumBak {
     }
 
     // verify compatibility when 2.0.5 invokes 2.0.3
+    /**
+     * 本用例执行 {@code protocol.refer}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Disabled
     @Test
     public void testGenricEnumCompat() {
@@ -147,6 +170,9 @@ public class EnumBak {
     }
 
     // verify compatibility when 2.0.5 invokes 2.0.3, enum in custom parameter
+    /**
+     * 本用例执行 {@code protocol.refer}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Disabled
     @Test
     public void testGenricCustomArg() {
@@ -165,6 +191,9 @@ public class EnumBak {
         reference.destroy();
     }
 
+    /**
+     * 本用例执行 {@code proxy.getInvoker}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Disabled
     @Test
     public void testGenericExport() throws InterruptedException {
@@ -179,6 +208,9 @@ public class EnumBak {
         Thread.sleep(Integer.MAX_VALUE);
     }
 
+    /**
+     * 本用例执行 {@code proxy.getInvoker}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Disabled
     @Test
     public void testGenericEnum() throws InterruptedException {

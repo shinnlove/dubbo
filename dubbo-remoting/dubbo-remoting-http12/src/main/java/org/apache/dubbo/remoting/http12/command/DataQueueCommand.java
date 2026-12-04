@@ -18,10 +18,20 @@ package org.apache.dubbo.remoting.http12.command;
 
 import org.apache.dubbo.remoting.http12.HttpOutputMessage;
 
+/**
+ * HTTP 消息与传输中的 {@code DataQueueCommand}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.command.HttpChannelQueueCommand} 的约定。
+ */
 public class DataQueueCommand extends HttpChannelQueueCommand {
 
+    /** HTTP输出消息。 */
     private final HttpOutputMessage httpOutputMessage;
 
+    /**
+     * 构造时保存HTTP输出消息。
+     *
+     * @param httpMessage HTTP消息
+     */
     public DataQueueCommand(HttpOutputMessage httpMessage) {
         this.httpOutputMessage = httpMessage;
     }

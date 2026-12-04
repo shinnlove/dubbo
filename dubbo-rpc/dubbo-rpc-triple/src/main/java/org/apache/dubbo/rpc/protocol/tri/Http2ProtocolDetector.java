@@ -25,10 +25,21 @@ import io.netty.handler.codec.http2.Http2CodecUtil;
 
 import static java.lang.Math.min;
 
+/**
+ * Triple 协议调用中的 {@code Http2ProtocolDetector}。
+ * 承接 {@link org.apache.dubbo.remoting.api.ProtocolDetector} 的约定。
+ */
 public class Http2ProtocolDetector implements ProtocolDetector {
+    /** 在 {@link #detect} 中通过 {@code readableBytes} 访问的 {@code ChannelBuffer}。 */
     private final ChannelBuffer clientPrefaceString = new ByteBufferBackedChannelBuffer(
             Http2CodecUtil.connectionPrefaceBuf().nioBuffer());
 
+    /**
+     * {@code bytesRead == prefaceLen} 成立时返回 {@code Result.recognized()}。
+     * 相关处理委托给 {@code clientPrefaceString.readableBytes}。
+     *
+     * @see org.apache.dubbo.remoting.api.ProtocolDetector#detect
+     */
     @Override
     public Result detect(ChannelBuffer in) {
         int prefaceLen = clientPrefaceString.readableBytes();

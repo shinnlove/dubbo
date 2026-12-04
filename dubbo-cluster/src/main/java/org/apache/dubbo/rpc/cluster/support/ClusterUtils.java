@@ -26,15 +26,33 @@ import java.util.Map;
 
 import static org.apache.dubbo.common.constants.CommonConstants.URL_MERGE_PROCESSOR_KEY;
 
+/**
+ * 集群调用与容错中的 {@code ClusterUtils}。
+ * 承接 {@link org.apache.dubbo.rpc.model.ScopeModelAware} 的约定。
+ */
 public class ClusterUtils implements ScopeModelAware {
 
+    /** 应用作用域模型。由 {@link #setApplicationModel} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 设置应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setApplicationModel
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 合并URL。相关处理委托给 {@code providerUrlMergeProcessor.mergeUrl}。
+     *
+     * @param remoteUrl 远端URL
+     * @param localMap 本地映射表
+     * @return 本次操作得到的 URL
+     */
     public URL mergeUrl(URL remoteUrl, Map<String, String> localMap) {
 
         String ump = localMap.get(URL_MERGE_PROCESSOR_KEY);
@@ -53,6 +71,11 @@ public class ClusterUtils implements ScopeModelAware {
         return providerUrlMergeProcessor.mergeUrl(remoteUrl, localMap);
     }
 
+    /**
+     * 合并本地参数集合。相关处理委托给 {@code providerUrlMergeProcessor.mergeLocalParams}。
+     *
+     * @param localMap 本地映射表
+     */
     public Map<String, String> mergeLocalParams(Map<String, String> localMap) {
         String ump = localMap.get(URL_MERGE_PROCESSOR_KEY);
         ProviderURLMergeProcessor providerUrlMergeProcessor;

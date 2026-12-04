@@ -29,7 +29,14 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
 
+/**
+ * {@link org.apache.dubbo.common.status.support.StatusUtils} 的测试。
+ * 可从 {@code testGetSummaryStatus1} 查看测试输入和断言。
+ */
 class StatusUtilsTest {
+    /**
+     * 本用例执行 {@code status.getMessage}。同时涉及 {@code statuses.put}。
+     */
     @Test
     void testGetSummaryStatus1() throws Exception {
         Status status1 = new Status(Status.Level.ERROR);
@@ -46,6 +53,9 @@ class StatusUtilsTest {
         assertThat(status.getMessage(), not(containsString("status3")));
     }
 
+    /**
+     * 本用例执行 {@code status.getMessage}。同时涉及 {@code statuses.put}。
+     */
     @Test
     void testGetSummaryStatus2() throws Exception {
         Status status1 = new Status(Status.Level.WARN);
@@ -59,6 +69,9 @@ class StatusUtilsTest {
         assertThat(status.getMessage(), not(containsString("status2")));
     }
 
+    /**
+     * 本用例执行 {@code status.getMessage}。同时涉及 {@code statuses.put}。
+     */
     @Test
     void testGetSummaryStatus3() throws Exception {
         Status status1 = new Status(Status.Level.OK);

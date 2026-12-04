@@ -25,6 +25,7 @@ public class ArrayTypeModel {
 
     private int[] integers; // Primitive type array
 
+    /** 测试使用的字符串集合。 */
     private String[] strings; // Simple type array
 
     private PrimitiveTypeModel[] primitiveTypeModels; // Complex type array

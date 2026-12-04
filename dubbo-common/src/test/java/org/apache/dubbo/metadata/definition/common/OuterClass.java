@@ -23,20 +23,35 @@ import org.slf4j.LoggerFactory;
  * 16/9/22.
  */
 public class OuterClass {
+    /** 记录 OuterClass 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(OuterClass.class);
 
     public static class InnerClass {
 
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
+        /**
+         * 初始化 {@code InnerClass}。
+         */
         public InnerClass() {
             logger.debug("I am inner class");
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }

@@ -37,15 +37,29 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.ClusterLoadAssi
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.LbEndpoint;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.LocalityLbEndpoints;
 
-/** A42: one weighted ring across all localities in a selected priority. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code weights}、{@code minimum}、{@code maximum}。
+ *
+ * A42: one weighted ring across all localities in a selected priority.
+ */
 public final class XdsRingHash {
+    /** 最大值大小的取值为 {@code 8 * 1024 * 1024L}。 */
     private static final long MAX_SIZE = 8 * 1024 * 1024L;
+
     private static final long DEFAULT_CAP = 4096;
+
+    /** {@code weights}的索引，映射类型为 {@code Map<String, Long>}。 */
     private final Map<String, Long> weights;
+
     private final int minimum;
     private final int maximum;
+
+    /** 由 {@link #select} 查询的{@code List<Point>}。 */
     private final List<Point> points;
 
+    /**
+     * 构造时保存{@code weights}、{@code minimum}、{@code maximum}。
+     */
     private XdsRingHash(Map<String, Long> weights, int minimum, int maximum) {
         this.weights = weights;
         this.minimum = minimum;
@@ -67,6 +81,12 @@ public final class XdsRingHash {
         points = Collections.unmodifiableList(ring);
     }
 
+    /**
+     * {@code config.getHashFunction() != RingHashLbConfig.HashFunction.XX_HASH} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code cluster.getRingHashLbConfig}。
+     *
+     * @param cluster 集群
+     */
     public static void validate(Cluster cluster) {
         RingHashLbConfig config = cluster.getRingHashLbConfig();
         SecurityFields.only(config, "minimum_ring_size", "maximum_ring_size", "hash_function");
@@ -80,6 +100,9 @@ public final class XdsRingHash {
         }
     }
 
+    /**
+     * 校验端点集合。内部调用 {@code weight}。
+     */
     public static void validateEndpoints(ClusterLoadAssignment assignment) {
         Map<Integer, Map<String, Long>> priorities = new TreeMap<>(Integer::compareUnsigned);
         for (LocalityLbEndpoints locality : assignment.getEndpointsList()) {
@@ -103,6 +126,15 @@ public final class XdsRingHash {
         priorities.values().forEach(XdsRingHash::total);
     }
 
+    /**
+     * {@code cap < 1 || cap > MAX_SIZE} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #address}。
+     *
+     * @param previous 上一个
+     * @param invokers 候选调用器集合
+     * @param cluster 集群
+     * @param url 本次操作使用的 URL
+     */
     static <T> XdsRingHash update(XdsRingHash previous, List<Invoker<T>> invokers, Cluster cluster, URL url) {
         long cap = url.getParameter("xds.ring-size-cap", DEFAULT_CAP);
         if (cap < 1 || cap > MAX_SIZE) throw new IllegalArgumentException("Invalid native xDS ring-size-cap");
@@ -129,6 +161,12 @@ public final class XdsRingHash {
         return new XdsRingHash(weights, minimum, maximum);
     }
 
+    /**
+     * 内部调用 {@link #address}。
+     *
+     * @param invokers 候选调用器集合
+     * @return 供上层发起调用的 Invoker
+     */
     <T> Invoker<T> select(List<Invoker<T>> invokers, long hash) {
         Map<String, Invoker<T>> live = new TreeMap<>();
         for (Invoker<T> invoker : invokers) {
@@ -153,14 +191,26 @@ public final class XdsRingHash {
                 .asException();
     }
 
+    /**
+     * 结果取自 {@code points.size()}。
+     */
     int size() {
         return points.size();
     }
 
+    /**
+     * 相关处理委托给 {@code host.indexOf}。
+     *
+     * @param host 主机名
+     * @param port 端口
+     */
     private static String address(String host, int port) {
         return "/" + (host.indexOf(':') >= 0 && !host.startsWith("[") ? "[" + host + "]" : host) + ":" + port;
     }
 
+    /**
+     * 相关处理委托给 {@code weights.values}。
+     */
     private static long total(Map<String, Long> weights) {
         long total = 0;
         for (long weight : weights.values()) {
@@ -170,6 +220,11 @@ public final class XdsRingHash {
         return total;
     }
 
+    /**
+     * {@code locality != 0 && endpoint > 0xffffffffL / locality} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param endpoint 端点
+     */
     private static long multiply(long locality, long endpoint) {
         if (locality != 0 && endpoint > 0xffffffffL / locality) {
             throw new IllegalArgumentException("Ring hash combined locality/endpoint weight exceeds uint32");
@@ -177,26 +232,50 @@ public final class XdsRingHash {
         return locality * endpoint;
     }
 
+    /**
+     * 相关处理委托给 {@code endpoint.getHealthStatus}。
+     *
+     * @param endpoint 端点
+     * @return 条件是否成立
+     */
     private static boolean healthy(LbEndpoint endpoint) {
         return endpoint.getHealthStatus() == HealthStatus.UNKNOWN || endpoint.getHealthStatus() == HealthStatus.HEALTHY;
     }
 
+    /**
+     * 相关处理委托给 {@code locality.hasLoadBalancingWeight}。
+     */
     private static long weight(LocalityLbEndpoints locality) {
         return locality.hasLoadBalancingWeight()
                 ? Integer.toUnsignedLong(locality.getLoadBalancingWeight().getValue())
                 : 1;
     }
 
+    /**
+     * 相关处理委托给 {@code endpoint.hasLoadBalancingWeight}。
+     *
+     * @param endpoint 端点
+     */
     private static long weight(LbEndpoint endpoint) {
         return endpoint.hasLoadBalancingWeight()
                 ? Integer.toUnsignedLong(endpoint.getLoadBalancingWeight().getValue())
                 : 1;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code hash}、地址。
+     */
     private static final class Point {
         final long hash;
+
+        /** 地址。 */
         final String address;
 
+        /**
+         * 构造时保存{@code hash}、地址。
+         *
+         * @param address 地址
+         */
         Point(long hash, String address) {
             this.hash = hash;
             this.address = address;

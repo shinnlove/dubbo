@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.config.spring.filter;
 
+/**
+ * 测试使用的 {@code MockDaoImpl}，以 {@link org.apache.dubbo.config.spring.filter.MockDao} 作为协作契约。
+ */
 public class MockDaoImpl implements MockDao {}

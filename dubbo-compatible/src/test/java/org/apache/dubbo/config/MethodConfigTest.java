@@ -43,7 +43,13 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code MethodConfig} 的测试。可从 {@code testName} 查看测试输入和断言。
+ */
 class MethodConfigTest {
+    /**
+     * 本用例执行 {@code MethodConfig.appendParameters}。同时涉及 {@code method.setName}。
+     */
     @Test
     void testName() {
         MethodConfig method = new MethodConfig();
@@ -54,6 +60,9 @@ class MethodConfigTest {
         assertThat(parameters, not(hasKey("name")));
     }
 
+    /**
+     * 本用例执行 {@code method.getStat}。同时涉及 {@code method.setStat}。
+     */
     @Test
     void testStat() {
         MethodConfig method = new MethodConfig();
@@ -61,6 +70,9 @@ class MethodConfigTest {
         assertThat(method.getStat(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code method.isRetry}。同时涉及 {@code method.setRetry}。
+     */
     @Test
     void testRetry() {
         MethodConfig method = new MethodConfig();
@@ -68,6 +80,9 @@ class MethodConfigTest {
         assertThat(method.isRetry(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code method.isReliable}。同时涉及 {@code method.setReliable}。
+     */
     @Test
     void testReliable() {
         MethodConfig method = new MethodConfig();
@@ -75,6 +90,9 @@ class MethodConfigTest {
         assertThat(method.isReliable(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code method.getExecutes}。同时涉及 {@code method.setExecutes}。
+     */
     @Test
     void testExecutes() {
         MethodConfig method = new MethodConfig();
@@ -82,6 +100,9 @@ class MethodConfigTest {
         assertThat(method.getExecutes(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code method.getDeprecated}。同时涉及 {@code method.setDeprecated}。
+     */
     @Test
     void testDeprecated() {
         MethodConfig method = new MethodConfig();
@@ -89,6 +110,9 @@ class MethodConfigTest {
         assertThat(method.getDeprecated(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code method.getArguments}。同时涉及 {@code method.setArguments}。
+     */
     @Test
     void testArguments() {
         MethodConfig method = new MethodConfig();
@@ -98,6 +122,9 @@ class MethodConfigTest {
         assertThat(method.getArguments(), Matchers.<org.apache.dubbo.config.ArgumentConfig>hasSize(1));
     }
 
+    /**
+     * 本用例执行 {@code method.getSticky}。同时涉及 {@code method.setSticky}。
+     */
     @Test
     void testSticky() {
         MethodConfig method = new MethodConfig();
@@ -105,6 +132,9 @@ class MethodConfigTest {
         assertThat(method.getSticky(), is(true));
     }
 
+    /**
+     * 核对 {@code Person.class.getMethod(methodName, String.class)} 的结果，预期为 {@code methodInfo.getOnreturnMethod()}。
+     */
     @Test
     void testConvertMethodConfig2AsyncInfo() throws Exception {
         MethodConfig methodConfig = new MethodConfig();
@@ -124,6 +154,9 @@ class MethodConfigTest {
     }
 
     // @Test
+    /**
+     * 相关处理委托给 {@code method.setOnreturn}。
+     */
     void testOnreturn() {
         MethodConfig method = new MethodConfig();
         method.setOnreturn("on-return-object");
@@ -136,6 +169,9 @@ class MethodConfigTest {
         assertThat(parameters.size(), is(0));
     }
 
+    /**
+     * 本用例执行 {@code parameters.size}。同时涉及 {@code method.setOnreturnMethod}。
+     */
     @Test
     void testOnreturnMethod() {
         MethodConfig method = new MethodConfig();
@@ -150,6 +186,9 @@ class MethodConfigTest {
     }
 
     // @Test
+    /**
+     * 相关处理委托给 {@code method.setOnthrow}。
+     */
     void testOnthrow() {
         MethodConfig method = new MethodConfig();
         method.setOnthrow("on-throw-object");
@@ -162,6 +201,9 @@ class MethodConfigTest {
         assertThat(parameters.size(), is(0));
     }
 
+    /**
+     * 本用例执行 {@code parameters.size}。同时涉及 {@code method.setOnthrowMethod}。
+     */
     @Test
     void testOnthrowMethod() {
         MethodConfig method = new MethodConfig();
@@ -176,6 +218,9 @@ class MethodConfigTest {
     }
 
     // @Test
+    /**
+     * 相关处理委托给 {@code method.setOninvoke}。
+     */
     void testOninvoke() {
         MethodConfig method = new MethodConfig();
         method.setOninvoke("on-invoke-object");
@@ -188,6 +233,9 @@ class MethodConfigTest {
         assertThat(parameters.size(), is(0));
     }
 
+    /**
+     * 本用例执行 {@code parameters.size}。同时涉及 {@code method.setOninvokeMethod}。
+     */
     @Test
     void testOninvokeMethod() {
         MethodConfig method = new MethodConfig();
@@ -201,6 +249,9 @@ class MethodConfigTest {
         assertThat(parameters.size(), is(0));
     }
 
+    /**
+     * 本用例执行 {@code method.isReturn}。同时涉及 {@code method.setReturn}。
+     */
     @Test
     void testReturn() {
         MethodConfig method = new MethodConfig();

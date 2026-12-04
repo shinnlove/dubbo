@@ -24,8 +24,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.MonitorBuilder} 的测试。
+ * 可从 {@code protocol} 查看测试输入和断言。
+ */
 class MonitorBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getProtocol()} 的结果，预期为 {@code "protocol"}。
+     */
     @Test
     void protocol() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -33,6 +40,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("protocol", builder.build().getProtocol());
     }
 
+    /**
+     * 核对 {@code builder.build().getAddress()} 的结果，预期为 {@code "address"}。
+     */
     @Test
     void address() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -40,6 +50,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("address", builder.build().getAddress());
     }
 
+    /**
+     * 核对 {@code builder.build().getUsername()} 的结果，预期为 {@code "username"}。
+     */
     @Test
     void username() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -47,6 +60,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("username", builder.build().getUsername());
     }
 
+    /**
+     * 核对 {@code builder.build().getPassword()} 的结果，预期为 {@code "password"}。
+     */
     @Test
     void password() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -54,6 +70,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("password", builder.build().getPassword());
     }
 
+    /**
+     * 核对 {@code builder.build().getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void group() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -61,6 +80,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("group", builder.build().getGroup());
     }
 
+    /**
+     * 核对 {@code builder.build().getVersion()} 的结果，预期为 {@code "version"}。
+     */
     @Test
     void version() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -68,6 +90,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("version", builder.build().getVersion());
     }
 
+    /**
+     * 核对 {@code builder.build().getInterval()} 的结果，预期为 {@code "interval"}。
+     */
     @Test
     void interval() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -75,6 +100,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("interval", builder.build().getInterval());
     }
 
+    /**
+     * 验证 {@code builder.build().isDefault()} 为真。
+     */
     @Test
     void isDefault() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -82,6 +110,9 @@ class MonitorBuilderTest {
         Assertions.assertTrue(builder.build().isDefault());
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();
@@ -93,6 +124,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = new HashMap<>();
@@ -108,6 +142,9 @@ class MonitorBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         MonitorBuilder builder = MonitorBuilder.newBuilder();

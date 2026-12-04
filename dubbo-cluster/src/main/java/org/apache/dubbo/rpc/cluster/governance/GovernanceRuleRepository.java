@@ -21,12 +21,18 @@ import org.apache.dubbo.common.extension.SPI;
 
 import static org.apache.dubbo.common.extension.ExtensionScope.MODULE;
 
+/**
+ * 消费端集群调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(value = "default", scope = MODULE)
 public interface GovernanceRuleRepository {
 
+    /** 字符串常量，取值为 {@code "dubbo"}。 */
     String DEFAULT_GROUP = "dubbo";
 
     /**
+     * 添加监听器。具体调用 {@code addListener(key, DEFAULT_GROUP, listener)}。
+     *
      * {@link #addListener(String, String, ConfigurationListener)}
      *
      * @param key      the key to represent a configuration
@@ -37,6 +43,8 @@ public interface GovernanceRuleRepository {
     }
 
     /**
+     * 移除监听器。具体调用 {@code removeListener(key, DEFAULT_GROUP, listener)}。
+     *
      * {@link #removeListener(String, String, ConfigurationListener)}
      *
      * @param key      the key to represent a configuration
@@ -47,6 +55,8 @@ public interface GovernanceRuleRepository {
     }
 
     /**
+     * 添加监听器。
+     *
      * Register a configuration listener for a specified key
      * The listener only works for service governance purpose, so the target group would always be the value user
      * specifies at startup or 'dubbo' by default. This method will only register listener, which means it will not
@@ -59,6 +69,8 @@ public interface GovernanceRuleRepository {
     void addListener(String key, String group, ConfigurationListener listener);
 
     /**
+     * 移除监听器。
+     *
      * Stops one listener from listening to value changes in the specified key.
      *
      * @param key      the key to represent a configuration
@@ -68,6 +80,8 @@ public interface GovernanceRuleRepository {
     void removeListener(String key, String group, ConfigurationListener listener);
 
     /**
+     * 读取规则。结果取自 {@code getRule(key, group, -1L)}。
+     *
      * Get the governance rule mapped to the given key and the given group
      *
      * @param key   the key to represent a configuration
@@ -79,6 +93,8 @@ public interface GovernanceRuleRepository {
     }
 
     /**
+     * 读取规则。
+     *
      * Get the governance rule mapped to the given key and the given group. If the
      * rule fails to return after timeout exceeds, IllegalStateException will be thrown.
      *

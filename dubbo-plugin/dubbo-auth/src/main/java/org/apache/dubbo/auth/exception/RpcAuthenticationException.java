@@ -16,13 +16,27 @@
  */
 package org.apache.dubbo.auth.exception;
 
+/**
+ * org.apache.dubbo.auth.exception中传递的异常类型。
+ */
 public class RpcAuthenticationException extends Exception {
     public RpcAuthenticationException() {}
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public RpcAuthenticationException(String message) {
         super(message);
     }
 
+    /**
+     * 将 {@code message, cause} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public RpcAuthenticationException(String message, Throwable cause) {
         super(message, cause);
     }

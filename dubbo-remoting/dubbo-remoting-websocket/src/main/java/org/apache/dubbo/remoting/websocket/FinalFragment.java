@@ -16,7 +16,15 @@
  */
 package org.apache.dubbo.remoting.websocket;
 
+/**
+ * 远程通信的接口。调用方可通过 {@code isFinalFragment} 使用这一契约。
+ */
 public interface FinalFragment {
 
+    /**
+     * 实现 {@code isFinalFragment} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     boolean isFinalFragment();
 }

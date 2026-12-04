@@ -21,5 +21,10 @@ package org.apache.dubbo.config.spring.api;
  */
 public interface ProvidedByDemoService2 {
 
+    /**
+     * 测试服务的 {@code sayName} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayName(String name);
 }

@@ -33,29 +33,61 @@ import java.util.TreeMap;
 
 import static org.apache.dubbo.rpc.Constants.H2_SETTINGS_OPENAPI_PREFIX;
 
+/**
+ * REST 接口的 OpenAPI 描述中的工厂。处理入口为 {@code readConfigMap}。
+ */
 public final class ConfigFactory {
 
     private static Map<String, Method> CONFIG_METHODS;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 配置映射表的索引，映射类型为 {@code Map<String, OpenAPIConfig>}。 */
     private volatile Map<String, OpenAPIConfig> configMap;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ConfigFactory(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 读取配置环境。
+     * 结果取自 {@code frameworkModel.defaultApplication().modelEnvironment()}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @return 配置环境
+     */
     private static Environment getEnvironment(FrameworkModel frameworkModel) {
         return frameworkModel.defaultApplication().modelEnvironment();
     }
 
+    /**
+     * 读取配置。结果取自 {@code getConfigMap().get(group)}。
+     *
+     * @param group 分组
+     * @return 配置
+     */
     public OpenAPIConfig getConfig(String group) {
         return getConfigMap().get(group);
     }
 
+    /**
+     * 结果取自 {@code getConfigMap().get(Constants.GLOBAL_GROUP)}。
+     */
     public OpenAPIConfig getGlobalConfig() {
         return getConfigMap().get(Constants.GLOBAL_GROUP);
     }
 
+    /**
+     * 读取配置映射表。其中读取配置映射表的步骤交给 {@link #readConfigMap}。
+     *
+     * @return 配置映射表
+     */
     private Map<String, OpenAPIConfig> getConfigMap() {
         if (configMap == null) {
             synchronized (this) {
@@ -67,6 +99,9 @@ public final class ConfigFactory {
         return configMap;
     }
 
+    /**
+     * 读取配置映射表。其中读取配置环境的步骤交给 {@link #getEnvironment}。
+     */
     private Map<String, OpenAPIConfig> readConfigMap() {
         Map<String, OpenAPIConfig> map = new HashMap<>();
 
@@ -128,6 +163,14 @@ public final class ConfigFactory {
         return map;
     }
 
+    /**
+     * 应用配置值。{@code value == null || value.isEmpty()} 成立时直接结束处理。
+     *
+     * @param map 映射表
+     * @param group 分组
+     * @param key 键
+     * @param value 值
+     */
     private static void applyConfigValue(Map<String, OpenAPIConfig> map, String group, String key, String value) {
         if (value == null || value.isEmpty()) {
             return;
@@ -174,6 +217,11 @@ public final class ConfigFactory {
         }
     }
 
+    /**
+     * 转换为配置名称。{@code method.getParameterCount() != 1} 成立时返回 {@code null}。
+     *
+     * @param method 方法
+     */
     private static String toConfigName(Method method) {
         if (method.getParameterCount() != 1) {
             return null;

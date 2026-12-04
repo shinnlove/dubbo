@@ -32,17 +32,27 @@ import static org.hamcrest.core.Is.is;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.cache.support.expiring.ExpiringCacheFactory} 的测试。
+ * 可从 {@code testExpiringCacheFactory} 查看测试输入和断言。
+ */
 class ExpiringCacheFactoryTest extends AbstractCacheFactoryTest {
 
     private static final String EXPIRING_CACHE_URL =
             "test://test:12/test?cache=expiring&cache.seconds=1&cache.interval=1";
 
+    /**
+     * 本用例执行 {@code super.constructCache}。
+     */
     @Test
     void testExpiringCacheFactory() throws Exception {
         Cache cache = super.constructCache();
         assertThat(cache instanceof ExpiringCache, is(true));
     }
 
+    /**
+     * 验证 {@code cache.get("testKey")} 为空。
+     */
     @Test
     void testExpiringCacheGetExpired() throws Exception {
         URL url = URL.valueOf("test://test:12/test?cache=expiring&cache.seconds=1&cache.interval=1");
@@ -54,6 +64,9 @@ class ExpiringCacheFactoryTest extends AbstractCacheFactoryTest {
         assertNull(cache.get("testKey"));
     }
 
+    /**
+     * 验证 {@code cache.get("testKey")} 有值。
+     */
     @Test
     void testExpiringCacheUnExpired() throws Exception {
         URL url = URL.valueOf("test://test:12/test?cache=expiring&cache.seconds=0&cache.interval=1");
@@ -65,6 +78,9 @@ class ExpiringCacheFactoryTest extends AbstractCacheFactoryTest {
         assertNotNull(cache.get("testKey"));
     }
 
+    /**
+     * 验证 {@code cache.get("testKey")} 有值。
+     */
     @Test
     void testExpiringCache() throws Exception {
         Cache cache = constructCache();
@@ -81,6 +97,9 @@ class ExpiringCacheFactoryTest extends AbstractCacheFactoryTest {
         assertNotNull(cache.get("testKey"));
     }
 
+    /**
+     * 验证 {@code cache.get("testKey")} 为空。
+     */
     @Test
     void testExpiringCacheExpired() throws Exception {
         Cache cache = constructCache();
@@ -96,6 +115,9 @@ class ExpiringCacheFactoryTest extends AbstractCacheFactoryTest {
         assertNull(cache.get("testKey"));
     }
 
+    /**
+     * 其中读取缓存工厂的步骤交给 {@link #getCacheFactory}。
+     */
     @Override
     protected Cache constructCache() {
         URL url = URL.valueOf(EXPIRING_CACHE_URL);
@@ -103,6 +125,11 @@ class ExpiringCacheFactoryTest extends AbstractCacheFactoryTest {
         return getCacheFactory().getCache(url, invocation);
     }
 
+    /**
+     * 新建并返回 {@code ExpiringCacheFactory}。读取缓存工厂。
+     *
+     * @return 缓存工厂
+     */
     @Override
     protected AbstractCacheFactory getCacheFactory() {
         return new ExpiringCacheFactory();

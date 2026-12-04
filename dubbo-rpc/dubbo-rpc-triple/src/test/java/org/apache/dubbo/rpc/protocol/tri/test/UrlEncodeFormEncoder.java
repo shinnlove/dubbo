@@ -29,10 +29,20 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code UrlEncodeFormEncoder}，以 {@link org.apache.dubbo.remoting.http12.message.HttpMessageEncoder} 作为协作契约。
+ */
 public final class UrlEncodeFormEncoder implements HttpMessageEncoder {
 
+    /** 测试中创建并持有的 {@code UrlEncodeFormEncoder} 实例。 */
     public static final UrlEncodeFormEncoder INSTANCE = new UrlEncodeFormEncoder();
 
+    /**
+     * 相关处理委托给 {@code os.write}。
+     *
+     * @param data 数据
+     * @param charset 字符集
+     */
     @Override
     public void encode(OutputStream os, Object data, Charset charset) throws EncodeException {
         try {
@@ -62,10 +72,18 @@ public final class UrlEncodeFormEncoder implements HttpMessageEncoder {
         throw new DecodeException("Only supports String or Map as return type.");
     }
 
+    /**
+     * 结果取自 {@code URLEncoder.encode(String.valueOf(value), StandardCharsets.UTF_8.name())}。
+     *
+     * @param value 值
+     */
     private static String encode(Object value) throws UnsupportedEncodingException {
         return URLEncoder.encode(String.valueOf(value), StandardCharsets.UTF_8.name());
     }
 
+    /**
+     * 返回路径中使用 {@code MediaType.APPLICATION_FROM_URLENCODED} 作为结果。
+     */
     @Override
     public MediaType mediaType() {
         return MediaType.APPLICATION_FROM_URLENCODED;

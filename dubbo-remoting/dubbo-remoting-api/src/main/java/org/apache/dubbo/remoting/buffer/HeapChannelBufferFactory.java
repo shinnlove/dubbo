@@ -18,28 +18,60 @@ package org.apache.dubbo.remoting.buffer;
 
 import java.nio.ByteBuffer;
 
+/**
+ * 远程通信中的工厂。
+ * 承接 {@link org.apache.dubbo.remoting.buffer.ChannelBufferFactory} 的约定。
+ */
 public class HeapChannelBufferFactory implements ChannelBufferFactory {
 
     private static final HeapChannelBufferFactory INSTANCE = new HeapChannelBufferFactory();
 
+    /**
+     * 初始化 {@code HeapChannelBufferFactory}。
+     */
     public HeapChannelBufferFactory() {
         super();
     }
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static ChannelBufferFactory getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 读取缓冲区。结果取自 {@code ChannelBuffers.buffer(capacity)}。
+     *
+     * @param capacity 容量
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(int)
+     */
     @Override
     public ChannelBuffer getBuffer(int capacity) {
         return ChannelBuffers.buffer(capacity);
     }
 
+    /**
+     * 读取缓冲区。结果取自 {@code ChannelBuffers.wrappedBuffer(array, offset, length)}。
+     *
+     * @param array 数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(byte[],int,int)
+     */
     @Override
     public ChannelBuffer getBuffer(byte[] array, int offset, int length) {
         return ChannelBuffers.wrappedBuffer(array, offset, length);
     }
 
+    /**
+     * 读取缓冲区。
+     * {@code nioBuffer.hasArray()} 成立时返回 {@code ChannelBuffers.wrappedBuffer(nioBuffer)}。
+     *
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(java.nio.ByteBuffer)
+     */
     @Override
     public ChannelBuffer getBuffer(ByteBuffer nioBuffer) {
         if (nioBuffer.hasArray()) {

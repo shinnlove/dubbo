@@ -40,19 +40,34 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http2.Http2Connection;
 import io.netty.handler.codec.http2.Http2StreamChannel;
 
+/**
+ * HTTP 消息与传输中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 public class NettyHttp2ProtocolSelectorHandler extends SimpleChannelInboundHandler<HttpMetadata> {
 
+    /** 字符串常量，取值为 {@code "TRANSPORT_LISTENER_FACTORY_CACHE"}。 */
     private static final String TRANSPORT_LISTENER_FACTORY_CACHE = "TRANSPORT_LISTENER_FACTORY_CACHE";
+
     private final URL url;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /** Triple配置。 */
     private final TripleConfig tripleConfig;
 
+    /** 保存 {@link #determineHttp2ServerTransportListenerFactory} 返回的值。 */
     private final Http2ServerTransportListenerFactory defaultHttp2ServerTransportListenerFactory;
 
     private final Http2Connection http2Connection;
 
+    /**
+     * 沿用本类的构造流程，以 {@code url, frameworkModel, tripleConfig, defaultHttp2ServerTransportListenerFactory, null} 作为委托参数。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param tripleConfig Triple配置
+     */
     public NettyHttp2ProtocolSelectorHandler(
             URL url,
             FrameworkModel frameworkModel,
@@ -61,6 +76,13 @@ public class NettyHttp2ProtocolSelectorHandler extends SimpleChannelInboundHandl
         this(url, frameworkModel, tripleConfig, defaultHttp2ServerTransportListenerFactory, null);
     }
 
+    /**
+     * 构造时保存URL、框架作用域模型、Triple配置。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param tripleConfig Triple配置
+     */
     public NettyHttp2ProtocolSelectorHandler(
             URL url,
             FrameworkModel frameworkModel,
@@ -74,6 +96,13 @@ public class NettyHttp2ProtocolSelectorHandler extends SimpleChannelInboundHandl
         this.http2Connection = http2Connection;
     }
 
+    /**
+     * 工厂为空时抛出 {@code UnsupportedMediaTypeException}。
+     * 相关处理委托给 {@code channel.closeFuture}。
+     *
+     * @param ctx 当前上下文
+     * @param metadata 元数据
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, HttpMetadata metadata) {
         String contentType = metadata.contentType();
@@ -109,6 +138,11 @@ public class NettyHttp2ProtocolSelectorHandler extends SimpleChannelInboundHandl
         ctx.fireChannelRead(metadata);
     }
 
+    /**
+     * 相关处理委托给 {@code factory.supportContentType}。
+     *
+     * @param contentType 内容类型
+     */
     private Http2ServerTransportListenerFactory determineHttp2ServerTransportListenerFactory(String contentType) {
         Set<Http2ServerTransportListenerFactory> http2ServerTransportListenerFactories = frameworkModel
                 .getExtensionLoader(Http2ServerTransportListenerFactory.class)

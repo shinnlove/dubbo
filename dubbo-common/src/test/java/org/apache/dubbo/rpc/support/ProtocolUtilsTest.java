@@ -19,6 +19,10 @@ package org.apache.dubbo.rpc.support;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.support.ProtocolUtils} 的测试。
+ * 可从 {@code testGetServiceKey} 查看测试输入和断言。
+ */
 class ProtocolUtilsTest {
 
     @Test
@@ -46,6 +50,14 @@ class ProtocolUtilsTest {
         assertServiceKey(port, serviceName, " ", " ");
     }
 
+    /**
+     * 内部调用 {@link #serviceKeyOldImpl}。
+     *
+     * @param port 端口
+     * @param serviceName 服务名
+     * @param serviceVersion 服务版本
+     * @param serviceGroup 服务分组
+     */
     private void assertServiceKey(int port, String serviceName, String serviceVersion, String serviceGroup) {
         Assertions.assertEquals(
                 serviceKeyOldImpl(port, serviceName, serviceVersion, serviceGroup),
@@ -53,7 +65,14 @@ class ProtocolUtilsTest {
     }
 
     /**
+     * 相关处理委托给 {@code serviceGroup.length}。
+     *
      * 来自 ProtocolUtils.serviceKey(int, String, String, String) 老版本的实现，用于对比测试！
+     *
+     * @param port 端口
+     * @param serviceName 服务名
+     * @param serviceVersion 服务版本
+     * @param serviceGroup 服务分组
      */
     private static String serviceKeyOldImpl(int port, String serviceName, String serviceVersion, String serviceGroup) {
         StringBuilder buf = new StringBuilder();

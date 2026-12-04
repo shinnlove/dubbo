@@ -34,9 +34,20 @@ import java.util.Set;
 import static org.apache.dubbo.remoting.Constants.PREFER_SERIALIZATION_KEY;
 import static org.apache.dubbo.remoting.Constants.SERIALIZATION_KEY;
 
+/**
+ * 远程通信中的 {@code UrlUtils}。可从 {@code getCloseTimeout} 查看具体处理。
+ */
 public class UrlUtils {
+    /** 参数键，取值为 {@code "allowedSerialization"}。 */
     private static final String ALLOWED_SERIALIZATION_KEY = "allowedSerialization";
 
+    /**
+     * 读取关闭超时时间。
+     * {@code closeTimeout < heartbeat * 2} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 关闭超时时间
+     */
     public static int getCloseTimeout(URL url) {
         String configuredCloseTimeout = SystemPropertyConfigUtils.getSystemProperty(
                 CommonConstants.DubboProperty.DUBBO_CLOSE_TIMEOUT_CONFIG_KEY);
@@ -59,6 +70,13 @@ public class UrlUtils {
         return closeTimeout;
     }
 
+    /**
+     * 读取空闲超时时间。
+     * {@code idleTimeout < heartBeat * 2} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 空闲超时时间
+     */
     public static int getIdleTimeout(URL url) {
         int heartBeat = getHeartbeat(url);
         // idleTimeout should be at least more than twice heartBeat because possible retries of client.
@@ -69,6 +87,12 @@ public class UrlUtils {
         return idleTimeout;
     }
 
+    /**
+     * 读取心跳间隔。相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 心跳间隔
+     */
     public static int getHeartbeat(URL url) {
         String configuredHeartbeat =
                 SystemPropertyConfigUtils.getSystemProperty(CommonConstants.DubboProperty.DUBBO_HEARTBEAT_CONFIG_KEY);
@@ -84,6 +108,8 @@ public class UrlUtils {
     }
 
     /**
+     * 内部调用 {@link #preferSerialization}。
+     *
      * Get the serialization id
      *
      * @param url url
@@ -109,6 +135,8 @@ public class UrlUtils {
     }
 
     /**
+     * 内部调用 {@link #allSerializations}。
+     *
      * Get the serialization or default serialization
      *
      * @param url url
@@ -121,6 +149,8 @@ public class UrlUtils {
     }
 
     /**
+     * 内部调用 {@link #preferSerialization}。
+     *
      * Get the all serializations,ensure insertion order
      *
      * @param url url
@@ -138,6 +168,8 @@ public class UrlUtils {
     }
 
     /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
      * Prefer Serialization
      *
      * @param url url

@@ -68,21 +68,31 @@ import static org.apache.dubbo.registry.Constants.SUBSCRIBE;
 import static org.apache.dubbo.registry.Constants.UNREGISTER;
 import static org.apache.dubbo.registry.Constants.UNSUBSCRIBE;
 
+/**
+ * 服务注册与发现中的注册中心。
+ * 承接 {@link org.apache.dubbo.registry.support.FailbackRegistry} 的约定。
+ */
 public class MulticastRegistry extends FailbackRegistry {
 
     // logging output
+    /** 记录 MulticastRegistry 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MulticastRegistry.class);
 
+    /** {@code DEFAULT_MULTICAST_PORT}的取值为 {@code 1234}。 */
     private static final int DEFAULT_MULTICAST_PORT = 1234;
 
+    /** 在 {@link #checkMulticastAddress} 中通过 {@code isMulticastAddress} 访问的 {@code InetAddress}。 */
     private final InetAddress multicastAddress;
 
+    /** 保存 {@link #getMulticastSocket} 返回的值。 */
     private final MulticastSocket multicastSocket;
 
     private final int multicastPort;
 
+    /** {@code received}的索引，映射类型为 {@code ConcurrentMap<URL, Set<URL>>}。 */
     private final ConcurrentMap<URL, Set<URL>> received = new ConcurrentHashMap<>();
 
+    /** 在 构造函数 中通过 {@code scheduleWithFixedDelay} 访问的 {@code ScheduledExecutorService}。 */
     private final ScheduledExecutorService cleanExecutor =
             Executors.newScheduledThreadPool(1, new NamedThreadFactory("DubboMulticastRegistryCleanTimer", true));
 
@@ -98,10 +108,17 @@ public class MulticastRegistry extends FailbackRegistry {
      */
     private final int cleanCheckTimeout;
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
     private volatile boolean admin = false;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param applicationModel 应用作用域模型
+     */
     public MulticastRegistry(URL url, ApplicationModel applicationModel) {
         super(url);
         this.applicationModel = applicationModel;
@@ -166,10 +183,18 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code url, url.getOrDefaultApplicationModel()} 作为委托参数。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public MulticastRegistry(URL url) {
         this(url, url.getOrDefaultApplicationModel());
     }
 
+    /**
+     * 相关处理委托给 {@code multicastAddress.isMulticastAddress}。
+     */
     private void checkMulticastAddress(InetAddress multicastAddress) {
         if (!multicastAddress.isMulticastAddress()) {
             String message = "Invalid multicast address " + multicastAddress;
@@ -184,6 +209,8 @@ public class MulticastRegistry extends FailbackRegistry {
     }
 
     /**
+     * 内部调用 {@link #isExpired}。
+     *
      * Remove the expired providers, only when "clean" parameter is true.
      */
     private void clean() {
@@ -201,6 +228,13 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * {@code isPortReachable(url.getHost(), url.getPort())} 成立时返回 {@code false}。
+     * 内部调用 {@link #isPortReachable}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     boolean isExpired(URL url) {
         if (!url.getParameter(DYNAMIC_KEY, true)
                 || url.getPort() <= 0
@@ -220,6 +254,13 @@ public class MulticastRegistry extends FailbackRegistry {
         return !isPortReachable(url.getHost(), url.getPort());
     }
 
+    /**
+     * 相关处理委托给 {@code socket.connect}。
+     *
+     * @param host 主机名
+     * @param port 端口
+     * @return 条件是否成立
+     */
     private boolean isPortReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), cleanCheckTimeout);
@@ -229,6 +270,12 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 内部调用 {@link #registered}。
+     *
+     * @param msg 消息
+     * @param remoteAddress 对端地址
+     */
     private void receive(String msg, InetSocketAddress remoteAddress) {
         if (logger.isInfoEnabled()) {
             logger.info("Receive multicast message: " + msg + " from " + remoteAddress);
@@ -268,6 +315,11 @@ public class MulticastRegistry extends FailbackRegistry {
           }*/
     }
 
+    /**
+     * 通过 {@code multicastSocket} 发送消息。
+     *
+     * @param msg 消息
+     */
     private void multicast(String msg) {
         if (logger.isInfoEnabled()) {
             logger.info("Send multicast message: " + msg + " to " + multicastAddress + ":" + multicastPort);
@@ -281,6 +333,12 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 通过 {@code multicastSocket} 发送消息。
+     *
+     * @param msg 消息
+     * @param host 主机名
+     */
     private void unicast(String msg, String host) {
         if (logger.isInfoEnabled()) {
             logger.info("Send unicast message: " + msg + " to " + host + ":" + multicastPort);
@@ -294,16 +352,35 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code multicast(REGISTER + " " + url.toFullString())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doRegister
+     */
     @Override
     public void doRegister(URL url) {
         multicast(REGISTER + " " + url.toFullString());
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code multicast(UNREGISTER + " " + url.toFullString())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnregister
+     */
     @Override
     public void doUnregister(URL url) {
         multicast(UNREGISTER + " " + url.toFullString());
     }
 
+    /**
+     * 内部调用 {@link #multicast}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doSubscribe
+     */
     @Override
     public void doSubscribe(URL url, final NotifyListener listener) {
         if (ANY_VALUE.equals(url.getServiceInterface())) {
@@ -318,6 +395,13 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 内部调用 {@link #unregister}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnsubscribe
+     */
     @Override
     public void doUnsubscribe(URL url, NotifyListener listener) {
         if (!ANY_VALUE.equals(url.getServiceInterface()) && url.getParameter(REGISTER_KEY, true)) {
@@ -326,6 +410,11 @@ public class MulticastRegistry extends FailbackRegistry {
         multicast(UNSUBSCRIBE + " " + url.toFullString());
     }
 
+    /**
+     * 判断可用状态条件是否成立。
+     *
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         try {
@@ -336,7 +425,11 @@ public class MulticastRegistry extends FailbackRegistry {
     }
 
     /**
+     * 执行期间释放 {@code super}。
+     *
      * Remove the expired providers(if clean is true), leave the multicast group and close the multicast socket.
+     *
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#destroy
      */
     @Override
     public void destroy() {
@@ -355,6 +448,11 @@ public class MulticastRegistry extends FailbackRegistry {
         ExecutorUtil.gracefulShutdown(cleanExecutor, cleanPeriod);
     }
 
+    /**
+     * 其中转换为列表的步骤交给 {@link #toList}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected void registered(URL url) {
         for (Map.Entry<URL, Set<NotifyListener>> entry : getSubscribed().entrySet()) {
             URL key = entry.getKey();
@@ -372,6 +470,11 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 其中转换为列表的步骤交给 {@link #toList}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected void unregistered(URL url) {
         for (Map.Entry<URL, Set<NotifyListener>> entry : getSubscribed().entrySet()) {
             URL key = entry.getKey();
@@ -395,11 +498,22 @@ public class MulticastRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 内部调用 {@link #lookup}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     protected void subscribed(URL url, NotifyListener listener) {
         List<URL> urls = lookup(url);
         notify(url, listener, urls);
     }
 
+    /**
+     * 转换为列表。相关处理委托给 {@code list.addAll}。
+     *
+     * @param urls URL集合
+     */
     private List<URL> toList(Set<URL> urls) {
         List<URL> list = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(urls)) {
@@ -408,30 +522,62 @@ public class MulticastRegistry extends FailbackRegistry {
         return list;
     }
 
+    /**
+     * 内部调用 {@link #registered}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#register
+     */
     @Override
     public void register(URL url) {
         super.register(url);
         registered(url);
     }
 
+    /**
+     * 内部调用 {@link #unregistered}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#unregister
+     */
     @Override
     public void unregister(URL url) {
         super.unregister(url);
         unregistered(url);
     }
 
+    /**
+     * 内部调用 {@link #subscribed}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#subscribe
+     */
     @Override
     public void subscribe(URL url, NotifyListener listener) {
         super.subscribe(url, listener);
         subscribed(url, listener);
     }
 
+    /**
+     * 通过 {@code received} 移除相应条目。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#unsubscribe
+     */
     @Override
     public void unsubscribe(URL url, NotifyListener listener) {
         super.unsubscribe(url, listener);
         received.remove(url);
     }
 
+    /**
+     * 相关处理委托给 {@code urls.addAll}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#lookup
+     */
     @Override
     public List<URL> lookup(URL url) {
         List<URL> urls = new ArrayList<>();
@@ -464,10 +610,16 @@ public class MulticastRegistry extends FailbackRegistry {
         return urls;
     }
 
+    /**
+     * 返回字段 {@code multicastSocket}。
+     */
     public MulticastSocket getMulticastSocket() {
         return multicastSocket;
     }
 
+    /**
+     * 返回字段 {@code received}。
+     */
     public Map<URL, Set<URL>> getReceived() {
         return received;
     }

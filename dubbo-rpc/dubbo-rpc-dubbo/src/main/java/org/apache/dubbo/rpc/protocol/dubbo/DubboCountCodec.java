@@ -31,14 +31,32 @@ import java.io.IOException;
 import static org.apache.dubbo.rpc.Constants.INPUT_KEY;
 import static org.apache.dubbo.rpc.Constants.OUTPUT_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code dubbo} 登记到 {@link org.apache.dubbo.remoting.Codec2}。
+ * 所在模块负责经典 Dubbo 协议调用。
+ */
 public final class DubboCountCodec implements Codec2 {
 
+    /** 编解码器。 */
     private final DubboCodec codec;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DubboCountCodec}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DubboCountCodec(FrameworkModel frameworkModel) {
         codec = new DubboCodec(frameworkModel);
     }
 
+    /**
+     * 相关处理委托给 {@code codec.encode}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param msg 消息
+     * @see org.apache.dubbo.remoting.Codec2#encode
+     */
     @Override
     public void encode(Channel channel, ChannelBuffer buffer, Object msg) throws IOException {
         if (msg instanceof MultiMessage) {
@@ -51,6 +69,14 @@ public final class DubboCountCodec implements Codec2 {
         }
     }
 
+    /**
+     * {@code result.isEmpty()} 成立时返回 {@code Codec2.DecodeResult.NEED_MORE_INPUT}。
+     * 内部调用 {@link #logMessageLength}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @see org.apache.dubbo.remoting.Codec2#decode
+     */
     @Override
     public Object decode(Channel channel, ChannelBuffer buffer) throws IOException {
         int save = buffer.readerIndex();
@@ -75,6 +101,12 @@ public final class DubboCountCodec implements Codec2 {
         return result;
     }
 
+    /**
+     * {@code bytes <= 0} 成立时直接结束处理。
+     *
+     * @param result 结果
+     * @param bytes 字节数据
+     */
     private void logMessageLength(Object result, int bytes) {
         if (bytes <= 0) {
             return;

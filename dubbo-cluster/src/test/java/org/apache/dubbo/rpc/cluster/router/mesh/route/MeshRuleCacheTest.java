@@ -38,8 +38,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleCache} 的测试。
+ * 可从 {@code containMapKeyValue} 查看测试输入和断言。
+ */
 class MeshRuleCacheTest {
 
+    /**
+     * 创建调用器。相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param app 应用
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<Object> createInvoker(String app) {
         URL url = URL.valueOf(
                 "dubbo://localhost/DemoInterface?" + (StringUtils.isEmpty(app) ? "" : "remote.application=" + app));
@@ -48,6 +58,9 @@ class MeshRuleCacheTest {
         return invoker;
     }
 
+    /**
+     * 验证 {@code MeshRuleCache.isLabelMatch(url, "test", inputMap)} 为真。
+     */
     @Test
     void containMapKeyValue() {
         URL url = mock(URL.class);
@@ -73,6 +86,9 @@ class MeshRuleCacheTest {
         assertTrue(MeshRuleCache.isLabelMatch(url, "test", inputMap));
     }
 
+    /**
+     * 核对 {@code cache.getSubsetInvokers("app2", "TestSubset").size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testBuild() {
         BitList<Invoker<Object>> invokers =

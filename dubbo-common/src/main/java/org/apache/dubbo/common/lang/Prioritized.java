@@ -21,6 +21,8 @@ import java.util.Comparator;
 import static java.lang.Integer.compare;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code getPriority} 使用这一契约。
+ *
  * {@code Prioritized} interface can be implemented by objects that
  * should be sorted, for example the tasks in executable queue.
  *
@@ -61,6 +63,8 @@ public interface Prioritized extends Comparable<Prioritized> {
     int NORMAL_PRIORITY = 0;
 
     /**
+     * 返回字段 {@code NORMAL_PRIORITY}。
+     *
      * Get the priority
      *
      * @return the default is {@link #NORMAL_PRIORITY}
@@ -69,6 +73,10 @@ public interface Prioritized extends Comparable<Prioritized> {
         return NORMAL_PRIORITY;
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。
+     * 结果取自 {@code compare(this.getPriority(), that.getPriority())}。
+     */
     @Override
     default int compareTo(Prioritized that) {
         return compare(this.getPriority(), that.getPriority());

@@ -23,11 +23,23 @@ import org.apache.dubbo.qos.api.CommandContext;
 
 import java.util.Arrays;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code pwd} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "pwd",
         summary = "Print working default service.",
         example = {"pwd"})
 public class PwdTelnet implements BaseCommand {
+    /**
+     * {@code args.length > 0} 成立时返回 {@code "Unsupported parameter " + Arrays.toString(args) + " for pwd."}。
+     * 相关处理委托给 {@code commandContext.getRemote}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (args.length > 0) {

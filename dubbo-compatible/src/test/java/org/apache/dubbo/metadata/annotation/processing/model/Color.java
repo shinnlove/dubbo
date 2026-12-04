@@ -26,17 +26,31 @@ public enum Color {
     YELLOW(2),
     BLUE(3);
 
+    /** 保存 {@code getValue} 返回的值。 */
     private final int value;
 
+    /**
+     * 构造时保存值。
+     *
+     * @param value 值
+     */
     Color(int value) {
         this.value = value;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "Color{" + "value=" + value + "} " + super.toString();
     }
 
+    /**
+     * 读取值。
+     *
+     * @return 值
+     */
     public int getValue() {
         return value;
     }

@@ -24,6 +24,12 @@ import java.util.List;
 @SPI("impl1")
 public interface NoUrlParamExt {
     // method has no URL parameter
+    /**
+     * 测试服务的 {@code bark} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     * @param list 列表
+     */
     @Adaptive
     String bark(String name, List<Object> list);
 }

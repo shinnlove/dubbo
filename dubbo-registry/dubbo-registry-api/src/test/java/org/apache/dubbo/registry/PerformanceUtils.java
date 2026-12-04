@@ -30,6 +30,13 @@ public class PerformanceUtils {
 
     private static final int WIDTH = 64;
 
+    /**
+     * 读取属性。相关处理委托给 {@code value.trim}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 属性
+     */
     public static String getProperty(String key, String defaultValue) {
         String value = System.getProperty(key);
         if (value == null || value.trim().length() == 0 || value.startsWith("$")) {
@@ -38,6 +45,13 @@ public class PerformanceUtils {
         return value.trim();
     }
 
+    /**
+     * 读取整数属性。相关处理委托给 {@code value.trim}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 整数属性
+     */
     public static int getIntProperty(String key, int defaultValue) {
         String value = System.getProperty(key);
         if (value == null || value.trim().length() == 0 || value.startsWith("$")) {
@@ -46,6 +60,13 @@ public class PerformanceUtils {
         return Integer.parseInt(value.trim());
     }
 
+    /**
+     * 读取布尔值属性。相关处理委托给 {@code value.trim}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 布尔值属性
+     */
     public static boolean getBooleanProperty(String key, boolean defaultValue) {
         String value = System.getProperty(key);
         if (value == null || value.trim().length() == 0 || value.startsWith("$")) {
@@ -54,6 +75,11 @@ public class PerformanceUtils {
         return Boolean.parseBoolean(value.trim());
     }
 
+    /**
+     * 读取配置环境。通过 {@code environment} 追加条目。
+     *
+     * @return 配置环境
+     */
     public static List<String> getEnvironment() {
         List<String> environment = new ArrayList<String>();
         environment.add("OS: "
@@ -74,6 +100,9 @@ public class PerformanceUtils {
         return environment;
     }
 
+    /**
+     * 相关处理委托给 {@code pad.append}。
+     */
     public static void printSeparator() {
         StringBuilder pad = new StringBuilder();
         for (int i = 0; i < WIDTH; i++) {
@@ -81,6 +110,9 @@ public class PerformanceUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code pad.append}。
+     */
     public static void printBorder() {
         StringBuilder pad = new StringBuilder();
         for (int i = 0; i < WIDTH; i++) {
@@ -88,6 +120,11 @@ public class PerformanceUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code msg.length}。
+     *
+     * @param msg 消息
+     */
     public static void printBody(String msg) {
         StringBuilder pad = new StringBuilder();
         int len = WIDTH - msg.length() - 1;
@@ -98,6 +135,11 @@ public class PerformanceUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code msg.length}。
+     *
+     * @param msg 消息
+     */
     public static void printHeader(String msg) {
         StringBuilder pad = new StringBuilder();
         int len = WIDTH - msg.length();
@@ -109,6 +151,9 @@ public class PerformanceUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code NetworkInterface.getNetworkInterfaces}。
+     */
     public static NetworkInterface getNetworkInterface() {
         try {
             Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();

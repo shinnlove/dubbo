@@ -38,46 +38,76 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code environment} 登记到 {@link org.apache.dubbo.common.context.ApplicationExt}。
+ * 所在模块负责Dubbo 配置。
+ */
 public class Environment extends LifecycleAdapter implements ApplicationExt {
+    /** 记录 Environment 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(Environment.class);
 
+    /** 字符串常量，取值为 {@code "environment"}。 */
     public static final String NAME = "environment";
 
     // dubbo properties in classpath
+    /** 属性集合配置。由 {@link #destroy} 更新，{@link #getPropertiesConfiguration} 读取。 */
     private PropertiesConfiguration propertiesConfiguration;
 
     // java system props (-D)
+    /** 系统配置。由 {@link #destroy} 更新，{@link #getSystemConfiguration} 读取。 */
     private SystemConfiguration systemConfiguration;
 
     // java system environment
+    /** 配置环境配置。由 {@link #destroy} 更新，{@link #getEnvironmentConfiguration} 读取。 */
     private EnvironmentConfiguration environmentConfiguration;
 
     // external config, such as config-center global/default config
+    /** 外部配置。由 {@link #destroy} 更新，{@link #getExternalConfiguration} 读取。 */
     private InmemoryConfiguration externalConfiguration;
 
     // external app config, such as config-center app config
+    /** 应用外部配置。由 {@link #destroy} 更新，{@link #getAppExternalConfiguration} 读取。 */
     private InmemoryConfiguration appExternalConfiguration;
 
     // local app config , such as Spring Environment/PropertySources/application.properties
+    /** 应用配置。由 {@link #destroy} 更新，{@link #getAppConfiguration} 读取。 */
     private InmemoryConfiguration appConfiguration;
 
+    /** 由 {@link #destroy} 更新，{@link #getConfiguration} 读取。 */
     protected CompositeConfiguration globalConfiguration;
 
+    /** 由 {@link #destroy} 更新，{@code getConfigurationMaps} 读取。 */
     protected List<Map<String, String>> globalConfigurationMaps;
 
+    /** 由 {@link #destroy} 更新，{@link #getDynamicGlobalConfiguration} 读取。 */
     private CompositeConfiguration defaultDynamicGlobalConfiguration;
 
+    /** 默认动态配置。由 {@link #setDynamicConfiguration} 更新的状态。 */
     private DynamicConfiguration defaultDynamicConfiguration;
 
+    /** 由 {@link #setLocalMigrationRule} 更新，{@link #getLocalMigrationRule} 读取。 */
     private String localMigrationRule;
 
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+
+    /** 当前作用域模型。 */
     private final ScopeModel scopeModel;
 
+    /**
+     * 构造时保存当前作用域模型。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public Environment(ScopeModel scopeModel) {
         this.scopeModel = scopeModel;
     }
 
+    /**
+     * 内部调用 {@link #loadMigrationRule}。
+     *
+     * @see org.apache.dubbo.common.context.LifecycleAdapter#initialize
+     */
     @Override
     public void initialize() throws IllegalStateException {
         if (initialized.compareAndSet(false, true)) {
@@ -93,6 +123,8 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 相关处理委托给 {@code Boolean.parseBoolean}。
+     *
      * @deprecated MigrationRule will be removed in 3.1
      */
     @Deprecated
@@ -114,6 +146,8 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 将 {@code localMigrationRule} 保存到字段 {@code localMigrationRule}。
+     *
      * @deprecated only for ut
      */
     @Deprecated
@@ -122,6 +156,11 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         this.localMigrationRule = localMigrationRule;
     }
 
+    /**
+     * 设置外部配置映射表。相关处理委托给 {@code this.externalConfiguration.setProperties}。
+     *
+     * @param externalConfiguration 外部配置
+     */
     @DisableInject
     public void setExternalConfigMap(Map<String, String> externalConfiguration) {
         if (externalConfiguration != null) {
@@ -129,6 +168,11 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         }
     }
 
+    /**
+     * 设置应用外部配置映射表。相关处理委托给 {@code this.appExternalConfiguration.setProperties}。
+     *
+     * @param appExternalConfiguration 应用外部配置
+     */
     @DisableInject
     public void setAppExternalConfigMap(Map<String, String> appExternalConfiguration) {
         if (appExternalConfiguration != null) {
@@ -136,6 +180,11 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         }
     }
 
+    /**
+     * 设置应用配置映射表。相关处理委托给 {@code this.appConfiguration.setProperties}。
+     *
+     * @param appConfiguration 应用配置
+     */
     @DisableInject
     public void setAppConfigMap(Map<String, String> appConfiguration) {
         if (appConfiguration != null) {
@@ -143,27 +192,56 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         }
     }
 
+    /**
+     * 读取外部配置映射表。结果取自 {@code externalConfiguration.getProperties()}。
+     *
+     * @return 外部配置映射表
+     */
     public Map<String, String> getExternalConfigMap() {
         return externalConfiguration.getProperties();
     }
 
+    /**
+     * 读取应用外部配置映射表。结果取自 {@code appExternalConfiguration.getProperties()}。
+     *
+     * @return 应用外部配置映射表
+     */
     public Map<String, String> getAppExternalConfigMap() {
         return appExternalConfiguration.getProperties();
     }
 
+    /**
+     * 读取应用配置映射表。结果取自 {@code appConfiguration.getProperties()}。
+     *
+     * @return 应用配置映射表
+     */
     public Map<String, String> getAppConfigMap() {
         return appConfiguration.getProperties();
     }
 
+    /**
+     * 更新外部配置映射表。
+     * 具体调用 {@code this.externalConfiguration.addProperties(externalMap)}。
+     *
+     * @param externalMap 外部映射表
+     */
     public void updateExternalConfigMap(Map<String, String> externalMap) {
         this.externalConfiguration.addProperties(externalMap);
     }
 
+    /**
+     * 更新应用外部配置映射表。
+     * 具体调用 {@code this.appExternalConfiguration.addProperties(externalMap)}。
+     *
+     * @param externalMap 外部映射表
+     */
     public void updateAppExternalConfigMap(Map<String, String> externalMap) {
         this.appExternalConfiguration.addProperties(externalMap);
     }
 
     /**
+     * 更新应用配置映射表。具体调用 {@code this.appConfiguration.addProperties(map)}。
+     *
      * Merge target map properties into app configuration
      *
      * @param map
@@ -173,6 +251,8 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 相关处理委托给 {@code compositeConfiguration.addConfiguration}。
+     *
      * At start-up, Dubbo is driven by various configuration, such as Application, Registry, Protocol, etc.
      * All configurations will be converged into a data bus - URL, and then drive the subsequent process.
      * <p>
@@ -201,10 +281,14 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 读取配置。相关处理委托给 {@code configuration.addConfiguration}。
+     *
      * There are two ways to get configuration during exposure / reference or at runtime:
      * 1. URL, The value in the URL is relatively fixed. we can get value directly.
      * 2. The configuration exposed in this method is convenient for us to query the latest values from multiple
      * prioritized sources, it also guarantees that configs changed dynamically can take effect on the fly.
+     *
+     * @return 配置
      */
     public CompositeConfiguration getConfiguration() {
         if (globalConfiguration == null) {
@@ -221,6 +305,8 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 通过 {@code maps} 追加条目。
+     *
      * Get configuration map list for target instance
      *
      * @param config
@@ -246,6 +332,8 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 返回路径中使用 {@code globalConfigurationMaps} 作为结果。
+     *
      * Get global configuration as map list
      *
      * @return
@@ -257,6 +345,11 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         return globalConfigurationMaps;
     }
 
+    /**
+     * 相关处理委托给 {@code initialized.set}。
+     *
+     * @see org.apache.dubbo.common.context.LifecycleAdapter#destroy
+     */
     @Override
     public void destroy() throws IllegalStateException {
         initialized.set(false);
@@ -285,6 +378,8 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
     }
 
     /**
+     * 内部调用 {@link #destroy}。
+     *
      * Reset environment.
      * For test only.
      */
@@ -293,38 +388,77 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         initialize();
     }
 
+    /**
+     * 结果取自 {@code ConfigUtils.replaceProperty(str, getConfiguration())}。
+     */
     public String resolvePlaceholders(String str) {
         return ConfigUtils.replaceProperty(str, getConfiguration());
     }
 
+    /**
+     * 读取属性集合配置。
+     *
+     * @return 属性集合配置
+     */
     public PropertiesConfiguration getPropertiesConfiguration() {
         return propertiesConfiguration;
     }
 
+    /**
+     * 读取系统配置。
+     *
+     * @return 系统配置
+     */
     public SystemConfiguration getSystemConfiguration() {
         return systemConfiguration;
     }
 
+    /**
+     * 读取配置环境配置。
+     *
+     * @return 配置环境配置
+     */
     public EnvironmentConfiguration getEnvironmentConfiguration() {
         return environmentConfiguration;
     }
 
+    /**
+     * 读取外部配置。
+     *
+     * @return 外部配置
+     */
     public InmemoryConfiguration getExternalConfiguration() {
         return externalConfiguration;
     }
 
+    /**
+     * 读取应用外部配置。
+     *
+     * @return 应用外部配置
+     */
     public InmemoryConfiguration getAppExternalConfiguration() {
         return appExternalConfiguration;
     }
 
+    /**
+     * 读取应用配置。
+     *
+     * @return 应用配置
+     */
     public InmemoryConfiguration getAppConfiguration() {
         return appConfiguration;
     }
 
+    /**
+     * 返回字段 {@code localMigrationRule}。
+     */
     public String getLocalMigrationRule() {
         return localMigrationRule;
     }
 
+    /**
+     * 内部调用 {@link #loadMigrationRule}。
+     */
     public synchronized void refreshClassLoaders() {
         propertiesConfiguration.refresh();
         loadMigrationRule();
@@ -333,6 +467,9 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         this.defaultDynamicGlobalConfiguration = null;
     }
 
+    /**
+     * 其中读取配置的步骤交给 {@link #getConfiguration}。
+     */
     public Configuration getDynamicGlobalConfiguration() {
         if (defaultDynamicGlobalConfiguration == null) {
             if (defaultDynamicConfiguration == null) {
@@ -352,10 +489,20 @@ public class Environment extends LifecycleAdapter implements ApplicationExt {
         return defaultDynamicGlobalConfiguration;
     }
 
+    /**
+     * 读取动态配置。结果取自 {@code Optional.ofNullable(defaultDynamicConfiguration)}。
+     *
+     * @return 动态配置
+     */
     public Optional<DynamicConfiguration> getDynamicConfiguration() {
         return Optional.ofNullable(defaultDynamicConfiguration);
     }
 
+    /**
+     * 设置默认动态配置。
+     *
+     * @param defaultDynamicConfiguration 默认动态配置
+     */
     @DisableInject
     public void setDynamicConfiguration(DynamicConfiguration defaultDynamicConfiguration) {
         this.defaultDynamicConfiguration = defaultDynamicConfiguration;

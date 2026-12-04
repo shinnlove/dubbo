@@ -17,5 +17,8 @@
 package org.apache.dubbo.rpc.support;
 
 public interface IEcho {
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String echo(String e);
 }

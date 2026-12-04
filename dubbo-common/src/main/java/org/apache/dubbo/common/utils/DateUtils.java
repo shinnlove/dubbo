@@ -31,16 +31,29 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * 框架公共工具中的 {@code DateUtils}。可从 {@code parse} 查看具体处理。
+ */
 public final class DateUtils {
 
     public static final ZoneId GMT = ZoneId.of("GMT");
     public static final ZoneId UTC = ZoneId.of("UTC");
 
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd"}。 */
     public static final String DATE = "yyyy-MM-dd";
+
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd HH:mm"}。 */
     public static final String DATE_MIN = "yyyy-MM-dd HH:mm";
+
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd HH:mm:ss"}。 */
     public static final String DATE_TIME = "yyyy-MM-dd HH:mm:ss";
+
+    /** 字符串常量，取值为 {@code "EEE MMM dd HH:mm:ss zzz yyyy"}。 */
     public static final String JDK_TIME = "EEE MMM dd HH:mm:ss zzz yyyy";
+
+    /** 字符串常量，取值为 {@code "EEE MMM d HH:mm:ss yyyy"}。 */
     public static final String ASC_TIME = "EEE MMM d HH:mm:ss yyyy";
+
     public static final String RFC1036 = "EEE, dd-MMM-yy HH:mm:ss zzz";
 
     public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern(DATE);
@@ -55,14 +68,29 @@ public final class DateUtils {
 
     private DateUtils() {}
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code CUSTOM_FORMATTERS.add(DateTimeFormatter.ofPattern(pattern))}。
+     *
+     * @param pattern 模式
+     */
     public static void registerFormatter(String pattern) {
         CUSTOM_FORMATTERS.add(DateTimeFormatter.ofPattern(pattern));
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code CUSTOM_FORMATTERS.add(formatter)}。
+     */
     public static void registerFormatter(DateTimeFormatter formatter) {
         CUSTOM_FORMATTERS.add(formatter);
     }
 
+    /**
+     * {@code DATE_TIME.equals(pattern)} 成立时返回 {@code parse(str, DATE_TIME_FORMAT)}。
+     * 内部调用 {@link #getFormatter}。
+     *
+     * @param pattern 模式
+     */
     public static Date parse(String str, String pattern) {
         if (DATE_TIME.equals(pattern)) {
             return parse(str, DATE_TIME_FORMAT);
@@ -71,14 +99,26 @@ public final class DateUtils {
         return parse(str, formatter);
     }
 
+    /**
+     * 结果取自 {@code toDate(formatter.parse(str))}。
+     */
     public static Date parse(String str, DateTimeFormatter formatter) {
         return toDate(formatter.parse(str));
     }
 
+    /**
+     * 结果取自 {@code format(date, DATE_TIME_FORMAT)}。
+     */
     public static String format(Date date) {
         return format(date, DATE_TIME_FORMAT);
     }
 
+    /**
+     * {@code DATE_TIME.equals(pattern)} 成立时返回 {@code format(date, DATE_TIME_FORMAT)}。
+     * 内部调用 {@link #getFormatter}。
+     *
+     * @param pattern 模式
+     */
     public static String format(Date date, String pattern) {
         if (DATE_TIME.equals(pattern)) {
             return format(date, DATE_TIME_FORMAT);
@@ -87,30 +127,55 @@ public final class DateUtils {
         return format(date, formatter);
     }
 
+    /**
+     * 相关处理委托给 {@code formatter.format}。
+     */
     public static String format(Date date, DateTimeFormatter formatter) {
         return formatter.format(ZonedDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault()));
     }
 
+    /**
+     * 结果取自 {@code formatter.format(ZonedDateTime.ofInstant(date.toInstant(), zone))}。
+     */
     public static String format(Date date, DateTimeFormatter formatter, ZoneId zone) {
         return formatter.format(ZonedDateTime.ofInstant(date.toInstant(), zone));
     }
 
+    /**
+     * 结果取自 {@code formatter.format(ZonedDateTime.ofInstant(date.toInstant(), GMT))}。
+     */
     public static String formatGMT(Date date, DateTimeFormatter formatter) {
         return formatter.format(ZonedDateTime.ofInstant(date.toInstant(), GMT));
     }
 
+    /**
+     * 结果取自 {@code formatter.format(ZonedDateTime.ofInstant(date.toInstant(), UTC))}。
+     */
     public static String formatUTC(Date date, DateTimeFormatter formatter) {
         return formatter.format(ZonedDateTime.ofInstant(date.toInstant(), UTC));
     }
 
+    /**
+     * 相关处理委托给 {@code DateTimeFormatter.RFC_1123_DATE_TIME.format}。
+     */
     public static String formatHeader(Date date) {
         return DateTimeFormatter.RFC_1123_DATE_TIME.format(ZonedDateTime.ofInstant(date.toInstant(), GMT));
     }
 
+    /**
+     * 结果取自 {@code CACHE.computeIfAbsent(pattern, DateTimeFormatter::ofPattern)}。
+     *
+     * @param pattern 模式
+     */
     private static DateTimeFormatter getFormatter(String pattern) {
         return CACHE.computeIfAbsent(pattern, DateTimeFormatter::ofPattern);
     }
 
+    /**
+     * 值为空时返回 {@code null}。相关处理委托给 {@code Date.from}。
+     *
+     * @param value 值
+     */
     public static Date parse(Object value) {
         if (value == null) {
             return null;
@@ -136,6 +201,11 @@ public final class DateUtils {
         throw new IllegalArgumentException("Can not cast to Date, value : '" + value + "'");
     }
 
+    /**
+     * 值为空时返回 {@code null}。内部调用 {@link #toDate}。
+     *
+     * @param value 值
+     */
     public static Date parse(String value) {
         if (value == null) {
             return null;
@@ -236,6 +306,10 @@ public final class DateUtils {
         throw new IllegalArgumentException("Can not cast to Date, value : '" + value + "'");
     }
 
+    /**
+     * {@code temporal instanceof Instant} 成立时返回 {@code Date.from((Instant) temporal)}。
+     * 相关处理委托给 {@code Date.from}。
+     */
     public static Date toDate(TemporalAccessor temporal) {
         if (temporal instanceof Instant) {
             return Date.from((Instant) temporal);

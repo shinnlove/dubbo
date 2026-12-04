@@ -37,21 +37,34 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.client.metadata.ServiceInstanceHostPortCustomizer} 的测试。
+ * 可从 {@code customizePreferredProtocol} 查看测试输入和断言。
+ *
  * Test for https://github.com/apache/dubbo/issues/8698
  */
 class ServiceInstanceHostPortCustomizerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private static ServiceInstanceHostPortCustomizer serviceInstanceHostPortCustomizer;
 
+    /**
+     * 将 {@code new ServiceInstanceHostPortCustomizer()} 保存到字段 {@code serviceInstanceHostPortCustomizer}。
+     */
     @BeforeAll
     public static void setUp() {
         serviceInstanceHostPortCustomizer = new ServiceInstanceHostPortCustomizer();
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterAll
     public static void clearUp() {
         ApplicationModel.reset();
     }
 
+    /**
+     * 核对 {@code serviceInstance1.getPort()} 的结果，预期为 {@code 50052}。
+     */
     @Test
     void customizePreferredProtocol() throws ExecutionException, InterruptedException {
         ScopeBeanFactory beanFactory = mock(ScopeBeanFactory.class);

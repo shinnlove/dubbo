@@ -40,6 +40,10 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.OBJECT_MAPPER
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SECURITY_CONTEXT_HOLDER_CLASS_NAME;
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE_CLASS_NAME;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code authenticationPrepare} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责Spring Security 集成。
+ */
 @Activate(
         group = CommonConstants.CONSUMER,
         order = -10000,
@@ -52,13 +56,28 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE
         })
 public class ContextHolderAuthenticationPrepareFilter implements ClusterFilter {
 
+    /** 记录 ContextHolderAuthenticationPrepareFilter 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
+
+    /** 映射器。 */
     private final ObjectMapperCodec mapper;
 
+    /**
+     * 使用应用作用域模型 创建 {@code ContextHolderAuthenticationPrepareFilter}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ContextHolderAuthenticationPrepareFilter(ApplicationModel applicationModel) {
         this.mapper = applicationModel.getBeanFactory().getBean(ObjectMapperCodec.class);
     }
 
+    /**
+     * 内部调用 {@link #setSecurityContext}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         if (this.mapper != null) {
@@ -68,6 +87,12 @@ public class ContextHolderAuthenticationPrepareFilter implements ClusterFilter {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * {@code StringUtils.isBlank(content)} 成立时直接结束处理。
+     * 相关处理委托给 {@code invocation.setObjectAttachment}。
+     *
+     * @param invocation 本次调用描述
+     */
     private void setSecurityContext(Invocation invocation) {
         SecurityContext context = SecurityContextHolder.getContext();
 

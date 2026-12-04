@@ -16,6 +16,14 @@
  */
 package org.apache.dubbo.config.spring.api;
 
+/**
+ * 供Spring 容器中的服务配置测试使用的 {@code HelloService}。可从 {@code sayHello} 访问这个对象。
+ */
 public interface HelloService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayHello(String name);
 }

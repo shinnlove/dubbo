@@ -29,9 +29,18 @@ import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 示例服务中的 {@code ApiConsumer}。可从 {@code buildRequest} 查看具体处理。
+ */
 public class ApiConsumer {
+    /** 记录 ApiConsumer 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ApiConsumer.class);
 
+    /**
+     * 其中构造请求的步骤交给 {@link #buildRequest}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws InterruptedException {
         ReferenceConfig<GreeterService> referenceConfig = new ReferenceConfig<>();
         referenceConfig.setInterface(GreeterService.class);
@@ -122,6 +131,11 @@ public class ApiConsumer {
         Thread.sleep(2000);
     }
 
+    /**
+     * 构造请求。相关处理委托给 {@code request.setName}。
+     *
+     * @param name 名称
+     */
     private static HelloRequest buildRequest(String name) {
         HelloRequest request = new HelloRequest();
         request.setName(name);

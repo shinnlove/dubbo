@@ -24,17 +24,33 @@ import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker;
 
 /**
+ * 消费端集群调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Different from {@link Filter}, ClusterInterceptor works at the outmost layer, before one specific address/invoker is picked.
  */
 @Deprecated
 @SPI
 public interface ClusterInterceptor {
 
+    /**
+     * 实现 {@code before} 时以集群调用器、本次调用描述为输入。
+     *
+     * @param clusterInvoker 集群调用器
+     * @param invocation 本次调用描述
+     */
     void before(AbstractClusterInvoker<?> clusterInvoker, Invocation invocation);
 
+    /**
+     * 实现 {@code after} 时以集群调用器、本次调用描述为输入。
+     *
+     * @param clusterInvoker 集群调用器
+     * @param invocation 本次调用描述
+     */
     void after(AbstractClusterInvoker<?> clusterInvoker, Invocation invocation);
 
     /**
+     * 结果取自 {@code clusterInvoker.invoke(invocation)}。
+     *
      * Override this method or {@link #before(AbstractClusterInvoker, Invocation)}
      * and {@link #after(AbstractClusterInvoker, Invocation)} methods to add your own logic expected to be
      * executed before and after invoke.
@@ -48,10 +64,26 @@ public interface ClusterInterceptor {
         return clusterInvoker.invoke(invocation);
     }
 
+    /**
+     * 消费端集群调用的接口。调用方可通过 {@code onMessage} 使用这一契约。
+     */
     interface Listener {
 
+        /**
+         * 处理消息。
+         *
+         * @param appResponse 应用响应
+         * @param clusterInvoker 集群调用器
+         * @param invocation 本次调用描述
+         */
         void onMessage(Result appResponse, AbstractClusterInvoker<?> clusterInvoker, Invocation invocation);
 
+        /**
+         * 处理错误。
+         *
+         * @param clusterInvoker 集群调用器
+         * @param invocation 本次调用描述
+         */
         void onError(Throwable t, AbstractClusterInvoker<?> clusterInvoker, Invocation invocation);
     }
 }

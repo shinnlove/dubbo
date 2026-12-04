@@ -64,28 +64,50 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.registry.client.ServiceDiscoveryRegistry} 的测试。
+ * 可从 {@code testDoSubscribe} 查看测试输入和断言。
+ */
 class ServiceDiscoveryRegistryTest {
     public static final String APP_NAME1 = "app1";
     public static final String APP_NAME2 = "app2";
     public static final String APP_NAME3 = "app3";
 
+    /** 测试替身，用于控制 {@code AbstractServiceNameMapping} 的返回行为或验证调用。 */
     private static AbstractServiceNameMapping mapping = mock(AbstractServiceNameMapping.class);
+
+    /** 测试中创建并持有的 {@code Lock} 实例。 */
     private static Lock lock = new ReentrantLock();
 
+    /** 由 {@link #init} 更新的状态。 */
     private static URL registryURL =
             URL.valueOf("zookeeper://127.0.0.1:2181/org.apache.dubbo.registry.RegistryService");
+
+    /** 测试场景使用的端点及参数。 */
     private static URL url =
             URL.valueOf("consumer://127.0.0.1/TestService?interface=TestService1&check=false&protocol=dubbo");
+
+    /** 测试替身，用于控制 {@code NotifyListener} 的返回行为或验证调用。 */
     private static NotifyListener testServiceListener = mock(NotifyListener.class);
 
     private static List<ServiceInstance> instanceList1 = new ArrayList<>();
     private static List<ServiceInstance> instanceList2 = new ArrayList<>();
 
+    /** 测试使用的服务发现注册中心。 */
     private ServiceDiscoveryRegistry serviceDiscoveryRegistry;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ServiceDiscovery serviceDiscovery;
+
+    /** 测试使用的实例监听器。 */
     private MockServiceInstancesChangedListener instanceListener;
+
+    /** 测试使用的服务名称映射。 */
     private ServiceNameMapping serviceNameMapping;
 
+    /**
+     * 执行用例前调用 {@code instanceList1.add}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         instanceList1.add(new DefaultServiceInstance());
@@ -96,11 +118,17 @@ class ServiceDiscoveryRegistryTest {
         instanceList2.add(new DefaultServiceInstance());
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         serviceDiscovery = mock(ServiceDiscovery.class);
@@ -119,6 +147,8 @@ class ServiceDiscoveryRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code singleApp.add}。同时涉及 {@code ApplicationModel.defaultModel}。
+     *
      * Test subscribe
      * - Normal case
      * - Exceptional case
@@ -176,6 +206,8 @@ class ServiceDiscoveryRegistryTest {
     }
 
     /**
+     * 核对 {@code serviceListeners.get(url2.getServiceKey()).size()} 的结果，预期为 {@code 1}。
+     *
      * Test instance listener registration
      * - one app
      * - multi apps
@@ -261,6 +293,9 @@ class ServiceDiscoveryRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code serviceDiscoveryRegistry.subscribeURLs}。
+     * 同时涉及 {@code singleApp.add}。
+     *
      * The push callback must be registered on the underlying service discovery BEFORE the
      * initial getInstances() pull. Otherwise, any push arriving while the initialization is
      * still running (which can take seconds because of metadata fetching) is absorbed by the
@@ -281,6 +316,8 @@ class ServiceDiscoveryRegistryTest {
     }
 
     /**
+     * 核对 {@code instanceListener.getAllInstances().get(APP_NAME1)} 的结果，预期为 {@code instanceList2}。
+     *
      * If a push callback fires between "register" and the initial pull and has already
      * populated allInstances for a given serviceName, the pull for that serviceName must be
      * skipped. Otherwise a slower pull (reading a stale SDK cache) could overwrite the fresher
@@ -314,6 +351,9 @@ class ServiceDiscoveryRegistryTest {
         assertEquals(instanceList2, instanceListener.getAllInstances().get(APP_NAME1));
     }
 
+    /**
+     * 验证 {@code instancesChangedListener.hasListeners()} 为假。
+     */
     @Test
     void testUnsubscribe() {
         // do subscribe to prepare for unsubscribe verification

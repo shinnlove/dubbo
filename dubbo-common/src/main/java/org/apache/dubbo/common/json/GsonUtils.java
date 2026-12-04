@@ -26,12 +26,21 @@ import com.google.gson.reflect.TypeToken;
 
 import static org.apache.dubbo.common.constants.CommonConstants.GENERIC_SERIALIZATION_GSON;
 
+/**
+ * Dubbo 公共组件中的 {@code GsonUtils}。可从 {@code isSupportGson} 查看具体处理。
+ */
 public class GsonUtils {
     // weak reference of com.google.gson.Gson, prevent throw exception when init
     private static volatile Object gsonCache = null;
 
+    /** 保存 {@link #isSupportGson} 返回的值。 */
     private static volatile Boolean supportGson;
 
+    /**
+     * 相关处理委托给 {@code ClassUtils.forName}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isSupportGson() {
         if (supportGson == null) {
             synchronized (GsonUtils.class) {
@@ -48,6 +57,12 @@ public class GsonUtils {
         return supportGson;
     }
 
+    /**
+     * {@code !isSupportGson()} 成立时抛出 {@code RuntimeException}。
+     * 内部调用 {@link #isSupportGson}。
+     *
+     * @param json JSON
+     */
     public static Object fromJson(String json, Type originType) throws RuntimeException {
         if (!isSupportGson()) {
             throw new RuntimeException("Gson is not supported. Please import Gson in JVM env.");
@@ -62,6 +77,11 @@ public class GsonUtils {
         }
     }
 
+    /**
+     * 转换为JSON。{@code !isSupportGson()} 成立时抛出 {@code RuntimeException}。
+     *
+     * @param obj 对象
+     */
     public static String toJson(Object obj) throws RuntimeException {
         if (!isSupportGson()) {
             throw new RuntimeException("Gson is not supported. Please import Gson in JVM env.");
@@ -75,6 +95,9 @@ public class GsonUtils {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code (Gson) gsonCache} 作为结果。
+     */
     private static Gson getGson() {
         if (gsonCache == null || !(gsonCache instanceof Gson)) {
             synchronized (GsonUtils.class) {

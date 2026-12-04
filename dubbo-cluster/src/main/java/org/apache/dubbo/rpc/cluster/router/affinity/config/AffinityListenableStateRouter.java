@@ -41,18 +41,37 @@ import org.apache.dubbo.rpc.cluster.router.state.TailStateRouter;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_RULE_PARSING;
 
 /**
+ * 消费者的候选地址路由中的 {@code AffinityListenableStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ * 主要处理入口为 {@code process}。
+ *
  * Abstract router which listens to dynamic configuration
  */
 public abstract class AffinityListenableStateRouter<T> extends AbstractStateRouter<T> implements ConfigurationListener {
+    /** 字符串常量，取值为 {@code "Affinity_LISTENABLE_ROUTER"}。 */
     public static final String NAME = "Affinity_LISTENABLE_ROUTER";
+
     public static final String RULE_SUFFIX = ".affinity-router";
 
+    /** 记录 AffinityListenableStateRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AffinityListenableStateRouter.class);
+
+    /** 在 {@link #isForce} 中通过 {@code isForce} 访问的 {@code AffinityRouterRule}。 */
     private volatile AffinityRouterRule affinityRouterRule;
+
+    /** 保存 {@link #getAffinityRouter} 返回的值。 */
     private volatile AffinityStateRouter<T> affinityRouter;
+
+    /** 规则键。 */
     private final String ruleKey;
 
+    /**
+     * 构造时保存规则键。
+     *
+     * @param url 本次操作使用的 URL
+     * @param ruleKey 规则键
+     */
     public AffinityListenableStateRouter(URL url, String ruleKey) {
         super(url);
         this.setForce(false);
@@ -60,6 +79,12 @@ public abstract class AffinityListenableStateRouter<T> extends AbstractStateRout
         this.ruleKey = ruleKey;
     }
 
+    /**
+     * 内部调用 {@link #generateConditions}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.config.configcenter.ConfigurationListener#process
+     */
     @Override
     public synchronized void process(ConfigChangedEvent event) {
         if (logger.isInfoEnabled()) {
@@ -87,6 +112,11 @@ public abstract class AffinityListenableStateRouter<T> extends AbstractStateRout
         }
     }
 
+    /**
+     * 相关处理委托给 {@code messageHolder.set}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     public BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -121,15 +151,32 @@ public abstract class AffinityListenableStateRouter<T> extends AbstractStateRout
         return invokers;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code (affinityRouterRule != null && affinityRouterRule.isForce())}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#isForce
+     */
     @Override
     public boolean isForce() {
         return (affinityRouterRule != null && affinityRouterRule.isForce());
     }
 
+    /**
+     * 判断规则运行时条件是否成立。相关处理委托给 {@code affinityRouterRule.isValid}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isRuleRuntime() {
         return affinityRouterRule != null && affinityRouterRule.isValid() && affinityRouterRule.isRuntime();
     }
 
+    /**
+     * {@code rule == null || !rule.isValid()} 成立时直接结束处理。
+     * 相关处理委托给 {@code affinityRouter.setNextRouter}。
+     *
+     * @param rule 规则
+     */
     private void generateConditions(AbstractRouterRule rule) {
         if (rule == null || !rule.isValid()) {
             return;
@@ -140,6 +187,11 @@ public abstract class AffinityListenableStateRouter<T> extends AbstractStateRout
         affinityRouter.setNextRouter(TailStateRouter.getInstance());
     }
 
+    /**
+     * {@code StringUtils.isEmpty(ruleKey)} 成立时直接结束处理。内部调用 {@link #process}。
+     *
+     * @param ruleKey 规则键
+     */
     private synchronized void init(String ruleKey) {
         if (StringUtils.isEmpty(ruleKey)) {
             return;
@@ -152,10 +204,19 @@ public abstract class AffinityListenableStateRouter<T> extends AbstractStateRout
         }
     }
 
+    /**
+     * 返回字段 {@code affinityRouter}。
+     */
     public AffinityStateRouter<T> getAffinityRouter() {
         return affinityRouter;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code this.getRuleRepository().removeListener(ruleKey + RULE_SUFFIX, this)}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouter#stop
+     */
     @Override
     public void stop() {
         this.getRuleRepository().removeListener(ruleKey + RULE_SUFFIX, this);

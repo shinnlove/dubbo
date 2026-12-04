@@ -36,6 +36,9 @@ import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_SUCC
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUEST_BUSINESS_FAILED;
 
 /**
+ * 运行指标采集中的 {@code RequestEvent}。
+ * 承接 {@link org.apache.dubbo.metrics.event.TimeCounterEvent} 的约定。
+ *
  * Request related events
  */
 public class RequestEvent extends TimeCounterEvent {
@@ -44,6 +47,15 @@ public class RequestEvent extends TimeCounterEvent {
     private static final TypeWrapper REQUEST_ERROR_EVENT =
             new TypeWrapper(MetricsLevel.METHOD, MetricsKey.METRIC_REQUESTS);
 
+    /**
+     * 使用应用作用域模型、应用名称、指标分派器 创建 {@code RequestEvent}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param appName 应用名称
+     * @param metricsDispatcher 指标分派器
+     * @param collector 采集器
+     * @param TYPE_WRAPPER 类型包装器
+     */
     public RequestEvent(
             ApplicationModel applicationModel,
             String appName,
@@ -60,6 +72,9 @@ public class RequestEvent extends TimeCounterEvent {
         super.setAvailable(collector != null && collector.isCollectEnabled());
     }
 
+    /**
+     * 转换为请求事件。相关处理委托给 {@code requestEvent.putAttachment}。
+     */
     public static RequestEvent toRequestEvent(
             ApplicationModel applicationModel,
             String appName,
@@ -78,6 +93,11 @@ public class RequestEvent extends TimeCounterEvent {
         return requestEvent;
     }
 
+    /**
+     * {@code postResult}为空时直接结束处理。相关处理委托给 {@code super.putAttachment}。
+     *
+     * @see org.apache.dubbo.metrics.event.MetricsEvent#customAfterPost
+     */
     @Override
     public void customAfterPost(Object postResult) {
         if (postResult == null) {
@@ -91,6 +111,8 @@ public class RequestEvent extends TimeCounterEvent {
     }
 
     /**
+     * 转换为请求错误事件。相关处理委托给 {@code event.putAttachment}。
+     *
      * Acts on MetricsClusterFilter to monitor exceptions that occur before request execution
      */
     public static RequestEvent toRequestErrorEvent(
@@ -111,6 +133,12 @@ public class RequestEvent extends TimeCounterEvent {
         return event;
     }
 
+    /**
+     * 判断请求错误事件条件是否成立。
+     * 判定条件为 {@code super.getAttachmentValue(MetricsConstants.INVOCATION_REQUEST_ERROR) != null}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isRequestErrorEvent() {
         return super.getAttachmentValue(MetricsConstants.INVOCATION_REQUEST_ERROR) != null;
     }

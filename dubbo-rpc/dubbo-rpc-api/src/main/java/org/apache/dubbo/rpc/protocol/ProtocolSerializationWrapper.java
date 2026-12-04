@@ -28,19 +28,40 @@ import java.util.List;
 
 import static org.apache.dubbo.rpc.model.ScopeModelUtil.getFrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code serializationwrapper} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责RPC 协议适配。
+ */
 @Activate
 public class ProtocolSerializationWrapper implements Protocol {
+    /** 协议。 */
     private final Protocol protocol;
 
+    /**
+     * 构造时保存协议。
+     *
+     * @param protocol 协议
+     */
     public ProtocolSerializationWrapper(Protocol protocol) {
         this.protocol = protocol;
     }
 
+    /**
+     * 读取默认端口。结果取自 {@code protocol.getDefaultPort()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return protocol.getDefaultPort();
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         getFrameworkModel(invoker.getUrl().getScopeModel())
@@ -50,16 +71,33 @@ public class ProtocolSerializationWrapper implements Protocol {
         return protocol.export(invoker);
     }
 
+    /**
+     * 结果取自 {@code protocol.refer(type, url)}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.Protocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
         return protocol.refer(type, url);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code protocol.destroy()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#destroy
+     */
     @Override
     public void destroy() {
         protocol.destroy();
     }
 
+    /**
+     * 结果取自 {@code protocol.getServers()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getServers
+     */
     @Override
     public List<ProtocolServer> getServers() {
         return protocol.getServers();

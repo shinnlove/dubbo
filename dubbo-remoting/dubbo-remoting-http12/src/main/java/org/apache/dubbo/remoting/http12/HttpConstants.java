@@ -16,19 +16,33 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public final class HttpConstants {
 
+    /** 字符串常量，取值为 {@code "trailers"}。 */
     public static final String TRAILERS = "trailers";
 
+    /** 字符串常量，取值为 {@code "chunked"}。 */
     public static final String CHUNKED = "chunked";
 
+    /** 字符串常量，取值为 {@code "no-cache"}。 */
     public static final String NO_CACHE = "no-cache";
 
+    /** 字符串常量，取值为 {@code "x-forwarded-proto"}。 */
     public static final String X_FORWARDED_PROTO = "x-forwarded-proto";
+
+    /** 字符串常量，取值为 {@code "x-forwarded-host"}。 */
     public static final String X_FORWARDED_HOST = "x-forwarded-host";
+
+    /** 字符串常量，取值为 {@code "x-forwarded-port"}。 */
     public static final String X_FORWARDED_PORT = "x-forwarded-port";
 
+    /** 字符串常量，取值为 {@code "https"}。 */
     public static final String HTTPS = "https";
+
+    /** 字符串常量，取值为 {@code "http"}。 */
     public static final String HTTP = "http";
 
     private HttpConstants() {}

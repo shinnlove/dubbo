@@ -22,6 +22,8 @@ import static org.apache.dubbo.common.utils.StringUtils.isEmpty;
 import static org.apache.dubbo.common.utils.StringUtils.split;
 
 /**
+ * 配置值类型转换的接口。实现者通过 {@code convert} 参与处理。
+ *
  * The class to convert {@link String} to multiple value object
  *
  * @see MultiValueConverter
@@ -29,6 +31,12 @@ import static org.apache.dubbo.common.utils.StringUtils.split;
  */
 public interface StringToMultiValueConverter extends MultiValueConverter<String> {
 
+    /**
+     * {@code isEmpty(source)} 成立时返回 {@code null}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.multiple.MultiValueConverter#convert
+     */
     @Override
     default Object convert(String source, Class<?> multiValueType, Class<?> elementType) {
 
@@ -49,6 +57,8 @@ public interface StringToMultiValueConverter extends MultiValueConverter<String>
     }
 
     /**
+     * 实现 {@code convert} 时以{@code segments}、大小为输入，返回 {@code Object} 类型的结果。
+     *
      * Convert the segments to multiple value object
      *
      * @param segments    the String array of content

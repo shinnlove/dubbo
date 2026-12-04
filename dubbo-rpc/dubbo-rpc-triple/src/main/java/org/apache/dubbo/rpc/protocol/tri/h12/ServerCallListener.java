@@ -16,9 +16,14 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.h12;
 
+/**
+ * Triple 协议调用的接口。调用方可通过 {@code onMessage} 使用这一契约。
+ */
 public interface ServerCallListener {
 
     /**
+     * 处理消息。
+     *
      * Callback when a request message is received.
      *
      * @param message message received
@@ -26,6 +31,8 @@ public interface ServerCallListener {
     void onMessage(Object message);
 
     /**
+     * 实现 {@code onCancel} 时以代码为输入。
+     *
      * @param code when the call is canceled.
      */
     void onCancel(long code);

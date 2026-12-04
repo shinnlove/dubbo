@@ -23,6 +23,9 @@ import org.apache.dubbo.common.URL;
 import javax.cache.spi.CachingProvider;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code jcache} 登记到 {@link org.apache.dubbo.cache.CacheFactory}。
+ * 所在模块负责调用结果缓存。
+ *
  * JCacheFactory is factory class to provide instance of javax spi cache.Implement {@link org.apache.dubbo.cache.CacheFactory} by
  * extending {@link AbstractCacheFactory} and provide
  * @see AbstractCacheFactory
@@ -36,9 +39,12 @@ import javax.cache.spi.CachingProvider;
 public class JCacheFactory extends AbstractCacheFactory {
 
     /**
+     * 新建并返回 {@code JCache}。
+     *
      * Takes url as an method argument and return new instance of cache store implemented by JCache.
      * @param url url of the method
      * @return JCache instance of cache
+     * @see org.apache.dubbo.cache.support.AbstractCacheFactory#createCache
      */
     @Override
     protected Cache createCache(URL url) {

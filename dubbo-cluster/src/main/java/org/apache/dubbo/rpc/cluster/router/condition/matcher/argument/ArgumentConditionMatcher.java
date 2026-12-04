@@ -31,6 +31,9 @@ import java.util.regex.Pattern;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_EXEC_CONDITION_ROUTER;
 
 /**
+ * 消费者的候选地址路由中的 {@code ArgumentConditionMatcher}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.AbstractConditionMatcher} 的约定。
+ *
  * analysis the arguments in the rule.
  * Examples would be like this:
  * "arguments[0]=1", whenCondition is that the first argument is equal to '1'.
@@ -38,14 +41,30 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAIL
  */
 @Activate
 public class ArgumentConditionMatcher extends AbstractConditionMatcher {
+    /** 记录 ArgumentConditionMatcher 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ArgumentConditionMatcher.class);
+
     private static final Pattern ARGUMENTS_PATTERN = Pattern.compile("arguments\\[([0-9]+)\\]");
 
+    /**
+     * 将 {@code key, model} 传给父类构造器。
+     *
+     * @param key 键
+     * @param model 模型
+     */
     public ArgumentConditionMatcher(String key, ModuleModel model) {
         super(key, model);
     }
 
+    /**
+     * 读取值。相关处理委托给 {@code key.split}。
+     *
+     * @param sample 采样样本
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.AbstractConditionMatcher#getValue
+     */
     @Override
     public String getValue(Map<String, String> sample, URL url, Invocation invocation) {
         try {

@@ -25,15 +25,34 @@ import java.util.stream.Collectors;
 
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.Directory}。
+ */
 @Deprecated
 public interface Directory<T> extends org.apache.dubbo.rpc.cluster.Directory<T> {
 
+    /**
+     * 读取URL。
+     *
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     URL getUrl();
 
+    /**
+     * 实现 {@code list} 时以本次调用描述为输入，返回 {@code List<com.alibaba.dubbo.rpc.Invoker<T>>} 类型的结果。
+     *
+     * @param invocation 本次调用描述
+     */
     List<com.alibaba.dubbo.rpc.Invoker<T>> list(com.alibaba.dubbo.rpc.Invocation invocation)
             throws com.alibaba.dubbo.rpc.RpcException;
 
+    /**
+     * 相关处理委托给 {@code this.list}。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.Directory#list
+     */
     @Override
     default List<Invoker<T>> list(Invocation invocation) throws RpcException {
         List<com.alibaba.dubbo.rpc.Invoker<T>> res =

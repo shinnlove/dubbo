@@ -58,170 +58,240 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_NO_ME
 import static org.apache.dubbo.config.Constants.DEFAULT_NATIVE_PROXY;
 
 /**
+ * Dubbo 配置中的 {@code AbstractInterfaceConfig}。
+ * 承接 {@link org.apache.dubbo.config.AbstractMethodConfig} 的约定。
+ * 主要处理入口为 {@code processExtraRefresh}。
+ *
  * Abstract configuration for the interface.
  *
  * @export
  */
 public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -1559314110797223229L;
 
     /**
+     * 接口全名。由 {@link #setInterface} 更新，{@link #getInterface} 读取。
+     *
      * Interface name of the exported service.
      */
     protected String interfaceName;
 
     /**
+     * 接口类加载器。
+     * 由 {@link #setInterfaceClassLoader} 更新，{@link #getInterfaceClassLoader} 读取。
+     *
      * ClassLoader associated with the interface.
      */
     protected transient ClassLoader interfaceClassLoader;
 
     /**
+     * 版本。由 {@link #setVersion} 更新，{@code getVersion} 读取。
+     *
      * Version of the remote service referenced by the consumer/provider.
      */
     protected String version;
 
     /**
+     * 分组。由 {@link #setGroup} 更新，{@code getGroup} 读取。
+     *
      * Group of the remote service referenced by the consumer/provider.
      */
     protected String group;
 
     /**
+     * 服务元数据。
+     *
      * Service metadata configuration.
      */
     protected ServiceMetadata serviceMetadata;
 
     /**
+     * 本地。由 {@code setLocal} 更新，{@link #getLocal} 读取。
+     *
      * Local implementation class name for the service interface.
      */
     protected String local;
 
     /**
+     * 由 {@code setStub} 更新，{@link #getStub} 读取。
+     *
      * Local stub class name for the service interface.
      */
     protected String stub;
 
     /**
+     * 监控器。由 {@code setMonitor} 更新，{@link #getMonitor} 读取。
+     *
      * Service monitoring configuration.
      */
     protected MonitorConfig monitor;
 
     /**
+     * 代理对象。保存 {@link #getProxy} 返回的值。
+     *
      * Strategy for generating dynamic agents (options: "jdk" or "javassist").
      */
     protected String proxy;
 
     /**
+     * 集群。由 {@link #setCluster} 更新，{@link #getCluster} 读取。
+     *
      * Cluster type for service.
      */
     protected String cluster;
 
     /**
+     * 过滤器。由 {@link #setFilter} 更新，{@link #getFilter} 读取。
+     *
      * Filters for service exposure or reference (multiple filters can be separated by commas).
      */
     protected String filter;
 
     /**
+     * 监听器。由 {@link #setListener} 更新，{@link #getListener} 读取。
+     *
      * Listeners for service exposure or reference (multiple listeners can be separated by commas).
      */
     protected String listener;
 
     /**
+     * 由 {@link #setOwner} 更新，{@link #getOwner} 读取。
+     *
      * Owner of the service providers.
      */
     protected String owner;
 
     /**
+     * 由 {@link #setConnections} 更新，{@link #getConnections} 读取。
+     *
      * Connection limits: 0 for shared connection, otherwise specifying connections for the service.
      */
     protected Integer connections;
 
     /**
+     * 由 {@link #setLayer} 更新，{@link #getLayer} 读取。
+     *
      * Layer of service providers.
      */
     protected String layer;
 
     /**
+     * 应用。由 {@link #setApplication} 更新，{@link #getApplication} 读取。
+     *
      * Application configuration for the service.
      */
     protected ApplicationConfig application;
 
     /**
+     * 模块。由 {@link #setModule} 更新，{@link #getModule} 读取。
+     *
      * Module configuration for the service.
      */
     protected ModuleConfig module;
 
     /**
+     * 由 {@link #setRegistries} 更新，{@link #getRegistries} 读取。
+     *
      * Registries where the service will be registered (use this or registryIds, not both).
      */
     protected List<RegistryConfig> registries;
 
     /**
+     * 方法集合。由 {@link #setMethods} 更新，{@link #getMethods} 读取。
+     *
      * Method-specific configuration.
      */
     private List<MethodConfig> methods;
 
     /**
+     * 由 {@link #setRegistryIds} 更新，{@link #getRegistryIds} 读取。
+     *
      * Registry IDs for service registration (use this or registries, not both).
      */
     protected String registryIds;
 
     /**
+     * 由 {@link #setOnconnect} 更新，{@link #getOnconnect} 读取。
+     *
      * Event handler for connection establishment.
      */
     protected String onconnect;
 
     /**
+     * 由 {@link #setOndisconnect} 更新，{@link #getOndisconnect} 读取。
+     *
      * Event handler for disconnection.
      */
     protected String ondisconnect;
 
     /**
+     * 由 {@link #setMetadataReportConfig} 更新，{@link #getMetadataReportConfig} 读取。
+     *
      * Metadata report configuration.
      */
     protected MetadataReportConfig metadataReportConfig;
 
     /**
+     * 配置中心。由 {@link #setConfigCenter} 更新，{@link #getConfigCenter} 读取。
+     *
      * Configuration center settings.
      */
     protected ConfigCenterConfig configCenter;
 
     /**
+     * 由 {@link #setCallbacks} 更新，{@link #getCallbacks} 读取。
+     *
      * Callback limits for the service.
      */
     private Integer callbacks;
 
     /**
+     * 作用域。由 {@link #setScope} 更新，{@link #getScope} 读取。
+     *
      * Service scope ("local" implies searching in the current JVM only).
      */
     private String scope;
 
     /**
+     * 标签。由 {@link #setTag} 更新，{@link #getTag} 读取。
+     *
      * Custom tag for the service configuration.
      */
     protected String tag;
 
     /**
+     * 由 {@link #setAuth} 更新，{@link #getAuth} 读取。
+     *
      * Enable service authentication.
      */
     private Boolean auth;
 
     /**
+     * 由 {@link #setAuthenticator} 更新，{@link #getAuthenticator} 读取。
+     *
      * Authenticator for authentication
      */
     private String authenticator;
 
     /**
+     * 由 {@link #setUsername} 更新，{@link #getUsername} 读取。
+     *
      * Username for basic authenticator
      */
     private String username;
 
     /**
+     * 由 {@link #setPassword} 更新，{@link #getPassword} 读取。
+     *
      * Password for basic authenticator
      */
     private String password;
 
     /**
+     * 单例。由 {@link #setSingleton} 更新，{@link #getSingleton} 读取。
+     *
      * Use separate instances for services with the same serviceKey (applies when using ReferenceConfig and SimpleReferenceCache together).
      * Directly calling ReferenceConfig.get() will not check this attribute.
      */
@@ -229,28 +299,53 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
 
     public AbstractInterfaceConfig() {}
 
+    /**
+     * 将 {@code moduleModel} 传给父类构造器。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public AbstractInterfaceConfig(ModuleModel moduleModel) {
         super(moduleModel);
     }
 
     /**
+     * URL集合。保存 {@link #getExportedUrls} 返回的值。
+     *
      * The url of the reference service
      */
     protected final transient List<URL> urls = new ArrayList<>();
 
+    /**
+     * 读取URL集合。
+     *
+     * @return 导出标志URL集合
+     */
     @Transient
     public List<URL> getExportedUrls() {
         return urls;
     }
 
+    /**
+     * 转换为URL。结果取自 {@code urls.isEmpty() ? null : urls.iterator().next()}。
+     *
+     * @return 本次操作得到的 URL
+     */
     public URL toUrl() {
         return urls.isEmpty() ? null : urls.iterator().next();
     }
 
+    /**
+     * 读取URL集合。
+     */
     public List<URL> toUrls() {
         return urls;
     }
 
+    /**
+     * 相关处理委托给 {@code this.configCenter.setScopeModel}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#postProcessAfterScopeModelChanged
+     */
     @Override
     protected void postProcessAfterScopeModelChanged(ScopeModel oldScopeModel, ScopeModel newScopeModel) {
         super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);
@@ -275,6 +370,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 检查注册中心。内部调用 {@link #convertRegistryIdsToRegistries}。
+     *
      * Check whether the registry config is exists, and then conversion it to {@link RegistryConfig}
      */
     protected void checkRegistry() {
@@ -288,6 +385,11 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 追加运行时参数集合。通过 {@code map} 记录键值映射。
+     *
+     * @param map 映射表
+     */
     public static void appendRuntimeParameters(Map<String, String> map) {
         map.put(DUBBO_VERSION_KEY, Version.getProtocolVersion());
         map.put(RELEASE_KEY, Version.getVersion());
@@ -298,6 +400,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 相关处理委托给 {@code NativeDetector.inNativeImage}。
+     *
      * To obtain the method list in the port, use reflection when in native mode and javassist otherwise.
      *
      * @param interfaceClass
@@ -313,10 +417,20 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 读取配置环境。结果取自 {@code getScopeModel().modelEnvironment()}。
+     *
+     * @return 配置环境
+     */
     protected Environment getEnvironment() {
         return getScopeModel().modelEnvironment();
     }
 
+    /**
+     * 其中检查接口的步骤交给 {@link #checkInterface}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#processExtraRefresh
+     */
     @Override
     protected void processExtraRefresh(String preferredPrefix, InmemoryConfiguration subPropsConfiguration) {
         if (StringUtils.hasText(interfaceName)) {
@@ -389,11 +503,20 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * it is used for skipping the check of interface since dubbo 3.2
      * rest and triple protocol allow the service is implement class
      */
     protected void checkInterface() {}
 
+    /**
+     * 内部调用 {@link #isNeedCheckMethod}。
+     *
+     * @param methodConfig 方法配置
+     * @param interfaceClass 服务接口类型
+     * @return 条件是否成立
+     */
     protected boolean verifyMethodConfig(
             MethodConfig methodConfig, Class<?> interfaceClass, boolean ignoreInvalidMethodConfig) {
         String methodName = methodConfig.getName();
@@ -428,6 +551,11 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code methodConfig.getArguments}。
+     *
+     * @param methodConfig 方法配置
+     */
     private ArgumentConfig getArgumentByIndex(MethodConfig methodConfig, int argIndex) {
         if (methodConfig.getArguments() != null && methodConfig.getArguments().size() > 0) {
             for (ArgumentConfig argument : methodConfig.getArguments()) {
@@ -439,11 +567,23 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Transient
     protected boolean isNeedCheckMethod() {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code ConfigurationUtils.hasSubProperties}。
+     *
+     * @param configProperties 配置属性集合
+     * @param methodName 方法名
+     * @return 条件是否成立
+     */
     private boolean hasArgumentConfigProps(Map<String, String> configProperties, String methodName, int argIndex) {
         String argPrefix = methodName + "." + argIndex + ".";
         return ConfigurationUtils.hasSubProperties(configProperties, argPrefix);
@@ -461,6 +601,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 内部调用 {@link #verifyStubAndLocal}。
+     *
      * Legitimacy check of stub, note that: the local will deprecated, and replace with <code>stub</code>
      *
      * @param interfaceClass for provider side, it is the {@link Class} of the service that will be exported; for consumer
@@ -471,6 +613,12 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         verifyStubAndLocal(stub, "Stub", interfaceClass);
     }
 
+    /**
+     * 内部调用 {@link #verify}。
+     *
+     * @param className 类名
+     * @param interfaceClass 服务接口类型
+     */
     private void verifyStubAndLocal(String className, String label, Class<?> interfaceClass) {
         if (ConfigUtils.isNotEmpty(className)) {
             Class<?> localClass = ConfigUtils.isDefault(className)
@@ -480,6 +628,13 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * {@code !interfaceClass.isAssignableFrom(localClass)} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code interfaceClass.isAssignableFrom}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param localClass 本地类
+     */
     private void verify(Class<?> interfaceClass, Class<?> localClass) {
         if (!interfaceClass.isAssignableFrom(localClass)) {
             throw new IllegalStateException("The local implementation class " + localClass.getName()
@@ -495,6 +650,9 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 内部调用 {@link #computeValidRegistryIds}。
+     */
     private void convertRegistryIdsToRegistries() {
         computeValidRegistryIds();
         if (StringUtils.isEmpty(registryIds)) {
@@ -520,10 +678,21 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code CollectionUtils.isEmpty(registries) && StringUtils.isEmpty(registryIds)}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean notHasSelfRegistryProperty() {
         return CollectionUtils.isEmpty(registries) && StringUtils.isEmpty(registryIds);
     }
 
+    /**
+     * 其中设置应用的步骤交给 {@link #setApplication}。
+     *
+     * @param interfaceConfig 接口配置
+     */
     protected void completeCompoundConfigs(AbstractInterfaceConfig interfaceConfig) {
         if (interfaceConfig != null) {
             if (application == null) {
@@ -559,6 +728,9 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 内部调用 {@link #notHasSelfRegistryProperty}。
+     */
     protected void computeValidRegistryIds() {
         if (application != null && notHasSelfRegistryProperty()) {
             setRegistries(application.getRegistries());
@@ -567,6 +739,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 读取本地。
+     *
      * @return local
      * @deprecated Replace to <code>getStub()</code>
      */
@@ -576,6 +750,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置本地。
+     *
      * @param local
      * @deprecated Replace to <code>setStub(Boolean)</code>
      */
@@ -589,6 +765,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置本地。
+     *
      * @param local
      * @deprecated Replace to <code>setStub(String)</code>
      */
@@ -597,6 +775,9 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         this.local = local;
     }
 
+    /**
+     * 返回字段 {@code stub}。
+     */
     public String getStub() {
         return stub;
     }
@@ -609,18 +790,37 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 将 {@code stub} 保存到字段 {@code stub}。
+     */
     public void setStub(String stub) {
         this.stub = stub;
     }
 
+    /**
+     * 读取集群。
+     *
+     * @return 集群
+     */
     public String getCluster() {
         return cluster;
     }
 
+    /**
+     * 设置集群。
+     *
+     * @param cluster 集群
+     */
     public void setCluster(String cluster) {
         this.cluster = cluster;
     }
 
+    /**
+     * 读取代理对象。
+     * {@code NativeDetector.inNativeImage()} 成立时返回 {@code DEFAULT_NATIVE_PROXY}。
+     *
+     * @return 供消费者按业务接口调用的代理对象
+     */
     public String getProxy() {
         if (NativeDetector.inNativeImage()) {
             return DEFAULT_NATIVE_PROXY;
@@ -629,6 +829,11 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 设置代理对象。相关处理委托给 {@code AdaptiveCompiler.setDefaultCompiler}。
+     *
+     * @param proxy 代理对象
+     */
     public void setProxy(String proxy) {
         if (NativeDetector.inNativeImage()) {
             this.proxy = DEFAULT_NATIVE_PROXY;
@@ -638,42 +843,78 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 返回字段 {@code connections}。
+     */
     public Integer getConnections() {
         return connections;
     }
 
+    /**
+     * 将 {@code connections} 保存到字段 {@code connections}。
+     */
     public void setConnections(Integer connections) {
         this.connections = connections;
     }
 
+    /**
+     * 读取过滤器。
+     *
+     * @return 过滤器
+     */
     @Parameter(key = REFERENCE_FILTER_KEY, append = true)
     public String getFilter() {
         return filter;
     }
 
+    /**
+     * 设置过滤器。
+     *
+     * @param filter 过滤器
+     */
     public void setFilter(String filter) {
         this.filter = filter;
     }
 
+    /**
+     * 读取监听器。
+     *
+     * @return 监听器
+     */
     @Parameter(key = INVOKER_LISTENER_KEY, append = true)
     public String getListener() {
         return listener;
     }
 
+    /**
+     * 设置监听器。
+     *
+     * @param listener 监听器
+     */
     public void setListener(String listener) {
         this.listener = listener;
     }
 
+    /**
+     * 返回字段 {@code layer}。
+     */
     public String getLayer() {
         return layer;
     }
 
+    /**
+     * 将 {@code layer} 保存到字段 {@code layer}。
+     */
     public void setLayer(String layer) {
         this.layer = layer;
     }
 
     /**
+     * 读取应用。应用有值时返回 {@code application}。
+     *
      * Always use the global ApplicationConfig
+     *
+     * @return 应用
      */
     public ApplicationConfig getApplication() {
         if (application != null) {
@@ -683,6 +924,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置应用。
+     *
      * @param application
      * @deprecated Use {@link org.apache.dubbo.config.AbstractConfig#setScopeModel(ScopeModel)}
      */
@@ -694,6 +937,11 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 读取模块。模块有值时返回 {@code module}。
+     *
+     * @return 模块
+     */
     public ModuleConfig getModule() {
         if (module != null) {
             return module;
@@ -702,6 +950,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置模块。
+     *
      * @param module
      * @deprecated Use {@link org.apache.dubbo.config.AbstractConfig#setScopeModel(ScopeModel)}
      */
@@ -713,10 +963,21 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 读取注册中心。
+     * 结果取自 {@code CollectionUtils.isEmpty(registries) ? null : registries.get(0)}。
+     *
+     * @return 注册中心
+     */
     public RegistryConfig getRegistry() {
         return CollectionUtils.isEmpty(registries) ? null : registries.get(0);
     }
 
+    /**
+     * 设置注册中心。内部调用 {@link #setRegistries}。
+     *
+     * @param registry 注册中心
+     */
     public void setRegistry(RegistryConfig registry) {
         if (registry != null) {
             List<RegistryConfig> registries = new ArrayList<>(1);
@@ -727,33 +988,57 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 返回字段 {@code registries}。
+     */
     public List<RegistryConfig> getRegistries() {
         return registries;
     }
 
+    /**
+     * 将 {@code (List<RegistryConfig>) registries} 保存到字段 {@code registries}。
+     */
     @SuppressWarnings({"unchecked"})
     public void setRegistries(List<? extends RegistryConfig> registries) {
         this.registries = (List<RegistryConfig>) registries;
     }
 
+    /**
+     * 返回字段 {@code registryIds}。
+     */
     @Parameter(excluded = true)
     public String getRegistryIds() {
         return registryIds;
     }
 
+    /**
+     * 将 {@code registryIds} 保存到字段 {@code registryIds}。
+     */
     public void setRegistryIds(String registryIds) {
         this.registryIds = registryIds;
     }
 
+    /**
+     * 读取方法集合。
+     *
+     * @return 方法集合
+     */
     public List<MethodConfig> getMethods() {
         return methods;
     }
 
+    /**
+     * 将 {@code (methods != null) ? new ArrayList<>(methods) : null} 保存到字段 {@code methods}。
+     *
+     * @param methods 方法集合
+     */
     public void setMethods(List<? extends MethodConfig> methods) {
         this.methods = (methods != null) ? new ArrayList<>(methods) : null;
     }
 
     /**
+     * 设置方法集合JSON。相关处理委托给 {@code methodsJson.forEach}。
+     *
      * It is only used in native scenarios to get methodConfigs.
      * @param methodsJson
      */
@@ -767,6 +1052,11 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 添加方法。通过 {@code this.methods} 追加条目。
+     *
+     * @param methodConfig 方法配置
+     */
     public void addMethod(MethodConfig methodConfig) {
         if (this.methods == null) {
             this.methods = new ArrayList<>();
@@ -774,6 +1064,11 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         this.methods.add(methodConfig);
     }
 
+    /**
+     * 读取监控器。监控器有值时返回 {@code monitor}。
+     *
+     * @return 监控器
+     */
     public MonitorConfig getMonitor() {
         if (monitor != null) {
             return monitor;
@@ -783,7 +1078,10 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置监控器。具体调用 {@code setMonitor(new MonitorConfig(monitor))}。
+     *
      * @deprecated Use {@link org.apache.dubbo.config.context.ConfigManager#setMonitor(MonitorConfig)}
+     * @param monitor 监控器
      */
     @Deprecated
     public void setMonitor(String monitor) {
@@ -791,7 +1089,10 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置监控器。
+     *
      * @deprecated Use {@link org.apache.dubbo.config.context.ConfigManager#setMonitor(MonitorConfig)}
+     * @param monitor 监控器
      */
     @Deprecated
     public void setMonitor(MonitorConfig monitor) {
@@ -801,16 +1102,25 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 返回字段 {@code owner}。
+     */
     public String getOwner() {
         return owner;
     }
 
+    /**
+     * 将 {@code owner} 保存到字段 {@code owner}。
+     */
     public void setOwner(String owner) {
         this.owner = owner;
     }
 
     /**
+     * 读取配置中心。配置中心有值时返回 {@code configCenter}。
+     *
      * @deprecated Use {@link org.apache.dubbo.config.context.ConfigManager#getConfigCenter(String)}
+     * @return 配置中心
      */
     @Deprecated
     public ConfigCenterConfig getConfigCenter() {
@@ -825,7 +1135,10 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 设置配置中心。
+     *
      * @deprecated Use {@link org.apache.dubbo.config.context.ConfigManager#addConfigCenter(ConfigCenterConfig)}
+     * @param configCenter 配置中心
      */
     @Deprecated
     public void setConfigCenter(ConfigCenterConfig configCenter) {
@@ -835,39 +1148,70 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 返回字段 {@code callbacks}。
+     */
     public Integer getCallbacks() {
         return callbacks;
     }
 
+    /**
+     * 将 {@code callbacks} 保存到字段 {@code callbacks}。
+     */
     public void setCallbacks(Integer callbacks) {
         this.callbacks = callbacks;
     }
 
+    /**
+     * 返回字段 {@code onconnect}。
+     */
     public String getOnconnect() {
         return onconnect;
     }
 
+    /**
+     * 将 {@code onconnect} 保存到字段 {@code onconnect}。
+     */
     public void setOnconnect(String onconnect) {
         this.onconnect = onconnect;
     }
 
+    /**
+     * 返回字段 {@code ondisconnect}。
+     */
     public String getOndisconnect() {
         return ondisconnect;
     }
 
+    /**
+     * 将 {@code ondisconnect} 保存到字段 {@code ondisconnect}。
+     */
     public void setOndisconnect(String ondisconnect) {
         this.ondisconnect = ondisconnect;
     }
 
+    /**
+     * 读取作用域。
+     *
+     * @return 作用域
+     */
     public String getScope() {
         return scope;
     }
 
+    /**
+     * 设置作用域。
+     *
+     * @param scope 作用域
+     */
     public void setScope(String scope) {
         this.scope = scope;
     }
 
     /**
+     * {@code metadataReportConfig}有值时返回 {@code metadataReportConfig}。
+     * 相关处理委托给 {@code metadataReportConfigs.iterator}。
+     *
      * @deprecated Use {@link org.apache.dubbo.config.context.ConfigManager#getMetadataConfigs()}
      */
     @Deprecated
@@ -884,6 +1228,8 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
     }
 
     /**
+     * 将 {@code metadataReportConfig} 保存到字段 {@code metadataReportConfig}。
+     *
      * @deprecated Use {@link org.apache.dubbo.config.context.ConfigManager#addMetadataReport(MetadataReportConfig)}
      */
     @Deprecated
@@ -894,62 +1240,118 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         }
     }
 
+    /**
+     * 读取标签。
+     *
+     * @return 标签
+     */
     @Parameter(key = TAG_KEY)
     public String getTag() {
         return tag;
     }
 
+    /**
+     * 设置标签。
+     *
+     * @param tag 标签
+     */
     public void setTag(String tag) {
         this.tag = tag;
     }
 
+    /**
+     * 返回字段 {@code auth}。
+     *
+     * @return 布尔结果
+     */
     public Boolean getAuth() {
         return auth;
     }
 
+    /**
+     * 将 {@code auth} 保存到字段 {@code auth}。
+     */
     public void setAuth(Boolean auth) {
         this.auth = auth;
     }
 
+    /**
+     * 返回字段 {@code authenticator}。
+     */
     public String getAuthenticator() {
         return authenticator;
     }
 
+    /**
+     * 将 {@code authenticator} 保存到字段 {@code authenticator}。返回当前对象以便连续配置。
+     */
     public AbstractInterfaceConfig setAuthenticator(String authenticator) {
         this.authenticator = authenticator;
         return this;
     }
 
+    /**
+     * 返回字段 {@code username}。
+     */
     public String getUsername() {
         return username;
     }
 
+    /**
+     * 将 {@code username} 保存到字段 {@code username}。返回当前对象以便连续配置。
+     */
     public AbstractInterfaceConfig setUsername(String username) {
         this.username = username;
         return this;
     }
 
+    /**
+     * 返回字段 {@code password}。
+     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     * 将 {@code password} 保存到字段 {@code password}。返回当前对象以便连续配置。
+     */
     public AbstractInterfaceConfig setPassword(String password) {
         this.password = password;
         return this;
     }
 
+    /**
+     * 读取SSL配置。结果取自 {@code getConfigManager().getSsl().orElse(null)}。
+     *
+     * @return SSL配置
+     */
     public SslConfig getSslConfig() {
         return getConfigManager().getSsl().orElse(null);
     }
 
+    /**
+     * 读取单例。
+     *
+     * @return 单例
+     */
     public Boolean getSingleton() {
         return singleton;
     }
 
+    /**
+     * 设置单例。
+     *
+     * @param singleton 单例
+     */
     public void setSingleton(Boolean singleton) {
         this.singleton = singleton;
     }
 
+    /**
+     * 初始化服务元数据。其中读取版本的步骤交给 {@code getVersion}。
+     *
+     * @param interfaceConfig 接口配置
+     */
     protected void initServiceMetadata(AbstractInterfaceConfig interfaceConfig) {
         serviceMetadata.setVersion(getVersion(interfaceConfig));
         serviceMetadata.setGroup(getGroup(interfaceConfig));
@@ -957,47 +1359,99 @@ public abstract class AbstractInterfaceConfig extends AbstractMethodConfig {
         serviceMetadata.setServiceInterfaceName(getInterface());
     }
 
+    /**
+     * 读取分组。相关处理委托给 {@code interfaceConfig.getGroup}。
+     *
+     * @param interfaceConfig 接口配置
+     * @return 分组
+     */
     public String getGroup(AbstractInterfaceConfig interfaceConfig) {
         return StringUtils.isEmpty(getGroup())
                 ? (interfaceConfig != null ? interfaceConfig.getGroup() : getGroup())
                 : getGroup();
     }
 
+    /**
+     * 读取版本。相关处理委托给 {@code interfaceConfig.getVersion}。
+     *
+     * @param interfaceConfig 接口配置
+     * @return 版本
+     */
     public String getVersion(AbstractInterfaceConfig interfaceConfig) {
         return StringUtils.isEmpty(getVersion())
                 ? (interfaceConfig != null ? interfaceConfig.getVersion() : getVersion())
                 : getVersion();
     }
 
+    /**
+     * 读取版本。
+     *
+     * @return 版本
+     */
     public String getVersion() {
         return version;
     }
 
+    /**
+     * 设置版本。
+     *
+     * @param version 版本
+     */
     public void setVersion(String version) {
         this.version = version;
     }
 
+    /**
+     * 读取分组。
+     *
+     * @return 分组
+     */
     public String getGroup() {
         return group;
     }
 
+    /**
+     * 设置分组。
+     *
+     * @param group 分组
+     */
     public void setGroup(String group) {
         this.group = group;
     }
 
+    /**
+     * 读取接口全名。
+     *
+     * @return 接口
+     */
     public String getInterface() {
         return interfaceName;
     }
 
+    /**
+     * 设置接口全名。
+     *
+     * @param interfaceName 接口全名
+     */
     public void setInterface(String interfaceName) {
         this.interfaceName = interfaceName;
     }
 
+    /**
+     * 读取接口类加载器。
+     *
+     * @return 接口类加载器
+     */
     @Transient
     public ClassLoader getInterfaceClassLoader() {
         return interfaceClassLoader;
     }
 
+    /**
+     * 设置接口类加载器。
+     *
+     * @param interfaceClassLoader 接口类加载器
+     */
     public void setInterfaceClassLoader(ClassLoader interfaceClassLoader) {
         this.interfaceClassLoader = interfaceClassLoader;
     }

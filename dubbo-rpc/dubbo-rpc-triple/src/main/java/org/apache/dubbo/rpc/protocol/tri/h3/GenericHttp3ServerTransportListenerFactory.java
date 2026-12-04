@@ -23,14 +23,32 @@ import org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory;
 import org.apache.dubbo.remoting.http3.Http3TransportListener;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class GenericHttp3ServerTransportListenerFactory implements Http3ServerTransportListenerFactory {
 
+    /**
+     * 新建并返回 {@code GenericHttp3ServerTransportListener}。
+     *
+     * @param streamChannel 流通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory#newInstance
+     */
     @Override
     public Http3TransportListener newInstance(H2StreamChannel streamChannel, URL url, FrameworkModel frameworkModel) {
         return new GenericHttp3ServerTransportListener(streamChannel, url, frameworkModel);
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @param contentType 内容类型
+     * @see org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory#supportContentType
+     */
     @Override
     public boolean supportContentType(String contentType) {
         return true;

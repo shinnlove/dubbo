@@ -22,9 +22,17 @@ import io.netty.util.ReferenceCountUtil;
 import io.netty.util.ReferenceCounted;
 
 /**
+ * Triple 协议调用中的处理器。承接 {@code ChannelInboundHandlerAdapter} 的约定。
+ *
  * Process unhandled message to avoid mem leak and netty's unhandled exception
  */
 public class TripleTailHandler extends ChannelInboundHandlerAdapter {
+    /**
+     * 相关处理委托给 {@code ReferenceCountUtil.release}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof ReferenceCounted) {

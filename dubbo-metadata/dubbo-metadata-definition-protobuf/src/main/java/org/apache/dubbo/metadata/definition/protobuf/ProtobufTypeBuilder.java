@@ -38,9 +38,15 @@ import com.google.protobuf.GeneratedMessageV3;
 import com.google.protobuf.ProtocolStringList;
 import com.google.protobuf.UnknownFieldSet;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code protobuf} 登记到 {@link org.apache.dubbo.metadata.definition.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ */
 @Activate(onClass = "com.google.protobuf.GeneratedMessageV3")
 public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
+    /** 记录 ProtobufTypeBuilder 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
+
     private static final Pattern MAP_PATTERN = Pattern.compile("^java\\.util\\.Map<(\\S+), (\\S+)>$");
     private static final Pattern LIST_PATTERN = Pattern.compile("^java\\.util\\.List<(\\S+)>$");
     private static final List<String> LIST = null;
@@ -61,10 +67,18 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
         }
     }
 
+    /**
+     * 初始化 {@code ProtobufTypeBuilder}。内部调用 {@link #checkProtobufExist}。
+     */
     public ProtobufTypeBuilder() {
         protobufExist = checkProtobufExist();
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @return 条件是否成立
+     */
     private boolean checkProtobufExist() {
         try {
             Class.forName("com.google.protobuf.GeneratedMessageV3");
@@ -74,11 +88,23 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
         }
     }
 
+    /**
+     * 读取优先级。该实现固定返回 {@code -1}。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return -1;
     }
 
+    /**
+     * Java类型为空时返回 {@code false}。
+     * 相关处理委托给 {@code GeneratedMessageV3.class.isAssignableFrom}。
+     *
+     * @param clazz Java类型
+     * @see org.apache.dubbo.metadata.definition.builder.TypeBuilder#accept
+     */
     @Override
     public boolean accept(Class<?> clazz) {
         if (clazz == null) {
@@ -92,6 +118,15 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
         return GeneratedMessageV3.class.isAssignableFrom(clazz);
     }
 
+    /**
+     * 类型定义有值时返回 {@code typeDefinition}。
+     * 其中读取消息构建器的步骤交给 {@link #getMessageBuilder}。
+     *
+     * @param type 类型
+     * @param clazz Java类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.definition.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(Type type, Class<?> clazz, Map<String, TypeDefinition> typeCache) {
         String canonicalName = clazz.getCanonicalName();
@@ -110,11 +145,24 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
         return typeDefinition;
     }
 
+    /**
+     * 读取消息构建器。通过 {@code method} 委托执行调用。
+     *
+     * @param requestType 请求类型
+     * @return 消息构建器
+     */
     private GeneratedMessageV3.Builder getMessageBuilder(Class<?> requestType) throws Exception {
         Method method = requestType.getMethod("newBuilder");
         return (GeneratedMessageV3.Builder) method.invoke(null, null);
     }
 
+    /**
+     * 构建器为空时返回 {@code td}。内部调用 {@link #isSimplePropertySettingMethod}。
+     *
+     * @param clazz Java类型
+     * @param builder 构建器
+     * @param typeCache 类型缓存
+     */
     private TypeDefinition buildProtobufTypeDefinition(
             Class<?> clazz, GeneratedMessageV3.Builder builder, Map<String, TypeDefinition> typeCache) {
         String canonicalName = clazz.getCanonicalName();
@@ -164,6 +212,8 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * 校验映射表类型。{@code !matcher.matches()} 成立时抛出 {@code IllegalArgumentException}。
+     *
      * 1. Unsupported Map with key type is not String <br/>
      * Bytes is a primitive type in Proto, transform to ByteString.class in java<br/>
      *
@@ -180,6 +230,8 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * 结果取自 {@code toCamelCase(methodName.substring(3))}。
+     *
      * get unCollection unMap property name from setting method.<br/>
      * ex:setXXX();<br/>
      *
@@ -191,6 +243,8 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * 生成映射表字段名称。结果取自 {@code toCamelCase(methodName.substring(6))}。
+     *
      * get map property name from setting method.<br/>
      * ex: putAllXXX();<br/>
      *
@@ -202,6 +256,9 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * 生成列表字段名称。
+     * 结果取自 {@code toCamelCase(methodName.substring(3, methodName.length() - 4))}。
+     *
      * get list property name from setting method.<br/>
      * ex： getXXXList()<br/>
      *
@@ -212,6 +269,11 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
         return toCamelCase(methodName.substring(3, methodName.length() - 4));
     }
 
+    /**
+     * 相关处理委托给 {@code nameString.toCharArray}。
+     *
+     * @param nameString 名称字符串
+     */
     private String toCamelCase(String nameString) {
         char[] chars = nameString.toCharArray();
         chars[0] = Character.toLowerCase(chars[0]);
@@ -219,6 +281,9 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * {@code GeneratedMessageV3.Builder.class.isAssignableFrom(types[0])} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code method.getParameterTypes}。
+     *
      * judge custom type or primitive type property<br/>
      * 1. proto3 grammar ex: string name = 1 <br/>
      * 2. proto3 grammar ex: optional string name =1 <br/>
@@ -266,6 +331,9 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * {@code methodName.endsWith("BuilderList")} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code method.getReturnType}。
+     *
      * judge List property</br>
      * proto3 grammar ex: repeated string names; </br>
      * generated getting method：List<String> getNamesList()
@@ -291,6 +359,8 @@ public class ProtobufTypeBuilder implements TypeBuilder, Prioritized {
     }
 
     /**
+     * 相关处理委托给 {@code methodTemp.getParameterTypes}。
+     *
      * judge map property</br>
      * proto3 grammar : map<string,string> card = 1; </br>
      * generated setting method: putAllCards(java.util.Map<String, string> values) </br>

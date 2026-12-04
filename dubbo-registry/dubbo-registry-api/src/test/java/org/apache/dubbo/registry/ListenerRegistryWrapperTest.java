@@ -35,8 +35,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.registry.ListenerRegistryWrapper} 的测试。
+ * 可从 {@code testSubscribe} 查看测试输入和断言。
+ */
 class ListenerRegistryWrapperTest {
 
+    /**
+     * 验证 {@code registryWrapper instanceof ListenerRegistryWrapper} 为真。
+     */
     @Test
     void testSubscribe() {
 

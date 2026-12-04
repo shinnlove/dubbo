@@ -36,12 +36,22 @@ import java.util.concurrent.TimeUnit;
 
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 
-/** Test-only observation of headers received from the socket, before Triple method dispatch. */
+/**
+ * 测试使用的 {@code WireHeaderRecorder}，以 {@link org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerDecorator} 作为协作契约。
+ *
+ * Test-only observation of headers received from the socket, before Triple method dispatch.
+ */
 @Activate
 public final class WireHeaderRecorder implements Http2ServerTransportListenerDecorator {
     static final String HEADER = "x-xds-wire-test";
     private static final Map<String, Capture> CAPTURES = new ConcurrentHashMap<>();
 
+    /**
+     * {@code CAPTURES.putIfAbsent(name, capture) != null} 成立时抛出 {@code IllegalStateException}。
+     * 通过 {@code CAPTURES} 保留先前已登记的值。
+     *
+     * @param name 名称
+     */
     static Capture capture(String name) {
         Capture capture = new Capture(name);
         if (CAPTURES.putIfAbsent(name, capture) != null) {
@@ -50,6 +60,14 @@ public final class WireHeaderRecorder implements Http2ServerTransportListenerDec
         return capture;
     }
 
+    /**
+     * 构造 {@code Http2TransportListener} 并返回给调用方。
+     *
+     * @param listener 监听器
+     * @param channel 通道
+     * @param url 本次操作使用的 URL
+     * @param framework 框架
+     */
     @Override
     public Http2TransportListener decorate(
             Http2TransportListener listener, H2StreamChannel channel, URL url, FrameworkModel framework) {
@@ -104,15 +122,30 @@ public final class WireHeaderRecorder implements Http2ServerTransportListenerDec
         };
     }
 
+    /**
+     * 测试使用的 {@code Capture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     static final class Capture implements AutoCloseable {
+        /** 测试使用的名称。 */
         final String name;
+
         volatile boolean reject;
+
+        /** 测试使用的首部集合。 */
         final BlockingQueue<Map<String, String>> headers = new ArrayBlockingQueue<>(4);
 
+        /**
+         * 构造时保存名称。
+         *
+         * @param name 名称
+         */
         Capture(String name) {
             this.name = name;
         }
 
+        /**
+         * {@code received}为空时抛出 {@code AssertionError}。相关处理委托给 {@code headers.poll}。
+         */
         Map<String, String> received() throws InterruptedException {
             Map<String, String> received = headers.poll(5, TimeUnit.SECONDS);
             if (received == null) {
@@ -121,6 +154,9 @@ public final class WireHeaderRecorder implements Http2ServerTransportListenerDec
             return received;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code CAPTURES.remove(name, this)}。
+         */
         public void close() {
             CAPTURES.remove(name, this);
         }

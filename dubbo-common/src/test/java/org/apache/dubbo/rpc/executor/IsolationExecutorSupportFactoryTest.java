@@ -21,7 +21,14 @@ import org.apache.dubbo.common.URL;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class IsolationExecutorSupportFactoryTest {
+    /**
+     * 本用例执行 {@code IsolationExecutorSupportFactory.getIsolationExecutorSupport}。
+     */
     @Test
     void test() {
         Assertions.assertInstanceOf(

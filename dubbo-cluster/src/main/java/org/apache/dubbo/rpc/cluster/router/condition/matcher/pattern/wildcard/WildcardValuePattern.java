@@ -23,17 +23,35 @@ import org.apache.dubbo.rpc.Invocation;
 import org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code wildcard} 登记到 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern}。
+ * 所在模块负责消费者的候选地址路由。
+ *
  * Matches with patterns like 'key=hello', 'key=hello*', 'key=*hello', 'key=h*o' or 'key=*'
  * <p>
  * This pattern evaluator must be the last one being executed.
  */
 @Activate(order = Integer.MAX_VALUE)
 public class WildcardValuePattern implements ValuePattern {
+    /**
+     * 判断是否应匹配。该实现固定返回 {@code true}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern#shouldMatch
+     */
     @Override
     public boolean shouldMatch(String key) {
         return true;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code UrlUtils.isMatchGlobPattern(pattern, value, url)}。
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.pattern.ValuePattern#match
+     */
     @Override
     public boolean match(String pattern, String value, URL url, Invocation invocation, boolean isWhenCondition) {
         return UrlUtils.isMatchGlobPattern(pattern, value, url);

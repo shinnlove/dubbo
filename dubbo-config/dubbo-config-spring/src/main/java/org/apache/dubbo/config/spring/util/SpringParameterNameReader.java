@@ -25,16 +25,32 @@ import java.lang.reflect.Method;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring} 登记到 {@link org.apache.dubbo.common.utils.ParameterNameReader}。
+ * 所在模块负责Spring 容器中的服务配置。
+ */
 @Activate(onClass = "org.springframework.core.DefaultParameterNameDiscoverer")
 public class SpringParameterNameReader implements ParameterNameReader {
 
+    /** 在 {@code readParameterNames} 中通过 {@code getParameterNames} 访问的 {@code ParameterNameDiscoverer}。 */
     private final ParameterNameDiscoverer discoverer = new DefaultParameterNameDiscoverer();
 
+    /**
+     * 读取参数名称集合。结果取自 {@code discoverer.getParameterNames(method)}。
+     *
+     * @param method 方法
+     * @see org.apache.dubbo.common.utils.ParameterNameReader#readParameterNames(java.lang.reflect.Method)
+     */
     @Override
     public String[] readParameterNames(Method method) {
         return discoverer.getParameterNames(method);
     }
 
+    /**
+     * 读取参数名称集合。结果取自 {@code discoverer.getParameterNames(ctor)}。
+     *
+     * @see org.apache.dubbo.common.utils.ParameterNameReader#readParameterNames(java.lang.reflect.Constructor)
+     */
     @Override
     public String[] readParameterNames(Constructor<?> ctor) {
         return discoverer.getParameterNames(ctor);

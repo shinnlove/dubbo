@@ -30,21 +30,35 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.LAZY_CONNECT_KEY;
 
 /**
+ * {@code DubboLazyConnect} 的测试。可从 {@code testSticky1} 查看测试输入和断言。
+ *
  * dubbo protocol lazy connect test
  */
 class DubboLazyConnectTest {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeAll
     public static void setUpBeforeClass() {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeEach
     public void setUp() {}
 
+    /**
+     * 用例结束后调用 {@code ProtocolUtils.closeAll}，完成测试清理。
+     */
     @AfterAll
     public static void tearDownAfterClass() {
         ProtocolUtils.closeAll();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testSticky1() {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -54,6 +68,9 @@ class DubboLazyConnectTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code ProtocolUtils.refer}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testSticky2() {
         int port = NetUtils.getAvailablePort();
@@ -62,6 +79,9 @@ class DubboLazyConnectTest {
         ProtocolUtils.refer(IDemoService.class, url);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testSticky3() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -73,6 +93,9 @@ class DubboLazyConnectTest {
         });
     }
 
+    /**
+     * 核对 {@code service.get()} 的结果，预期为 {@code "ok"}。
+     */
     @Test
     void testSticky4() {
         int port = NetUtils.getAvailablePort();
@@ -85,7 +108,13 @@ class DubboLazyConnectTest {
         Assertions.assertEquals("ok", service.get());
     }
 
+    /**
+     * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.IDemoService} 作为协作契约。
+     */
     public class DemoServiceImpl implements IDemoService {
+        /**
+         * 该实现固定返回 {@code "ok"}。
+         */
         public String get() {
             return "ok";
         }

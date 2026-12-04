@@ -19,6 +19,8 @@ package org.apache.dubbo.monitor;
 import org.apache.dubbo.common.Node;
 
 /**
+ * 调用监控的接口。承接 {@link org.apache.dubbo.common.Node} 的约定。
+ *
  * Monitor. (SPI, Prototype, ThreadSafe)
  *
  * @see org.apache.dubbo.monitor.MonitorFactory#getMonitor(org.apache.dubbo.common.URL)

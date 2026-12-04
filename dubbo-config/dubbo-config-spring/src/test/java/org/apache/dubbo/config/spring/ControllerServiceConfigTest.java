@@ -24,9 +24,17 @@ import org.apache.dubbo.config.spring.api.SpringControllerService;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ControllerServiceConfig} 的测试。
+ * 可从 {@code testServiceConfig} 查看测试输入和断言。
+ */
 @Disabled
 public class ControllerServiceConfigTest {
 
+    /**
+     * 本用例执行 {@code serviceServiceConfig.export}。
+     * 同时涉及 {@code applicationConfig.setName}。
+     */
     @Test
     void testServiceConfig() {
 

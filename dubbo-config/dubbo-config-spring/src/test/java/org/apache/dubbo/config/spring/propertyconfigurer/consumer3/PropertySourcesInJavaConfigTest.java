@@ -39,6 +39,10 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.io.ClassPathResource;
 
+/**
+ * {@code PropertySourcesInJavaConfig} 的测试。
+ * 可从 {@code testImportPropertySource} 查看测试输入和断言。
+ */
 class PropertySourcesInJavaConfigTest {
 
     private static final String SCAN_PACKAGE_NAME =
@@ -47,6 +51,9 @@ class PropertySourcesInJavaConfigTest {
     private static final String PROVIDER_CONFIG_PATH =
             "org/apache/dubbo/config/spring/propertyconfigurer/provider/dubbo-provider.xml";
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         DubboBootstrap.reset();
@@ -55,12 +62,18 @@ class PropertySourcesInJavaConfigTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     void testImportPropertySource() {
 
@@ -91,6 +104,9 @@ class PropertySourcesInJavaConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     void testCustomPropertySourceBean() {
 
@@ -121,23 +137,42 @@ class PropertySourcesInJavaConfigTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     * 可从 {@code bizBeanFactoryPostProcessor} 访问这个对象。
+     */
     @Configuration
     @EnableDubbo(scanBasePackages = SCAN_PACKAGE_NAME)
     @ComponentScan(value = {SCAN_PACKAGE_NAME})
     @ImportResource("classpath:" + PACKAGE_PATH + "/dubbo-consumer.xml")
     static class ConsumerConfiguration {
+        /**
+         * 新建并返回 {@code DemoBeanFactoryPostProcessor}。
+         *
+         * @param service 服务
+         */
         @Bean
         public DemoBeanFactoryPostProcessor bizBeanFactoryPostProcessor(HelloService service) {
             return new DemoBeanFactoryPostProcessor(service);
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ImportPropertyConfiguration}。
+     */
     @Configuration
     @PropertySource("classpath:" + PACKAGE_PATH + "/app.properties")
     static class ImportPropertyConfiguration {}
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code PropertyBeanConfiguration}。
+     * 可从 {@code myPropertySourcesPlaceholderConfigurer} 访问这个对象。
+     */
     @Configuration
     static class PropertyBeanConfiguration {
+        /**
+         * 相关处理委托给 {@code placeholderConfigurer.setLocation}。
+         */
         @Bean
         public MyPropertySourcesPlaceholderConfigurer myPropertySourcesPlaceholderConfigurer() {
             MyPropertySourcesPlaceholderConfigurer placeholderConfigurer = new MyPropertySourcesPlaceholderConfigurer();
@@ -146,7 +181,16 @@ class PropertySourcesInJavaConfigTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code MyPropertySourcesPlaceholderConfigurer}，以 {@code PropertySourcesPlaceholderConfigurer} 作为协作契约。
+     */
     static class MyPropertySourcesPlaceholderConfigurer extends PropertySourcesPlaceholderConfigurer {
+        /**
+         * 转换属性。
+         *
+         * @param propertyName 属性名称
+         * @param propertyValue 属性值
+         */
         @Override
         protected String convertProperty(String propertyName, String propertyValue) {
             // .. do something ..

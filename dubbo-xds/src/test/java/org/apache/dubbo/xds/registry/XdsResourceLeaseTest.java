@@ -56,10 +56,17 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsResourceLease} 的测试。
+ * 可从 {@code callbacksAlreadyEnteringAReleasedWatchCannotReviveOrDeleteItsReplacement} 查看测试输入和断言。
+ */
 class XdsResourceLeaseTest {
     private static final String BLUE = "outbound|7070|blue|echo.test.svc.cluster.local";
     private static final String GREEN = "outbound|7070|green|echo.test.svc.cluster.local";
 
+    /**
+     * 本用例执行 {@code replacement.onChanged}。同时涉及 {@code client.watch}。
+     */
     @Test
     void callbacksAlreadyEnteringAReleasedWatchCannotReviveOrDeleteItsReplacement() throws Exception {
         Map<String, ResourceWatcher<?>> watchers = new LinkedHashMap<>();
@@ -105,12 +112,23 @@ class XdsResourceLeaseTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code type.getTypeUrl}。
+     *
+     * @param type 类型
+     * @param name 名称
+     */
     @SuppressWarnings("unchecked")
     private static <T extends Message> ResourceWatcher<T> watcher(
             Map<String, ResourceWatcher<?>> watchers, XdsResourceType<T> type, String name) {
         return (ResourceWatcher<T>) watchers.get(type.getTypeUrl() + "#" + name);
     }
 
+    /**
+     * 内部调用 {@link #route}。
+     *
+     * @param cluster 集群
+     */
     private static Listener listener(String cluster) {
         return Listener.newBuilder()
                 .setApiListener(ApiListener.newBuilder()
@@ -120,6 +138,9 @@ class XdsResourceLeaseTest {
                 .build();
     }
 
+    /**
+     * 本例涉及 {@code f.graph.close}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void oldSnapshotsSelectCurrentRoutesAndResourcesRemainUntilTheLastOwnerReleases() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -164,6 +185,9 @@ class XdsResourceLeaseTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.graph.getSnapshot}。
+     */
     @Test
     void clusterOwnershipDoesNotPreserveARevokedCdsOrEdsValue() throws Exception {
         try (Fixture f = new Fixture();
@@ -183,13 +207,28 @@ class XdsResourceLeaseTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Fixture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class Fixture implements AutoCloseable {
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel framework = new FrameworkModel();
+
+        /** 测试使用的应用。 */
         final ApplicationModel application = framework.newApplication();
+
+        /** 测试中创建并持有的 {@code Ads} 实例。 */
         final Ads ads = new Ads();
+
+        /** 测试使用的运行时。 */
         final XdsRuntimePool.Lease runtime;
+
         final XdsResourceGraph graph;
 
+        /**
+         * 初始化 {@code Fixture}。
+         * 相关处理委托给 {@code application.getApplicationConfigManager}。
+         */
         Fixture() throws Exception {
             application.getApplicationConfigManager().setApplication(new ApplicationConfig("resource-test"));
             ads.clusters = Arrays.asList(BLUE, GREEN);
@@ -209,10 +248,23 @@ class XdsResourceLeaseTest {
             await(() -> graph.getSnapshot().isReady());
         }
 
+        /**
+         * 检查当前状态。
+         * 判定条件为 {@code ads.names.getOrDefault(type, Collections.emptyList()).contains(cluster)}。
+         *
+         * @param cluster 集群
+         * @param type 类型
+         * @return 条件是否成立
+         */
         boolean subscribed(String cluster, String type) {
             return ads.names.getOrDefault(type, Collections.emptyList()).contains(cluster);
         }
 
+        /**
+         * 通过 {@code ads} 发送消息。
+         *
+         * @param cluster 集群
+         */
         void routes(String cluster) throws Exception {
             RouteConfiguration changed = route(cluster);
             ads.routeOverride = changed;
@@ -221,6 +273,9 @@ class XdsResourceLeaseTest {
                     && graph.getSnapshot().isReady());
         }
 
+        /**
+         * 执行期间关闭 {@code graph}。
+         */
         public void close() throws Exception {
             graph.close();
             runtime.close();
@@ -229,6 +284,11 @@ class XdsResourceLeaseTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code RouteConfiguration.newBuilder}。
+     *
+     * @param cluster 集群
+     */
     private static RouteConfiguration route(String cluster) {
         return RouteConfiguration.newBuilder()
                 .setName("routes")
@@ -240,6 +300,9 @@ class XdsResourceLeaseTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {

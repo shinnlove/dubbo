@@ -33,13 +33,26 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.metadata.report.MetadataReportInstance} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MetadataReportInstanceTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private MetadataReportInstance metadataReportInstance;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private MetadataReportConfig metadataReportConfig;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ConfigManager configManager;
 
+    /** 测试使用的注册中心标识。 */
     private final String registryId = "9103";
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         configManager = mock(ConfigManager.class);
@@ -63,6 +76,9 @@ class MetadataReportInstanceTest {
         when(applicationModel.getCurrentConfig()).thenReturn(new ApplicationConfig("test"));
     }
 
+    /**
+     * 核对 {@code "password"} 的结果，预期为 {@code metadataReportConfig.getPassword()}。
+     */
     @Test
     void test() {
         Assertions.assertNull(

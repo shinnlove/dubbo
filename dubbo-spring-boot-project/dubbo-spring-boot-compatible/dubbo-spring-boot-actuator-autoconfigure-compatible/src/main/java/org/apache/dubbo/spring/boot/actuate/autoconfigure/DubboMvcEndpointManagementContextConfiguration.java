@@ -28,6 +28,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.context.annotation.Bean;
 
 /**
+ * Spring Boot 集成中的 {@code DubboMvcEndpointManagementContextConfiguration}。
+ * 可从 {@code dubboMvcEndpoint} 查看具体处理。
+ *
  * Dubbo {@link MvcEndpoint} {@link ManagementContextConfiguration} for Spring Boot 1.x
  *
  * @since 2.7.0
@@ -37,6 +40,11 @@ import org.springframework.context.annotation.Bean;
 @ConditionalOnWebApplication
 public class DubboMvcEndpointManagementContextConfiguration {
 
+    /**
+     * 新建并返回 {@code DubboMvcEndpoint}。
+     *
+     * @param dubboEndpoint Dubbo端点
+     */
     @Bean
     @ConditionalOnBean(DubboEndpoint.class)
     @ConditionalOnMissingBean

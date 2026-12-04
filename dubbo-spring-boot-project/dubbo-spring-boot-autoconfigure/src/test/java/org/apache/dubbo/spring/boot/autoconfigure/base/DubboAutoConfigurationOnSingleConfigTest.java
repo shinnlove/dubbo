@@ -40,6 +40,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@code DubboAutoConfigurationOnSingleConfig} 的测试。
+ * 可从 {@code testSingleConfig} 查看测试输入和断言。
+ *
  * {@link DubboAutoConfiguration} Test On single Dubbo Configuration
  *
  * @since 2.7.0
@@ -61,37 +64,53 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ComponentScan
 class DubboAutoConfigurationOnSingleConfigTest {
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationConfig}。 */
     @Autowired
     private ApplicationConfig applicationConfig;
 
+    /** 从测试用 Spring 容器注入的 {@code ModuleConfig}。 */
     @Autowired
     private ModuleConfig moduleConfig;
 
+    /** 从测试用 Spring 容器注入的 {@code RegistryConfig}。 */
     @Autowired
     private RegistryConfig registryConfig;
 
+    /** 从测试用 Spring 容器注入的 {@code MonitorConfig}。 */
     @Autowired
     private MonitorConfig monitorConfig;
 
+    /** 从测试用 Spring 容器注入的 {@code ProviderConfig}。 */
     @Autowired
     private ProviderConfig providerConfig;
 
+    /** 从测试用 Spring 容器注入的 {@code ConsumerConfig}。 */
     @Autowired
     private ConsumerConfig consumerConfig;
 
+    /** 从测试用 Spring 容器注入的 {@code ProtocolConfig}。 */
     @Autowired
     private ProtocolConfig protocolConfig;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void init() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void destroy() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code providerConfig.getHost()} 的结果，预期为 {@code "127.0.0.1"}。
+     */
     @Test
     void testSingleConfig() {
         // application

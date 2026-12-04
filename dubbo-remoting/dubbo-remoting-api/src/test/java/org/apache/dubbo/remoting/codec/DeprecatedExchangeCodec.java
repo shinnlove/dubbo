@@ -42,12 +42,17 @@ import java.io.OutputStream;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_RESPONSE;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_SKIP_UNUSED_STREAM;
 
+/**
+ * 测试使用的 {@code DeprecatedExchangeCodec}，以 {@link org.apache.dubbo.remoting.codec.DeprecatedTelnetCodec} 作为协作契约。
+ */
 final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Codec {
 
     // header length.
     protected static final int HEADER_LENGTH = 16;
     // magic header.
+    /** 保存 {@link #getMagicCode} 返回的值。 */
     protected static final short MAGIC = (short) 0xdabb;
+
     protected static final byte MAGIC_HIGH = Bytes.short2bytes(MAGIC)[0];
     protected static final byte MAGIC_LOW = Bytes.short2bytes(MAGIC)[1];
     // message flag.
@@ -55,13 +60,24 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
     protected static final byte FLAG_TWOWAY = (byte) 0x40;
     protected static final byte FLAG_EVENT = (byte) 0x20;
     protected static final int SERIALIZATION_MASK = 0x1f;
+
+    /** 记录 DeprecatedExchangeCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DeprecatedExchangeCodec.class);
 
+    /**
+     * 返回字段 {@code MAGIC}。
+     */
     public Short getMagicCode() {
         return MAGIC;
     }
 
+    /**
+     * 其中编码请求的步骤交给 {@link #encodeRequest}。
+     *
+     * @param channel 通道
+     * @param msg 消息
+     */
     public void encode(Channel channel, OutputStream os, Object msg) throws IOException {
         if (msg instanceof Request) {
             encodeRequest(channel, os, (Request) msg);
@@ -72,6 +88,11 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 相关处理委托给 {@code is.available}。
+     *
+     * @param channel 通道
+     */
     public Object decode(Channel channel, InputStream is) throws IOException {
         int readable = is.available();
         byte[] header = new byte[Math.min(readable, HEADER_LENGTH)];
@@ -79,6 +100,13 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         return decode(channel, is, readable, header);
     }
 
+    /**
+     * {@code readable < HEADER_LENGTH} 成立时返回 {@code NEED_MORE_INPUT}。
+     * 其中解码消息体的步骤交给 {@link #decodeBody}。
+     *
+     * @param channel 通道
+     * @param header 首部
+     */
     protected Object decode(Channel channel, InputStream is, int readable, byte[] header) throws IOException {
         // check magic number.
         if (readable > 0 && header[0] != MAGIC_HIGH || readable > 1 && header[1] != MAGIC_LOW) {
@@ -130,6 +158,12 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 解码消息体。其中解码心跳间隔数据的步骤交给 {@code decodeHeartbeatData}。
+     *
+     * @param channel 通道
+     * @param header 首部
+     */
     protected Object decodeBody(Channel channel, InputStream is, byte[] header) throws IOException {
         byte flag = header[2], proto = (byte) (flag & SERIALIZATION_MASK);
         // get request id.
@@ -191,6 +225,12 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 读取请求数据。异步结果为空时返回 {@code null}。
+     *
+     * @param id 标识
+     * @return 请求数据
+     */
     protected Object getRequestData(long id) {
         DefaultFuture future = DefaultFuture.getFuture(id);
         if (future == null) return null;
@@ -199,6 +239,12 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         return req.getData();
     }
 
+    /**
+     * 编码请求。其中编码事件数据的步骤交给 {@code encodeEventData}。
+     *
+     * @param channel 通道
+     * @param req 请求
+     */
     protected void encodeRequest(Channel channel, OutputStream os, Request req) throws IOException {
         Serialization serialization = CodecSupport.getSerialization(channel.getUrl());
         // header.
@@ -235,6 +281,12 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         os.write(data); // write data.
     }
 
+    /**
+     * 编码响应。其中编码心跳间隔数据的步骤交给 {@code encodeHeartbeatData}。
+     *
+     * @param channel 通道
+     * @param res 响应
+     */
     protected void encodeResponse(Channel channel, OutputStream os, Response res) throws IOException {
         try {
             Serialization serialization = CodecSupport.getSerialization(channel.getUrl());
@@ -317,10 +369,16 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 解码数据。结果取自 {@code decodeRequestData(in)}。
+     */
     protected Object decodeData(ObjectInput in) throws IOException {
         return decodeRequestData(in);
     }
 
+    /**
+     * 解码心跳间隔数据。相关处理委托给 {@code in.readObject}。
+     */
     @Deprecated
     protected Object decodeHeartbeatData(ObjectInput in) throws IOException {
         try {
@@ -330,6 +388,9 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 解码请求数据。相关处理委托给 {@code in.readObject}。
+     */
     protected Object decodeRequestData(ObjectInput in) throws IOException {
         try {
             return in.readObject();
@@ -338,6 +399,9 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 解码响应数据。相关处理委托给 {@code in.readObject}。
+     */
     protected Object decodeResponseData(ObjectInput in) throws IOException {
         try {
             return in.readObject();
@@ -346,31 +410,66 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 编码数据。具体调用 {@code encodeRequestData(out, data)}。
+     *
+     * @param data 数据
+     */
     protected void encodeData(ObjectOutput out, Object data) throws IOException {
         encodeRequestData(out, data);
     }
 
+    /**
+     * 编码事件数据。具体调用 {@code out.writeObject(data)}。
+     *
+     * @param data 数据
+     */
     private void encodeEventData(ObjectOutput out, Object data) throws IOException {
         out.writeObject(data);
     }
 
+    /**
+     * 编码心跳间隔数据。具体调用 {@code encodeEventData(out, data)}。
+     *
+     * @param data 数据
+     */
     @Deprecated
     protected void encodeHeartbeatData(ObjectOutput out, Object data) throws IOException {
         encodeEventData(out, data);
     }
 
+    /**
+     * 编码请求数据。具体调用 {@code out.writeObject(data)}。
+     *
+     * @param data 数据
+     */
     protected void encodeRequestData(ObjectOutput out, Object data) throws IOException {
         out.writeObject(data);
     }
 
+    /**
+     * 编码响应数据。具体调用 {@code out.writeObject(data)}。
+     *
+     * @param data 数据
+     */
     protected void encodeResponseData(ObjectOutput out, Object data) throws IOException {
         out.writeObject(data);
     }
 
+    /**
+     * 解码数据。结果取自 {@code decodeRequestData(channel, in)}。
+     *
+     * @param channel 通道
+     */
     protected Object decodeData(Channel channel, ObjectInput in) throws IOException {
         return decodeRequestData(channel, in);
     }
 
+    /**
+     * 解码事件数据。相关处理委托给 {@code in.readObject}。
+     *
+     * @param channel 通道
+     */
     protected Object decodeEventData(Channel channel, ObjectInput in) throws IOException {
         try {
             return in.readObject();
@@ -379,6 +478,11 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 解码心跳间隔数据。相关处理委托给 {@code in.readObject}。
+     *
+     * @param channel 通道
+     */
     @Deprecated
     protected Object decodeHeartbeatData(Channel channel, ObjectInput in) throws IOException {
         try {
@@ -388,35 +492,81 @@ final class DeprecatedExchangeCodec extends DeprecatedTelnetCodec implements Cod
         }
     }
 
+    /**
+     * 解码请求数据。结果取自 {@code decodeRequestData(in)}。
+     *
+     * @param channel 通道
+     */
     protected Object decodeRequestData(Channel channel, ObjectInput in) throws IOException {
         return decodeRequestData(in);
     }
 
+    /**
+     * 解码响应数据。结果取自 {@code decodeResponseData(in)}。
+     *
+     * @param channel 通道
+     */
     protected Object decodeResponseData(Channel channel, ObjectInput in) throws IOException {
         return decodeResponseData(in);
     }
 
+    /**
+     * 解码响应数据。结果取自 {@code decodeResponseData(channel, in)}。
+     *
+     * @param channel 通道
+     * @param requestData 请求数据
+     */
     protected Object decodeResponseData(Channel channel, ObjectInput in, Object requestData) throws IOException {
         return decodeResponseData(channel, in);
     }
 
+    /**
+     * 编码数据。具体调用 {@code encodeRequestData(channel, out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     */
     protected void encodeData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeRequestData(channel, out, data);
     }
 
+    /**
+     * 编码事件数据。具体调用 {@code encodeEventData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     */
     private void encodeEventData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeEventData(out, data);
     }
 
+    /**
+     * 编码心跳间隔数据。具体调用 {@code encodeHeartbeatData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     */
     @Deprecated
     protected void encodeHeartbeatData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeHeartbeatData(out, data);
     }
 
+    /**
+     * 编码请求数据。具体调用 {@code encodeRequestData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     */
     protected void encodeRequestData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeRequestData(out, data);
     }
 
+    /**
+     * 编码响应数据。具体调用 {@code encodeResponseData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     */
     protected void encodeResponseData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeResponseData(out, data);
     }

@@ -35,10 +35,18 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.xds.bootstrap.Bootstrapper} 的测试。
+ * 可从 {@code filePrecedesInlineAndInvalidExplicitSourceDoesNotFallThrough} 查看测试输入和断言。
+ */
 class BootstrapperTest {
+    /** 测试使用的调用目录。 */
     @TempDir
     Path directory;
 
+    /**
+     * 验证该场景会抛出 {@code IOException.class} 对应的异常。
+     */
     @Test
     void filePrecedesInlineAndInvalidExplicitSourceDoesNotFallThrough() throws Exception {
         Map<String, String> environment = new HashMap<>();
@@ -62,6 +70,9 @@ class BootstrapperTest {
                         environment, directory.resolve("missing").toString(), null, 0));
     }
 
+    /**
+     * 核对 {@code Bootstrapper.parse("\n" + json("sidecar-node") + "\n").getFingerprint()} 的结果，预期为 {@code info.getFingerprint()}。
+     */
     @Test
     void preservesNodeMetadataAndSelectsFirstSupportedCredential() throws Exception {
         BootstrapInfo info = Bootstrapper.parse(json("sidecar-node"));
@@ -77,6 +88,9 @@ class BootstrapperTest {
                 Bootstrapper.parse("\n" + json("sidecar-node") + "\n").getFingerprint());
     }
 
+    /**
+     * 验证 {@code Bootstrapper.parseDuration("900s").toMillis() > 0} 为真。
+     */
     @Test
     void rejectsUnsupportedCredentialsAndUnusableCertificateConfig() {
         assertThrows(IOException.class, () -> Bootstrapper.parse(json("node").replace("insecure", "unknown")));
@@ -88,6 +102,9 @@ class BootstrapperTest {
         assertTrue(Bootstrapper.parseDuration("900s").toMillis() > 0);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void defaultFileSnapshotSurvivesAgentMetadataRewriteAndFileRemoval() throws Exception {
         Path file = directory.resolve("agent-bootstrap.json");
@@ -111,6 +128,9 @@ class BootstrapperTest {
         assertThrows(IllegalArgumentException.class, () -> process.load(environment, -1));
     }
 
+    /**
+     * 核对 {@code process.load(environment, 0).getNode().getId()} 的结果，预期为 {@code "ready"}。
+     */
     @Test
     void failedDefaultInitializationCanRetryAndDoesNotCacheAnInvalidBootstrap() throws Exception {
         Path file = directory.resolve("not-ready.json");
@@ -124,6 +144,9 @@ class BootstrapperTest {
         assertEquals("ready", process.load(environment, 0).getNode().getId());
     }
 
+    /**
+     * 核对 {@code Bootstrapper.load(environment, null, json("explicit"), 0) .getNode() .getId()} 的结果，预期为 {@code "explicit"}。
+     */
     @Test
     void inlineDefaultRetainsItsInitialSnapshotWhileExplicitSourcesStayIndependent() throws Exception {
         Map<String, String> environment = new HashMap<>();

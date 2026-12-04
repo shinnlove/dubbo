@@ -40,20 +40,33 @@ import io.micrometer.tracing.propagation.Propagator;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_NOT_FOUND_TRACER_DEPENDENCY;
 
+/**
+ * 分布式追踪中的注册中心。内部持有 {@code applicationModel}。
+ */
 public class DubboObservationRegistry {
 
+    /** 记录 DubboObservationRegistry 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboObservationRegistry.class);
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
     private final TracingConfig tracingConfig;
 
+    /**
+     * 构造时保存应用作用域模型、{@code tracingConfig}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DubboObservationRegistry(ApplicationModel applicationModel, TracingConfig tracingConfig) {
         this.applicationModel = applicationModel;
         this.tracingConfig = tracingConfig;
     }
 
+    /**
+     * 相关处理委托给 {@code ObservationMeter.addMeterRegistry}。
+     */
     public void initObservationRegistry() {
         // If get ObservationRegistry.class from external(eg Spring.), use external.
         ObservationRegistry externalObservationRegistry =

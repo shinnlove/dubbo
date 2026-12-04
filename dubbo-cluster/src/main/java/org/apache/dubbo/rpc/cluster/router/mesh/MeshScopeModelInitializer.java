@@ -21,8 +21,17 @@ import org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleManager;
 import org.apache.dubbo.rpc.model.ModuleModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code mesh} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责服务网格路由规则。
+ */
 public class MeshScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 初始化模块作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public void initializeModuleModel(ModuleModel moduleModel) {
         ScopeBeanFactory beanFactory = moduleModel.getBeanFactory();
         beanFactory.registerBean(MeshRuleManager.class);

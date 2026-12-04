@@ -25,8 +25,18 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 import java.lang.annotation.Annotation;
 import java.util.Optional;
 
+/**
+ * Spring 风格的 REST 接口适配中的解析器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.AbstractAnnotationBaseArgumentResolver} 的约定。
+ */
 public abstract class AbstractSpringArgumentResolver extends AbstractAnnotationBaseArgumentResolver {
 
+    /**
+     * 新建并返回 {@code NamedValueMeta}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AbstractAnnotationBaseArgumentResolver#createNamedValueMeta
+     */
     @Override
     protected NamedValueMeta createNamedValueMeta(ParameterMeta param, AnnotationMeta<Annotation> anno) {
         return new NamedValueMeta(
@@ -35,6 +45,12 @@ public abstract class AbstractSpringArgumentResolver extends AbstractAnnotationB
                 Helper.defaultValue(anno));
     }
 
+    /**
+     * 筛选值。相关处理委托给 {@code meta.defaultValue}。
+     *
+     * @param value 值
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#filterValue
+     */
     @Override
     protected Object filterValue(Object value, NamedValueMeta meta) {
         return StringUtils.EMPTY_STRING.equals(value) ? meta.defaultValue() : value;

@@ -30,17 +30,36 @@ import java.util.concurrent.CompletableFuture;
 
 import io.netty.channel.Channel;
 
+/**
+ * 远程通信中的 {@code NettyWebSocketChannel}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.H2StreamChannel} 的约定。
+ * 主要处理入口为 {@code writeResetFrame}。
+ */
 public class NettyWebSocketChannel implements H2StreamChannel {
 
+    /** 通道。 */
     private final Channel channel;
 
+    /** Triple配置。 */
     private final TripleConfig tripleConfig;
 
+    /**
+     * 构造时保存通道、Triple配置。
+     *
+     * @param channel 通道
+     * @param tripleConfig Triple配置
+     */
     public NettyWebSocketChannel(Channel channel, TripleConfig tripleConfig) {
         this.channel = channel;
         this.tripleConfig = tripleConfig;
     }
 
+    /**
+     * 执行期间关闭 {@code channel}。
+     *
+     * @param errorCode 错误代码
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#writeResetFrame
+     */
     @Override
     public CompletableFuture<Void> writeResetFrame(long errorCode) {
         NettyHttpChannelFutureListener futureListener = new NettyHttpChannelFutureListener();
@@ -48,6 +67,11 @@ public class NettyWebSocketChannel implements H2StreamChannel {
         return futureListener;
     }
 
+    /**
+     * 新建输出消息。相关处理委托给 {@code channel.alloc}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#newOutputMessage(boolean)
+     */
     @Override
     public Http2OutputMessage newOutputMessage(boolean endStream) {
         return new Http2OutputMessageFrame(
@@ -56,11 +80,23 @@ public class NettyWebSocketChannel implements H2StreamChannel {
                 endStream);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param numBytes 数量字节数据
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#consumeBytes
+     */
     @Override
     public void consumeBytes(int numBytes) throws Exception {
         // do nothing
     }
 
+    /**
+     * 写入首部。相关处理委托给 {@code channel.write}。
+     *
+     * @param httpMetadata HTTP元数据
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#writeHeader
+     */
     @Override
     public CompletableFuture<Void> writeHeader(HttpMetadata httpMetadata) {
         NettyHttpChannelFutureListener futureListener = new NettyHttpChannelFutureListener();
@@ -68,6 +104,12 @@ public class NettyWebSocketChannel implements H2StreamChannel {
         return futureListener;
     }
 
+    /**
+     * 写入消息。相关处理委托给 {@code channel.write}。
+     *
+     * @param httpOutputMessage HTTP输出消息
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#writeMessage
+     */
     @Override
     public CompletableFuture<Void> writeMessage(HttpOutputMessage httpOutputMessage) {
         NettyHttpChannelFutureListener futureListener = new NettyHttpChannelFutureListener();
@@ -75,21 +117,41 @@ public class NettyWebSocketChannel implements H2StreamChannel {
         return futureListener;
     }
 
+    /**
+     * 结果取自 {@code channel.remoteAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#remoteAddress
+     */
     @Override
     public SocketAddress remoteAddress() {
         return channel.remoteAddress();
     }
 
+    /**
+     * 结果取自 {@code channel.localAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#localAddress
+     */
     @Override
     public SocketAddress localAddress() {
         return channel.localAddress();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code channel.flush()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#flush
+     */
     @Override
     public void flush() {
         channel.flush();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code channel.isWritable()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#isReady
+     */
     @Override
     public boolean isReady() {
         return channel.isWritable();

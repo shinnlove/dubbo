@@ -39,16 +39,31 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.DubboGracefulShutdown} 的测试。
+ * 可从 {@code testImplementsGracefulShutdown} 查看测试输入和断言。
+ *
  * Unit tests for {@link DubboGracefulShutdown}.
  */
 class DubboGracefulShutdownTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private DubboProtocol mockDubboProtocol;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ProtocolServer mockServer1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ProtocolServer mockServer2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockRemotingServer1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockRemotingServer2;
 
+    /**
+     * 执行用例前调用 {@code when}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         mockDubboProtocol = Mockito.mock(DubboProtocol.class);
@@ -62,6 +77,8 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 验证 {@code shutdown instanceof GracefulShutdown} 为真。
+     *
      * Test that DubboGracefulShutdown implements GracefulShutdown.
      */
     @Test
@@ -71,6 +88,8 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 验证{@code capturedEvent} 与 {@code ReadOnlyEvent.INSTANCE} 引用同一对象。
+     *
      * Test readonly sends ReadOnlyEvent to all servers.
      */
     @Test
@@ -89,6 +108,8 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 验证{@code capturedEvent} 与 {@code WriteableEvent.INSTANCE} 引用同一对象。
+     *
      * Test writeable sends WriteableEvent to all servers.
      */
     @Test
@@ -107,6 +128,8 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。同时涉及 {@code mockDubboProtocol.getServers}。
+     *
      * Test readonly sends event to multiple servers.
      */
     @Test
@@ -122,6 +145,9 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.writeable}。
+     * 同时涉及 {@code mockDubboProtocol.getServers}。
+     *
      * Test writeable sends event to multiple servers.
      */
     @Test
@@ -137,6 +163,9 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.writeable}。
+     * 同时涉及 {@code mockDubboProtocol.getServers}。
+     *
      * Test with empty server list.
      */
     @Test
@@ -151,6 +180,8 @@ class DubboGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。同时涉及 {@code mockDubboProtocol.getServers}。
+     *
      * Test that getServers returns the protocol's servers.
      */
     @Test

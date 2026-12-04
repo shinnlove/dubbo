@@ -45,7 +45,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsPriorityState} 的测试。
+ * 可从 {@code initialGraceExpiresOnceFailureCancelsItAndRecoveryAllowsAnotherGrace} 查看测试输入和断言。
+ */
 class XdsPriorityStateTest {
+    /**
+     * 本用例执行 {@code clock.addAndGet}。同时涉及 {@code TimeUnit.SECONDS.toNanos}。
+     */
     @Test
     void initialGraceExpiresOnceFailureCancelsItAndRecoveryAllowsAnotherGrace() {
         AtomicLong clock = new AtomicLong();
@@ -77,6 +84,9 @@ class XdsPriorityStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code second.set}。同时涉及 {@code state.ready}。
+     */
     @Test
     void allConnectingStillBuffersAfterGraceButAllFailedReturnsUnavailableCandidates() {
         AtomicLong clock = new AtomicLong();
@@ -97,6 +107,9 @@ class XdsPriorityStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code connecting.set}。同时涉及 {@code state.ready}。
+     */
     @Test
     void priorityAggregatesAllItsEndpointsAndOneFailureDoesNotMakeItsConnectingSiblingFail() {
         AtomicLong clock = new AtomicLong();
@@ -118,6 +131,9 @@ class XdsPriorityStateTest {
         }
     }
 
+    /**
+     * 核对 {@code fallback.listeners.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void removalAndReplacementReleaseSubscriptionsAndLateOldNotificationsCannotReviveAnEndpoint() {
         AtomicLong clock = new AtomicLong();
@@ -146,6 +162,9 @@ class XdsPriorityStateTest {
         assertEquals(0, fallback.listeners.size());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void targetsOwnTheirHistoryAndSubscriptionsIndependently() {
         AtomicLong clock = new AtomicLong();
@@ -168,6 +187,9 @@ class XdsPriorityStateTest {
                 () -> state.ready("service-b/cluster", Collections.singletonList(invoker)));
     }
 
+    /**
+     * 本用例执行 {@code primary.listeners.forEach}。同时涉及 {@code state.ready}。
+     */
     @Test
     void currentTransportStateWinsOverDelayedAndStaleNotifications() {
         AtomicLong clock = new AtomicLong();
@@ -194,6 +216,9 @@ class XdsPriorityStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code first.isAvailable}。同时涉及 {@code state.ready}。
+     */
     @Test
     void aReadyEndpointChangingToConnectingDuringSelectionBuffersInsteadOfFailingUnavailable() {
         AtomicLong clock = new AtomicLong();
@@ -213,6 +238,14 @@ class XdsPriorityStateTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code snapshot.getTarget}。
+     *
+     * @param priority 优先级
+     * @param port 端口
+     * @param source 来源
+     * @return 供上层发起调用的 Invoker
+     */
     @SuppressWarnings("unchecked")
     private static Invoker<Object> invoker(int priority, int port, Source source) {
         Snapshot snapshot = mock(Snapshot.class);
@@ -240,24 +273,48 @@ class XdsPriorityStateTest {
         return invoker;
     }
 
+    /**
+     * 测试使用的 {@code Source}，以 {@link org.apache.dubbo.remoting.api.connection.ConnectionStateProvider} 作为协作契约。
+     */
     private static final class Source implements ConnectionStateProvider {
+        /** 由 {@link #set} 更新，{@link #getConnectivityState} 读取。 */
         volatile State state;
+
+        /** 测试使用的监听器集合。 */
         final List<Consumer<State>> listeners = new CopyOnWriteArrayList<>();
 
+        /**
+         * 构造时保存状态。
+         *
+         * @param state 状态
+         */
         Source(State state) {
             this.state = state;
         }
 
+        /**
+         * 读取状态。
+         */
         public State getConnectivityState() {
             return state;
         }
 
+        /**
+         * 通过 {@code listeners} 追加条目。
+         *
+         * @param listener 监听器
+         */
         public AutoCloseable addConnectivityListener(Consumer<State> listener) {
             listeners.add(listener);
             listener.accept(state);
             return () -> listeners.remove(listener);
         }
 
+        /**
+         * 设置状态。
+         *
+         * @param state 状态
+         */
         void set(State state) {
             this.state = state;
             listeners.forEach(listener -> listener.accept(state));

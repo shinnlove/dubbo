@@ -19,10 +19,19 @@ package org.apache.dubbo.common.concurrent;
 import java.util.Queue;
 
 /**
+ * Dubbo 公共组件中的 {@code DiscardPolicy}。
+ * 承接 {@link org.apache.dubbo.common.concurrent.Rejector} 的约定。
+ *
  * A handler for rejected element that silently discards the rejected element.
  */
 public class DiscardPolicy<E> implements Rejector<E> {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param queue 队列
+     * @see org.apache.dubbo.common.concurrent.Rejector#reject
+     */
     @Override
     public void reject(final E e, final Queue<E> queue) {}
 }

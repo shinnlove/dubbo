@@ -19,6 +19,10 @@ package org.apache.dubbo.metadata.report.identifier;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metadata.report.identifier.BaseApplicationMetadataIdentifier} 的测试。
+ * 可从 {@code getUniqueKey} 查看测试输入和断言。
+ */
 class BaseApplicationMetadataIdentifierTest {
     private BaseApplicationMetadataIdentifier baseApplicationMetadataIdentifier;
 
@@ -27,6 +31,9 @@ class BaseApplicationMetadataIdentifierTest {
         baseApplicationMetadataIdentifier.application = "app";
     }
 
+    /**
+     * 核对 {@code "metadata/app/reversion"} 的结果，预期为 {@code uniqueKey2}。
+     */
     @Test
     void getUniqueKey() {
         String uniqueKey = baseApplicationMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY, "reversion");
@@ -36,6 +43,9 @@ class BaseApplicationMetadataIdentifierTest {
         Assertions.assertEquals(uniqueKey2, "metadata/app/reversion");
     }
 
+    /**
+     * 核对 {@code "app:reversion"} 的结果，预期为 {@code identifierKey}。
+     */
     @Test
     void getIdentifierKey() {
         String identifierKey = baseApplicationMetadataIdentifier.getIdentifierKey("reversion");

@@ -45,26 +45,55 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.registry.zookeeper.ZookeeperRegistry} 的测试。
+ * 可从 {@code testAnyHost} 查看测试输入和断言。
+ */
 class ZookeeperRegistryTest {
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static String zookeeperConnectionAddress1;
+
+    /** 测试使用的ZooKeeper注册中心。 */
     private ZookeeperRegistry zookeeperRegistry;
+
+    /** 测试使用的服务。 */
     private String service = "org.apache.dubbo.test.injvmServie";
+
+    /** 测试使用的URL。 */
     private String url = "zookeeper://zookeeper/" + service + "?notify=false&methods=test1,test2";
+
+    /** 测试使用的服务URL。 */
     private URL serviceUrl = URL.valueOf(url);
+
     private URL anyUrl = URL.valueOf("zookeeper://zookeeper/*");
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private URL registryUrl;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperRegistryFactory zookeeperRegistryFactory;
+
+    /** 测试使用的监听器。 */
     private NotifyListener listener;
 
     // mock object
+    /** 由 {@link #setUp} 更新的状态。 */
     private static ZookeeperClientManager mockZookeeperClientManager;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private static ZookeeperClient mockZookeeperClient;
 
+    /**
+     * 将 {@code "zookeeper://localhost:" + "2181"} 保存到字段 {@code zookeeperConnectionAddress1}。
+     */
     @BeforeAll
     public static void beforeAll() {
         zookeeperConnectionAddress1 = "zookeeper://localhost:" + "2181";
     }
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         mockZookeeperClientManager = mock(ZookeeperClientManager.class);
@@ -76,6 +105,9 @@ class ZookeeperRegistryTest {
         this.zookeeperRegistry = (ZookeeperRegistry) zookeeperRegistryFactory.createRegistry(registryUrl);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testAnyHost() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -84,6 +116,9 @@ class ZookeeperRegistryTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code zookeeperRegistry.register}。
+     */
     @Test
     void testRegister() {
         Set<URL> registered;
@@ -98,6 +133,9 @@ class ZookeeperRegistryTest {
         assertThat(registered.size(), is(1));
     }
 
+    /**
+     * 本用例执行 {@code zookeeperRegistry.subscribe}。
+     */
     @Test
     void testSubscribe() {
         NotifyListener listener = mock(NotifyListener.class);
@@ -113,6 +151,9 @@ class ZookeeperRegistryTest {
         assertThat(subscribed.get(serviceUrl).size(), is(0));
     }
 
+    /**
+     * 本用例执行 {@code zookeeperRegistry.register}。
+     */
     @Test
     void testAvailable() {
         zookeeperRegistry.register(serviceUrl);
@@ -123,6 +164,10 @@ class ZookeeperRegistryTest {
         assertThat(zookeeperRegistry.isAvailable(), is(false));
     }
 
+    /**
+     * 本用例执行 {@code zookeeperRegistry.register}。
+     * 同时涉及 {@code mockZookeeperClient.getChildren}。
+     */
     @Test
     void testLookup() {
         when(mockZookeeperClient.getChildren(any())).thenReturn(Lists.newArrayList(url));
@@ -134,6 +179,9 @@ class ZookeeperRegistryTest {
         assertThat(lookup.size(), is(1));
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。同时涉及 {@code zookeeperRegistry.lookup}。
+     */
     @Test
     void testLookupIllegalUrl() {
         try {
@@ -144,6 +192,9 @@ class ZookeeperRegistryTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testLookupWithException() {
         URL errorUrl = URL.valueOf("multicast://0.0.0.0/");
@@ -151,6 +202,9 @@ class ZookeeperRegistryTest {
         Assertions.assertThrows(RpcException.class, () -> zookeeperRegistry.lookup(errorUrl));
     }
 
+    /**
+     * 本用例执行 {@code zookeeperRegistry.register}。
+     */
     @Test
     void testSubscribeAnyValue() throws InterruptedException {
         final CountDownLatch latch = new CountDownLatch(1);
@@ -166,12 +220,18 @@ class ZookeeperRegistryTest {
         latch.await();
     }
 
+    /**
+     * 本用例执行 {@code zookeeperRegistry.destroy}。
+     */
     @Test
     void testDestroy() {
         zookeeperRegistry.destroy();
         assertThat(zookeeperRegistry.isAvailable(), is(false));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testDoRegisterWithException() {
         doThrow(new IllegalStateException()).when(mockZookeeperClient).create(any(), anyBoolean(), anyBoolean());
@@ -181,6 +241,9 @@ class ZookeeperRegistryTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testDoUnregisterWithException() {
         doThrow(new IllegalStateException()).when(mockZookeeperClient).delete(any());
@@ -190,6 +253,9 @@ class ZookeeperRegistryTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testDoSubscribeWithException() {
         Assertions.assertThrows(RpcException.class, () -> zookeeperRegistry.doSubscribe(anyUrl, listener));

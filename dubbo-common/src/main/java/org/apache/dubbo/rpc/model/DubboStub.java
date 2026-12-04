@@ -17,6 +17,8 @@
 package org.apache.dubbo.rpc.model;
 
 /**
+ * 服务运行时模型的接口。用于标记具备这一角色的对象。
+ *
  * Marker interface implemented by all stub. Used to detect
  * whether objects are Dubbo-generated stub.
  */

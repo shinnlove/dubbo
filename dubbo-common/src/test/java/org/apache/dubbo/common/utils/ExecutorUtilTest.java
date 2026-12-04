@@ -35,7 +35,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.common.utils.ExecutorUtil} 的测试。
+ * 可从 {@code testIsTerminated} 查看测试输入和断言。
+ */
 class ExecutorUtilTest {
+    /**
+     * 本用例执行 {@code ExecutorUtil.isTerminated}。
+     * 同时涉及 {@code executor.isTerminated}。
+     */
     @Test
     void testIsTerminated() throws Exception {
         ExecutorService executor = Mockito.mock(ExecutorService.class);
@@ -45,6 +53,10 @@ class ExecutorUtilTest {
         assertThat(ExecutorUtil.isTerminated(executor2), is(false));
     }
 
+    /**
+     * 本用例执行 {@code ExecutorUtil.gracefulShutdown}。
+     * 同时涉及 {@code executor.isTerminated}。
+     */
     @Test
     void testGracefulShutdown1() throws Exception {
         ExecutorService executor = Mockito.mock(ExecutorService.class);
@@ -55,6 +67,10 @@ class ExecutorUtilTest {
         verify(executor).shutdownNow();
     }
 
+    /**
+     * 本用例执行 {@code ExecutorUtil.gracefulShutdown}。
+     * 同时涉及 {@code executor.isTerminated}。
+     */
     @Test
     void testGracefulShutdown2() throws Exception {
         ExecutorService executor = Mockito.mock(ExecutorService.class);
@@ -69,6 +85,9 @@ class ExecutorUtilTest {
         verify(executor, times(3)).shutdownNow();
     }
 
+    /**
+     * 本用例执行 {@code ExecutorUtil.shutdownNow}。同时涉及 {@code executor.isTerminated}。
+     */
     @Test
     void testShutdownNow() throws Exception {
         ExecutorService executor = Mockito.mock(ExecutorService.class);
@@ -78,6 +97,9 @@ class ExecutorUtilTest {
         verify(executor).awaitTermination(20, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 本用例执行 {@code url.getParameter}。同时涉及 {@code ExecutorUtil.setThreadName}。
+     */
     @Test
     void testSetThreadName() throws Exception {
         URL url = new ServiceConfigURL("dubbo", "localhost", 1234).addParameter(THREAD_NAME_KEY, "custom-thread");

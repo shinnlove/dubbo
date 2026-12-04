@@ -29,6 +29,10 @@ import org.springframework.beans.factory.annotation.InjectionMetadata;
 import org.springframework.stereotype.Component;
 
 /**
+ * Spring Boot 集成中的 {@code DubboReferencesMetadata}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ * 主要处理入口为 {@code buildReferencesMetadata}。
+ *
  * {@link DubboReference} Metadata
  *
  * @since 2.7.0
@@ -36,6 +40,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class DubboReferencesMetadata extends AbstractDubboMetadata {
 
+    /**
+     * 其中构造引用集合元数据的步骤交给 {@link #buildReferencesMetadata}。
+     */
     public Map<String, Map<String, Object>> references() {
 
         Map<String, Map<String, Object>> referencesMetadata = new HashMap<>();
@@ -48,6 +55,9 @@ public class DubboReferencesMetadata extends AbstractDubboMetadata {
         return referencesMetadata;
     }
 
+    /**
+     * 构造引用集合元数据。通过 {@code referencesMetadata} 记录键值映射。
+     */
     private Map<String, Map<String, Object>> buildReferencesMetadata(
             Map<InjectionMetadata.InjectedElement, ReferenceBean<?>> injectedElementReferenceBeanMap) {
         Map<String, Map<String, Object>> referencesMetadata = new HashMap<>();

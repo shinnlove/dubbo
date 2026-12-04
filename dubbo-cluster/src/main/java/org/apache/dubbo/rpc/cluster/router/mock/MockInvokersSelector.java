@@ -34,20 +34,37 @@ import static org.apache.dubbo.rpc.cluster.Constants.INVOCATION_NEED_MOCK;
 import static org.apache.dubbo.rpc.cluster.Constants.MOCK_PROTOCOL;
 
 /**
+ * 消费者的候选地址路由中的 {@code MockInvokersSelector}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ *
  * A specific Router designed to realize mock feature.
  * If a request is configured to use mock, then this router guarantees that only the invokers with protocol MOCK appear in final the invoker list, all other invokers will be excluded.
  */
 public class MockInvokersSelector<T> extends AbstractStateRouter<T> {
 
+    /** 字符串常量，取值为 {@code "MOCK_ROUTER"}。 */
     public static final String NAME = "MOCK_ROUTER";
 
+    /** 由 {@link #cacheNormalInvokers} 更新的状态。 */
     private volatile BitList<Invoker<T>> normalInvokers = BitList.emptyList();
+
+    /** 由 {@link #cacheMockedInvokers} 更新的状态。 */
     private volatile BitList<Invoker<T>> mockedInvokers = BitList.emptyList();
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public MockInvokersSelector(URL url) {
         super(url);
     }
 
+    /**
+     * 相关处理委托给 {@code messageHolder.set}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     protected BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -89,18 +106,34 @@ public class MockInvokersSelector<T> extends AbstractStateRouter<T> {
         return invokers;
     }
 
+    /**
+     * 内部调用 {@link #cacheMockedInvokers}。
+     *
+     * @param invokers 候选调用器集合
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#notify
+     */
     @Override
     public void notify(BitList<Invoker<T>> invokers) {
         cacheMockedInvokers(invokers);
         cacheNormalInvokers(invokers);
     }
 
+    /**
+     * 相关处理委托给 {@code clonedInvokers.removeIf}。
+     *
+     * @param invokers 候选调用器集合
+     */
     private void cacheMockedInvokers(BitList<Invoker<T>> invokers) {
         BitList<Invoker<T>> clonedInvokers = invokers.clone();
         clonedInvokers.removeIf((invoker) -> !invoker.getUrl().getProtocol().equals(MOCK_PROTOCOL));
         mockedInvokers = clonedInvokers;
     }
 
+    /**
+     * 相关处理委托给 {@code clonedInvokers.removeIf}。
+     *
+     * @param invokers 候选调用器集合
+     */
     @SuppressWarnings("rawtypes")
     private void cacheNormalInvokers(BitList<Invoker<T>> invokers) {
         BitList<Invoker<T>> clonedInvokers = invokers.clone();
@@ -108,6 +141,11 @@ public class MockInvokersSelector<T> extends AbstractStateRouter<T> {
         normalInvokers = clonedInvokers;
     }
 
+    /**
+     * 通过 {@code grouping} 记录键值映射。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doBuildSnapshot
+     */
     @Override
     protected String doBuildSnapshot() {
         Map<String, BitList<Invoker<T>>> grouping = new HashMap<>();

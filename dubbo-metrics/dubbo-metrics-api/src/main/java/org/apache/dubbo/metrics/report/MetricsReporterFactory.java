@@ -23,12 +23,16 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 运行指标采集的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * The factory interface to create the instance of {@link MetricsReporter}.
  */
 @SPI(value = "nop", scope = ExtensionScope.APPLICATION)
 public interface MetricsReporterFactory {
 
     /**
+     * 创建指标报告器。
+     *
      * Create metrics reporter.
      *
      * @param url URL

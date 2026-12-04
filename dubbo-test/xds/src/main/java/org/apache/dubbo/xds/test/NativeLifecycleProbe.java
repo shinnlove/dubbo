@@ -42,16 +42,29 @@ import java.util.concurrent.TimeUnit;
 import io.netty.channel.Channel;
 import io.netty.handler.ssl.SslHandler;
 
-/** Test-only physical connection loss; public TLS fingerprints never include private-key material. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeLifecycleProbe}。可从 {@code reconnect} 查看具体处理。
+ *
+ * Test-only physical connection loss; public TLS fingerprints never include private-key material.
+ */
 final class NativeLifecycleProbe {
     private NativeLifecycleProbe() {}
 
+    /**
+     * {@code "ads".equals(kind)} 成立时返回 {@code ads()}。内部调用 {@link #ads}。
+     *
+     * @param application 应用
+     * @param cluster 集群
+     */
     static Map<String, Object> reconnect(ApplicationModel application, String kind, String cluster) throws Exception {
         if ("ads".equals(kind)) return ads();
         if ("tri".equals(kind)) return business(application, cluster);
         throw new IllegalArgumentException("Reconnect probe requires ads or tri");
     }
 
+    /**
+     * 相关处理委托给 {@code field.setAccessible}。
+     */
     private static Map<String, Object> ads() throws Exception {
         try (XdsRuntimePool.Lease lease = XdsRuntimePool.acquire(NativeXdsApplication.diagnosticBootstrap())) {
             XdsClient client = lease.getClient();
@@ -94,6 +107,13 @@ final class NativeLifecycleProbe {
         }
     }
 
+    /**
+     * {@code clients.isEmpty()} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #tls}。
+     *
+     * @param application 应用
+     * @param cluster 集群
+     */
     private static Map<String, Object> business(ApplicationModel application, String cluster) throws Exception {
         ConnectionManager manager = application
                 .getFrameworkModel()
@@ -150,6 +170,11 @@ final class NativeLifecycleProbe {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #fingerprint}。
+     *
+     * @param channel 通道
+     */
     static Map<String, Object> tls(Channel channel) throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         if (channel == null) {
@@ -173,6 +198,9 @@ final class NativeLifecycleProbe {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code MessageDigest.getInstance}。
+     */
     static String fingerprint(Certificate certificate) throws Exception {
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(certificate.getEncoded());
         StringBuilder result = new StringBuilder();

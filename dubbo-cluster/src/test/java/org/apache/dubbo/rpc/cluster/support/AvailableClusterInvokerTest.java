@@ -37,19 +37,40 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.rpc.cluster.support.AvailableClusterInvoker} 的测试。
+ * 可从 {@code testInvokeNoException} 查看测试输入和断言。
+ *
  * Test for AvailableClusterInvoker
  */
 class AvailableClusterInvokerTest {
 
+    /** 测试场景使用的端点及参数。 */
     private final URL url = URL.valueOf("test://test:80/test");
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<AvailableClusterInvokerTest> invoker1 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<AvailableClusterInvokerTest> invoker2 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<AvailableClusterInvokerTest> invoker3 = mock(Invoker.class);
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     private final RpcInvocation invocation = new RpcInvocation();
+
+    /** 测试中创建并持有的 {@code Result} 实例。 */
     private final Result result = new AppResponse();
+
+    /** 测试使用的候选调用器集合。 */
     private final List<Invoker<AvailableClusterInvokerTest>> invokers = new ArrayList<>();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Directory<AvailableClusterInvokerTest> dic;
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
 
@@ -67,6 +88,9 @@ class AvailableClusterInvokerTest {
         invokers.add(invoker3);
     }
 
+    /**
+     * 通过 {@code invoker1} 委托执行调用。
+     */
     private void resetInvokerToNoException() {
 
         given(invoker1.invoke(invocation)).willReturn(result);
@@ -85,6 +109,9 @@ class AvailableClusterInvokerTest {
         given(invoker3.getInterface()).willReturn(AvailableClusterInvokerTest.class);
     }
 
+    /**
+     * 验证{@code ret} 与 {@code result} 引用同一对象。
+     */
     @Test
     void testInvokeNoException() {
 
@@ -95,6 +122,9 @@ class AvailableClusterInvokerTest {
         Assertions.assertSame(result, ret);
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code dic.list}。
+     */
     @Test
     void testInvokeWithException() {
 

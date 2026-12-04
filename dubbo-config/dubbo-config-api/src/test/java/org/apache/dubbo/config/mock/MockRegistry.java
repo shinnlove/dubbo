@@ -28,12 +28,20 @@ import static org.apache.dubbo.common.constants.CommonConstants.METHODS_KEY;
 import static org.apache.dubbo.common.constants.RegistryConstants.CATEGORY_KEY;
 
 /**
+ * 测试使用的 {@code MockRegistry}，以 {@link org.apache.dubbo.registry.Registry} 作为协作契约。
+ *
  * TODO Comment of MockRegistry
  */
 public class MockRegistry implements Registry {
 
+    /** 由 {@link #subscribe} 更新，{@link #getSubscribedUrl} 读取。 */
     static URL subscribedUrl = new ServiceConfigURL("null", "0.0.0.0", 0);
 
+    /**
+     * 读取已订阅URL。
+     *
+     * @return 已订阅URL
+     */
     public static URL getSubscribedUrl() {
         return subscribedUrl;
     }
@@ -41,12 +49,22 @@ public class MockRegistry implements Registry {
     /*
      * @see org.apache.dubbo.common.Node#getUrl()
      */
+    /**
+     * 读取URL。该实现固定返回 {@code null}。
+     *
+     * @return URL
+     */
     public URL getUrl() {
         return null;
     }
 
     /*
      * @see org.apache.dubbo.common.Node#isAvailable()
+     */
+    /**
+     * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
      */
     @Override
     public boolean isAvailable() {
@@ -56,11 +74,19 @@ public class MockRegistry implements Registry {
     /*
      * @see org.apache.dubbo.common.Node#destroy()
      */
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void destroy() {}
 
     /*
      * @see org.apache.dubbo.registry.RegistryService#register(org.apache.dubbo.common.URL)
+     */
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
      */
     @Override
     public void register(URL url) {}
@@ -68,11 +94,22 @@ public class MockRegistry implements Registry {
     /*
      * @see org.apache.dubbo.registry.RegistryService#unregister(org.apache.dubbo.common.URL)
      */
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     */
     @Override
     public void unregister(URL url) {}
 
     /*
      * @see org.apache.dubbo.registry.RegistryService#subscribe(org.apache.dubbo.common.URL, org.apache.dubbo.registry.NotifyListener)
+     */
+    /**
+     * 通过 {@code urls} 追加条目。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
      */
     @Override
     public void subscribe(URL url, NotifyListener listener) {
@@ -87,11 +124,22 @@ public class MockRegistry implements Registry {
     /*
      * @see org.apache.dubbo.registry.RegistryService#unsubscribe(org.apache.dubbo.common.URL, org.apache.dubbo.registry.NotifyListener)
      */
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     */
     @Override
     public void unsubscribe(URL url, NotifyListener listener) {}
 
     /*
      * @see org.apache.dubbo.registry.RegistryService#lookup(org.apache.dubbo.common.URL)
+     */
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param url 本次操作使用的 URL
      */
     @Override
     public List<URL> lookup(URL url) {

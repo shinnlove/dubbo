@@ -46,10 +46,17 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsLoadBalance} 的测试。
+ * 可从 {@code endpointWeightsUseTheirLogicalIdentityAndRemovalStopsSelection} 查看测试输入和断言。
+ */
 class XdsLoadBalanceTest {
     private static final Cluster CLUSTER =
             Cluster.newBuilder().setName("cluster").build();
 
+    /**
+     * 核对 {@code selectedFirst} 的结果，预期为 {@code 25}。
+     */
     @Test
     void endpointWeightsUseTheirLogicalIdentityAndRemovalStopsSelection() {
         Snapshot snapshot = snapshot();
@@ -69,6 +76,9 @@ class XdsLoadBalanceTest {
         }
     }
 
+    /**
+     * 验证 {@code small >= 400 && small <= 600} 为真。
+     */
     @Test
     void localityWeightsAreIndependentOfTheirEndpointCountsAndUnavailablePriorityCanFailOver() {
         Snapshot snapshot = snapshot();
@@ -92,6 +102,9 @@ class XdsLoadBalanceTest {
         assertSame(fallback, lb.select(Arrays.asList(first, second, third, fallback), first.getUrl(), invocation));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void zeroWeightsDoNotBlockAnEligibleLowerPriorityOrAnotherLocality() {
         Snapshot snapshot = snapshot();
@@ -110,6 +123,9 @@ class XdsLoadBalanceTest {
                 () -> lb.select(Arrays.asList(zeroLocality, zeroEndpoint), fallback.getUrl(), invocation));
     }
 
+    /**
+     * 本用例执行 {@code zeroEndpoint.getUrl}。同时涉及 {@code lb.select}。
+     */
     @Test
     void leastRequestIgnoresZeroEndpointWeightsButStillHonorsLocalityWeights() {
         Snapshot snapshot = snapshot(leastRequest(2));
@@ -126,6 +142,9 @@ class XdsLoadBalanceTest {
                             invocation(snapshot)));
     }
 
+    /**
+     * 核对 {@code lb.active(endpoint(first))} 的结果，预期为 {@code 0}。
+     */
     @Test
     void leastRequestUsesActiveRequestsInsteadOfEndpointWeightOrDuplicateAddresses() {
         Snapshot snapshot = snapshot(leastRequest(2));
@@ -151,6 +170,9 @@ class XdsLoadBalanceTest {
         assertEquals(0, lb.active(endpoint(first)));
     }
 
+    /**
+     * 核对 {@code lb.active(endpoint(rebuilt))} 的结果，预期为 {@code 0}。
+     */
     @Test
     void outstandingCallsSurvivePolicyChangesAndCountersAreLocalToEachLb() {
         Snapshot rr = snapshot();
@@ -178,6 +200,9 @@ class XdsLoadBalanceTest {
         assertEquals(0, lb.active(endpoint(rebuilt)));
     }
 
+    /**
+     * 核对 {@code lb.active(endpoint(invoker))} 的结果，预期为 {@code 0}。
+     */
     @Test
     void racingAcquisitionAndReleaseNeverLoseAnOutstandingCounter() throws Exception {
         Snapshot snapshot = snapshot();
@@ -203,6 +228,9 @@ class XdsLoadBalanceTest {
         assertEquals(0, lb.active(endpoint(invoker)));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void leastRequestValidatesUnsignedChoiceCountAndCapsSamplingWork() {
         assertEquals(
@@ -220,6 +248,9 @@ class XdsLoadBalanceTest {
                         CLUSTER.toBuilder().setLbPolicy(Cluster.LbPolicy.MAGLEV).build()));
     }
 
+    /**
+     * 相关处理委托给 {@code CLUSTER.toBuilder}。
+     */
     private static Cluster leastRequest(int choices) {
         return CLUSTER.toBuilder()
                 .setLbPolicy(Cluster.LbPolicy.LEAST_REQUEST)
@@ -228,14 +259,27 @@ class XdsLoadBalanceTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     */
     private static XdsEndpoint endpoint(Invoker<?> invoker) {
         return (XdsEndpoint) invoker.getUrl().getAttribute(XdsEndpoint.ATTRIBUTE);
     }
 
+    /**
+     * 结果取自 {@code snapshot(CLUSTER)}。
+     */
     private static Snapshot snapshot() {
         return snapshot(CLUSTER);
     }
 
+    /**
+     * 相关处理委托给 {@code snapshot.getTarget}。
+     *
+     * @param cluster 集群
+     */
     private static Snapshot snapshot(Cluster cluster) {
         Snapshot snapshot = mock(Snapshot.class);
         when(snapshot.getTarget()).thenReturn(new DiscoveryTarget("echo.test.svc.cluster.local", 7070, "tri"));
@@ -243,6 +287,9 @@ class XdsLoadBalanceTest {
         return snapshot;
     }
 
+    /**
+     * 返回路径中使用 {@code invocation} 作为结果。
+     */
     private static Invocation invocation(Snapshot snapshot) {
         Invocation invocation = mock(Invocation.class);
         when(invocation.get(XdsRouteSelection.ATTRIBUTE))
@@ -250,6 +297,11 @@ class XdsLoadBalanceTest {
         return invocation;
     }
 
+    /**
+     * 相关处理委托给 {@code LbEndpoint.newBuilder}。
+     *
+     * @return 供上层发起调用的 Invoker
+     */
     @SuppressWarnings("unchecked")
     private static Invoker<Object> invoker(
             Snapshot snapshot, String zone, int localityWeight, int priority, int port, int weight) {

@@ -38,6 +38,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.OS_LINUX_PREFIX;
 import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.SYSTEM_OS_NAME;
 import static org.apache.dubbo.common.constants.CommonConstants.ThirdPartyProperty.NETTY_EPOLL_ENABLE_KEY;
 
+/**
+ * Netty 4 传输中的工厂。
+ */
 public class NettyEventLoopFactory {
     /**
      * netty client bootstrap
@@ -47,6 +50,12 @@ public class NettyEventLoopFactory {
                     () -> eventLoopGroup(Constants.DEFAULT_IO_THREADS, "NettyClientWorker"),
                     eventLoopGroup -> eventLoopGroup.shutdownGracefully());
 
+    /**
+     * {@code shouldEpoll()} 成立时返回 {@code new EpollEventLoopGroup(threads, threadFactory)}。
+     * 内部调用 {@link #shouldEpoll}。
+     *
+     * @param threadFactoryName 线程工厂名称
+     */
     public static EventLoopGroup eventLoopGroup(int threads, String threadFactoryName) {
         ThreadFactory threadFactory = new DefaultThreadFactory(threadFactoryName, true);
         if (shouldEpoll()) {
@@ -56,14 +65,29 @@ public class NettyEventLoopFactory {
         }
     }
 
+    /**
+     * 内部调用 {@link #shouldEpoll}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<? extends SocketChannel> socketChannelClass() {
         return shouldEpoll() ? EpollSocketChannel.class : NioSocketChannel.class;
     }
 
+    /**
+     * 内部调用 {@link #shouldEpoll}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<? extends ServerSocketChannel> serverSocketChannelClass() {
         return shouldEpoll() ? EpollServerSocketChannel.class : NioServerSocketChannel.class;
     }
 
+    /**
+     * 相关处理委托给 {@code Boolean.parseBoolean}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean shouldEpoll() {
         if (Boolean.parseBoolean(SystemPropertyConfigUtils.getSystemProperty(NETTY_EPOLL_ENABLE_KEY, "false"))) {
             String osName = SystemPropertyConfigUtils.getSystemProperty(SYSTEM_OS_NAME);

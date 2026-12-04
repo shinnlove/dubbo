@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.common.extension.support;
 
+/**
+ * 测试使用的 {@code OldFilter0}，以 {@link org.apache.dubbo.common.extension.support.Filter0} 作为协作契约。
+ */
 public interface OldFilter0 extends Filter0 {}

@@ -22,7 +22,16 @@ import org.apache.dubbo.qos.api.CommandContext;
 import org.apache.dubbo.qos.api.PermissionLevel;
 
 // qosPermissionChecker=xxx.xxx.xxxPermissionChecker
+/**
+ * QoS 管理命令的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface PermissionChecker {
+    /**
+     * 实现 {@code access} 时以命令上下文、{@code defaultCmdPermissionLevel}为输入，返回 {@code boolean} 类型的结果。
+     *
+     * @param commandContext 命令上下文
+     * @return 条件是否成立
+     */
     boolean access(CommandContext commandContext, PermissionLevel defaultCmdPermissionLevel);
 }

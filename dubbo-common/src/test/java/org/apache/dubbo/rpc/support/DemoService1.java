@@ -19,7 +19,18 @@ package org.apache.dubbo.rpc.support;
 import org.apache.dubbo.common.stream.StreamObserver;
 
 public interface DemoService1 {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code StreamObserver<String>} 类型的结果。
+     *
+     * @param request 请求
+     */
     StreamObserver<String> sayHello(StreamObserver<String> request);
 
+    /**
+     * 测试服务的 {@code sayHello} 契约。
+     *
+     * @param msg 消息
+     * @param request 请求
+     */
     void sayHello(String msg, StreamObserver<String> request);
 }

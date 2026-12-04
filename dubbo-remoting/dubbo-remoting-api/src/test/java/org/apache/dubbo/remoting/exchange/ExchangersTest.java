@@ -26,8 +26,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.Exchangers} 的测试。
+ * 可从 {@code testBind} 查看测试输入和断言。
+ */
 class ExchangersTest {
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testBind() throws RemotingException {
         String url = "dubbo://127.0.0.1:12345?exchanger=mockExchanger";
@@ -40,6 +47,9 @@ class ExchangersTest {
         Assertions.assertThrows(RuntimeException.class, () -> Exchangers.bind(url, (ExchangeHandlerDispatcher) null));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testConnect() throws RemotingException {
         String url = "dubbo://127.0.0.1:12345?exchanger=mockExchanger";

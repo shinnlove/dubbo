@@ -18,5 +18,8 @@ package org.apache.dubbo.common.utils.json;
 
 public abstract class AbstractObject {
 
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     public abstract String sayHello();
 }

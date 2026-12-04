@@ -30,6 +30,10 @@ import org.apache.dubbo.rpc.model.ScopeModelAccessor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.beans.support.InstantiationStrategy} 的测试。
+ * 可从 {@code testCreateBeanWithScopeModelArgument} 查看测试输入和断言。
+ */
 class InstantiationStrategyTest {
 
     private ScopeModelAccessor scopeModelAccessor = new ScopeModelAccessor() {
@@ -39,6 +43,9 @@ class InstantiationStrategyTest {
         }
     };
 
+    /**
+     * 验证{@code beanWithScopeModel.getScopeModel()} 与 {@code scopeModelAccessor.getScopeModel()} 引用同一对象。
+     */
     @Test
     void testCreateBeanWithScopeModelArgument() throws ReflectiveOperationException {
         InstantiationStrategy instantiationStrategy = new InstantiationStrategy(scopeModelAccessor);

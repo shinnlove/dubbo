@@ -42,22 +42,45 @@ import static org.apache.dubbo.rpc.protocol.dubbo.Constants.DEFAULT_LAZY_REQUEST
 import static org.apache.dubbo.rpc.protocol.dubbo.Constants.LAZY_REQUEST_WITH_WARNING_KEY;
 
 /**
+ * 经典 Dubbo 协议调用中的 {@code LazyConnectExchangeClient}。
+ * 承接 {@link org.apache.dubbo.remoting.exchange.ExchangeClient} 的约定。
+ * 主要处理入口为 {@code startClose}。
+ *
  * dubbo protocol support class.
  */
 @SuppressWarnings("deprecation")
 final class LazyConnectExchangeClient implements ExchangeClient {
 
+    /** 记录 LazyConnectExchangeClient 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(LazyConnectExchangeClient.class);
+
     private final boolean requestWithWarning;
+
+    /** URL。保存 {@link #getUrl} 返回的值。 */
     private final URL url;
+
+    /** 请求处理器。保存 {@link #getExchangeHandler} 返回的值。 */
     private final ExchangeHandler requestHandler;
+
+    /** 由 {@link #initClient} 加锁的锁。 */
     private final Lock connectLock = new ReentrantLock();
+
     private static final int warningPeriod = 5000;
     private final boolean needReconnect;
+
+    /** 客户端。 */
     private volatile ExchangeClient client;
+
+    /** 由 {@link #warning} 查询的{@code AtomicLong}。 */
     private final AtomicLong warningCount = new AtomicLong(0);
 
+    /**
+     * 构造时保存请求处理器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param requestHandler 请求处理器
+     */
     public LazyConnectExchangeClient(URL url, ExchangeHandler requestHandler) {
         // lazy connect, need set send.reconnect = true, to avoid channel bad status.
         this.url = url.addParameter(LAZY_CONNECT_KEY, true);
@@ -66,6 +89,9 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         this.requestWithWarning = url.getParameter(LAZY_REQUEST_WITH_WARNING_KEY, DEFAULT_LAZY_REQUEST_WITH_WARNING);
     }
 
+    /**
+     * 初始化客户端。客户端有值时直接结束处理。
+     */
     private void initClient() throws RemotingException {
         if (client != null) {
             return;
@@ -84,6 +110,12 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 内部调用 {@link #warning}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.remoting.exchange.ExchangeChannel#request(Object)
+     */
     @Override
     public CompletableFuture<Object> request(Object request) throws RemotingException {
         warning();
@@ -91,11 +123,22 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         return client.request(request);
     }
 
+    /**
+     * 读取URL。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getUrl
+     */
     @Override
     public URL getUrl() {
         return url;
     }
 
+    /**
+     * 读取对端地址。
+     * 客户端为空时返回 {@code InetSocketAddress.createUnresolved(url.getHost(), url.getPort())}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#getRemoteAddress
+     */
     @Override
     public InetSocketAddress getRemoteAddress() {
         if (client == null) {
@@ -105,6 +148,13 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 内部调用 {@link #warning}。
+     *
+     * @param request 请求
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.remoting.exchange.ExchangeChannel#request(Object,int)
+     */
     @Override
     public CompletableFuture<Object> request(Object request, int timeout) throws RemotingException {
         warning();
@@ -112,6 +162,13 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         return client.request(request, timeout);
     }
 
+    /**
+     * 内部调用 {@link #warning}。
+     *
+     * @param request 请求
+     * @param executor 执行器
+     * @see org.apache.dubbo.remoting.exchange.ExchangeChannel#request(Object,java.util.concurrent.ExecutorService)
+     */
     @Override
     public CompletableFuture<Object> request(Object request, ExecutorService executor) throws RemotingException {
         warning();
@@ -119,6 +176,14 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         return client.request(request, executor);
     }
 
+    /**
+     * 内部调用 {@link #warning}。
+     *
+     * @param request 请求
+     * @param timeout 超时时间
+     * @param executor 执行器
+     * @see org.apache.dubbo.remoting.exchange.ExchangeChannel#request(Object,int,java.util.concurrent.ExecutorService)
+     */
     @Override
     public CompletableFuture<Object> request(Object request, int timeout, ExecutorService executor)
             throws RemotingException {
@@ -128,6 +193,8 @@ final class LazyConnectExchangeClient implements ExchangeClient {
     }
 
     /**
+     * 相关处理委托给 {@code url.getAddress}。
+     *
      * If {@link Constants.LAZY_REQUEST_WITH_WARNING_KEY} is configured, then warn once every 5000 invocations.
      */
     private void warning() {
@@ -144,12 +211,22 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 读取通道处理器。其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getChannelHandler
+     */
     @Override
     public ChannelHandler getChannelHandler() {
         checkClient();
         return client.getChannelHandler();
     }
 
+    /**
+     * 判断已连接条件是否成立。客户端为空时返回 {@code true}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#isConnected
+     */
     @Override
     public boolean isConnected() {
         if (client == null) {
@@ -161,6 +238,12 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 读取本地地址。
+     * 客户端为空时返回 {@code InetSocketAddress.createUnresolved(NetUtils.getLocalHost(), 0)}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress() {
         if (client == null) {
@@ -170,23 +253,45 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 读取请求处理器。
+     *
+     * @see org.apache.dubbo.remoting.exchange.ExchangeChannel#getExchangeHandler
+     */
     @Override
     public ExchangeHandler getExchangeHandler() {
         return requestHandler;
     }
 
+    /**
+     * 其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Endpoint#send(Object)
+     */
     @Override
     public void send(Object message) throws RemotingException {
         checkClient();
         client.send(message);
     }
 
+    /**
+     * 其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Endpoint#send(Object,boolean)
+     */
     @Override
     public void send(Object message, boolean sent) throws RemotingException {
         checkClient();
         client.send(message, sent);
     }
 
+    /**
+     * 判断关闭条件是否成立。客户端有值时返回 {@code client.isClosed()}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#isClosed
+     */
     @Override
     public boolean isClosed() {
         if (client != null) {
@@ -196,6 +301,11 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 执行期间关闭 {@code client}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#close()
+     */
     @Override
     public void close() {
         if (client != null) {
@@ -204,6 +314,12 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 执行期间关闭 {@code client}。
+     *
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.remoting.exchange.ExchangeChannel#close
+     */
     @Override
     public void close(int timeout) {
         if (client != null) {
@@ -212,6 +328,11 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 启动关闭。相关处理委托给 {@code client.startClose}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#startClose
+     */
     @Override
     public void startClose() {
         if (client != null) {
@@ -219,24 +340,48 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.Resetable#reset
+     */
     @Override
     public void reset(URL url) {
         checkClient();
         client.reset(url);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code reset(getUrl().addParameters(parameters.getParameters()))}。
+     *
+     * @param parameters 参数集合
+     * @see org.apache.dubbo.remoting.Client#reset
+     */
     @Override
     @Deprecated
     public void reset(Parameters parameters) {
         reset(getUrl().addParameters(parameters.getParameters()));
     }
 
+    /**
+     * 其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @see org.apache.dubbo.remoting.Client#reconnect
+     */
     @Override
     public void reconnect() throws RemotingException {
         checkClient();
         client.reconnect();
     }
 
+    /**
+     * 读取属性。客户端为空时返回 {@code null}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#getAttribute
+     */
     @Override
     public Object getAttribute(String key) {
         if (client == null) {
@@ -246,18 +391,37 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 设置属性。其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.remoting.Channel#setAttribute
+     */
     @Override
     public void setAttribute(String key, Object value) {
         checkClient();
         client.setAttribute(key, value);
     }
 
+    /**
+     * 移除属性。其中检查客户端的步骤交给 {@link #checkClient}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#removeAttribute
+     */
     @Override
     public void removeAttribute(String key) {
         checkClient();
         client.removeAttribute(key);
     }
 
+    /**
+     * 检查当前对象是否包含属性。客户端为空时返回 {@code false}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#hasAttribute
+     */
     @Override
     public boolean hasAttribute(String key) {
         if (client == null) {
@@ -267,6 +431,10 @@ final class LazyConnectExchangeClient implements ExchangeClient {
         }
     }
 
+    /**
+     * 检查客户端。
+     * {@code !isConnected() && !needReconnect} 成立时抛出 {@code IllegalStateException}。
+     */
     private void checkClient() {
         try {
             initClient();

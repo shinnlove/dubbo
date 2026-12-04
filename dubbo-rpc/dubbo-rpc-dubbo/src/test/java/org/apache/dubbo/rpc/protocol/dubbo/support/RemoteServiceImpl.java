@@ -23,9 +23,18 @@ import java.rmi.RemoteException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 测试使用的 {@code RemoteServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.support.RemoteService} 作为协作契约。
+ */
 public class RemoteServiceImpl implements RemoteService {
+    /** 记录 RemoteServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(RemoteServiceImpl.class);
 
+    /**
+     * 读取线程名。相关处理委托给 {@code RpcContext.getServiceContext}。
+     *
+     * @return 线程名
+     */
     public String getThreadName() throws RemoteException {
         logger.debug(
                 "RpcContext.getServerAttachment().getRemoteHost()={}",
@@ -33,6 +42,11 @@ public class RemoteServiceImpl implements RemoteService {
         return Thread.currentThread().getName();
     }
 
+    /**
+     * 返回路径中使用 {@code "hello " + name + "@" + RemoteServiceImpl.class.getName()} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayHello(String name) throws RemoteException {
         return "hello " + name + "@" + RemoteServiceImpl.class.getName();
     }

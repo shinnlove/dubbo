@@ -18,23 +18,50 @@ package org.apache.dubbo.common.model.media;
 
 import java.util.List;
 
+/**
+ * 测试使用的 {@code Media}，以 {@code java.io.Serializable} 作为协作契约。
+ */
 @SuppressWarnings("serial")
 public class Media implements java.io.Serializable {
+    /** 由 {@link #setUri} 更新，{@link #getUri} 读取。 */
     public String uri;
+
+    /** 由 {@link #setTitle} 更新，{@link #getTitle} 读取。 */
     public String title; // Can be unset.
+    /** 由 {@link #setWidth} 更新，{@link #getWidth} 读取。 */
     public int width;
+
+    /** 由 {@link #setHeight} 更新，{@link #getHeight} 读取。 */
     public int height;
+
+    /** 由 {@link #setFormat} 更新，{@link #getFormat} 读取。 */
     public String format;
+
+    /** 由 {@link #setDuration} 更新，{@link #getDuration} 读取。 */
     public long duration;
+
+    /** 由 {@link #setSize} 更新，{@link #getSize} 读取。 */
     public long size;
+
+    /** 由 {@link #setBitrate} 更新，{@link #getBitrate} 读取。 */
     public int bitrate; // Can be unset.
+    /** 由 {@link #setBitrate} 更新的状态。 */
     public boolean hasBitrate;
+
+    /** 由 {@link #setPersons} 更新，{@link #getPersons} 读取。 */
     public List<String> persons;
+
+    /** 由 {@link #setPlayer} 更新，{@link #getPlayer} 读取。 */
     public Player player;
+
+    /** 由 {@link #setCopyright} 更新，{@link #getCopyright} 读取。 */
     public String copyright; // Can be unset.
 
     public Media() {}
 
+    /**
+     * 构造时保存{@code uri}、{@code title}、{@code width}。
+     */
     public Media(
             String uri,
             String title,
@@ -62,6 +89,11 @@ public class Media implements java.io.Serializable {
         this.copyright = copyright;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -85,6 +117,9 @@ public class Media implements java.io.Serializable {
         return true;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     */
     @Override
     public int hashCode() {
         int result = uri != null ? uri.hashCode() : 0;
@@ -102,6 +137,9 @@ public class Media implements java.io.Serializable {
         return result;
     }
 
+    /**
+     * 转换为字符串。相关处理委托给 {@code sb.append}。
+     */
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("[Media ");
@@ -121,62 +159,111 @@ public class Media implements java.io.Serializable {
         return sb.toString();
     }
 
+    /**
+     * 返回字段 {@code uri}。
+     */
     public String getUri() {
         return uri;
     }
 
+    /**
+     * 将 {@code uri} 保存到字段 {@code uri}。
+     */
     public void setUri(String uri) {
         this.uri = uri;
     }
 
+    /**
+     * 返回字段 {@code title}。
+     */
     public String getTitle() {
         return title;
     }
 
+    /**
+     * 将 {@code title} 保存到字段 {@code title}。
+     */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /**
+     * 返回字段 {@code width}。
+     */
     public int getWidth() {
         return width;
     }
 
+    /**
+     * 将 {@code width} 保存到字段 {@code width}。
+     */
     public void setWidth(int width) {
         this.width = width;
     }
 
+    /**
+     * 返回字段 {@code height}。
+     */
     public int getHeight() {
         return height;
     }
 
+    /**
+     * 将 {@code height} 保存到字段 {@code height}。
+     */
     public void setHeight(int height) {
         this.height = height;
     }
 
+    /**
+     * 返回字段 {@code format}。
+     */
     public String getFormat() {
         return format;
     }
 
+    /**
+     * 将 {@code format} 保存到字段 {@code format}。
+     */
     public void setFormat(String format) {
         this.format = format;
     }
 
+    /**
+     * 返回字段 {@code duration}。
+     */
     public long getDuration() {
         return duration;
     }
 
+    /**
+     * 将 {@code duration} 保存到字段 {@code duration}。
+     */
     public void setDuration(long duration) {
         this.duration = duration;
     }
 
+    /**
+     * 读取大小。
+     *
+     * @return 大小
+     */
     public long getSize() {
         return size;
     }
 
+    /**
+     * 设置大小。
+     *
+     * @param size 大小
+     */
     public void setSize(long size) {
         this.size = size;
     }
 
+    /**
+     * 返回字段 {@code bitrate}。
+     */
     public int getBitrate() {
         return bitrate;
     }
@@ -186,26 +273,44 @@ public class Media implements java.io.Serializable {
         this.hasBitrate = true;
     }
 
+    /**
+     * 返回字段 {@code persons}。
+     */
     public List<String> getPersons() {
         return persons;
     }
 
+    /**
+     * 将 {@code persons} 保存到字段 {@code persons}。
+     */
     public void setPersons(List<String> persons) {
         this.persons = persons;
     }
 
+    /**
+     * 返回字段 {@code player}。
+     */
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * 将 {@code player} 保存到字段 {@code player}。
+     */
     public void setPlayer(Player player) {
         this.player = player;
     }
 
+    /**
+     * 返回字段 {@code copyright}。
+     */
     public String getCopyright() {
         return copyright;
     }
 
+    /**
+     * 将 {@code copyright} 保存到字段 {@code copyright}。
+     */
     public void setCopyright(String copyright) {
         this.copyright = copyright;
     }

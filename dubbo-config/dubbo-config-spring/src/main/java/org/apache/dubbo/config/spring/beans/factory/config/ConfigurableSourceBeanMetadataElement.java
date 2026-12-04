@@ -20,6 +20,8 @@ import org.springframework.beans.BeanMetadataAttributeAccessor;
 import org.springframework.beans.BeanMetadataElement;
 
 /**
+ * Spring 容器中的服务配置的接口。调用方可通过 {@code setSource} 使用这一契约。
+ *
  * Configurable the {@link BeanMetadataAttributeAccessor#setSource(Object) source} for {@link BeanMetadataElement}
  *
  * @since 2.7.5
@@ -27,6 +29,8 @@ import org.springframework.beans.BeanMetadataElement;
 public interface ConfigurableSourceBeanMetadataElement {
 
     /**
+     * 设置来源。
+     *
      * Set the source into the specified {@link BeanMetadataElement}
      *
      * @param beanMetadataElement {@link BeanMetadataElement} instance

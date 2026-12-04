@@ -24,21 +24,43 @@ import java.nio.ByteBuffer;
 import org.jboss.netty.buffer.ChannelBuffers;
 
 /**
+ * 网络传输与通道事件中的工厂。
+ * 承接 {@link org.apache.dubbo.remoting.buffer.ChannelBufferFactory} 的约定。
+ *
  * Wrap netty dynamic channel buffer.
  */
 public class NettyBackedChannelBufferFactory implements ChannelBufferFactory {
 
     private static final NettyBackedChannelBufferFactory INSTANCE = new NettyBackedChannelBufferFactory();
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static ChannelBufferFactory getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 新建并返回 {@code NettyBackedChannelBuffer}。读取缓冲区。
+     *
+     * @param capacity 容量
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(int)
+     */
     @Override
     public ChannelBuffer getBuffer(int capacity) {
         return new NettyBackedChannelBuffer(ChannelBuffers.dynamicBuffer(capacity));
     }
 
+    /**
+     * 读取缓冲区。相关处理委托给 {@code buffer.writeBytes}。
+     *
+     * @param array 数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(byte[],int,int)
+     */
     @Override
     public ChannelBuffer getBuffer(byte[] array, int offset, int length) {
         org.jboss.netty.buffer.ChannelBuffer buffer = ChannelBuffers.dynamicBuffer(length);
@@ -46,6 +68,11 @@ public class NettyBackedChannelBufferFactory implements ChannelBufferFactory {
         return new NettyBackedChannelBuffer(buffer);
     }
 
+    /**
+     * 新建并返回 {@code NettyBackedChannelBuffer}。读取缓冲区。
+     *
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(java.nio.ByteBuffer)
+     */
     @Override
     public ChannelBuffer getBuffer(ByteBuffer nioBuffer) {
         return new NettyBackedChannelBuffer(ChannelBuffers.wrappedBuffer(nioBuffer));

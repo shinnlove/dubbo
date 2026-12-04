@@ -28,14 +28,29 @@ import static org.apache.dubbo.common.constants.CommonConstants.SERVICE_EXECUTOR
 import static org.apache.dubbo.common.constants.CommonConstants.THREAD_NAME_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code isolation} 登记到 {@link org.apache.dubbo.common.threadpool.manager.ExecutorRepository}。
+ * 所在模块负责线程池与任务调度。
+ *
  * Thread pool isolation between services, that is, a service has its own thread pool and not interfere with each other
  */
 public class IsolationExecutorRepository extends DefaultExecutorRepository {
 
+    /**
+     * 将 {@code applicationModel} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public IsolationExecutorRepository(ApplicationModel applicationModel) {
         super(applicationModel);
     }
 
+    /**
+     * 相关处理委托给 {@code url.putAttribute}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param executorCacheKey 执行器缓存键
+     * @see org.apache.dubbo.common.threadpool.manager.DefaultExecutorRepository#setThreadNameIfAbsent
+     */
     @Override
     protected URL setThreadNameIfAbsent(URL url, String executorCacheKey) {
         if (url.getParameter(THREAD_NAME_KEY) == null) {
@@ -44,6 +59,13 @@ public class IsolationExecutorRepository extends DefaultExecutorRepository {
         return url;
     }
 
+    /**
+     * 读取提供者键。
+     * {@code url.getAttributes().containsKey(SERVICE_EXECUTOR)} 成立时返回 {@code url.getServiceKey()}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.DefaultExecutorRepository#getProviderKey(org.apache.dubbo.common.URL)
+     */
     @Override
     protected String getProviderKey(URL url) {
         if (url.getAttributes().containsKey(SERVICE_EXECUTOR)) {
@@ -53,6 +75,14 @@ public class IsolationExecutorRepository extends DefaultExecutorRepository {
         }
     }
 
+    /**
+     * 读取提供者键。
+     * {@code url.getAttributes().containsKey(SERVICE_EXECUTOR)} 成立时返回 {@code providerModel.getServiceKey()}。
+     *
+     * @param providerModel 提供者模型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.DefaultExecutorRepository#getProviderKey(org.apache.dubbo.rpc.model.ProviderModel,org.apache.dubbo.common.URL)
+     */
     @Override
     protected String getProviderKey(ProviderModel providerModel, URL url) {
         if (url.getAttributes().containsKey(SERVICE_EXECUTOR)) {
@@ -62,6 +92,13 @@ public class IsolationExecutorRepository extends DefaultExecutorRepository {
         }
     }
 
+    /**
+     * 创建执行器。
+     * {@code executor instanceof ExecutorService} 成立时返回 {@code (ExecutorService) executor}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.DefaultExecutorRepository#createExecutor
+     */
     @Override
     protected ExecutorService createExecutor(URL url) {
         Object executor = url.getAttributes().get(SERVICE_EXECUTOR);
@@ -71,6 +108,13 @@ public class IsolationExecutorRepository extends DefaultExecutorRepository {
         return super.createExecutor(url);
     }
 
+    /**
+     * 读取执行器支持工具。
+     * 结果取自 {@code IsolationExecutorSupportFactory.getIsolationExecutorSupport(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.DefaultExecutorRepository#getExecutorSupport
+     */
     @Override
     public ExecutorSupport getExecutorSupport(URL url) {
         return IsolationExecutorSupportFactory.getIsolationExecutorSupport(url);

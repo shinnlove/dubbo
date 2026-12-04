@@ -30,6 +30,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 
 /**
+ * 保存一次调用在当前执行上下文中的信息，如远端地址、服务身份和附加项。嵌套调用前后可保存并恢复上下文。
+ *
  * Thread local context. (API, ThreadLocal, ThreadSafe)
  * <p>
  * Note: RpcContext is a temporary state holder. States in RpcContext changes every time when request is sent or received.
@@ -106,23 +108,37 @@ public class RpcContext {
                 }
             };
 
+    /**
+     * 读取取消信号上下文。结果取自 {@code CANCELLATION_CONTEXT.get()}。
+     *
+     * @return 取消信号上下文
+     */
     public static CancellationContext getCancellationContext() {
         return CANCELLATION_CONTEXT.get();
     }
 
+    /**
+     * 移除取消信号上下文。具体调用 {@code CANCELLATION_CONTEXT.remove()}。
+     */
     public static void removeCancellationContext() {
         CANCELLATION_CONTEXT.remove();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code CANCELLATION_CONTEXT.set(oldContext)}。
+     */
     public static void restoreCancellationContext(CancellationContext oldContext) {
         CANCELLATION_CONTEXT.set(oldContext);
     }
 
+    /** 由 {@link #clearAfterEachInvoke} 更新，{@link #canRemove} 读取。 */
     private boolean remove = true;
 
     protected RpcContext() {}
 
     /**
+     * 新建并返回 {@code RpcServerContextAttachment}。读取服务端上下文。
+     *
      * get server side context. ( A <-- B , in B side)
      *
      * @return server context
@@ -132,27 +148,43 @@ public class RpcContext {
     }
 
     /**
+     * 读取客户端响应上下文。结果取自 {@code CLIENT_RESPONSE_LOCAL.get()}。
+     *
      * remove server side context.
      *
      * @see org.apache.dubbo.rpc.filter.ContextFilter
+     * @return 客户端响应上下文
      */
     public static RpcContextAttachment getClientResponseContext() {
         return CLIENT_RESPONSE_LOCAL.get();
     }
 
+    /**
+     * 读取服务端响应上下文。结果取自 {@code SERVER_RESPONSE_LOCAL.get()}。
+     *
+     * @return 服务端响应上下文
+     */
     public static RpcContextAttachment getServerResponseContext() {
         return SERVER_RESPONSE_LOCAL.get();
     }
 
+    /**
+     * 移除客户端响应上下文。具体调用 {@code CLIENT_RESPONSE_LOCAL.remove()}。
+     */
     public static void removeClientResponseContext() {
         CLIENT_RESPONSE_LOCAL.remove();
     }
 
+    /**
+     * 移除服务端响应上下文。具体调用 {@code SERVER_RESPONSE_LOCAL.remove()}。
+     */
     public static void removeServerResponseContext() {
         SERVER_RESPONSE_LOCAL.remove();
     }
 
     /**
+     * 返回字段 {@code AGENT}。
+     *
      * get context.
      *
      * @return context
@@ -163,6 +195,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取客户端调用附加项。结果取自 {@code CLIENT_ATTACHMENT.get()}。
+     *
      * get consumer side attachment ( A --> B , in A side)
      *
      * @return context
@@ -172,6 +206,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取服务端调用附加项。结果取自 {@code SERVER_ATTACHMENT.get()}。
+     *
      * get provider side attachment from consumer ( A --> B , in B side)
      *
      * @return context
@@ -180,6 +216,9 @@ public class RpcContext {
         return SERVER_ATTACHMENT.get();
     }
 
+    /**
+     * 移除服务端上下文。通过 {@code rpcContextAttachment} 移除相应条目。
+     */
     public static void removeServerContext() {
         RpcContextAttachment rpcContextAttachment = RpcContext.getServerContext();
         for (String key : rpcContextAttachment.attachments.keySet()) {
@@ -187,15 +226,25 @@ public class RpcContext {
         }
     }
 
+    /**
+     * 返回字段 {@code remove}。
+     *
+     * @return 条件是否成立
+     */
     public boolean canRemove() {
         return remove;
     }
 
+    /**
+     * 将 {@code remove} 保存到字段 {@code remove}。
+     */
     public void clearAfterEachInvoke(boolean remove) {
         this.remove = remove;
     }
 
     /**
+     * 读取服务上下文。结果取自 {@code SERVICE_CONTEXT.get()}。
+     *
      * Using to pass environment parameters in the whole invocation. For example, `remotingApplicationName`,
      * `remoteAddress`, etc. {@link RpcServiceContext}
      *
@@ -205,20 +254,34 @@ public class RpcContext {
         return SERVICE_CONTEXT.get();
     }
 
+    /**
+     * 读取当前服务上下文。结果取自 {@code SERVICE_CONTEXT.getWithoutInitialize()}。
+     *
+     * @return 当前服务上下文
+     */
     public static RpcServiceContext getCurrentServiceContext() {
         return SERVICE_CONTEXT.getWithoutInitialize();
     }
 
+    /**
+     * 移除服务上下文。具体调用 {@code SERVICE_CONTEXT.remove()}。
+     */
     public static void removeServiceContext() {
         SERVICE_CONTEXT.remove();
     }
 
+    /**
+     * 移除客户端调用附加项。通过 {@code CLIENT_ATTACHMENT} 移除相应条目。
+     */
     public static void removeClientAttachment() {
         if (CLIENT_ATTACHMENT.get().canRemove()) {
             CLIENT_ATTACHMENT.remove();
         }
     }
 
+    /**
+     * 移除服务端调用附加项。通过 {@code SERVER_ATTACHMENT} 移除相应条目。
+     */
     public static void removeServerAttachment() {
         if (SERVER_ATTACHMENT.get().canRemove()) {
             SERVER_ATTACHMENT.remove();
@@ -226,6 +289,8 @@ public class RpcContext {
     }
 
     /**
+     * 移除上下文。通过 {@code CLIENT_ATTACHMENT} 移除相应条目。
+     *
      * customized for internal use.
      */
     public static void removeContext() {
@@ -242,6 +307,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取请求。结果取自 {@code SERVICE_CONTEXT.get().getRequest()}。
+     *
      * Get the request object of the underlying RPC protocol, e.g. HttpServletRequest
      *
      * @return null if the underlying protocol doesn't provide support for getting request
@@ -250,14 +317,23 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().getRequest();
     }
 
+    /**
+     * 设置请求。具体调用 {@code SERVICE_CONTEXT.get().setRequest(request)}。
+     *
+     * @param request 请求
+     */
     public void setRequest(Object request) {
         SERVICE_CONTEXT.get().setRequest(request);
     }
 
     /**
+     * 读取请求。结果取自 {@code SERVICE_CONTEXT.get().getRequest(clazz)}。
+     *
      * Get the request object of the underlying RPC protocol, e.g. HttpServletRequest
      *
      * @return null if the underlying protocol doesn't provide support for getting request or the request is not of the specified type
+     * @param <T> 此方法使用的类型参数
+     * @param clazz Java类型
      */
     @SuppressWarnings("unchecked")
     public <T> T getRequest(Class<T> clazz) {
@@ -265,6 +341,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取响应。结果取自 {@code SERVICE_CONTEXT.get().getResponse()}。
+     *
      * Get the response object of the underlying RPC protocol, e.g. HttpServletResponse
      *
      * @return null if the underlying protocol doesn't provide support for getting response
@@ -273,14 +351,23 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().getResponse();
     }
 
+    /**
+     * 设置响应。具体调用 {@code SERVICE_CONTEXT.get().setResponse(response)}。
+     *
+     * @param response 响应
+     */
     public void setResponse(Object response) {
         SERVICE_CONTEXT.get().setResponse(response);
     }
 
     /**
+     * 读取响应。结果取自 {@code SERVICE_CONTEXT.get().getResponse(clazz)}。
+     *
      * Get the response object of the underlying RPC protocol, e.g. HttpServletResponse
      *
      * @return null if the underlying protocol doesn't provide support for getting response or the response is not of the specified type
+     * @param <T> 此方法使用的类型参数
+     * @param clazz Java类型
      */
     @SuppressWarnings("unchecked")
     public <T> T getResponse(Class<T> clazz) {
@@ -288,6 +375,8 @@ public class RpcContext {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code SERVICE_CONTEXT.get().isProviderSide()}。
+     *
      * is provider side.
      *
      * @return provider side.
@@ -297,6 +386,8 @@ public class RpcContext {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code SERVICE_CONTEXT.get().isConsumerSide()}。
+     *
      * is consumer side.
      *
      * @return consumer side.
@@ -306,6 +397,8 @@ public class RpcContext {
     }
 
     /**
+     * 结果取自 {@code SERVICE_CONTEXT.get().getCompletableFuture()}。
+     *
      * get CompletableFuture.
      *
      * @param <T>
@@ -317,6 +410,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取异步结果。结果取自 {@code SERVICE_CONTEXT.get().getFuture()}。
+     *
      * get future.
      *
      * @param <T>
@@ -328,6 +423,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置异步结果。具体调用 {@code SERVICE_CONTEXT.get().setFuture(future)}。
+     *
      * set future.
      *
      * @param future
@@ -336,23 +433,45 @@ public class RpcContext {
         SERVICE_CONTEXT.get().setFuture(future);
     }
 
+    /**
+     * 读取URL集合。结果取自 {@code SERVICE_CONTEXT.get().getUrls()}。
+     *
+     * @return URL集合
+     */
     public List<URL> getUrls() {
         return SERVICE_CONTEXT.get().getUrls();
     }
 
+    /**
+     * 设置URL集合。具体调用 {@code SERVICE_CONTEXT.get().setUrls(urls)}。
+     *
+     * @param urls URL集合
+     */
     public void setUrls(List<URL> urls) {
         SERVICE_CONTEXT.get().setUrls(urls);
     }
 
+    /**
+     * 读取URL。结果取自 {@code SERVICE_CONTEXT.get().getUrl()}。
+     *
+     * @return URL
+     */
     public URL getUrl() {
         return SERVICE_CONTEXT.get().getUrl();
     }
 
+    /**
+     * 设置URL。具体调用 {@code SERVICE_CONTEXT.get().setUrl(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public void setUrl(URL url) {
         SERVICE_CONTEXT.get().setUrl(url);
     }
 
     /**
+     * 读取方法名。结果取自 {@code SERVICE_CONTEXT.get().getMethodName()}。
+     *
      * get method name.
      *
      * @return method name.
@@ -361,24 +480,40 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().getMethodName();
     }
 
+    /**
+     * 设置方法名。具体调用 {@code SERVICE_CONTEXT.get().setMethodName(methodName)}。
+     *
+     * @param methodName 方法名
+     */
     public void setMethodName(String methodName) {
         SERVICE_CONTEXT.get().setMethodName(methodName);
     }
 
     /**
+     * 读取方法的形参类型数组。结果取自 {@code SERVICE_CONTEXT.get().getParameterTypes()}。
+     *
      * get parameter types.
      *
      * @serial
+     * @return 方法的形参类型数组
      */
     public Class<?>[] getParameterTypes() {
         return SERVICE_CONTEXT.get().getParameterTypes();
     }
 
+    /**
+     * 设置方法的形参类型数组。
+     * 具体调用 {@code SERVICE_CONTEXT.get().setParameterTypes(parameterTypes)}。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     */
     public void setParameterTypes(Class<?>[] parameterTypes) {
         SERVICE_CONTEXT.get().setParameterTypes(parameterTypes);
     }
 
     /**
+     * 读取实参数组。结果取自 {@code SERVICE_CONTEXT.get().getArguments()}。
+     *
      * get arguments.
      *
      * @return arguments.
@@ -387,11 +522,18 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().getArguments();
     }
 
+    /**
+     * 设置实参数组。具体调用 {@code SERVICE_CONTEXT.get().setArguments(arguments)}。
+     *
+     * @param arguments 实参数组
+     */
     public void setArguments(Object[] arguments) {
         SERVICE_CONTEXT.get().setArguments(arguments);
     }
 
     /**
+     * 设置本地地址。结果取自 {@code SERVICE_CONTEXT.get().setLocalAddress(host, port)}。
+     *
      * set local address.
      *
      * @param host
@@ -403,6 +545,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取本地地址。结果取自 {@code SERVICE_CONTEXT.get().getLocalAddress()}。
+     *
      * get local address.
      *
      * @return local address
@@ -412,6 +556,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置本地地址。结果取自 {@code SERVICE_CONTEXT.get().setLocalAddress(address)}。
+     *
      * set local address.
      *
      * @param address
@@ -421,11 +567,18 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().setLocalAddress(address);
     }
 
+    /**
+     * 读取本地地址字符串。结果取自 {@code SERVICE_CONTEXT.get().getLocalAddressString()}。
+     *
+     * @return 本地地址字符串
+     */
     public String getLocalAddressString() {
         return SERVICE_CONTEXT.get().getLocalAddressString();
     }
 
     /**
+     * 读取本地主机名名称。结果取自 {@code SERVICE_CONTEXT.get().getLocalHostName()}。
+     *
      * get local host name.
      *
      * @return local host name
@@ -435,6 +588,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置对端地址。结果取自 {@code SERVICE_CONTEXT.get().setRemoteAddress(host, port)}。
+     *
      * set remote address.
      *
      * @param host
@@ -446,6 +601,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取对端地址。结果取自 {@code SERVICE_CONTEXT.get().getRemoteAddress()}。
+     *
      * get remote address.
      *
      * @return remote address
@@ -455,6 +612,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置对端地址。结果取自 {@code SERVICE_CONTEXT.get().setRemoteAddress(address)}。
+     *
      * set remote address.
      *
      * @param address
@@ -464,15 +623,28 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().setRemoteAddress(address);
     }
 
+    /**
+     * 读取远端应用名称。结果取自 {@code SERVICE_CONTEXT.get().getRemoteApplicationName()}。
+     *
+     * @return 远端应用名称
+     */
     public String getRemoteApplicationName() {
         return SERVICE_CONTEXT.get().getRemoteApplicationName();
     }
 
+    /**
+     * 设置远端应用名称。
+     * 结果取自 {@code SERVICE_CONTEXT.get().setRemoteApplicationName(remoteApplicationName)}。
+     *
+     * @param remoteApplicationName 远端应用名称
+     */
     public RpcContext setRemoteApplicationName(String remoteApplicationName) {
         return SERVICE_CONTEXT.get().setRemoteApplicationName(remoteApplicationName);
     }
 
     /**
+     * 读取远端地址字符串。结果取自 {@code SERVICE_CONTEXT.get().getRemoteAddressString()}。
+     *
      * get remote address string.
      *
      * @return remote address string.
@@ -482,6 +654,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取远端主机名名称。结果取自 {@code SERVICE_CONTEXT.get().getRemoteHostName()}。
+     *
      * get remote host name.
      *
      * @return remote host name
@@ -491,6 +665,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取本地主机名。结果取自 {@code SERVICE_CONTEXT.get().getLocalHost()}。
+     *
      * get local host.
      *
      * @return local host
@@ -500,6 +676,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取本地端口。结果取自 {@code SERVICE_CONTEXT.get().getLocalPort()}。
+     *
      * get local port.
      *
      * @return port
@@ -509,6 +687,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取对端主机号。结果取自 {@code SERVICE_CONTEXT.get().getRemoteHost()}。
+     *
      * get remote host.
      *
      * @return remote host
@@ -518,6 +698,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取对端端口。结果取自 {@code SERVICE_CONTEXT.get().getRemotePort()}。
+     *
      * get remote port.
      *
      * @return remote port
@@ -527,6 +709,9 @@ public class RpcContext {
     }
 
     /**
+     * 读取调用附加项。
+     * {@code StringUtils.isEmpty(client)} 成立时返回 {@code SERVER_ATTACHMENT.get().getAttachment(key)}。
+     *
      * also see {@link #getObjectAttachment(String)}.
      *
      * @param key
@@ -541,6 +726,9 @@ public class RpcContext {
     }
 
     /**
+     * 读取对象调用附加项。
+     * 客户端为空时返回 {@code SERVER_ATTACHMENT.get().getObjectAttachment(key)}。
+     *
      * get attachment.
      *
      * @param key
@@ -556,6 +744,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置调用附加项。结果取自 {@code setObjectAttachment(key, value)}。
+     *
      * set attachment.
      *
      * @param key
@@ -566,10 +756,22 @@ public class RpcContext {
         return setObjectAttachment(key, value);
     }
 
+    /**
+     * 设置调用附加项。结果取自 {@code setObjectAttachment(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     */
     public RpcContext setAttachment(String key, Object value) {
         return setObjectAttachment(key, value);
     }
 
+    /**
+     * 设置对象调用附加项。
+     *
+     * @param key 键
+     * @param value 值
+     */
     @Experimental("Experiment api for supporting Object transmission")
     public RpcContext setObjectAttachment(String key, Object value) {
         // TODO compatible with previous
@@ -578,6 +780,8 @@ public class RpcContext {
     }
 
     /**
+     * 移除调用附加项。
+     *
      * remove attachment.
      *
      * @param key
@@ -589,6 +793,8 @@ public class RpcContext {
     }
 
     /**
+     * 新建并返回 {@code AttachmentsAdapter.ObjectToStringMap}。读取调用附加信息。
+     *
      * get attachments.
      *
      * @return attachments
@@ -599,6 +805,8 @@ public class RpcContext {
     }
 
     /**
+     * 读取对象调用附加信息。相关处理委托给 {@code result.putAll}。
+     *
      * get attachments.
      *
      * @return attachments
@@ -616,6 +824,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置调用附加信息。
+     *
      * set attachments
      *
      * @param attachment
@@ -630,6 +840,8 @@ public class RpcContext {
     }
 
     /**
+     * 设置对象调用附加信息。
+     *
      * set attachments
      *
      * @param attachment
@@ -644,11 +856,16 @@ public class RpcContext {
         return this;
     }
 
+    /**
+     * 清除调用附加信息。具体调用 {@code CLIENT_ATTACHMENT.get().attachments.clear()}。
+     */
     public void clearAttachments() {
         CLIENT_ATTACHMENT.get().attachments.clear();
     }
 
     /**
+     * 结果取自 {@code CLIENT_ATTACHMENT.get().get()}。
+     *
      * get values.
      *
      * @return values
@@ -659,6 +876,8 @@ public class RpcContext {
     }
 
     /**
+     * 返回路径中使用 {@code this} 作为结果。
+     *
      * set value.
      *
      * @param key
@@ -672,6 +891,8 @@ public class RpcContext {
     }
 
     /**
+     * 返回路径中使用 {@code this} 作为结果。
+     *
      * remove value.
      *
      * @param key
@@ -684,6 +905,8 @@ public class RpcContext {
     }
 
     /**
+     * 结果取自 {@code CLIENT_ATTACHMENT.get().get(key)}。
+     *
      * get value.
      *
      * @param key
@@ -695,7 +918,10 @@ public class RpcContext {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code SERVICE_CONTEXT.get().isServerSide()}。
+     *
      * @deprecated Replace to isProviderSide()
+     * @return 条件是否成立
      */
     @Deprecated
     public boolean isServerSide() {
@@ -703,7 +929,10 @@ public class RpcContext {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code SERVICE_CONTEXT.get().isClientSide()}。
+     *
      * @deprecated Replace to isConsumerSide()
+     * @return 条件是否成立
      */
     @Deprecated
     public boolean isClientSide() {
@@ -711,7 +940,10 @@ public class RpcContext {
     }
 
     /**
+     * 读取候选调用器集合。结果取自 {@code SERVICE_CONTEXT.get().getInvokers()}。
+     *
      * @deprecated Replace to getUrls()
+     * @return 候选调用器集合
      */
     @Deprecated
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -719,39 +951,63 @@ public class RpcContext {
         return SERVICE_CONTEXT.get().getInvokers();
     }
 
+    /**
+     * 设置候选调用器集合。结果取自 {@code SERVICE_CONTEXT.get().setInvokers(invokers)}。
+     *
+     * @param invokers 候选调用器集合
+     */
     public RpcContext setInvokers(List<Invoker<?>> invokers) {
         return SERVICE_CONTEXT.get().setInvokers(invokers);
     }
 
     /**
+     * 读取调用器。结果取自 {@code SERVICE_CONTEXT.get().getInvoker()}。
+     *
      * @deprecated Replace to getUrl()
+     * @return 用于执行目标调用的 Invoker
      */
     @Deprecated
     public Invoker<?> getInvoker() {
         return SERVICE_CONTEXT.get().getInvoker();
     }
 
+    /**
+     * 设置调用器。结果取自 {@code SERVICE_CONTEXT.get().setInvoker(invoker)}。
+     *
+     * @param invoker 调用器
+     */
     public RpcContext setInvoker(Invoker<?> invoker) {
         return SERVICE_CONTEXT.get().setInvoker(invoker);
     }
 
     /**
+     * 读取本次调用描述。结果取自 {@code SERVICE_CONTEXT.get().getInvocation()}。
+     *
      * @deprecated Replace to getMethodName(), getParameterTypes(), getArguments()
+     * @return 本次调用描述
      */
     @Deprecated
     public Invocation getInvocation() {
         return SERVICE_CONTEXT.get().getInvocation();
     }
 
+    /**
+     * 设置本次调用描述。结果取自 {@code SERVICE_CONTEXT.get().setInvocation(invocation)}。
+     *
+     * @param invocation 本次调用描述
+     */
     public RpcContext setInvocation(Invocation invocation) {
         return SERVICE_CONTEXT.get().setInvocation(invocation);
     }
 
     /**
+     * 结果取自 {@code SERVICE_CONTEXT.get().asyncCall(callable)}。
+     *
      * Async invocation. Timeout will be handled even if <code>Future.get()</code> is not called.
      *
      * @param callable
      * @return get the return result from <code>future.get()</code>
+     * @param <T> 此方法使用的类型参数
      */
     @SuppressWarnings("unchecked")
     public <T> CompletableFuture<T> asyncCall(Callable<T> callable) {
@@ -759,6 +1015,8 @@ public class RpcContext {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code SERVICE_CONTEXT.get().asyncCall(runnable)}。
+     *
      * one way async call, send request only, and result is not required
      *
      * @param runnable
@@ -768,6 +1026,8 @@ public class RpcContext {
     }
 
     /**
+     * 启动异步。结果取自 {@code RpcContextAttachment.startAsync()}。
+     *
      * @return
      * @throws IllegalStateException
      */
@@ -776,79 +1036,161 @@ public class RpcContext {
         return RpcContextAttachment.startAsync();
     }
 
+    /**
+     * 设置异步上下文。
+     * 具体调用 {@code SERVER_ATTACHMENT.get().setAsyncContext(asyncContext)}。
+     *
+     * @param asyncContext 异步上下文
+     */
     protected void setAsyncContext(AsyncContext asyncContext) {
         SERVER_ATTACHMENT.get().setAsyncContext(asyncContext);
     }
 
+    /**
+     * 判断异步已启动条件是否成立。判定条件为 {@code SERVER_ATTACHMENT.get().isAsyncStarted()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isAsyncStarted() {
         return SERVER_ATTACHMENT.get().isAsyncStarted();
     }
 
+    /**
+     * 停止异步。判定条件为 {@code SERVER_ATTACHMENT.get().stopAsync()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean stopAsync() {
         return SERVER_ATTACHMENT.get().stopAsync();
     }
 
+    /**
+     * 读取异步上下文。结果取自 {@code SERVER_ATTACHMENT.get().getAsyncContext()}。
+     *
+     * @return 异步上下文
+     */
     public AsyncContext getAsyncContext() {
         return SERVER_ATTACHMENT.get().getAsyncContext();
     }
 
+    /**
+     * 读取分组。结果取自 {@code SERVICE_CONTEXT.get().getGroup()}。
+     *
+     * @return 分组
+     */
     public String getGroup() {
         return SERVICE_CONTEXT.get().getGroup();
     }
 
+    /**
+     * 读取版本。结果取自 {@code SERVICE_CONTEXT.get().getVersion()}。
+     *
+     * @return 版本
+     */
     public String getVersion() {
         return SERVICE_CONTEXT.get().getVersion();
     }
 
+    /**
+     * 读取接口全名。结果取自 {@code SERVICE_CONTEXT.get().getInterfaceName()}。
+     *
+     * @return 接口全名
+     */
     public String getInterfaceName() {
         return SERVICE_CONTEXT.get().getInterfaceName();
     }
 
+    /**
+     * 读取协议。结果取自 {@code SERVICE_CONTEXT.get().getProtocol()}。
+     *
+     * @return 协议
+     */
     public String getProtocol() {
         return SERVICE_CONTEXT.get().getProtocol();
     }
 
+    /**
+     * 读取服务键。结果取自 {@code SERVICE_CONTEXT.get().getServiceKey()}。
+     *
+     * @return 服务键
+     */
     public String getServiceKey() {
         return SERVICE_CONTEXT.get().getServiceKey();
     }
 
+    /**
+     * 读取带协议的服务键。结果取自 {@code SERVICE_CONTEXT.get().getProtocolServiceKey()}。
+     *
+     * @return 带协议的服务键
+     */
     public String getProtocolServiceKey() {
         return SERVICE_CONTEXT.get().getProtocolServiceKey();
     }
 
+    /**
+     * 读取消费者URL。结果取自 {@code SERVICE_CONTEXT.get().getConsumerUrl()}。
+     *
+     * @return 消费者URL
+     */
     public URL getConsumerUrl() {
         return SERVICE_CONTEXT.get().getConsumerUrl();
     }
 
+    /**
+     * 设置消费者URL。具体调用 {@code SERVICE_CONTEXT.get().setConsumerUrl(consumerUrl)}。
+     *
+     * @param consumerUrl 消费者URL
+     */
     public void setConsumerUrl(URL consumerUrl) {
         SERVICE_CONTEXT.get().setConsumerUrl(consumerUrl);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code RpcServiceContext.getServiceContext().setConsumerUrl(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Deprecated
     public static void setRpcContext(URL url) {
         RpcServiceContext.getServiceContext().setConsumerUrl(url);
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.removeContext}。
+     */
     protected static RestoreContext clearAndStoreContext() {
         RestoreContext restoreContext = new RestoreContext();
         RpcContext.removeContext();
         return restoreContext;
     }
 
+    /**
+     * 新建并返回 {@code RestoreContext}。
+     */
     protected static RestoreContext storeContext() {
         return new RestoreContext();
     }
 
+    /**
+     * 新建并返回 {@code RestoreServiceContext}。
+     */
     public static RestoreServiceContext storeServiceContext() {
         return new RestoreServiceContext();
     }
 
+    /**
+     * 相关处理委托给 {@code restoreServiceContext.restore}。
+     */
     public static void restoreServiceContext(RestoreServiceContext restoreServiceContext) {
         if (restoreServiceContext != null) {
             restoreServiceContext.restore();
         }
     }
 
+    /**
+     * 相关处理委托给 {@code restoreContext.restore}。
+     */
     protected static void restoreContext(RestoreContext restoreContext) {
         if (restoreContext != null) {
             restoreContext.restore();
@@ -856,15 +1198,29 @@ public class RpcContext {
     }
 
     /**
+     * 保存RPC 调用所需的服务上下文、客户端调用附加项、服务端调用附加项。
+     *
      * Used to temporarily store and restore all kinds of contexts of current thread.
      */
     public static class RestoreContext {
+        /** 服务上下文。 */
         private final RpcServiceContext serviceContext;
+
+        /** 客户端调用附加项。 */
         private final RpcContextAttachment clientAttachment;
+
+        /** 服务端调用附加项。 */
         private final RpcContextAttachment serverAttachment;
+
+        /** 客户端响应本地。 */
         private final RpcContextAttachment clientResponseLocal;
+
+        /** 服务端响应本地。 */
         private final RpcContextAttachment serverResponseLocal;
 
+        /**
+         * 初始化 {@code RestoreContext}。
+         */
         public RestoreContext() {
             serviceContext = getServiceContext().copyOf(false);
             clientAttachment = getClientAttachment().copyOf(false);
@@ -873,6 +1229,9 @@ public class RpcContext {
             serverResponseLocal = getServerResponseContext().copyOf(false);
         }
 
+        /**
+         * 相关处理委托给 {@code SERVICE_CONTEXT.set}。
+         */
         public void restore() {
             if (serviceContext != null) {
                 SERVICE_CONTEXT.set(serviceContext);
@@ -902,9 +1261,16 @@ public class RpcContext {
         }
     }
 
+    /**
+     * 保存RPC 调用所需的服务上下文。
+     */
     public static class RestoreServiceContext {
+        /** 服务上下文。 */
         private final RpcServiceContext serviceContext;
 
+        /**
+         * 初始化 {@code RestoreServiceContext}。相关处理委托给 {@code originContext.copyOf}。
+         */
         public RestoreServiceContext() {
             RpcServiceContext originContext = getCurrentServiceContext();
             if (originContext == null) {
@@ -914,6 +1280,9 @@ public class RpcContext {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code SERVICE_CONTEXT.set}。
+         */
         protected void restore() {
             if (serviceContext != null) {
                 SERVICE_CONTEXT.set(serviceContext);

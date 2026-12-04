@@ -57,19 +57,30 @@ import static org.apache.dubbo.config.Constants.SERVER_THREAD_POOL_NAME;
 import static org.apache.dubbo.rpc.Constants.ASYNC_KEY;
 
 /**
+ * 同 JVM 服务调用中的 {@code InjvmInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.AbstractInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * InjvmInvoker
  */
 public class InjvmInvoker<T> extends AbstractInvoker<T> {
 
+    /** 键。 */
     private final String key;
 
+    /** 导出句柄映射表的索引，映射类型为 {@code Map<String, Exporter<?>>}。 */
     private final Map<String, Exporter<?>> exporterMap;
 
+    /** 导出句柄。 */
     private volatile Exporter<?> exporter = null;
+
+    /** 消费者URL。 */
     private volatile URL consumerUrl = null;
 
+    /** 执行器仓库。 */
     private final ExecutorRepository executorRepository;
 
+    /** 在 {@link #recreateInvocation} 中通过 {@code copy} 访问的 {@code ParamDeepCopyUtil}。 */
     private final ParamDeepCopyUtil paramDeepCopyUtil;
 
     private final boolean shouldIgnoreSameModule;
@@ -77,6 +88,14 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
     private static final boolean setFutureWhenSync = Boolean.parseBoolean(SystemPropertyConfigUtils.getSystemProperty(
             CommonConstants.ThirdPartyProperty.SET_FUTURE_IN_SYNC_MODE, "true"));
 
+    /**
+     * 构造时保存键、导出句柄映射表。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @param key 键
+     * @param exporterMap 导出句柄映射表
+     */
     InjvmInvoker(Class<T> type, URL url, String key, Map<String, Exporter<?>> exporterMap) {
         super(type, url);
         this.key = key;
@@ -88,6 +107,11 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
         this.shouldIgnoreSameModule = url.getParameter(CommonConstants.INJVM_IGNORE_SAME_MODULE_KEY, false);
     }
 
+    /**
+     * 判断可用状态条件是否成立。导出句柄为空时返回 {@code false}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         InjvmExporter<?> exporter = (InjvmExporter<?>) exporterMap.get(key);
@@ -98,6 +122,12 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
         }
     }
 
+    /**
+     * 内部调用 {@link #recreateInvocation}。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#doInvoke
+     */
     @Override
     public Result doInvoke(Invocation invocation) throws Throwable {
         if (exporter == null) {
@@ -213,6 +243,13 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
         }
     }
 
+    /**
+     * 读取返回类型。相关处理委托给 {@code consumerServiceModel.getServiceModel}。
+     *
+     * @param consumerServiceModel 消费者服务模型
+     * @param methodName 方法名
+     * @return 返回类型
+     */
     private Class<?> getReturnType(ServiceModel consumerServiceModel, String methodName, String desc) {
         MethodDescriptor consumerMethod = consumerServiceModel.getServiceModel().getMethod(methodName, desc);
         if (consumerMethod != null) {
@@ -224,6 +261,12 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
         return null;
     }
 
+    /**
+     * 提供者服务模型为空时返回 {@code invocation}。内部调用 {@link #isSkipCopy}。
+     *
+     * @param invocation 本次调用描述
+     * @param invoker 调用器
+     */
     private Invocation recreateInvocation(Invocation invocation, Invoker<?> invoker, String desc) {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();
 
@@ -295,6 +338,13 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
         }
     }
 
+    /**
+     * 提供者服务模型为空时返回 {@code true}。相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invocation 本次调用描述
+     * @param invoker 调用器
+     * @return 条件是否成立
+     */
     private boolean isSkipCopy(Invocation invocation, Invoker<?> invoker) {
         ServiceModel providerServiceModel = invoker.getUrl().getServiceModel();
 
@@ -313,6 +363,13 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
                 || shouldSkip;
     }
 
+    /**
+     * {@code isSkipCopy(invocation, invoker)} 成立时返回 {@code originValue}。
+     * 内部调用 {@link #isSkipCopy}。
+     *
+     * @param invocation 本次调用描述
+     * @param invoker 调用器
+     */
     private Object rebuildValue(Invocation invocation, Invoker<?> invoker, Object originValue) {
         if (isSkipCopy(invocation, invoker)) {
             return originValue;
@@ -347,6 +404,14 @@ public class InjvmInvoker<T> extends AbstractInvoker<T> {
         }
     }
 
+    /**
+     * 判断异步条件是否成立。
+     * {@code localUrl.hasParameter(ASYNC_KEY)} 成立时返回 {@code localUrl.getParameter(ASYNC_KEY, false)}。
+     *
+     * @param remoteUrl 远端URL
+     * @param localUrl 本地URL
+     * @return 条件是否成立
+     */
     private boolean isAsync(URL remoteUrl, URL localUrl) {
         if (localUrl.hasParameter(ASYNC_KEY)) {
             return localUrl.getParameter(ASYNC_KEY, false);

@@ -17,11 +17,15 @@
 package org.apache.dubbo.config.integration;
 
 /**
+ * {@code Integration} 的测试。
+ *
  * The interface for integration testcases.
  */
 public interface IntegrationTest {
 
     /**
+     * 测试服务的 {@code integrate} 契约。
+     *
      * Run the integration testcases.
      */
     void integrate();

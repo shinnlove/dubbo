@@ -56,6 +56,9 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableSet;
 import static org.apache.dubbo.common.utils.ArrayUtils.isEmpty;
 
+/**
+ * 框架公共工具中的 {@code ReflectUtils}。可从 {@code resolveTypes} 查看具体处理。
+ */
 public final class ReflectUtils {
 
     /**
@@ -131,6 +134,7 @@ public final class ReflectUtils {
     public static final Pattern IS_HAS_CAN_METHOD_DESC_PATTERN =
             Pattern.compile("(?:is|has|can)([A-Z][_a-zA-Z0-9]*)\\(\\)Z");
 
+    /** {@code primitiveDefaults}的索引，映射类型为 {@code Map<Class<?>, Object>}。 */
     private static Map<Class<?>, Object> primitiveDefaults = new HashMap<>();
 
     static {
@@ -147,6 +151,11 @@ public final class ReflectUtils {
 
     private ReflectUtils() {}
 
+    /**
+     * 其中判断基本类型条件是否成立的步骤交给 {@link #isPrimitive}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isPrimitives(Class<?> cls) {
         while (cls.isArray()) {
             cls = cls.getComponentType();
@@ -154,6 +163,11 @@ public final class ReflectUtils {
         return isPrimitive(cls);
     }
 
+    /**
+     * 判断基本类型条件是否成立。相关处理委托给 {@code cls.isPrimitive}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isPrimitive(Class<?> cls) {
         return cls.isPrimitive()
                 || cls == String.class
@@ -163,6 +177,11 @@ public final class ReflectUtils {
                 || Date.class.isAssignableFrom(cls);
     }
 
+    /**
+     * 返回路径中使用 {@code c} 作为结果。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<?> getBoxedClass(Class<?> c) {
         if (c == int.class) {
             c = Integer.class;
@@ -185,6 +204,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * {@code o}为空时返回 {@code !pt}。内部调用 {@link #getBoxedClass}。
+     *
      * is compatible.
      *
      * @param c class.
@@ -205,6 +226,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * {@code len != os.length} 成立时返回 {@code false}。
+     *
      * is compatible.
      *
      * @param cs class array.
@@ -227,6 +250,11 @@ public final class ReflectUtils {
         return true;
     }
 
+    /**
+     * 读取代码基础。{@code cls}为空时返回 {@code null}。
+     *
+     * @return 代码基础
+     */
     public static String getCodeBase(Class<?> cls) {
         if (cls == null) {
             return null;
@@ -247,6 +275,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 读取名称。相关处理委托给 {@code c.isArray}。
+     *
      * get name.
      * java.lang.Object[][].class => "java.lang.Object[][]"
      *
@@ -266,10 +296,20 @@ public final class ReflectUtils {
         return c.getName();
     }
 
+    /**
+     * 读取泛化调用标记类。结果取自 {@code getGenericClass(cls, 0)}。
+     *
+     * @return 泛化调用标记类
+     */
     public static Class<?> getGenericClass(Class<?> cls) {
         return getGenericClass(cls, 0);
     }
 
+    /**
+     * 读取泛化调用标记类。相关处理委托给 {@code cls.getGenericInterfaces}。
+     *
+     * @return 泛化调用标记类
+     */
     public static Class<?> getGenericClass(Class<?> cls, int i) {
         try {
             ParameterizedType parameterizedType = ((ParameterizedType) cls.getGenericInterfaces()[0]);
@@ -296,6 +336,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 读取名称。相关处理委托给 {@code ret.append}。
+     *
      * get method name.
      * "void do(int)", "void do()", "int do(java.lang.String,boolean)"
      *
@@ -317,6 +359,12 @@ public final class ReflectUtils {
         return ret.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code sb.append}。
+     *
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     */
     public static String getSignature(String methodName, Class<?>[] parameterTypes) {
         StringBuilder sb = new StringBuilder(methodName);
         sb.append('(');
@@ -336,6 +384,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 读取名称。相关处理委托给 {@code c.getParameterTypes}。
+     *
      * get constructor name.
      * "()", "(java.lang.String,int)"
      *
@@ -356,6 +406,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code c.isArray}。
+     *
      * get class desc.
      * boolean[].class => "[Z"
      * Object.class => "Ljava/lang/Object;"
@@ -402,6 +454,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * {@code cs.length == 0} 成立时返回 {@code ""}。相关处理委托给 {@code sb.append}。
+     *
      * get class array desc.
      * [int.class, boolean[].class, Object.class] => "I[ZLjava/lang/Object;"
      *
@@ -422,6 +476,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code m.getParameterTypes}。
+     *
      * get method desc.
      * int do(int arg1) => "do(I)I"
      * void do(String arg1,boolean arg2) => "do(Ljava/lang/String;Z)V"
@@ -439,6 +495,9 @@ public final class ReflectUtils {
         return ret.toString();
     }
 
+    /**
+     * 内部调用 {@code getDesc}。
+     */
     public static String[] getDescArray(final Method m) {
         Class<?>[] parameterTypes = m.getParameterTypes();
         String[] arr = new String[parameterTypes.length];
@@ -450,6 +509,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code c.getParameterTypes}。
+     *
      * get constructor desc.
      * "()V", "(Ljava/lang/String;I)V"
      *
@@ -467,6 +528,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 内部调用 {@code getDesc}。
+     *
      * get method desc.
      * "(I)I", "()V", "(Ljava/lang/String;Z)V"
      *
@@ -485,6 +548,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code c.isArray}。
+     *
      * get class desc.
      * Object.class => "Ljava/lang/Object;"
      * boolean[].class => "[Z"
@@ -528,6 +593,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code m.getParameterTypes}。
+     *
      * get method desc.
      * "do(I)I", "do()V", "do(Ljava/lang/String;Z)V"
      *
@@ -545,6 +612,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code c.getParameterTypes}。
+     *
      * get constructor desc.
      * "()V", "(Ljava/lang/String;I)V"
      *
@@ -562,6 +631,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 内部调用 {@code getDesc}。
+     *
      * get method desc.
      * "(I)I", "()V", "(Ljava/lang/String;Z)V".
      *
@@ -580,6 +651,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code name.indexOf}。
+     *
      * name to desc.
      * java.util.Map[][] => "[[Ljava/util/Map;"
      *
@@ -621,6 +694,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code desc.lastIndexOf}。
+     *
      * desc to name.
      * "[[I" => "int[][]"
      *
@@ -680,6 +755,12 @@ public final class ReflectUtils {
         return sb.toString();
     }
 
+    /**
+     * 内部调用 {@code name2class}。
+     *
+     * @param name 名称
+     * @return 对应的 Java 类型
+     */
     public static Class<?> forName(String name) {
         try {
             return name2class(name);
@@ -688,6 +769,12 @@ public final class ReflectUtils {
         }
     }
 
+    /**
+     * 内部调用 {@code name2class}。
+     *
+     * @param name 名称
+     * @return 对应的 Java 类型
+     */
     public static Class<?> forName(ClassLoader cl, String name) {
         try {
             return name2class(cl, name);
@@ -697,6 +784,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 结果取自 {@code name2class(ClassUtils.getClassLoader(), name)}。
+     *
      * name to class.
      * "boolean" => boolean.class
      * "java.util.Map[][]" => java.util.Map[][].class
@@ -709,6 +798,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code name.indexOf}。
+     *
      * name to class.
      * "boolean" => boolean.class
      * "java.util.Map[][]" => java.util.Map[][].class
@@ -789,6 +880,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 结果取自 {@code desc2class(ClassUtils.getClassLoader(), desc)}。
+     *
      * desc to class.
      * "[Z" => boolean[].class
      * "[[Ljava/util/Map;" => java.util.Map[][].class
@@ -802,6 +895,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code desc.charAt}。
+     *
      * desc to class.
      * "[Z" => boolean[].class
      * "[[Ljava/util/Map;" => java.util.Map[][].class
@@ -850,6 +945,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 相关处理委托给 {@code ClassUtils.getClassLoader}。
+     *
      * get class array instance.
      *
      * @param desc desc.
@@ -862,6 +959,9 @@ public final class ReflectUtils {
     }
 
     /**
+     * {@code desc.length() == 0} 成立时返回 {@code EMPTY_CLASS_ARRAY}。
+     * 内部调用 {@code desc2class}。
+     *
      * get class array instance.
      *
      * @param cl   ClassLoader instance.
@@ -883,6 +983,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 通过 {@code found} 追加条目。
+     *
      * Find method from method signature
      *
      * @param clazz      Target class to find method
@@ -892,6 +994,7 @@ public final class ReflectUtils {
      * @throws ClassNotFoundException
      * @throws IllegalStateException  when multiple methods are found (overridden method when parameter info is not provided)
      * @deprecated Recommend {@link MethodUtils#findMethod(Class, String, Class[])}
+     * @param parameterTypes 方法的形参类型数组
      */
     @Deprecated
     public static Method findMethodByMethodSignature(Class<?> clazz, String methodName, String[] parameterTypes)
@@ -925,6 +1028,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 结果取自 {@code findMethodByMethodSignature(clazz, methodName, null)}。
+     *
      * @param clazz      Target class to find method
      * @param methodName Method signature, e.g.: method1(int, String). It is allowed to provide method name only, e.g.: method2
      * @return target method
@@ -939,6 +1044,12 @@ public final class ReflectUtils {
         return findMethodByMethodSignature(clazz, methodName, null);
     }
 
+    /**
+     * 相关处理委托给 {@code clazz.getConstructor}。
+     *
+     * @param clazz Java类型
+     * @param paramType 参数类型
+     */
     public static Constructor<?> findConstructor(Class<?> clazz, Class<?> paramType) throws NoSuchMethodException {
         Constructor<?> targetConstructor;
         try {
@@ -962,6 +1073,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 判断实例条件是否成立。相关处理委托给 {@code clazz.getSuperclass}。
+     *
      * Check if one object is the implementation for a given interface.
      * <p>
      * This method will not trigger classloading for the given interface, therefore it will not lead to error when
@@ -985,10 +1098,24 @@ public final class ReflectUtils {
         return false;
     }
 
+    /**
+     * 读取空值对象。结果取自 {@code getEmptyObject(returnType, new HashMap<>(), 0)}。
+     *
+     * @param returnType 返回类型
+     * @return 空值对象
+     */
     public static Object getEmptyObject(Class<?> returnType) {
         return getEmptyObject(returnType, new HashMap<>(), 0);
     }
 
+    /**
+     * 读取空值对象。{@code level > 2} 成立时返回 {@code null}。
+     *
+     * @param returnType 返回类型
+     * @param emptyInstances 空值实例集合
+     * @param level 级别
+     * @return 空值对象
+     */
     private static Object getEmptyObject(Class<?> returnType, Map<Class<?>, Object> emptyInstances, int level) {
         if (level > 2) {
             return null;
@@ -1071,6 +1198,10 @@ public final class ReflectUtils {
         }
     }
 
+    /**
+     * {@code m.getReturnType().isPrimitive()} 成立时返回 {@code primitiveDefaults.get(m.getReturnType())}。
+     * 相关处理委托给 {@code m.getReturnType}。
+     */
     public static Object defaultReturn(Method m) {
         if (m.getReturnType().isPrimitive()) {
             return primitiveDefaults.get(m.getReturnType());
@@ -1079,6 +1210,12 @@ public final class ReflectUtils {
         }
     }
 
+    /**
+     * {@code classType != null && classType.isPrimitive()} 成立时返回 {@code primitiveDefaults.get(classType)}。
+     * 相关处理委托给 {@code classType.isPrimitive}。
+     *
+     * @param classType 类类型
+     */
     public static Object defaultReturn(Class<?> classType) {
         if (classType != null && classType.isPrimitive()) {
             return primitiveDefaults.get(classType);
@@ -1087,6 +1224,12 @@ public final class ReflectUtils {
         }
     }
 
+    /**
+     * 判断Bean对象属性读方法条件是否成立。相关处理委托给 {@code Modifier.isPublic}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     public static boolean isBeanPropertyReadMethod(Method method) {
         return method != null
                 && Modifier.isPublic(method.getModifiers())
@@ -1099,6 +1242,11 @@ public final class ReflectUtils {
                                 && method.getName().length() > 2));
     }
 
+    /**
+     * 其中判断Bean对象属性读方法条件是否成立的步骤交给 {@link #isBeanPropertyReadMethod}。
+     *
+     * @param method 方法
+     */
     public static String getPropertyNameFromBeanReadMethod(Method method) {
         if (isBeanPropertyReadMethod(method)) {
             if (method.getName().startsWith("get")) {
@@ -1113,6 +1261,12 @@ public final class ReflectUtils {
         return null;
     }
 
+    /**
+     * 判断Bean对象属性写方法条件是否成立。相关处理委托给 {@code Modifier.isPublic}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     public static boolean isBeanPropertyWriteMethod(Method method) {
         return method != null
                 && Modifier.isPublic(method.getModifiers())
@@ -1123,6 +1277,11 @@ public final class ReflectUtils {
                 && method.getName().length() > 3;
     }
 
+    /**
+     * 其中判断Bean对象属性写方法条件是否成立的步骤交给 {@link #isBeanPropertyWriteMethod}。
+     *
+     * @param method 方法
+     */
     public static String getPropertyNameFromBeanWriteMethod(Method method) {
         if (isBeanPropertyWriteMethod(method)) {
             return method.getName().substring(3, 4).toLowerCase()
@@ -1131,6 +1290,12 @@ public final class ReflectUtils {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code Modifier.isPublic}。
+     *
+     * @param field 字段
+     * @return 条件是否成立
+     */
     public static boolean isPublicInstanceField(Field field) {
         return Modifier.isPublic(field.getModifiers())
                 && !Modifier.isStatic(field.getModifiers())
@@ -1138,6 +1303,11 @@ public final class ReflectUtils {
                 && !field.isSynthetic();
     }
 
+    /**
+     * 读取Bean对象属性字段集合。相关处理委托给 {@code field.setAccessible}。
+     *
+     * @return Bean对象属性字段集合
+     */
     public static Map<String, Field> getBeanPropertyFields(Class cl) {
         Map<String, Field> properties = new HashMap<>();
         for (; cl != null; cl = cl.getSuperclass()) {
@@ -1156,6 +1326,12 @@ public final class ReflectUtils {
         return properties;
     }
 
+    /**
+     * 读取Bean对象属性读方法集合。
+     * 其中判断Bean对象属性读方法条件是否成立的步骤交给 {@link #isBeanPropertyReadMethod}。
+     *
+     * @return Bean对象属性读方法集合
+     */
     public static Map<String, Method> getBeanPropertyReadMethods(Class cl) {
         Map<String, Method> properties = new HashMap<>();
         for (; cl != null; cl = cl.getSuperclass()) {
@@ -1172,6 +1348,12 @@ public final class ReflectUtils {
         return properties;
     }
 
+    /**
+     * 读取返回类型集合。相关处理委托给 {@code method.getReturnType}。
+     *
+     * @param method 方法
+     * @return 返回类型集合
+     */
     public static Type[] getReturnTypes(Method method) {
         Class<?> returnType = method.getReturnType();
         Type genericReturnType = method.getGenericReturnType();
@@ -1197,6 +1379,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 通过 {@code genericTypes} 追加条目。
+     *
      * Find the {@link Set} of {@link ParameterizedType}
      *
      * @param sourceClass the source {@link Class class}
@@ -1225,6 +1409,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 来源类为空时返回 {@code Collections.emptySet()}。通过 {@code hierarchicalTypes} 追加条目。
+     *
      * Find the hierarchical types from the source {@link Class class} by specified {@link Class type}.
      *
      * @param sourceClass the source {@link Class class}
@@ -1251,6 +1437,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 读取属性。相关处理委托给 {@code Introspector.getBeanInfo}。
+     *
      * Get the value from the specified bean and its getter method.
      *
      * @param bean       the bean instance
@@ -1285,6 +1473,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 检查当前对象是否包含方法。相关处理委托给 {@code Introspector.getBeanInfo}。
+     *
      * Check target bean class whether has specify method
      * @param beanClass
      * @param methodName
@@ -1304,6 +1494,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 解析类型集合。{@code isEmpty(values)} 成立时返回 {@code EMPTY_CLASS_ARRAY}。
+     *
      * Resolve the types of the specified values
      *
      * @param values the values
@@ -1328,6 +1520,12 @@ public final class ReflectUtils {
         return types;
     }
 
+    /**
+     * 相关处理委托给 {@code clazz.getDeclaredConstructor}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     public static boolean checkZeroArgConstructor(Class clazz) {
         try {
             clazz.getDeclaredConstructor();
@@ -1337,11 +1535,20 @@ public final class ReflectUtils {
         }
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code clazz.getName().startsWith("java.") || clazz.getName().startsWith("javax.")}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     public static boolean isJdk(Class clazz) {
         return clazz.getName().startsWith("java.") || clazz.getName().startsWith("javax.");
     }
 
     /**
+     * 相关处理委托给 {@code method.setAccessible}。
+     *
      * Copy from org.springframework.util.ReflectionUtils.
      * Make the given method accessible, explicitly setting it accessible if
      * necessary. The {@code setAccessible(true)} method is only called
@@ -1360,6 +1567,8 @@ public final class ReflectUtils {
     }
 
     /**
+     * 通过 {@code fieldNames} 追加条目。
+     *
      * Get all field names of target type
      * @param type
      * @return
@@ -1380,6 +1589,13 @@ public final class ReflectUtils {
         return fieldNames;
     }
 
+    /**
+     * 读取字段值。对象为空时抛出 {@code IllegalArgumentException}。
+     *
+     * @param obj 对象
+     * @param fieldName 字段名称
+     * @return 字段值
+     */
     public static <T> T getFieldValue(Object obj, String fieldName) throws RuntimeException {
         if (obj == null) {
             throw new IllegalArgumentException("object is null");

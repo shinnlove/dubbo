@@ -38,22 +38,41 @@ import org.apache.dubbo.rpc.protocol.tri.TripleProtocol;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAILED_LOAD_METADATA;
 import static org.apache.dubbo.metadata.util.MetadataServiceVersionUtils.toV2;
 
+/**
+ * 应用实例元数据中的 {@code MetadataServiceDelegationV2}。
+ * 承接 {@link org.apache.dubbo.metadata.DubboMetadataServiceV2Triple.MetadataServiceV2ImplBase} 的约定。
+ */
 public class MetadataServiceDelegationV2 extends MetadataServiceV2ImplBase {
 
+    /** 记录 MetadataServiceDelegationV2 的运行日志。 */
     ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 注册中心管理器。 */
     private final RegistryManager registryManager;
 
+    /** 元数据URL。由 {@link #setMetadataUrl} 更新，{@link #getMetadataUrl} 读取。 */
     private URL metadataUrl;
 
     public static final String VERSION = "2.0.0";
 
+    /**
+     * 使用应用作用域模型 创建 {@code MetadataServiceDelegationV2}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public MetadataServiceDelegationV2(ApplicationModel applicationModel) {
         frameworkModel = applicationModel.getFrameworkModel();
         registryManager = RegistryManager.getInstance(applicationModel);
     }
 
+    /**
+     * 读取服务元数据。{@code StringUtils.isEmpty(revision)} 成立时返回 {@code null}。
+     *
+     * @see org.apache.dubbo.metadata.DubboMetadataServiceV2Triple.MetadataServiceV2ImplBase#getMetadataInfo(org.apache.dubbo.metadata.MetadataRequest)
+     */
     @Override
     public org.apache.dubbo.metadata.MetadataInfoV2 getMetadataInfo(MetadataRequest metadataRequestV2) {
         String revision = metadataRequestV2.getRevision();
@@ -77,6 +96,12 @@ public class MetadataServiceDelegationV2 extends MetadataServiceV2ImplBase {
         return null;
     }
 
+    /**
+     * 读取打开API信息。相关处理委托给 {@code oRequest.setGroup}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.metadata.DubboMetadataServiceV2Triple.MetadataServiceV2ImplBase#getOpenAPIInfo(org.apache.dubbo.metadata.OpenAPIRequest)
+     */
     @Override
     public OpenAPIInfo getOpenAPIInfo(org.apache.dubbo.metadata.OpenAPIRequest request) {
         if (TripleProtocol.OPENAPI_ENABLED) {
@@ -103,10 +128,20 @@ public class MetadataServiceDelegationV2 extends MetadataServiceV2ImplBase {
         throw new HttpStatusException(HttpStatus.NOT_FOUND.getCode(), "OpenAPI is not available");
     }
 
+    /**
+     * 读取元数据URL。
+     *
+     * @return 元数据URL
+     */
     public URL getMetadataUrl() {
         return metadataUrl;
     }
 
+    /**
+     * 设置元数据URL。
+     *
+     * @param metadataUrl 元数据URL
+     */
     public void setMetadataUrl(URL metadataUrl) {
         this.metadataUrl = metadataUrl;
     }

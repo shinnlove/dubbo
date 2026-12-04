@@ -22,7 +22,13 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 测试使用的 {@code HelloServiceExecutor}，以 {@code ThreadPoolExecutor} 作为协作契约。
+ */
 public class HelloServiceExecutor extends ThreadPoolExecutor {
+    /**
+     * 初始化 {@code HelloServiceExecutor}。
+     */
     public HelloServiceExecutor() {
         super(
                 100,

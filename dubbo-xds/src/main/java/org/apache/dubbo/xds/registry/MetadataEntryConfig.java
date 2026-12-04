@@ -31,16 +31,36 @@ import com.google.protobuf.Struct;
 import com.google.protobuf.Value;
 import com.google.protobuf.util.JsonFormat;
 
-/** Immutable per-destination metadata configuration; never keyed by application alone. */
+/**
+ * 保存服务注册与发现所需的{@code defaults}、{@code targets}、命名空间。
+ *
+ * Immutable per-destination metadata configuration; never keyed by application alone.
+ */
 final class MetadataEntryConfig {
+    /** 字符串常量，取值为 {@code "xds.metadata.targets"}。 */
     static final String TARGETS = "xds.metadata.targets";
+
     private static final Set<String> FIELDS = Collections.unmodifiableSet(new LinkedHashSet<>(
             Arrays.asList("application", "group", "service", "service-port", "protocol", "timeout")));
+
+    /** {@code defaults}的索引，映射类型为 {@code Map<String, String>}。 */
     private final Map<String, String> defaults = new LinkedHashMap<>();
+
+    /** {@code targets}的索引，映射类型为 {@code Map<DiscoveryTarget, Map<String, String>>}。 */
     private final Map<DiscoveryTarget, Map<String, String>> targets = new LinkedHashMap<>();
+
+    /** 命名空间。 */
     final String namespace;
+
+    /** 在 {@link #equals} 中通过 {@code equals} 访问的 {@code String}。 */
     final String domain;
 
+    /**
+     * 使用服务引用、注册中心 创建 {@code MetadataEntryConfig}。
+     *
+     * @param reference 服务引用
+     * @param registry 注册中心
+     */
     MetadataEntryConfig(URL reference, URL registry) {
         for (String field : FIELDS) {
             String value = MetadataEntryOptions.parameter(reference, registry, "xds.metadata." + field, null);
@@ -55,6 +75,11 @@ final class MetadataEntryConfig {
         targets.keySet().forEach(target -> new MetadataEntryOptions(this, target));
     }
 
+    /**
+     * JSON为空时直接结束处理。通过 {@code seen} 追加条目。
+     *
+     * @param json JSON
+     */
     private void merge(String json) {
         if (json == null) return;
         if (json.length() > 65536 || json.getBytes(StandardCharsets.UTF_8).length > 65536)
@@ -86,11 +111,24 @@ final class MetadataEntryConfig {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code targets.getOrDefault}。
+     *
+     * @param target 目标
+     * @param field 字段
+     * @param fallback 回退
+     */
     String parameter(DiscoveryTarget target, String field, String fallback) {
         return targets.getOrDefault(target, Collections.emptyMap())
                 .getOrDefault(field, defaults.getOrDefault(field, fallback));
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param other 比较对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object other) {
         if (!(other instanceof MetadataEntryConfig)) return false;
@@ -101,6 +139,10 @@ final class MetadataEntryConfig {
                 && domain.equals(value.domain);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * 结果取自 {@code Objects.hash(defaults, targets, namespace, domain)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(defaults, targets, namespace, domain);

@@ -28,11 +28,22 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+/**
+ * 保存Triple 协议调用所需的{@code classes}、方法集合映射表。
+ */
 public final class MethodWalker {
 
+    /** 由 {@link #walkHierarchy} 添加元素的集合类。 */
     private final Set<Class<?>> classes = new LinkedHashSet<>();
+
+    /** 方法集合映射表的索引，映射类型为 {@code Map<Key, List<Method>>}。 */
     private final Map<Key, List<Method>> methodsMap = new HashMap<>();
 
+    /**
+     * 内部调用 {@link #walkHierarchy}。
+     *
+     * @param clazz Java类型
+     */
     public void walk(Class<?> clazz, BiConsumer<Set<Class<?>>, Consumer<Consumer<List<Method>>>> visitor) {
         if (clazz.getName().contains("$$")) {
             clazz = clazz.getSuperclass();
@@ -47,6 +58,11 @@ public final class MethodWalker {
         });
     }
 
+    /**
+     * 通过 {@code classes} 追加条目。
+     *
+     * @param clazz Java类型
+     */
     private void walkHierarchy(Class<?> clazz) {
         if (classes.isEmpty() || clazz.getDeclaredAnnotations().length > 0) {
             classes.add(clazz);
@@ -68,19 +84,42 @@ public final class MethodWalker {
         }
     }
 
+    /**
+     * 保存Triple 协议调用所需的名称、方法的形参类型数组。
+     */
     private static final class Key {
+        /** 名称。 */
         private final String name;
+
+        /** 方法的形参类型数组。 */
         private final Class<?>[] parameterTypes;
 
+        /**
+         * 构造时保存名称、方法的形参类型数组。
+         *
+         * @param name 名称
+         * @param parameterTypes 方法的形参类型数组
+         */
         private Key(String name, Class<?>[] parameterTypes) {
             this.name = name;
             this.parameterTypes = parameterTypes;
         }
 
+        /**
+         * 新建并返回 {@code Key}。
+         *
+         * @param method 方法
+         */
         private static Key of(Method method) {
             return new Key(method.getName(), method.getParameterTypes());
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @Override
         @SuppressWarnings({"EqualsWhichDoesntCheckParameterClass", "EqualsDoesntCheckParameterClass"})
         public boolean equals(Object obj) {
@@ -88,6 +127,9 @@ public final class MethodWalker {
             return name.equals(key.name) && Arrays.equals(parameterTypes, key.parameterTypes);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         */
         @Override
         public int hashCode() {
             int result = name.hashCode();
@@ -97,6 +139,9 @@ public final class MethodWalker {
             return result;
         }
 
+        /**
+         * 转换为字符串。
+         */
         @Override
         public String toString() {
             return name + Arrays.toString(parameterTypes);

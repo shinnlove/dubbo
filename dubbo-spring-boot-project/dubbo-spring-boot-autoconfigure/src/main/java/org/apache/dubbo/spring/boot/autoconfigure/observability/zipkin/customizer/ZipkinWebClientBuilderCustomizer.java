@@ -19,6 +19,8 @@ package org.apache.dubbo.spring.boot.autoconfigure.observability.zipkin.customiz
 import org.springframework.web.reactive.function.client.WebClient;
 
 /**
+ * Spring Boot 集成的接口。调用方可通过 {@code customize} 使用这一契约。
+ *
  * Callback interface that can be implemented by beans wishing to customize the
  * {@link WebClient.Builder} used to send spans to Zipkin.
  *
@@ -28,6 +30,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 public interface ZipkinWebClientBuilderCustomizer {
 
     /**
+     * 实现 {@code customize} 时以{@code webClientBuilder}为输入。
+     *
      * Customize the web client builder.
      *
      * @param webClientBuilder the {@code WebClient.Builder} to customize

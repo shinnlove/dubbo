@@ -17,16 +17,27 @@
 package org.apache.dubbo.common.utils;
 
 /**
+ * 保存框架公共工具所需的值。
+ *
  * Helper Class for hold a value.
  */
 public class Holder<T> {
 
+    /** 值。由 {@link #set} 更新，{@link #get} 读取。 */
     private volatile T value;
 
+    /**
+     * 设置值。
+     *
+     * @param value 值
+     */
     public void set(T value) {
         this.value = value;
     }
 
+    /**
+     * 读取值。
+     */
     public T get() {
         return value;
     }

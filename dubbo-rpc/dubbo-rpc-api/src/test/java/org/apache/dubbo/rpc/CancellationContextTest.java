@@ -22,10 +22,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.CancellationContext} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link CancellationContext}
  */
 class CancellationContextTest {
 
+    /**
+     * 核对 {@code runtimeException} 的结果，预期为 {@code cancellationContext.getCancellationCause()}。
+     */
     @Test
     void test() throws Exception {
         CancellationContext cancellationContext = new CancellationContext();
@@ -45,6 +51,9 @@ class CancellationContextTest {
         Assertions.assertEquals(cancellationContext.getCancellationCause(), runtimeException);
     }
 
+    /**
+     * 本用例执行 {@code latch.await}。同时涉及 {@code cancellationContext.cancel}。
+     */
     @Test
     void testAddListenerAfterCancel() throws Exception {
         CancellationContext cancellationContext = new CancellationContext();

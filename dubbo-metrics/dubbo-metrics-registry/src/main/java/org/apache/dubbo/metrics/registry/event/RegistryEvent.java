@@ -35,9 +35,18 @@ import static org.apache.dubbo.metrics.MetricsConstants.ATTACHMENT_KEY_SERVICE;
 import static org.apache.dubbo.metrics.MetricsConstants.ATTACHMENT_KEY_SIZE;
 
 /**
+ * 服务注册与发现中的 {@code RegistryEvent}。
+ * 承接 {@link org.apache.dubbo.metrics.event.TimeCounterEvent} 的约定。
+ *
  * Registry related events
  */
 public class RegistryEvent extends TimeCounterEvent {
+    /**
+     * 使用应用作用域模型、类型包装器 创建 {@code RegistryEvent}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param typeWrapper 类型包装器
+     */
     public RegistryEvent(ApplicationModel applicationModel, TypeWrapper typeWrapper) {
         super(applicationModel, typeWrapper);
         ScopeBeanFactory beanFactory = getSource().getBeanFactory();
@@ -54,6 +63,12 @@ public class RegistryEvent extends TimeCounterEvent {
             MetricsKey.REGISTER_METRIC_REQUESTS_SUCCEED,
             MetricsKey.REGISTER_METRIC_REQUESTS_FAILED);
 
+    /**
+     * 转换为注册事件。相关处理委托给 {@code registryEvent.putAttachment}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryClusterNames 注册中心集群名称集合
+     */
     public static RegistryEvent toRegisterEvent(ApplicationModel applicationModel, List<String> registryClusterNames) {
         RegistryEvent registryEvent = new RegistryEvent(applicationModel, REGISTER_EVENT);
         registryEvent.putAttachment(RegistryMetricsConstants.ATTACHMENT_REGISTRY_KEY, registryClusterNames);
@@ -66,6 +81,12 @@ public class RegistryEvent extends TimeCounterEvent {
             MetricsKey.SUBSCRIBE_METRIC_NUM_SUCCEED,
             MetricsKey.SUBSCRIBE_METRIC_NUM_FAILED);
 
+    /**
+     * 转换为订阅事件。相关处理委托给 {@code ddEvent.putAttachment}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryClusterName 注册中心集群名称
+     */
     public static RegistryEvent toSubscribeEvent(ApplicationModel applicationModel, String registryClusterName) {
         RegistryEvent ddEvent = new RegistryEvent(applicationModel, SUBSCRIBE_EVENT);
         ddEvent.putAttachment(
@@ -76,6 +97,11 @@ public class RegistryEvent extends TimeCounterEvent {
     private static final TypeWrapper NOTIFY_EVENT = new TypeWrapper(
             MetricsLevel.APP, MetricsKey.NOTIFY_METRIC_REQUESTS, MetricsKey.NOTIFY_METRIC_NUM_LAST, (MetricsKey) null);
 
+    /**
+     * 构造 {@code RegistryEvent} 并返回给调用方。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static RegistryEvent toNotifyEvent(ApplicationModel applicationModel) {
         return new RegistryEvent(applicationModel, NOTIFY_EVENT) {
             @Override
@@ -91,6 +117,14 @@ public class RegistryEvent extends TimeCounterEvent {
             MetricsKey.SERVICE_REGISTER_METRIC_REQUESTS_SUCCEED,
             MetricsKey.SERVICE_REGISTER_METRIC_REQUESTS_FAILED);
 
+    /**
+     * 相关处理委托给 {@code ddEvent.putAttachment}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param serviceKey 服务键
+     * @param size 大小
+     * @param serviceDiscoveryNames 服务发现名称集合
+     */
     public static RegistryEvent toRsEvent(
             ApplicationModel applicationModel, String serviceKey, int size, List<String> serviceDiscoveryNames) {
         RegistryEvent ddEvent = new RegistryEvent(applicationModel, RS_EVENT);
@@ -106,6 +140,13 @@ public class RegistryEvent extends TimeCounterEvent {
             MetricsKey.SERVICE_SUBSCRIBE_METRIC_NUM_SUCCEED,
             MetricsKey.SERVICE_SUBSCRIBE_METRIC_NUM_FAILED);
 
+    /**
+     * 相关处理委托给 {@code ddEvent.putAttachment}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param serviceKey 服务键
+     * @param serviceDiscoveryNames 服务发现名称集合
+     */
     public static RegistryEvent toSsEvent(
             ApplicationModel applicationModel, String serviceKey, List<String> serviceDiscoveryNames) {
         RegistryEvent ddEvent = new RegistryEvent(applicationModel, SS_EVENT);
@@ -118,6 +159,12 @@ public class RegistryEvent extends TimeCounterEvent {
     private static final TypeWrapper DIRECTORY_EVENT =
             new TypeWrapper(MetricsLevel.APP, MetricsKey.DIRECTORY_METRIC_NUM_VALID, null, null);
 
+    /**
+     * 刷新调用目录事件。相关处理委托给 {@code registryEvent.putAttachment}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param attachments 调用附加信息
+     */
     public static RegistryEvent refreshDirectoryEvent(
             ApplicationModel applicationModel,
             Map<MetricsKey, Map<String, Integer>> summaryMap,

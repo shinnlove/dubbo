@@ -20,6 +20,10 @@ import org.apache.dubbo.common.utils.ArrayUtils;
 
 import java.text.MessageFormat;
 
+/**
+ * Triple 协议调用使用的枚举。
+ * 可选值包括 {@code MISSING_CLOSE_CAPTURE}、{@code MISSING_OPEN_CAPTURE}、{@code ILLEGAL_NESTED_CAPTURE}、{@code ILLEGAL_DOUBLE_CAPTURE}。
+ */
 public enum Messages {
     MISSING_CLOSE_CAPTURE("Expected close capture character after variable name '}' for path ''{0}'' at index {1}"),
     MISSING_OPEN_CAPTURE("Missing preceding open capture character before variable name '{' for path ''{0}''"),
@@ -45,42 +49,81 @@ public enum Messages {
     BAD_REQUEST("Rest Bad Request", 400),
     INTERNAL_ERROR("Rest Internal Error");
 
+    /** 消息。 */
     private final String message;
+
     private final String displayMessage;
+
+    /** 状态代码。保存 {@link #statusCode} 返回的值。 */
     private final int statusCode;
 
+    /**
+     * 构造时保存消息。
+     *
+     * @param message 消息
+     */
     Messages(String message) {
         this.message = message;
         displayMessage = null;
         statusCode = 500;
     }
 
+    /**
+     * 构造时保存消息、{@code displayMessage}。
+     *
+     * @param message 消息
+     */
     Messages(String message, String displayMessage) {
         this.message = message;
         this.displayMessage = displayMessage;
         statusCode = 500;
     }
 
+    /**
+     * 构造时保存消息、状态代码。
+     *
+     * @param message 消息
+     * @param statusCode 状态代码
+     */
     Messages(String message, int statusCode) {
         this.message = message;
         displayMessage = null;
         this.statusCode = statusCode;
     }
 
+    /**
+     * 构造时保存消息、{@code displayMessage}、状态代码。
+     *
+     * @param message 消息
+     * @param statusCode 状态代码
+     */
     Messages(String message, String displayMessage, int statusCode) {
         this.message = message;
         this.displayMessage = displayMessage;
         this.statusCode = statusCode;
     }
 
+    /**
+     * 读取状态代码。
+     */
     public int statusCode() {
         return statusCode;
     }
 
+    /**
+     * 结果取自 {@code ArrayUtils.isEmpty(args) ? message : MessageFormat.format(message, args)}。
+     *
+     * @param args 实参数组
+     */
     public String format(Object... args) {
         return ArrayUtils.isEmpty(args) ? message : MessageFormat.format(message, args);
     }
 
+    /**
+     * 相关处理委托给 {@code MessageFormat.format}。
+     *
+     * @param args 实参数组
+     */
     public String formatDisplay(Object... args) {
         return displayMessage == null || ArrayUtils.isEmpty(args)
                 ? displayMessage

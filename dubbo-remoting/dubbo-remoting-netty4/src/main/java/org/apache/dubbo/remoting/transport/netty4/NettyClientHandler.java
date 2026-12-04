@@ -32,14 +32,25 @@ import io.netty.handler.timeout.IdleStateEvent;
 import static org.apache.dubbo.common.constants.CommonConstants.HEARTBEAT_EVENT;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UNEXPECTED_EXCEPTION;
 
+/**
+ * 适配 Netty 4 的通道生命周期、消息和空闲事件。经典 Dubbo 客户端在读空闲事件上发起双向心跳探测。
+ */
 @io.netty.channel.ChannelHandler.Sharable
 public class NettyClientHandler extends ChannelDuplexHandler {
+    /** 记录 NettyClientHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(NettyClientHandler.class);
 
     private final URL url;
 
+    /** 处理器。 */
     private final ChannelHandler handler;
 
+    /**
+     * 构造时保存URL、处理器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyClientHandler(URL url, ChannelHandler handler) {
         if (url == null) {
             throw new IllegalArgumentException("url == null");
@@ -51,6 +62,11 @@ public class NettyClientHandler extends ChannelDuplexHandler {
         this.handler = handler;
     }
 
+    /**
+     * 处理底层通道变为活动状态的事件。相关处理委托给 {@code ctx.channel}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         Channel ch = ctx.channel();
@@ -66,6 +82,11 @@ public class NettyClientHandler extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 处理底层通道失效的事件。相关处理委托给 {@code NettyChannel.removeChannel}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         Channel ch = ctx.channel();
@@ -85,17 +106,36 @@ public class NettyClientHandler extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code NettyChannel.getOrAddChannel}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         NettyChannel channel = NettyChannel.getOrAddChannel(ctx.channel(), url, handler);
         handler.received(channel, msg);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code super.write(ctx, msg, promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         super.write(ctx, msg, promise);
     }
 
+    /**
+     * 识别 IdleStateEvent，向此通道发送带心跳标记的双向 Request。
+     * 读空闲间隔由客户端 pipeline 的 IdleStateHandler 设置。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         // send heartbeat when read idle.
@@ -107,6 +147,7 @@ public class NettyClientHandler extends ChannelDuplexHandler {
                 }
                 Request req = new Request();
                 req.setVersion(Version.getProtocolVersion());
+                // 要求对端回复，这样本端能观察到仍有入站数据。
                 req.setTwoWay(true);
                 req.setEvent(HEARTBEAT_EVENT);
                 channel.send(req);
@@ -118,6 +159,12 @@ public class NettyClientHandler extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 处理通道流水线传入的异常。相关处理委托给 {@code NettyChannel.removeChannelIfDisconnected}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         Channel ch = ctx.channel();

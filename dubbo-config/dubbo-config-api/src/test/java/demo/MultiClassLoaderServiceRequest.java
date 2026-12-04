@@ -18,4 +18,7 @@ package demo;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code MultiClassLoaderServiceRequest}，以 {@code Serializable} 作为协作契约。
+ */
 public class MultiClassLoaderServiceRequest implements Serializable {}

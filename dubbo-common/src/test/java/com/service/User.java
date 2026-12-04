@@ -18,33 +18,70 @@ package com.service;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code User}，以 {@code Serializable} 作为协作契约。
+ */
 public class User implements Serializable {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
+
+    /** 由 {@link #setId} 更新，{@link #getId} 读取。 */
     private int id;
+
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
 
+    /**
+     * 构造时保存标识、名称。
+     *
+     * @param id 标识
+     * @param name 名称
+     */
     public User(int id, String name) {
         super();
         this.id = id;
         this.name = name;
     }
 
+    /**
+     * 读取标识。
+     *
+     * @return 标识
+     */
     public int getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     *
+     * @param id 标识
+     */
     public void setId(int id) {
         this.id = id;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "User [id=" + id + ", name=" + name + "]";

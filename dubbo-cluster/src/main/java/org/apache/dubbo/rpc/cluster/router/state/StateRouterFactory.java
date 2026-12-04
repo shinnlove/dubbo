@@ -21,14 +21,20 @@ import org.apache.dubbo.common.constants.CommonConstants;
 import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 消费者的候选地址路由的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface StateRouterFactory {
     /**
+     * 读取路由器。
+     *
      * Create state router.
      *
      * @param url url
      * @return router instance
      * @since 3.0
+     * @param interfaceClass 服务接口类型
      */
     @Adaptive(CommonConstants.PROTOCOL_KEY)
     <T> StateRouter<T> getRouter(Class<T> interfaceClass, URL url);

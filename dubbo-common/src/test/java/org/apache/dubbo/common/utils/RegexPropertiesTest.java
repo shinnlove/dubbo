@@ -19,7 +19,14 @@ package org.apache.dubbo.common.utils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.utils.RegexProperties} 的测试。
+ * 可从 {@code testGetProperty} 查看测试输入和断言。
+ */
 class RegexPropertiesTest {
+    /**
+     * 核对 {@code regexProperties.getProperty("org.apache.dubbo.service")} 的结果，预期为 {@code "http://localhost:60880"}。
+     */
     @Test
     void testGetProperty() {
         RegexProperties regexProperties = new RegexProperties();

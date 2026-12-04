@@ -28,12 +28,22 @@ import java.security.NoSuchAlgorithmException;
 
 import static org.apache.dubbo.common.constants.CommonConstants.SSL_ENABLED_KEY;
 
-/** Applies a frozen security context before an Invoker can enter the connection pool. */
+/**
+ * xDS 配置与流量管理中的适配器。
+ *
+ * Applies a frozen security context before an Invoker can enter the connection pool.
+ */
 public final class NativeTlsAdapter {
+    /** 字符串常量，取值为 {@code "dubbo.xds.certificate"}。 */
     public static final String CERTIFICATE_ATTRIBUTE = "dubbo.xds.certificate";
 
     private NativeTlsAdapter() {}
 
+    /**
+     * 相关处理委托给 {@code url.getAttribute}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static XdsEndpoint endpoint(URL url) {
         if (url instanceof InstanceAddressURL
                 && ((InstanceAddressURL) url).getInstance() instanceof XdsServiceInstance) {
@@ -43,6 +53,12 @@ public final class NativeTlsAdapter {
         return value instanceof XdsEndpoint ? (XdsEndpoint) value : null;
     }
 
+    /**
+     * 端点为空时返回 {@code url}。内部调用 {@link #endpoint}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     public static URL decorate(URL url) {
         XdsEndpoint endpoint = endpoint(url);
         if (endpoint == null) {

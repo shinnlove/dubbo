@@ -30,19 +30,39 @@ import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * JAX-RS 注解适配中的 {@code Helper}。可从 {@code convert} 查看具体处理。
+ */
 public final class Helper {
 
     private Helper() {}
 
+    /**
+     * 判断必填条件是否成立。
+     * 判定条件为 {@code parameter.isHierarchyAnnotated(Annotations.Nonnull)}。
+     *
+     * @param parameter 参数
+     * @return 条件是否成立
+     */
     public static boolean isRequired(ParameterMeta parameter) {
         return parameter.isHierarchyAnnotated(Annotations.Nonnull);
     }
 
+    /**
+     * 相关处理委托给 {@code parameter.findAnnotation}。
+     *
+     * @param parameter 参数
+     */
     public static String defaultValue(ParameterMeta parameter) {
         AnnotationMeta<?> meta = parameter.findAnnotation(Annotations.DefaultValue);
         return meta == null ? null : meta.getValue();
     }
 
+    /**
+     * 转换为消息体。相关处理委托给 {@code HttpResult.builder}。
+     *
+     * @param response 响应
+     */
     public static HttpResult<Object> toBody(Response response) {
         Builder<Object> builder = HttpResult.builder().status(response.getStatus());
         if (response.hasEntity()) {
@@ -52,6 +72,11 @@ public final class Helper {
         return builder.build();
     }
 
+    /**
+     * 转换为媒体类型。媒体类型为空时返回 {@code null}。
+     *
+     * @param mediaType 媒体类型
+     */
     public static MediaType toMediaType(String mediaType) {
         if (mediaType == null) {
             return null;
@@ -63,14 +88,25 @@ public final class Helper {
         return new MediaType(mediaType.substring(0, index), mediaType.substring(index + 1));
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code mediaType.getType() + '/' + mediaType.getSubtype()}。
+     *
+     * @param mediaType 媒体类型
+     */
     public static String toString(MediaType mediaType) {
         return mediaType.getType() + '/' + mediaType.getSubtype();
     }
 
+    /**
+     * 相关处理委托给 {@code HttpUtils.parseAccept}。
+     */
     public static List<MediaType> toMediaTypes(String accept) {
         return HttpUtils.parseAccept(accept).stream().map(Helper::toMediaType).collect(Collectors.toList());
     }
 
+    /**
+     * 相关处理委托给 {@code cookie.name}。
+     */
     public static NewCookie convert(HttpCookie cookie) {
         return new NewCookie(
                 cookie.name(),

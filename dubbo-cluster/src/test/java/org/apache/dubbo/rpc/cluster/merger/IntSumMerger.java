@@ -21,6 +21,9 @@ import org.apache.dubbo.rpc.cluster.Merger;
 import java.util.Arrays;
 import java.util.Objects;
 
+/**
+ * 测试使用的 {@code IntSumMerger}，以 {@link org.apache.dubbo.rpc.cluster.Merger} 作为协作契约。
+ */
 public class IntSumMerger implements Merger<Integer> {
 
     @Override

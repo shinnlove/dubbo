@@ -21,16 +21,34 @@ import org.apache.dubbo.common.threadlocal.InternalThreadLocal;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Dubbo 公共组件中的 {@code Profiler}。可从 {@code start} 查看具体处理。
+ */
 public class Profiler {
+    /** 参数键，取值为 {@code "DUBBO_INVOKE_PROFILER"}。 */
     public static final String PROFILER_KEY = "DUBBO_INVOKE_PROFILER";
+
+    /** 最大值条目大小的取值为 {@code 1000}。 */
     public static final int MAX_ENTRY_SIZE = 1000;
 
+    /** 由 {@link #setToBizProfiler} 查询的{@code InternalThreadLocal<ProfilerEntry>}。 */
     private static final InternalThreadLocal<ProfilerEntry> bizProfiler = new InternalThreadLocal<>();
 
+    /**
+     * 新建并返回 {@code ProfilerEntry}。
+     *
+     * @param message 消息
+     */
     public static ProfilerEntry start(String message) {
         return new ProfilerEntry(message);
     }
 
+    /**
+     * 相关处理委托给 {@code entry.getFirst}。
+     *
+     * @param entry 条目
+     * @param message 消息
+     */
     public static ProfilerEntry enter(ProfilerEntry entry, String message) {
         ProfilerEntry subEntry = new ProfilerEntry(message, entry, entry.getFirst());
         if (subEntry.getRequestCount().incrementAndGet() < MAX_ENTRY_SIZE) {
@@ -39,6 +57,11 @@ public class Profiler {
         return subEntry;
     }
 
+    /**
+     * 父级有值时返回 {@code parent}。相关处理委托给 {@code entry.setEndTime}。
+     *
+     * @param entry 条目
+     */
     public static ProfilerEntry release(ProfilerEntry entry) {
         entry.setEndTime(System.nanoTime());
         ProfilerEntry parent = entry.getParent();
@@ -49,6 +72,11 @@ public class Profiler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code bizProfiler.set}。
+     *
+     * @param entry 条目
+     */
     public static ProfilerEntry setToBizProfiler(ProfilerEntry entry) {
         try {
             return bizProfiler.get();
@@ -57,20 +85,37 @@ public class Profiler {
         }
     }
 
+    /**
+     * 结果取自 {@code bizProfiler.get()}。
+     */
     public static ProfilerEntry getBizProfiler() {
         return bizProfiler.get();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code bizProfiler.remove()}。
+     */
     public static void removeBizProfiler() {
         bizProfiler.remove();
     }
 
+    /**
+     * 相关处理委托给 {@code entry.getEndTime}。
+     *
+     * @param entry 条目
+     */
     public static String buildDetail(ProfilerEntry entry) {
         long totalUsageTime = entry.getEndTime() - entry.getStartTime();
         return "Start time: " + entry.getStartTime() + "\n"
                 + String.join("\n", buildDetail(entry, entry.getStartTime(), totalUsageTime, 0));
     }
 
+    /**
+     * 通过 {@code lines} 追加条目。
+     *
+     * @param entry 条目
+     * @param startTime 启动时间
+     */
     public static List<String> buildDetail(ProfilerEntry entry, long startTime, long totalUsageTime, int depth) {
         StringBuilder stringBuilder = new StringBuilder();
         long usage = entry.getEndTime() - entry.getStartTime();

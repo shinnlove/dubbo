@@ -34,8 +34,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.beanutil.JavaBeanSerializeUtil} 的测试。
+ * 可从 {@code testSerialize_Primitive} 查看测试输入和断言。
+ */
 class JavaBeanSerializeUtilTest {
 
+    /**
+     * 核对 {@code descriptor.getPrimitiveProperty()} 的结果，预期为 {@code now}。
+     */
     @Test
     void testSerialize_Primitive() {
         JavaBeanDescriptor descriptor;
@@ -49,6 +56,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(now, descriptor.getPrimitiveProperty());
     }
 
+    /**
+     * 验证 {@code descriptor} 为空。
+     */
     @Test
     void testSerialize_Primitive_NUll() {
         JavaBeanDescriptor descriptor;
@@ -56,6 +66,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertNull(descriptor);
     }
 
+    /**
+     * 核对 {@code JavaBeanSerializeUtil.deserialize(descriptor)} 的结果，预期为 {@code string}。
+     */
     @Test
     void testDeserialize_Primitive() {
         JavaBeanDescriptor descriptor = new JavaBeanDescriptor(long.class.getName(), JavaBeanDescriptor.TYPE_PRIMITIVE);
@@ -71,6 +84,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(string, JavaBeanSerializeUtil.deserialize(descriptor));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testDeserialize_Primitive0() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -79,6 +95,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testDeserialize_Null() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -86,6 +105,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testDeserialize_containsProperty() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -95,6 +117,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 核对 {@code descriptor.getEnumPropertyName()} 的结果，预期为 {@code oldValueNext}。
+     */
     @Test
     void testSetEnumNameProperty() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -113,6 +138,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(oldValueNext, descriptor.getEnumPropertyName());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testGetEnumNameProperty() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -122,6 +150,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 核对 {@code descriptor.getClassNameProperty()} 的结果，预期为 {@code oldValue2}。
+     */
     @Test
     void testSetClassNameProperty() {
 
@@ -141,6 +172,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(oldValue2, descriptor.getClassNameProperty());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testGetClassNameProperty() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -150,6 +184,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testSetPrimitiveProperty() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -159,6 +196,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testGetPrimitiveProperty() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -168,6 +208,9 @@ class JavaBeanSerializeUtilTest {
         });
     }
 
+    /**
+     * 核对 {@code descriptor.getClassName()} 的结果，预期为 {@code JavaBeanDescriptor.class.getName()}。
+     */
     @Test
     void testDeserialize_get_and_set() {
         JavaBeanDescriptor descriptor = new JavaBeanDescriptor(long.class.getName(), JavaBeanDescriptor.TYPE_BEAN);
@@ -177,6 +220,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(JavaBeanDescriptor.class.getName(), descriptor.getClassName());
     }
 
+    /**
+     * 核对 {@code descriptor.getClassName()} 的结果，预期为 {@code BigPerson.class.getName()}。
+     */
     @Test
     void testSerialize_Array() {
         int[] array = {1, 2, 3, 4, 5, 6, 7, 8, 9};
@@ -224,6 +270,9 @@ class JavaBeanSerializeUtilTest {
         }
     }
 
+    /**
+     * 验证 {@code JavaBeanSerializeUtil.getConstructorArg(JavaBeanSerializeUtil.class)} 为空。
+     */
     @Test
     void testConstructorArg() {
         Assertions.assertFalse((boolean) JavaBeanSerializeUtil.getConstructorArg(boolean.class));
@@ -245,6 +294,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertNull(JavaBeanSerializeUtil.getConstructorArg(JavaBeanSerializeUtil.class));
     }
 
+    /**
+     * 核对 {@code Array.get(obj, 0)} 的结果，预期为 {@code createBigPerson()}。
+     */
     @Test
     void testDeserialize_Array() {
         final int len = 10;
@@ -297,6 +349,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(createBigPerson(), Array.get(obj, 0));
     }
 
+    /**
+     * 验证{@code childDescriptor.getProperty("parent")} 与 {@code descriptor} 引用同一对象。
+     */
     @Test
     void test_Circular_Reference() {
         Parent parent = new Parent();
@@ -326,43 +381,86 @@ class JavaBeanSerializeUtilTest {
     public static class Parent {
         public String gender;
         public String email;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         String name;
+
+        /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
         int age;
+
+        /** 由 {@link #setChild} 更新，{@link #getChild} 读取。 */
         Child child;
+
+        /** 由 {@link #setEmail} 更新，{@link #getEmail} 读取。 */
         private String securityEmail;
 
+        /**
+         * 新建并返回 {@code Parent}。
+         */
         public static Parent getNewParent() {
             return new Parent();
         }
 
+        /**
+         * 返回字段 {@code securityEmail}。
+         */
         public String getEmail() {
             return this.securityEmail;
         }
 
+        /**
+         * 将 {@code email} 保存到字段 {@code securityEmail}。
+         */
         public void setEmail(String email) {
             this.securityEmail = email;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 返回字段 {@code age}。
+         */
         public int getAge() {
             return age;
         }
 
+        /**
+         * 将 {@code age} 保存到字段 {@code age}。
+         */
         public void setAge(int age) {
             this.age = age;
         }
 
+        /**
+         * 读取子级。
+         *
+         * @return 子级
+         */
         public Child getChild() {
             return child;
         }
 
+        /**
+         * 设置子级。
+         *
+         * @param child 子级
+         */
         public void setChild(Child child) {
             this.child = child;
         }
@@ -370,44 +468,87 @@ class JavaBeanSerializeUtilTest {
 
     public static class Child {
         public String gender;
+
+        /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
         public int age;
+
+        /** 由 {@link #setToy} 更新，{@link #getToy} 读取。 */
         String toy;
+
+        /** 由 {@link #setParent} 更新，{@link #getParent} 读取。 */
         Parent parent;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 返回字段 {@code age}。
+         */
         public int getAge() {
             return age;
         }
 
+        /**
+         * 将 {@code age} 保存到字段 {@code age}。
+         */
         public void setAge(int age) {
             this.age = age;
         }
 
+        /**
+         * 返回字段 {@code toy}。
+         */
         public String getToy() {
             return toy;
         }
 
+        /**
+         * 将 {@code toy} 保存到字段 {@code toy}。
+         */
         public void setToy(String toy) {
             this.toy = toy;
         }
 
+        /**
+         * 读取父级。
+         *
+         * @return 父级
+         */
         public Parent getParent() {
             return parent;
         }
 
+        /**
+         * 设置父级。
+         *
+         * @param parent 父级
+         */
         public void setParent(Parent parent) {
             this.parent = parent;
         }
     }
 
+    /**
+     * 核对 {@code ((JavaBeanDescriptor) entry.getValue()).propertySize()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testBeanSerialize() {
         Bean bean = new Bean();
@@ -458,6 +599,9 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(0, ((JavaBeanDescriptor) entry.getValue()).propertySize());
     }
 
+    /**
+     * 核对 {@code deserBean.getAddresses().entrySet().iterator().next().getValue().getClass()} 的结果，预期为 {@code bean.getAddresses().entrySet().iterator().next().getValue().getClass()}。
+     */
     @Test
     void testDeserializeBean() {
         Bean bean = new Bean();
@@ -498,6 +642,9 @@ class JavaBeanSerializeUtilTest {
                 deserBean.getAddresses().entrySet().iterator().next().getValue().getClass());
     }
 
+    /**
+     * 核对 {@code actual} 的结果，预期为 {@code map.get("first")}。
+     */
     @Test
     @SuppressWarnings("unchecked")
     public void testSerializeJavaBeanDescriptor() {
@@ -517,6 +664,12 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(map.get("first"), actual);
     }
 
+    /**
+     * 相关处理委托给 {@code Assertions.assertTrue}。
+     *
+     * @param expected 期望值
+     * @param obj 对象
+     */
     static void assertEqualsEnum(Enum<?> expected, Object obj) {
         JavaBeanDescriptor descriptor = (JavaBeanDescriptor) obj;
         Assertions.assertTrue(descriptor.isEnumType());
@@ -524,6 +677,12 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(expected.name(), descriptor.getEnumPropertyName());
     }
 
+    /**
+     * 期望值为空时直接结束处理。相关处理委托给 {@code Assertions.assertTrue}。
+     *
+     * @param expected 期望值
+     * @param obj 对象
+     */
     static void assertEqualsPrimitive(Object expected, Object obj) {
         if (expected == null) {
             return;
@@ -533,6 +692,11 @@ class JavaBeanSerializeUtilTest {
         Assertions.assertEquals(expected, descriptor.getPrimitiveProperty());
     }
 
+    /**
+     * 内部调用 {@link #assertEqualsPrimitive}。
+     *
+     * @param obj 对象
+     */
     static void assertEqualsBigPerson(BigPerson person, Object obj) {
         JavaBeanDescriptor descriptor = (JavaBeanDescriptor) obj;
         Assertions.assertTrue(descriptor.isBeanType());
@@ -559,6 +723,12 @@ class JavaBeanSerializeUtilTest {
         assertEqualsPrimitive(person.getInfoProfile().isMale(), infoProfile.getProperty("male"));
     }
 
+    /**
+     * 内部调用 {@link #assertEqualsPrimitive}。
+     *
+     * @param expected 期望值
+     * @param obj 对象
+     */
     static void assertEqualsPhone(Phone expected, Object obj) {
         JavaBeanDescriptor descriptor = (JavaBeanDescriptor) obj;
         Assertions.assertTrue(descriptor.isBeanType());
@@ -576,6 +746,12 @@ class JavaBeanSerializeUtilTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #assertEqualsPrimitive}。
+     *
+     * @param expected 期望值
+     * @param obj 对象
+     */
     static void assertEqualsFullAddress(FullAddress expected, Object obj) {
         JavaBeanDescriptor descriptor = (JavaBeanDescriptor) obj;
         Assertions.assertTrue(descriptor.isBeanType());
@@ -602,6 +778,9 @@ class JavaBeanSerializeUtilTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code bigPerson.setPersonId}。
+     */
     static BigPerson createBigPerson() {
         BigPerson bigPerson;
         bigPerson = new BigPerson();

@@ -31,34 +31,72 @@ import org.apache.dubbo.rpc.protocol.tri.ExceptionUtils;
 import org.apache.dubbo.rpc.protocol.tri.TripleHeaderEnum;
 import org.apache.dubbo.rpc.protocol.tri.h12.grpc.GrpcHeaderNames;
 
+/**
+ * Triple 协议调用中的包装器。处理入口为 {@code resolveLogLevel}。
+ */
 public final class ExceptionCustomizerWrapper {
 
+    /** 异常处理器。 */
     private final CompositeExceptionHandler exceptionHandler;
 
+    /** 元数据。由 {@link #setMetadata} 更新的状态。 */
     private RequestMetadata metadata;
+
+    /** 方法描述符。由 {@link #setMethodDescriptor} 更新的状态。 */
     private MethodDescriptor methodDescriptor;
+
+    /** 由 {@link #setNeedWrap} 更新的状态。 */
     private boolean needWrap;
 
+    /**
+     * 使用框架作用域模型 创建 {@code ExceptionCustomizerWrapper}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ExceptionCustomizerWrapper(FrameworkModel frameworkModel) {
         exceptionHandler = frameworkModel.getOrRegisterBean(CompositeExceptionHandler.class);
     }
 
+    /**
+     * 设置元数据。
+     *
+     * @param metadata 元数据
+     */
     public void setMetadata(RequestMetadata metadata) {
         this.metadata = metadata;
     }
 
+    /**
+     * 设置方法描述符。
+     *
+     * @param methodDescriptor 方法描述符
+     */
     public void setMethodDescriptor(MethodDescriptor methodDescriptor) {
         this.methodDescriptor = methodDescriptor;
     }
 
+    /**
+     * 将 {@code needWrap} 保存到字段 {@code needWrap}。
+     */
     public void setNeedWrap(boolean needWrap) {
         this.needWrap = needWrap;
     }
 
+    /**
+     * 结果取自 {@code exceptionHandler.resolveLogLevel(throwable)}。
+     *
+     * @param throwable 异常对象
+     */
     public Level resolveLogLevel(Throwable throwable) {
         return exceptionHandler.resolveLogLevel(throwable);
     }
 
+    /**
+     * 相关处理委托给 {@code headers.set}。
+     *
+     * @param headers 首部集合
+     * @param throwable 异常对象
+     */
     public void customizeGrpcStatus(HttpHeaders headers, Throwable throwable) {
         if (throwable == null) {
             headers.set(GrpcHeaderNames.GRPC_STATUS.getName(), "0");
@@ -67,10 +105,20 @@ public final class ExceptionCustomizerWrapper {
         exceptionHandler.resolveGrpcStatus(throwable, headers, metadata, methodDescriptor);
     }
 
+    /**
+     * 结果取自 {@code exceptionHandler.handle(throwable, metadata, methodDescriptor)}。
+     *
+     * @param throwable 异常对象
+     */
     public Object customize(Throwable throwable) {
         return exceptionHandler.handle(throwable, metadata, methodDescriptor);
     }
 
+    /**
+     * 相关处理委托给 {@code exceptionHandler.handleGrpc}。
+     *
+     * @param throwable 异常对象
+     */
     @SuppressWarnings("unchecked")
     public Object customizeGrpc(Throwable throwable) {
         Object result = exceptionHandler.handleGrpc(throwable, metadata, methodDescriptor);

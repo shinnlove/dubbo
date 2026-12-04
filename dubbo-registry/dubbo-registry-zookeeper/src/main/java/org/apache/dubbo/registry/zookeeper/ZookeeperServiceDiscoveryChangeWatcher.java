@@ -37,6 +37,9 @@ import org.apache.curator.x.discovery.details.ServiceCacheListener;
 import org.apache.zookeeper.Watcher;
 
 /**
+ * ZooKeeper 注册与订阅中的 {@code ZookeeperServiceDiscoveryChangeWatcher}。
+ * 承接 {@code ServiceCacheListener} 的约定。
+ *
  * Zookeeper {@link ServiceDiscovery} Change {@link CuratorWatcher watcher} only interests in
  * {@link Watcher.Event.EventType#NodeChildrenChanged} and {@link Watcher.Event.EventType#NodeDataChanged} event types,
  * which will multicast a {@link ServiceInstancesChangedEvent} when the service node has been changed.
@@ -44,18 +47,31 @@ import org.apache.zookeeper.Watcher;
  * @since 2.7.5
  */
 public class ZookeeperServiceDiscoveryChangeWatcher implements ServiceCacheListener {
+    /** 监听器集合。保存 {@link #getListeners} 返回的值。 */
     private final Set<ServiceInstancesChangedListener> listeners = new ConcurrentHashSet<>();
 
+    /** 缓存实例。保存 {@link #getCacheInstance} 返回的值。 */
     private final ServiceCache<ZookeeperInstance> cacheInstance;
 
+    /** ZooKeeper服务发现。 */
     private final ZookeeperServiceDiscovery zookeeperServiceDiscovery;
 
+    /** 在 {@link #cacheChanged} 中通过 {@code notify} 访问的 {@code RegistryNotifier}。 */
     private final RegistryNotifier notifier;
 
+    /** 服务名。 */
     private final String serviceName;
 
+    /** 在 {@link #cacheChanged} 中通过 {@code await} 访问的 {@code CountDownLatch}。 */
     private final CountDownLatch latch;
 
+    /**
+     * 构造时保存ZooKeeper服务发现、缓存实例、服务名。
+     *
+     * @param zookeeperServiceDiscovery ZooKeeper服务发现
+     * @param cacheInstance 缓存实例
+     * @param serviceName 服务名
+     */
     public ZookeeperServiceDiscoveryChangeWatcher(
             ZookeeperServiceDiscovery zookeeperServiceDiscovery,
             ServiceCache<ZookeeperInstance> cacheInstance,
@@ -81,6 +97,9 @@ public class ZookeeperServiceDiscoveryChangeWatcher implements ServiceCacheListe
         this.latch = latch;
     }
 
+    /**
+     * 相关处理委托给 {@code notifier.notify}。
+     */
     @Override
     public void cacheChanged() {
         try {
@@ -93,19 +112,40 @@ public class ZookeeperServiceDiscoveryChangeWatcher implements ServiceCacheListe
         notifier.notify(new ServiceInstancesChangedEvent(serviceName, instanceList));
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param curatorFramework Curator框架
+     * @param connectionState 连接状态
+     */
     @Override
     public void stateChanged(CuratorFramework curatorFramework, ConnectionState connectionState) {
         // ignore: taken care by curator ServiceDiscovery
     }
 
+    /**
+     * 读取缓存实例。
+     *
+     * @return 缓存实例
+     */
     public ServiceCache<ZookeeperInstance> getCacheInstance() {
         return cacheInstance;
     }
 
+    /**
+     * 读取监听器集合。
+     *
+     * @return 监听器集合
+     */
     public Set<ServiceInstancesChangedListener> getListeners() {
         return listeners;
     }
 
+    /**
+     * 添加监听器。具体调用 {@code listeners.add(listener)}。
+     *
+     * @param listener 监听器
+     */
     public void addListener(ServiceInstancesChangedListener listener) {
         listeners.add(listener);
     }

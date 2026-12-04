@@ -33,8 +33,17 @@ import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_SUBSCRIBE;
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_SUBSCRIBE_SERVICE;
 
+/**
+ * 服务注册与发现中的 {@code RegistrySubDispatcher}。
+ * 承接 {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的约定。
+ */
 public final class RegistrySubDispatcher extends SimpleMetricsEventMulticaster {
 
+    /**
+     * 使用采集器 创建 {@code RegistrySubDispatcher}。
+     *
+     * @param collector 采集器
+     */
     public RegistrySubDispatcher(RegistryMetricsCollector collector) {
 
         CategorySet.ALL.forEach(categorySet -> {
@@ -49,6 +58,8 @@ public final class RegistrySubDispatcher extends SimpleMetricsEventMulticaster {
     }
 
     /**
+     * 服务注册与发现的接口。用于标记具备这一角色的对象。
+     *
      * A closer aggregation of MetricsCat, a summary collection of certain types of events
      */
     interface CategorySet {
@@ -87,6 +98,8 @@ public final class RegistrySubDispatcher extends SimpleMetricsEventMulticaster {
     }
 
     /**
+     * 服务注册与发现的接口。用于标记具备这一角色的对象。
+     *
      * {@link MetricsCat} MetricsCat collection, for better classification processing
      * Except for a few custom functions, most of them can build standard event listening functions through the static methods of MetricsApplicationListener
      */

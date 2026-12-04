@@ -26,9 +26,16 @@ import org.junit.jupiter.api.condition.JRE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.common.bytecode.Proxy} 的测试。
+ * 可从 {@code testMain} 查看测试输入和断言。
+ */
 @DisabledForJreRange(min = JRE.JAVA_16)
 class ProxyTest {
 
+    /**
+     * 验证 {@code instance.getName()} 为空。
+     */
     @Test
     void testMain() throws Exception {
         Proxy proxy = Proxy.getProxy(ITest.class, ITest.class);
@@ -47,6 +54,9 @@ class ProxyTest {
         instance.setName("qianlei", "hello");
     }
 
+    /**
+     * 本用例执行 {@code Proxy.getProxy}。
+     */
     @Test
     void testCglibProxy() throws Exception {
         ITest test = (ITest) Proxy.getProxy(ITest.class).newInstance((proxy, method, args) -> {
@@ -65,10 +75,23 @@ class ProxyTest {
     }
 
     public interface ITest {
+        /**
+         * 测试服务的 {@code getName} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @return 名称
+         */
         String getName();
 
+        /**
+         * 测试服务的 {@code setName} 契约。
+         *
+         * @param name 名称
+         */
         void setName(String name, String name2);
 
+        /**
+         * 该实现固定返回 {@code "Bye!"}。
+         */
         static String sayBye() {
             return "Bye!";
         }

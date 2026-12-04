@@ -26,16 +26,32 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
+ * 运行指标采集中的 {@code SimpleMetricsEventMulticaster}。
+ * 承接 {@link org.apache.dubbo.metrics.event.MetricsEventMulticaster} 的约定。
+ *
  * A simple event publisher that defines lifecycle events and supports rt events
  */
 public class SimpleMetricsEventMulticaster implements MetricsEventMulticaster {
+    /** 监听器集合。 */
     private final List<MetricsListener<?>> listeners = Collections.synchronizedList(new ArrayList<>());
 
+    /**
+     * 添加监听器。具体调用 {@code listeners.add(listener)}。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.metrics.event.MetricsEventMulticaster#addListener
+     */
     @Override
     public void addListener(MetricsListener<?> listener) {
         listeners.add(listener);
     }
 
+    /**
+     * 发布事件。{@code validateIfApplicationConfigExist(event)} 成立时直接结束处理。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.event.MetricsEventMulticaster#publishEvent
+     */
     @Override
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void publishEvent(MetricsEvent event) {
@@ -47,6 +63,13 @@ public class SimpleMetricsEventMulticaster implements MetricsEventMulticaster {
         }
     }
 
+    /**
+     * {@code event.getSource() != null} 成立时返回 {@code StringUtils.isEmpty(event.appName())}。
+     * 相关处理委托给 {@code event.getSource}。
+     *
+     * @param event 事件
+     * @return 条件是否成立
+     */
     private boolean validateIfApplicationConfigExist(MetricsEvent event) {
         if (event.getSource() != null) {
             // Check if exist application config
@@ -55,18 +78,38 @@ public class SimpleMetricsEventMulticaster implements MetricsEventMulticaster {
         return false;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code publishTimeEvent(event, metricsLifeListener -> metricsLifeListener.onEventFinish(event))}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.event.MetricsEventMulticaster#publishFinishEvent
+     */
     @Override
     @SuppressWarnings({"unchecked"})
     public void publishFinishEvent(TimeCounterEvent event) {
         publishTimeEvent(event, metricsLifeListener -> metricsLifeListener.onEventFinish(event));
     }
 
+    /**
+     * 发布错误事件。
+     * 具体调用 {@code publishTimeEvent(event, metricsLifeListener -> metricsLifeListener.onEventError(event))}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.event.MetricsEventMulticaster#publishErrorEvent
+     */
     @Override
     @SuppressWarnings({"unchecked"})
     public void publishErrorEvent(TimeCounterEvent event) {
         publishTimeEvent(event, metricsLifeListener -> metricsLifeListener.onEventError(event));
     }
 
+    /**
+     * 发布时间事件。{@code validateIfApplicationConfigExist(event)} 成立时直接结束处理。
+     *
+     * @param event 事件
+     * @param consumer 消费者
+     */
     @SuppressWarnings({"rawtypes"})
     private void publishTimeEvent(MetricsEvent event, Consumer<MetricsLifeListener> consumer) {
         if (validateIfApplicationConfigExist(event)) return;

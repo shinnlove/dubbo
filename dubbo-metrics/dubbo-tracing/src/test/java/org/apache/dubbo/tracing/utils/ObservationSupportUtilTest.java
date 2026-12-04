@@ -20,26 +20,42 @@ import org.apache.dubbo.common.utils.Assert;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.tracing.utils.ObservationSupportUtil} 的测试。
+ * 可从 {@code testIsSupportObservation} 查看测试输入和断言。
+ */
 public class ObservationSupportUtilTest {
 
+    /**
+     * 验证 {@code supportObservation} 为真。
+     */
     @Test
     void testIsSupportObservation() {
         boolean supportObservation = ObservationSupportUtil.isSupportObservation();
         Assert.assertTrue(supportObservation, "ObservationSupportUtil.isSupportObservation() should return true");
     }
 
+    /**
+     * 验证 {@code supportTracing} 为真。
+     */
     @Test
     void testIsSupportTracing() {
         boolean supportTracing = ObservationSupportUtil.isSupportTracing();
         Assert.assertTrue(supportTracing, "ObservationSupportUtil.isSupportTracing() should return true");
     }
 
+    /**
+     * 验证 {@code supportOTelTracer} 为真。
+     */
     @Test
     void testIsSupportOTelTracer() {
         boolean supportOTelTracer = ObservationSupportUtil.isSupportOTelTracer();
         Assert.assertTrue(supportOTelTracer, "ObservationSupportUtil.isSupportOTelTracer() should return true");
     }
 
+    /**
+     * 验证 {@code supportBraveTracer} 为真。
+     */
     @Test
     void testIsSupportBraveTracer() {
         boolean supportBraveTracer = ObservationSupportUtil.isSupportBraveTracer();

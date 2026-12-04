@@ -21,7 +21,14 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.qos.textui.TLadder} 的测试。
+ * 可从 {@code testRendering} 查看测试输入和断言。
+ */
 class TLadderTest {
+    /**
+     * 本用例执行 {@code ladder.rendering}。同时涉及 {@code ladder.addItem}。
+     */
     @Test
     void testRendering() throws Exception {
         TLadder ladder = new TLadder();

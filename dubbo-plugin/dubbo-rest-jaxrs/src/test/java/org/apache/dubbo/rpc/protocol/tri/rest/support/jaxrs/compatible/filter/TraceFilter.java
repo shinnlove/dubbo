@@ -28,15 +28,27 @@ import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 测试使用的 {@code TraceFilter}，以 {@code ContainerRequestFilter} 作为协作契约。
+ */
 @Priority(Priorities.USER)
 public class TraceFilter implements ContainerRequestFilter, ContainerResponseFilter {
+    /** 记录 TraceFilter 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(TraceFilter.class);
 
+    /**
+     * 相关处理委托给 {@code requestContext.getUriInfo}。
+     *
+     * @param requestContext 请求上下文
+     */
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
         logger.info("Request filter invoked: {}", requestContext.getUriInfo().getAbsolutePath());
     }
 
+    /**
+     * 相关处理委托给 {@code containerResponseContext.setEntity}。
+     */
     @Override
     public void filter(
             ContainerRequestContext containerRequestContext, ContainerResponseContext containerResponseContext)

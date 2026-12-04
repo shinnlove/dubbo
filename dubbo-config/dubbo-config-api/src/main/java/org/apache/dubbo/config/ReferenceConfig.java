@@ -105,14 +105,21 @@ import static org.apache.dubbo.rpc.cluster.Constants.PEER_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.REFER_KEY;
 
 /**
+ * 把消费者声明转换成 Java 接口代理。
+ * 引用端通过 {@link org.apache.dubbo.rpc.Protocol#refer} 取得 Invoker，再交给 {@link org.apache.dubbo.rpc.ProxyFactory ProxyFactory.getProxy 的重载}。
+ * 运行时的每次业务调用复用这个代理。
+ *
  * Please avoid using this class for any new application,
  * use {@link ReferenceConfigBase} instead.
  */
 public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
 
+    /** 记录 ReferenceConfig 的运行日志。 */
     public static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ReferenceConfig.class);
 
     /**
+     * 协议SPI。由 {@link #postProcessAfterScopeModelChanged} 更新的状态。
+     *
      * The {@link Protocol} implementation with adaptive functionality,it will be different in different scenarios.
      * A particular {@link Protocol} implementation is determined by the protocol attribute in the {@link URL}.
      * For example:
@@ -129,58 +136,96 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     private Protocol protocolSPI;
 
     /**
+     * 代理工厂。
+     *
      * A {@link ProxyFactory} implementation that will generate a reference service's proxy,the JavassistProxyFactory is
      * its default implementation
      */
     private ProxyFactory proxyFactory;
 
+    /** 消费者模型。由 {@link #logAndCleanup} 更新的状态。 */
     private ConsumerModel consumerModel;
 
     /**
+     * 业务实现的引用。由 {@link #logAndCleanup} 更新，{@link #get} 读取。
+     *
      * The interface proxy reference
      */
     private transient volatile T ref;
 
     /**
+     * 调用器。由 {@link #logAndCleanup} 更新，{@link #getInvoker} 读取。
+     *
      * The invoker of the reference service
      */
     private transient volatile Invoker<?> invoker;
 
     /**
+     * 初始化标志。由 {@link #logAndCleanup} 更新，{@link #configInitialized} 读取。
+     *
      * The flag whether the ReferenceConfig has been initialized
      */
     private transient volatile boolean initialized;
 
     /**
+     * 销毁标志。
+     *
      * whether this ReferenceConfig has been destroyed
      */
     private transient volatile boolean destroyed;
 
     /**
+     * 服务集合。由 {@link #setServices} 更新，{@link #getServices} 读取。
+     *
      * The service names that the Dubbo interface subscribed.
      *
      * @since 2.7.8
      */
     private String services;
 
+    /** 锁。 */
     protected final transient ReentrantLock lock = new ReentrantLock();
 
+    /**
+     * 初始化 {@code ReferenceConfig}。
+     */
     public ReferenceConfig() {
         super();
     }
 
+    /**
+     * 将 {@code moduleModel} 传给父类构造器。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public ReferenceConfig(ModuleModel moduleModel) {
         super(moduleModel);
     }
 
+    /**
+     * 将 {@code reference} 传给父类构造器。
+     *
+     * @param reference 服务引用
+     */
     public ReferenceConfig(Reference reference) {
         super(reference);
     }
 
+    /**
+     * 将 {@code moduleModel, reference} 传给父类构造器。
+     *
+     * @param moduleModel 模块作用域模型
+     * @param reference 服务引用
+     */
     public ReferenceConfig(ModuleModel moduleModel, Reference reference) {
         super(moduleModel, reference);
     }
 
+    /**
+     * 相关处理委托给 {@code super.postProcessAfterScopeModelChanged}。
+     *
+     * @see org.apache.dubbo.config.ReferenceConfigBase#postProcessAfterScopeModelChanged
+     */
     @Override
     protected void postProcessAfterScopeModelChanged(ScopeModel oldScopeModel, ScopeModel newScopeModel) {
         super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);
@@ -190,6 +235,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 读取服务集合。
+     *
      * Get a string presenting the service names that the Dubbo interface subscribed.
      * If it is a multiple-values, the content will be a comma-delimited String.
      *
@@ -204,6 +251,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 读取已订阅服务集合。结果取自 {@code splitToSet(getServices(), COMMA_SEPARATOR_CHAR)}。
+     *
      * It's an alias method for {@link #getServices()}, but the more convenient.
      *
      * @return the String {@link List} presenting the Dubbo interface subscribed
@@ -216,6 +265,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 设置服务集合。
+     *
      * Set the service names that the Dubbo interface subscribed.
      *
      * @param services If it is a multiple-values, the content will be a comma-delimited String.
@@ -225,6 +276,11 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         this.services = services;
     }
 
+    /**
+     * {@code destroyed} 成立时抛出 {@code IllegalStateException}。内部调用 {@code init}。
+     *
+     * @see org.apache.dubbo.config.ReferenceConfigBase#get(boolean)
+     */
     @Override
     @Transient
     public T get(boolean check) {
@@ -247,6 +303,13 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         return ref;
     }
 
+    /**
+     * {@code !initialized || ref == null} 成立时直接结束处理。
+     * 其中检查调用器可用状态的步骤交给 {@link #checkInvokerAvailable}。
+     *
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.config.ReferenceConfigBase#checkOrDestroy
+     */
     @Override
     public void checkOrDestroy(long timeout) {
         if (!initialized || ref == null) {
@@ -260,6 +323,9 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         }
     }
 
+    /**
+     * 执行期间释放 {@code invoker}。
+     */
     private void logAndCleanup(Throwable t) {
         try {
             if (invoker != null) {
@@ -293,6 +359,11 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         }
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.config.ReferenceConfigBase#destroy
+     */
     @Override
     public void destroy() {
         lock.lock();
@@ -325,10 +396,16 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code init(true)}。
+     */
     protected void init() {
         init(true);
     }
 
+    /**
+     * 其中追加配置的步骤交给 {@link #appendConfig}。
+     */
     protected void init(boolean check) {
         lock.lock();
         try {
@@ -404,6 +481,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 创建异步方法信息。通过 {@code attributes} 记录键值映射。
+     *
      * convert and aggregate async method info
      *
      * @return Map<String, AsyncMethodInfo>
@@ -424,6 +503,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 追加配置。通过 {@code map} 记录键值映射。
+     *
      * Append all configuration required for service reference.
      *
      * @return reference parameters
@@ -486,6 +567,12 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         return map;
     }
 
+    /**
+     * 区分显式地址和注册中心地址，创建调用器，再用代理工厂生成实现业务接口的对象。配置解析发生在建引用时。
+     *
+     * @param referenceParameters 服务引用参数
+     * @return 面向业务接口的消费者代理
+     */
     @SuppressWarnings({"unchecked"})
     private T createProxy(Map<String, String> referenceParameters) {
         urls.clear();
@@ -497,6 +584,7 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
             parseUrl(referenceParameters);
         } else {
             // if protocols not in jvm checkRegistry
+            // 没有显式直连 URL 时，先组装用于建立订阅的注册中心地址。
             aggregateUrlFromRegistry(referenceParameters);
         }
         createInvoker();
@@ -519,10 +607,14 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         MetadataUtils.publishServiceDefinition(consumerUrl, consumerModel.getServiceModel(), getApplicationModel());
 
         // create service proxy
+        // 代理把 Java 方法调用转交给刚建立的 Invoker，应用代码只持有接口。
         return (T) proxyFactory.getProxy(invoker, ProtocolUtils.isGeneric(generic));
     }
 
     /**
+     * {@code !checkMeshConfig(referenceParameters)} 成立时直接结束处理。
+     * 内部调用 {@link #checkMeshConfig}。
+     *
      * if enable mesh mode, handle url.
      *
      * @param referenceParameters referenceParameters
@@ -574,6 +666,9 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * {@code StringUtils.isEmpty(providedBy)} 成立时抛出 {@code IllegalStateException}。
+     * 通过 {@code referenceParameters} 记录键值映射。
+     *
      * check if mesh config is correct
      *
      * @param referenceParameters referenceParameters
@@ -600,7 +695,11 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 解析URL。相关处理委托给 {@code url.setPath}。
+     *
      * Parse the directly configured url.
+     *
+     * @param referenceParameters 服务引用参数
      */
     private void parseUrl(Map<String, String> referenceParameters) {
         String[] us = SEMICOLON_SPLIT_PATTERN.split(url);
@@ -628,7 +727,12 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * {@code urls.isEmpty()} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #shouldJvmRefer}。
+     *
      * Get URLs from the registry and aggregate them.
+     *
+     * @param referenceParameters 服务引用参数
      */
     private void aggregateUrlFromRegistry(Map<String, String> referenceParameters) {
         checkRegistry();
@@ -663,6 +767,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 单地址直接 refer。直连地址按条件包一层静态目录。多个地址先分别建 Invoker，再按是否含注册中心选择相应集群。
+     *
      * \create a reference invoker
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -713,6 +819,12 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         }
     }
 
+    /**
+     * 检查调用器可用状态。{@code !shouldCheck()} 成立时直接结束处理。
+     *
+     * @param timeout 超时时间
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     */
     private void checkInvokerAvailable(long timeout) throws IllegalStateException {
         if (!shouldCheck()) {
             return;
@@ -767,6 +879,9 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * {@code StringUtils.isEmpty(interfaceName)} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #completeCompoundConfigs}。
+     *
      * This method should be called right after the creation of this class's instance, before any property in other config modules is used.
      * Check each config modules are created properly and override their properties if necessary.
      */
@@ -828,12 +943,20 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         postProcessConfig();
     }
 
+    /**
+     * 内部调用 {@link #checkAndUpdateSubConfigs}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#postProcessRefresh
+     */
     @Override
     protected void postProcessRefresh() {
         super.postProcessRefresh();
         checkAndUpdateSubConfigs();
     }
 
+    /**
+     * 相关处理委托给 {@code super.completeCompoundConfigs}。
+     */
     protected void completeCompoundConfigs() {
         super.completeCompoundConfigs(consumer);
         if (consumer != null) {
@@ -844,12 +967,17 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 相关处理委托给 {@code InjvmProtocol.getInjvmProtocol}。
+     *
      * Figure out should refer the service in the same JVM from configurations. The default behavior is true
      * 1. if injvm is specified, then use it
      * 2. then if a url is specified, then assume it's a remote call
      * 3. otherwise, check scope parameter
      * 4. if scope is not specified but the target service is provided in the same JVM, then prefer to make the local
      * call, which is the default behavior
+     *
+     * @param map 映射表
+     * @return 条件是否成立
      */
     protected boolean shouldJvmRefer(Map<String, String> map) {
         boolean isJvmRefer;
@@ -868,6 +996,9 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         return isJvmRefer;
     }
 
+    /**
+     * 相关处理委托给 {@code allConfigPostProcessor.addAll}。
+     */
     private void postProcessConfig() {
         List<ConfigPostProcessor> configPostProcessors = this.getExtensionLoader(ConfigPostProcessor.class)
                 .getActivateExtension(URL.valueOf("configPostProcessor://"), (String[]) null);
@@ -882,6 +1013,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 读取初始化标志。
+     *
      * Return if ReferenceConfig has been initialized
      * Note: Cannot use `isInitialized` as it may be treated as a Java Bean property
      *
@@ -893,6 +1026,8 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
     }
 
     /**
+     * 读取调用器。
+     *
      * just for test
      *
      * @return
@@ -903,6 +1038,9 @@ public class ReferenceConfig<T> extends ReferenceConfigBase<T> {
         return invoker;
     }
 
+    /**
+     * 返回路径中使用 {@code this::destroy} 作为结果。
+     */
     @Transient
     public Runnable getDestroyRunner() {
         return this::destroy;

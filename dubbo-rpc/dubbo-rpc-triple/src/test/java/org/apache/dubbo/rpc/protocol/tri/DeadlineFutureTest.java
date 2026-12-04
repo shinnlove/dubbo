@@ -30,8 +30,15 @@ import io.netty.util.concurrent.ImmediateEventExecutor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.DeadlineFuture} 的测试。
+ * 可从 {@code responseAfterSynchronousWaiterExitDoesNotLoseCompletion} 查看测试输入和断言。
+ */
 class DeadlineFutureTest {
 
+    /**
+     * 核对 {@code future.join()} 的结果，预期为 {@code response}。
+     */
     @Test
     void responseAfterSynchronousWaiterExitDoesNotLoseCompletion() {
         ThreadlessExecutor executor = new ThreadlessExecutor();
@@ -42,6 +49,9 @@ class DeadlineFutureTest {
         Assertions.assertEquals(response, future.join());
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.getStatus(future.get(1, TimeUnit.SECONDS).getException()).code} 的结果，预期为 {@code TriRpcStatus.Code.DEADLINE_EXCEEDED}。
+     */
     @Test
     void timeoutStillCancelsTransportAfterSynchronousWaiterHasExited() throws Exception {
         ThreadlessExecutor executor = new ThreadlessExecutor();
@@ -55,6 +65,9 @@ class DeadlineFutureTest {
                 TriRpcStatus.getStatus(future.get(1, TimeUnit.SECONDS).getException()).code);
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.getStatus(future.join().getException()).code} 的结果，预期为 {@code TriRpcStatus.Code.CANCELLED}。
+     */
     @Test
     void explicitCancellationAndLateStartCancelEachListenerOnce() {
         DeadlineFuture future = DeadlineFuture.newFuture("service", "method", "address", 1000, null);
@@ -69,6 +82,9 @@ class DeadlineFutureTest {
                 TriRpcStatus.getStatus(future.join().getException()).code);
     }
 
+    /**
+     * 核对 {@code response1} 的结果，预期为 {@code response}。
+     */
     @Test
     void test() throws InterruptedException, ExecutionException {
         String service = "service";

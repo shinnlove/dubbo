@@ -17,11 +17,17 @@
 package org.apache.dubbo.rpc.cluster.support;
 
 /**
+ * 测试使用的 {@code DemoServiceBMock}，以 {@link org.apache.dubbo.rpc.cluster.support.DemoServiceB} 作为协作契约。
+ *
  * default mock service for DemoServiceA
  */
 public class DemoServiceBMock implements DemoServiceB {
+    /** 保存 {@link #methodB} 返回的值。 */
     public static final String MOCK_VALUE = "mockB";
 
+    /**
+     * 读取降级模拟值。
+     */
     @Override
     public String methodB() {
         return MOCK_VALUE;

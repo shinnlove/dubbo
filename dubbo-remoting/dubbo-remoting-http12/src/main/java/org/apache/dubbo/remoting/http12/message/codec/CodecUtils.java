@@ -37,17 +37,35 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 保存HTTP 消息与传输所需的框架作用域模型、{@code decoderFactories}、{@code encoderFactories}。
+ */
 public final class CodecUtils {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 保存 {@link #getDecoderFactories} 返回的值。 */
     private final List<HttpMessageDecoderFactory> decoderFactories;
+
+    /** 保存 {@link #getEncoderFactories} 返回的值。 */
     private final List<HttpMessageEncoderFactory> encoderFactories;
+
+    /** 编码器缓存的索引，映射类型为 {@code ConcurrentHashMap<String, Optional<HttpMessageEncoderFactory>>}。 */
     private final ConcurrentHashMap<String, Optional<HttpMessageEncoderFactory>> encoderCache =
             new ConcurrentHashMap<>();
+
+    /** 解码器缓存的索引，映射类型为 {@code ConcurrentHashMap<String, Optional<HttpMessageDecoderFactory>>}。 */
     private final ConcurrentHashMap<String, Optional<HttpMessageDecoderFactory>> decoderCache =
             new ConcurrentHashMap<>();
+
     private Set<String> disallowedContentTypes = Collections.emptySet();
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CodecUtils(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         decoderFactories = frameworkModel.getActivateExtensions(HttpMessageDecoderFactory.class);
@@ -60,26 +78,53 @@ public final class CodecUtils {
         }
     }
 
+    /**
+     * 内部调用 {@link #determineHttpMessageDecoderFactory}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param mediaType 媒体类型
+     */
     public HttpMessageDecoder determineHttpMessageDecoder(URL url, String mediaType) {
         return determineHttpMessageDecoderFactory(mediaType)
                 .orElseThrow(() -> new UnsupportedMediaTypeException(mediaType))
                 .createCodec(url, frameworkModel, mediaType);
     }
 
+    /**
+     * 结果取自 {@code determineHttpMessageDecoder(null, mediaType)}。
+     *
+     * @param mediaType 媒体类型
+     */
     public HttpMessageDecoder determineHttpMessageDecoder(String mediaType) {
         return determineHttpMessageDecoder(null, mediaType);
     }
 
+    /**
+     * 内部调用 {@link #determineHttpMessageEncoderFactory}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param mediaType 媒体类型
+     */
     public HttpMessageEncoder determineHttpMessageEncoder(URL url, String mediaType) {
         return determineHttpMessageEncoderFactory(mediaType)
                 .orElseThrow(() -> new UnsupportedMediaTypeException(mediaType))
                 .createCodec(url, frameworkModel, mediaType);
     }
 
+    /**
+     * 结果取自 {@code determineHttpMessageEncoder(null, mediaType)}。
+     *
+     * @param mediaType 媒体类型
+     */
     public HttpMessageEncoder determineHttpMessageEncoder(String mediaType) {
         return determineHttpMessageEncoder(null, mediaType);
     }
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param mediaType 媒体类型
+     */
     public Optional<HttpMessageDecoderFactory> determineHttpMessageDecoderFactory(String mediaType) {
         Assert.notNull(mediaType, "mediaType must not be null");
         return ConcurrentHashMapUtils.computeIfAbsent(decoderCache, mediaType, k -> {
@@ -93,6 +138,11 @@ public final class CodecUtils {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param mediaType 媒体类型
+     */
     public Optional<HttpMessageEncoderFactory> determineHttpMessageEncoderFactory(String mediaType) {
         Assert.notNull(mediaType, "mediaType must not be null");
         return ConcurrentHashMapUtils.computeIfAbsent(encoderCache, mediaType, k -> {
@@ -106,10 +156,16 @@ public final class CodecUtils {
         });
     }
 
+    /**
+     * 返回字段 {@code decoderFactories}。
+     */
     public List<HttpMessageDecoderFactory> getDecoderFactories() {
         return decoderFactories;
     }
 
+    /**
+     * 返回字段 {@code encoderFactories}。
+     */
     public List<HttpMessageEncoderFactory> getEncoderFactories() {
         return encoderFactories;
     }

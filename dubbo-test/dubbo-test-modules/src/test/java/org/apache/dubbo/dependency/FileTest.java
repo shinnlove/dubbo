@@ -40,6 +40,9 @@ import org.dom4j.io.SAXReader;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code File} 的测试。可从 {@code checkDubboBom} 查看测试输入和断言。
+ */
 class FileTest {
     private static final List<Pattern> ignoredModules = new LinkedList<>();
     private static final List<Pattern> ignoredArtifacts = new LinkedList<>();
@@ -88,6 +91,9 @@ class FileTest {
         ignoredModulesInDubboAllShade.add(Pattern.compile("dubbo-mutiny"));
     }
 
+    /**
+     * 验证 {@code expectedArtifactIds.isEmpty()} 为真。
+     */
     @Test
     void checkDubboBom() throws DocumentException {
         File baseFile = getBaseFile();
@@ -131,6 +137,9 @@ class FileTest {
                 "Newly created modules must be added to dubbo-bom. Found modules: " + expectedArtifactIds);
     }
 
+    /**
+     * 验证 {@code expectedArtifactIds.isEmpty()} 为真。
+     */
     @Test
     void checkArtifacts() throws DocumentException, IOException {
         File baseFile = getBaseFile();
@@ -172,6 +181,9 @@ class FileTest {
                         + expectedArtifactIds);
     }
 
+    /**
+     * 验证 {@code expectedArtifactIds.isEmpty()} 为真。
+     */
     @Test
     void checkDubboDependenciesAll() throws DocumentException {
         File baseFile = getBaseFile();
@@ -213,6 +225,9 @@ class FileTest {
                 "Newly created modules must be added to dubbo-dependencies-all. Found modules: " + expectedArtifactIds);
     }
 
+    /**
+     * 验证 {@code unexpectedArtifactIds.isEmpty()} 为真。
+     */
     @Test
     void checkDubboAllDependencies() throws DocumentException {
         File baseFile = getBaseFile();
@@ -302,6 +317,9 @@ class FileTest {
                         + "dubbo-all" + File.separator + "pom.xml). Found modules: " + unexpectedArtifactIds);
     }
 
+    /**
+     * 验证 {@code unexpectedArtifactIds.isEmpty()} 为真。
+     */
     @Test
     void checkDubboAllShade() throws DocumentException {
         File baseFile = getBaseFile();
@@ -409,6 +427,9 @@ class FileTest {
                         + unexpectedArtifactIds);
     }
 
+    /**
+     * 验证 {@code unexpectedArtifactIds.isEmpty()} 为真。
+     */
     @Test
     void checkDubboAllNettyShade() throws DocumentException {
         File baseFile = getBaseFile();
@@ -517,6 +538,9 @@ class FileTest {
                         + unexpectedArtifactIds);
     }
 
+    /**
+     * 验证 {@code unexpectedSpis.isEmpty()} 为真。
+     */
     @Test
     void checkDubboTransform() throws DocumentException {
         File baseFile = getBaseFile();
@@ -636,6 +660,9 @@ class FileTest {
                         + unexpectedSpis);
     }
 
+    /**
+     * 验证 {@code unexpectedSpis.isEmpty()} 为真。
+     */
     @Test
     void checkSpiFiles() {
         File baseFile = getBaseFile();
@@ -666,6 +693,11 @@ class FileTest {
                         + "internal`. Please move to proper folder . Found spis: " + unexpectedSpis);
     }
 
+    /**
+     * 读取基础文件。相关处理委托给 {@code baseFile.getParentFile}。
+     *
+     * @return 基础文件
+     */
     private static File getBaseFile() {
         File baseFile = new File(new File("").getAbsolutePath());
         while (baseFile != null) {
@@ -679,6 +711,11 @@ class FileTest {
         return baseFile;
     }
 
+    /**
+     * 通过 {@code poms} 追加条目。
+     *
+     * @param path 路径
+     */
     public void readPoms(File path, List<File> poms) {
         if (path.isDirectory()) {
             File[] files = path.listFiles();
@@ -697,6 +734,11 @@ class FileTest {
         }
     }
 
+    /**
+     * 读取SPI。通过 {@code spis} 追加条目。
+     *
+     * @param path 路径
+     */
     public void readSPI(File path, List<String> spis) {
         if (path.isDirectory()) {
             File[] files = path.listFiles();
@@ -729,6 +771,11 @@ class FileTest {
         }
     }
 
+    /**
+     * 读取SPI资源。通过 {@code spis} 记录键值映射。
+     *
+     * @param path 路径
+     */
     public void readSPIResource(File path, Map<File, String> spis) {
         if (path.isDirectory()) {
             File[] files = path.listFiles();
@@ -757,6 +804,11 @@ class FileTest {
         }
     }
 
+    /**
+     * 通过 {@code spis} 追加条目。
+     *
+     * @param path 路径
+     */
     public void readSPIUnexpectedResource(File path, List<File> spis) {
         if (path.isDirectory()) {
             File[] files = path.listFiles();

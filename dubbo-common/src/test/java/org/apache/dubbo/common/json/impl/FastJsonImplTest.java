@@ -28,19 +28,33 @@ import org.mockito.Mockito;
 
 import static org.mockito.Answers.CALLS_REAL_METHODS;
 
+/**
+ * {@link org.apache.dubbo.common.json.impl.FastJsonImpl} 的测试。
+ * 可从 {@code testSupported} 查看测试输入和断言。
+ */
 class FastJsonImplTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private static MockedStatic<JSON> fastjsonMock;
 
+    /**
+     * 将 {@code Mockito.mockStatic(JSON.class, CALLS_REAL_METHODS)} 保存到字段 {@code fastjsonMock}。
+     */
     @BeforeAll
     static void setup() {
         fastjsonMock = Mockito.mockStatic(JSON.class, CALLS_REAL_METHODS);
     }
 
+    /**
+     * 用例结束后调用 {@code fastjsonMock.close}，完成测试清理。
+     */
     @AfterAll
     static void teardown() {
         fastjsonMock.close();
     }
 
+    /**
+     * 验证 {@code new FastJsonImpl().isSupport()} 为假。
+     */
     @Test
     void testSupported() {
         Assertions.assertTrue(new FastJsonImpl().isSupport());

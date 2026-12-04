@@ -35,22 +35,38 @@ import static com.alibaba.fastjson2.util.TypeUtils.loadClass;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_UNTRUSTED_SERIALIZE_CLASS;
 import static org.apache.dubbo.common.utils.SerializeCheckStatus.STRICT;
 
+/**
+ * 对象序列化中的管理器。
+ * 承接 {@link org.apache.dubbo.common.utils.AllowClassNotifyListener} 的约定。
+ */
 public class Fastjson2SecurityManager implements AllowClassNotifyListener {
+    /** 保存 {@link #getSecurityFilter} 返回的值。 */
     private volatile Handler securityFilter;
 
+    /** 记录 Fastjson2SecurityManager 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(Fastjson2SecurityManager.class);
 
+    /** 在 构造函数 中通过 {@code registerListener} 访问的 {@code SerializeSecurityManager}。 */
     private final SerializeSecurityManager securityManager;
 
+    /** 状态。由 {@link #notifyCheckStatus} 更新的状态。 */
     private volatile SerializeCheckStatus status = AllowClassNotifyListener.DEFAULT_STATUS;
 
+    /** 由 {@link #notifyCheckSerializable} 更新的状态。 */
     private volatile boolean checkSerializable = true;
 
+    /** 由 {@link #notifyPrefix} 更新的状态。 */
     private volatile Set<String> allowedList = new ConcurrentHashSet<>(1);
 
+    /** 由 {@link #notifyPrefix} 更新的状态。 */
     private volatile Set<String> disAllowedList = new ConcurrentHashSet<>(1);
 
+    /**
+     * 使用框架作用域模型 创建 {@code Fastjson2SecurityManager}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Fastjson2SecurityManager(FrameworkModel frameworkModel) {
         securityManager = frameworkModel.getBeanFactory().getOrRegisterBean(SerializeSecurityManager.class);
         securityManager.registerListener(this);
@@ -62,6 +78,11 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
                 new ConcurrentHashSet<>());
     }
 
+    /**
+     * 通知前缀。相关处理委托给 {@code this.allowedList.toArray}。
+     *
+     * @see org.apache.dubbo.common.utils.AllowClassNotifyListener#notifyPrefix
+     */
     @Override
     public synchronized void notifyPrefix(Set<String> allowedList, Set<String> disAllowedList) {
         this.allowedList = allowedList;
@@ -74,6 +95,12 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
                 this.disAllowedList);
     }
 
+    /**
+     * 设置状态。
+     *
+     * @param status 状态
+     * @see org.apache.dubbo.common.utils.AllowClassNotifyListener#notifyCheckStatus
+     */
     @Override
     public synchronized void notifyCheckStatus(SerializeCheckStatus status) {
         this.status = status;
@@ -85,6 +112,11 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
                 this.disAllowedList);
     }
 
+    /**
+     * 将 {@code checkSerializable} 保存到字段 {@code checkSerializable}。
+     *
+     * @see org.apache.dubbo.common.utils.AllowClassNotifyListener#notifyCheckSerializable
+     */
     @Override
     public synchronized void notifyCheckSerializable(boolean checkSerializable) {
         this.checkSerializable = checkSerializable;
@@ -96,19 +128,37 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
                 this.disAllowedList);
     }
 
+    /**
+     * 返回字段 {@code securityFilter}。
+     */
     public Handler getSecurityFilter() {
         return securityFilter;
     }
 
+    /**
+     * 对象序列化中的处理器。承接 {@code ContextAutoTypeBeforeHandler} 的约定。
+     */
     public static class Handler extends ContextAutoTypeBeforeHandler {
+        /** 状态。 */
         final SerializeCheckStatus status;
+
+        /** 在 {@link #apply} 中通过 {@code getWarnedClasses} 访问的 {@code SerializeSecurityManager}。 */
         final SerializeSecurityManager serializeSecurityManager;
+
+        /** 类缓存的索引，映射类型为 {@code Map<String, Class<?>>}。 */
         final Map<String, Class<?>> classCache = new ConcurrentHashMap<>(16, 0.75f, 1);
 
+        /** 在 {@link #checkIfDisAllow} 中通过 {@code stream} 访问的 {@code Set}。 */
         final Set<String> disAllowedList;
 
+        /** 保存 {@link #isCheckSerializable} 返回的值。 */
         final boolean checkSerializable;
 
+        /**
+         * 构造时保存状态、{@code serializeSecurityManager}、{@code checkSerializable}。
+         *
+         * @param status 状态
+         */
         public Handler(
                 SerializeCheckStatus status,
                 SerializeSecurityManager serializeSecurityManager,
@@ -122,6 +172,12 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
             this.disAllowedList = disAllowedList;
         }
 
+        /**
+         * {@code tryLoad}有值时返回 {@code tryLoad}。内部调用 {@link #loadClassDirectly}。
+         *
+         * @param typeName 类型名称
+         * @return 对应的 Java 类型
+         */
         @Override
         public Class<?> apply(String typeName, Class<?> expectClass, long features) {
             Class<?> tryLoad = super.apply(typeName, expectClass, features);
@@ -165,14 +221,33 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
             return null;
         }
 
+        /**
+         * 检查当前状态。
+         * 判定条件为 {@code disAllowedList.stream().anyMatch(typeName::startsWith)}。
+         *
+         * @param typeName 类型名称
+         * @return 条件是否成立
+         */
         public boolean checkIfDisAllow(String typeName) {
             return disAllowedList.stream().anyMatch(typeName::startsWith);
         }
 
+        /**
+         * 返回字段 {@code checkSerializable}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isCheckSerializable() {
             return checkSerializable;
         }
 
+        /**
+         * {@code clazz == DenyClass.class} 成立时返回 {@code null}。
+         * 内部调用 {@link #checkIfDisAllow}。
+         *
+         * @param typeName 类型名称
+         * @return 对应的 Java 类型
+         */
         public Class<?> loadClassDirectly(String typeName) {
             Class<?> clazz = classCache.get(typeName);
 
@@ -209,6 +284,9 @@ public class Fastjson2SecurityManager implements AllowClassNotifyListener {
         }
     }
 
+    /**
+     * 对象序列化中的 {@code DenyClass}。
+     */
     private static class DenyClass {
         // To indicate that the target class has been reject
     }

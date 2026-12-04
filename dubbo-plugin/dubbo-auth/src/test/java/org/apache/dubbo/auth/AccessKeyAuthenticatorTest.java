@@ -36,8 +36,15 @@ import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.auth.AccessKeyAuthenticator} 的测试。
+ * 可从 {@code testSignForRequest} 查看测试输入和断言。
+ */
 class AccessKeyAuthenticatorTest {
 
+    /**
+     * 核对 {@code "dubbo"} 的结果，预期为 {@code invocation.getAttachments().get(Constants.REQUEST_SIGNATURE_KEY)}。
+     */
     @Test
     void testSignForRequest() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -61,6 +68,9 @@ class AccessKeyAuthenticatorTest {
         assertEquals(invocation.getAttachments().get(Constants.REQUEST_SIGNATURE_KEY), "dubbo");
     }
 
+    /**
+     * 本例涉及 {@code helper.getAccessKeyPair}，并用 {@code assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testAuthenticateRequest() throws RpcAuthenticationException {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -85,6 +95,9 @@ class AccessKeyAuthenticatorTest {
         assertDoesNotThrow(() -> helper.authenticate(invocation, url));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcAuthenticationException.class} 对应的异常。
+     */
     @Test
     void testAuthenticateRequestNoSignature() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -96,6 +109,9 @@ class AccessKeyAuthenticatorTest {
         assertThrows(RpcAuthenticationException.class, () -> helper.authenticate(invocation, url));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testGetAccessKeyPairFailed() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181").addParameter(Constants.ACCESS_KEY_ID_KEY, "ak");
@@ -104,6 +120,9 @@ class AccessKeyAuthenticatorTest {
         assertThrows(RuntimeException.class, () -> helper.getAccessKeyPair(invocation, url));
     }
 
+    /**
+     * 验证 {@code signature} 有值。
+     */
     @Test
     void testGetSignatureNoParameter() {
         URL url = mock(URL.class);

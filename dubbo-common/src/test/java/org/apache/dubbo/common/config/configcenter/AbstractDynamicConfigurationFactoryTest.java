@@ -25,6 +25,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationFactory} 的测试。
+ * 可从 {@code testGetDynamicConfiguration} 查看测试输入和断言。
+ *
  * {@link AbstractDynamicConfigurationFactory} Test
  *
  * @see AbstractDynamicConfigurationFactory
@@ -32,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class AbstractDynamicConfigurationFactoryTest {
 
+    /** 测试使用的工厂。 */
     private AbstractDynamicConfigurationFactory factory;
 
     @BeforeEach
@@ -44,6 +48,9 @@ class AbstractDynamicConfigurationFactoryTest {
         };
     }
 
+    /**
+     * 核对 {@code factory.getDynamicConfiguration(url)} 的结果，预期为 {@code factory.getDynamicConfiguration(url)}。
+     */
     @Test
     void testGetDynamicConfiguration() {
         URL url = URL.valueOf("nop://127.0.0.1");

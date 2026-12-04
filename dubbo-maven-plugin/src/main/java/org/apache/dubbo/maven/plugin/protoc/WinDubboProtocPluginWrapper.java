@@ -23,8 +23,18 @@ import java.io.PrintWriter;
 
 import org.apache.maven.plugin.logging.Log;
 
+/**
+ * Dubbo 的 Maven 构建中的包装器。
+ * 承接 {@link org.apache.dubbo.maven.plugin.protoc.DubboProtocPluginWrapper} 的约定。
+ */
 public class WinDubboProtocPluginWrapper implements DubboProtocPluginWrapper {
 
+    /**
+     * {@code !pluginDirectory.isDirectory()} 成立时抛出 {@code RuntimeException}。
+     * 相关处理委托给 {@code dubboProtocPlugin.getPluginDirectory}。
+     *
+     * @see org.apache.dubbo.maven.plugin.protoc.DubboProtocPluginWrapper#createProtocPlugin
+     */
     @Override
     public File createProtocPlugin(DubboProtocPlugin dubboProtocPlugin, Log log) {
         File pluginDirectory = dubboProtocPlugin.getPluginDirectory();

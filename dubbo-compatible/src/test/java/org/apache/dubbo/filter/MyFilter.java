@@ -23,10 +23,22 @@ import com.alibaba.dubbo.rpc.Result;
 import com.alibaba.dubbo.rpc.RpcException;
 import com.alibaba.dubbo.rpc.RpcResult;
 
+/**
+ * 测试使用的 {@code MyFilter}，以 {@link com.alibaba.dubbo.rpc.Filter} 作为协作契约。
+ */
 public class MyFilter implements Filter {
 
+    /** 测试使用的数量。 */
     public static int count = 0;
 
+    /**
+     * {@code invocation.getArguments()[0].equals("aa")} 成立时抛出 {@code RpcException}。
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         count++;

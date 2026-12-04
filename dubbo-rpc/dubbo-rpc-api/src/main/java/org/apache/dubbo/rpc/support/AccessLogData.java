@@ -31,33 +31,65 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 保存RPC 调用所需的数据。相关操作从 {@code buildAccessLogData} 进入。
+ *
  * AccessLogData is a container for log event data. In internally uses map and store each field of log as value. It
  * does not generate any dynamic value e.g. time stamp, local jvm machine host address etc. It does not allow any null
  * or empty key.
  */
 public final class AccessLogData {
 
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd HH:mm:ss.SSSSS"}。 */
     private static final String MESSAGE_DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSSSS";
+
     private static final DateTimeFormatter MESSAGE_DATE_FORMATTER = DateTimeFormatter.ofPattern(MESSAGE_DATE_FORMAT);
+
+    /** 字符串常量，取值为 {@code "version"}。 */
     private static final String VERSION = "version";
+
+    /** 字符串常量，取值为 {@code "group"}。 */
     private static final String GROUP = "group";
+
+    /** 字符串常量，取值为 {@code "service"}。 */
     private static final String SERVICE = "service";
+
+    /** 字符串常量，取值为 {@code "method-name"}。 */
     private static final String METHOD_NAME = "method-name";
+
+    /** 字符串常量，取值为 {@code "invocation-time"}。 */
     private static final String INVOCATION_TIME = "invocation-time";
+
+    /** 字符串常量，取值为 {@code "out-time"}。 */
     private static final String OUT_TIME = "out-time";
+
+    /** 字符串常量，取值为 {@code "types"}。 */
     private static final String TYPES = "types";
+
+    /** 字符串常量，取值为 {@code "arguments"}。 */
     private static final String ARGUMENTS = "arguments";
+
+    /** 字符串常量，取值为 {@code "remote-host"}。 */
     private static final String REMOTE_HOST = "remote-host";
+
+    /** 字符串常量，取值为 {@code "remote-port"}。 */
     private static final String REMOTE_PORT = "remote-port";
+
+    /** 字符串常量，取值为 {@code "localhost"}。 */
     private static final String LOCAL_HOST = "localhost";
+
+    /** 字符串常量，取值为 {@code "local-port"}。 */
     private static final String LOCAL_PORT = "local-port";
 
     /**
+     * 数据的索引，映射类型为 {@code Map<String, Object>}。
+     *
      * This is used to store log data in key val format.
      */
     private final Map<String, Object> data;
 
     /**
+     * 初始化 {@code AccessLogData}。其中设置本地主机名的步骤交给 {@link #setLocalHost}。
+     *
      * Default constructor.
      */
     private AccessLogData() {
@@ -70,6 +102,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 新建并返回 {@code AccessLogData}。
+     *
      * Get new instance of log data.
      *
      * @return instance of AccessLogData
@@ -79,6 +113,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置版本。具体调用 {@code set(VERSION, version)}。
+     *
      * Add version information.
      *
      * @param version
@@ -88,6 +124,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置服务名。具体调用 {@code set(SERVICE, serviceName)}。
+     *
      * Add service name.
      *
      * @param serviceName
@@ -97,6 +135,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置分组。具体调用 {@code set(GROUP, group)}。
+     *
      * Add group name
      *
      * @param group
@@ -106,6 +146,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置本次调用描述时间。具体调用 {@code set(INVOCATION_TIME, invocationTime)}。
+     *
      * Set the invocation date. As an argument it accept date string.
      *
      * @param invocationTime
@@ -115,6 +157,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code set(OUT_TIME, outTime)}。
+     *
      * Set the out date. As an argument it accept date string.
      *
      * @param outTime
@@ -124,6 +168,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置对端主机号。具体调用 {@code set(REMOTE_HOST, remoteHost)}。
+     *
      * Set caller remote host
      *
      * @param remoteHost
@@ -133,6 +179,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置对端端口。具体调用 {@code set(REMOTE_PORT, remotePort)}。
+     *
      * Set caller remote port.
      *
      * @param remotePort
@@ -142,6 +190,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置本地主机名。具体调用 {@code set(LOCAL_HOST, localHost)}。
+     *
      * Set local host
      *
      * @param localHost
@@ -151,6 +201,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置本地端口。具体调用 {@code set(LOCAL_PORT, localPort)}。
+     *
      * Set local port of exported service
      *
      * @param localPort
@@ -160,6 +212,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置方法名。具体调用 {@code set(METHOD_NAME, methodName)}。
+     *
      * Set target method name.
      *
      * @param methodName
@@ -169,6 +223,9 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置类型集合。
+     * 具体调用 {@code set(TYPES, types != null ? Arrays.copyOf(types, types.length) : null)}。
+     *
      * Set invocation's method's input parameter's types
      *
      * @param types
@@ -178,6 +235,9 @@ public final class AccessLogData {
     }
 
     /**
+     * 设置实参数组。
+     * 具体调用 {@code set(ARGUMENTS, arguments != null ? Arrays.copyOf(arguments, arguments.length) : null)}。
+     *
      * Sets invocation arguments
      *
      * @param arguments
@@ -187,6 +247,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 读取服务名。结果取自 {@code get(SERVICE).toString()}。
+     *
      * Return gthe service of access log entry
      *
      * @return
@@ -195,6 +257,9 @@ public final class AccessLogData {
         return get(SERVICE).toString();
     }
 
+    /**
+     * 其中读取本次调用描述时间的步骤交给 {@link #getInvocationTime}。
+     */
     public String getLogMessage() {
         StringBuilder sn = new StringBuilder();
 
@@ -252,15 +317,25 @@ public final class AccessLogData {
         return sn.toString();
     }
 
+    /**
+     * 读取本次调用描述时间。
+     *
+     * @return 本次调用描述时间
+     */
     private Date getInvocationTime() {
         return (Date) get(INVOCATION_TIME);
     }
 
+    /**
+     * 返回路径中使用 {@code (Date) get(OUT_TIME)} 作为结果。
+     */
     private Date getOutTime() {
         return (Date) get(OUT_TIME);
     }
 
     /**
+     * 结果取自 {@code data.get(key)}。
+     *
      * Return value of key
      *
      * @param key
@@ -271,6 +346,8 @@ public final class AccessLogData {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code data.put(key, value)}。
+     *
      * Add log key along with his value.
      *
      * @param key   Any not null or non empty string
@@ -280,6 +357,11 @@ public final class AccessLogData {
         data.put(key, value);
     }
 
+    /**
+     * 其中设置服务名的步骤交给 {@link #setServiceName}。
+     *
+     * @param invoker 调用器
+     */
     public void buildAccessLogData(Invoker<?> invoker, Invocation inv) {
         setServiceName(invoker.getInterface().getName());
         setMethodName(RpcUtils.getMethodName(inv));

@@ -17,6 +17,8 @@
 package org.apache.dubbo.cache;
 
 /**
+ * 调用结果缓存的接口。调用方可通过 {@code put} 使用这一契约。
+ *
  * Cache interface to support storing and retrieval of value against a lookup key. It has two operation <b>get</b> and <b>put</b>.
  * <li><b>put</b>-Storing value against a key.</li>
  * <li><b>get</b>-Retrieval of object.</li>
@@ -27,6 +29,8 @@ package org.apache.dubbo.cache;
  */
 public interface Cache {
     /**
+     * 实现 {@code put} 时以键、值为输入。
+     *
      * API to store value against a key
      * @param key  Unique identifier for the object being store.
      * @param value Value getting store
@@ -34,6 +38,8 @@ public interface Cache {
     void put(Object key, Object value);
 
     /**
+     * 实现 {@code get} 时以键为输入，返回 {@code Object} 类型的结果。
+     *
      * API to return stored value using a key.
      * @param key Unique identifier for cache lookup
      * @return Return stored object against key

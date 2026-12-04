@@ -22,11 +22,15 @@ import static org.springframework.util.ObjectUtils.containsElement;
 import static org.springframework.util.StringUtils.hasText;
 
 /**
+ * Spring 容器中的服务配置中的 {@code BeanRegistrar}。可从 {@code hasAlias} 查看具体处理。
+ *
  * Bean Registrar
  */
 public abstract class BeanRegistrar {
 
     /**
+     * 相关处理委托给 {@code registry.getAliases}。
+     *
      * Detect the alias is present or not in the given bean name from {@link AliasRegistry}
      *
      * @param registry {@link AliasRegistry}

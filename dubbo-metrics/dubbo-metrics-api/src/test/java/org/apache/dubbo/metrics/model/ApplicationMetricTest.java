@@ -31,14 +31,24 @@ import static org.apache.dubbo.common.utils.NetUtils.getLocalHostName;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METADATA_GIT_COMMITID_METRIC;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.metrics.model.ApplicationMetric} 的测试。
+ * 可从 {@code getApplicationModel} 查看测试输入和断言。
+ */
 class ApplicationMetricTest {
 
+    /**
+     * 验证 {@code applicationMetric.getApplicationModel()} 有值。
+     */
     @Test
     void getApplicationModel() {
         ApplicationMetric applicationMetric = new ApplicationMetric(ApplicationModel.defaultModel());
         Assertions.assertNotNull(applicationMetric.getApplicationModel());
     }
 
+    /**
+     * 核对 {@code applicationMetric.getApplicationName()} 的结果，预期为 {@code mockMetrics}。
+     */
     @Test
     void getApplicationName() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -51,6 +61,9 @@ class ApplicationMetricTest {
         Assertions.assertEquals(mockMetrics, applicationMetric.getApplicationName());
     }
 
+    /**
+     * 核对 {@code Version.getLastCommitId()} 的结果，预期为 {@code tags.get(METADATA_GIT_COMMITID_METRIC.getName())}。
+     */
     @Test
     void getTags() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -66,6 +79,9 @@ class ApplicationMetricTest {
         Assertions.assertEquals(tags.get(METADATA_GIT_COMMITID_METRIC.getName()), Version.getLastCommitId());
     }
 
+    /**
+     * 核对 {@code Version.getLastCommitId()} 的结果，预期为 {@code tags.get(METADATA_GIT_COMMITID_METRIC.getName())}。
+     */
     @Test
     void gitTags() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -78,6 +94,9 @@ class ApplicationMetricTest {
         Assertions.assertEquals(tags.get(METADATA_GIT_COMMITID_METRIC.getName()), Version.getLastCommitId());
     }
 
+    /**
+     * 核对 {@code getLocalHostName()} 的结果，预期为 {@code tags.get(TAG_HOSTNAME)}。
+     */
     @Test
     void hostTags() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -103,6 +122,9 @@ class ApplicationMetricTest {
     @Test
     void testHashCode() {}
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();

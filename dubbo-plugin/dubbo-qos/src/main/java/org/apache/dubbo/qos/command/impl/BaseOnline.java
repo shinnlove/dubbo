@@ -31,14 +31,34 @@ import org.apache.dubbo.rpc.model.ServiceMetadata;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * QoS 管理命令中的 {@code BaseOnline}。
+ * 承接 {@link org.apache.dubbo.qos.api.BaseCommand} 的约定。
+ * 主要处理入口为 {@code execute}。
+ */
 public class BaseOnline implements BaseCommand {
+    /** 记录 BaseOnline 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(BaseOnline.class);
+
+    /** 服务仓库。 */
     public FrameworkServiceRepository serviceRepository;
 
+    /**
+     * 使用框架作用域模型 创建 {@code BaseOnline}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public BaseOnline(FrameworkModel frameworkModel) {
         this.serviceRepository = frameworkModel.getServiceRepository();
     }
 
+    /**
+     * {@code hasService} 成立时返回 {@code "OK"}。内部调用 {@link #doExecute}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         logger.info("receive online command");
@@ -55,6 +75,12 @@ public class BaseOnline implements BaseCommand {
         }
     }
 
+    /**
+     * 内部调用 {@link #doExport}。
+     *
+     * @param servicePattern 服务模式
+     * @return 条件是否成立
+     */
     public boolean online(String servicePattern) {
         boolean hasService = false;
 
@@ -76,10 +102,19 @@ public class BaseOnline implements BaseCommand {
         return hasService;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code this.online(servicePattern)}。
+     *
+     * @param servicePattern 服务模式
+     * @return 条件是否成立
+     */
     protected boolean doExecute(String servicePattern) {
         return this.online(servicePattern);
     }
 
+    /**
+     * 通过 {@code registry} 登记目标。
+     */
     protected void doExport(ProviderModel.RegisterStatedURL statedURL) {
         RegistryFactory registryFactory = statedURL
                 .getRegistryUrl()

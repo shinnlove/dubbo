@@ -22,14 +22,20 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
+ * 服务元数据中的 {@code JaketConfigurationUtils}。
+ * 可从 {@code isExcludedInterface} 查看具体处理。
+ *
  * 2015/1/27.
  */
 public class JaketConfigurationUtils {
 
+    /** 字符串常量，取值为 {@code "jaket.properties"}。 */
     private static final String CONFIGURATION_FILE = "jaket.properties";
 
     private static String[] includedInterfacePackages;
     private static String[] includedTypePackages;
+
+    /** 关闭标志类型集合。 */
     private static String[] closedTypes;
 
     static {
@@ -57,6 +63,13 @@ public class JaketConfigurationUtils {
         }
     }
 
+    /**
+     * {@code includedInterfacePackages == null || includedInterfacePackages.length == 0} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code clazz.getCanonicalName}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     public static boolean isExcludedInterface(Class<?> clazz) {
         if (includedInterfacePackages == null || includedInterfacePackages.length == 0) {
             return false;
@@ -71,6 +84,13 @@ public class JaketConfigurationUtils {
         return true;
     }
 
+    /**
+     * {@code includedTypePackages == null || includedTypePackages.length == 0} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code clazz.getCanonicalName}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     public static boolean isExcludedType(Class<?> clazz) {
         if (includedTypePackages == null || includedTypePackages.length == 0) {
             return false;
@@ -85,6 +105,12 @@ public class JaketConfigurationUtils {
         return true;
     }
 
+    /**
+     * 内部调用 {@link #isExcludedType}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     public static boolean needAnalyzing(Class<?> clazz) {
         String canonicalName = clazz.getCanonicalName();
 

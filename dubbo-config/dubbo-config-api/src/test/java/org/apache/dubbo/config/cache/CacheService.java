@@ -17,9 +17,16 @@
 package org.apache.dubbo.config.cache;
 
 /**
+ * 供Dubbo 配置测试使用的 {@code CacheService}。可从 {@code findCache} 访问这个对象。
+ *
  * ValidationService
  */
 public interface CacheService {
 
+    /**
+     * 测试服务的 {@code findCache} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param id 标识
+     */
     String findCache(String id);
 }

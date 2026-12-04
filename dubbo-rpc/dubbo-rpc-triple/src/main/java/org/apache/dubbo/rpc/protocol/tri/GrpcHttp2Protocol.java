@@ -18,5 +18,9 @@ package org.apache.dubbo.rpc.protocol.tri;
 
 import org.apache.dubbo.common.extension.Activate;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code grpc} 登记到 {@link org.apache.dubbo.remoting.api.WireProtocol}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class GrpcHttp2Protocol extends TripleHttp2Protocol {}

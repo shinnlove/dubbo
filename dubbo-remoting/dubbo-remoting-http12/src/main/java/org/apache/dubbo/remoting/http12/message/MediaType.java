@@ -18,18 +18,26 @@ package org.apache.dubbo.remoting.http12.message;
 
 import java.util.Objects;
 
+/**
+ * 保存HTTP 消息与传输所需的名称、类型、{@code subType}。
+ */
 public final class MediaType {
 
     public static final String WILDCARD = "*";
 
+    /** 字符串常量，取值为 {@code "application"}。 */
     public static final String APPLICATION = "application";
 
+    /** 字符串常量，取值为 {@code "text"}。 */
     public static final String TEXT = "text";
 
+    /** 字符串常量，取值为 {@code "json"}。 */
     public static final String JSON = "json";
 
+    /** 字符串常量，取值为 {@code "xml"}。 */
     public static final String XML = "xml";
 
+    /** 字符串常量，取值为 {@code "yaml"}。 */
     public static final String YAML = "yaml";
 
     public static final MediaType ALL = new MediaType(WILDCARD, WILDCARD);
@@ -68,34 +76,66 @@ public final class MediaType {
 
     public static final MediaType TEXT_EVENT_STREAM = new MediaType(TEXT, "event-stream");
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private final String name;
 
+    /** 类型。保存 {@link #getType} 返回的值。 */
     private final String type;
 
+    /** 保存 {@link #getSubType} 返回的值。 */
     private final String subType;
 
+    /**
+     * 构造时保存类型、{@code subType}。
+     *
+     * @param type 类型
+     */
     public MediaType(String type, String subType) {
         this.type = type;
         this.subType = subType;
         this.name = type + '/' + subType;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 读取类型。
+     *
+     * @return 类型
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 返回字段 {@code subType}。
+     */
     public String getSubType() {
         return subType;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code TEXT.equals(type)}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isPureText() {
         return TEXT.equals(type);
     }
 
+    /**
+     * {@code APPLICATION_JSON.name.equals(name)} 成立时返回 {@code APPLICATION_JSON}。
+     * 相关处理委托给 {@code name.indexOf}。
+     *
+     * @param name 名称
+     */
     public static MediaType of(String name) {
         Objects.requireNonNull(name);
         if (APPLICATION_JSON.name.equals(name)) {

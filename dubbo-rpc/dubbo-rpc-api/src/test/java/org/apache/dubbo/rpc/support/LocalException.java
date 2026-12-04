@@ -16,8 +16,16 @@
  */
 package org.apache.dubbo.rpc.support;
 
+/**
+ * 测试使用的 {@code LocalException}，以 {@code RuntimeException} 作为协作契约。
+ */
 public class LocalException extends RuntimeException {
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public LocalException(String message) {
         super(message);
     }

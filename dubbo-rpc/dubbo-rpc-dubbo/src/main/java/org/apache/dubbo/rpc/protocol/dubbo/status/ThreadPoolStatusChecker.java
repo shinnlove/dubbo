@@ -27,15 +27,30 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code threadpool} 登记到 {@link org.apache.dubbo.common.status.StatusChecker}。
+ * 所在模块负责经典 Dubbo 协议调用。
+ */
 @Activate
 public class ThreadPoolStatusChecker implements StatusChecker {
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ThreadPoolStatusChecker(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getExtensionLoader}。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     public Status check() {
         DataStore dataStore =

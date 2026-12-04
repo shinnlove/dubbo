@@ -32,24 +32,36 @@ import org.springframework.context.annotation.PropertySource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.context.event.DubboConfigBeanDefinitionConflictApplicationListener} 的测试。
+ * 可从 {@code testDuplicatedConfigsCase} 查看测试输入和断言。
+ *
  * {@link DubboConfigBeanDefinitionConflictApplicationListener} Test
  *
  * @since 2.7.5
  */
 class DubboConfigBeanDefinitionConflictApplicationListenerTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void init() {
         DubboBootstrap.reset();
         // context.addApplicationListener(new DubboConfigBeanDefinitionConflictApplicationListener());
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void destroy() {
         DubboBootstrap.reset();
     }
 
     // @Test
+    /**
+     * 执行期间关闭 {@code context}。
+     */
     void testNormalCase() {
 
         System.setProperty("dubbo.application.name", "test-dubbo-application");
@@ -67,6 +79,9 @@ class DubboConfigBeanDefinitionConflictApplicationListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     void testDuplicatedConfigsCase() {
 
@@ -88,12 +103,21 @@ class DubboConfigBeanDefinitionConflictApplicationListenerTest {
         }
     }
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code DubboConfig}。
+     */
     @EnableDubboConfig
     static class DubboConfig {}
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code PropertySourceConfig}。
+     */
     @PropertySource("classpath:/META-INF/dubbo.properties")
     static class PropertySourceConfig {}
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code XmlConfig}。
+     */
     @ImportResource("classpath:/META-INF/spring/dubbo-context.xml")
     static class XmlConfig {}
 }

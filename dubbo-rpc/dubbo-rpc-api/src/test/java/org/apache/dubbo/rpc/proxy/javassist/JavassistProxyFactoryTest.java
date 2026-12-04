@@ -18,6 +18,9 @@ package org.apache.dubbo.rpc.proxy.javassist;
 
 import org.apache.dubbo.rpc.proxy.AbstractProxyTest;
 
+/**
+ * {@link org.apache.dubbo.rpc.proxy.javassist.JavassistProxyFactory} 的测试。
+ */
 class JavassistProxyFactoryTest extends AbstractProxyTest {
 
     static {

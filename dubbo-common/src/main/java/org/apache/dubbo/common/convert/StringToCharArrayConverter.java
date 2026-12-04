@@ -19,17 +19,31 @@ package org.apache.dubbo.common.convert;
 import static org.apache.dubbo.common.utils.StringUtils.isNotEmpty;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-char-array} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ *
  * The class to convert {@link String} to <code>char[]</code>
  *
  * @since 2.7.6
  */
 public class StringToCharArrayConverter implements StringConverter<char[]> {
 
+    /**
+     * 相关处理委托给 {@code source.toCharArray}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public char[] convert(String source) {
         return isNotEmpty(source) ? source.toCharArray() : null;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return NORMAL_PRIORITY + 7;

@@ -49,18 +49,30 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.util.ServiceAnnotationUtils} 的测试。
+ * 可从 {@code testConstants} 查看测试输入和断言。
+ *
  * {@link ServiceAnnotationUtils} Test
  *
  * @since 2.7.6
  */
 class ServiceAnnotationUtilsTest extends AbstractAnnotationProcessingTest {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void beforeEach() {}
 
+    /**
+     * 核对 {@code VERSION_ATTRIBUTE_NAME} 的结果，预期为 {@code "version"}。
+     */
     @Test
     void testConstants() {
         assertEquals("org.apache.dubbo.config.annotation.DubboService", DUBBO_SERVICE_ANNOTATION_TYPE);
@@ -78,6 +90,9 @@ class ServiceAnnotationUtilsTest extends AbstractAnnotationProcessingTest {
                 SUPPORTED_ANNOTATION_TYPES);
     }
 
+    /**
+     * 验证 {@code isServiceAnnotationPresent(getType(TestService.class))} 为假。
+     */
     @Test
     void testIsServiceAnnotationPresent() {
 
@@ -88,6 +103,9 @@ class ServiceAnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isServiceAnnotationPresent(getType(TestService.class)));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testGetAnnotation() {
         TypeElement type = getType(TestServiceImpl.class);
@@ -107,6 +125,9 @@ class ServiceAnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         assertThrows(IllegalArgumentException.class, () -> getAnnotation(getType(TestService.class)));
     }
 
+    /**
+     * 核对 {@code resolveServiceInterfaceName(type, getAnnotation(type))} 的结果，预期为 {@code "org.apache.dubbo.metadata.tools.TestService"}。
+     */
     @Test
     void testResolveServiceInterfaceName() {
         TypeElement type = getType(TestServiceImpl.class);
@@ -122,6 +143,9 @@ class ServiceAnnotationUtilsTest extends AbstractAnnotationProcessingTest {
                 "org.apache.dubbo.metadata.tools.TestService", resolveServiceInterfaceName(type, getAnnotation(type)));
     }
 
+    /**
+     * 核对 {@code getVersion(getAnnotation(type))} 的结果，预期为 {@code "1.0.0"}。
+     */
     @Test
     void testGetVersion() {
         TypeElement type = getType(TestServiceImpl.class);
@@ -134,6 +158,9 @@ class ServiceAnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals("1.0.0", getVersion(getAnnotation(type)));
     }
 
+    /**
+     * 核对 {@code getGroup(getAnnotation(type))} 的结果，预期为 {@code "default"}。
+     */
     @Test
     void testGetGroup() {
         TypeElement type = getType(TestServiceImpl.class);

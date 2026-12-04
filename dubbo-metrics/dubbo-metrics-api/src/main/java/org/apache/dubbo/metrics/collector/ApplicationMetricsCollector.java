@@ -20,6 +20,9 @@ import org.apache.dubbo.metrics.event.TimeCounterEvent;
 import org.apache.dubbo.metrics.model.key.MetricsKey;
 
 /**
+ * 运行指标采集的接口。
+ * 承接 {@link org.apache.dubbo.metrics.collector.MetricsCollector} 的约定。
+ *
  * Application-level collector.
  * registration center, configuration center and other scenarios
  *
@@ -27,7 +30,17 @@ import org.apache.dubbo.metrics.model.key.MetricsKey;
  */
 public interface ApplicationMetricsCollector<E extends TimeCounterEvent> extends MetricsCollector<E> {
 
+    /**
+     * 实现 {@code increment} 时以指标键为输入。
+     *
+     * @param metricsKey 指标键
+     */
     void increment(MetricsKey metricsKey);
 
+    /**
+     * 实现 {@code addApplicationRt} 时以{@code registryOpType}、响应时间为输入。
+     *
+     * @param responseTime 响应时间
+     */
     void addApplicationRt(String registryOpType, Long responseTime);
 }

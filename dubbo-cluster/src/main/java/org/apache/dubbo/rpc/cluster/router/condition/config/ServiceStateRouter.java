@@ -20,11 +20,20 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.config.configcenter.DynamicConfiguration;
 
 /**
+ * 消费者的候选地址路由中的 {@code ServiceStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.config.ListenableStateRouter} 的约定。
+ *
  * Service level router, "server-unique-name.condition-router"
  */
 public class ServiceStateRouter<T> extends ListenableStateRouter<T> {
+    /** 字符串常量，取值为 {@code "SERVICE_ROUTER"}。 */
     public static final String NAME = "SERVICE_ROUTER";
 
+    /**
+     * 将 {@code url, DynamicConfiguration.getRuleKey(url)} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ServiceStateRouter(URL url) {
         super(url, DynamicConfiguration.getRuleKey(url));
     }

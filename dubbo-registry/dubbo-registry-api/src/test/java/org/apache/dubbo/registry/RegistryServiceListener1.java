@@ -19,25 +19,53 @@ package org.apache.dubbo.registry;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.Activate;
 
+/**
+ * 测试使用的 {@code RegistryServiceListener1}，以 {@link org.apache.dubbo.registry.RegistryServiceListener} 作为协作契约。
+ */
 @Activate(order = 1, value = "listener-one")
 public class RegistryServiceListener1 implements RegistryServiceListener {
+    /** 测试使用的委托对象。 */
     static RegistryServiceListener delegate;
 
+    /**
+     * 处理注册。具体调用 {@code delegate.onRegister(url, registry)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     @Override
     public void onRegister(URL url, Registry registry) {
         delegate.onRegister(url, registry);
     }
 
+    /**
+     * 处理撤销注册。具体调用 {@code delegate.onUnregister(url, registry)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     @Override
     public void onUnregister(URL url, Registry registry) {
         delegate.onUnregister(url, registry);
     }
 
+    /**
+     * 处理订阅。具体调用 {@code delegate.onSubscribe(url, registry)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     @Override
     public void onSubscribe(URL url, Registry registry) {
         delegate.onSubscribe(url, registry);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.onUnsubscribe(url, registry)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     @Override
     public void onUnsubscribe(URL url, Registry registry) {
         delegate.onUnsubscribe(url, registry);

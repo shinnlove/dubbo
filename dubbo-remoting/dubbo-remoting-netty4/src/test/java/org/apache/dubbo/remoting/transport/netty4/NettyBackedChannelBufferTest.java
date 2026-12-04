@@ -27,22 +27,36 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code NettyBackedChannelBuffer} 的测试。
+ * 可从 {@code testBufferTransfer} 查看测试输入和断言。
+ */
 class NettyBackedChannelBufferTest {
 
     private static final int CAPACITY = 4096;
 
+    /** 由 {@link #dispose} 更新的状态。 */
     private ChannelBuffer buffer;
 
+    /**
+     * 执行用例前调用 {@code Unpooled.buffer}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         buffer = new NettyBackedChannelBuffer(Unpooled.buffer(CAPACITY, CAPACITY * 2));
     }
 
+    /**
+     * 将 {@code null} 保存到字段 {@code buffer}。
+     */
     @AfterEach
     public void dispose() {
         buffer = null;
     }
 
+    /**
+     * 核对 {@code actual[1]} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testBufferTransfer() {
         byte[] tmp1 = {1, 2};
@@ -63,6 +77,9 @@ class NettyBackedChannelBufferTest {
         assertEquals(2, actual[1]);
     }
 
+    /**
+     * 本用例执行 {@code dstDirect.release}。同时涉及 {@code Unpooled.directBuffer}。
+     */
     @Test
     void testBufferTransfer_directToDirect() {
         ByteBuf srcDirect = Unpooled.directBuffer(4);
@@ -88,6 +105,9 @@ class NettyBackedChannelBufferTest {
         }
     }
 
+    /**
+     * 核对 {@code buffer.readerIndex()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testReadBytes_directBuffer() {
         byte[] data = {1, 2, 3, 4};
@@ -100,6 +120,9 @@ class NettyBackedChannelBufferTest {
         assertEquals(4, buffer.readerIndex());
     }
 
+    /**
+     * 核对 {@code buffer.readerIndex()} 的结果，预期为 {@code before}。
+     */
     @Test
     void testGetBytes_directBuffer_shouldNotMoveIndex() {
         buffer.writeBytes(new byte[] {5, 6, 7, 8});

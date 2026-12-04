@@ -20,10 +20,23 @@ import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.InvokerListener;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 测试使用的 {@code MockInvokerListener}，以 {@link org.apache.dubbo.rpc.InvokerListener} 作为协作契约。
+ */
 public class MockInvokerListener implements InvokerListener {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     */
     @Override
     public void referred(Invoker<?> invoker) throws RpcException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     */
     @Override
     public void destroyed(Invoker<?> invoker) {}
 }

@@ -27,9 +27,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.PublishMetadata} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ */
 class PublishMetadataTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         frameworkModel = new FrameworkModel();
@@ -39,11 +47,17 @@ class PublishMetadataTest {
         }
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code expectResult} 的结果，预期为 {@code result}。
+     */
     @Test
     void testExecute() {
         PublishMetadata publishMetadata = new PublishMetadata(frameworkModel);

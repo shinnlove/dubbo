@@ -26,12 +26,27 @@ import org.apache.dubbo.common.extension.SPI;
 @SPI("impl1")
 public interface SimpleExt {
     // @Adaptive example, do not specify a explicit key.
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Adaptive
     String echo(URL url, String s);
 
+    /**
+     * 测试服务的 {@code yell} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Adaptive({"key1", "key2"})
     String yell(URL url, String s);
 
     // no @Adaptive
+    /**
+     * 测试服务的 {@code bang} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     String bang(URL url, int i);
 }

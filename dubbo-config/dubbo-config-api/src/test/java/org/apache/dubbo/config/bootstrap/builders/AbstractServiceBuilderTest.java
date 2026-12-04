@@ -24,8 +24,15 @@ import java.util.Collections;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.AbstractServiceBuilder} 的测试。
+ * 可从 {@code version} 查看测试输入和断言。
+ */
 class AbstractServiceBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getVersion()} 的结果，预期为 {@code "version"}。
+     */
     @Test
     void version() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -33,6 +40,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("version", builder.build().getVersion());
     }
 
+    /**
+     * 核对 {@code builder.build().getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void group() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -40,6 +50,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("group", builder.build().getGroup());
     }
 
+    /**
+     * 验证 {@code builder.build().isDeprecated()} 为假。
+     */
     @Test
     void deprecated() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -49,6 +62,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertFalse(builder.build().isDeprecated());
     }
 
+    /**
+     * 核对 {@code builder.build().getDelay()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void delay() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -56,6 +72,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals(1000, builder.build().getDelay());
     }
 
+    /**
+     * 验证 {@code builder.build().getExport()} 为假。
+     */
     @Test
     void export() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -65,6 +84,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertFalse(builder.build().getExport());
     }
 
+    /**
+     * 核对 {@code builder.build().getWeight()} 的结果，预期为 {@code 500}。
+     */
     @Test
     void weight() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -72,6 +94,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals(500, builder.build().getWeight());
     }
 
+    /**
+     * 核对 {@code builder.build().getDocument()} 的结果，预期为 {@code "http://dubbo.apache.org"}。
+     */
     @Test
     void document() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -79,6 +104,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("http://dubbo.apache.org", builder.build().getDocument());
     }
 
+    /**
+     * 验证 {@code builder.build().isDynamic()} 为假。
+     */
     @Test
     void dynamic() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -88,6 +116,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertFalse(builder.build().isDynamic());
     }
 
+    /**
+     * 核对 {@code builder.build().getToken()} 的结果，预期为 {@code "token"}。
+     */
     @Test
     void token() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -95,6 +126,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("token", builder.build().getToken());
     }
 
+    /**
+     * 验证 {@code builder.build().getToken()} 为空。
+     */
     @Test
     void token1() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -106,6 +140,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertNull(builder.build().getToken());
     }
 
+    /**
+     * 核对 {@code builder.build().getAccesslog()} 的结果，预期为 {@code "accesslog"}。
+     */
     @Test
     void accesslog() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -113,6 +150,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("accesslog", builder.build().getAccesslog());
     }
 
+    /**
+     * 验证 {@code builder.build().getAccesslog()} 为空。
+     */
     @Test
     void accesslog1() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -124,6 +164,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertNull(builder.build().getAccesslog());
     }
 
+    /**
+     * 核对 {@code builder.build().getProtocols().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addProtocols() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -134,6 +177,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals(1, builder.build().getProtocols().size());
     }
 
+    /**
+     * 核对 {@code builder.build().getProtocol()} 的结果，预期为 {@code protocol}。
+     */
     @Test
     void addProtocol() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -145,6 +191,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals(protocol, builder.build().getProtocol());
     }
 
+    /**
+     * 核对 {@code builder.build().getProtocolIds()} 的结果，预期为 {@code "protocolIds"}。
+     */
     @Test
     void protocolIds() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -152,6 +201,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("protocolIds", builder.build().getProtocolIds());
     }
 
+    /**
+     * 核对 {@code builder.build().getTag()} 的结果，预期为 {@code "tag"}。
+     */
     @Test
     void tag() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -159,6 +211,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("tag", builder.build().getTag());
     }
 
+    /**
+     * 核对 {@code builder.build().getExecutes()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void executes() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -166,6 +221,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals(10, builder.build().getExecutes());
     }
 
+    /**
+     * 验证 {@code builder.build().isRegister()} 为假。
+     */
     @Test
     void register() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -175,6 +233,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertFalse(builder.build().isRegister());
     }
 
+    /**
+     * 核对 {@code builder.build().getWarmup()} 的结果，预期为 {@code 100}。
+     */
     @Test
     void warmup() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -182,6 +243,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals(100, builder.build().getWarmup());
     }
 
+    /**
+     * 核对 {@code builder.build().getSerialization()} 的结果，预期为 {@code "serialization"}。
+     */
     @Test
     void serialization() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -189,6 +253,9 @@ class AbstractServiceBuilderTest {
         Assertions.assertEquals("serialization", builder.build().getSerialization());
     }
 
+    /**
+     * 核对 {@code config.getWarmup()} 的结果，预期为 {@code 200}。
+     */
     @Test
     void build() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -237,8 +304,14 @@ class AbstractServiceBuilderTest {
         Assertions.assertNotSame(config, config2);
     }
 
+    /**
+     * 测试使用的 {@code ServiceBuilder}，以 {@link org.apache.dubbo.config.bootstrap.builders.AbstractServiceBuilder} 作为协作契约。
+     */
     private static class ServiceBuilder extends AbstractServiceBuilder<ServiceConfig, ServiceBuilder> {
 
+        /**
+         * 相关处理委托给 {@code super.build}。
+         */
         public ServiceConfig build() {
             ServiceConfig parameterConfig = new ServiceConfig();
             super.build(parameterConfig);
@@ -246,11 +319,17 @@ class AbstractServiceBuilderTest {
             return parameterConfig;
         }
 
+        /**
+         * 返回当前对象，供调用方继续链式操作。
+         */
         @Override
         protected ServiceBuilder getThis() {
             return this;
         }
     }
 
+    /**
+     * 测试使用的 {@code ServiceConfig}，以 {@link org.apache.dubbo.config.AbstractServiceConfig} 作为协作契约。
+     */
     private static class ServiceConfig extends AbstractServiceConfig {}
 }

@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentMap;
 import static org.apache.dubbo.common.constants.CommonConstants.METHOD_KEY;
 
 /**
+ * 调用结果缓存中的工厂。承接 {@link org.apache.dubbo.cache.CacheFactory} 的约定。
+ *
  * AbstractCacheFactory is a default implementation of {@link CacheFactory}. It abstract out the key formation from URL along with
  * invocation method. It initially check if the value for key already present in own local in-memory store then it won't check underlying storage cache {@link Cache}.
  * Internally it used {@link ConcurrentHashMap} to store do level-1 caching.
@@ -40,6 +42,8 @@ import static org.apache.dubbo.common.constants.CommonConstants.METHOD_KEY;
 public abstract class AbstractCacheFactory implements CacheFactory {
 
     /**
+     * {@code caches}的索引，映射类型为 {@code ConcurrentMap<String, Cache>}。
+     *
      * This is used to store factory level-1 cached data.
      */
     private final ConcurrentMap<String, Cache> caches = new ConcurrentHashMap<>();
@@ -47,11 +51,14 @@ public abstract class AbstractCacheFactory implements CacheFactory {
     private final Object MONITOR = new Object();
 
     /**
+     * 读取缓存。{@code null != cache} 成立时返回 {@code cache}。
+     *
      * Takes URL and invocation instance and return cache instance for a given url.
      *
      * @param url        url of the method
      * @param invocation invocation context.
      * @return Instance of cache store used as storage for caching return values.
+     * @see org.apache.dubbo.cache.CacheFactory#getCache
      */
     @Override
     public Cache getCache(URL url, Invocation invocation) {
@@ -79,6 +86,8 @@ public abstract class AbstractCacheFactory implements CacheFactory {
     }
 
     /**
+     * 创建缓存。
+     *
      * Takes url as an method argument and return new instance of cache store implemented by AbstractCacheFactory subclass.
      *
      * @param url url of the method

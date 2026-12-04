@@ -18,26 +18,44 @@ package org.apache.dubbo.common.model.person;
 
 import java.util.HashMap;
 
+/**
+ * 测试使用的 {@code PersonMap}，以 {@code HashMap} 作为协作契约。
+ */
 public class PersonMap extends HashMap<String, String> {
 
     private static final String ID = "1";
     private static final String NAME = "hand";
 
+    /** 由 {@link #setPersonId} 更新的状态。 */
     String personId;
+
+    /** 由 {@link #setPersonName} 更新的状态。 */
     String personName;
 
+    /**
+     * 结果取自 {@code get(ID)}。
+     */
     public String getPersonId() {
         return get(ID);
     }
 
+    /**
+     * 将 {@code personId} 保存到字段 {@code personId}。
+     */
     public void setPersonId(String personId) {
         this.personId = personId;
     }
 
+    /**
+     * 结果取自 {@code get(NAME)}。
+     */
     public String getPersonName() {
         return get(NAME);
     }
 
+    /**
+     * 将 {@code personName} 保存到字段 {@code personName}。
+     */
     public void setPersonName(String personName) {
         this.personName = personName;
     }

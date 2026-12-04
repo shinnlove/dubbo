@@ -18,8 +18,14 @@ package org.apache.dubbo.common.extension.duplicated.impl;
 
 import org.apache.dubbo.common.extension.duplicated.DuplicatedWithoutOverriddenExt;
 
+/**
+ * 测试使用的 {@code DuplicatedWithoutOverriddenExt1}，以 {@link org.apache.dubbo.common.extension.duplicated.DuplicatedWithoutOverriddenExt} 作为协作契约。
+ */
 public class DuplicatedWithoutOverriddenExt1 implements DuplicatedWithoutOverriddenExt {
 
+    /**
+     * 该实现固定返回 {@code "DuplicatedWithoutOverriddenExt1"}。
+     */
     @Override
     public String echo() {
         return "DuplicatedWithoutOverriddenExt1";

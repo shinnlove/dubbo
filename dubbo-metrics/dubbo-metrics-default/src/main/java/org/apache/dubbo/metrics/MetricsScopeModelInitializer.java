@@ -21,8 +21,18 @@ import org.apache.dubbo.metrics.event.MetricsDispatcher;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code dubbo-metrics-init} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责运行指标采集。
+ */
 public class MetricsScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 初始化应用作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeApplicationModel
+     */
     @Override
     public void initializeApplicationModel(ApplicationModel applicationModel) {
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();

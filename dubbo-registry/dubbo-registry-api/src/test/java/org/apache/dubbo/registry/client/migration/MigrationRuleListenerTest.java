@@ -33,8 +33,13 @@ import org.mockito.Mockito;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@link org.apache.dubbo.registry.client.migration.MigrationRuleListener} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MigrationRuleListenerTest {
 
+    /** 测试使用的本地规则。 */
     private String localRule = "key: demo-consumer\n" + "step: APPLICATION_FIRST\n"
             + "threshold: 1.0\n"
             + "proportion: 60\n"
@@ -50,6 +55,7 @@ class MigrationRuleListenerTest {
             + "  - serviceKey: GreetingService:1.0.0\n"
             + "    step: FORCE_APPLICATION";
 
+    /** 测试使用的远端规则。 */
     private String remoteRule = "key: demo-consumer\n" + "step: FORCE_APPLICATION\n"
             + "threshold: 1.0\n"
             + "proportion: 60\n"
@@ -65,6 +71,7 @@ class MigrationRuleListenerTest {
             + "  - serviceKey: GreetingService:1.0.0\n"
             + "    step: FORCE_INTERFACE";
 
+    /** 测试使用的动态远端规则。 */
     private String dynamicRemoteRule = "key: demo-consumer\n" + "step: APPLICATION_FIRST\n"
             + "threshold: 1.0\n"
             + "proportion: 60\n"
@@ -72,6 +79,9 @@ class MigrationRuleListenerTest {
             + "force: false\n"
             + "interfaces:\n";
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         ApplicationModel.reset();
@@ -79,6 +89,9 @@ class MigrationRuleListenerTest {
     }
 
     /**
+     * 本用例执行 {@code migrationRuleListener.onRefer}。
+     * 同时涉及 {@code ApplicationModel.reset}。
+     *
      * Listener started with config center and local rule, no initial remote rule.
      * Check local rule take effect
      */
@@ -132,6 +145,8 @@ class MigrationRuleListenerTest {
     }
 
     /**
+     * 核对 {@code migrationRuleListener.ruleQueue.size()} 的结果，预期为 {@code 0}。
+     *
      * Test listener started without local rule and config center, INIT should be used and no scheduled task should be started.
      */
     @Test
@@ -165,6 +180,8 @@ class MigrationRuleListenerTest {
     }
 
     /**
+     * 核对 {@code captor_event.getValue().getStep().toString()} 的结果，预期为 {@code "APPLICATION_FIRST"}。
+     *
      * Listener with config center， initial remote rule and local rule, check
      * 1. initial remote rule other than local rule take effect
      * 2. remote rule change and all invokers gets notified

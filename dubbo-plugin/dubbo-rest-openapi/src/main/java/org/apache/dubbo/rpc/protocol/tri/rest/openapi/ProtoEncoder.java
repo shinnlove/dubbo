@@ -18,8 +18,16 @@ package org.apache.dubbo.rpc.protocol.tri.rest.openapi;
 
 import org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.OpenAPI;
 
+/**
+ * REST 接口的 OpenAPI 描述中的编码器。处理入口为 {@code encode}。
+ */
 public final class ProtoEncoder {
 
+    /**
+     * 该实现固定返回 {@code ""}。
+     *
+     * @param openAPI 打开API
+     */
     public String encode(OpenAPI openAPI) {
         return "";
     }

@@ -31,19 +31,44 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.RequestUtils;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jaxrs-body} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(onClass = "org.jboss.resteasy.annotations.Body")
 public class BodyArgumentResolver implements AnnotationBaseArgumentResolver<Annotation> {
 
+    /**
+     * 结果取自 {@code Annotations.Body.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.Body.type();
     }
 
+    /**
+     * 返回路径中使用 {@code new NamedValueMeta().setParamType(ParamType.Body)} 作为结果。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#getNamedValueMeta
+     */
     @Override
     public NamedValueMeta getNamedValueMeta(ParameterMeta parameter, AnnotationMeta<Annotation> annotation) {
         return new NamedValueMeta().setParamType(ParamType.Body);
     }
 
+    /**
+     * 相关处理委托给 {@code RequestUtils.decodeBody}。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta,org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationMeta,org.apache.dubbo.remoting.http12.HttpRequest,org.apache.dubbo.remoting.http12.HttpResponse)
+     */
     @Override
     public Object resolve(
             ParameterMeta parameter,

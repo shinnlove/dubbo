@@ -23,6 +23,8 @@ import io.micrometer.observation.ObservationConvention;
 import io.micrometer.observation.docs.ObservationDocumentation;
 
 /**
+ * 分布式追踪使用的枚举。可选值包括 {@code SERVER}、{@code CLIENT}。
+ *
  * Documentation of Dubbo observations.
  */
 public enum DubboObservationDocumentation implements ObservationDocumentation {
@@ -57,6 +59,10 @@ public enum DubboObservationDocumentation implements ObservationDocumentation {
         }
     };
 
+    /**
+     * 分布式追踪使用的枚举。
+     * 可选值包括 {@code RPC_SYSTEM}、{@code RPC_SERVICE}、{@code RPC_METHOD}、{@code NET_PEER_NAME}。
+     */
     @NonNullApi
     enum LowCardinalityKeyNames implements KeyName {
 
@@ -105,6 +111,8 @@ public enum DubboObservationDocumentation implements ObservationDocumentation {
         },
 
         /**
+         * {@code NET_PEER_PORT}的取值为 { @Override public String asString() { return "net.peer.port"; } }。
+         *
          * Logical remote port number.
          * Example: 80; 8080; 443.
          */

@@ -44,22 +44,34 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code MethodUtils} 的测试。可从 {@code testDeclaredMethods} 查看测试输入和断言。
+ *
  * {@link MethodUtils} Test
  *
  * @since 2.7.6
  */
 class MethodUtilsTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private TypeElement testType;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {}
 
+    /**
+     * 将 {@code getType(TestServiceImpl.class)} 保存到字段 {@code testType}。
+     */
     @Override
     protected void beforeEach() {
         testType = getType(TestServiceImpl.class);
     }
 
+    /**
+     * 验证 {@code getAllDeclaredMethods((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testDeclaredMethods() {
         TypeElement type = getType(Model.class);
@@ -74,16 +86,25 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getAllDeclaredMethods((TypeMirror) null).isEmpty());
     }
 
+    /**
+     * 结果取自 {@code getAllDeclaredMethods(testType, Object.class)}。
+     */
     private List<? extends ExecutableElement> doGetAllDeclaredMethods() {
         return getAllDeclaredMethods(testType, Object.class);
     }
 
+    /**
+     * 核对 {@code methods.size()} 的结果，预期为 {@code 14}。
+     */
     @Test
     void testGetAllDeclaredMethods() {
         List<? extends ExecutableElement> methods = doGetAllDeclaredMethods();
         assertEquals(14, methods.size());
     }
 
+    /**
+     * 核对 {@code methods.size()} 的结果，预期为 {@code 14}。
+     */
     @Test
     void testGetPublicNonStaticMethods() {
         List<? extends ExecutableElement> methods = getPublicNonStaticMethods(testType, Object.class);
@@ -93,12 +114,18 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals(14, methods.size());
     }
 
+    /**
+     * 核对 {@code methods.stream().map(MethodUtils::isMethod).count()} 的结果，预期为 {@code 14}。
+     */
     @Test
     void testIsMethod() {
         List<? extends ExecutableElement> methods = getPublicNonStaticMethods(testType, Object.class);
         assertEquals(14, methods.stream().map(MethodUtils::isMethod).count());
     }
 
+    /**
+     * 核对 {@code methods.stream().map(MethodUtils::isPublicNonStaticMethod).count()} 的结果，预期为 {@code 14}。
+     */
     @Test
     void testIsPublicNonStaticMethod() {
         List<? extends ExecutableElement> methods = getPublicNonStaticMethods(testType, Object.class);
@@ -106,6 +133,9 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
                 14, methods.stream().map(MethodUtils::isPublicNonStaticMethod).count());
     }
 
+    /**
+     * 核对 {@code methodName} 的结果，预期为 {@code method.getSimpleName().toString()}。
+     */
     @Test
     void testFindMethod() {
         TypeElement type = getType(Model.class);
@@ -161,6 +191,9 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals(method.getSimpleName().toString(), methodName);
     }
 
+    /**
+     * 核对 {@code overrideMethod} 的结果，预期为 {@code methods.get(0)}。
+     */
     @Test
     void testGetOverrideMethod() {
         List<? extends ExecutableElement> methods = doGetAllDeclaredMethods();
@@ -174,6 +207,9 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals(methods.get(0), overrideMethod);
     }
 
+    /**
+     * 验证 {@code getMethodName(null)} 为空。
+     */
     @Test
     void testGetMethodName() {
         ExecutableElement method = findMethod(testType, "echo", "java.lang.String");
@@ -181,6 +217,9 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(getMethodName(null));
     }
 
+    /**
+     * 验证 {@code getReturnType(null)} 为空。
+     */
     @Test
     void testReturnType() {
         ExecutableElement method = findMethod(testType, "echo", "java.lang.String");
@@ -188,6 +227,9 @@ class MethodUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(getReturnType(null));
     }
 
+    /**
+     * 验证 {@code getMethodParameterTypes(null).length == 0} 为真。
+     */
     @Test
     void testMatchParameterTypes() {
         ExecutableElement method = findMethod(testType, "echo", "java.lang.String");

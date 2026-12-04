@@ -19,6 +19,8 @@ package org.apache.dubbo.common.utils;
 import java.util.Comparator;
 
 /**
+ * 框架公共工具中的 {@code CharSequenceComparator}。承接 {@code Comparator} 的约定。
+ *
  * The {@link Comparator} for {@link CharSequence}
  *
  * @since 2.7.6
@@ -29,6 +31,9 @@ public class CharSequenceComparator implements Comparator<CharSequence> {
 
     private CharSequenceComparator() {}
 
+    /**
+     * 结果取自 {@code c1.toString().compareTo(c2.toString())}。
+     */
     @Override
     public int compare(CharSequence c1, CharSequence c2) {
         return c1.toString().compareTo(c2.toString());

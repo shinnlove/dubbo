@@ -31,24 +31,52 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-cookie-value} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.CookieValue")
 public class CookieValueArgumentResolver extends AbstractSpringArgumentResolver {
 
+    /**
+     * 结果取自 {@code Annotations.CookieValue.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.CookieValue.type();
     }
 
+    /**
+     * 读取参数类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#getParamType
+     */
     @Override
     protected ParamType getParamType(NamedValueMeta meta) {
         return ParamType.Cookie;
     }
 
+    /**
+     * 解析值。结果取自 {@code request.cookie(meta.name())}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return request.cookie(meta.name());
     }
 
+    /**
+     * 解析集合值。{@code cookies.isEmpty()} 成立时返回 {@code Collections.emptyList()}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Collection<HttpCookie> cookies = request.cookies();
@@ -65,6 +93,13 @@ public class CookieValueArgumentResolver extends AbstractSpringArgumentResolver 
         return result;
     }
 
+    /**
+     * 解析映射表值。{@code cookies.isEmpty()} 成立时返回 {@code Collections.emptyMap()}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Collection<HttpCookie> cookies = request.cookies();

@@ -20,7 +20,18 @@ import org.apache.dubbo.common.serialize.support.PreferSerializationProviderImpl
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code serialization-api} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责对象序列化。
+ */
 public class SerializationScopeModelInitializer implements ScopeModelInitializer {
+    /**
+     * 初始化框架作用域模型。
+     * 具体调用 {@code frameworkModel.getBeanFactory().registerBean(PreferSerializationProviderImpl.class)}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         frameworkModel.getBeanFactory().registerBean(PreferSerializationProviderImpl.class);

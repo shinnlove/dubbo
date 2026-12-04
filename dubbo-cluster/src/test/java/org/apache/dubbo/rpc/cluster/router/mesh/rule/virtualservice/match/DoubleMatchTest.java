@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.DoubleMatch} 的测试。
+ * 可从 {@code exactMatch} 查看测试输入和断言。
+ */
 class DoubleMatchTest {
 
+    /**
+     * 验证 {@code doubleMatch.isMatch(9.0)} 为假。
+     */
     @Test
     void exactMatch() {
         DoubleMatch doubleMatch = new DoubleMatch();
@@ -32,6 +39,9 @@ class DoubleMatchTest {
         assertFalse(doubleMatch.isMatch(9.0));
     }
 
+    /**
+     * 验证 {@code doubleMatch.isMatch(9.0)} 为假。
+     */
     @Test
     void rangeStartMatch() {
         DoubleMatch doubleMatch = new DoubleMatch();
@@ -45,6 +55,9 @@ class DoubleMatchTest {
         assertFalse(doubleMatch.isMatch(9.0));
     }
 
+    /**
+     * 验证 {@code doubleMatch.isMatch(9.0)} 为真。
+     */
     @Test
     void rangeEndMatch() {
         DoubleMatch doubleMatch = new DoubleMatch();
@@ -58,6 +71,9 @@ class DoubleMatchTest {
         assertTrue(doubleMatch.isMatch(9.0));
     }
 
+    /**
+     * 验证 {@code doubleMatch.isMatch(6.0)} 为真。
+     */
     @Test
     void rangeStartEndMatch() {
         DoubleMatch doubleMatch = new DoubleMatch();
@@ -77,6 +93,9 @@ class DoubleMatchTest {
         assertTrue(doubleMatch.isMatch(6.0));
     }
 
+    /**
+     * 验证 {@code doubleMatch.isMatch(3.0)} 为真。
+     */
     @Test
     void modMatch() {
         DoubleMatch doubleMatch = new DoubleMatch();

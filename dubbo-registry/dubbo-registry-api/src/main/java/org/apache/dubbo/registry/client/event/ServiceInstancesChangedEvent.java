@@ -25,6 +25,8 @@ import java.util.List;
 import static java.util.Collections.unmodifiableList;
 
 /**
+ * 保存应用级服务发现所需的服务名、服务实例集合。
+ *
  * An event raised after the {@link ServiceInstance instances} of one service has been changed.
  *
  * @see ServiceInstancesChangedListener
@@ -32,11 +34,15 @@ import static java.util.Collections.unmodifiableList;
  */
 public class ServiceInstancesChangedEvent {
 
+    /** 服务名。保存 {@link #getServiceName} 返回的值。 */
     private final String serviceName;
 
+    /** 服务实例集合。保存 {@link #getServiceInstances} 返回的值。 */
     private final List<ServiceInstance> serviceInstances;
 
     /**
+     * 构造时保存服务名。
+     *
      * @param serviceName      The name of service that was changed
      * @param serviceInstances all {@link ServiceInstance service instances}
      * @throws IllegalArgumentException if source is null.
@@ -46,12 +52,17 @@ public class ServiceInstancesChangedEvent {
         this.serviceInstances = unmodifiableList(serviceInstances);
     }
 
+    /**
+     * 初始化 {@code ServiceInstancesChangedEvent}。
+     */
     protected ServiceInstancesChangedEvent() {
         this.serviceInstances = Collections.emptyList();
         this.serviceName = "";
     }
 
     /**
+     * 读取服务名。
+     *
      * @return The name of service that was changed
      */
     public String getServiceName() {
@@ -59,6 +70,8 @@ public class ServiceInstancesChangedEvent {
     }
 
     /**
+     * 读取服务实例集合。
+     *
      * @return all {@link ServiceInstance service instances}
      */
     public List<ServiceInstance> getServiceInstances() {

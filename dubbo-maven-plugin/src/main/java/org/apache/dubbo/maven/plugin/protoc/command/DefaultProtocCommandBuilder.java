@@ -23,8 +23,17 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Dubbo 的 Maven 构建中的构建器。
+ * 承接 {@link org.apache.dubbo.maven.plugin.protoc.command.ProtocCommandArgsBuilder} 的约定。
+ */
 public class DefaultProtocCommandBuilder implements ProtocCommandArgsBuilder {
 
+    /**
+     * 通过 {@code command} 追加条目。
+     *
+     * @see org.apache.dubbo.maven.plugin.protoc.command.ProtocCommandArgsBuilder#buildProtocCommandArgs
+     */
     @Override
     public List<String> buildProtocCommandArgs(ProtocMetaData protocMetaData) {
         List<String> command = new ArrayList<>();

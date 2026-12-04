@@ -34,10 +34,18 @@ import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.TokenFilter} 的测试。
+ * 可从 {@code testInvokeWithToken} 查看测试输入和断言。
+ */
 class TokenFilterTest {
 
+    /** 测试中创建并持有的 {@code TokenFilter} 实例。 */
     private TokenFilter tokenFilter = new TokenFilter();
 
+    /**
+     * 核对 {@code result.getValue()} 的结果，预期为 {@code "result"}。
+     */
     @Test
     void testInvokeWithToken() throws Exception {
         String token = "token";
@@ -54,6 +62,9 @@ class TokenFilterTest {
         Assertions.assertEquals("result", result.getValue());
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeWithWrongToken() throws Exception {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -73,6 +84,9 @@ class TokenFilterTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeWithoutToken() throws Exception {
         Assertions.assertThrows(RpcException.class, () -> {

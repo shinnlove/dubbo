@@ -34,8 +34,15 @@ import static org.apache.dubbo.rpc.RpcException.TIMEOUT_EXCEPTION;
 import static org.apache.dubbo.rpc.RpcException.UNKNOWN_EXCEPTION;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.rpc.TriRpcStatus} 的测试。
+ * 可从 {@code fromCode} 查看测试输入和断言。
+ */
 class TriRpcStatusTest {
 
+    /**
+     * 核对 {@code TriRpcStatus.fromCode(2).code} 的结果，预期为 {@code Code.UNKNOWN}。
+     */
     @Test
     void fromCode() {
         Assertions.assertEquals(Code.UNKNOWN, TriRpcStatus.fromCode(2).code);
@@ -47,17 +54,26 @@ class TriRpcStatusTest {
         }
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.fromCode(Code.UNKNOWN).code} 的结果，预期为 {@code Code.UNKNOWN}。
+     */
     @Test
     void testFromCode() {
         Assertions.assertEquals(Code.UNKNOWN, TriRpcStatus.fromCode(Code.UNKNOWN).code);
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.getStatus(rpcException).code} 的结果，预期为 {@code TriRpcStatus.INTERNAL.code}。
+     */
     @Test
     void getStatus() {
         StatusRpcException rpcException = new StatusRpcException(TriRpcStatus.INTERNAL);
         Assertions.assertEquals(TriRpcStatus.INTERNAL.code, TriRpcStatus.getStatus(rpcException).code);
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.getStatus(new TimeoutException(true, null, null), null).code} 的结果，预期为 {@code TriRpcStatus.DEADLINE_EXCEEDED.code}。
+     */
     @Test
     void testGetStatus() {
         StatusRpcException rpcException = new StatusRpcException(TriRpcStatus.INTERNAL);
@@ -72,6 +88,9 @@ class TriRpcStatusTest {
                 TriRpcStatus.getStatus(new TimeoutException(true, null, null), null).code);
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.getStatus(new HttpStatusException(500)).code} 的结果，预期为 {@code Code.UNKNOWN}。
+     */
     @Test
     void getStatusOfUnimplementedException() {
         // gRPC: an unknown method or an unsupported grpc-encoding is UNIMPLEMENTED
@@ -80,11 +99,17 @@ class TriRpcStatusTest {
         Assertions.assertEquals(Code.UNKNOWN, TriRpcStatus.getStatus(new HttpStatusException(500)).code);
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.dubboCodeToTriCode(2)} 的结果，预期为 {@code Code.DEADLINE_EXCEEDED}。
+     */
     @Test
     void rpcExceptionCodeToGrpcCode() {
         Assertions.assertEquals(Code.DEADLINE_EXCEEDED, TriRpcStatus.dubboCodeToTriCode(2));
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.limitSizeTo1KB("a").length()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void limitSizeTo1KB() {
         String a = "a";
@@ -95,6 +120,9 @@ class TriRpcStatusTest {
         Assertions.assertEquals(1, TriRpcStatus.limitSizeTo1KB("a").length());
     }
 
+    /**
+     * 验证 {@code TriRpcStatus.decodeMessage(null).isEmpty()} 为真。
+     */
     @Test
     void decodeMessage() {
         String message = "😯";
@@ -104,6 +132,9 @@ class TriRpcStatusTest {
         Assertions.assertTrue(TriRpcStatus.decodeMessage(null).isEmpty());
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.decodeMessage("%E4%B8%AD%E6%96%87 a+b")} 的结果，预期为 {@code "中文 a+b"}。
+     */
     @Test
     void decodeMessageKeepsPlusSign() {
         // grpc-java and grpc-go do not percent-encode '+' in grpc-message
@@ -112,6 +143,9 @@ class TriRpcStatusTest {
         Assertions.assertEquals("中文 a+b", TriRpcStatus.decodeMessage("%E4%B8%AD%E6%96%87 a+b"));
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.decodeMessage("中文 50% off, café")} 的结果，预期为 {@code "中文 50% off, café"}。
+     */
     @Test
     void decodeMessageKeepsInvalidPercentEncoding() {
         // gRPC: when decoding invalid values, implementations MUST NOT error or throw away the message
@@ -124,6 +158,9 @@ class TriRpcStatusTest {
         Assertions.assertEquals("中文 50% off, café", TriRpcStatus.decodeMessage("中文 50% off, café"));
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.decodeMessage("%F0%9F%98%AF 100%25")} 的结果，预期为 {@code "😯 100%"}。
+     */
     @Test
     void decodeMessageDecodesPercentEncodedUtf8() {
         Assertions.assertEquals("中文 message", TriRpcStatus.decodeMessage("%E4%B8%AD%E6%96%87 message"));
@@ -134,6 +171,9 @@ class TriRpcStatusTest {
         }
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.httpStatusToGrpcCode(HttpResponseStatus.NOT_FOUND.code())} 的结果，预期为 {@code Code.UNIMPLEMENTED}。
+     */
     @Test
     void httpStatusToGrpcCode() {
         Assertions.assertEquals(Code.UNIMPLEMENTED, TriRpcStatus.httpStatusToGrpcCode(404));
@@ -156,12 +196,18 @@ class TriRpcStatusTest {
                 Code.UNIMPLEMENTED, TriRpcStatus.httpStatusToGrpcCode(HttpResponseStatus.NOT_FOUND.code()));
     }
 
+    /**
+     * 验证 {@code TriRpcStatus.NOT_FOUND.isOk()} 为假。
+     */
     @Test
     void isOk() {
         Assertions.assertTrue(TriRpcStatus.OK.isOk());
         Assertions.assertFalse(TriRpcStatus.NOT_FOUND.isOk());
     }
 
+    /**
+     * 验证 {@code withCause.cause.getMessage().contains("test")} 为真。
+     */
     @Test
     void withCause() {
         TriRpcStatus origin = TriRpcStatus.NOT_FOUND;
@@ -170,6 +216,9 @@ class TriRpcStatusTest {
         Assertions.assertTrue(withCause.cause.getMessage().contains("test"));
     }
 
+    /**
+     * 验证 {@code withDesc.description.contains("desc")} 为真。
+     */
     @Test
     void withDescription() {
         TriRpcStatus origin = TriRpcStatus.NOT_FOUND;
@@ -178,6 +227,9 @@ class TriRpcStatusTest {
         Assertions.assertTrue(withDesc.description.contains("desc"));
     }
 
+    /**
+     * 验证 {@code withDesc2.description.contains("desc0")} 为真。
+     */
     @Test
     void appendDescription() {
         TriRpcStatus origin = TriRpcStatus.NOT_FOUND;
@@ -189,6 +241,9 @@ class TriRpcStatusTest {
         Assertions.assertTrue(withDesc2.description.contains("desc0"));
     }
 
+    /**
+     * 核对 {@code exception.getStatus().code} 的结果，预期为 {@code Code.NOT_FOUND}。
+     */
     @Test
     void asException() {
         StatusRpcException exception = TriRpcStatus.NOT_FOUND
@@ -198,6 +253,9 @@ class TriRpcStatusTest {
         Assertions.assertEquals(Code.NOT_FOUND, exception.getStatus().code);
     }
 
+    /**
+     * 验证 {@code message.contains("IllegalStateException:%20test")} 为真。
+     */
     @Test
     void toEncodedMessage() {
         String message = TriRpcStatus.NOT_FOUND
@@ -210,6 +268,9 @@ class TriRpcStatusTest {
         Assertions.assertTrue(message.contains("IllegalStateException:%20test"));
     }
 
+    /**
+     * 验证 {@code message.contains("test")} 为假。
+     */
     @Test
     void toMessageWithoutCause() {
         String message = TriRpcStatus.NOT_FOUND
@@ -220,6 +281,9 @@ class TriRpcStatusTest {
         Assertions.assertFalse(message.contains("test"));
     }
 
+    /**
+     * 验证 {@code message.contains("test")} 为真。
+     */
     @Test
     void toMessage() {
         String message = TriRpcStatus.NOT_FOUND
@@ -230,12 +294,18 @@ class TriRpcStatusTest {
         Assertions.assertTrue(message.contains("test"));
     }
 
+    /**
+     * 验证 {@code TriRpcStatus.encodeMessage("").isEmpty()} 为真。
+     */
     @Test
     void encodeMessage() {
         Assertions.assertTrue(TriRpcStatus.encodeMessage(null).isEmpty());
         Assertions.assertTrue(TriRpcStatus.encodeMessage("").isEmpty());
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.encodeMessage("order 42: not found")} 的结果，预期为 {@code "order%2042:%20not%20found"}。
+     */
     @Test
     void encodeMessageKeepsPrintableAscii() {
         // grpc-js decodes grpc-message with decodeURI, which leaves escapes such as %3A and %2F undecoded
@@ -247,6 +317,9 @@ class TriRpcStatusTest {
         }
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.encodeMessage("50%+1")} 的结果，预期为 {@code "50%25%2B1"}。
+     */
     @Test
     void encodeMessageEscapesWhitespacePercentPlusAndNonAscii() {
         Assertions.assertEquals("%20a%09b%0A%20", TriRpcStatus.encodeMessage(" a\tb\n "));
@@ -264,6 +337,9 @@ class TriRpcStatusTest {
         }
     }
 
+    /**
+     * 核对 {@code decoded} 的结果，预期为 {@code origin}。
+     */
     @Test
     void fromMessage() {
         String origin = "haha test 😊";
@@ -273,6 +349,9 @@ class TriRpcStatusTest {
         Assertions.assertEquals(origin, decoded);
     }
 
+    /**
+     * 核对 {@code status.toMessage()} 的结果，预期为 {@code content}。
+     */
     @Test
     void toMessage2() {
         String content = "\t\ntest with whitespace\r\nand Unicode BMP ☺ and non-BMP 😈\t\n";
@@ -280,6 +359,9 @@ class TriRpcStatusTest {
         Assertions.assertEquals(content, status.toMessage());
     }
 
+    /**
+     * 核对 {@code TriRpcStatus.triCodeToDubboCode(Code.UNKNOWN)} 的结果，预期为 {@code UNKNOWN_EXCEPTION}。
+     */
     @Test
     void triCodeToDubboCode() {
         Assertions.assertEquals(TIMEOUT_EXCEPTION, TriRpcStatus.triCodeToDubboCode(Code.DEADLINE_EXCEEDED));
@@ -288,6 +370,10 @@ class TriRpcStatusTest {
         Assertions.assertEquals(UNKNOWN_EXCEPTION, TriRpcStatus.triCodeToDubboCode(Code.UNKNOWN));
     }
 
+    /**
+     * 本用例执行 {@code status.asException}。
+     * 同时涉及 {@code TriRpcStatus.INTERNAL.withDescription}。
+     */
     @Test
     void testSerializable() {
         TriRpcStatus status = TriRpcStatus.INTERNAL.withDescription("test");

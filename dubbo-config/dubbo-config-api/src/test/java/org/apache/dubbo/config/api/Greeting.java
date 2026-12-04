@@ -20,5 +20,8 @@ import org.apache.dubbo.common.extension.SPI;
 
 @SPI
 public interface Greeting {
+    /**
+     * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String hello();
 }

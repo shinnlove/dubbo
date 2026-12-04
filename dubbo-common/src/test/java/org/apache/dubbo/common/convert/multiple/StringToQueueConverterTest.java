@@ -46,19 +46,29 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.multiple.StringToQueueConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToQueueConverter} Test
  *
  * @since 2.7.6
  */
 class StringToQueueConverterTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private StringToQueueConverter converter;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter = new StringToQueueConverter(FrameworkModel.defaultModel());
     }
 
+    /**
+     * 验证 {@code converter.accept(null, null)} 为假。
+     */
     @Test
     void testAccept() {
 
@@ -87,6 +97,9 @@ class StringToQueueConverterTest {
         assertFalse(converter.accept(null, null));
     }
 
+    /**
+     * 验证 {@code converter.convert("", Collection.class, null)} 为空。
+     */
     @Test
     void testConvert() {
 
@@ -107,11 +120,17 @@ class StringToQueueConverterTest {
         assertNull(converter.convert("", Collection.class, null));
     }
 
+    /**
+     * 核对 {@code converter.getSourceType()} 的结果，预期为 {@code String.class}。
+     */
     @Test
     void testGetSourceType() {
         assertEquals(String.class, converter.getSourceType());
     }
 
+    /**
+     * 核对 {@code converter.getPriority()} 的结果，预期为 {@code Integer.MAX_VALUE - 2}。
+     */
     @Test
     void testGetPriority() {
         assertEquals(Integer.MAX_VALUE - 2, converter.getPriority());

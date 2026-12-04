@@ -19,6 +19,8 @@ package org.apache.dubbo.remoting;
 import java.net.InetSocketAddress;
 
 /**
+ * 远程通信的接口。承接 {@link org.apache.dubbo.remoting.Endpoint} 的约定。
+ *
  * Channel. (API/SPI, Prototype, ThreadSafe)
  *
  * @see org.apache.dubbo.remoting.Client
@@ -28,6 +30,8 @@ import java.net.InetSocketAddress;
 public interface Channel extends Endpoint {
 
     /**
+     * 读取对端地址。
+     *
      * get remote address.
      *
      * @return remote address.
@@ -35,6 +39,8 @@ public interface Channel extends Endpoint {
     InetSocketAddress getRemoteAddress();
 
     /**
+     * 判断已连接条件是否成立。
+     *
      * is connected.
      *
      * @return connected
@@ -42,6 +48,8 @@ public interface Channel extends Endpoint {
     boolean isConnected();
 
     /**
+     * 检查当前对象是否包含属性。
+     *
      * has attribute.
      *
      * @param key key.
@@ -50,6 +58,8 @@ public interface Channel extends Endpoint {
     boolean hasAttribute(String key);
 
     /**
+     * 读取属性。
+     *
      * get attribute.
      *
      * @param key key.
@@ -58,6 +68,8 @@ public interface Channel extends Endpoint {
     Object getAttribute(String key);
 
     /**
+     * 设置属性。
+     *
      * set attribute.
      *
      * @param key   key.
@@ -66,6 +78,8 @@ public interface Channel extends Endpoint {
     void setAttribute(String key, Object value);
 
     /**
+     * 移除属性。
+     *
      * remove attribute.
      *
      * @param key key.

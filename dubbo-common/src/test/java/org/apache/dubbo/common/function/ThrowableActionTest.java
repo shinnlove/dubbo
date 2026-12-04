@@ -22,12 +22,18 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.function.ThrowableAction.execute;
 
 /**
+ * {@link org.apache.dubbo.common.function.ThrowableAction} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ *
  * {@link ThrowableAction} Test
  *
  * @since 2.7.5
  */
 class ThrowableActionTest {
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testExecute() {
         Assertions.assertThrows(

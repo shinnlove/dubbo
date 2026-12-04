@@ -36,8 +36,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.netty4.NettyPortUnificationServerHandler} 的测试。
+ * 可从 {@code shouldDetectPlaintextProtocolWhenAuthPolicyIsNone} 查看测试输入和断言。
+ */
 class NettyPortUnificationServerHandlerTest {
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void shouldDetectPlaintextProtocolWhenAuthPolicyIsNone() {
         AtomicInteger detectCount = new AtomicInteger();
@@ -67,9 +75,15 @@ class NettyPortUnificationServerHandlerTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code CountingWireProtocol}，以 {@link org.apache.dubbo.remoting.api.WireProtocol} 作为协作契约。
+     */
     private static final class CountingWireProtocol implements WireProtocol {
         private final AtomicInteger detectCount;
 
+        /**
+         * 构造时保存{@code detectCount}。
+         */
         private CountingWireProtocol(AtomicInteger detectCount) {
             this.detectCount = detectCount;
         }
@@ -82,12 +96,25 @@ class NettyPortUnificationServerHandlerTest {
             };
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void configServerProtocolHandler(URL url, ChannelOperator operator) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void configClientPipeline(URL url, ChannelOperator operator, ContextOperator contextOperator) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void close() {}
     }

@@ -29,17 +29,34 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.stream.Collectors;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code ls} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "ls",
         summary = "ls service",
         example = {"ls"})
 public class Ls implements BaseCommand {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Ls(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 其中列出提供者的步骤交给 {@link #listProvider}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         StringBuilder result = new StringBuilder();
@@ -49,6 +66,9 @@ public class Ls implements BaseCommand {
         return result.toString();
     }
 
+    /**
+     * 列出提供者。相关处理委托给 {@code tTable.addRow}。
+     */
     public String listProvider() {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("As Provider side:" + System.lineSeparator());
@@ -82,6 +102,9 @@ public class Ls implements BaseCommand {
         return stringBuilder.toString();
     }
 
+    /**
+     * 列出消费者。相关处理委托给 {@code tTable.addRow}。
+     */
     public String listConsumer() {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("As Consumer side:" + System.lineSeparator());

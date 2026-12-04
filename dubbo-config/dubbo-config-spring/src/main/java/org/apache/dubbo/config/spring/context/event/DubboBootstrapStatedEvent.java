@@ -21,6 +21,9 @@ import org.apache.dubbo.config.bootstrap.DubboBootstrap;
 import org.springframework.context.ApplicationEvent;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboBootstrapStatedEvent}。
+ * 承接 {@code ApplicationEvent} 的约定。
+ *
  * A {@link org.springframework.context.ApplicationEvent} after {@link org.apache.dubbo.config.bootstrap.DubboBootstrap#start()} success
  *
  * @see org.springframework.context.ApplicationEvent
@@ -32,6 +35,8 @@ import org.springframework.context.ApplicationEvent;
 public class DubboBootstrapStatedEvent extends ApplicationEvent {
 
     /**
+     * 将 {@code bootstrap} 传给父类构造器。
+     *
      * Create a new ApplicationEvent.
      *
      * @param bootstrap {@link org.apache.dubbo.config.bootstrap.DubboBootstrap} bootstrap
@@ -41,6 +46,8 @@ public class DubboBootstrapStatedEvent extends ApplicationEvent {
     }
 
     /**
+     * 读取Dubbo启动。相关处理委托给 {@code super.getSource}。
+     *
      * Get {@link org.apache.dubbo.config.bootstrap.DubboBootstrap} instance
      *
      * @return non-null

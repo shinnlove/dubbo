@@ -20,6 +20,9 @@ import org.apache.dubbo.common.stream.ClientCallStreamObserver;
 import org.apache.dubbo.common.stream.StreamObserver;
 
 /**
+ * Triple 协议调用的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.ClientCallStreamObserver} 的约定。
+ *
  * @param <T>
  * @deprecated use {@link ClientCallStreamObserver}
  */
@@ -27,6 +30,8 @@ import org.apache.dubbo.common.stream.StreamObserver;
 public interface ClientStreamObserver<T> extends ClientCallStreamObserver<T> {
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code disableAutoFlowControl()}。
+     *
      * Swaps to manual flow control where no message will be delivered to {@link
      * StreamObserver#onNext(Object)} unless it is {@link #request request()}ed. Since {@code
      * request()} may not be called before the call is started, a number of initial requests may be
@@ -36,5 +41,10 @@ public interface ClientStreamObserver<T> extends ClientCallStreamObserver<T> {
         disableAutoFlowControl();
     }
 
+    /**
+     * 实现 {@code disableAutoRequestWithInitial} 时以请求为输入。
+     *
+     * @param request 请求
+     */
     void disableAutoRequestWithInitial(int request);
 }

@@ -29,14 +29,28 @@ import com.alibaba.fastjson.parser.ParserConfig;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.util.TypeUtils;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code fastjson} 登记到 {@link org.apache.dubbo.common.json.JsonUtil}。
+ */
 @Activate(order = 200, onClass = "com.alibaba.fastjson.JSON")
 public class FastJsonImpl extends AbstractJsonUtilImpl {
 
+    /**
+     * 读取名称。该实现固定返回 {@code "fastjson"}。
+     *
+     * @see org.apache.dubbo.common.json.JsonUtil#getName
+     */
     @Override
     public String getName() {
         return "fastjson";
     }
 
+    /**
+     * 判断JSON条件是否成立。相关处理委托给 {@code JSON.parse}。
+     *
+     * @param json JSON
+     * @see org.apache.dubbo.common.json.JsonUtil#isJson
+     */
     @Override
     public boolean isJson(String json) {
         try {
@@ -47,31 +61,74 @@ public class FastJsonImpl extends AbstractJsonUtilImpl {
         }
     }
 
+    /**
+     * 结果取自 {@code JSON.parseObject(json, type)}。
+     *
+     * @param json JSON
+     * @param type 类型
+     * @see org.apache.dubbo.common.json.JsonUtil#toJavaObject
+     */
     @Override
     public <T> T toJavaObject(String json, Type type) {
         return JSON.parseObject(json, type);
     }
 
+    /**
+     * 结果取自 {@code JSON.parseArray(json, clazz)}。
+     *
+     * @param json JSON
+     * @param clazz Java类型
+     * @see org.apache.dubbo.common.json.JsonUtil#toJavaList
+     */
     @Override
     public <T> List<T> toJavaList(String json, Class<T> clazz) {
         return JSON.parseArray(json, clazz);
     }
 
+    /**
+     * 转换为JSON。
+     * 结果取自 {@code JSON.toJSONString(obj, SerializerFeature.DisableCircularReferenceDetect)}。
+     *
+     * @param obj 对象
+     * @see org.apache.dubbo.common.json.JsonUtil#toJson
+     */
     @Override
     public String toJson(Object obj) {
         return JSON.toJSONString(obj, SerializerFeature.DisableCircularReferenceDetect);
     }
 
+    /**
+     * 相关处理委托给 {@code JSON.toJSONString}。
+     *
+     * @param obj 对象
+     * @see org.apache.dubbo.common.json.JsonUtil#toPrettyJson
+     */
     @Override
     public String toPrettyJson(Object obj) {
         return JSON.toJSONString(obj, SerializerFeature.DisableCircularReferenceDetect, SerializerFeature.PrettyFormat);
     }
 
+    /**
+     * 转换对象。
+     * 结果取自 {@code TypeUtils.cast(obj, type, ParserConfig.getGlobalInstance())}。
+     *
+     * @param obj 对象
+     * @param type 类型
+     * @see org.apache.dubbo.common.json.JsonUtil#convertObject(Object,java.lang.reflect.Type)
+     */
     @Override
     public Object convertObject(Object obj, Type type) {
         return TypeUtils.cast(obj, type, ParserConfig.getGlobalInstance());
     }
 
+    /**
+     * 转换对象。
+     * 结果取自 {@code TypeUtils.cast(obj, clazz, ParserConfig.getGlobalInstance())}。
+     *
+     * @param obj 对象
+     * @param clazz Java类型
+     * @see org.apache.dubbo.common.json.JsonUtil#convertObject(Object,Class)
+     */
     @Override
     public Object convertObject(Object obj, Class<?> clazz) {
         return TypeUtils.cast(obj, clazz, ParserConfig.getGlobalInstance());

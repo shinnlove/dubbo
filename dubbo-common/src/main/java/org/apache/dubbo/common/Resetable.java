@@ -17,11 +17,15 @@
 package org.apache.dubbo.common;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code reset} 使用这一契约。
+ *
  * Resetable.
  */
 public interface Resetable {
 
     /**
+     * 实现 {@code reset} 时以URL为输入。
+     *
      * reset.
      *
      * @param url

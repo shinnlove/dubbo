@@ -25,12 +25,18 @@ import static org.apache.dubbo.common.constants.CommonConstants.SERVICE_NAME_MAP
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.constants.CommonConstants} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link CommonConstants} Test-Cases
  *
  * @since 2.7.8
  */
 class CommonConstantsTest {
 
+    /**
+     * 核对 {@code DEFAULT_SERVICE_NAME_MAPPING_PROPERTIES_PATH} 的结果，预期为 {@code "META-INF/dubbo/service-name-mapping.properties"}。
+     */
     @Test
     void test() {
         assertEquals(',', COMMA_SEPARATOR_CHAR);

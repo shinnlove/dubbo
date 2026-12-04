@@ -53,50 +53,89 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAI
 import static org.apache.dubbo.common.utils.CollectionUtils.isEmpty;
 
 /**
+ * 应用实例元数据中的 {@code MetadataServiceDelegation}。
+ * 承接 {@link org.apache.dubbo.metadata.MetadataService} 的约定。
+ * 主要处理入口为 {@code exportInstanceMetadata}。
+ *
  * Implementation providing remote RPC service to facilitate the query of metadata information.
  */
 public class MetadataServiceDelegation implements MetadataService, Disposable {
+    /** 记录 MetadataServiceDelegation 的运行日志。 */
     ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 注册中心管理器。 */
     private final RegistryManager registryManager;
+
+    /** 实例元数据变化监听器映射表的索引，映射类型为 {@code ConcurrentMap<String, InstanceMetadataChangedListener>}。 */
     private final ConcurrentMap<String, InstanceMetadataChangedListener> instanceMetadataChangedListenerMap =
             new ConcurrentHashMap<>();
+
+    /** URL。由 {@link #setMetadataURL} 更新，{@link #getMetadataURL} 读取。 */
     private URL url;
     // works only for DNS service discovery
+    /** 实例元数据。由 {@link #exportInstanceMetadata} 更新，{@link #getAndListenInstanceMetadata} 读取。 */
     private String instanceMetadata;
 
     public static final String VERSION = "1.0.0";
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public MetadataServiceDelegation(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         registryManager = RegistryManager.getInstance(applicationModel);
     }
 
     /**
+     * 结果取自 {@code ApplicationModel.ofNullable(applicationModel).getApplicationName()}。
+     *
      * Gets the current Dubbo Service name
      *
      * @return non-null
+     * @see org.apache.dubbo.metadata.MetadataService#serviceName
      */
     @Override
     public String serviceName() {
         return ApplicationModel.ofNullable(applicationModel).getApplicationName();
     }
 
+    /**
+     * 读取URL。
+     *
+     * @see org.apache.dubbo.metadata.MetadataService#getMetadataURL
+     */
     @Override
     public URL getMetadataURL() {
         return url;
     }
 
+    /**
+     * 设置URL。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public void setMetadataURL(URL url) {
         this.url = url;
     }
 
+    /**
+     * 结果取自 {@code getAllUnmodifiableSubscribedURLs()}。
+     *
+     * @see org.apache.dubbo.metadata.MetadataService#getSubscribedURLs
+     */
     @Override
     public SortedSet<String> getSubscribedURLs() {
         return getAllUnmodifiableSubscribedURLs();
     }
 
+    /**
+     * 内部调用 {@link #joinNonMetadataServiceUrls}。
+     */
     private SortedSet<String> getAllUnmodifiableServiceURLs() {
         SortedSet<URL> bizURLs = new TreeSet<>(URLComparator.INSTANCE);
         List<ServiceDiscovery> serviceDiscoveries = registryManager.getServiceDiscoveries();
@@ -108,6 +147,9 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return MetadataService.toSortedStrings(bizURLs);
     }
 
+    /**
+     * {@code serviceURLs}为空时直接结束处理。通过 {@code bizURLs} 追加条目。
+     */
     private void joinNonMetadataServiceUrls(SortedSet<URL> bizURLs, Map<String, SortedSet<URL>> serviceURLs) {
         if (serviceURLs == null) {
             return;
@@ -124,6 +166,9 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         }
     }
 
+    /**
+     * 内部调用 {@link #joinNonMetadataServiceUrls}。
+     */
     private SortedSet<String> getAllUnmodifiableSubscribedURLs() {
         SortedSet<URL> bizURLs = new TreeSet<>(URLComparator.INSTANCE);
         List<ServiceDiscovery> serviceDiscoveries = registryManager.getServiceDiscoveries();
@@ -135,6 +180,16 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return MetadataService.toSortedStrings(bizURLs);
     }
 
+    /**
+     * {@code ALL_SERVICE_INTERFACES.equals(serviceInterface)} 成立时返回 {@code getAllUnmodifiableServiceURLs()}。
+     * 内部调用 {@link #getAllUnmodifiableServiceURLs}。
+     *
+     * @param serviceInterface 服务接口
+     * @param group 分组
+     * @param version 版本
+     * @param protocol 协议
+     * @see org.apache.dubbo.metadata.MetadataService#getExportedURLs(String,String,String,String)
+     */
     @Override
     public SortedSet<String> getExportedURLs(String serviceInterface, String group, String version, String protocol) {
         if (ALL_SERVICE_INTERFACES.equals(serviceInterface)) {
@@ -144,6 +199,9 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return unmodifiableSortedSet(getServiceURLs(getAllServiceURLs(), serviceKey, protocol));
     }
 
+    /**
+     * 相关处理委托给 {@code allServiceURLs.putAll}。
+     */
     private Map<String, SortedSet<URL>> getAllServiceURLs() {
         List<ServiceDiscovery> serviceDiscoveries = registryManager.getServiceDiscoveries();
         Map<String, SortedSet<URL>> allServiceURLs = new HashMap<>();
@@ -155,6 +213,11 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return allServiceURLs;
     }
 
+    /**
+     * 内部调用 {@link #getAllServiceURLs}。
+     *
+     * @see org.apache.dubbo.metadata.MetadataService#getExportedServiceURLs
+     */
     @Override
     public Set<URL> getExportedServiceURLs() {
         Set<URL> set = new HashSet<>();
@@ -165,16 +228,36 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return set;
     }
 
+    /**
+     * 读取服务定义。该实现固定返回 {@code ""}。
+     *
+     * @param interfaceName 接口全名
+     * @param version 版本
+     * @param group 分组
+     * @see org.apache.dubbo.metadata.MetadataService#getServiceDefinition(String,String,String)
+     */
     @Override
     public String getServiceDefinition(String interfaceName, String version, String group) {
         return "";
     }
 
+    /**
+     * 读取服务定义。该实现固定返回 {@code ""}。
+     *
+     * @param serviceKey 服务键
+     * @see org.apache.dubbo.metadata.MetadataService#getServiceDefinition(String)
+     */
     @Override
     public String getServiceDefinition(String serviceKey) {
         return "";
     }
 
+    /**
+     * 读取服务元数据。{@code StringUtils.isEmpty(revision)} 成立时返回 {@code null}。
+     *
+     * @param revision 元数据版本标识
+     * @see org.apache.dubbo.metadata.MetadataService#getMetadataInfo
+     */
     @Override
     public MetadataInfo getMetadataInfo(String revision) {
         if (StringUtils.isEmpty(revision)) {
@@ -194,6 +277,11 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return null;
     }
 
+    /**
+     * 通过 {@code metadataInfos} 追加条目。
+     *
+     * @see org.apache.dubbo.metadata.MetadataService#getMetadataInfos
+     */
     @Override
     public List<MetadataInfo> getMetadataInfos() {
         List<MetadataInfo> metadataInfos = new ArrayList<>();
@@ -203,22 +291,46 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return metadataInfos;
     }
 
+    /**
+     * 设置实例元数据。
+     *
+     * @param instanceMetadata 实例元数据
+     * @see org.apache.dubbo.metadata.MetadataService#exportInstanceMetadata
+     */
     @Override
     public void exportInstanceMetadata(String instanceMetadata) {
         this.instanceMetadata = instanceMetadata;
     }
 
+    /**
+     * 读取实例元数据变化监听器映射表。
+     *
+     * @see org.apache.dubbo.metadata.MetadataService#getInstanceMetadataChangedListenerMap
+     */
     @Override
     public Map<String, InstanceMetadataChangedListener> getInstanceMetadataChangedListenerMap() {
         return instanceMetadataChangedListenerMap;
     }
 
+    /**
+     * 通过 {@code instanceMetadataChangedListenerMap} 记录键值映射。
+     *
+     * @param consumerId 消费者标识
+     * @param listener 监听器
+     * @see org.apache.dubbo.metadata.MetadataService#getAndListenInstanceMetadata
+     */
     @Override
     public String getAndListenInstanceMetadata(String consumerId, InstanceMetadataChangedListener listener) {
         instanceMetadataChangedListenerMap.put(consumerId, listener);
         return instanceMetadata;
     }
 
+    /**
+     * 读取打开API。相关处理委托给 {@code applicationModel.getBean}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.metadata.MetadataService#getOpenAPI
+     */
     @Override
     public String getOpenAPI(OpenAPIRequest request) {
         if (TripleProtocol.OPENAPI_ENABLED) {
@@ -231,6 +343,13 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         throw new HttpStatusException(HttpStatus.NOT_FOUND.getCode(), "OpenAPI is not available");
     }
 
+    /**
+     * {@code isEmpty(serviceURLs)} 成立时返回 {@code emptySortedSet()}。
+     * 相关处理委托给 {@code MetadataService.toSortedStrings}。
+     *
+     * @param serviceKey 服务键
+     * @param protocol 协议
+     */
     private SortedSet<String> getServiceURLs(
             Map<String, SortedSet<URL>> exportedServiceURLs, String serviceKey, String protocol) {
 
@@ -243,19 +362,37 @@ public class MetadataServiceDelegation implements MetadataService, Disposable {
         return MetadataService.toSortedStrings(serviceURLs.stream().filter(url -> isAcceptableProtocol(protocol, url)));
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param protocol 协议
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private boolean isAcceptableProtocol(String protocol, URL url) {
         return protocol == null
                 || protocol.equals(url.getParameter(PROTOCOL_KEY))
                 || protocol.equals(url.getProtocol());
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.resource.Disposable#destroy
+     */
     @Override
     public void destroy() {}
 
+    /**
+     * 应用实例元数据中的 {@code URLComparator}。承接 {@code Comparator} 的约定。
+     */
     static class URLComparator implements Comparator<URL> {
 
         public static final URLComparator INSTANCE = new URLComparator();
 
+        /**
+         * 结果取自 {@code o1.toFullString().compareTo(o2.toFullString())}。
+         */
         @Override
         public int compare(URL o1, URL o2) {
             return o1.toFullString().compareTo(o2.toFullString());

@@ -20,6 +20,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 保存Spring 容器中的服务配置所需的{@code customizers}。
+ *
  * Hold a set of DubboSpringInitCustomizer, for register customizers by programming.
  * <p>All customizers are store in thread local, and they will be clear after apply once.</p>
  *
@@ -34,23 +36,37 @@ import java.util.Set;
  */
 public class DubboSpringInitCustomizerHolder {
 
+    /** 由 {@link #get} 查询的{@code ThreadLocal<DubboSpringInitCustomizerHolder>}。 */
     private static final ThreadLocal<DubboSpringInitCustomizerHolder> holders =
             ThreadLocal.withInitial(DubboSpringInitCustomizerHolder::new);
 
+    /**
+     * 结果取自 {@code holders.get()}。
+     */
     public static DubboSpringInitCustomizerHolder get() {
         return holders.get();
     }
 
+    /** 由 {@link #clearCustomizers} 更新，{@link #getCustomizers} 读取。 */
     private Set<DubboSpringInitCustomizer> customizers = new HashSet<>();
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code this.customizers.add(customizer)}。
+     */
     public void addCustomizer(DubboSpringInitCustomizer customizer) {
         this.customizers.add(customizer);
     }
 
+    /**
+     * 将 {@code new HashSet<>()} 保存到字段 {@code customizers}。
+     */
     public void clearCustomizers() {
         this.customizers = new HashSet<>();
     }
 
+    /**
+     * 返回字段 {@code customizers}。
+     */
     public Set<DubboSpringInitCustomizer> getCustomizers() {
         return customizers;
     }

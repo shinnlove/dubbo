@@ -41,7 +41,11 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.WeightedCluster.Cl
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.service.discovery.v3.Resource;
 
-/** v3 resource types. Only LDS/CDS responses represent a complete state of the subscribed names. */
+/**
+ * 保存xDS 配置与流量管理所需的类型URL、消息类、名称。相关操作从 {@code parse} 进入。
+ *
+ * v3 resource types. Only LDS/CDS responses represent a complete state of the subscribed names.
+ */
 public final class XdsResourceType<T extends Message> {
     public static final XdsResourceType<Listener> LDS =
             new XdsResourceType<>("envoy.config.listener.v3.Listener", Listener.class, Listener::getName, true);
@@ -55,11 +59,26 @@ public final class XdsResourceType<T extends Message> {
             ClusterLoadAssignment::getClusterName,
             false);
 
+    /** 类型URL。保存 {@link #getTypeUrl} 返回的值。 */
     private final String typeUrl;
+
+    /** 消息类。 */
     private final Class<T> messageClass;
+
+    /** 名称。 */
     private final Function<T, String> name;
+
+    /** 完整状态。保存 {@link #isFullState} 返回的值。 */
     private final boolean fullState;
 
+    /**
+     * 构造时保存消息类、名称、完整状态。
+     *
+     * @param name 名称
+     * @param messageClass 消息类
+     * @param resourceName 资源名称
+     * @param fullState 完整状态
+     */
     private XdsResourceType(String name, Class<T> messageClass, Function<T, String> resourceName, boolean fullState) {
         this.typeUrl = "type.googleapis.com/" + name;
         this.messageClass = messageClass;
@@ -67,18 +86,39 @@ public final class XdsResourceType<T extends Message> {
         this.fullState = fullState;
     }
 
+    /**
+     * 读取类型URL。
+     *
+     * @return 类型URL
+     */
     public String getTypeUrl() {
         return typeUrl;
     }
 
+    /**
+     * 结果取自 {@code name.apply(resource)}。
+     *
+     * @param resource 资源
+     */
     public String name(T resource) {
         return name.apply(resource);
     }
 
+    /**
+     * 读取完整状态。
+     *
+     * @return 条件是否成立
+     */
     public boolean isFullState() {
         return fullState;
     }
 
+    /**
+     * {@code !raw.is(messageClass)} 成立时抛出 {@code IOException}。
+     * 内部调用 {@link #name}。
+     *
+     * @param raw 原始内容
+     */
     public T parse(Any raw) throws IOException {
         String wrapperName = null;
         if (raw.is(Resource.class)) {
@@ -100,6 +140,11 @@ public final class XdsResourceType<T extends Message> {
         return resource;
     }
 
+    /**
+     * 内部调用 {@link #validateRoutes}。
+     *
+     * @param resource 资源
+     */
     private static void validateLayout(Message resource) throws IOException {
         if (resource instanceof Listener) {
             Listener listener = (Listener) resource;
@@ -160,6 +205,9 @@ public final class XdsResourceType<T extends Message> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code routes.getVirtualHostsList}。
+     */
     private static void validateRoutes(RouteConfiguration routes) throws IOException {
         for (VirtualHost host : routes.getVirtualHostsList()) {
             if (host.getDomainsCount() == 0) {

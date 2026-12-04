@@ -16,6 +16,12 @@
  */
 package org.apache.dubbo.registry.service;
 
+/**
+ * 供服务注册与发现测试使用的 {@code DemoService}。可从 {@code sayHello} 访问这个对象。
+ */
 public interface DemoService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String sayHello(String str);
 }

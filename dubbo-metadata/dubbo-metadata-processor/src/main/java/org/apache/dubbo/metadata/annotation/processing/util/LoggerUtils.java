@@ -23,12 +23,15 @@ import static java.lang.String.format;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_METADATA_PROCESSOR;
 
 /**
+ * 服务元数据的接口。调用方可通过 {@code info} 使用这一契约。
+ *
  * Logger Utils
  *
  * @since 2.7.6
  */
 public interface LoggerUtils {
 
+    /** 记录 LoggerUtils 的运行日志。 */
     ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger("dubbo-metadata-processor");
 
     static void info(String format, Object... args) {

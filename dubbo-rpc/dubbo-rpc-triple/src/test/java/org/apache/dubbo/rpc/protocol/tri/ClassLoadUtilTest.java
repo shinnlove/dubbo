@@ -18,8 +18,15 @@ package org.apache.dubbo.rpc.protocol.tri;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.ClassLoadUtil} 的测试。
+ * 可从 {@code switchContextLoader} 查看测试输入和断言。
+ */
 class ClassLoadUtilTest {
 
+    /**
+     * 本用例执行 {@code ClassLoadUtil.switchContextLoader}。
+     */
     @Test
     void switchContextLoader() {
         ClassLoadUtil.switchContextLoader(Thread.currentThread().getContextClassLoader());

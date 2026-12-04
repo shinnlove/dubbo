@@ -24,29 +24,64 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.NamedValueMeta;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-request-header} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.RequestHeader")
 public final class RequestHeaderArgumentResolver extends AbstractSpringArgumentResolver {
 
+    /**
+     * 结果取自 {@code Annotations.RequestHeader.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.RequestHeader.type();
     }
 
+    /**
+     * 读取参数类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#getParamType
+     */
     @Override
     protected ParamType getParamType(NamedValueMeta meta) {
         return ParamType.Header;
     }
 
+    /**
+     * 解析值。结果取自 {@code request.header(meta.name())}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return request.header(meta.name());
     }
 
+    /**
+     * 解析集合值。结果取自 {@code request.headerValues(meta.name())}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return request.headerValues(meta.name());
     }
 
+    /**
+     * 解析映射表值。结果取自 {@code request.headers().asMap()}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return request.headers().asMap();

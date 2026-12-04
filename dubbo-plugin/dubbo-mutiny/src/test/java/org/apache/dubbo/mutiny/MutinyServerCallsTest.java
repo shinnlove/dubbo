@@ -39,10 +39,16 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
+ * {@link org.apache.dubbo.mutiny.calls.MutinyServerCalls} 的测试。
+ * 可从 {@code testOneToOne_success} 查看测试输入和断言。
+ *
  * Unit test for MutinyServerCalls
  */
 public class MutinyServerCallsTest {
 
+    /**
+     * 本用例执行 {@code MutinyServerCalls.oneToOne}。
+     */
     @Test
     void testOneToOne_success() {
         StreamObserver<String> responseObserver = mock(StreamObserver.class);
@@ -57,6 +63,9 @@ public class MutinyServerCallsTest {
         verify(responseObserver, never()).onError(any());
     }
 
+    /**
+     * 本用例执行 {@code MutinyServerCalls.oneToOne}。
+     */
     @Test
     void testOneToOne_exception() {
         StreamObserver<String> responseObserver = mock(StreamObserver.class);
@@ -73,6 +82,9 @@ public class MutinyServerCallsTest {
         verify(responseObserver, never()).onCompleted();
     }
 
+    /**
+     * 核对 {@code results.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testOneToMany_success() throws ExecutionException, InterruptedException {
         CallStreamObserver<String> responseObserver = mock(CallStreamObserver.class);
@@ -92,6 +104,9 @@ public class MutinyServerCallsTest {
         verify(responseObserver, never()).onError(any());
     }
 
+    /**
+     * 验证 {@code future.isCompletedExceptionally()} 为真。
+     */
     @Test
     void testOneToMany_exception() {
         CallStreamObserver<String> responseObserver = mock(CallStreamObserver.class);
@@ -107,6 +122,10 @@ public class MutinyServerCallsTest {
         verify(responseObserver, times(1)).onError(any());
     }
 
+    /**
+     * 本用例执行 {@code requestObserver.onCompleted}。
+     * 同时涉及 {@code MutinyServerCalls.manyToOne}。
+     */
     @Test
     void testManyToOne_success() throws InterruptedException {
         CallStreamObserver<String> responseObserver = mock(CallStreamObserver.class);
@@ -130,6 +149,9 @@ public class MutinyServerCallsTest {
         verify(responseObserver, never()).onError(any());
     }
 
+    /**
+     * 本用例执行 {@code MutinyServerCalls.manyToOne}。
+     */
     @Test
     void testManyToOne_funcThrows() {
         CallStreamObserver<String> responseObserver = mock(CallStreamObserver.class);
@@ -143,6 +165,10 @@ public class MutinyServerCallsTest {
         verify(responseObserver, times(1)).onError(any());
     }
 
+    /**
+     * 本用例执行 {@code requestObserver.onCompleted}。
+     * 同时涉及 {@code MutinyServerCalls.manyToMany}。
+     */
     @Test
     void testManyToMany_success() throws InterruptedException {
         CallStreamObserver<String> responseObserver = mock(CallStreamObserver.class);
@@ -163,6 +189,9 @@ public class MutinyServerCallsTest {
         verify(responseObserver, never()).onError(any());
     }
 
+    /**
+     * 本用例执行 {@code MutinyServerCalls.manyToMany}。
+     */
     @Test
     void testManyToMany_funcThrows() {
         CallStreamObserver<String> responseObserver = mock(CallStreamObserver.class);

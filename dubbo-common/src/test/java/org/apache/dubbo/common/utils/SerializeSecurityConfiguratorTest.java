@@ -40,8 +40,15 @@ import com.service.deep1.deep2.deep3.DemoService3;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.utils.SerializeSecurityConfigurator} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class SerializeSecurityConfiguratorTest {
 
+    /**
+     * 核对 {@code ssm.getCheckStatus()} 的结果，预期为 {@code AllowClassNotifyListener.DEFAULT_STATUS}。
+     */
     @Test
     void test() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -63,6 +70,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code ssm.getCheckStatus()} 的结果，预期为 {@code SerializeCheckStatus.DISABLE}。
+     */
     @Test
     void testStatus1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -83,6 +93,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code ssm.getCheckStatus()} 的结果，预期为 {@code SerializeCheckStatus.WARN}。
+     */
     @Test
     void testStatus2() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -103,6 +116,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code ssm.getCheckStatus()} 的结果，预期为 {@code SerializeCheckStatus.STRICT}。
+     */
     @Test
     void testStatus3() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -123,6 +139,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code ssm.getCheckStatus()} 的结果，预期为 {@code SerializeCheckStatus.DISABLE}。
+     */
     @Test
     void testStatus4() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -143,6 +162,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code ssm.getCheckStatus()} 的结果，预期为 {@code SerializeCheckStatus.STRICT}。
+     */
     @Test
     void testStatus5() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -163,6 +185,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains("test.package2")} 为真。
+     */
     @Test
     void testConfig1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -185,6 +210,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getDisAllowedPrefix().contains("test.package2")} 为真。
+     */
     @Test
     void testConfig2() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -206,6 +234,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains("test.package2")} 为真。
+     */
     @Test
     void testConfig3() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -231,6 +262,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.isCheckSerializable()} 为假。
+     */
     @Test
     void testSerializable1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -251,6 +285,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.isCheckSerializable()} 为真。
+     */
     @Test
     void testSerializable2() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -268,6 +305,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains("com.service.DemoService4")} 为真。
+     */
     @Test
     void testGeneric() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -286,6 +326,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains(User.class.getName())} 为真。
+     */
     @Test
     void testGenericClass() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -307,6 +350,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains(HashSet.class.getName())} 为真。
+     */
     @Test
     void testRegister1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -341,6 +387,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains(HashSet.class.getName())} 为真。
+     */
     @Test
     void testRegister2() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -375,6 +424,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains("com.pojo.Simple")} 为假。
+     */
     @Test
     void testRegister3() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -405,6 +457,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains("com.service.deep1.deep2.")} 为真。
+     */
     @Test
     void testRegister4() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -426,6 +481,9 @@ class SerializeSecurityConfiguratorTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code ssm.getAllowedPrefix().contains("com.service.deep1.deep2.deep3.DemoService3")} 为真。
+     */
     @Test
     void testRegister5() {
         FrameworkModel frameworkModel = new FrameworkModel();

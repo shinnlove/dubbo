@@ -22,8 +22,15 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code TypeDefinitionBuilder} 的测试。
+ * 可从 {@code testSortTypeBuilder} 查看测试输入和断言。
+ */
 class TypeDefinitionBuilderTest {
 
+    /**
+     * 验证 {@code tb instanceof Test3TypeBuilder} 为真。
+     */
     @Test
     void testSortTypeBuilder() {
         TypeDefinitionBuilder.initBuilders(FrameworkModel.defaultModel());

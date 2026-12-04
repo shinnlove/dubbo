@@ -20,13 +20,26 @@ import org.apache.dubbo.rpc.protocol.tri.rest.service.DemoServiceImpl;
 
 import org.springframework.util.MultiValueMap;
 
+/**
+ * 测试使用的 {@code SpringDemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.service.DemoServiceImpl} 作为协作契约。
+ */
 public class SpringDemoServiceImpl extends DemoServiceImpl implements SpringDemoService {
 
+    /**
+     * 返回路径中使用 {@code params} 作为结果。
+     *
+     * @param params 参数集合
+     */
     @Override
     public MultiValueMap<String, Integer> multiValueMapTest(MultiValueMap<String, Integer> params) {
         return params;
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String springPathVariableTest(String name) {
         return name;

@@ -33,20 +33,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.env.DubboDefaultPropertiesEnvironmentPostProcessor} 的测试。
+ * 可从 {@code testOrder} 查看测试输入和断言。
+ *
  * {@link DubboDefaultPropertiesEnvironmentPostProcessor} Test
  */
 class DubboDefaultPropertiesEnvironmentPostProcessorTest {
 
+    /** 测试使用的实例。 */
     private DubboDefaultPropertiesEnvironmentPostProcessor instance =
             new DubboDefaultPropertiesEnvironmentPostProcessor();
 
+    /** 测试中创建并持有的 {@code SpringApplication} 实例。 */
     private SpringApplication springApplication = new SpringApplication();
 
+    /**
+     * 核对 {@code instance.getOrder()} 的结果，预期为 {@code Ordered.LOWEST_PRECEDENCE}。
+     */
     @Test
     void testOrder() {
         assertEquals(Ordered.LOWEST_PRECEDENCE, instance.getOrder());
     }
 
+    /**
+     * 核对 {@code defaultPropertySource.getProperty("dubbo.protocol.threadpool")} 的结果，预期为 {@code "virtual"}。
+     */
     @Test
     void testPostProcessEnvironment() {
         MockEnvironment environment = new MockEnvironment();
@@ -110,7 +121,11 @@ class DubboDefaultPropertiesEnvironmentPostProcessorTest {
         assertEquals("virtual", defaultPropertySource.getProperty("dubbo.protocol.threadpool"));
     }
 
-    /** #16268: addOrReplace must not fail when "defaultProperties" is backed by an immutable map. */
+    /**
+     * 核对 {@code defaultPropertySource.getProperty("dubbo.config.multiple")} 的结果，预期为 {@code "true"}。
+     *
+     * #16268: addOrReplace must not fail when "defaultProperties" is backed by an immutable map.
+     */
     @Test
     void testPostProcessEnvironmentOnImmutableDefaultProperties() {
         MockEnvironment environment = new MockEnvironment();
@@ -125,7 +140,11 @@ class DubboDefaultPropertiesEnvironmentPostProcessorTest {
         assertEquals("true", defaultPropertySource.getProperty("dubbo.config.multiple"));
     }
 
-    /** #16268: on an immutable "defaultProperties", Dubbo's default must not override an existing key. */
+    /**
+     * 核对 {@code defaultPropertySource.getProperty("dubbo.config.multiple")} 的结果，预期为 {@code "false"}。
+     *
+     * #16268: on an immutable "defaultProperties", Dubbo's default must not override an existing key.
+     */
     @Test
     void testImmutableDefaultPropertiesDoesNotOverrideExistingKey() {
         MockEnvironment environment = new MockEnvironment();

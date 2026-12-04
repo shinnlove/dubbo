@@ -21,15 +21,28 @@ import org.apache.dubbo.remoting.exchange.ExchangeChannel;
 import org.apache.dubbo.remoting.exchange.support.Replier;
 
 /**
+ * 测试使用的 {@code TelnetClientHandler}，以 {@link org.apache.dubbo.remoting.exchange.support.Replier} 作为协作契约。
+ *
  * Date: 4/28/11
  * Time: 11:15 AM
  */
 public class TelnetClientHandler implements Replier<String> {
 
+    /**
+     * 返回路径中使用 {@code String.class} 作为结果。
+     *
+     * @return 对应的 Java 类型
+     */
     public Class<String> interest() {
         return String.class;
     }
 
+    /**
+     * 返回路径中使用 {@code msg} 作为结果。
+     *
+     * @param channel 通道
+     * @param msg 消息
+     */
     public Object reply(ExchangeChannel channel, String msg) throws RemotingException {
         return msg;
     }

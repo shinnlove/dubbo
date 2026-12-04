@@ -37,6 +37,8 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_CONFIG_MULTIPLE
 import static org.apache.dubbo.spring.boot.util.DubboUtils.SPRING_APPLICATION_NAME_PROPERTY;
 
 /**
+ * Spring Boot 集成中的处理器。承接 {@code EnvironmentPostProcessor} 的约定。
+ *
  * The lowest precedence {@link EnvironmentPostProcessor} processes
  * {@link SpringApplication#setDefaultProperties(Properties) Spring Boot default properties} for Dubbo
  * as late as possible before {@link ConfigurableApplicationContext#refresh() application context refresh}.
@@ -44,25 +46,39 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.SPRING_APPLICATION_NA
 public class DubboDefaultPropertiesEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
     /**
+     * 字符串常量，取值为 {@code "defaultProperties"}。
+     *
      * The name of default {@link PropertySource} defined in SpringApplication#configurePropertySources method.
      */
     public static final String PROPERTY_SOURCE_NAME = "defaultProperties";
 
     /**
+     * 字符串常量，取值为 {@code "spring.main.allow-bean-definition-overriding"}。
+     *
      * The property name of "spring.main.allow-bean-definition-overriding".
      * Please refer to: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.1-Release-Notes#bean-overriding
      */
     public static final String ALLOW_BEAN_DEFINITION_OVERRIDING_PROPERTY =
             "spring.main.allow-bean-definition-overriding";
 
+    /** 字符串常量，取值为 {@code "dubbo.protocol.threadpool"}。 */
     public static final String DUBBO_THREAD_POOL_PROPERTY = "dubbo.protocol.threadpool";
 
+    /** 字符串常量，取值为 {@code "virtual"}。 */
     public static final String VIRTUAL_THREAD = "virtual";
 
+    /** 字符串常量，取值为 {@code "spring.threads.virtual.enabled"}。 */
     public static final String SPRING_THREAD_POOL_PROPERTY = "spring.threads.virtual.enabled";
 
+    /** 字符串常量，取值为 {@code "true"}。 */
     private static final String ENABLED_VALUE = "true";
 
+    /**
+     * 其中创建默认属性集合的步骤交给 {@link #createDefaultProperties}。
+     *
+     * @param environment 配置环境
+     * @param application 应用
+     */
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         MutablePropertySources propertySources = environment.getPropertySources();
@@ -72,11 +88,21 @@ public class DubboDefaultPropertiesEnvironmentPostProcessor implements Environme
         }
     }
 
+    /**
+     * 读取顺序。
+     *
+     * @return 顺序
+     */
     @Override
     public int getOrder() {
         return LOWEST_PRECEDENCE;
     }
 
+    /**
+     * 创建默认属性集合。其中设置Dubbo应用名称属性的步骤交给 {@link #setDubboApplicationNameProperty}。
+     *
+     * @param environment 配置环境
+     */
     private Map<String, Object> createDefaultProperties(ConfigurableEnvironment environment) {
         Map<String, Object> defaultProperties = new HashMap<>();
         setDubboApplicationNameProperty(environment, defaultProperties);
@@ -85,6 +111,12 @@ public class DubboDefaultPropertiesEnvironmentPostProcessor implements Environme
         return defaultProperties;
     }
 
+    /**
+     * 通过 {@code defaultProperties} 记录键值映射。
+     *
+     * @param environment 配置环境
+     * @param defaultProperties 默认属性集合
+     */
     private void setDubboVirtualThreadsProperty(Environment environment, Map<String, Object> defaultProperties) {
         String virtualEnabled = environment.getProperty(SPRING_THREAD_POOL_PROPERTY);
         if (ENABLED_VALUE.equals(virtualEnabled)) {
@@ -92,6 +124,12 @@ public class DubboDefaultPropertiesEnvironmentPostProcessor implements Environme
         }
     }
 
+    /**
+     * 设置Dubbo应用名称属性。通过 {@code defaultProperties} 记录键值映射。
+     *
+     * @param environment 配置环境
+     * @param defaultProperties 默认属性集合
+     */
     private void setDubboApplicationNameProperty(Environment environment, Map<String, Object> defaultProperties) {
         String springApplicationName = environment.getProperty(SPRING_APPLICATION_NAME_PROPERTY);
         if (StringUtils.hasLength(springApplicationName)
@@ -100,11 +138,20 @@ public class DubboDefaultPropertiesEnvironmentPostProcessor implements Environme
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code defaultProperties.put(DUBBO_CONFIG_MULTIPLE_PROPERTY, Boolean.TRUE.toString())}。
+     *
+     * @param defaultProperties 默认属性集合
+     */
     private void setDubboConfigMultipleProperty(Map<String, Object> defaultProperties) {
         defaultProperties.put(DUBBO_CONFIG_MULTIPLE_PROPERTY, Boolean.TRUE.toString());
     }
 
     /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code defaultProperties.put(ALLOW_BEAN_DEFINITION_OVERRIDING_PROPERTY, Boolean.TRUE.toString())}。
+     *
      * Set {@link #ALLOW_BEAN_DEFINITION_OVERRIDING_PROPERTY "spring.main.allow-bean-definition-overriding"} to be
      * <code>true</code> as default.
      *
@@ -117,6 +164,8 @@ public class DubboDefaultPropertiesEnvironmentPostProcessor implements Environme
     }
 
     /**
+     * 通过 {@code merged} 记录键值映射。
+     *
      * Copy from BusEnvironmentPostProcessor#addOrReplace(MutablePropertySources, Map)
      *
      * @param propertySources {@link MutablePropertySources}

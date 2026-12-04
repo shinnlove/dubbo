@@ -21,5 +21,8 @@ package org.apache.dubbo.metadata.store;
  */
 public interface InterfaceNameTestService2 {
 
+    /**
+     * 测试服务的 {@code test2} 契约。
+     */
     void test2();
 }

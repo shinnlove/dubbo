@@ -39,6 +39,9 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_SCAN_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboAutoConfiguration}。
+ * 可从 {@code serviceAnnotationBeanProcessor} 查看具体处理。
+ *
  * Dubbo Auto {@link Configuration}
  *
  * @see DubboReference
@@ -54,6 +57,8 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_SCAN_PREFIX;
 public class DubboAutoConfiguration {
 
     /**
+     * 相关处理委托给 {@code SpringCompatUtils.serviceAnnotationPostProcessor}。
+     *
      * Creates {@link ServiceAnnotationPostProcessor} Bean
      *
      * @param packagesToScan the packages to scan

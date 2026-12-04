@@ -43,9 +43,17 @@ import static org.apache.dubbo.rpc.Constants.GENERIC_KEY;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.GenericFilter} 的测试。
+ * 可从 {@code testInvokeWithDefault} 查看测试输入和断言。
+ */
 class GenericFilterTest {
+    /** 测试中创建并持有的 {@code GenericFilter} 实例。 */
     GenericFilter genericFilter = new GenericFilter();
 
+    /**
+     * 核对 {@code ((HashMap) appResponse.getValue()).get("age")} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testInvokeWithDefault() throws Exception {
 
@@ -76,6 +84,9 @@ class GenericFilterTest {
         Assertions.assertEquals(10, ((HashMap) appResponse.getValue()).get("age"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeWithJavaException() throws Exception {
         // temporary enable native java generic serialize
@@ -105,6 +116,9 @@ class GenericFilterTest {
         System.clearProperty(ENABLE_NATIVE_JAVA_GENERIC_SERIALIZE);
     }
 
+    /**
+     * 核对 {@code ((Person) (result.getValue())).getAge()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testInvokeWithMethodNamtNot$Invoke() {
 
@@ -131,6 +145,9 @@ class GenericFilterTest {
         Assertions.assertEquals(10, ((Person) (result.getValue())).getAge());
     }
 
+    /**
+     * 核对 {@code ((Person) (result.getValue())).getAge()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testInvokeWithMethodArgumentSizeIsNot3() {
 

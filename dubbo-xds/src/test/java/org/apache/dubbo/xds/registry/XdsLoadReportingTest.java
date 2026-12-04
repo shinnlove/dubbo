@@ -48,7 +48,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsLoadReporting} 的测试。
+ * 可从 {@code unsupportedLrsServiceDoesNotInterruptDiscoveryOrTripleCalls} 查看测试输入和断言。
+ */
 class XdsLoadReportingTest {
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.directory.getAllInvokers}。
+     */
     @Test
     void unsupportedLrsServiceDoesNotInterruptDiscoveryOrTripleCalls() throws Exception {
         XdsServiceDiscovery discovery;
@@ -88,6 +95,9 @@ class XdsLoadReportingTest {
         await(() -> discovery.inspectLoadReporting().isEmpty());
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.directory.getAllInvokers}。
+     */
     @Test
     void actualTripleRetryStreamAndMetadataLifecycleAppearInWireReports() throws Exception {
         Sink sink = new Sink();
@@ -198,17 +208,30 @@ class XdsLoadReportingTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
         while (!condition.getAsBoolean() && System.nanoTime() < end) Thread.sleep(5);
         assertTrue(condition.getAsBoolean());
     }
 
+    /**
+     * 测试使用的 {@code Sink}，以 {@code LoadReportingServiceGrpc.LoadReportingServiceImplBase} 作为协作契约。
+     */
     private static final class Sink extends LoadReportingServiceGrpc.LoadReportingServiceImplBase {
+        /** 测试使用的初始。 */
         final BlockingQueue<LoadStatsRequest> initial = new LinkedBlockingQueue<>();
+
         final BlockingQueue<LoadStatsRequest> reports = new LinkedBlockingQueue<>();
+
+        /** 由 {@link #streamLoadStats} 更新的状态。 */
         volatile io.grpc.stub.StreamObserver<LoadStatsResponse> response;
 
+        /**
+         * 将 {@code observer} 保存到字段 {@code response}。
+         */
         @Override
         public io.grpc.stub.StreamObserver<LoadStatsRequest> streamLoadStats(
                 io.grpc.stub.StreamObserver<LoadStatsResponse> observer) {
@@ -229,6 +252,9 @@ class XdsLoadReportingTest {
             };
         }
 
+        /**
+         * 相关处理委托给 {@code response.onNext}。
+         */
         void interval(int nanos) {
             response.onNext(LoadStatsResponse.newBuilder()
                     .setSendAllClusters(true)
@@ -236,6 +262,9 @@ class XdsLoadReportingTest {
                     .build());
         }
 
+        /**
+         * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+         */
         ClusterStats report(Predicate<ClusterStats> predicate) throws Exception {
             long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
             while (System.nanoTime() < end) {

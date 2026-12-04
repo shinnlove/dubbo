@@ -21,12 +21,21 @@ import org.apache.dubbo.common.compiler.support.AdaptiveCompiler;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 
+/**
+ * {@code ExtensionLoader_Adaptive_UseJdkCompiler_} 的测试。
+ */
 class ExtensionLoader_Adaptive_UseJdkCompiler_Test extends ExtensionLoader_Adaptive_Test {
+    /**
+     * 执行用例前调用 {@code AdaptiveCompiler.setDefaultCompiler}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() throws Exception {
         AdaptiveCompiler.setDefaultCompiler("jdk");
     }
 
+    /**
+     * 用例结束后调用 {@code AdaptiveCompiler.setDefaultCompiler}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() throws Exception {
         AdaptiveCompiler.setDefaultCompiler("javassist");

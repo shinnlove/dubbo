@@ -22,16 +22,37 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code dubbo-config-spring} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责Spring 容器中的服务配置。
+ *
  * Register scope beans in spring module
  */
 public class SpringScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeApplicationModel
+     */
     @Override
     public void initializeApplicationModel(ApplicationModel applicationModel) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param moduleModel 模块作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeModuleModel
+     */
     @Override
     public void initializeModuleModel(ModuleModel moduleModel) {}
 }

@@ -28,7 +28,14 @@ import java.io.IOException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.ssl.impl.SSLConfigCertProvider} 的测试。
+ * 可从 {@code testSupported} 查看测试输入和断言。
+ */
 class SSLConfigCertProviderTest {
+    /**
+     * 验证 {@code sslConfigCertProvider.isSupport(url)} 为真。
+     */
     @Test
     void testSupported() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -45,6 +52,9 @@ class SSLConfigCertProviderTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code providerCert} 有值。
+     */
     @Test
     void testGetProviderConnectionConfig() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -92,6 +102,9 @@ class SSLConfigCertProviderTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code cert} 有值。
+     */
     @Test
     void testGetConsumerConnectionConfig() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();

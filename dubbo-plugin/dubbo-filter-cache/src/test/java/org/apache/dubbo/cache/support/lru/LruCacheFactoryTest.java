@@ -25,13 +25,25 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 
+/**
+ * {@link org.apache.dubbo.cache.support.lru.LruCacheFactory} 的测试。
+ * 可从 {@code testLruCacheFactory} 查看测试输入和断言。
+ */
 class LruCacheFactoryTest extends AbstractCacheFactoryTest {
+    /**
+     * 本用例执行 {@code super.constructCache}。
+     */
     @Test
     void testLruCacheFactory() throws Exception {
         Cache cache = super.constructCache();
         assertThat(cache instanceof LruCache, is(true));
     }
 
+    /**
+     * 新建并返回 {@code LruCacheFactory}。读取缓存工厂。
+     *
+     * @return 缓存工厂
+     */
     @Override
     protected AbstractCacheFactory getCacheFactory() {
         return new LruCacheFactory();

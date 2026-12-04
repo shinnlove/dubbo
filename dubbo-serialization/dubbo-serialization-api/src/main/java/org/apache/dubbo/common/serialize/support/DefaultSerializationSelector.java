@@ -20,8 +20,13 @@ import org.apache.dubbo.common.utils.SystemPropertyConfigUtils;
 
 import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DUBBO_DEFAULT_REMOTING_SERIALIZATION_PROPERTY;
 
+/**
+ * 对象序列化中的 {@code DefaultSerializationSelector}。
+ * 可从 {@code getDefaultRemotingSerialization} 查看具体处理。
+ */
 public class DefaultSerializationSelector {
 
+    /** 字符串常量，取值为 {@code "hessian2"}。 */
     private static final String DEFAULT_REMOTING_SERIALIZATION_PROPERTY = "hessian2";
 
     private static final String DEFAULT_REMOTING_SERIALIZATION;
@@ -41,6 +46,9 @@ public class DefaultSerializationSelector {
         }
     }
 
+    /**
+     * 返回字段 {@code DEFAULT_REMOTING_SERIALIZATION}。
+     */
     public static String getDefaultRemotingSerialization() {
         return DEFAULT_REMOTING_SERIALIZATION;
     }

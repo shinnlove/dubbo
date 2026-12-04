@@ -26,8 +26,16 @@ import java.lang.reflect.Field;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.ExchangeHandlerDispatcher} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ExchangeHandlerDispatcherTest {
 
+    /**
+     * 本用例执行 {@code exchangeHandlerDispatcher.received}。
+     * 同时涉及 {@code exchangeHandlerDispatcher.addChannelHandler}。
+     */
     @Test
     void test() throws Exception {
         ExchangeHandlerDispatcher exchangeHandlerDispatcher = new ExchangeHandlerDispatcher();

@@ -31,18 +31,35 @@ import org.apache.dubbo.rpc.protocol.tri.stream.StreamUtils;
 
 import java.util.Map;
 
+/**
+ * Triple 协议调用中的 {@code Http2ServerStreamObserver}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2ServerChannelObserver} 的约定。
+ * 主要处理入口为 {@code encodeTrailers}。
+ */
 public class Http2ServerStreamObserver extends Http2ServerChannelObserver
         implements ServerStreamObserver<Object>, ServerCallStreamObserver<Object>, AttachmentHolder {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /** 调用附加信息的索引，映射类型为 {@code Map<String, Object>}。 */
     private Map<String, Object> attachments;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Http2ServerStreamObserver(FrameworkModel frameworkModel, H2StreamChannel h2StreamChannel) {
         super(h2StreamChannel);
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code compressibleEncoder.setCompressor}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerChannelObserver#setCompression
+     */
     @Override
     public void setCompression(String compression) {
         CompressibleEncoder compressibleEncoder = new CompressibleEncoder(getResponseEncoder());
@@ -50,16 +67,33 @@ public class Http2ServerStreamObserver extends Http2ServerChannelObserver
         setResponseEncoder(compressibleEncoder);
     }
 
+    /**
+     * 设置调用附加信息。
+     *
+     * @param attachments 调用附加信息
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.AttachmentHolder#setResponseAttachments
+     */
     @Override
     public void setResponseAttachments(Map<String, Object> attachments) {
         this.attachments = attachments;
     }
 
+    /**
+     * 读取调用附加信息。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.AttachmentHolder#getResponseAttachments
+     */
     @Override
     public Map<String, Object> getResponseAttachments() {
         return attachments;
     }
 
+    /**
+     * 相关处理委托给 {@code super.encodeTrailers}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerChannelObserver#encodeTrailers
+     */
     @Override
     protected HttpMetadata encodeTrailers(Throwable throwable) {
         HttpMetadata metadata = super.encodeTrailers(throwable);

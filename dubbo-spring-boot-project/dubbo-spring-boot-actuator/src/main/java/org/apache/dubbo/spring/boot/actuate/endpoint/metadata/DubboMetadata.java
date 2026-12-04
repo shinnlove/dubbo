@@ -31,12 +31,17 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_SPRING_BOOT_GIT
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_SPRING_BOOT_ISSUES_URL;
 
 /**
+ * Spring Boot 集成中的 {@code DubboMetadata}。可从 {@code invoke} 查看具体处理。
+ *
  * Dubbo Metadata
  * @since 2.7.0
  */
 @Component
 public class DubboMetadata {
 
+    /**
+     * 通过 {@code metaData} 记录键值映射。
+     */
     public Map<String, Object> invoke() {
 
         Map<String, Object> metaData = new LinkedHashMap<>();

@@ -32,18 +32,37 @@ import java.util.concurrent.TimeUnit;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_PARAMETER_FORMAT_ERROR;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code publishMetadata} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "publishMetadata",
         summary = "update service metadata and service instance",
         example = {"publishMetadata", "publishMetadata 5"})
 public class PublishMetadata implements BaseCommand {
+    /** 记录 PublishMetadata 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(PublishMetadata.class);
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public PublishMetadata(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code ServiceInstanceMetadataUtils.refreshMetadataAndInstance}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         logger.info("received publishMetadata command.");

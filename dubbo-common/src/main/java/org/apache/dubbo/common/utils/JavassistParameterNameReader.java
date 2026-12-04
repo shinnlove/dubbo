@@ -35,13 +35,25 @@ import javassist.bytecode.LocalVariableAttribute;
 
 import static org.apache.dubbo.common.logger.LoggerFactory.getErrorTypeAwareLogger;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code javassist} 登记到 {@link org.apache.dubbo.common.utils.ParameterNameReader}。
+ * 所在模块负责框架公共工具。
+ */
 @Activate(order = 100, onClass = "javassist.ClassPool")
 public class JavassistParameterNameReader implements ParameterNameReader {
 
+    /** 记录 JavassistParameterNameReader 的运行日志。 */
     private static final ErrorTypeAwareLogger LOG = getErrorTypeAwareLogger(JavassistParameterNameReader.class);
 
+    /** 类池映射表的索引，映射类型为 {@code Map<Integer, ClassPool>}。 */
     private final Map<Integer, ClassPool> classPoolMap = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * 读取参数名称集合。其中读取描述符的步骤交给 {@link #getDescriptor}。
+     *
+     * @param method 方法
+     * @see org.apache.dubbo.common.utils.ParameterNameReader#readParameterNames(java.lang.reflect.Method)
+     */
     @Override
     public String[] readParameterNames(Method method) {
         try {
@@ -59,6 +71,11 @@ public class JavassistParameterNameReader implements ParameterNameReader {
         }
     }
 
+    /**
+     * 读取参数名称集合。其中读取描述符的步骤交给 {@link #getDescriptor}。
+     *
+     * @see org.apache.dubbo.common.utils.ParameterNameReader#readParameterNames(java.lang.reflect.Constructor)
+     */
     @Override
     public String[] readParameterNames(Constructor<?> ctor) {
         try {
@@ -76,6 +93,13 @@ public class JavassistParameterNameReader implements ParameterNameReader {
         }
     }
 
+    /**
+     * 读取描述符。内部调用 {@link #toJvmName}。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     * @param returnType 返回类型
+     * @return 描述符
+     */
     private static String getDescriptor(Class<?>[] parameterTypes, Class<?> returnType) {
         StringBuilder descriptor = new StringBuilder(32);
         descriptor.append('(');
@@ -87,10 +111,21 @@ public class JavassistParameterNameReader implements ParameterNameReader {
         return descriptor.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code clazz.isArray}。
+     *
+     * @param clazz Java类型
+     */
     private static String toJvmName(Class<?> clazz) {
         return clazz.isArray() ? Descriptor.toJvmName(clazz.getName()) : Descriptor.of(clazz.getName());
     }
 
+    /**
+     * 读取类池。相关处理委托给 {@code ClassUtils.getClassLoader}。
+     *
+     * @param clazz Java类型
+     * @return 类池
+     */
     private ClassPool getClassPool(Class<?> clazz) {
         ClassLoader classLoader = ClassUtils.getClassLoader(clazz);
         return classPoolMap.computeIfAbsent(System.identityHashCode(classLoader), k -> {
@@ -100,6 +135,11 @@ public class JavassistParameterNameReader implements ParameterNameReader {
         });
     }
 
+    /**
+     * {@code behavior}为空时返回 {@code null}。相关处理委托给 {@code behavior.getMethodInfo}。
+     *
+     * @param start 启动
+     */
     private static String[] read(CtBehavior behavior, int start, int len) {
         if (behavior == null) {
             return null;

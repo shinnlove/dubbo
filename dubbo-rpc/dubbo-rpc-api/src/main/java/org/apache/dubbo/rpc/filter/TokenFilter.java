@@ -30,6 +30,9 @@ import org.apache.dubbo.rpc.support.RpcUtils;
 import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code token} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * Perform check whether given provider token is matching with remote token or not. If it does not match
  * it will not allow invoking remote method.
  *
@@ -38,6 +41,12 @@ import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 @Activate(group = CommonConstants.PROVIDER, value = TOKEN_KEY)
 public class TokenFilter implements Filter {
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation inv) throws RpcException {
         String token = invoker.getUrl().getParameter(TOKEN_KEY);

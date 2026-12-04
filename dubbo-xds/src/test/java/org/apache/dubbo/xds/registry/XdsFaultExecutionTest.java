@@ -62,7 +62,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsFaultExecution} 的测试。
+ * 可从 {@code syncAndAsyncAbortStayLocalAndDoNotEnterRetry} 查看测试输入和断言。
+ */
 class XdsFaultExecutionTest {
+    /**
+     * 本例涉及 {@code f.green.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void syncAndAsyncAbortStayLocalAndDoNotEnterRetry() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -77,6 +84,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.blue.timeouts.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void delayPrecedesAdmissionAndRetryRunsWithoutRepeatingTheFault() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -100,6 +110,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void futureCancellationAndReferenceDestructionStopPendingDelays() throws Exception {
         for (boolean destroy : new boolean[] {false, true}) {
@@ -117,6 +130,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.blue.calls.get}。同时涉及 {@code f.config}。
+     */
     @Test
     void totalDeadlineExpiresDuringDelayBeforeUnaryOrStreamTraffic() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -135,6 +151,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void delayedCallPinsItsClusterButUsesCurrentEndpoints() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -152,6 +171,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void providersWithdrawnDuringFaultDelayFailUnavailableWithoutDispatch() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -170,6 +192,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.blue.calls.get}。同时涉及 {@code f.remote.watch}。
+     */
     @Test
     void streamAbortDeliversOneTerminalAndOkAbortRequiresNoResponseForServerStream() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -192,6 +217,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code response.terminals.get}。同时涉及 {@code f.remote.chat}。
+     */
     @Test
     void bidiWriterQueuesMessagesAndHalfCloseWithoutSendingBeforeDelay() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -218,6 +246,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.blue.started.await}。同时涉及 {@code f.remote.chat}。
+     */
     @Test
     void streamWriterCancellationAndOverflowNeverDispatchPendingMessages() throws Exception {
         for (boolean overflow : new boolean[] {false, true}) {
@@ -240,6 +271,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.blue.calls.get}。同时涉及 {@code UInt32Value.of}。
+     */
     @Test
     void activeFaultLimitIncludesBlockedTerminalDelivery() throws Exception {
         CountDownLatch release = new CountDownLatch(1);
@@ -276,6 +310,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code XdsFaultPolicy.activeFaults}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void pointToPointMetadataUsesFaultBeforeAdmissionAndRetainsItsInstance() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -297,6 +334,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.blue.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void pointToPointMetadataDeadlineDoesNotDependOnAnActiveFaultFilter() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -318,6 +358,10 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code routeOverride.toBuilder}。
+     * 同时涉及 {@code baseline.getVirtualHosts}。
+     */
     @Test
     void routeAndWeightedClusterOverridesExecuteInTheirMostSpecificScope() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -357,6 +401,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.blue.calls.get}。同时涉及 {@code HTTPFault.newBuilder}。
+     */
     @Test
     void faultControlHeadersUseTheActualInvocationAndCanOnlyReduceTheConfiguredPercentage() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -379,6 +426,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。同时涉及 {@code f.config}。
+     */
     @Test
     void acceptedStreamKeepsTheOriginalDeadlineAndCancellationAfterFaultDelay() throws Exception {
         for (boolean destroy : new boolean[] {false, true}) {
@@ -402,6 +452,9 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code release.countDown}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void blockingFutureCallbackDoesNotHoldTheFaultDeadlineTimer() throws Exception {
         CountDownLatch entered = new CountDownLatch(1);
@@ -429,6 +482,10 @@ class XdsFaultExecutionTest {
         await(() -> XdsFaultPolicy.activeFaults() == 0);
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。
+     * 同时涉及 {@code Executors.newSingleThreadExecutor}。
+     */
     @Test
     void destructionDuringBeforeStartCancelsResourcesButDeliversAfterPreparation() throws Exception {
         CountDownLatch entered = new CountDownLatch(1);
@@ -472,6 +529,9 @@ class XdsFaultExecutionTest {
         await(() -> XdsFaultPolicy.activeFaults() == 0);
     }
 
+    /**
+     * 本例涉及 {@code f.blue.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void multipleFaultInstancesExecuteInHcmOrderAndStopAtTheFirstAbort() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -489,10 +549,19 @@ class XdsFaultExecutionTest {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code install(f, Arrays.asList(named("fault", fault)), routes)}。
+     */
     static void install(Fixture f, HTTPFault fault, RouteConfiguration routes) throws Exception {
         install(f, Arrays.asList(named("fault", fault)), routes);
     }
 
+    /**
+     * 相关处理委托给 {@code HttpFilter.newBuilder}。
+     *
+     * @param name 名称
+     */
     private static HttpFilter named(String name, HTTPFault fault) {
         return HttpFilter.newBuilder()
                 .setName(name)
@@ -500,6 +569,9 @@ class XdsFaultExecutionTest {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     */
     private static void install(Fixture f, List<HttpFilter> faults, RouteConfiguration routes) throws Exception {
         XdsEndpoint target =
                 NativeTlsAdapter.endpoint(f.directory.getAllInvokers().get(0).getUrl());
@@ -521,6 +593,9 @@ class XdsFaultExecutionTest {
         await(() -> target.getSnapshot().getListener().equals(listener));
     }
 
+    /**
+     * 相关处理委托给 {@code routes.getVirtualHosts}。
+     */
     private static RouteConfiguration metadataBypass(RouteConfiguration routes) {
         VirtualHost host = routes.getVirtualHosts(0);
         Route metadata = host.getRoutes(0).toBuilder()
@@ -534,12 +609,22 @@ class XdsFaultExecutionTest {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #percent}。
+     *
+     * @param grpcStatus gRPC状态
+     */
     static HTTPFault abort(int grpcStatus) {
         return HTTPFault.newBuilder()
                 .setAbort(FaultAbort.newBuilder().setGrpcStatus(grpcStatus).setPercentage(percent()))
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #percent}。
+     *
+     * @param millis 毫秒
+     */
     static HTTPFault delay(long millis) {
         return HTTPFault.newBuilder()
                 .setDelay(FaultDelay.newBuilder()
@@ -550,10 +635,16 @@ class XdsFaultExecutionTest {
                 .build();
     }
 
+    /**
+     * 结果取自 {@code FractionalPercent.newBuilder().setNumerator(100).build()}。
+     */
     private static FractionalPercent percent() {
         return FractionalPercent.newBuilder().setNumerator(100).build();
     }
 
+    /**
+     * 相关处理委托给 {@code f.directory.getAllInvokers}。
+     */
     static XdsEndpoint endpoint(Fixture f) {
         return f.directory.getAllInvokers().stream()
                 .map(invoker -> NativeTlsAdapter.endpoint(invoker.getUrl()))
@@ -562,47 +653,90 @@ class XdsFaultExecutionTest {
                 .orElseThrow(AssertionError::new);
     }
 
+    /**
+     * 结果取自 {@code XdsCircuitBreaker.active(f.workloadFingerprint, endpoint(f).getCluster())}。
+     */
     private static long admission(Fixture f) {
         return XdsCircuitBreaker.active(f.workloadFingerprint, endpoint(f).getCluster());
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.getStatus}。
+     *
+     * @param status 状态
+     */
     static void status(TriRpcStatus.Code status, CompletableFuture<?> call) {
         Throwable failure = assertThrows(ExecutionException.class, () -> call.get(2, TimeUnit.SECONDS))
                 .getCause();
         assertEquals(status, TriRpcStatus.getStatus(failure).code, () -> String.valueOf(failure));
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) Thread.sleep(10);
         assertTrue(condition.getAsBoolean());
     }
 
+    /**
+     * 测试使用的 {@code Recording}，以 {@link org.apache.dubbo.common.stream.ClientResponseObserver} 作为协作契约。
+     */
     static class Recording implements ClientResponseObserver<String, String> {
         final List<String> messages = new CopyOnWriteArrayList<>();
+
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch done = new CountDownLatch(1);
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger before = new AtomicInteger();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger terminals = new AtomicInteger();
+
+        /** 由 {@link #beforeStart} 更新的状态。 */
         volatile ClientCallStreamObserver<String> writer;
+
+        /** 由 {@link #onError} 更新的状态。 */
         volatile Throwable error;
+
         boolean manual;
 
+        /**
+         * 在执行前处理启动。相关处理委托给 {@code before.incrementAndGet}。
+         *
+         * @param writer 写入器
+         */
         public void beforeStart(ClientCallStreamObserver<String> writer) {
             this.writer = writer;
             before.incrementAndGet();
             if (manual) writer.disableAutoRequestWithInitial(2);
         }
 
+        /**
+         * 处理下一项。具体调用 {@code messages.add(value)}。
+         *
+         * @param value 值
+         */
         public void onNext(String value) {
             messages.add(value);
         }
 
+        /**
+         * 处理错误。相关处理委托给 {@code terminals.incrementAndGet}。
+         *
+         * @param error 错误
+         */
         public void onError(Throwable error) {
             this.error = error;
             terminals.incrementAndGet();
             done.countDown();
         }
 
+        /**
+         * 处理完成状态。相关处理委托给 {@code terminals.incrementAndGet}。
+         */
         public void onCompleted() {
             terminals.incrementAndGet();
             done.countDown();

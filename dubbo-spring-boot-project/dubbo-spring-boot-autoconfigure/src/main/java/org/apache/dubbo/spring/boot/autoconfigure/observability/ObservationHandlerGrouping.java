@@ -27,6 +27,8 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 /**
+ * 保存Spring Boot 集成所需的{@code categories}。
+ *
  * Groups {@link ObservationHandler ObservationHandlers} by type.
  * copy from {@link org.springframework.boot.actuate.autoconfigure.observation.ObservationHandlerGrouping}
  * this class is available starting from Boot 3.0. It's not available if you're using Boot < 3.0
@@ -35,14 +37,25 @@ class ObservationHandlerGrouping {
 
     private final List<Class<? extends ObservationHandler>> categories;
 
+    /**
+     * 沿用本类的构造流程，以 {@code Collections.singletonList(category)} 作为委托参数。
+     */
     ObservationHandlerGrouping(Class<? extends ObservationHandler> category) {
         this(Collections.singletonList(category));
     }
 
+    /**
+     * 构造时保存{@code categories}。
+     */
     ObservationHandlerGrouping(List<Class<? extends ObservationHandler>> categories) {
         this.categories = categories;
     }
 
+    /**
+     * 内部调用 {@link #findCategory}。
+     *
+     * @param config 配置
+     */
     void apply(List<ObservationHandler<?>> handlers, ObservationRegistry.ObservationConfig config) {
         MultiValueMap<Class<? extends ObservationHandler>, ObservationHandler<?>> groupings =
                 new LinkedMultiValueMap<>();
@@ -67,6 +80,12 @@ class ObservationHandlerGrouping {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code category.isInstance}。
+     *
+     * @param handler 处理器
+     * @return 对应的 Java 类型
+     */
     private Class<? extends ObservationHandler> findCategory(ObservationHandler<?> handler) {
         for (Class<? extends ObservationHandler> category : this.categories) {
             if (category.isInstance(handler)) {

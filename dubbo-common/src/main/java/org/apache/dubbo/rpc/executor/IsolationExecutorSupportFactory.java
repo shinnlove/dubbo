@@ -21,11 +21,24 @@ import org.apache.dubbo.common.extension.ExtensionLoader;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
+/**
+ * RPC 调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI("default")
 public interface IsolationExecutorSupportFactory {
 
+    /**
+     * 实现 {@code createIsolationExecutorSupport} 时以URL为输入，返回 {@code ExecutorSupport} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     ExecutorSupport createIsolationExecutorSupport(URL url);
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultApplicationModel}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     static ExecutorSupport getIsolationExecutorSupport(URL url) {
         ApplicationModel applicationModel = url.getOrDefaultApplicationModel();
         ExtensionLoader<IsolationExecutorSupportFactory> extensionLoader =

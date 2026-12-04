@@ -32,6 +32,8 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_MAILING_LIST;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.LINE_SEPARATOR;
 
 /**
+ * Spring Boot 集成中的监听器。承接 {@code ApplicationListener} 的约定。
+ *
  * Dubbo Welcome Logo {@link ApplicationListener}
  *
  * @see ApplicationListener
@@ -40,8 +42,14 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.LINE_SEPARATOR;
 @Order(Ordered.HIGHEST_PRECEDENCE + 20 + 1) // After LoggingApplicationListener#DEFAULT_ORDER
 public class WelcomeLogoApplicationListener implements ApplicationListener<ApplicationContextInitializedEvent> {
 
+    /** 由 {@link #onApplicationEvent} 查询的{@code AtomicBoolean}。 */
     private static AtomicBoolean processed = new AtomicBoolean(false);
 
+    /**
+     * 处理应用事件。{@code processed.get()} 成立时直接结束处理。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(ApplicationContextInitializedEvent event) {
 
@@ -66,6 +74,9 @@ public class WelcomeLogoApplicationListener implements ApplicationListener<Appli
         processed.compareAndSet(false, true);
     }
 
+    /**
+     * 相关处理委托给 {@code Version.getVersion}。
+     */
     String buildBannerText() {
 
         StringBuilder bannerTextBuilder = new StringBuilder();

@@ -23,8 +23,18 @@ import org.apache.dubbo.rpc.RpcContextAttachment;
 
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code PenetrateAttachmentSelectorMock}，以 {@link org.apache.dubbo.rpc.PenetrateAttachmentSelector} 作为协作契约。
+ */
 public class PenetrateAttachmentSelectorMock implements PenetrateAttachmentSelector {
 
+    /**
+     * 通过 {@code objectAttachments} 记录键值映射。
+     *
+     * @param invocation 本次调用描述
+     * @param clientAttachment 客户端调用附加项
+     * @param serverAttachment 服务端调用附加项
+     */
     @Override
     public Map<String, Object> select(
             Invocation invocation, RpcContextAttachment clientAttachment, RpcContextAttachment serverAttachment) {
@@ -33,6 +43,13 @@ public class PenetrateAttachmentSelectorMock implements PenetrateAttachmentSelec
         return objectAttachments;
     }
 
+    /**
+     * 通过 {@code objectAttachments} 记录键值映射。
+     *
+     * @param invocation 本次调用描述
+     * @param clientResponseContext 客户端响应上下文
+     * @param serverResponseContext 服务端响应上下文
+     */
     @Override
     public Map<String, Object> selectReverse(
             Invocation invocation,

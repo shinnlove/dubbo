@@ -18,7 +18,13 @@ package org.apache.dubbo.common.extension.ext9_empty.impl;
 
 import org.apache.dubbo.common.extension.ext9_empty.Ext9Empty;
 
+/**
+ * 测试使用的 {@code Ext9EmptyImpl}，以 {@link org.apache.dubbo.common.extension.ext9_empty.Ext9Empty} 作为协作契约。
+ */
 public class Ext9EmptyImpl implements Ext9Empty {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void empty() {}
 }

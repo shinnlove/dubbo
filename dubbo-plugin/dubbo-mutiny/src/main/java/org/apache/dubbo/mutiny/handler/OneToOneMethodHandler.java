@@ -27,16 +27,28 @@ import java.util.function.Function;
 import io.smallrye.mutiny.Uni;
 
 /**
+ * org.apache.dubbo.mutiny.handler中的处理器。
+ * 承接 {@link org.apache.dubbo.rpc.stub.StubMethodHandler} 的约定。
+ *
  * The handler of OneToOne() method for stub invocation.
  */
 public class OneToOneMethodHandler<T, R> implements StubMethodHandler<T, R> {
 
     private final Function<Uni<T>, Uni<R>> func;
 
+    /**
+     * 构造时保存{@code func}。
+     */
     public OneToOneMethodHandler(Function<Uni<T>, Uni<R>> func) {
         this.func = func;
     }
 
+    /**
+     * 相关处理委托给 {@code MutinyServerCalls.oneToOne}。
+     *
+     * @param arguments 实参数组
+     * @see org.apache.dubbo.rpc.stub.StubMethodHandler#invoke
+     */
     @SuppressWarnings("unchecked")
     @Override
     public CompletableFuture<R> invoke(Object[] arguments) {

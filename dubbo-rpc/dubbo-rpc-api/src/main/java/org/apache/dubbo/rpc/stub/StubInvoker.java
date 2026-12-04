@@ -21,15 +21,37 @@ import org.apache.dubbo.rpc.proxy.AbstractProxyInvoker;
 
 import java.util.Map;
 
+/**
+ * RPC 调用中的 {@code StubInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.proxy.AbstractProxyInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ */
 public class StubInvoker<T> extends AbstractProxyInvoker<T> {
 
+    /** {@code handlers}的索引，映射类型为 {@code Map<String, StubMethodHandler<?, ?>>}。 */
     private final Map<String, StubMethodHandler<?, ?>> handlers;
 
+    /**
+     * 构造时保存{@code handlers}。
+     *
+     * @param proxy 代理对象
+     * @param url 本次操作使用的 URL
+     * @param type 类型
+     */
     public StubInvoker(T proxy, URL url, Class<T> type, Map<String, StubMethodHandler<?, ?>> handlers) {
         super(proxy, type, url);
         this.handlers = handlers;
     }
 
+    /**
+     * 结果取自 {@code handlers.get(methodName).invoke(arguments)}。
+     *
+     * @param proxy 代理对象
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @param arguments 实参数组
+     * @see org.apache.dubbo.rpc.proxy.AbstractProxyInvoker#doInvoke
+     */
     @Override
     protected Object doInvoke(T proxy, String methodName, Class<?>[] parameterTypes, Object[] arguments)
             throws Throwable {

@@ -39,6 +39,8 @@ import static org.springframework.util.ClassUtils.getUserClass;
 import static org.springframework.util.ClassUtils.isAssignable;
 
 /**
+ * Spring Boot 集成中的处理器。承接 {@code MergedBeanDefinitionPostProcessor} 的约定。
+ *
  * The post-processor for resolving the id conflict of {@link ServiceBean} when an interface is
  * implemented by multiple services with different groups or versions that are exported on one provider
  * <p>
@@ -52,16 +54,27 @@ public class ServiceBeanIdConflictProcessor
         implements MergedBeanDefinitionPostProcessor, DisposableBean, PriorityOrdered {
 
     /**
+     * {@code interfaceNamesToBeanNames}的索引，映射类型为 {@code Map<String, String>}。
+     *
      * The key is the class names of interfaces that were exported by {@link ServiceBean}
      * The value is bean names of {@link ServiceBean} or {@link ServiceConfig}.
      */
     private Map<String, String> interfaceNamesToBeanNames = new HashMap<>();
 
     /**
+     * 由 {@link #postProcessMergedBeanDefinition} 添加元素的集合字符串。
+     *
      * Holds the bean names of {@link ServiceBean} or {@link ServiceConfig}.
      */
     private Set<String> conflictedBeanNames = new HashSet<>();
 
+    /**
+     * 通过 {@code interfaceNamesToBeanNames} 保留先前已登记的值。
+     *
+     * @param beanDefinition Bean定义
+     * @param beanType Bean类型
+     * @param beanName Bean名称
+     */
     @Override
     public void postProcessMergedBeanDefinition(RootBeanDefinition beanDefinition, Class<?> beanType, String beanName) {
         // Get raw bean type
@@ -78,6 +91,12 @@ public class ServiceBeanIdConflictProcessor
         }
     }
 
+    /**
+     * 内部调用 {@link #isConflictedServiceConfig}。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
         if (conflictedBeanNames.contains(beanName) && bean instanceof ServiceConfig) {
@@ -90,16 +109,31 @@ public class ServiceBeanIdConflictProcessor
         return bean;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code Objects.equals(serviceConfig.getId(), serviceConfig.getInterface())}。
+     *
+     * @param serviceConfig 服务发布配置
+     * @return 条件是否成立
+     */
     private boolean isConflictedServiceConfig(ServiceConfig serviceConfig) {
         return Objects.equals(serviceConfig.getId(), serviceConfig.getInterface());
     }
 
+    /**
+     * 返回路径中使用 {@code bean} 作为结果。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
         return bean;
     }
 
     /**
+     * 读取顺序。
+     *
      * Keep the order being higher than {@link CommonAnnotationBeanPostProcessor#getOrder()} that is
      * {@link Ordered#LOWEST_PRECEDENCE}
      *
@@ -110,6 +144,9 @@ public class ServiceBeanIdConflictProcessor
         return LOWEST_PRECEDENCE + 1;
     }
 
+    /**
+     * 执行期间清空 {@code interfaceNamesToBeanNames}。
+     */
     @Override
     public void destroy() throws Exception {
         interfaceNamesToBeanNames.clear();

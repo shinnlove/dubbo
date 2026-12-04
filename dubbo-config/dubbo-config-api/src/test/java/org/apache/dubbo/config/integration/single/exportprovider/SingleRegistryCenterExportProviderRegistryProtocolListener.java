@@ -27,15 +27,23 @@ import org.apache.dubbo.rpc.cluster.ClusterInvoker;
 import static org.apache.dubbo.config.integration.Constants.SINGLE_CONFIG_CENTER_EXPORT_PROVIDER;
 
 /**
+ * 测试使用的 {@code SingleRegistryCenterExportProviderRegistryProtocolListener}，以 {@link org.apache.dubbo.registry.integration.RegistryProtocolListener} 作为协作契约。
+ *
  * The {@link RegistryProtocolListener} for {@link SingleRegistryCenterExportProviderService}
  */
 @Activate(order = 100, value = SINGLE_CONFIG_CENTER_EXPORT_PROVIDER)
 public class SingleRegistryCenterExportProviderRegistryProtocolListener implements RegistryProtocolListener {
 
+    /** 保存 {@link #isExported} 返回的值。 */
     private boolean exported = false;
 
     /**
+     * 处理导出。相关处理委托给 {@code exporter.getInvoker}。
+     *
      * {@inheritDoc}
+     *
+     * @param registryProtocol 注册中心协议
+     * @param exporter 导出句柄
      */
     @Override
     public void onExport(RegistryProtocol registryProtocol, Exporter<?> exporter) {
@@ -48,19 +56,32 @@ public class SingleRegistryCenterExportProviderRegistryProtocolListener implemen
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * {@inheritDoc}
+     *
+     * @param registryProtocol 注册中心协议
+     * @param invoker 调用器
+     * @param url 本次操作使用的 URL
+     * @param registryURL 注册中心URL
      */
     @Override
     public void onRefer(RegistryProtocol registryProtocol, ClusterInvoker<?> invoker, URL url, URL registryURL) {}
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * {@inheritDoc}
      */
     @Override
     public void onDestroy() {}
 
     /**
+     * 读取导出标志。
+     *
      * Returns if this exporter is exported.
+     *
+     * @return 条件是否成立
      */
     public boolean isExported() {
         return exported;

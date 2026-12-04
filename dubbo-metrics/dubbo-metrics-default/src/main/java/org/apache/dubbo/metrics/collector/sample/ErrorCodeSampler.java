@@ -28,23 +28,42 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 运行指标采集中的{@code ErrorCodeSampler}。
+ * 承接 {@link org.apache.dubbo.metrics.collector.sample.MetricsNameCountSampler} 的约定。
+ *
  * This sampler is used to count the number of occurrences of each error code.
  */
 public class ErrorCodeSampler extends MetricsNameCountSampler<String, String, ErrorCodeMetric> {
 
+    /** 注册。 */
     private final ErrorCodeMetricsListenRegister register;
 
     /**
+     * 错误代码指标的索引，映射类型为 {@code Map<String, ErrorCodeMetric>}。
+     *
      * Map<ErrorCode,Metric>
      */
     private final Map<String, ErrorCodeMetric> errorCodeMetrics;
 
+    /**
+     * 使用采集器 创建 {@code ErrorCodeSampler}。
+     *
+     * @param collector 采集器
+     */
     public ErrorCodeSampler(DefaultMetricsCollector collector) {
         super(collector, MetricsCategory.ERROR_CODE, MetricsKey.ERROR_CODE_COUNT);
         this.register = new ErrorCodeMetricsListenRegister(this);
         this.errorCodeMetrics = new ConcurrentHashMap<>();
     }
 
+    /**
+     * 相关处理委托给 {@code metricsKey.getNameByType}。
+     *
+     * @param metric 指标
+     * @param count 数量
+     * @param metricsKey 指标键
+     * @see org.apache.dubbo.metrics.collector.sample.MetricsNameCountSampler#provideMetricsSample
+     */
     @Override
     protected MetricSample provideMetricsSample(
             ErrorCodeMetric metric, AtomicLong count, MetricsKey metricsKey, MetricsCategory metricsCategory) {
@@ -56,6 +75,11 @@ public class ErrorCodeSampler extends MetricsNameCountSampler<String, String, Er
                 count);
     }
 
+    /**
+     * 相关处理委托给 {@code sampleConfigure.configureMetrics}。
+     *
+     * @see org.apache.dubbo.metrics.collector.sample.SimpleMetricsCountSampler#countConfigure
+     */
     @Override
     protected void countConfigure(MetricsCountSampleConfigurer<String, String, ErrorCodeMetric> sampleConfigure) {
         sampleConfigure.configureMetrics(configure -> {

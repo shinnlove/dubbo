@@ -50,6 +50,10 @@ import org.springframework.util.ObjectUtils;
 
 import static org.apache.dubbo.common.utils.StringUtils.join;
 
+/**
+ * Spring 容器中的服务配置中的 {@code ReferenceBeanSupport}。
+ * 可从 {@code convertReferenceProps} 查看具体处理。
+ */
 public class ReferenceBeanSupport {
 
     private static final List<String> IGNORED_ATTRS = Arrays.asList(
@@ -60,6 +64,12 @@ public class ReferenceBeanSupport {
             ReferenceAttributes.INTERFACE_NAME,
             ReferenceAttributes.INTERFACE_CLASS);
 
+    /**
+     * 通过 {@code attributes} 移除相应条目。
+     *
+     * @param attributes 属性集合
+     * @param defaultInterfaceClass 默认接口类
+     */
     public static void convertReferenceProps(Map<String, Object> attributes, Class defaultInterfaceClass) {
 
         // interface class
@@ -131,6 +141,12 @@ public class ReferenceBeanSupport {
         }
     }
 
+    /**
+     * 生成服务引用键。内部调用 {@link #convertToString}。
+     *
+     * @param attributes 属性集合
+     * @param applicationContext Spring应用上下文
+     */
     public static String generateReferenceKey(Map<String, Object> attributes, ApplicationContext applicationContext) {
 
         String interfaceClass = (String) attributes.get(ReferenceAttributes.INTERFACE);
@@ -182,6 +198,12 @@ public class ReferenceBeanSupport {
         return referenceKey;
     }
 
+    /**
+     * 对象为空时返回 {@code null}。相关处理委托给 {@code entry.setValue}。
+     *
+     * @param key 键
+     * @param obj 对象
+     */
     private static String convertToString(String key, Object obj) {
         if (obj == null) {
             return null;
@@ -219,7 +241,11 @@ public class ReferenceBeanSupport {
     }
 
     /**
+     * 转换属性多个值。其中创建参数映射表的步骤交给 {@link #createParameterMap}。
+     *
      * Convert to raw props, without parsing nested config objects
+     *
+     * @param propertyValues 属性多个值
      */
     public static Map<String, Object> convertPropertyValues(MutablePropertyValues propertyValues) {
         Map<String, Object> referenceProps = new LinkedHashMap<>();
@@ -257,6 +283,9 @@ public class ReferenceBeanSupport {
         return referenceProps;
     }
 
+    /**
+     * 创建参数映射表。通过 {@code map} 记录键值映射。
+     */
     private static Map<String, String> createParameterMap(ManagedMap managedMap) {
         Map<String, String> map = new LinkedHashMap<>();
         Set<Map.Entry<String, TypedStringValue>> entrySet = managedMap.entrySet();
@@ -266,14 +295,33 @@ public class ReferenceBeanSupport {
         return map;
     }
 
+    /**
+     * 生成服务引用键。
+     * 结果取自 {@code generateReferenceKey(getReferenceAttributes(referenceBean), applicationContext)}。
+     *
+     * @param referenceBean 服务引用Bean对象
+     * @param applicationContext Spring应用上下文
+     */
     public static String generateReferenceKey(ReferenceBean referenceBean, ApplicationContext applicationContext) {
         return generateReferenceKey(getReferenceAttributes(referenceBean), applicationContext);
     }
 
+    /**
+     * 生成服务引用键。其中读取服务引用属性集合的步骤交给 {@code getReferenceAttributes}。
+     *
+     * @param beanDefinition Bean定义
+     * @param applicationContext Spring应用上下文
+     */
     public static String generateReferenceKey(BeanDefinition beanDefinition, ApplicationContext applicationContext) {
         return generateReferenceKey(getReferenceAttributes(beanDefinition), applicationContext);
     }
 
+    /**
+     * 读取服务引用属性集合。其中转换属性多个值的步骤交给 {@link #convertPropertyValues}。
+     *
+     * @param referenceBean 服务引用Bean对象
+     * @return 服务引用属性集合
+     */
     public static Map<String, Object> getReferenceAttributes(ReferenceBean referenceBean) {
         Map<String, Object> referenceProps = referenceBean.getReferenceProps();
         if (referenceProps == null) {
@@ -287,6 +335,12 @@ public class ReferenceBeanSupport {
         return referenceProps;
     }
 
+    /**
+     * 读取服务引用属性集合。其中转换属性多个值的步骤交给 {@link #convertPropertyValues}。
+     *
+     * @param beanDefinition Bean定义
+     * @return 服务引用属性集合
+     */
     public static Map<String, Object> getReferenceAttributes(BeanDefinition beanDefinition) {
         Map<String, Object> referenceProps = null;
         if (beanDefinition.hasAttribute(Constants.REFERENCE_PROPS)) {

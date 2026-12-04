@@ -20,15 +20,21 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.remoting.transport.netty4.DemoService} 作为协作契约。
+ *
  * <code>TestServiceImpl</code>
  */
 public class DemoServiceImpl implements DemoService {
+    /** 记录 DemoServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DemoServiceImpl.class);
 
     public void sayHello(String name) {
         logger.info("hello {}", name);
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     public int plus(int a, int b) {
         return a + b;
     }

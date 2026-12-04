@@ -55,10 +55,22 @@ import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import static org.apache.dubbo.rpc.protocol.tri.rest.openapi.Helper.setValue;
 import static org.apache.dubbo.rpc.protocol.tri.rest.openapi.Helper.trim;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code resolver-swagger} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = 50, onClass = "io.swagger.v3.oas.annotations.OpenAPIDefinition")
 public final class SwaggerOpenAPIDefinitionResolver
         implements OpenAPIDefinitionResolver, OpenAPISchemaResolver, OpenAPISchemaPredicate {
 
+    /**
+     * {@code annoMeta}为空时返回 {@code chain.resolve(openAPI, serviceMeta)}。
+     * 其中转换为属性集合的步骤交给 {@link #toProperties}。
+     *
+     * @param openAPI 打开API
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public OpenAPI resolve(OpenAPI openAPI, ServiceMeta serviceMeta, OpenAPIChain chain) {
         AnnotationMeta<OpenAPIDefinition> annoMeta = serviceMeta.findAnnotation(OpenAPIDefinition.class);
@@ -119,6 +131,11 @@ public final class SwaggerOpenAPIDefinitionResolver
         return chain.resolve(openAPI, serviceMeta);
     }
 
+    /**
+     * 转换为属性集合。{@code len == 0} 成立时返回 {@code null}。
+     *
+     * @param extensions 扩展集合
+     */
     private static Map<String, String> toProperties(io.swagger.v3.oas.annotations.extensions.Extension[] extensions) {
         int len = extensions.length;
         if (len == 0) {
@@ -133,6 +150,9 @@ public final class SwaggerOpenAPIDefinitionResolver
         return properties;
     }
 
+    /**
+     * 其中转换为属性集合的步骤交给 {@link #toProperties}。
+     */
     private static ExternalDocs toExternalDocs(ExternalDocumentation anno) {
         return new ExternalDocs()
                 .setDescription(trim(anno.description()))
@@ -140,6 +160,13 @@ public final class SwaggerOpenAPIDefinitionResolver
                 .setExtensions(toProperties(anno.extensions()));
     }
 
+    /**
+     * {@code annoMeta}为空时返回 {@code null}。
+     * 相关处理委托给 {@code methodMeta.findAnnotation}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public Collection<HttpMethods> resolve(PathItem pathItem, MethodMeta methodMeta, OperationContext context) {
         AnnotationMeta<io.swagger.v3.oas.annotations.Operation> annoMeta =
@@ -154,6 +181,14 @@ public final class SwaggerOpenAPIDefinitionResolver
         return Collections.singletonList(HttpMethods.of(method.toUpperCase()));
     }
 
+    /**
+     * {@code annoMeta}为空时返回 {@code chain.resolve(operation, methodMeta, ctx)}。
+     * 其中转换为属性集合的步骤交给 {@link #toProperties}。
+     *
+     * @param ctx 当前上下文
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver
+     */
     @Override
     public Operation resolve(Operation operation, MethodMeta methodMeta, OperationContext ctx, OperationChain chain) {
         AnnotationMeta<io.swagger.v3.oas.annotations.Operation> annoMeta =
@@ -195,6 +230,15 @@ public final class SwaggerOpenAPIDefinitionResolver
         return chain.resolve(operation, methodMeta, ctx);
     }
 
+    /**
+     * {@code annoMeta}为空时返回 {@code chain.resolve(parameter, context)}。
+     * 其中转换为属性集合的步骤交给 {@link #toProperties}。
+     *
+     * @param parameter 参数
+     * @param context 上下文
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public Schema resolve(ParameterMeta parameter, SchemaContext context, SchemaChain chain) {
         AnnotationMeta<io.swagger.v3.oas.annotations.media.Schema> annoMeta =
@@ -245,6 +289,13 @@ public final class SwaggerOpenAPIDefinitionResolver
         return chain.resolve(parameter, context);
     }
 
+    /**
+     * {@code meta}为空时返回 {@code null}。相关处理委托给 {@code bean.getAnnotation}。
+     *
+     * @param bean Bean对象
+     * @param property 属性
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaPredicate#acceptProperty
+     */
     @Override
     public Boolean acceptProperty(BeanMeta bean, PropertyMeta property) {
         AnnotationMeta<io.swagger.v3.oas.annotations.media.Schema> meta =

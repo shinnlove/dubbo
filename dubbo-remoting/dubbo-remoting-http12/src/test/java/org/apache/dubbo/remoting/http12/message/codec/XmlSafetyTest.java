@@ -27,16 +27,26 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+/**
+ * {@code XmlSafety} 的测试。可从 {@code testSafe1} 查看测试输入和断言。
+ */
 @EnabledOnOs(OS.LINUX)
 public class XmlSafetyTest {
 
+    /** 测试中创建并持有的 {@code ProcessChecker} 实例。 */
     ProcessChecker checker = new ProcessChecker();
 
+    /**
+     * 执行用例前调用 {@code checker.prepare}，准备测试环境。
+     */
     @BeforeEach
     void setUp() throws Exception {
         checker.prepare();
     }
 
+    /**
+     * 用例结束后调用 {@code checker.check}，完成测试清理。
+     */
     @AfterEach
     void check() throws Exception {
         checker.check();
@@ -81,9 +91,15 @@ public class XmlSafetyTest {
     }
 
     static class ProcessChecker {
+        /** 由 {@link #prepare} 更新的状态。 */
         Set<String> processesBefore;
+
         String currentPid;
 
+        /**
+         * {@code currentPid}为空时返回 {@code Collections.emptySet()}。
+         * 通过 {@code processes} 追加条目。
+         */
         public Set<String> getProcesses() {
             if (currentPid == null) {
                 return Collections.emptySet();
@@ -125,6 +141,9 @@ public class XmlSafetyTest {
             return Collections.emptySet();
         }
 
+        /**
+         * 将 {@code getProcesses()} 保存到字段 {@code processesBefore}。
+         */
         public void prepare() {
             try {
                 currentPid = new File("/proc/self").getCanonicalFile().getName();
@@ -134,6 +153,9 @@ public class XmlSafetyTest {
             processesBefore = getProcesses();
         }
 
+        /**
+         * 内部调用 {@link #getProcesses}。
+         */
         public void check() throws Exception {
             Set<String> processesAfter = getProcesses();
             for (String msg : processesAfter) {

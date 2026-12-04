@@ -18,26 +18,54 @@ package org.apache.dubbo.metadata;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 服务元数据的接口。承接 {@link org.apache.dubbo.rpc.model.DubboStub} 的约定。
+ */
 public interface MetadataServiceV2 extends org.apache.dubbo.rpc.model.DubboStub {
 
+    /** 字符串常量，取值为 {@code "org.apache.dubbo.metadata.MetadataServiceV2"}。 */
     String JAVA_SERVICE_NAME = "org.apache.dubbo.metadata.MetadataServiceV2";
+
+    /** 字符串常量，取值为 {@code "org.apache.dubbo.metadata.MetadataServiceV2"}。 */
     String SERVICE_NAME = "org.apache.dubbo.metadata.MetadataServiceV2";
 
     /**
+     * 读取服务元数据。
+     *
      * <pre>
      *  Retrieves metadata information.
      * </pre>
+     *
+     * @param request 请求
+     * @return 服务元数据
      */
     MetadataInfoV2 getMetadataInfo(MetadataRequest request);
 
+    /**
+     * 读取元数据信息异步。
+     *
+     * @param request 请求
+     * @return 元数据信息异步
+     */
     CompletableFuture<MetadataInfoV2> getMetadataInfoAsync(MetadataRequest request);
 
     /**
+     * 读取打开API信息。
+     *
      * <pre>
      *  Retrieves OpenAPI information.
      * </pre>
+     *
+     * @param request 请求
+     * @return 打开API信息
      */
     OpenAPIInfo getOpenAPIInfo(OpenAPIRequest request);
 
+    /**
+     * 读取打开API信息异步。
+     *
+     * @param request 请求
+     * @return 打开API信息异步
+     */
     CompletableFuture<OpenAPIInfo> getOpenAPIInfoAsync(OpenAPIRequest request);
 }

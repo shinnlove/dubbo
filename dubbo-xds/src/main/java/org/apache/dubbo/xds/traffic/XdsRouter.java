@@ -43,16 +43,37 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.ClusterLoadAssi
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.LocalityLbEndpoints;
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 
-/** Service selection -> virtual host -> route -> weighted cluster; endpoint choice stays in LoadBalance. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.AbstractRouter} 的约定。
+ * 主要处理入口为 {@code route}。
+ *
+ * Service selection -> virtual host -> route -> weighted cluster; endpoint choice stays in LoadBalance.
+ */
 public final class XdsRouter extends AbstractRouter {
+    /** 服务引用标识。 */
     private final long referenceId = ThreadLocalRandom.current().nextLong();
 
+    /**
+     * 使用URL 创建 {@code XdsRouter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public XdsRouter(URL url) {
         super(url);
         setForce(true);
         setPriority(-10000);
     }
 
+    /**
+     * {@code targets.isEmpty()} 成立时返回 {@code Collections.emptyList()}。
+     * 内部调用 {@link #candidates}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.Router#route(java.util.List,org.apache.dubbo.common.URL,org.apache.dubbo.rpc.Invocation)
+     */
     @Override
     public <T> List<Invoker<T>> route(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         Map<DiscoveryTarget, List<Invoker<T>>> targets = new LinkedHashMap<>();
@@ -127,6 +148,12 @@ public final class XdsRouter extends AbstractRouter {
         return candidates;
     }
 
+    /**
+     * {@code assignment}为空时返回 {@code Collections.emptyList()}。
+     * 通过 {@code result} 追加条目。
+     *
+     * @param invokers 候选调用器集合
+     */
     static <T> List<Invoker<T>> candidates(List<Invoker<T>> invokers, XdsRouteSelection selected) {
         Snapshot snapshot = selected.getSnapshot();
         Cluster cluster = snapshot.getClusters().get(selected.getCluster());

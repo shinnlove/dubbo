@@ -21,8 +21,15 @@ import org.apache.dubbo.rpc.CancellationContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.CancelableStreamObserver} 的测试。
+ * 可从 {@code setCancellationContext} 查看测试输入和断言。
+ */
 class CancelableStreamObserverTest {
 
+    /**
+     * 验证 {@code cancellationContext.isCancelled()} 为真。
+     */
     @Test
     void setCancellationContext() {
         CancelableStreamObserver<Object> observer = new CancelableStreamObserver<Object>() {

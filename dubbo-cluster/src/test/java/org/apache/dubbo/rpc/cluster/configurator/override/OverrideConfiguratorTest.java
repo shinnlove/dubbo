@@ -33,8 +33,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.rpc.cluster.configurator.parser.model.ConfiguratorConfig.MATCH_CONDITION;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.configurator.override.OverrideConfigurator} 的测试。
+ * 可从 {@code testOverride_Application} 查看测试输入和断言。
+ */
 class OverrideConfiguratorTest {
 
+    /**
+     * 核对 {@code url.getParameter("timeout")} 的结果，预期为 {@code "1000"}。
+     */
     @Test
     void testOverride_Application() {
         OverrideConfigurator configurator =
@@ -53,6 +60,9 @@ class OverrideConfiguratorTest {
         Assertions.assertEquals("1000", url.getParameter("timeout"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("timeout")} 的结果，预期为 {@code "1000"}。
+     */
     @Test
     void testOverride_Host() {
         OverrideConfigurator configurator = new OverrideConfigurator(
@@ -75,6 +85,10 @@ class OverrideConfiguratorTest {
     }
 
     // Test the version after 2.7
+    /**
+     * 本用例执行 {@code providerConfiguratorUrl.addParameters}。
+     * 同时涉及 {@code params.put}。
+     */
     @Test
     void testOverrideForVersion27() {
         {
@@ -124,6 +138,9 @@ class OverrideConfiguratorTest {
     }
 
     // Test the version after 2.7
+    /**
+     * 本用例执行 {@code url.getParameter}。同时涉及 {@code params.put}。
+     */
     @Test
     void testOverrideForVersion3() {
         // match

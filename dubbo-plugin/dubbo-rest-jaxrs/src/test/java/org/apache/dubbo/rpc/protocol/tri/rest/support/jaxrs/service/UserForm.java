@@ -21,35 +21,68 @@ import javax.ws.rs.HeaderParam;
 
 public class UserForm {
 
+    /** 由 {@link #setFirstName} 更新，{@link #getFirstName} 读取。 */
     @FormParam("first")
     String firstName;
 
+    /** 由 {@link #setLastName} 更新，{@link #getLastName} 读取。 */
     @FormParam("last")
     String lastName;
 
+    /** 由 {@link #setContentType} 更新，{@link #getContentType} 读取。 */
     @HeaderParam("Content-Type")
     String contentType;
 
+    /**
+     * 读取首项名称。
+     *
+     * @return 首项名称
+     */
     public String getFirstName() {
         return firstName;
     }
 
+    /**
+     * 设置首项名称。
+     *
+     * @param firstName 首项名称
+     */
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
 
+    /**
+     * 读取末项名称。
+     *
+     * @return 末项名称
+     */
     public String getLastName() {
         return lastName;
     }
 
+    /**
+     * 设置末项名称。
+     *
+     * @param lastName 末项名称
+     */
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
 
+    /**
+     * 读取内容类型。
+     *
+     * @return 内容类型
+     */
     public String getContentType() {
         return contentType;
     }
 
+    /**
+     * 设置内容类型。
+     *
+     * @param contentType 内容类型
+     */
     public void setContentType(String contentType) {
         this.contentType = contentType;
     }

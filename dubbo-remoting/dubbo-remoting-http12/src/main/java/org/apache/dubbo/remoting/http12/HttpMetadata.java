@@ -16,18 +16,38 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code headers} 使用这一契约。
+ */
 public interface HttpMetadata {
 
+    /**
+     * 实现 {@code headers} 时返回 {@code HttpHeaders} 类型的结果。
+     */
     HttpHeaders headers();
 
+    /**
+     * 结果取自 {@code header(HttpHeaderNames.CONTENT_TYPE.getKey())}。
+     */
     default String contentType() {
         return header(HttpHeaderNames.CONTENT_TYPE.getKey());
     }
 
+    /**
+     * 结果取自 {@code headers().getFirst(name)}。
+     *
+     * @param name 名称
+     */
     default String header(CharSequence name) {
         return headers().getFirst(name);
     }
 
+    /**
+     * 内部调用 {@link #headers}。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     default HttpMetadata header(CharSequence name, String value) {
         headers().set(name, value);
         return this;

@@ -21,16 +21,30 @@ import org.apache.dubbo.qos.api.Cmd;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ProviderModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code offlineApp} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "offlineApp",
         summary = "offline app addresses",
         example = {"offlineApp", "offlineApp xx.xx.xxx.service"})
 public class OfflineApp extends BaseOffline {
 
+    /**
+     * 将 {@code frameworkModel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public OfflineApp(FrameworkModel frameworkModel) {
         super(frameworkModel);
     }
 
+    /**
+     * 相关处理委托给 {@code UrlUtils.isServiceDiscoveryURL}。
+     *
+     * @see org.apache.dubbo.qos.command.impl.BaseOffline#doUnexport
+     */
     @Override
     protected void doUnexport(ProviderModel.RegisterStatedURL statedURL) {
         if (UrlUtils.isServiceDiscoveryURL(statedURL.getRegistryUrl())) {

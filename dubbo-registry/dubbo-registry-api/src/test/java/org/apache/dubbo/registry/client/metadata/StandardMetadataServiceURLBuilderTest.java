@@ -33,10 +33,16 @@ import static org.apache.dubbo.registry.client.metadata.MetadataServiceURLBuilde
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.registry.client.metadata.StandardMetadataServiceURLBuilder} 的测试。
+ * 可从 {@code testBuild} 查看测试输入和断言。
+ *
  * {@link StandardMetadataServiceURLBuilder} Test
  */
 class StandardMetadataServiceURLBuilderTest {
 
+    /**
+     * 执行用例前调用 {@code applicationConfig.setMetadataServicePort}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         ApplicationConfig applicationConfig = new ApplicationConfig("demo");
@@ -44,11 +50,17 @@ class StandardMetadataServiceURLBuilderTest {
         ApplicationModel.defaultModel().getApplicationConfigManager().setApplication(applicationConfig);
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterAll
     public static void clearUp() {
         ApplicationModel.reset();
     }
 
+    /**
+     * 核对 {@code url.getParameters().get("timeout")} 的结果，预期为 {@code "5000"}。
+     */
     @Test
     void testBuild() {
         ExtensionLoader<MetadataServiceURLBuilder> loader =

@@ -23,11 +23,15 @@ import org.apache.dubbo.remoting.telnet.TelnetHandler;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * 请求与应答的关联的接口。承接 {@link org.apache.dubbo.remoting.ChannelHandler} 的约定。
+ *
  * ExchangeHandler. (API, Prototype, ThreadSafe)
  */
 public interface ExchangeHandler extends ChannelHandler, TelnetHandler {
 
     /**
+     * 实现 {@code reply} 时以通道、请求为输入，返回 {@code CompletableFuture<Object>} 类型的结果。
+     *
      * reply.
      *
      * @param channel

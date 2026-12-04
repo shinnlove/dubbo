@@ -28,9 +28,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.common.json.impl.GsonImpl} 的测试。
+ * 可从 {@code testSupported} 查看测试输入和断言。
+ */
 public class GsonImplTest {
 
+    /** 测试中创建并持有的 {@code Gson} 实例。 */
     private static Gson gson = new Gson();
+
     private static AtomicReference<Gson> gsonReference = new AtomicReference<>();
     private static MockedConstruction<Gson> gsonMock;
     private static AtomicReference<Consumer<Gson>> gsonInit = new AtomicReference<>();
@@ -51,11 +57,17 @@ public class GsonImplTest {
         });
     }
 
+    /**
+     * 用例结束后调用 {@code gsonMock.close}，完成测试清理。
+     */
     @AfterAll
     static void teardown() {
         gsonMock.close();
     }
 
+    /**
+     * 验证 {@code new GsonImpl().isSupport()} 为假。
+     */
     @Test
     void testSupported() {
         Assertions.assertTrue(new GsonImpl().isSupport());

@@ -25,6 +25,10 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
+ * Spring Boot 集成中的 {@code DubboServicesMetadata}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ * 主要处理入口为 {@code resolveServiceBean}。
+ *
  *  {@link DubboService} Metadata
  *
  * @since 2.7.0
@@ -32,6 +36,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class DubboServicesMetadata extends AbstractDubboMetadata {
 
+    /**
+     * 其中解析服务Bean对象的步骤交给 {@link #resolveServiceBean}。
+     */
     public Map<String, Map<String, Object>> services() {
 
         Map<String, ServiceBean> serviceBeansMap = getServiceBeansMap();
@@ -59,6 +66,12 @@ public class DubboServicesMetadata extends AbstractDubboMetadata {
         return servicesMetadata;
     }
 
+    /**
+     * 解析服务Bean对象。相关处理委托给 {@code serviceBeanName.indexOf}。
+     *
+     * @param serviceBeanName 发布配置的Bean名
+     * @param serviceBean 服务Bean对象
+     */
     private Object resolveServiceBean(String serviceBeanName, ServiceBean serviceBean) {
 
         int index = serviceBeanName.indexOf("#");

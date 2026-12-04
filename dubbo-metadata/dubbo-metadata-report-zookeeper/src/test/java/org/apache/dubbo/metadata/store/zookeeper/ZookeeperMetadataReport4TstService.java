@@ -17,11 +17,20 @@
 package org.apache.dubbo.metadata.store.zookeeper;
 
 /**
+ * 供服务元数据测试使用的 {@code ZookeeperMetadataReport4TstService}。
+ * 可从 {@code getCounter} 访问这个对象。
+ *
  * 2018/10/26
  */
 public interface ZookeeperMetadataReport4TstService {
 
+    /**
+     * 测试服务的 {@code getCounter} 契约。调用方接收 {@code int} 类型的结果。
+     */
     int getCounter();
 
+    /**
+     * 测试服务的 {@code printResult} 契约。
+     */
     void printResult(String var);
 }

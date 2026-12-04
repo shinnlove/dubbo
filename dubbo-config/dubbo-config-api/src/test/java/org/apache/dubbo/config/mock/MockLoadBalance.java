@@ -24,7 +24,18 @@ import org.apache.dubbo.rpc.cluster.LoadBalance;
 
 import java.util.List;
 
+/**
+ * 测试使用的 {@code MockLoadBalance}，以 {@link org.apache.dubbo.rpc.cluster.LoadBalance} 作为协作契约。
+ */
 public class MockLoadBalance implements LoadBalance {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     @Override
     public <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) throws RpcException {
         return null;

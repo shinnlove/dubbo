@@ -28,11 +28,21 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.support.eager.TaskQueue} 的测试。
+ * 可从 {@code testOffer1} 查看测试输入和断言。
+ */
 class TaskQueueTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private TaskQueue<Runnable> queue;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private EagerThreadPoolExecutor executor;
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     void setup() {
         queue = new TaskQueue<Runnable>(1);
@@ -40,6 +50,9 @@ class TaskQueueTest {
         queue.setExecutor(executor);
     }
 
+    /**
+     * 验证该场景会抛出 {@code RejectedExecutionException.class} 对应的异常。
+     */
     @Test
     void testOffer1() throws Exception {
         Assertions.assertThrows(RejectedExecutionException.class, () -> {
@@ -48,6 +61,9 @@ class TaskQueueTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code queue.offer}。同时涉及 {@code executor.getPoolSize}。
+     */
     @Test
     void testOffer2() throws Exception {
         Mockito.when(executor.getPoolSize()).thenReturn(2);
@@ -55,6 +71,9 @@ class TaskQueueTest {
         assertThat(queue.offer(mock(Runnable.class)), is(true));
     }
 
+    /**
+     * 本用例执行 {@code queue.offer}。同时涉及 {@code executor.getPoolSize}。
+     */
     @Test
     void testOffer3() throws Exception {
         Mockito.when(executor.getPoolSize()).thenReturn(2);
@@ -63,6 +82,9 @@ class TaskQueueTest {
         assertThat(queue.offer(mock(Runnable.class)), is(false));
     }
 
+    /**
+     * 本用例执行 {@code queue.offer}。同时涉及 {@code executor.getPoolSize}。
+     */
     @Test
     void testOffer4() throws Exception {
         Mockito.when(executor.getPoolSize()).thenReturn(4);
@@ -71,6 +93,9 @@ class TaskQueueTest {
         assertThat(queue.offer(mock(Runnable.class)), is(true));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RejectedExecutionException.class} 对应的异常。
+     */
     @Test
     void testRetryOffer1() throws Exception {
         Assertions.assertThrows(RejectedExecutionException.class, () -> {
@@ -79,6 +104,9 @@ class TaskQueueTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code queue.retryOffer}。同时涉及 {@code executor.isShutdown}。
+     */
     @Test
     void testRetryOffer2() throws Exception {
         Mockito.when(executor.isShutdown()).thenReturn(false);

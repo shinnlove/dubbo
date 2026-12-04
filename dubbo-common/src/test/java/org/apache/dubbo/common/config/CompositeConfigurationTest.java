@@ -20,10 +20,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.CompositeConfiguration} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link CompositeConfiguration}
  */
 class CompositeConfigurationTest {
 
+    /**
+     * 核对 {@code "v3"} 的结果，预期为 {@code configuration.getInternalProperty("k")}。
+     */
     @Test
     void test() {
         InmemoryConfiguration inmemoryConfiguration1 = new InmemoryConfiguration();

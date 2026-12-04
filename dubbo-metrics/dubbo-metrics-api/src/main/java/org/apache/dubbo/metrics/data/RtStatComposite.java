@@ -45,6 +45,10 @@ import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 /**
+ * 运行指标采集中的 {@code RtStatComposite}。
+ * 承接 {@link org.apache.dubbo.metrics.report.AbstractMetricsExport} 的约定。
+ * 主要处理入口为 {@code export}。
+ *
  * The data container of the rt dimension, including application, service, and method levels,
  * if there is no actual call to the existing call method,
  * the key will not be displayed when exporting (to be optimized)
@@ -52,14 +56,24 @@ import java.util.stream.Collectors;
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class RtStatComposite extends AbstractMetricsExport {
 
+    /** 由 {@link #init} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /**
+     * 将 {@code applicationModel} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public RtStatComposite(ApplicationModel applicationModel) {
         super(applicationModel);
     }
 
+    /** {@code rtStats}的索引，映射类型为 {@code ConcurrentHashMap<String, List<LongContainer<? extends Number>>>}。 */
     private final ConcurrentHashMap<String, List<LongContainer<? extends Number>>> rtStats = new ConcurrentHashMap<>();
 
+    /**
+     * {@code placeValues}为空时直接结束处理。内部调用 {@link #initStats}。
+     */
     public void init(MetricsPlaceValue... placeValues) {
         if (placeValues == null) {
             return;
@@ -75,6 +89,9 @@ public class RtStatComposite extends AbstractMetricsExport {
         samplesChanged.set(true);
     }
 
+    /**
+     * 通过 {@code singleRtStats} 追加条目。
+     */
     private List<LongContainer<? extends Number>> initStats(MetricsPlaceValue placeValue) {
         List<LongContainer<? extends Number>> singleRtStats = new ArrayList<>();
         singleRtStats.add(new AtomicLongContainer(new MetricsKeyWrapper(MetricsKey.METRIC_RT_LAST, placeValue)));
@@ -104,6 +121,12 @@ public class RtStatComposite extends AbstractMetricsExport {
         return singleRtStats;
     }
 
+    /**
+     * 通过 {@code container} 保留先前已登记的值。
+     *
+     * @param responseTime 响应时间
+     * @param key 键
+     */
     public void calcServiceKeyRt(String registryOpType, Long responseTime, Metric key) {
         for (LongContainer container : rtStats.get(registryOpType)) {
             Number current = (Number) container.get(key);
@@ -116,6 +139,12 @@ public class RtStatComposite extends AbstractMetricsExport {
         }
     }
 
+    /**
+     * 内部调用 {@link #calServiceRtActions}。
+     *
+     * @param invocation 本次调用描述
+     * @param responseTime 响应时间
+     */
     public void calcServiceKeyRt(Invocation invocation, String registryOpType, Long responseTime) {
         List<Action> actions;
         if (invocation.getServiceModel() != null && invocation.getServiceModel().getServiceKey() != null) {
@@ -142,6 +171,11 @@ public class RtStatComposite extends AbstractMetricsExport {
         }
     }
 
+    /**
+     * 通过 {@code container} 保留先前已登记的值。
+     *
+     * @param invocation 本次调用描述
+     */
     private List<Action> calServiceRtActions(Invocation invocation, String registryOpType) {
         List<Action> actions;
         actions = new LinkedList<>();
@@ -159,6 +193,12 @@ public class RtStatComposite extends AbstractMetricsExport {
         return actions;
     }
 
+    /**
+     * 内部调用 {@link #calMethodRtActions}。
+     *
+     * @param invocation 本次调用描述
+     * @param responseTime 响应时间
+     */
     public void calcMethodKeyRt(Invocation invocation, String registryOpType, Long responseTime) {
         List<Action> actions;
 
@@ -188,6 +228,11 @@ public class RtStatComposite extends AbstractMetricsExport {
         }
     }
 
+    /**
+     * 通过 {@code container} 保留先前已登记的值。
+     *
+     * @param invocation 本次调用描述
+     */
     private List<Action> calMethodRtActions(Invocation invocation, String registryOpType) {
         List<Action> actions;
         actions = new LinkedList<>();
@@ -204,6 +249,9 @@ public class RtStatComposite extends AbstractMetricsExport {
         return actions;
     }
 
+    /**
+     * 通过 {@code list} 追加条目。
+     */
     public List<MetricSample> export(MetricsCategory category) {
         List<MetricSample> list = new ArrayList<>();
         for (List<LongContainer<? extends Number>> containers : rtStats.values()) {
@@ -225,24 +273,48 @@ public class RtStatComposite extends AbstractMetricsExport {
         return list;
     }
 
+    /**
+     * 结果取自 {@code rtStats.values().stream().flatMap(List::stream).collect(Collectors.toList())}。
+     */
     public List<LongContainer<? extends Number>> getRtStats() {
         return rtStats.values().stream().flatMap(List::stream).collect(Collectors.toList());
     }
 
+    /**
+     * 保存运行指标采集所需的{@code consumerFunc}、初始化值。
+     */
     private static class Action {
+        /** 在 {@link #run} 中通过 {@code accept} 访问的 {@code BiConsumer}。 */
         private final BiConsumer<Long, Number> consumerFunc;
+
+        /** 初始化值。 */
         private final Number initValue;
 
+        /**
+         * 构造时保存{@code consumerFunc}、初始化值。
+         *
+         * @param initValue 初始化值
+         */
         public Action(BiConsumer<Long, Number> consumerFunc, Number initValue) {
             this.consumerFunc = consumerFunc;
             this.initValue = initValue;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code consumerFunc.accept(responseTime, initValue)}。
+         *
+         * @param responseTime 响应时间
+         */
         public void run(Long responseTime) {
             consumerFunc.accept(responseTime, initValue);
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsExport#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

@@ -43,7 +43,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsFaultResourceValidation} 的测试。
+ * 可从 {@code separateRdsAcceptsFaultOverridesAndNacksMalformedUpdatesKeepingTheActivePolicy} 查看测试输入和断言。
+ */
 class XdsFaultResourceValidationTest {
+    /**
+     * 本用例执行 {@code HTTPFault.getDefaultInstance}。
+     * 同时涉及 {@code XdsFaultExecutionTest.endpoint}。
+     */
     @Test
     void separateRdsAcceptsFaultOverridesAndNacksMalformedUpdatesKeepingTheActivePolicy() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -116,6 +124,9 @@ class XdsFaultResourceValidationTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.remote.call}。同时涉及 {@code NativeTlsAdapter.endpoint}。
+     */
     @Test
     void malformedGlobalFaultAndUnknownMandatoryFiltersNackWithoutDiscardingLastGoodRpcPolicy() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -153,6 +164,12 @@ class XdsFaultResourceValidationTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     *
+     * @param original 原始
+     * @param message 消息
+     */
     private static void reject(Fixture f, Listener original, HttpConnectionManager update, String message)
             throws Exception {
         IllegalArgumentException validation =
@@ -177,6 +194,9 @@ class XdsFaultResourceValidationTest {
                         .getListener());
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) Thread.sleep(10);

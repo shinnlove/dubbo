@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ *
  * {@link DemoService} Service implementation
  *
  * @since 2.5.8
@@ -38,6 +40,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class DemoServiceImpl implements DemoService {
 
+    /**
+     * 返回路径中使用 {@code "Hello," + name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayName(String name) {
         return "Hello," + name;

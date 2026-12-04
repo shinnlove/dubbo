@@ -19,8 +19,16 @@ package org.apache.dubbo.config.spring.action;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 
+/**
+ * 测试使用的 {@code DemoInterceptor}，以 {@code MethodInterceptor} 作为协作契约。
+ */
 public class DemoInterceptor implements MethodInterceptor {
 
+    /**
+     * 相关处理委托给 {@code invocation.proceed}。
+     *
+     * @param invocation 本次调用描述
+     */
     public Object invoke(MethodInvocation invocation) throws Throwable {
         return "aop:" + invocation.proceed();
     }

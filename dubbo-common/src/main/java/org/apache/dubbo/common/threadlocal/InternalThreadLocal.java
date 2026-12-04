@@ -21,6 +21,8 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
+ * 保存Dubbo 公共组件所需的下标。相关操作从 {@code initialize} 进入。
+ *
  * InternalThreadLocal
  * A special variant of {@link ThreadLocal} that yields higher access performance when accessed from a
  * {@link InternalThread}.
@@ -35,13 +37,20 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
 
     private static final int VARIABLES_TO_REMOVE_INDEX = InternalThreadLocalMap.nextVariableIndex();
 
+    /** 下标。 */
     private final int index;
 
+    /**
+     * 初始化 {@code InternalThreadLocal}。
+     * 相关处理委托给 {@code InternalThreadLocalMap.nextVariableIndex}。
+     */
     public InternalThreadLocal() {
         index = InternalThreadLocalMap.nextVariableIndex();
     }
 
     /**
+     * 线程本地映射表为空时直接结束处理。通过 {@code tlv} 移除相应条目。
+     *
      * Removes all {@link InternalThreadLocal} variables bound to the current thread.  This operation is useful when you
      * are in a container environment, and you don't want to leave the thread local variables in the threads you do not
      * manage.
@@ -69,6 +78,8 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * 线程本地映射表为空时返回 {@code 0}。相关处理委托给 {@code InternalThreadLocalMap.getIfSet}。
+     *
      * Returns the number of thread local variables bound to the current thread.
      */
     public static int size() {
@@ -80,10 +91,18 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code InternalThreadLocalMap.destroy()}。
+     */
     public static void destroy() {
         InternalThreadLocalMap.destroy();
     }
 
+    /**
+     * 相关处理委托给 {@code threadLocalMap.setIndexedVariable}。
+     *
+     * @param threadLocalMap 线程本地映射表
+     */
     @SuppressWarnings("unchecked")
     private static void addToVariablesToRemove(InternalThreadLocalMap threadLocalMap, InternalThreadLocal<?> variable) {
         Object v = threadLocalMap.indexedVariable(VARIABLES_TO_REMOVE_INDEX);
@@ -98,6 +117,12 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
         variablesToRemove.add(variable);
     }
 
+    /**
+     * {@code v == InternalThreadLocalMap.UNSET || v == null} 成立时直接结束处理。
+     * 通过 {@code variablesToRemove} 移除相应条目。
+     *
+     * @param threadLocalMap 线程本地映射表
+     */
     @SuppressWarnings("unchecked")
     private static void removeFromVariablesToRemove(InternalThreadLocalMap threadLocalMap, InternalThreadLocal<?> variable) {
 
@@ -112,6 +137,9 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * {@code v != InternalThreadLocalMap.UNSET} 成立时返回 {@code (V) v}。
+     * 内部调用 {@link #initialize}。
+     *
      * Returns the current value for the current thread
      */
     @SuppressWarnings("unchecked")
@@ -126,6 +154,10 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
         return initialize(threadLocalMap);
     }
 
+    /**
+     * {@code v != InternalThreadLocalMap.UNSET} 成立时返回 {@code (V) v}。
+     * 相关处理委托给 {@code threadLocalMap.indexedVariable}。
+     */
     public final V getWithoutInitialize() {
         InternalThreadLocalMap threadLocalMap = InternalThreadLocalMap.get();
         Object v = threadLocalMap.indexedVariable(index);
@@ -136,6 +168,11 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
         return null;
     }
 
+    /**
+     * 内部调用 {@link #initialValue}。
+     *
+     * @param threadLocalMap 线程本地映射表
+     */
     private V initialize(InternalThreadLocalMap threadLocalMap) {
         V v = null;
         try {
@@ -150,7 +187,11 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * 内部调用 {@code remove}。
+     *
      * Sets the value for the current thread.
+     *
+     * @param value 值
      */
     @Override
     public final void set(V value) {
@@ -165,6 +206,8 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code remove(InternalThreadLocalMap.getIfSet())}。
+     *
      * Sets the value to uninitialized; a proceeding call to get() will trigger a call to initialValue().
      */
     @SuppressWarnings("unchecked")
@@ -174,9 +217,13 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * 线程本地映射表为空时直接结束处理。内部调用 {@link #removeFromVariablesToRemove}。
+     *
      * Sets the value to uninitialized for the specified thread local map;
      * a proceeding call to get() will trigger a call to initialValue().
      * The specified thread local map must be for the current thread.
+     *
+     * @param threadLocalMap 线程本地映射表
      */
     @SuppressWarnings("unchecked")
     public final void remove(InternalThreadLocalMap threadLocalMap) {
@@ -197,6 +244,8 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * 此实现固定返回 {@code null}。
+     *
      * Returns the initial value for this thread-local variable.
      */
     @Override
@@ -205,7 +254,11 @@ public class InternalThreadLocal<V> extends ThreadLocal<V> {
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Invoked when this thread local variable is removed by {@link #remove()}.
+     *
+     * @param value 值
      */
     protected void onRemoval(@SuppressWarnings("unused") V value) throws Exception {
     }

@@ -25,6 +25,8 @@ import org.apache.dubbo.rpc.model.ScopeModel;
 import org.apache.dubbo.rpc.model.ScopeModelUtil;
 
 /**
+ * 把一组动态变化的提供者包装为一个 Invoker。容错策略决定失败后是否再次尝试，具体命中哪个节点由 LoadBalance 参与决定。
+ *
  * Cluster. (SPI, Singleton, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Computer_cluster">Cluster</a>
@@ -34,9 +36,12 @@ import org.apache.dubbo.rpc.model.ScopeModelUtil;
 @SPI(Cluster.DEFAULT)
 public interface Cluster {
 
+    /** 字符串常量，取值为 {@code "failover"}。 */
     String DEFAULT = "failover";
 
     /**
+     * 把目录包装成集群调用入口。之后每次 invoke 都可使用目录的当前状态。
+     *
      * Merge the directory invokers to a virtual invoker.
      *
      * @param <T>
@@ -47,10 +52,24 @@ public interface Cluster {
     @Adaptive
     <T> Invoker<T> join(Directory<T> directory, boolean buildFilterChain) throws RpcException;
 
+    /**
+     * 读取集群。结果取自 {@code getCluster(scopeModel, name, true)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param name 名称
+     * @return 集群
+     */
     static Cluster getCluster(ScopeModel scopeModel, String name) {
         return getCluster(scopeModel, name, true);
     }
 
+    /**
+     * 读取集群。相关处理委托给 {@code ScopeModelUtil.getApplicationModel}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param name 名称
+     * @return 集群
+     */
     static Cluster getCluster(ScopeModel scopeModel, String name, boolean wrap) {
         if (StringUtils.isEmpty(name)) {
             name = Cluster.DEFAULT;

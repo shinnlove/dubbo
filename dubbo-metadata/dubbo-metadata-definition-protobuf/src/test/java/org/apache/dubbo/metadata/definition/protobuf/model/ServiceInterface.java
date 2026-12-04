@@ -17,5 +17,10 @@
 package org.apache.dubbo.metadata.definition.protobuf.model;
 
 public interface ServiceInterface {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code GooglePB.PBResponseType} 类型的结果。
+     *
+     * @param requestType 请求类型
+     */
     GooglePB.PBResponseType sayHello(GooglePB.PBRequestType requestType);
 }

@@ -32,10 +32,16 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.remoting.exchange.support.header.HeaderExchangeServer} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link HeaderExchangeServer}
  */
 class HeaderExchangeServerTest {
 
+    /**
+     * 验证该场景会抛出 {@code RemotingException.class} 对应的异常。
+     */
     @Test
     void test() throws InterruptedException, RemotingException {
         RemotingServer server = Mockito.mock(RemotingServer.class);

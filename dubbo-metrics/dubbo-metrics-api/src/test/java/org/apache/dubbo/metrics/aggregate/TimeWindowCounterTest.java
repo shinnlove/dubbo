@@ -19,8 +19,15 @@ package org.apache.dubbo.metrics.aggregate;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metrics.aggregate.TimeWindowCounter} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class TimeWindowCounterTest {
 
+    /**
+     * 验证 {@code counter.bucketLivedSeconds() <= 1} 为真。
+     */
     @Test
     void test() {
         TimeWindowCounter counter = new TimeWindowCounter(10, 1);

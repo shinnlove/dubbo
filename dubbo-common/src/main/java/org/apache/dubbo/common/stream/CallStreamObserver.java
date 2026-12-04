@@ -17,6 +17,9 @@
 package org.apache.dubbo.common.stream;
 
 /**
+ * Dubbo 公共组件的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.StreamObserver} 的约定。
+ *
  * An extension of {@link StreamObserver} that provides additional functionality for flow control
  * and backpressure. This interface mirrors gRPC's {@code io.grpc.stub.CallStreamObserver} for compatibility.
  *
@@ -69,6 +72,8 @@ package org.apache.dubbo.common.stream;
 public interface CallStreamObserver<T> extends StreamObserver<T> {
 
     /**
+     * 实现 {@code isReady} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns {@code true} if the stream is ready to accept more messages.
      *
      * <p>If {@code false} is returned, the caller should avoid calling
@@ -83,6 +88,8 @@ public interface CallStreamObserver<T> extends StreamObserver<T> {
     boolean isReady();
 
     /**
+     * 实现 {@code setOnReadyHandler} 时以{@code onReadyHandler}为输入。
+     *
      * Sets a callback to be invoked when the stream becomes ready for writing after
      * previously returning {@code false} from {@link #isReady()}.
      *
@@ -103,6 +110,8 @@ public interface CallStreamObserver<T> extends StreamObserver<T> {
     void setOnReadyHandler(Runnable onReadyHandler);
 
     /**
+     * 实现 {@code request} 时以数量为输入。
+     *
      * Requests the peer to produce {@code count} more messages to be delivered to the 'inbound'
      * {@link StreamObserver}.
      *
@@ -113,6 +122,8 @@ public interface CallStreamObserver<T> extends StreamObserver<T> {
     void request(int count);
 
     /**
+     * 实现 {@code setCompression} 时以{@code compression}为输入。
+     *
      * Sets the compression algorithm to use for the call
      * <p>
      * For stream set compression needs to determine whether the metadata has been sent, and carry
@@ -129,6 +140,8 @@ public interface CallStreamObserver<T> extends StreamObserver<T> {
     void disableAutoFlowControl();
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code disableAutoFlowControl()}。
+     *
      * Compatibility method to mirror gRPC Java
      * {@code io.grpc.stub.CallStreamObserver#disableAutoInboundFlowControl()}.
      * <p>

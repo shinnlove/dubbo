@@ -21,11 +21,24 @@ import org.apache.dubbo.remoting.http12.HttpRequest;
 import org.apache.dubbo.remoting.http12.HttpResponse;
 import org.apache.dubbo.remoting.http12.HttpResult;
 
+/**
+ * REST 接口的 OpenAPI 描述的接口。实现者通过 {@code handle} 参与处理。
+ */
 public interface OpenAPIRequestHandler extends OpenAPIExtension {
 
+    /**
+     * 返回路径中使用 {@code StringUtils.EMPTY_STRING_ARRAY} 作为结果。
+     */
     default String[] getPaths() {
         return StringUtils.EMPTY_STRING_ARRAY;
     }
 
+    /**
+     * 实现 {@code handle} 时以路径、请求为输入，返回 {@code HttpResult<?>} 类型的结果。
+     *
+     * @param path 路径
+     * @param request 请求
+     * @param response 响应
+     */
     HttpResult<?> handle(String path, HttpRequest request, HttpResponse response);
 }

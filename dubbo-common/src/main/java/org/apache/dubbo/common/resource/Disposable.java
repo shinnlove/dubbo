@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.resource;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code destroy} 使用这一契约。
+ *
  * An interface for destroying resources
  */
 public interface Disposable {

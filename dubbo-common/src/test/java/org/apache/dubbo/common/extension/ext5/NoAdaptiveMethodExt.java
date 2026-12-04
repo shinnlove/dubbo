@@ -24,5 +24,10 @@ import org.apache.dubbo.common.extension.SPI;
  */
 @SPI("impl1")
 public interface NoAdaptiveMethodExt {
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     String echo(URL url, String s);
 }

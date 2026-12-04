@@ -16,9 +16,22 @@
  */
 package org.apache.dubbo.rpc.model;
 
+/**
+ * 服务运行时模型的接口。调用方可通过 {@code onDestroy} 使用这一契约。
+ */
 public interface ScopeModelDestroyListener<T extends ScopeModel> {
+    /**
+     * 实现 {@code onDestroy} 时以当前作用域模型为输入。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     void onDestroy(T scopeModel);
 
+    /**
+     * 判断协议条件是否成立。该实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     default boolean isProtocol() {
         return false;
     }

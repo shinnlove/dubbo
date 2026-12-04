@@ -52,35 +52,51 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.mcp.transport.DubboMcpSseTransportProvider} 的测试。
+ * 可从 {@code handleRequestHandlesGetRequest} 查看测试输入和断言。
+ */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class DubboMcpSseTransportProviderTest {
 
+    /** 测试替身，用于控制 {@code StreamObserver} 的返回行为或验证调用。 */
     @Mock
     private StreamObserver<ServerSentEvent<String>> responseObserver;
 
+    /** 测试替身，用于控制 {@code HttpRequest} 的返回行为或验证调用。 */
     @Mock
     private HttpRequest httpRequest;
 
+    /** 测试替身，用于控制 {@code HttpResponse} 的返回行为或验证调用。 */
     @Mock
     private HttpResponse httpResponse;
 
+    /** 测试替身，用于控制 {@code McpServerSession.Factory} 的返回行为或验证调用。 */
     @Mock
     private McpServerSession.Factory sessionFactory;
 
+    /** 测试替身，用于控制 {@code RpcServiceContext} 的返回行为或验证调用。 */
     @Mock
     private RpcServiceContext rpcServiceContext;
 
+    /** 测试替身，用于控制 {@code McpServerSession} 的返回行为或验证调用。 */
     @Mock
     private McpServerSession mockSession;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockedStatic<RpcContext> rpcContextMockedStatic;
 
+    /** 注入测试替身后执行断言的被测对象。 */
     @InjectMocks
     private DubboMcpSseTransportProvider transportProvider;
 
+    /** 测试中创建并持有的 {@code ObjectMapper} 实例。 */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /**
+     * 执行用例前调用 {@code mockStatic}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         rpcContextMockedStatic = mockStatic(RpcContext.class);
@@ -91,6 +107,9 @@ class DubboMcpSseTransportProviderTest {
         transportProvider.setSessionFactory(sessionFactory);
     }
 
+    /**
+     * 验证 {@code ((String) evt.getData()).startsWith("/mcp/message?sessionId=")} 为真。
+     */
     @Test
     void handleRequestHandlesGetRequest() {
         when(httpRequest.method()).thenReturn(HttpMethods.GET.name());
@@ -107,6 +126,9 @@ class DubboMcpSseTransportProviderTest {
         Assertions.assertTrue(((String) evt.getData()).startsWith("/mcp/message?sessionId="));
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.OK.getCode}。同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleRequestHandlesPostRequest() {
         when(httpRequest.method()).thenReturn(HttpMethods.GET.name());
@@ -123,6 +145,10 @@ class DubboMcpSseTransportProviderTest {
         verify(httpResponse).setStatus(HttpStatus.OK.getCode());
     }
 
+    /**
+     * 本用例执行 {@code transportProvider.handleRequest}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleRequestIgnoresUnsupportedMethods() {
         when(httpRequest.method()).thenReturn(HttpMethods.PUT.name());
@@ -134,6 +160,10 @@ class DubboMcpSseTransportProviderTest {
         verifyNoInteractions(httpResponse);
     }
 
+    /**
+     * 本用例执行 {@code httpResultPayloadException.getResult}。
+     * 同时涉及 {@code httpRequest.parameter}。
+     */
     @Test
     void handleMessageReturnsBadRequestWhenSessionIdIsMissing() {
         when(httpRequest.parameter("sessionId")).thenReturn(null);
@@ -149,6 +179,10 @@ class DubboMcpSseTransportProviderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code httpResultPayloadException.getResult}。
+     * 同时涉及 {@code httpRequest.parameter}。
+     */
     @Test
     void handleMessageReturnsNotFoundForUnknownSessionId() {
         when(httpRequest.parameter("sessionId")).thenReturn("unknownSessionId");
@@ -164,6 +198,9 @@ class DubboMcpSseTransportProviderTest {
         }
     }
 
+    /**
+     * 用例结束后调用 {@code rpcContextMockedStatic.close}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         if (rpcContextMockedStatic != null) {

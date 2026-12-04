@@ -16,13 +16,24 @@
  */
 package org.apache.dubbo.rpc.cluster.filter;
 
+/**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.cluster.filter.DemoService} 作为协作契约。
+ */
 class DemoServiceImpl implements DemoService {
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return name;
     }
 
+    /**
+     * 该实现固定返回 {@code 0}。
+     */
     @Override
     public int plus(int a, int b) {
         return 0;

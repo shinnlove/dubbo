@@ -19,7 +19,16 @@ package org.apache.dubbo.registry.client.migration;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 服务发现模式迁移的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface PreMigratingConditionChecker {
+    /**
+     * 实现 {@code checkCondition} 时以消费者URL为输入，返回 {@code boolean} 类型的结果。
+     *
+     * @param consumerUrl 消费者URL
+     * @return 条件是否成立
+     */
     boolean checkCondition(URL consumerUrl);
 }

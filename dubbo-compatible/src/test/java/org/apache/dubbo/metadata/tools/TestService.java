@@ -28,6 +28,8 @@ import javax.ws.rs.PathParam;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 供服务元数据测试使用的 {@code TestService}。可从 {@code echo} 访问这个对象。
+ *
  * Test Service
  *
  * @since 2.7.6
@@ -35,21 +37,43 @@ import java.util.concurrent.TimeUnit;
 @Path("/echo")
 public interface TestService {
 
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param message 消息
+     */
     @GET
     <T> String echo(@PathParam("message") @DefaultValue("mercyblitz") String message);
 
+    /**
+     * 测试服务的 {@code model} 契约。调用方接收 {@code Model} 类型的结果。
+     *
+     * @param model 模型
+     */
     @POST
     Model model(@PathParam("model") Model model);
 
     // Test primitive
+    /**
+     * 测试服务的 {@code testPrimitive} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @PUT
     String testPrimitive(boolean z, int i);
 
     // Test enumeration
+    /**
+     * 测试服务的 {@code testEnum} 契约。调用方接收 {@code Model} 类型的结果。
+     */
     @PUT
     Model testEnum(TimeUnit timeUnit);
 
     // Test Array
+    /**
+     * 测试服务的 {@code testArray} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param intArray 整数数组
+     * @param modelArray 模型数组
+     */
     @GET
     String testArray(String[] strArray, int[] intArray, Model[] modelArray);
 }

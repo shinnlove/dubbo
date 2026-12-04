@@ -38,19 +38,33 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
 /**
+ * {@link org.apache.dubbo.qos.legacy.ChangeTelnetHandler} 的测试。
+ * 可从 {@code testChangeSimpleName} 查看测试输入和断言。
+ *
  * ChangeTelnetHandlerTest.java
  */
 class ChangeTelnetHandlerTest {
 
+    /** 测试中创建并持有的 {@code TelnetHandler} 实例。 */
     private static TelnetHandler change = new ChangeTelnetHandler();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Invoker<DemoService> mockInvoker;
 
     private static int portIncrease;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterAll
     public static void tearDown() {}
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @SuppressWarnings("unchecked")
     @BeforeEach
     public void setUp() {
@@ -70,14 +84,24 @@ class ChangeTelnetHandlerTest {
         given(mockInvoker.getUrl()).willReturn(URL.valueOf("dubbo://127.0.0.1:" + (20994 + portIncrease++) + "/demo"));
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     private void givenLastCall() {}
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         FrameworkModel.destroyAll();
         reset(mockChannel, mockInvoker);
     }
 
+    /**
+     * 本用例执行 {@code change.telnet}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testChangeSimpleName() throws RemotingException {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -87,6 +111,10 @@ class ChangeTelnetHandlerTest {
         assertEquals("Used the DemoService as default.\r\nYou can cancel default service by command: cd /", result);
     }
 
+    /**
+     * 本用例执行 {@code change.telnet}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testChangeName() throws RemotingException {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -98,6 +126,9 @@ class ChangeTelnetHandlerTest {
                 result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Used the demo as default.\r\nYou can cancel default service by command: cd /"}。
+     */
     @Test
     void testChangePath() throws RemotingException {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -107,24 +138,36 @@ class ChangeTelnetHandlerTest {
         assertEquals("Used the demo as default.\r\nYou can cancel default service by command: cd /", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Please input service name, eg: \r\ncd XxxService\r\ncd com.xxx.XxxService"}。
+     */
     @Test
     void testChangeMessageNull() throws RemotingException {
         String result = change.telnet(mockChannel, null);
         assertEquals("Please input service name, eg: \r\ncd XxxService\r\ncd com.xxx.XxxService", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "No such service demo"}。
+     */
     @Test
     void testChangeServiceNotExport() throws RemotingException {
         String result = change.telnet(mockChannel, "demo");
         assertEquals("No such service demo", result);
     }
 
+    /**
+     * 本用例执行 {@code change.telnet}。
+     */
     @Test
     void testChangeCancel() throws RemotingException {
         String result = change.telnet(mockChannel, "..");
         assertEquals("Cancelled default service org.apache.dubbo.rpc.protocol.dubbo.support.DemoService.", result);
     }
 
+    /**
+     * 本用例执行 {@code change.telnet}。
+     */
     @Test
     void testChangeCancel2() throws RemotingException {
         String result = change.telnet(mockChannel, "/");

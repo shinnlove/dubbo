@@ -29,8 +29,14 @@ import org.apache.dubbo.service.DemoServiceImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code EchoService} 的测试。可从 {@code testEcho} 查看测试输入和断言。
+ */
 class EchoServiceTest {
 
+    /**
+     * 核对 {@code res} 的结果，预期为 {@code "hehe"}。
+     */
     @Test
     void testEcho() {
         DemoService server = new DemoServiceImpl();

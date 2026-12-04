@@ -46,8 +46,13 @@ import static org.apache.dubbo.registry.Constants.CAS_RETRY_WAIT_TIME_KEY;
 import static org.apache.dubbo.registry.Constants.DEFAULT_CAS_RETRY_TIMES;
 import static org.apache.dubbo.registry.Constants.DEFAULT_CAS_RETRY_WAIT_TIME;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metadata} 登记到 {@link org.apache.dubbo.metadata.ServiceNameMapping}。
+ * 所在模块负责应用实例元数据。
+ */
 public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
 
+    /** 记录 MetadataServiceNameMapping 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     private static final List<String> IGNORED_SERVICE_INTERFACES =
@@ -55,8 +60,15 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
 
     private final int casRetryTimes;
     private final int casRetryWaitTime;
+
+    /** 在 {@link #map} 中通过 {@code getMetadataReports} 访问的 {@code MetadataReportInstance}。 */
     protected MetadataReportInstance metadataReportInstance;
 
+    /**
+     * 使用应用作用域模型 创建 {@code MetadataServiceNameMapping}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public MetadataServiceNameMapping(ApplicationModel applicationModel) {
         super(applicationModel);
         metadataReportInstance = applicationModel.getBeanFactory().getBean(MetadataReportInstance.class);
@@ -66,6 +78,11 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
                 .getInt(CAS_RETRY_WAIT_TIME_KEY, DEFAULT_CAS_RETRY_WAIT_TIME);
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
+     * @see org.apache.dubbo.metadata.ServiceNameMapping#hasValidMetadataCenter
+     */
     @Override
     public boolean hasValidMetadataCenter() {
         return !CollectionUtils.isEmpty(
@@ -73,7 +90,13 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
     }
 
     /**
+     * {@code IGNORED_SERVICE_INTERFACES.contains(serviceInterface)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code metadataReport.registerServiceAppMapping}。
+     *
      * Simply register to all metadata center
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metadata.ServiceNameMapping#map
      */
     @Override
     public boolean map(URL url) {
@@ -156,6 +179,13 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
         return result;
     }
 
+    /**
+     * 元数据报告器为空时返回 {@code Collections.emptySet()}。
+     * 其中读取注册中心集群的步骤交给 {@link #getRegistryCluster}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metadata.AbstractServiceNameMapping#get
+     */
     @Override
     public Set<String> get(URL url) {
         String serviceInterface = url.getServiceInterface();
@@ -167,6 +197,14 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
         return metadataReport.getServiceAppMapping(serviceInterface, url);
     }
 
+    /**
+     * 元数据报告器为空时返回 {@code Collections.emptySet()}。
+     * 其中读取注册中心集群的步骤交给 {@link #getRegistryCluster}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param mappingListener 映射监听器
+     * @see org.apache.dubbo.metadata.AbstractServiceNameMapping#getAndListen(org.apache.dubbo.common.URL,org.apache.dubbo.metadata.MappingListener)
+     */
     @Override
     public Set<String> getAndListen(URL url, MappingListener mappingListener) {
         String serviceInterface = url.getServiceInterface();
@@ -180,6 +218,13 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
         return metadataReport.getServiceAppMapping(serviceInterface, mappingListener, url);
     }
 
+    /**
+     * 移除监听器。元数据报告器为空时直接结束处理。
+     *
+     * @param url 本次操作使用的 URL
+     * @param mappingListener 映射监听器
+     * @see org.apache.dubbo.metadata.AbstractServiceNameMapping#removeListener
+     */
     @Override
     protected void removeListener(URL url, MappingListener mappingListener) {
         String serviceInterface = url.getServiceInterface();
@@ -193,6 +238,12 @@ public class MetadataServiceNameMapping extends AbstractServiceNameMapping {
         metadataReport.removeServiceAppMappingListener(serviceInterface, mappingListener);
     }
 
+    /**
+     * 读取注册中心集群。相关处理委托给 {@code RegistryClusterIdentifier.getExtension}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心集群
+     */
     protected String getRegistryCluster(URL url) {
         String registryCluster = RegistryClusterIdentifier.getExtension(url).providerKey(url);
         if (registryCluster == null) {

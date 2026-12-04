@@ -24,14 +24,29 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code deployer} 登记到 {@link org.apache.dubbo.qos.probe.ReadinessProbe}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Activate
 public class DeployerReadinessProbe implements ReadinessProbe {
+    /** 框架作用域模型。 */
     private FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DeployerReadinessProbe(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
+     * @see org.apache.dubbo.qos.probe.ReadinessProbe#check
+     */
     @Override
     public boolean check() {
         if (this.frameworkModel == null) {

@@ -43,11 +43,18 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.registry.nacos.util.NacosNamingServiceUtils} 的测试。
+ * 可从 {@code testToInstance} 查看测试输入和断言。
+ *
  * Test for NacosNamingServiceUtils
  */
 class NacosNamingServiceUtilsTest {
+    /** 测试替身，用于控制 {@code MetadataReport} 的返回行为或验证调用。 */
     private static MetadataReport metadataReport = Mockito.mock(MetadataReport.class);
 
+    /**
+     * 验证 {@code instance} 有值。
+     */
     @Test
     void testToInstance() {
         ServiceInstance serviceInstance = mock(ServiceInstance.class);
@@ -55,6 +62,9 @@ class NacosNamingServiceUtilsTest {
         Assertions.assertNotNull(instance);
     }
 
+    /**
+     * 核对 {@code "serviceName"} 的结果，预期为 {@code serviceInstance.getServiceName()}。
+     */
     @Test
     void testToServiceInstance() {
         URL registryUrl = URL.valueOf("nacos://127.0.0.1:8080/test");
@@ -76,6 +86,9 @@ class NacosNamingServiceUtilsTest {
         Assertions.assertEquals(serviceInstance.getServiceName(), "serviceName");
     }
 
+    /**
+     * 验证 {@code namingService} 有值。
+     */
     @Test
     void testCreateNamingService() {
         URL url = URL.valueOf("nacos://127.0.0.1:8080/test?backup=127.0.0.1&nacos.check=false");
@@ -83,6 +96,9 @@ class NacosNamingServiceUtilsTest {
         Assertions.assertNotNull(namingService);
     }
 
+    /**
+     * 本例涉及 {@code NacosNamingServiceUtils.createNamingService}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testRetryCreate() throws NacosException {
         try (MockedStatic<NacosFactory> nacosFactoryMockedStatic = Mockito.mockStatic(NacosFactory.class)) {
@@ -111,6 +127,9 @@ class NacosNamingServiceUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code NacosNamingServiceUtils.createNamingService}。
+     */
     @Test
     void testDisable() {
         try (MockedStatic<NacosFactory> nacosFactoryMockedStatic = Mockito.mockStatic(NacosFactory.class)) {
@@ -136,6 +155,9 @@ class NacosNamingServiceUtilsTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code NacosNamingServiceUtils.createNamingService}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testRequest() {
         try (MockedStatic<NacosFactory> nacosFactoryMockedStatic = Mockito.mockStatic(NacosFactory.class)) {

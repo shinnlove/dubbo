@@ -20,18 +20,33 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.Map;
 
+/**
+ * RPC 调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface PenetrateAttachmentSelector {
 
     /**
+     * 实现 {@code select} 时以本次调用描述、客户端调用附加项为输入，返回 {@code Map<String, Object>} 类型的结果。
+     *
      * Select some attachments to pass to next hop.
      * These attachments can fetch from {@link RpcContext#getServerAttachment()} or user defined.
      *
      * @return attachment pass to next hop
+     * @param invocation 本次调用描述
+     * @param clientAttachment 客户端调用附加项
+     * @param serverAttachment 服务端调用附加项
      */
     Map<String, Object> select(
             Invocation invocation, RpcContextAttachment clientAttachment, RpcContextAttachment serverAttachment);
 
+    /**
+     * 实现 {@code selectReverse} 时以本次调用描述、客户端响应上下文为输入，返回 {@code Map<String, Object>} 类型的结果。
+     *
+     * @param invocation 本次调用描述
+     * @param clientResponseContext 客户端响应上下文
+     * @param serverResponseContext 服务端响应上下文
+     */
     Map<String, Object> selectReverse(
             Invocation invocation,
             RpcContextAttachment clientResponseContext,

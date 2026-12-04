@@ -26,13 +26,28 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metrics.model.sample.MetricSample} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MetricSampleTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private static String name;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String description;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static Map<String, String> tags;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static MetricSample.Type type;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static MetricsCategory category;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static String baseUnit;
 
     @BeforeAll
@@ -45,6 +60,9 @@ class MetricSampleTest {
         baseUnit = "byte";
     }
 
+    /**
+     * 核对 {@code baseUnit} 的结果，预期为 {@code sample.getBaseUnit()}。
+     */
     @Test
     void test() {
         MetricSample sample = new MetricSample(name, description, tags, type, category, baseUnit);

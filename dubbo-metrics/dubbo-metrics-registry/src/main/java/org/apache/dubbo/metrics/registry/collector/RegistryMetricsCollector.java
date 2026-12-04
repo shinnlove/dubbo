@@ -49,15 +49,27 @@ import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_SUBSCRIBE_SERVICE;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code registry-collector} 登记到 {@link org.apache.dubbo.metrics.collector.MetricsCollector}。
+ * 所在模块负责服务注册与发现。
+ *
  * Registry implementation of {@link MetricsCollector}
  */
 @Activate
 public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent> {
 
     private Boolean collectEnabled = null;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 在 {@link #collect} 中通过 {@code export} 访问的 {@code RegistryStatComposite}。 */
     private final RegistryStatComposite internalStat;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public RegistryMetricsCollector(ApplicationModel applicationModel) {
         super(new BaseStatComposite(applicationModel) {
             @Override
@@ -94,6 +106,11 @@ public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#isCollectEnabled
+     */
     @Override
     public boolean isCollectEnabled() {
         if (collectEnabled == null) {
@@ -103,6 +120,12 @@ public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent
         return Optional.ofNullable(collectEnabled).orElse(false);
     }
 
+    /**
+     * {@code !isCollectEnabled()} 成立时返回 {@code list}。
+     * 内部调用 {@link #isCollectEnabled}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#collect
+     */
     @Override
     public List<MetricSample> collect() {
         List<MetricSample> list = new ArrayList<>();
@@ -114,10 +137,24 @@ public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent
         return list;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code registryClusterNames.forEach(name -> internalStat.incrMetricsNum(metricsKey, name))}。
+     *
+     * @param metricsKey 指标键
+     * @param registryClusterNames 注册中心集群名称集合
+     */
     public void incrMetricsNum(MetricsKey metricsKey, List<String> registryClusterNames) {
         registryClusterNames.forEach(name -> internalStat.incrMetricsNum(metricsKey, name));
     }
 
+    /**
+     * 相关处理委托给 {@code registryClusterNames.forEach}。
+     *
+     * @param metricsKey 指标键
+     * @param registryClusterNames 注册中心集群名称集合
+     * @param responseTime 响应时间
+     */
     public void incrRegisterFinishNum(
             MetricsKey metricsKey, String registryOpType, List<String> registryClusterNames, Long responseTime) {
         registryClusterNames.forEach(name -> {
@@ -129,6 +166,14 @@ public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent
         });
     }
 
+    /**
+     * 相关处理委托给 {@code registryClusterNames.forEach}。
+     *
+     * @param wrapper 包装器
+     * @param serviceKey 服务键
+     * @param registryClusterNames 注册中心集群名称集合
+     * @param size 大小
+     */
     public void incrServiceRegisterNum(
             MetricsKeyWrapper wrapper, String serviceKey, List<String> registryClusterNames, int size) {
         registryClusterNames.forEach(name -> stats.incrementServiceKey(
@@ -138,6 +183,15 @@ public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent
                 size));
     }
 
+    /**
+     * 相关处理委托给 {@code registryClusterNames.forEach}。
+     *
+     * @param wrapper 包装器
+     * @param serviceKey 服务键
+     * @param registryClusterNames 注册中心集群名称集合
+     * @param size 大小
+     * @param responseTime 响应时间
+     */
     public void incrServiceRegisterFinishNum(
             MetricsKeyWrapper wrapper,
             String serviceKey,
@@ -154,10 +208,24 @@ public class RegistryMetricsCollector extends CombMetricsCollector<RegistryEvent
         });
     }
 
+    /**
+     * 设置数量。
+     * 具体调用 {@code this.stats.setServiceKey(metricsKey, serviceKey, num, attachments)}。
+     *
+     * @param metricsKey 指标键
+     * @param serviceKey 服务键
+     * @param num 数量
+     * @param attachments 调用附加信息
+     */
     public void setNum(MetricsKeyWrapper metricsKey, String serviceKey, int num, Map<String, String> attachments) {
         this.stats.setServiceKey(metricsKey, serviceKey, num, attachments);
     }
 
+    /**
+     * 相关处理委托给 {@code stats.calSamplesChanged}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // Should ensure that all the stat's samplesChanged have been compareAndSet, and cannot flip the `or` logic

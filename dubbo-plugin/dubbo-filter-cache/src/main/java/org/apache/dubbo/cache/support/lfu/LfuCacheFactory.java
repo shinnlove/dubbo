@@ -21,6 +21,9 @@ import org.apache.dubbo.cache.support.AbstractCacheFactory;
 import org.apache.dubbo.common.URL;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code lfu} 登记到 {@link org.apache.dubbo.cache.CacheFactory}。
+ * 所在模块负责调用结果缓存。
+ *
  * Implement {@link org.apache.dubbo.cache.CacheFactory} by extending {@link AbstractCacheFactory} and provide
  * instance of new {@link LfuCache}.
  *
@@ -31,9 +34,12 @@ import org.apache.dubbo.common.URL;
 public class LfuCacheFactory extends AbstractCacheFactory {
 
     /**
+     * 新建并返回 {@code LfuCache}。
+     *
      * Takes url as an method argument and return new instance of cache store implemented by LfuCache.
      * @param url url of the method
      * @return ThreadLocalCache instance of cache
+     * @see org.apache.dubbo.cache.support.AbstractCacheFactory#createCache
      */
     @Override
     protected Cache createCache(URL url) {

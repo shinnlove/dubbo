@@ -36,6 +36,11 @@ import static java.lang.String.format;
 @PropertySource("classpath:/META-INF/service-introspection/zookeeper-dubbb-provider.properties")
 public class ZookeeperDubboSpringProviderBootstrap {
 
+    /**
+     * 执行期间关闭 {@code context}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         AnnotationConfigApplicationContext context =
                 new AnnotationConfigApplicationContext(ZookeeperDubboSpringProviderBootstrap.class);
@@ -44,15 +49,26 @@ public class ZookeeperDubboSpringProviderBootstrap {
     }
 }
 
+/**
+ * 测试使用的 {@code DefaultDemoService}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ */
 @DubboService
 class DefaultDemoService implements DemoService {
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getServiceContext}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayName(String name) {
         RpcContext rpcContext = RpcContext.getServiceContext();
         return format("[%s:%s] Say - %s", rpcContext.getLocalHost(), rpcContext.getLocalPort(), name);
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Box getBox() {
         return null;

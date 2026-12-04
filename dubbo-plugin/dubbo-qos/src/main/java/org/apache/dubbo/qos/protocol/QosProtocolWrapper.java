@@ -45,17 +45,30 @@ import static org.apache.dubbo.common.constants.QosConstants.QOS_ENABLE;
 import static org.apache.dubbo.common.constants.QosConstants.QOS_HOST;
 import static org.apache.dubbo.common.constants.QosConstants.QOS_PORT;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code qos} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责RPC 协议适配。
+ */
 @Activate(order = 200)
 public class QosProtocolWrapper implements Protocol, ScopeModelAware {
 
+    /** 记录 QosProtocolWrapper 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(QosProtocolWrapper.class);
 
+    /** 由 {@link #startQosServer} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean hasStarted = new AtomicBoolean(false);
 
+    /** 协议。 */
     private final Protocol protocol;
 
+    /** 框架作用域模型。由 {@link #setFrameworkModel} 更新的状态。 */
     private FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存协议。
+     *
+     * @param protocol 协议
+     */
     public QosProtocolWrapper(Protocol protocol) {
         if (protocol == null) {
             throw new IllegalArgumentException("protocol == null");
@@ -63,39 +76,78 @@ public class QosProtocolWrapper implements Protocol, ScopeModelAware {
         this.protocol = protocol;
     }
 
+    /**
+     * 设置框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setFrameworkModel
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 读取默认端口。结果取自 {@code protocol.getDefaultPort()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return protocol.getDefaultPort();
     }
 
+    /**
+     * 内部调用 {@link #startQosServer}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         startQosServer(invoker.getUrl(), true);
         return protocol.export(invoker);
     }
 
+    /**
+     * 内部调用 {@link #startQosServer}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.Protocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
         startQosServer(url, false);
         return protocol.refer(type, url);
     }
 
+    /**
+     * 其中停止服务端的步骤交给 {@link #stopServer}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#destroy
+     */
     @Override
     public void destroy() {
         protocol.destroy();
         stopServer();
     }
 
+    /**
+     * 结果取自 {@code protocol.getServers()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getServers
+     */
     @Override
     public List<ProtocolServer> getServers() {
         return protocol.getServers();
     }
 
+    /**
+     * 其中停止服务端的步骤交给 {@link #stopServer}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void startQosServer(URL url, boolean isServer) throws RpcException {
         boolean qosCheck = url.getParameter(QOS_CHECK, false);
 

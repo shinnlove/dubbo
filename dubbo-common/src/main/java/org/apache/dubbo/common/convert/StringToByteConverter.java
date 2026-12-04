@@ -19,16 +19,30 @@ package org.apache.dubbo.common.convert;
 import org.apache.dubbo.common.utils.StringUtils;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-byte} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ *
  * The class to convert {@link String} to {@link Byte}
  *
  * @since 3.0.4
  */
 public class StringToByteConverter implements StringConverter<Byte> {
+    /**
+     * 相关处理委托给 {@code Byte.valueOf}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public Byte convert(String source) {
         return StringUtils.isNotEmpty(source) ? Byte.valueOf(source) : null;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return NORMAL_PRIORITY + 9;

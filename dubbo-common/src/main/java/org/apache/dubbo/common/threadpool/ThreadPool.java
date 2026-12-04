@@ -26,10 +26,15 @@ import java.util.concurrent.Executor;
 import static org.apache.dubbo.common.constants.CommonConstants.THREADPOOL_KEY;
 
 // TODO which scope for ThreadPool? APPLICATION or FRAMEWORK
+/**
+ * 线程池与任务调度的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(value = "fixed", scope = ExtensionScope.FRAMEWORK)
 public interface ThreadPool {
 
     /**
+     * 读取执行器。
+     *
      * Thread pool
      *
      * @param url URL contains thread parameter

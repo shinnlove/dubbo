@@ -25,7 +25,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.common.utils.Stack} 的测试。
+ * 可从 {@code testOps} 查看测试输入和断言。
+ */
 class StackTest {
+    /**
+     * 本用例执行 {@code stack.pop}。同时涉及 {@code stack.push}。
+     */
     @Test
     void testOps() throws Exception {
         Stack<String> stack = new Stack<String>();
@@ -47,6 +54,9 @@ class StackTest {
         assertThat(stack.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code stack.clear}。同时涉及 {@code stack.push}。
+     */
     @Test
     void testClear() throws Exception {
         Stack<String> stack = new Stack<String>();
@@ -57,6 +67,9 @@ class StackTest {
         assertThat(stack.isEmpty(), is(true));
     }
 
+    /**
+     * 验证该场景会抛出 {@code EmptyStackException.class} 对应的异常。
+     */
     @Test
     void testIllegalPop() throws Exception {
         Assertions.assertThrows(EmptyStackException.class, () -> {
@@ -65,6 +78,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code EmptyStackException.class} 对应的异常。
+     */
     @Test
     void testIllegalPeek() throws Exception {
         Assertions.assertThrows(EmptyStackException.class, () -> {
@@ -73,6 +89,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testIllegalGet() throws Exception {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -81,6 +100,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testIllegalGetNegative() throws Exception {
         Stack<String> stack = new Stack<String>();
@@ -92,6 +114,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testIllegalSet() throws Exception {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -100,6 +125,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testIllegalSetNegative() throws Exception {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -108,6 +136,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testIllegalRemove() throws Exception {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -116,6 +147,9 @@ class StackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testIllegalRemoveNegative() throws Exception {
         Stack<String> stack = new Stack<String>();

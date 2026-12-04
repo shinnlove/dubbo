@@ -49,10 +49,17 @@ import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.S
 import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.USER_HOME;
 
 /**
+ * 服务注册与发现中的 {@code ZookeeperRegistryCenter}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.RegistryCenter} 的约定。
+ * 主要处理入口为 {@code startup}。
+ *
  * Build the registry center with embedded zookeeper, which is run by a new process.
  */
 class ZookeeperRegistryCenter implements RegistryCenter {
 
+    /**
+     * 初始化 {@code ZookeeperRegistryCenter}。内部调用 {@link #put}。
+     */
     public ZookeeperRegistryCenter() {
         this.initializers = new ArrayList<>();
         this.initializers.add(new DownloadZookeeperInitializer());
@@ -83,34 +90,47 @@ class ZookeeperRegistryCenter implements RegistryCenter {
         this.context.setSourceFile(TARGET_FILE_PATH);
     }
 
+    /** 记录 ZookeeperRegistryCenter 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ZookeeperRegistryCenter.class);
 
     /**
+     * 字符串常量，取值为 {@code "embeddedZookeeperPath"}。
+     *
      * The JVM arguments to set the embedded zookeeper directory.
      */
     private static final String CONFIG_EMBEDDED_ZOOKEEPER_DIRECTORY = "embeddedZookeeperPath";
 
     /**
+     * 保存 {@link #getOS} 返回的值。
+     *
      * The OS type.
      */
     private static OS os = getOS();
 
     /**
+     * 由 构造函数 添加元素的{@code List<Initializer>}。
+     *
      * All of {@link ZookeeperInitializer} instances.
      */
     private List<Initializer> initializers;
 
     /**
+     * 上下文。
+     *
      * The global context of zookeeper.
      */
     private ZookeeperContext context;
 
     /**
+     * {@code processors}的索引，映射类型为 {@code Map<OS, Map<Command, Processor>>}。
+     *
      * To store all processor instances.
      */
     private Map<OS, Map<Command, Processor>> processors = new HashMap<>();
 
     /**
+     * 字符串常量，取值为 {@code "apache-zookeeper-bin"}。
+     *
      * The default unpacked directory.
      */
     private static final String UNPACKED_DIRECTORY = "apache-zookeeper-bin";
@@ -131,6 +151,9 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
 
     /**
+     * {@code StringUtils.isNotEmpty(directory)} 成立时返回 {@code directory}。
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     *
      * Returns the directory to store zookeeper binary archive.
      * <p>The priorities to obtain the directory are as follows:</p>
      * <p>1. Use System.getProperty({@link #CONFIG_EMBEDDED_ZOOKEEPER_DIRECTORY}) if not null or empty</p>
@@ -159,7 +182,11 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 读取目标文件路径。内部调用 {@link #getEmbeddedZookeeperDirectory}。
+     *
      * Returns the target file path.
+     *
+     * @return 目标文件路径
      */
     private static Path getTargetFilePath() {
         String zookeeperDirectory = getEmbeddedZookeeperDirectory();
@@ -169,6 +196,8 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     *
      * Returns the Operating System.
      */
     private static OS getOS() {
@@ -182,6 +211,8 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 通过 {@code this.processors} 记录键值映射。
+     *
      * Store all initialized processor instances.
      *
      * @param os        the {@link OS} type.
@@ -198,6 +229,8 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 返回路径中使用 {@code processor} 作为结果。
+     *
      * Gets the {@link Processor} with the given {@link OS} type and {@link Command}.
      *
      * @param os      the {@link OS} type.
@@ -213,7 +246,11 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 相关处理委托给 {@code INITIALIZED.set}。
+     *
      * {@inheritDoc}
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.RegistryCenter#startup
      */
     @Override
     public void startup() throws DubboTestException {
@@ -234,7 +271,11 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code this.get(os, Command.Reset).process(this.context)}。
+     *
      * {@inheritDoc}
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.RegistryCenter#reset
      */
     @Override
     public void reset() throws DubboTestException {
@@ -242,7 +283,11 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code this.get(os, Command.Stop).process(this.context)}。
+     *
      * {@inheritDoc}
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.RegistryCenter#shutdown
      */
     @Override
     public void shutdown() throws DubboTestException {
@@ -250,6 +295,8 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 服务注册与发现使用的枚举。
+     *
      * The type of OS.
      */
     enum OS {
@@ -258,6 +305,8 @@ class ZookeeperRegistryCenter implements RegistryCenter {
     }
 
     /**
+     * 服务注册与发现使用的枚举。
+     *
      * The commands to support the zookeeper.
      */
     enum Command {

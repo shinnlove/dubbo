@@ -30,6 +30,11 @@ public class AnnotationAction {
             methods = {@Method(name = "sayName", timeout = 5000)})
     private DemoService demoService;
 
+    /**
+     * 结果取自 {@code demoService.sayName(name)}。
+     *
+     * @param name 名称
+     */
     public String doSayName(String name) {
         return demoService.sayName(name);
     }

@@ -36,8 +36,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.config.utils.ConfigValidationUtils} 的测试。
+ * 可从 {@code testValidateMetadataConfig} 查看测试输入和断言。
+ */
 class ConfigValidationUtilsTest {
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testValidateMetadataConfig() {
         MetadataReportConfig config = new MetadataReportConfig();
@@ -63,6 +70,9 @@ class ConfigValidationUtilsTest {
         });
     }
 
+    /**
+     * 本例涉及 {@code ConfigValidationUtils.validateApplicationConfig}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testValidateApplicationConfig() throws Exception {
         try (MockedStatic<ConfigValidationUtils> mockedStatic = Mockito.mockStatic(ConfigValidationUtils.class); ) {
@@ -102,6 +112,9 @@ class ConfigValidationUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code mock.validateApplicationConfig}。同时涉及 {@code mock.getClass}。
+     */
     @Test
     void testCheckQosInApplicationConfig() throws Exception {
         ConfigValidationUtils mock = Mockito.mock(ConfigValidationUtils.class);
@@ -118,10 +131,18 @@ class ConfigValidationUtilsTest {
         verify(loggerMock).info(anyString());
     }
 
+    /**
+     * 相关处理委托给 {@code field.setAccessible}。
+     *
+     * @param field 字段
+     */
     private void injectField(Field field, Object newValue) throws Exception {
         field.setAccessible(true);
         field.set(null, newValue);
     }
 
+    /**
+     * 测试使用的 {@code InterfaceConfig}，以 {@link org.apache.dubbo.config.AbstractInterfaceConfig} 作为协作契约。
+     */
     public static class InterfaceConfig extends AbstractInterfaceConfig {}
 }

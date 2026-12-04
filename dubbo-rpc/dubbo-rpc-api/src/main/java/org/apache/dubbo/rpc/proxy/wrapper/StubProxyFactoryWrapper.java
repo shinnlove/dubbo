@@ -43,23 +43,47 @@ import static org.apache.dubbo.rpc.Constants.LOCAL_KEY;
 import static org.apache.dubbo.rpc.Constants.STUB_EVENT_METHODS_KEY;
 import static org.apache.dubbo.rpc.Constants.STUB_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code stub} 登记到 {@link org.apache.dubbo.rpc.ProxyFactory}。
+ * 所在模块负责业务接口代理。
+ */
 public class StubProxyFactoryWrapper implements ProxyFactory {
 
+    /** 记录 StubProxyFactoryWrapper 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(StubProxyFactoryWrapper.class);
 
+    /** 代理工厂。 */
     private final ProxyFactory proxyFactory;
 
+    /** 协议。由 {@link #setProtocol} 更新的状态。 */
     private Protocol protocol;
 
+    /**
+     * 构造时保存代理工厂。
+     *
+     * @param proxyFactory 代理工厂
+     */
     public StubProxyFactoryWrapper(ProxyFactory proxyFactory) {
         this.proxyFactory = proxyFactory;
     }
 
+    /**
+     * 设置协议。
+     *
+     * @param protocol 协议
+     */
     public void setProtocol(Protocol protocol) {
         this.protocol = protocol;
     }
 
+    /**
+     * 读取代理对象。内部调用 {@link #export}。
+     *
+     * @param invoker 调用器
+     * @param generic 泛化调用标记
+     * @see org.apache.dubbo.rpc.ProxyFactory#getProxy(org.apache.dubbo.rpc.Invoker,boolean)
+     */
     @Override
     public <T> T getProxy(Invoker<T> invoker, boolean generic) throws RpcException {
         T proxy = proxyFactory.getProxy(invoker, generic);
@@ -121,17 +145,39 @@ public class StubProxyFactoryWrapper implements ProxyFactory {
         return proxy;
     }
 
+    /**
+     * 读取代理对象。结果取自 {@code getProxy(invoker, false)}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.ProxyFactory#getProxy(org.apache.dubbo.rpc.Invoker)
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T> T getProxy(Invoker<T> invoker) throws RpcException {
         return getProxy(invoker, false);
     }
 
+    /**
+     * 读取调用器。结果取自 {@code proxyFactory.getInvoker(proxy, type, url)}。
+     *
+     * @param proxy 代理对象
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.ProxyFactory#getInvoker
+     */
     @Override
     public <T> Invoker<T> getInvoker(T proxy, Class<T> type, URL url) throws RpcException {
         return proxyFactory.getInvoker(proxy, type, url);
     }
 
+    /**
+     * 结果取自 {@code protocol.export(proxyFactory.getInvoker(instance, type, url))}。
+     *
+     * @param instance 实例
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 对应协议端点的导出句柄
+     */
     private <T> Exporter<T> export(T instance, Class<T> type, URL url) {
         return protocol.export(proxyFactory.getInvoker(instance, type, url));
     }

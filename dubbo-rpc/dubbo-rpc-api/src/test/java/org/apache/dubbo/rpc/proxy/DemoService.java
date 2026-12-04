@@ -16,22 +16,67 @@
  */
 package org.apache.dubbo.rpc.proxy;
 
+/**
+ * 供业务接口代理测试使用的 {@code DemoService}。可从 {@code sayHello} 访问这个对象。
+ */
 public interface DemoService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。
+     *
+     * @param name 名称
+     */
     void sayHello(String name);
 
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param text 文本
+     */
     String echo(String text);
 
+    /**
+     * 测试服务的 {@code timestamp} 契约。调用方接收 {@code long} 类型的结果。
+     */
     long timestamp();
 
+    /**
+     * 测试服务的 {@code getThreadName} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @return 线程名
+     */
     String getThreadName();
 
+    /**
+     * 测试服务的 {@code getSize} 契约。调用方接收 {@code int} 类型的结果。
+     *
+     * @return 大小
+     */
     int getSize(String[] strs);
 
+    /**
+     * 测试服务的 {@code getSize} 契约。调用方接收 {@code int} 类型的结果。
+     *
+     * @return 大小
+     */
     int getSize(Object[] os);
 
+    /**
+     * 测试服务的 {@code invoke} 契约。调用方接收 {@code Object} 类型的结果。
+     *
+     * @param service 服务
+     * @param method 方法
+     */
     Object invoke(String service, String method) throws Exception;
 
+    /**
+     * 测试服务的 {@code stringLength} 契约。调用方接收 {@code int} 类型的结果。
+     */
     int stringLength(String str);
 
+    /**
+     * 测试服务的 {@code enumlength} 契约。调用方接收 {@code Type} 类型的结果。
+     *
+     * @param types 类型集合
+     */
     Type enumlength(Type... types);
 }

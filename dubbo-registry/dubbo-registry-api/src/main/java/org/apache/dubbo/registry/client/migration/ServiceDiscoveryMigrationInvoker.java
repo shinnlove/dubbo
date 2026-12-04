@@ -30,10 +30,19 @@ import org.apache.dubbo.rpc.cluster.ClusterInvoker;
 
 import java.util.concurrent.CountDownLatch;
 
+/**
+ * 服务发现模式迁移中的 {@code ServiceDiscoveryMigrationInvoker}。
+ * 承接 {@link org.apache.dubbo.registry.client.migration.MigrationInvoker} 的约定。
+ * 主要处理入口为 {@code invoke}。
+ */
 public class ServiceDiscoveryMigrationInvoker<T> extends MigrationInvoker<T> {
+    /** 记录 ServiceDiscoveryMigrationInvoker 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ServiceDiscoveryMigrationInvoker.class);
 
+    /**
+     * 将 {@code registryProtocol, cluster, registry, type, url, consumerUrl} 传给父类构造器。
+     */
     public ServiceDiscoveryMigrationInvoker(
             RegistryProtocol registryProtocol,
             Cluster cluster,
@@ -44,11 +53,21 @@ public class ServiceDiscoveryMigrationInvoker<T> extends MigrationInvoker<T> {
         super(registryProtocol, cluster, registry, type, url, consumerUrl);
     }
 
+    /**
+     * 判断服务发现组件条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.registry.client.migration.MigrationInvoker#isServiceDiscovery
+     */
     @Override
     public boolean isServiceDiscovery() {
         return true;
     }
 
+    /**
+     * 返回路径中使用 {@code true} 作为结果。
+     *
+     * @see org.apache.dubbo.registry.client.migration.MigrationInvoker#migrateToForceInterfaceInvoker
+     */
     @Override
     public boolean migrateToForceInterfaceInvoker(MigrationRule newRule) {
         CountDownLatch latch = new CountDownLatch(0);
@@ -66,6 +85,12 @@ public class ServiceDiscoveryMigrationInvoker<T> extends MigrationInvoker<T> {
         setCurrentAvailableInvoker(getServiceDiscoveryInvoker());
     }
 
+    /**
+     * 调用器为空时抛出 {@code IllegalStateException}。通过 {@code invoker} 委托执行调用。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.registry.client.migration.MigrationInvoker#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         ClusterInvoker<T> invoker = getServiceDiscoveryInvoker();

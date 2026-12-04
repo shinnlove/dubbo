@@ -23,6 +23,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * REST 接口的 OpenAPI 描述使用的枚举。
+ * 可选值包括 {@code STRING}、{@code BOOLEAN}、{@code BYTE}、{@code BINARY}。
+ *
  * Primitive Schema
  * Format: <a href="https://spec.openapis.org/registry/format/">Formats Registry</a>
  */
@@ -101,26 +104,50 @@ public enum PrimitiveSchema {
         TYPE_MAPPING.put("object", OBJECT);
     }
 
+    /** 键类。 */
     private final Class<?> keyClass;
+
+    /** 类型。 */
     private final Type type;
+
     private final String format;
 
+    /**
+     * 构造时保存键类、类型、{@code format}。
+     *
+     * @param keyClass 键类
+     * @param type 类型
+     */
     PrimitiveSchema(Class<?> keyClass, Type type, String format) {
         this.keyClass = keyClass;
         this.type = type;
         this.format = format;
     }
 
+    /**
+     * 构造时保存键类、类型。
+     *
+     * @param keyClass 键类
+     * @param type 类型
+     */
     PrimitiveSchema(Class<?> keyClass, Type type) {
         this.keyClass = keyClass;
         this.type = type;
         format = null;
     }
 
+    /**
+     * 新建模式定义。
+     */
     public Schema newSchema() {
         return new Schema().setType(type).setFormat(format);
     }
 
+    /**
+     * 相关处理委托给 {@code schema.newSchema}。
+     *
+     * @param type 类型
+     */
     public static Schema newSchemaOf(Class<?> type) {
         PrimitiveSchema schema = TYPE_MAPPING.get(type);
         if (schema == null) {
@@ -129,10 +156,22 @@ public enum PrimitiveSchema {
         return schema == null ? null : schema.newSchema();
     }
 
+    /**
+     * 判断基本类型条件是否成立。判定条件为 {@code TYPE_MAPPING.containsKey(type)}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public static boolean isPrimitive(Class<?> type) {
         return TYPE_MAPPING.containsKey(type);
     }
 
+    /**
+     * 添加类型映射。具体调用 {@code TYPE_MAPPING.put(key, schema)}。
+     *
+     * @param key 键
+     * @param schema 模式定义
+     */
     public static void addTypeMapping(Object key, PrimitiveSchema schema) {
         TYPE_MAPPING.put(key, schema);
     }

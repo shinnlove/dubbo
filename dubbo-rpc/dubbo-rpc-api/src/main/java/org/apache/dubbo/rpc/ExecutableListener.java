@@ -23,24 +23,49 @@ import java.util.concurrent.Executor;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_FAILED_NOTIFY_EVENT;
 
+/**
+ * RPC 调用中的监听器。内部持有 {@code executor}。
+ */
 public class ExecutableListener implements Runnable {
 
+    /** 记录 ExecutableListener 的运行日志。 */
     private static final ErrorTypeAwareLogger log = LoggerFactory.getErrorTypeAwareLogger(ExecutableListener.class);
 
+    /** 执行器。保存 {@link #getExecutor} 返回的值。 */
     private final Executor executor;
+
+    /** 监听器。保存 {@link #getListener} 返回的值。 */
     private final CancellationListener listener;
+
+    /** 上下文。保存 {@link #getContext} 返回的值。 */
     private final RpcServiceContext context;
 
+    /**
+     * 构造时保存执行器、监听器、上下文。
+     *
+     * @param executor 执行器
+     * @param listener 监听器
+     * @param context 上下文
+     */
     public ExecutableListener(Executor executor, CancellationListener listener, RpcServiceContext context) {
         this.executor = executor;
         this.listener = listener;
         this.context = context;
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code executor, listener, null} 作为委托参数。
+     *
+     * @param executor 执行器
+     * @param listener 监听器
+     */
     public ExecutableListener(Executor executor, CancellationListener listener) {
         this(executor, listener, null);
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     */
     public void deliver() {
         try {
             executor.execute(this);
@@ -49,18 +74,36 @@ public class ExecutableListener implements Runnable {
         }
     }
 
+    /**
+     * 读取执行器。
+     *
+     * @return 执行器
+     */
     public Executor getExecutor() {
         return executor;
     }
 
+    /**
+     * 读取监听器。
+     *
+     * @return 监听器
+     */
     public CancellationListener getListener() {
         return listener;
     }
 
+    /**
+     * 读取上下文。
+     *
+     * @return 上下文
+     */
     public RpcServiceContext getContext() {
         return context;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code listener.cancelled(context)}。
+     */
     @Override
     public void run() {
         listener.cancelled(context);

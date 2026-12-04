@@ -60,29 +60,49 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_EXECU
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXECUTORS_SHUTDOWN;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.common.threadpool.manager.ExecutorRepository}。
+ * 所在模块负责线程池与任务调度。
+ *
  * Consider implementing {@code Lifecycle} to enable executors shutdown when the process stops.
  */
 public class DefaultExecutorRepository implements ExecutorRepository, ExtensionAccessorAware {
+    /** 记录 DefaultExecutorRepository 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DefaultExecutorRepository.class);
 
     private static final String MAX_KEY = String.valueOf(Integer.MAX_VALUE);
 
+    /** 服务导出执行器。保存 {@link #getServiceExportExecutor} 返回的值。 */
     private volatile ScheduledExecutorService serviceExportExecutor;
 
+    /** 保存 {@link #getServiceReferExecutor} 返回的值。 */
     private volatile ExecutorService serviceReferExecutor;
 
+    /** 数据的索引，映射类型为 {@code ConcurrentMap<String, ConcurrentMap<String, ExecutorService>>}。 */
     private final ConcurrentMap<String, ConcurrentMap<String, ExecutorService>> data = new ConcurrentHashMap<>();
 
     private final Object LOCK = new Object();
+
+    /** 由 {@link #setExtensionAccessor} 更新的状态。 */
     private ExtensionAccessor extensionAccessor;
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 框架执行器仓库。 */
     private final FrameworkExecutorRepository frameworkExecutorRepository;
+
+    /** 执行器支持工具。保存 {@link #getExecutorSupport} 返回的值。 */
     private ExecutorSupport executorSupport;
 
+    /** 由 {@link #createExecutorIfAbsent} 写入的{@code DataStore}。 */
     private final DataStore dataStore;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DefaultExecutorRepository(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         this.frameworkExecutorRepository =
@@ -91,10 +111,13 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
     }
 
     /**
+     * 其中读取执行器键的步骤交给 {@code getExecutorKey}。
+     *
      * Get called when the server or client instance initiating.
      *
      * @param url
      * @return
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#createExecutorIfAbsent
      */
     @Override
     public synchronized ExecutorService createExecutorIfAbsent(URL url) {
@@ -119,6 +142,13 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return executor;
     }
 
+    /**
+     * 相关处理委托给 {@code url.putAttribute}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param executorCacheKey 执行器缓存键
+     * @return 本次操作得到的 URL
+     */
     protected URL setThreadNameIfAbsent(URL url, String executorCacheKey) {
         if (url.getParameter(THREAD_NAME_KEY) == null) {
             String protocol = url.getProtocol();
@@ -130,6 +160,12 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return url;
     }
 
+    /**
+     * {@code CONSUMER_SIDE.equalsIgnoreCase(url.getParameter(SIDE_KEY))} 成立时返回 {@code getConsumerKey(url)}。
+     * 其中读取消费者键的步骤交给 {@code getConsumerKey}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String getExecutorSecondKey(URL url) {
         if (CONSUMER_SIDE.equalsIgnoreCase(url.getParameter(SIDE_KEY))) {
             return getConsumerKey(url);
@@ -138,6 +174,13 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * {@code serviceModel instanceof ConsumerModel} 成立时返回 {@code getConsumerKey(serviceModel)}。
+     * 其中读取消费者键的步骤交给 {@code getConsumerKey}。
+     *
+     * @param serviceModel 服务模型
+     * @param url 本次操作使用的 URL
+     */
     private String getExecutorSecondKey(ServiceModel serviceModel, URL url) {
         if (serviceModel instanceof ConsumerModel) {
             return getConsumerKey(serviceModel);
@@ -146,27 +189,55 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 读取消费者键。结果取自 {@code String.valueOf(Integer.MAX_VALUE)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 消费者键
+     */
     private String getConsumerKey(URL url) {
         // Consumer's executor is sharing globally, key=Integer.MAX_VALUE
         return String.valueOf(Integer.MAX_VALUE);
     }
 
+    /**
+     * 读取最大值键。
+     *
+     * @param serviceModel 服务模型
+     * @return 消费者键
+     */
     private String getConsumerKey(ServiceModel serviceModel) {
         // Consumer's executor is sharing globally, key=Integer.MAX_VALUE
         return MAX_KEY;
     }
 
+    /**
+     * 读取提供者键。结果取自 {@code String.valueOf(url.getPort())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 提供者键
+     */
     protected String getProviderKey(URL url) {
         // Provider's executor is sharing by protocol.
         return String.valueOf(url.getPort());
     }
 
+    /**
+     * 读取提供者键。结果取自 {@code String.valueOf(url.getPort())}。
+     *
+     * @param providerModel 提供者模型
+     * @param url 本次操作使用的 URL
+     * @return 提供者键
+     */
     protected String getProviderKey(ProviderModel providerModel, URL url) {
         // Provider's executor is sharing by protocol.
         return String.valueOf(url.getPort());
     }
 
     /**
+     * 读取执行器键。
+     * {@code CONSUMER_SIDE.equalsIgnoreCase(url.getParameter(SIDE_KEY))} 成立时返回 {@code CONSUMER_SHARED_EXECUTOR_SERVICE_COMPONENT_KEY}。
+     *
      * Return the executor key based on the type (internal or biz) of the current service.
      *
      * @param url
@@ -179,6 +250,13 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return EXECUTOR_SERVICE_COMPONENT_KEY;
     }
 
+    /**
+     * 读取执行器键。
+     * {@code serviceModel instanceof ProviderModel} 成立时返回 {@code EXECUTOR_SERVICE_COMPONENT_KEY}。
+     *
+     * @param serviceModel 服务模型
+     * @return 执行器键
+     */
     private String getExecutorKey(ServiceModel serviceModel) {
         if (serviceModel instanceof ProviderModel) {
             return EXECUTOR_SERVICE_COMPONENT_KEY;
@@ -187,6 +265,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 创建执行器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected ExecutorService createExecutor(URL url) {
         return (ExecutorService) extensionAccessor
                 .getExtensionLoader(ThreadPool.class)
@@ -194,6 +277,12 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
                 .getExecutor(url);
     }
 
+    /**
+     * 读取执行器。执行器为空时返回 {@code frameworkExecutorRepository.getSharedExecutor()}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getExecutor(org.apache.dubbo.common.URL)
+     */
     @Override
     public ExecutorService getExecutor(URL url) {
         Map<String, ExecutorService> executors = data.get(getExecutorKey(url));
@@ -229,6 +318,13 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 读取执行器。执行器为空时返回 {@code frameworkExecutorRepository.getSharedExecutor()}。
+     *
+     * @param serviceModel 服务模型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getExecutor(org.apache.dubbo.rpc.model.ServiceModel,org.apache.dubbo.common.URL)
+     */
     @Override
     public ExecutorService getExecutor(ServiceModel serviceModel, URL url) {
         Map<String, ExecutorService> executors = data.get(getExecutorKey(serviceModel));
@@ -264,6 +360,13 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 相关处理委托给 {@code threadPoolExecutor.setCorePoolSize}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param executor 执行器
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#updateThreadpool
+     */
     @Override
     public void updateThreadpool(URL url, ExecutorService executor) {
         try {
@@ -291,6 +394,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 读取服务导出执行器。其中读取导出线程数量的步骤交给 {@code getExportThreadNum}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getServiceExportExecutor
+     */
     @Override
     public ScheduledExecutorService getServiceExportExecutor() {
         synchronized (LOCK) {
@@ -305,6 +413,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return serviceExportExecutor;
     }
 
+    /**
+     * 相关处理委托给 {@code serviceExportExecutor.isShutdown}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#shutdownServiceExportExecutor
+     */
     @Override
     public void shutdownServiceExportExecutor() {
         synchronized (LOCK) {
@@ -320,6 +433,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 内部调用 {@code getReferThreadNum}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getServiceReferExecutor
+     */
     @Override
     public ExecutorService getServiceReferExecutor() {
         synchronized (LOCK) {
@@ -334,6 +452,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return serviceReferExecutor;
     }
 
+    /**
+     * 相关处理委托给 {@code serviceReferExecutor.isShutdown}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#shutdownServiceReferExecutor
+     */
     @Override
     public void shutdownServiceReferExecutor() {
         synchronized (LOCK) {
@@ -348,6 +471,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 读取导出线程数量。相关处理委托给 {@code ApplicationModel.ofNullable}。
+     *
+     * @return 导出线程数量
+     */
     private Integer getExportThreadNum() {
         Integer threadNum = null;
         ApplicationModel applicationModel = ApplicationModel.ofNullable(this.applicationModel);
@@ -365,6 +493,12 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return threadNum;
     }
 
+    /**
+     * 读取导出线程数量。模块配置为空时返回 {@code null}。
+     *
+     * @param moduleModel 模块作用域模型
+     * @return 导出线程数量
+     */
     private Integer getExportThreadNum(ModuleModel moduleModel) {
         ModuleConfig moduleConfig = moduleModel.getConfigManager().getModule().orElse(null);
         if (moduleConfig == null) {
@@ -381,6 +515,9 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return threadNum;
     }
 
+    /**
+     * 相关处理委托给 {@code ApplicationModel.ofNullable}。
+     */
     private Integer getReferThreadNum() {
         Integer threadNum = null;
         ApplicationModel applicationModel = ApplicationModel.ofNullable(this.applicationModel);
@@ -398,6 +535,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return threadNum;
     }
 
+    /**
+     * 模块配置为空时返回 {@code null}。相关处理委托给 {@code moduleModel.getConfigManager}。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     private Integer getReferThreadNum(ModuleModel moduleModel) {
         ModuleConfig moduleConfig = moduleModel.getConfigManager().getModule().orElse(null);
         if (moduleConfig == null) {
@@ -414,6 +556,11 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         return threadNum;
     }
 
+    /**
+     * 内部调用 {@link #shutdownServiceExportExecutor}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#destroyAll
+     */
     @Override
     public void destroyAll() {
         logger.info("destroying application executor repository ..");
@@ -437,6 +584,12 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         data.clear();
     }
 
+    /**
+     * 相关处理委托给 {@code executorService.shutdownNow}。
+     *
+     * @param executorService 线程池
+     * @param name 名称
+     */
     private void shutdownExecutorService(ExecutorService executorService, String name) {
         try {
             executorService.shutdownNow();
@@ -446,66 +599,135 @@ public class DefaultExecutorRepository implements ExecutorRepository, ExtensionA
         }
     }
 
+    /**
+     * 将 {@code extensionAccessor} 保存到字段 {@code extensionAccessor}。
+     *
+     * @see org.apache.dubbo.common.extension.ExtensionAccessorAware#setExtensionAccessor
+     */
     @Override
     public void setExtensionAccessor(ExtensionAccessor extensionAccessor) {
         this.extensionAccessor = extensionAccessor;
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.nextScheduledExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#nextScheduledExecutor
+     */
     @Override
     public ScheduledExecutorService nextScheduledExecutor() {
         return frameworkExecutorRepository.nextScheduledExecutor();
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.nextExecutorExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#nextExecutorExecutor
+     */
     @Override
     public ExecutorService nextExecutorExecutor() {
         return frameworkExecutorRepository.nextExecutorExecutor();
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.getServiceDiscoveryAddressNotificationExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getServiceDiscoveryAddressNotificationExecutor
+     */
     @Override
     public ScheduledExecutorService getServiceDiscoveryAddressNotificationExecutor() {
         return frameworkExecutorRepository.getServiceDiscoveryAddressNotificationExecutor();
     }
 
+    /**
+     * 读取元数据重试执行器。
+     * 结果取自 {@code frameworkExecutorRepository.getMetadataRetryExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getMetadataRetryExecutor
+     */
     @Override
     public ScheduledExecutorService getMetadataRetryExecutor() {
         return frameworkExecutorRepository.getMetadataRetryExecutor();
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.getRegistryNotificationExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getRegistryNotificationExecutor
+     */
     @Override
     public ScheduledExecutorService getRegistryNotificationExecutor() {
         return frameworkExecutorRepository.getRegistryNotificationExecutor();
     }
 
+    /**
+     * 读取共享执行器。结果取自 {@code frameworkExecutorRepository.getSharedExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getSharedExecutor
+     */
     @Override
     public ExecutorService getSharedExecutor() {
         return frameworkExecutorRepository.getSharedExecutor();
     }
 
+    /**
+     * 读取共享定时调度执行器。
+     * 结果取自 {@code frameworkExecutorRepository.getSharedScheduledExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getSharedScheduledExecutor
+     */
     @Override
     public ScheduledExecutorService getSharedScheduledExecutor() {
         return frameworkExecutorRepository.getSharedScheduledExecutor();
     }
 
+    /**
+     * 读取池路由器执行器。
+     * 结果取自 {@code frameworkExecutorRepository.getPoolRouterExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getPoolRouterExecutor
+     */
     @Override
     public ExecutorService getPoolRouterExecutor() {
         return frameworkExecutorRepository.getPoolRouterExecutor();
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.getConnectivityScheduledExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getConnectivityScheduledExecutor
+     */
     @Override
     public ScheduledExecutorService getConnectivityScheduledExecutor() {
         return frameworkExecutorRepository.getConnectivityScheduledExecutor();
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.getCacheRefreshingScheduledExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getCacheRefreshingScheduledExecutor
+     */
     @Override
     public ScheduledExecutorService getCacheRefreshingScheduledExecutor() {
         return frameworkExecutorRepository.getCacheRefreshingScheduledExecutor();
     }
 
+    /**
+     * 结果取自 {@code frameworkExecutorRepository.getMappingRefreshingExecutor()}。
+     *
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getMappingRefreshingExecutor
+     */
     @Override
     public ExecutorService getMappingRefreshingExecutor() {
         return frameworkExecutorRepository.getMappingRefreshingExecutor();
     }
 
+    /**
+     * 读取执行器支持工具。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.manager.ExecutorRepository#getExecutorSupport
+     */
     @Override
     public ExecutorSupport getExecutorSupport(URL url) {
         if (executorSupport == null) {

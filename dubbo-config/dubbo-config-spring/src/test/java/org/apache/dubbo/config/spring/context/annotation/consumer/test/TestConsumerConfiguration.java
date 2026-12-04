@@ -28,6 +28,9 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
+ * 供Spring 容器中的服务配置测试使用的 {@code TestConsumerConfiguration}。
+ * 可从 {@code getAutowiredDemoService} 访问这个对象。
+ *
  * Test Consumer Configuration
  *
  * @since 2.5.7
@@ -37,8 +40,10 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 public class TestConsumerConfiguration {
 
+    /** 测试使用的远端URL。 */
     private static final String remoteURL = "dubbo://127.0.0.1:12345?version=2.5.7";
 
+    /** 由 {@code setDemoService} 更新，{@code getDemoService} 读取。 */
     @Reference(
             id = "demoService",
             version = "2.5.7",
@@ -47,30 +52,47 @@ public class TestConsumerConfiguration {
             filter = "mymock")
     private DemoService demoService;
 
+    /** 从测试用 Spring 容器注入的 {@code DemoService}。 */
     @Autowired
     @Qualifier("demoServiceImpl")
     private DemoService autowiredDemoService;
 
+    /** 从测试用 Spring 容器注入的 {@code DemoService}。 */
     @Autowired
     @Qualifier("demoService")
     private DemoService autowiredReferDemoService;
 
+    /**
+     * 返回字段 {@code autowiredDemoService}。
+     */
     public DemoService getAutowiredDemoService() {
         return autowiredDemoService;
     }
 
+    /**
+     * 返回字段 {@code autowiredReferDemoService}。
+     */
     public DemoService getAutowiredReferDemoService() {
         return autowiredReferDemoService;
     }
 
+    /**
+     * 返回字段 {@code demoService}。
+     */
     public DemoService getDemoService() {
         return demoService;
     }
 
+    /**
+     * 将 {@code demoService} 保存到字段 {@code demoService}。
+     */
     public void setDemoService(DemoService demoService) {
         this.demoService = demoService;
     }
 
+    /**
+     * 新建并返回 {@code Child}。
+     */
     @Bean
     public Child c() {
         return new Child();
@@ -78,27 +100,44 @@ public class TestConsumerConfiguration {
 
     public abstract static class Ancestor {
 
+        /** 由 {@code setDemoServiceFromAncestor} 更新，{@code getDemoServiceFromAncestor} 读取。 */
         @DubboReference(version = "2.5.7", url = remoteURL, filter = "mymock", application = "dubbo-demo-application")
         private DemoService demoServiceFromAncestor;
 
+        /**
+         * 返回字段 {@code demoServiceFromAncestor}。
+         */
         public DemoService getDemoServiceFromAncestor() {
             return demoServiceFromAncestor;
         }
 
+        /**
+         * 将 {@code demoServiceFromAncestor} 保存到字段 {@code demoServiceFromAncestor}。
+         */
         public void setDemoServiceFromAncestor(DemoService demoServiceFromAncestor) {
             this.demoServiceFromAncestor = demoServiceFromAncestor;
         }
     }
 
+    /**
+     * 测试使用的 {@code Child}，以 {@link org.apache.dubbo.config.spring.context.annotation.consumer.test.TestConsumerConfiguration.Ancestor} 作为协作契约。
+     */
     public static class Child extends Ancestor {
 
+        /** 由 {@code setDemoServiceFromChild} 更新，{@code getDemoServiceFromChild} 读取。 */
         @Reference(version = "2.5.7", url = remoteURL, filter = "mymock", application = "dubbo-demo-application")
         private DemoService demoServiceFromChild;
 
+        /**
+         * 返回字段 {@code demoServiceFromChild}。
+         */
         public DemoService getDemoServiceFromChild() {
             return demoServiceFromChild;
         }
 
+        /**
+         * 将 {@code demoServiceFromChild} 保存到字段 {@code demoServiceFromChild}。
+         */
         public void setDemoServiceFromChild(DemoService demoServiceFromChild) {
             this.demoServiceFromChild = demoServiceFromChild;
         }

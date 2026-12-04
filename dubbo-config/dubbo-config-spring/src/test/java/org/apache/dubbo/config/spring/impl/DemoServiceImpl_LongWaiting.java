@@ -20,10 +20,17 @@ import org.apache.dubbo.config.spring.api.Box;
 import org.apache.dubbo.config.spring.api.DemoService;
 
 /**
+ * 测试使用的 {@code DemoServiceImpl_LongWaiting}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ *
  * DemoServiceImpl
  */
 public class DemoServiceImpl_LongWaiting implements DemoService {
 
+    /**
+     * 相关处理委托给 {@code Thread.sleep}。
+     *
+     * @param name 名称
+     */
     public String sayName(String name) {
         try {
             Thread.sleep(100 * 1000);
@@ -33,6 +40,9 @@ public class DemoServiceImpl_LongWaiting implements DemoService {
         return "say:" + name;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     public Box getBox() {
         return null;
     }

@@ -35,10 +35,17 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * {@link org.apache.dubbo.config.spring.extension.SpringExtensionInjector} 的测试。
+ * 可从 {@code testSpringInjector} 查看测试输入和断言。
+ */
 @EnableDubbo(scanBasePackages = "")
 @Configuration
 class SpringExtensionInjectorTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         DubboBootstrap.reset();
@@ -47,12 +54,18 @@ class SpringExtensionInjectorTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本例涉及 {@code context.close}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testSpringInjector() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
@@ -89,21 +102,33 @@ class SpringExtensionInjectorTest {
         }
     }
 
+    /**
+     * 新建并返回 {@code DemoServiceImpl}。
+     */
     @Bean("bean1")
     public DemoService bean1() {
         return new DemoServiceImpl();
     }
 
+    /**
+     * 新建并返回 {@code DemoServiceImpl}。
+     */
     @Bean("bean2")
     public DemoService bean2() {
         return new DemoServiceImpl();
     }
 
+    /**
+     * 新建并返回 {@code HelloServiceImpl}。
+     */
     @Bean("hello")
     public HelloService helloService() {
         return new HelloServiceImpl();
     }
 
+    /**
+     * 新建并返回 {@code ApplicationConfig}。
+     */
     @Bean
     public ApplicationConfig applicationConfig() {
         return new ApplicationConfig("test-app");

@@ -25,17 +25,40 @@ import org.apache.dubbo.rpc.RpcException;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 
+/**
+ * 测试使用的 {@code LogFilter}，以 {@link org.apache.dubbo.rpc.Filter} 作为协作契约。
+ */
 @Activate(group = CONSUMER, value = "log")
 public class LogFilter implements Filter, Filter.Listener {
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {}
 }

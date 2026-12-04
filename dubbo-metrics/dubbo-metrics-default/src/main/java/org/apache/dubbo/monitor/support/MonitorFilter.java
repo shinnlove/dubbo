@@ -59,37 +59,57 @@ import static org.apache.dubbo.rpc.Constants.INPUT_KEY;
 import static org.apache.dubbo.rpc.Constants.OUTPUT_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code monitor} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责调用监控。
+ *
  * MonitorFilter. (SPI, Singleton, ThreadSafe)
  */
 @Deprecated
 @Activate(group = {PROVIDER})
 public class MonitorFilter implements Filter, Filter.Listener {
 
+    /** 记录 MonitorFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MonitorFilter.class);
+
+    /** 字符串常量，取值为 {@code "monitor_filter_start_time"}。 */
     private static final String MONITOR_FILTER_START_TIME = "monitor_filter_start_time";
+
+    /** 字符串常量，取值为 {@code "monitor_remote_host_store"}。 */
     private static final String MONITOR_REMOTE_HOST_STORE = "monitor_remote_host_store";
 
     /**
+     * {@code concurrents}的索引，映射类型为 {@code ConcurrentMap<String, AtomicInteger>}。
+     *
      * The Concurrent counter
      */
     private final ConcurrentMap<String, AtomicInteger> concurrents = new ConcurrentHashMap<>();
 
     /**
+     * 监控器工厂。由 {@link #setMonitorFactory} 更新的状态。
+     *
      * The MonitorFactory
      */
     private MonitorFactory monitorFactory;
 
+    /**
+     * 设置监控器工厂。
+     *
+     * @param monitorFactory 监控器工厂
+     */
     public void setMonitorFactory(MonitorFactory monitorFactory) {
         this.monitorFactory = monitorFactory;
     }
 
     /**
+     * 内部调用 {@link #getConcurrent}。
+     *
      * The invocation interceptor,it will collect the invoke data about this invocation and send it to monitor center
      *
      * @param invoker    service
      * @param invocation invocation.
      * @return {@link Result} the invoke result
      * @throws RpcException
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
      */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
@@ -110,6 +130,8 @@ public class MonitorFilter implements Filter, Filter.Listener {
     }
 
     /**
+     * 相关处理委托给 {@code invoker.getInterface}。
+     *
      * concurrent counter
      *
      * @param invoker
@@ -121,6 +143,13 @@ public class MonitorFilter implements Filter, Filter.Listener {
         return ConcurrentHashMapUtils.computeIfAbsent(concurrents, key, k -> new AtomicInteger());
     }
 
+    /**
+     * 处理响应。内部调用 {@link #collect}。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result result, Invoker<?> invoker, Invocation invocation) {
         if (invoker.getUrl().hasAttribute(MONITOR_KEY)) {
@@ -139,6 +168,12 @@ public class MonitorFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 处理错误。内部调用 {@link #collect}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         if (invoker.getUrl().hasAttribute(MONITOR_KEY)) {
@@ -152,6 +187,8 @@ public class MonitorFilter implements Filter, Filter.Listener {
     }
 
     /**
+     * 内部调用 {@link #createStatisticsUrl}。
+     *
      * The collector logic, it will be handled by the default monitor
      *
      * @param invoker
@@ -185,6 +222,8 @@ public class MonitorFilter implements Filter, Filter.Listener {
     }
 
     /**
+     * 内部调用 {@link #getConcurrent}。
+     *
      * Create statistics url
      *
      * @param invoker

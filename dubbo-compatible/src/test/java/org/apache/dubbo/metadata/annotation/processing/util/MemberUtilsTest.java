@@ -44,28 +44,43 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code MemberUtils} 的测试。可从 {@code testIsPublicNonStatic} 查看测试输入和断言。
+ *
  * {@link MemberUtils} Test
  *
  * @since 2.7.6
  */
 class MemberUtilsTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private TypeElement testType;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {}
 
+    /**
+     * 将 {@code getType(TestServiceImpl.class)} 保存到字段 {@code testType}。
+     */
     @Override
     protected void beforeEach() {
         testType = getType(TestServiceImpl.class);
     }
 
+    /**
+     * 验证 {@code isPublicNonStatic(null)} 为假。
+     */
     @Test
     void testIsPublicNonStatic() {
         assertFalse(isPublicNonStatic(null));
         methodsIn(getDeclaredMembers(testType.asType())).forEach(method -> assertTrue(isPublicNonStatic(method)));
     }
 
+    /**
+     * 验证 {@code hasModifiers(fields.get(0), PRIVATE)} 为真。
+     */
     @Test
     void testHasModifiers() {
         assertFalse(hasModifiers(null));
@@ -74,6 +89,9 @@ class MemberUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(hasModifiers(fields.get(0), PRIVATE));
     }
 
+    /**
+     * 核对 {@code fields.get(10).getSimpleName().toString()} 的结果，预期为 {@code "z"}。
+     */
     @Test
     void testDeclaredMembers() {
         TypeElement type = getType(Model.class);
@@ -104,6 +122,9 @@ class MemberUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals("z", fields.get(10).getSimpleName().toString());
     }
 
+    /**
+     * 验证 {@code matchParameterTypes(method.getParameters(), "java.lang.Object")} 为假。
+     */
     @Test
     void testMatchParameterTypes() {
         ExecutableElement method = findMethod(testType, "echo", "java.lang.String");

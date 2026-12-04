@@ -28,8 +28,14 @@ import java.util.concurrent.ExecutionException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code RpcContext} 的测试。可从 {@code testSetFuture} 查看测试输入和断言。
+ */
 class RpcContextTest {
 
+    /**
+     * 验证{@code RpcContext.getServerContext()} 与 {@code serverRpcContext} 取值不同。
+     */
     @Test
     void testGetContext() {
 
@@ -49,6 +55,9 @@ class RpcContextTest {
         Assertions.assertNotEquals(serverRpcContext, RpcContext.getServerContext());
     }
 
+    /**
+     * 核对 {@code context.getLocalHostName()} 的结果，预期为 {@code "127.0.0.1"}。
+     */
     @Test
     void testAddress() {
         RpcContext context = RpcContext.getServiceContext();
@@ -68,6 +77,9 @@ class RpcContextTest {
         Assertions.assertEquals("127.0.0.1", context.getLocalHostName());
     }
 
+    /**
+     * 验证 {@code context.isProviderSide()} 为假。
+     */
     @Test
     void testCheckSide() {
 
@@ -85,6 +97,9 @@ class RpcContextTest {
         Assertions.assertFalse(context.isProviderSide());
     }
 
+    /**
+     * 验证 {@code context.getAttachment("_11")} 为空。
+     */
     @Test
     void testAttachments() {
 
@@ -113,6 +128,9 @@ class RpcContextTest {
         Assertions.assertNull(context.getAttachment("_11"));
     }
 
+    /**
+     * 验证 {@code context.get("_11")} 为空。
+     */
     @Test
     void testObject() {
 
@@ -143,6 +161,9 @@ class RpcContextTest {
         RpcContext.removeContext();
     }
 
+    /**
+     * 验证 {@code rpcContext.isAsyncStarted()} 为真。
+     */
     @Test
     void testAsync() {
 
@@ -161,6 +182,9 @@ class RpcContextTest {
         RpcContext.removeContext();
     }
 
+    /**
+     * 核对 {@code rpcFuture.join()} 的结果，预期为 {@code "mock success"}。
+     */
     @Test
     void testAsyncCall() {
         CompletableFuture<String> rpcFuture = RpcContext.getClientAttachment().asyncCall(() -> {
@@ -180,6 +204,9 @@ class RpcContextTest {
         Assertions.assertEquals("mock success", rpcFuture.join());
     }
 
+    /**
+     * 核对 {@code rpcContext.getObjectAttachments()} 的结果，预期为 {@code map}。
+     */
     @Test
     void testObjectAttachment() {
         RpcContext rpcContext = RpcContext.getClientAttachment();
@@ -204,6 +231,9 @@ class RpcContextTest {
         Assertions.assertEquals(map, rpcContext.getObjectAttachments());
     }
 
+    /**
+     * 核对 {@code returned} 的结果，预期为 {@code value}。
+     */
     @Test
     public void say() {
         final String key = "user-attachment";
@@ -217,6 +247,9 @@ class RpcContextTest {
     @Test
     void testRestore() {}
 
+    /**
+     * 核对 {@code objectMap1.get("key_8")} 的结果，预期为 {@code "value_8"}。
+     */
     @Test
     public void testRpcServerContextAttachment() {
         RpcContextAttachment attachment = RpcContext.getServerContext();
@@ -263,6 +296,9 @@ class RpcContextTest {
         attachment.clearAttachments();
     }
 
+    /**
+     * 核对 {@code attachment.getAttachment("key_3")} 的结果，预期为 {@code null}。
+     */
     @Test
     public void testRpcServerContextClearAttachment() {
         RpcServerContextAttachment attachment = new RpcServerContextAttachment();
@@ -283,6 +319,9 @@ class RpcContextTest {
         Assertions.assertEquals(null, attachment.getAttachment("key_3"));
     }
 
+    /**
+     * 验证 {@code attachment.stopAsync()} 为真。
+     */
     @Test
     public void testAsyncContext() {
         RpcServerContextAttachment attachment = new RpcServerContextAttachment();
@@ -294,6 +333,9 @@ class RpcContextTest {
         Assertions.assertTrue(attachment.stopAsync());
     }
 
+    /**
+     * 核对 {@code objectAttachmentMap.remove(new Object())} 的结果，预期为 {@code null}。
+     */
     @Test
     public void testObjectAttachmentMap() {
         RpcServerContextAttachment attachment = new RpcServerContextAttachment();
@@ -324,6 +366,9 @@ class RpcContextTest {
         objectAttachmentMap.clear();
     }
 
+    /**
+     * 核对 {@code objectAttachmentMap.isEmpty()} 的结果，预期为 {@code true}。
+     */
     @Test
     public void testClearAttachmentMap() {
         RpcServerContextAttachment attachment = new RpcServerContextAttachment();

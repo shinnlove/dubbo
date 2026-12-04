@@ -20,7 +20,13 @@ import org.apache.dubbo.common.utils.StringUtils;
 import org.apache.dubbo.qos.api.CommandContext;
 import org.apache.dubbo.qos.command.CommandContextFactory;
 
+/**
+ * QoS 管理命令中的解码器。处理入口为 {@code decode}。
+ */
 public class TelnetCommandDecoder {
+    /**
+     * 内部调用 {@link #reBuildInvokeCmdArgs}。
+     */
     public static final CommandContext decode(String str) {
         CommandContext commandContext = null;
         if (!StringUtils.isBlank(str)) {
@@ -41,6 +47,9 @@ public class TelnetCommandDecoder {
         return commandContext;
     }
 
+    /**
+     * 相关处理委托给 {@code cmd.substring}。
+     */
     private static String[] reBuildInvokeCmdArgs(String cmd) {
         return new String[] {cmd.substring(cmd.indexOf(" ") + 1).trim()};
     }

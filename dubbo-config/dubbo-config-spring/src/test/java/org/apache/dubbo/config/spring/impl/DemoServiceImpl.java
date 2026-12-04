@@ -19,22 +19,44 @@ package org.apache.dubbo.config.spring.impl;
 import org.apache.dubbo.config.spring.api.Box;
 import org.apache.dubbo.config.spring.api.DemoService;
 
+/**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ */
 public class DemoServiceImpl implements DemoService {
 
+    /** 由 {@link #setPrefix} 更新，{@link #getPrefix} 读取。 */
     private String prefix = "say:";
 
+    /**
+     * 返回路径中使用 {@code prefix + name} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayName(String name) {
         return prefix + name;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     public Box getBox() {
         return null;
     }
 
+    /**
+     * 读取前缀。
+     *
+     * @return 前缀
+     */
     public String getPrefix() {
         return prefix;
     }
 
+    /**
+     * 设置前缀。
+     *
+     * @param prefix 前缀
+     */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }

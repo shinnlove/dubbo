@@ -27,18 +27,36 @@ import java.util.regex.Pattern;
 
 import static org.apache.dubbo.common.utils.StringUtils.isNotEmpty;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code string-to-duration} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ */
 public class StringToDurationConverter implements StringConverter<Duration> {
 
+    /**
+     * 相关处理委托给 {@code DurationStyle.detectAndParse}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public Duration convert(String source) {
         return isNotEmpty(source) ? DurationStyle.detectAndParse(source) : null;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return NORMAL_PRIORITY + 10;
     }
 
+    /**
+     * 配置值类型转换使用的枚举。可选值包括 {@code SIMPLE}、{@code ISO8601}。
+     */
     enum DurationStyle {
 
         /**
@@ -75,21 +93,40 @@ public class StringToDurationConverter implements StringConverter<Duration> {
             }
         };
 
+        /** 模式。 */
         private final Pattern pattern;
 
+        /**
+         * 使用模式 创建 {@code DurationStyle}。
+         *
+         * @param pattern 模式
+         */
         DurationStyle(String pattern) {
             this.pattern = Pattern.compile(pattern);
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code this.pattern.matcher(value).matches()}。
+         *
+         * @param value 值
+         * @return 条件是否成立
+         */
         protected final boolean matches(String value) {
             return this.pattern.matcher(value).matches();
         }
 
+        /**
+         * 结果取自 {@code this.pattern.matcher(value)}。
+         *
+         * @param value 值
+         */
         protected final Matcher matcher(String value) {
             return this.pattern.matcher(value);
         }
 
         /**
+         * 结果取自 {@code parse(value, null)}。
+         *
          * Parse the given value to a duration.
          *
          * @param value the value to parse
@@ -100,6 +137,8 @@ public class StringToDurationConverter implements StringConverter<Duration> {
         }
 
         /**
+         * 实现 {@code parse} 时以值、{@code unit}为输入，返回 {@code Duration} 类型的结果。
+         *
          * Parse the given value to a duration.
          *
          * @param value the value to parse
@@ -110,6 +149,8 @@ public class StringToDurationConverter implements StringConverter<Duration> {
         public abstract Duration parse(String value, ChronoUnit unit);
 
         /**
+         * 结果取自 {@code detectAndParse(value, null)}。
+         *
          * Detect the style then parse the value to return a duration.
          *
          * @param value the value to parse
@@ -122,6 +163,8 @@ public class StringToDurationConverter implements StringConverter<Duration> {
         }
 
         /**
+         * 结果取自 {@code detect(value).parse(value, unit)}。
+         *
          * Detect the style then parse the value to return a duration.
          *
          * @param value the value to parse
@@ -136,6 +179,8 @@ public class StringToDurationConverter implements StringConverter<Duration> {
         }
 
         /**
+         * 相关处理委托给 {@code candidate.matches}。
+         *
          * Detect the style from the given source value.
          *
          * @param value the source value
@@ -153,6 +198,9 @@ public class StringToDurationConverter implements StringConverter<Duration> {
         }
 
         /**
+         * 配置值类型转换使用的枚举。
+         * 可选值包括 {@code NANOS}、{@code MICROS}、{@code MILLIS}、{@code SECONDS}。
+         *
          * Time Unit that support.
          */
         enum TimeUnit {
@@ -194,24 +242,44 @@ public class StringToDurationConverter implements StringConverter<Duration> {
 
             private final ChronoUnit chronoUnit;
 
+            /** 后缀。 */
             private final String suffix;
 
+            /** 长整型值。 */
             private final Function<Duration, Long> longValue;
 
+            /**
+             * 构造时保存{@code chronoUnit}、后缀、长整型值。
+             *
+             * @param suffix 后缀
+             */
             TimeUnit(ChronoUnit chronoUnit, String suffix, Function<Duration, Long> toUnit) {
                 this.chronoUnit = chronoUnit;
                 this.suffix = suffix;
                 this.longValue = toUnit;
             }
 
+            /**
+             * 结果取自 {@code Duration.of(Long.parseLong(value), this.chronoUnit)}。
+             *
+             * @param value 值
+             */
             public Duration parse(String value) {
                 return Duration.of(Long.parseLong(value), this.chronoUnit);
             }
 
+            /**
+             * 结果取自 {@code this.longValue.apply(value)}。
+             *
+             * @param value 值
+             */
             public long longValue(Duration value) {
                 return this.longValue.apply(value);
             }
 
+            /**
+             * {@code chronoUnit}为空时返回 {@code TimeUnit.MILLIS}。
+             */
             public static TimeUnit fromChronoUnit(ChronoUnit chronoUnit) {
                 if (chronoUnit == null) {
                     return TimeUnit.MILLIS;
@@ -224,6 +292,11 @@ public class StringToDurationConverter implements StringConverter<Duration> {
                 throw new IllegalArgumentException("Unknown unit " + chronoUnit);
             }
 
+            /**
+             * 相关处理委托给 {@code candidate.suffix.equalsIgnoreCase}。
+             *
+             * @param suffix 后缀
+             */
             public static TimeUnit fromSuffix(String suffix) {
                 for (TimeUnit candidate : values()) {
                     if (candidate.suffix.equalsIgnoreCase(suffix)) {

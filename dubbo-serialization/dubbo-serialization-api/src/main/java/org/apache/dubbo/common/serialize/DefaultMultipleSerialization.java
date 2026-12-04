@@ -22,8 +22,20 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.common.serialize.MultipleSerialization}。
+ * 所在模块负责对象序列化。
+ */
 public class DefaultMultipleSerialization implements MultipleSerialization {
 
+    /**
+     * 内部调用 {@link #convertHessian}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param serializeType 序列化类型
+     * @param obj 对象
+     * @see org.apache.dubbo.common.serialize.MultipleSerialization#serialize
+     */
     @Override
     public void serialize(URL url, String serializeType, Class<?> clz, Object obj, OutputStream os) throws IOException {
         serializeType = convertHessian(serializeType);
@@ -35,6 +47,13 @@ public class DefaultMultipleSerialization implements MultipleSerialization {
         serialize.flushBuffer();
     }
 
+    /**
+     * 内部调用 {@link #convertHessian}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param serializeType 序列化类型
+     * @see org.apache.dubbo.common.serialize.MultipleSerialization#deserialize
+     */
     @Override
     public Object deserialize(URL url, String serializeType, Class<?> clz, InputStream os)
             throws IOException, ClassNotFoundException {
@@ -46,6 +65,9 @@ public class DefaultMultipleSerialization implements MultipleSerialization {
         return in.readObject(clz);
     }
 
+    /**
+     * {@code ser.equals("hessian4")} 成立时返回 {@code "hessian2"}。
+     */
     private String convertHessian(String ser) {
         if (ser.equals("hessian4")) {
             return "hessian2";

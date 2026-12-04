@@ -46,12 +46,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.remoting.transport.netty4.ssl.ServerTlsHandshakeExecutor} 的测试。
+ * 可从 {@code runsTasksOffThreadAndRejectsWhenQueueIsFull} 查看测试输入和断言。
+ *
  * Verifies the executor passed to Netty for TLS delegated tasks.
  *
  * @date 2026/11/29
  */
 class ServerTlsHandshakeExecutorTest {
 
+    /**
+     * 本例涉及 {@code queued.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void runsTasksOffThreadAndRejectsWhenQueueIsFull() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -100,6 +106,9 @@ class ServerTlsHandshakeExecutorTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void usesInlineNettyHandlerWhenOffloadIsDisabled() {
         FrameworkModel framework = new FrameworkModel();

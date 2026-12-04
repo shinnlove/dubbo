@@ -40,7 +40,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.diagnostics.DiagnosticRecorder} 的测试。
+ * 可从 {@code automaticallyArchivesATimeoutForTheConfiguredService} 查看测试输入和断言。
+ */
 class DiagnosticRecorderTest {
+    /**
+     * 验证 {@code Files.exists(file.resolveSibling(file.getFileName() + ".part"))} 为假。
+     *
+     * @param directory 调用目录
+     */
     @Test
     void automaticallyArchivesATimeoutForTheConfiguredService(@TempDir Path directory) throws Exception {
         DiagnosticRecorder recorder = new DiagnosticRecorder();
@@ -65,6 +74,9 @@ class DiagnosticRecorderTest {
         assertFalse(Files.exists(file.resolveSibling(file.getFileName() + ".part")));
     }
 
+    /**
+     * 验证 {@code (long) snapshot.get("evicted") > 0} 为真。
+     */
     @Test
     void boundsEventsStatesAndBytesIndependently() {
         DiagnosticRecorder recorder = new DiagnosticRecorder();
@@ -84,6 +96,9 @@ class DiagnosticRecorderTest {
         assertTrue((long) snapshot.get("evicted") > 0);
     }
 
+    /**
+     * 核对 {@code snapshot.get("expired")} 的结果，预期为 {@code 1L}。
+     */
     @Test
     void expiresHistoryWithoutExpiringUnchangedCurrentState() {
         AtomicLong clock = new AtomicLong();
@@ -98,6 +113,9 @@ class DiagnosticRecorderTest {
         assertEquals(1L, snapshot.get("expired"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code UnsupportedOperationException.class} 对应的异常。
+     */
     @Test
     void copiesAndRedactsDetailsWithoutInvokingUserCode() {
         DiagnosticRecorder recorder = new DiagnosticRecorder();
@@ -120,6 +138,9 @@ class DiagnosticRecorderTest {
         assertThrows(UnsupportedOperationException.class, () -> event.put("reason", "changed"));
     }
 
+    /**
+     * 核对 {@code first.get("hasMoreStates")} 的结果，预期为 {@code true}。
+     */
     @Test
     void paginatesEventsAndStatesWithSeparateCursors() {
         DiagnosticRecorder recorder = new DiagnosticRecorder();
@@ -138,6 +159,9 @@ class DiagnosticRecorderTest {
         assertTrue((long) records(second, "states").get(0).get("sequence") > (long) first.get("nextStateSequence"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void detailedCaptureExpiresAndRestrictsMethods() {
         AtomicLong clock = new AtomicLong();
@@ -152,6 +176,9 @@ class DiagnosticRecorderTest {
         assertThrows(IllegalArgumentException.class, () -> recorder.enableDetailed("OrderService", null, 3601));
     }
 
+    /**
+     * 验证 {@code events.size() <= 256} 为真。
+     */
     @Test
     void concurrentWritersKeepOrderedBoundedSnapshots() {
         DiagnosticRecorder recorder = new DiagnosticRecorder();
@@ -173,6 +200,9 @@ class DiagnosticRecorderTest {
         assertTrue(events.size() <= 256);
     }
 
+    /**
+     * 本用例执行 {@code first.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void applicationStoresAreIsolatedAndDestroyedWithTheirOwner() {
         FrameworkModel framework = new FrameworkModel();
@@ -194,6 +224,9 @@ class DiagnosticRecorderTest {
         }
     }
 
+    /**
+     * 验证 {@code records(recorder.snapshot(null, null, 0, 10), "events").isEmpty()} 为真。
+     */
     @Test
     void disablingClearsEvidenceAndInvalidLimitsUseDefaults() {
         DiagnosticRecorder recorder = new DiagnosticRecorder();
@@ -204,6 +237,11 @@ class DiagnosticRecorderTest {
         assertTrue(records(recorder.snapshot(null, null, 0, 10), "events").isEmpty());
     }
 
+    /**
+     * 返回路径中使用 {@code (List<Map<String, Object>>) snapshot.get(key)} 作为结果。
+     *
+     * @param key 键
+     */
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> records(Map<String, Object> snapshot, String key) {
         return (List<Map<String, Object>>) snapshot.get(key);

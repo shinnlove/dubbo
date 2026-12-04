@@ -46,16 +46,35 @@ import io.netty.util.concurrent.GenericFutureListener;
 
 import static org.apache.dubbo.remoting.http3.netty4.Constants.PIPELINE_CONFIGURATOR_KEY;
 
+/**
+ * Netty 4 传输中的 {@code NettyHttp3ConnectionClient}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient} 的约定。
+ */
 public final class NettyHttp3ConnectionClient extends AbstractNettyConnectionClient {
 
     private Consumer<ChannelPipeline> pipelineConfigurator;
+
+    /** 由 {@link #initConnectionClient} 更新的状态。 */
     private AtomicReference<io.netty.channel.Channel> datagramChannel;
+
+    /** 启动。 */
     private QuicChannelBootstrap bootstrap;
 
+    /**
+     * 将 {@code url, handler} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyHttp3ConnectionClient(URL url, ChannelHandler handler) throws RemotingException {
         super(url, handler);
     }
 
+    /**
+     * 初始化连接客户端。相关处理委托给 {@code super.initConnectionClient}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#initConnectionClient
+     */
     @Override
     @SuppressWarnings("unchecked")
     protected void initConnectionClient() {
@@ -65,6 +84,11 @@ public final class NettyHttp3ConnectionClient extends AbstractNettyConnectionCli
         Objects.requireNonNull(pipelineConfigurator, "pipelineConfigurator should be set");
     }
 
+    /**
+     * 初始化启动。内部调用 {@link #getConnectAddress}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#initBootstrap
+     */
     @Override
     protected void initBootstrap() throws Exception {
         URL url = getUrl();
@@ -103,6 +127,11 @@ public final class NettyHttp3ConnectionClient extends AbstractNettyConnectionCli
                 .remoteAddress(getConnectAddress());
     }
 
+    /**
+     * 通道为空时返回 {@code null}。内部调用 {@link #getNettyDatagramChannel}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#performConnect
+     */
     @Override
     protected ChannelFuture performConnect() {
         Channel channel = getNettyDatagramChannel();
@@ -122,11 +151,16 @@ public final class NettyHttp3ConnectionClient extends AbstractNettyConnectionCli
     }
 
     /**
+     * {@code NetUtils.isLocalHost(host)} 成立时返回 {@code getUrl().toInetSocketAddress()}。
+     * 相关处理委托给 {@code NetUtils.isLocalHost}。
+     *
      * Override this method to preserve the configured loopback address.
      * The superclass implementation may rewrite it to a non-loopback local IP,
      * potentially causing a peer-address mismatch on multi-homed hosts.
      * QUIC requires the peer's IP address to remain stable until the handshake
      * is confirmed.
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#getConnectAddress
      */
     @Override
     public InetSocketAddress getConnectAddress() {
@@ -137,6 +171,11 @@ public final class NettyHttp3ConnectionClient extends AbstractNettyConnectionCli
         return super.getConnectAddress();
     }
 
+    /**
+     * 内部调用 {@link #getNettyDatagramChannel}。
+     *
+     * @see org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient#performClose
+     */
     @Override
     protected void performClose() {
         super.performClose();
@@ -147,6 +186,9 @@ public final class NettyHttp3ConnectionClient extends AbstractNettyConnectionCli
         datagramChannel.set(null);
     }
 
+    /**
+     * 结果取自 {@code datagramChannel.get()}。
+     */
     private io.netty.channel.Channel getNettyDatagramChannel() {
         return datagramChannel.get();
     }

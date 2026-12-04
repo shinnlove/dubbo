@@ -16,8 +16,16 @@
  */
 package org.apache.dubbo.rpc.protocol.tri;
 
+/**
+ * Triple 协议调用中的 {@code ClassLoadUtil}。可从 {@code switchContextLoader} 查看具体处理。
+ */
 public class ClassLoadUtil {
 
+    /**
+     * 相关处理委托给 {@code Thread.currentThread}。
+     *
+     * @param loader 加载器
+     */
     public static void switchContextLoader(ClassLoader loader) {
         try {
             if (loader != null && loader != Thread.currentThread().getContextClassLoader()) {

@@ -17,6 +17,9 @@
 package org.apache.dubbo.common.stream;
 
 /**
+ * Dubbo 公共组件的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.CallStreamObserver} 的约定。
+ *
  * A server-side extension of {@link CallStreamObserver} that provides flow control capabilities
  * for outbound response streams. This interface mirrors gRPC's
  * {@code io.grpc.stub.ServerCallStreamObserver} for compatibility.
@@ -79,6 +82,9 @@ package org.apache.dubbo.common.stream;
  */
 public interface ServerCallStreamObserver<RespT> extends CallStreamObserver<RespT> {
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code disableAutoFlowControl()}。
+     */
     default void disableAutoRequest() {
         disableAutoFlowControl();
     }

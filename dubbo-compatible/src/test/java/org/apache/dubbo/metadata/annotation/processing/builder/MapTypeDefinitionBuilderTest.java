@@ -37,29 +37,44 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.MapTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link MapTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class MapTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private MapTypeDefinitionBuilder builder;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement stringsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement colorsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement primitiveTypeModelsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement modelsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement modelArraysField;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(MapTypeModel.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(MapTypeModel.class);
     }
 
+    /**
+     * 相关处理委托给 {@code stringsField.getSimpleName}。
+     */
     @Override
     protected void beforeEach() {
         builder = new MapTypeDefinitionBuilder();
@@ -78,6 +93,9 @@ class MapTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
         assertEquals("modelArrays", modelArraysField.getSimpleName().toString());
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, modelArraysField.asType())} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(builder.accept(processingEnv, stringsField.asType()));
@@ -131,6 +149,9 @@ class MapTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
                 builder);
     }
 
+    /**
+     * 相关处理委托给 {@code TypeDefinitionBuilder.build}。
+     */
     static void buildAndAssertTypeDefinition(
             ProcessingEnvironment processingEnv,
             VariableElement field,

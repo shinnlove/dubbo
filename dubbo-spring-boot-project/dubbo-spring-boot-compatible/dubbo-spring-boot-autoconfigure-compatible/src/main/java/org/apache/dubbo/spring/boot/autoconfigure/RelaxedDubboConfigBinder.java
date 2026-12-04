@@ -25,12 +25,22 @@ import org.springframework.beans.MutablePropertyValues;
 import org.springframework.boot.bind.RelaxedDataBinder;
 
 /**
+ * Spring Boot 集成中的 {@code RelaxedDubboConfigBinder}。
+ * 承接 {@link org.apache.dubbo.config.spring.context.config.ConfigurationBeanBinder} 的约定。
+ *
  * Spring Boot Relaxed {@link DubboConfigBinder} implementation
  *
  * @since 2.7.0
  */
 class RelaxedDubboConfigBinder implements ConfigurationBeanBinder {
 
+    /**
+     * 相关处理委托给 {@code relaxedDataBinder.setIgnoreInvalidFields}。
+     *
+     * @param configurationProperties 配置属性集合
+     * @param configurationBean 配置Bean对象
+     * @see org.apache.dubbo.config.spring.context.config.ConfigurationBeanBinder#bind
+     */
     @Override
     public void bind(
             Map<String, Object> configurationProperties,

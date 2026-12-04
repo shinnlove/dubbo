@@ -16,14 +16,21 @@
  */
 package org.apache.dubbo.rpc.model;
 
+/**
+ * 服务运行时模型使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface ModelConstants {
 
+    /** 字符串常量，取值为 {@code "deployer"}。 */
     String DEPLOYER = "deployer";
 
     /**
+     * 字符串常量，取值为 {@code "keepRunningOnSpringClosed"}。
+     *
      * Keep Dubbo running when spring is stopped
      */
     String KEEP_RUNNING_ON_SPRING_CLOSED = "keepRunningOnSpringClosed";
 
+    /** 参数键，取值为 {@code "dubbo.module.keepRunningOnSpringClosed"}。 */
     String KEEP_RUNNING_ON_SPRING_CLOSED_KEY = "dubbo.module.keepRunningOnSpringClosed";
 }

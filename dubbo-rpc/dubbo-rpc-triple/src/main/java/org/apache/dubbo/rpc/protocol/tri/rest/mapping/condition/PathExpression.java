@@ -26,36 +26,79 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 保存REST 请求到处理方法的映射所需的路径、{@code segments}。相关操作从 {@code parse} 进入。
+ */
 public final class PathExpression implements Comparable<PathExpression> {
 
+    /** 路径。保存 {@link #getPath} 返回的值。 */
     private final String path;
+
+    /** 保存 {@link #getSegments} 返回的值。 */
     private final PathSegment[] segments;
 
+    /**
+     * 构造时保存路径、{@code segments}。
+     *
+     * @param path 路径
+     */
     private PathExpression(String path, PathSegment[] segments) {
         this.path = path;
         this.segments = segments;
     }
 
+    /**
+     * 新建并返回 {@code PathExpression}。
+     *
+     * @param path 路径
+     */
     public static PathExpression parse(@Nonnull String path) {
         return new PathExpression(path, PathParser.parse(path));
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code value != null && parse(path).match(value) != null}。
+     *
+     * @param path 路径
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean match(@Nonnull String path, String value) {
         return value != null && parse(path).match(value) != null;
     }
 
+    /**
+     * 读取路径。
+     *
+     * @return 路径
+     */
     public String getPath() {
         return path;
     }
 
+    /**
+     * 返回字段 {@code segments}。
+     */
     public PathSegment[] getSegments() {
         return segments;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code segments.length == 1 && segments[0].getType() == Type.LITERAL}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDirect() {
         return segments.length == 1 && segments[0].getType() == Type.LITERAL;
     }
 
+    /**
+     * {@code isDirect()} 成立时返回 {@code this.path.equals(path) ? Collections.emptyMap() : null}。
+     * 内部调用 {@link #isDirect}。
+     *
+     * @param path 路径
+     */
     public Map<String, String> match(@Nonnull String path) {
         if (isDirect()) {
             return this.path.equals(path) ? Collections.emptyMap() : null;
@@ -79,6 +122,12 @@ public final class PathExpression implements Comparable<PathExpression> {
         return end == -1 ? variableMap : null;
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。
+     * {@code equalsPath} 成立时返回 {@code otherEqualsPath ? 0 : -1}。
+     *
+     * @param other 比较对象
+     */
     public int compareTo(PathExpression other, String lookupPath) {
         boolean equalsPath = path.equals(lookupPath);
         boolean otherEqualsPath = other.path.equals(lookupPath);
@@ -91,6 +140,12 @@ public final class PathExpression implements Comparable<PathExpression> {
         return compareTo(other);
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。
+     * {@code isDirect() && other.isDirect()} 成立时返回 {@code other.path.length() - path.length()}。
+     *
+     * @param other 比较对象
+     */
     @Override
     public int compareTo(PathExpression other) {
         int size = segments.length;
@@ -107,11 +162,20 @@ public final class PathExpression implements Comparable<PathExpression> {
         return size - otherSize;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code path.hashCode()}。
+     */
     @Override
     public int hashCode() {
         return path.hashCode();
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -123,6 +187,9 @@ public final class PathExpression implements Comparable<PathExpression> {
         return path.equals(((PathExpression) obj).path);
     }
 
+    /**
+     * 转换为字符串。{@code isDirect()} 成立时返回 {@code path}。
+     */
     @Override
     public String toString() {
         if (isDirect()) {

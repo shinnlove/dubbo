@@ -23,10 +23,21 @@ import java.util.Set;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import com.google.protobuf.Message;
 
-/** Security messages cannot silently drop restrictions the SDK does not implement. */
+/**
+ * xDS 配置与流量管理中的 {@code SecurityFields}。可从 {@code only} 查看具体处理。
+ *
+ * Security messages cannot silently drop restrictions the SDK does not implement.
+ */
 public final class SecurityFields {
     private SecurityFields() {}
 
+    /**
+     * {@code !message.getUnknownFields().asMap().isEmpty()} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code message.getAllFields}。
+     *
+     * @param message 消息
+     * @param names 名称集合
+     */
     public static void only(Message message, String... names) {
         Set<String> supported = new HashSet<>(Arrays.asList(names));
         for (FieldDescriptor field : message.getAllFields().keySet()) {

@@ -17,11 +17,15 @@
 package org.apache.dubbo.qos.textui;
 
 /**
+ * QoS 管理命令的接口。调用方可通过 {@code rendering} 使用这一契约。
+ *
  * render component
  */
 public interface TComponent {
 
     /**
+     * 实现 {@code rendering} 时返回 {@code String} 类型的结果。
+     *
      * render
      */
     String rendering();

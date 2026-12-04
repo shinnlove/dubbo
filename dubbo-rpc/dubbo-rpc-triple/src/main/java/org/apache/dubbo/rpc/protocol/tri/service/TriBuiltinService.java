@@ -38,24 +38,40 @@ import static org.apache.dubbo.rpc.Constants.H2_SETTINGS_BUILTIN_SERVICE_INIT;
 import static org.apache.dubbo.rpc.Constants.PROXY_KEY;
 
 /**
+ * 保存Triple 协议调用所需的代理工厂、服务路径解析器、{@code healthService}。
+ *
  * tri internal service like grpc internal service
- **/
+ *
+ */
 public class TriBuiltinService {
 
+    /** 代理工厂。 */
     private ProxyFactory proxyFactory;
 
+    /** 服务路径解析器。 */
     private PathResolver pathResolver;
 
     private Health healthService;
 
+    /** 框架作用域模型。 */
     private FrameworkModel frameworkModel;
 
     private ReflectionV1AlphaService reflectionServiceV1Alpha;
+
+    /** 保存 {@link #getHealthStatusManager} 返回的值。 */
     private HealthStatusManager healthStatusManager;
+
+    /** 配置。 */
     private Configuration config = ConfigurationUtils.getGlobalConfiguration(ApplicationModel.defaultModel());
 
+    /** 初始化。 */
     private final AtomicBoolean init = new AtomicBoolean();
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public TriBuiltinService(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         if (enable()) {
@@ -63,6 +79,9 @@ public class TriBuiltinService {
         }
     }
 
+    /**
+     * 内部调用 {@link #addSingleBuiltinService}。
+     */
     public void init() {
         if (init.compareAndSet(false, true)) {
             healthStatusManager = new HealthStatusManager(new TriHealthImpl());
@@ -76,10 +95,22 @@ public class TriBuiltinService {
         }
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code config.getBoolean(H2_SETTINGS_BUILTIN_SERVICE_INIT, false)}。
+     *
+     * @return 条件是否成立
+     */
     public boolean enable() {
         return config.getBoolean(H2_SETTINGS_BUILTIN_SERVICE_INIT, false);
     }
 
+    /**
+     * 通过 {@code pathResolver} 追加条目。
+     *
+     * @param serviceName 服务名
+     * @param interfaceClass 服务接口类型
+     */
     private <T> void addSingleBuiltinService(String serviceName, T impl, Class<T> interfaceClass) {
         ModuleModel internalModule = ApplicationModel.defaultModel().getInternalModule();
         URL url = new ServiceConfigURL(CommonConstants.TRIPLE, null, null, ANYHOST_VALUE, 0, serviceName)
@@ -90,6 +121,9 @@ public class TriBuiltinService {
         internalModule.addDestroyListener(scopeModel -> pathResolver.remove(serviceName));
     }
 
+    /**
+     * 返回字段 {@code healthStatusManager}。
+     */
     public HealthStatusManager getHealthStatusManager() {
         return healthStatusManager;
     }

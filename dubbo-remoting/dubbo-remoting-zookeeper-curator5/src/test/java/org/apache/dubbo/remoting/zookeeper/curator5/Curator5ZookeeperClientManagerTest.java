@@ -40,12 +40,26 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code Curator5ZookeeperClientManager} 的测试。
+ * 可从 {@code testZookeeperClient} 查看测试输入和断言。
+ */
 class Curator5ZookeeperClientManagerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperClient zookeeperClient;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static URL zookeeperUrl;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static MockedStatic<CuratorFrameworkFactory> curatorFrameworkFactoryMockedStatic;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static CuratorFramework mockCuratorFramework;
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         String zookeeperConnectionAddress1 = "zookeeper://127.0.0.1:2181";
@@ -62,6 +76,9 @@ class Curator5ZookeeperClientManagerTest {
         doReturn(mockCuratorFramework).when(spyBuilder).build();
     }
 
+    /**
+     * 执行用例前调用 {@code when}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws InterruptedException {
         when(mockCuratorFramework.blockUntilConnected(anyInt(), any())).thenReturn(true);
@@ -69,12 +86,18 @@ class Curator5ZookeeperClientManagerTest {
         zookeeperClient = new ZookeeperClientManager().connect(zookeeperUrl);
     }
 
+    /**
+     * 本用例执行 {@code zookeeperClient.close}。
+     */
     @Test
     void testZookeeperClient() {
         assertThat(zookeeperClient, not(nullValue()));
         zookeeperClient.close();
     }
 
+    /**
+     * 本用例执行 {@code mockCuratorFramework.blockUntilConnected}。
+     */
     @Test
     void testRegistryCheckConnectDefault() throws InterruptedException {
         when(mockCuratorFramework.blockUntilConnected(anyInt(), any())).thenReturn(false);
@@ -85,6 +108,9 @@ class Curator5ZookeeperClientManagerTest {
         });
     }
 
+    /**
+     * 本例涉及 {@code zookeeperUrl.addParameter}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testRegistryNotCheckConnect() throws InterruptedException {
         when(mockCuratorFramework.blockUntilConnected(anyInt(), any())).thenReturn(false);
@@ -96,6 +122,9 @@ class Curator5ZookeeperClientManagerTest {
         });
     }
 
+    /**
+     * 用例结束后调用 {@code curatorFrameworkFactoryMockedStatic.close}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         curatorFrameworkFactoryMockedStatic.close();

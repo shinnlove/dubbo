@@ -40,10 +40,14 @@ import org.asynchttpclient.Response;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TESTING_REGISTRY_FAILED_TO_DOWNLOAD_ZK_FILE;
 
 /**
+ * 服务注册与发现中的 {@code DownloadZookeeperInitializer}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.initializer.ZookeeperInitializer} 的约定。
+ *
  * Download zookeeper binary archive.
  */
 public class DownloadZookeeperInitializer extends ZookeeperInitializer {
 
+    /** 记录 DownloadZookeeperInitializer 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DownloadZookeeperInitializer.class);
 
@@ -59,29 +63,45 @@ public class DownloadZookeeperInitializer extends ZookeeperInitializer {
             "https://archive.apache.org/dist/zookeeper/zookeeper-%s/" + ZOOKEEPER_FILE_NAME_FORMAT;
 
     /**
+     * 字符串常量，取值为 {@code "zookeeper"}。
+     *
      * The temporary directory.
      */
     private static final String TEMPORARY_DIRECTORY = "zookeeper";
 
     /**
+     * 请求超时时间的取值为 {@code 180 * 1000}。
+     *
      * The timeout when download zookeeper binary archive file.
      */
     private static final int REQUEST_TIMEOUT = 180 * 1000;
 
     /**
+     * {@code CONNECT_TIMEOUT}的取值为 {@code 60 * 1000}。
+     *
      * The timeout when connect the download url.
      */
     private static final int CONNECT_TIMEOUT = 60 * 1000;
 
     /**
+     * 检查文件。判定条件为 {@code Files.exists(filePath) && filePath.toFile().isFile()}。
+     *
      * Returns {@code true} if the file exists with the given file path, otherwise {@code false}.
      *
      * @param filePath the file path to check.
+     * @return 条件是否成立
      */
     private boolean checkFile(Path filePath) {
         return Files.exists(filePath) && filePath.toFile().isFile();
     }
 
+    /**
+     * {@code checkFile(context.getSourceFile())} 成立时直接结束处理。
+     * 其中检查文件的步骤交给 {@link #checkFile}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.initializer.ZookeeperInitializer#doInitialize
+     */
     @Override
     protected void doInitialize(ZookeeperContext context) throws DubboTestException {
         // checks the zookeeper binary file exists or not
@@ -171,6 +191,8 @@ public class DownloadZookeeperInitializer extends ZookeeperInitializer {
     }
 
     /**
+     * 相关处理委托给 {@code Files.copy}。
+     *
      * Download the file with the given url.
      *
      * @param url        the url to download.

@@ -19,7 +19,15 @@ package org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.compatible;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 
+/**
+ * 测试使用的 {@code ResteasyExceptionMapper}，以 {@code ExceptionMapper} 作为协作契约。
+ */
 public class ResteasyExceptionMapper implements ExceptionMapper<RuntimeException> {
+    /**
+     * 转换为响应。结果取自 {@code Response.status(200).entity("test-exception").build()}。
+     *
+     * @param exception 异常
+     */
     @Override
     public Response toResponse(RuntimeException exception) {
         return Response.status(200).entity("test-exception").build();

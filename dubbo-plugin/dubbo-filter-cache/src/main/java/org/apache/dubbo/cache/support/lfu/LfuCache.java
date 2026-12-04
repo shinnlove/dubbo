@@ -21,6 +21,8 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.utils.LFUCache;
 
 /**
+ * 调用结果缓存中的 {@code LfuCache}。承接 {@link org.apache.dubbo.cache.Cache} 的约定。
+ *
  * This class store the cache value per thread. If a service,method,consumer or provided is configured with key <b>cache</b>
  * with value <b>lfu</b>, dubbo initialize the instance of this class using {@link LfuCacheFactory} to store method's returns value
  * to server from store without making method call.
@@ -41,12 +43,16 @@ import org.apache.dubbo.common.utils.LFUCache;
 public class LfuCache implements Cache {
 
     /**
+     * 由 {@link #put} 写入的{@code LFUCache}。
+     *
      * This is used to store cache records
      */
     @SuppressWarnings("rawtypes")
     private final LFUCache store;
 
     /**
+     * 使用URL 创建 {@code LfuCache}。
+     *
      *  Initialize LfuCache, it uses constructor argument <b>cache.size</b> value as its storage max size.
      *  If nothing is provided then it will use 1000 as default size value. <b>cache.evictionFactor</b> value as its eviction factor.
      *  If nothing is provided then it will use 0.3 as default value.
@@ -60,9 +66,12 @@ public class LfuCache implements Cache {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code store.put(key, value)}。
+     *
      * API to store value against a key in the calling thread scope.
      * @param key  Unique identifier for the object being store.
      * @param value Value getting store
+     * @see org.apache.dubbo.cache.Cache#put
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -71,9 +80,12 @@ public class LfuCache implements Cache {
     }
 
     /**
+     * 结果取自 {@code store.get(key)}。
+     *
      * API to return stored value using a key against the calling thread specific store.
      * @param key Unique identifier for cache lookup
      * @return Return stored object against key
+     * @see org.apache.dubbo.cache.Cache#get
      */
     @SuppressWarnings("unchecked")
     @Override

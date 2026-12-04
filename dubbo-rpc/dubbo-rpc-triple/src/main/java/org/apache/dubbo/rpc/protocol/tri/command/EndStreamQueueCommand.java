@@ -22,16 +22,39 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
 import io.netty.handler.codec.http2.DefaultHttp2DataFrame;
 
+/**
+ * Triple 协议调用中的 {@code EndStreamQueueCommand}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.command.StreamQueueCommand} 的约定。
+ * 主要处理入口为 {@code create}。
+ */
 public class EndStreamQueueCommand extends StreamQueueCommand {
 
+    /**
+     * 将 {@code streamChannelFuture} 传给父类构造器。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     */
     public EndStreamQueueCommand(TripleStreamChannelFuture streamChannelFuture) {
         super(streamChannelFuture);
     }
 
+    /**
+     * 新建并返回 {@code EndStreamQueueCommand}。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     */
     public static EndStreamQueueCommand create(TripleStreamChannelFuture streamChannelFuture) {
         return new EndStreamQueueCommand(streamChannelFuture);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code ctx.write(new DefaultHttp2DataFrame(true), promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#doSend
+     */
     @Override
     public void doSend(ChannelHandlerContext ctx, ChannelPromise promise) {
         ctx.write(new DefaultHttp2DataFrame(true), promise);

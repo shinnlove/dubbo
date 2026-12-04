@@ -35,6 +35,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.metadata.report.support.AbstractMetadataReportFactory} 的测试。
+ * 可从 {@code testGetOneMetadataReport} 查看测试输入和断言。
+ *
  * 2018/9/14
  */
 class AbstractMetadataReportFactoryTest {
@@ -102,6 +105,9 @@ class AbstractMetadataReportFactoryTest {
         }
     };
 
+    /**
+     * 核对 {@code metadataReport2} 的结果，预期为 {@code metadataReport1}。
+     */
     @Test
     void testGetOneMetadataReport() {
         URL url = URL.valueOf("zookeeper://" + NetUtils.getLocalAddress().getHostName()
@@ -111,6 +117,9 @@ class AbstractMetadataReportFactoryTest {
         Assertions.assertEquals(metadataReport1, metadataReport2);
     }
 
+    /**
+     * 核对 {@code metadataReport2} 的结果，预期为 {@code metadataReport1}。
+     */
     @Test
     void testGetOneMetadataReportForIpFormat() {
         String hostName = NetUtils.getLocalAddress().getHostName();
@@ -124,6 +133,9 @@ class AbstractMetadataReportFactoryTest {
         Assertions.assertEquals(metadataReport1, metadataReport2);
     }
 
+    /**
+     * 核对 {@code metadataReport2} 的结果，预期为 {@code metadataReport1}。
+     */
     @Test
     void testGetForDiffService() {
         URL url1 = URL.valueOf("zookeeper://" + NetUtils.getLocalAddress().getHostName()
@@ -135,6 +147,9 @@ class AbstractMetadataReportFactoryTest {
         Assertions.assertEquals(metadataReport1, metadataReport2);
     }
 
+    /**
+     * 验证{@code metadataReport2} 与 {@code metadataReport1} 取值不同。
+     */
     @Test
     void testGetForDiffGroup() {
         URL url1 = URL.valueOf("zookeeper://" + NetUtils.getLocalAddress().getHostName()
@@ -146,6 +161,9 @@ class AbstractMetadataReportFactoryTest {
         Assertions.assertNotEquals(metadataReport1, metadataReport2);
     }
 
+    /**
+     * 核对 {@code metadataReport2} 的结果，预期为 {@code metadataReport1}。
+     */
     @Test
     void testGetForSameNamespace() {
         URL url1 = URL.valueOf("zookeeper://" + NetUtils.getLocalAddress().getHostName()
@@ -157,6 +175,9 @@ class AbstractMetadataReportFactoryTest {
         Assertions.assertEquals(metadataReport1, metadataReport2);
     }
 
+    /**
+     * 验证{@code metadataReport2} 与 {@code metadataReport1} 取值不同。
+     */
     @Test
     void testGetForDiffNamespace() {
         URL url1 = URL.valueOf("zookeeper://" + NetUtils.getLocalAddress().getHostName()

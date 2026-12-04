@@ -21,6 +21,10 @@ import org.apache.dubbo.rpc.cluster.filter.ClusterFilter;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code monitor} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责调用监控。
+ */
 @Deprecated
 @Activate(group = {CONSUMER})
 public class MonitorClusterFilter extends MonitorFilter implements ClusterFilter {}

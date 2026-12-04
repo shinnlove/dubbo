@@ -34,12 +34,20 @@ import io.netty.handler.codec.http2.Http2Headers;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_PARSE;
 
+/**
+ * Triple 协议调用中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener} 的约定。
+ */
 public abstract class AbstractH2TransportListener implements H2TransportListener {
 
+    /** 记录 AbstractH2TransportListener 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(AbstractH2TransportListener.class);
 
     /**
+     * {@code trailers}为空时返回 {@code Collections.emptyMap()}。
+     * 相关处理委托给 {@code StreamUtils.decodeASCIIByte}。
+     *
      * Parse metadata to a KV pairs map.
      *
      * @param trailers the metadata from remote
@@ -93,6 +101,10 @@ public abstract class AbstractH2TransportListener implements H2TransportListener
         return attachments;
     }
 
+    /**
+     * {@code trailers}为空时返回 {@code Collections.emptyMap()}。
+     * 通过 {@code excludeHeaders} 记录键值映射。
+     */
     protected Map<CharSequence, String> filterReservedHeaders(Http2Headers trailers) {
         if (trailers == null) {
             return Collections.emptyMap();

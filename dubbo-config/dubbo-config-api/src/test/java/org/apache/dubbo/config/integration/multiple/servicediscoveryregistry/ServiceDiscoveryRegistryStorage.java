@@ -19,6 +19,8 @@ package org.apache.dubbo.config.integration.multiple.servicediscoveryregistry;
 import org.apache.dubbo.config.integration.multiple.AbstractStorage;
 
 /**
+ * 测试使用的 {@code ServiceDiscoveryRegistryStorage}，以 {@link org.apache.dubbo.config.integration.multiple.AbstractStorage} 作为协作契约。
+ *
  * The storage to store {@link ServiceDiscoveryRegistryInfoWrapper} instances in multiple registry center.
  */
 public class ServiceDiscoveryRegistryStorage extends AbstractStorage<ServiceDiscoveryRegistryInfoWrapper> {}

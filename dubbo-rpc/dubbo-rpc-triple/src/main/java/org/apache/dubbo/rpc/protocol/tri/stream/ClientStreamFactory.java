@@ -25,9 +25,20 @@ import org.apache.dubbo.rpc.protocol.tri.transport.TripleWriteQueue;
 
 import java.util.concurrent.Executor;
 
+/**
+ * Triple 协议调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ClientStreamFactory {
 
+    /**
+     * 创建客户端流。
+     *
+     * @param client 客户端
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     */
     ClientStream createClientStream(
             AbstractConnectionClient client,
             FrameworkModel frameworkModel,

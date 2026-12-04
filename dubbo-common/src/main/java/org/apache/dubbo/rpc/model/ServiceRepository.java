@@ -24,18 +24,33 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * 保存服务运行时模型所需的初始化标志、应用作用域模型。相关操作从 {@code initialize} 进入。
+ */
 public class ServiceRepository {
 
+    /** 字符串常量，取值为 {@code "repository"}。 */
     public static final String NAME = "repository";
 
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ServiceRepository(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         initialize();
     }
 
+    /**
+     * 相关处理委托给 {@code initialized.compareAndSet}。
+     */
     private void initialize() {
         if (initialized.compareAndSet(false, true)) {
             Set<BuiltinServiceDetector> builtinServices = applicationModel
@@ -53,10 +68,16 @@ public class ServiceRepository {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void destroy() {
         // TODO destroy application service repository
     }
 
+    /**
+     * 相关处理委托给 {@code allConsumerModels.addAll}。
+     */
     public Collection<ConsumerModel> allConsumerModels() {
         // aggregate from sub modules
         List<ConsumerModel> allConsumerModels = new ArrayList<>();
@@ -66,6 +87,9 @@ public class ServiceRepository {
         return allConsumerModels;
     }
 
+    /**
+     * 相关处理委托给 {@code allProviderModels.addAll}。
+     */
     public Collection<ProviderModel> allProviderModels() {
         // aggregate from sub modules
         List<ProviderModel> allProviderModels = new ArrayList<>();

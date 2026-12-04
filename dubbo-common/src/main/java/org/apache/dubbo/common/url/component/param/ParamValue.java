@@ -16,8 +16,13 @@
  */
 package org.apache.dubbo.common.url.component.param;
 
+/**
+ * Dubbo URL 参数模型的接口。调用方可通过 {@code getN} 使用这一契约。
+ */
 public interface ParamValue {
     /**
+     * 实现 {@code getN} 时以{@code n}为输入，返回 {@code String} 类型的结果。
+     *
      * get value at the specified index.
      *
      * @param n the nth value
@@ -26,6 +31,8 @@ public interface ParamValue {
     String getN(int n);
 
     /**
+     * 读取下标。
+     *
      * max index is 2^31 - 1
      *
      * @param value the stored value

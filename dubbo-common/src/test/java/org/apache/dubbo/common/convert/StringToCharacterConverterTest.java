@@ -26,25 +26,38 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToCharacterConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToCharacterConverter} Test
  *
  * @since 2.7.6
  */
 class StringToCharacterConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToCharacterConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter =
                 (StringToCharacterConverter) getExtensionLoader(Converter.class).getExtension("string-to-character");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, Character.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, Character.class));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testConvert() {
         assertEquals('t', converter.convert("t"));

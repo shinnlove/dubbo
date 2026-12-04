@@ -25,9 +25,17 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.notNullValue;
 
+/**
+ * {@link org.apache.dubbo.common.status.support.LoadStatusChecker} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class LoadStatusCheckerTest {
+    /** 记录 LoadStatusCheckerTest 的运行日志。 */
     private static Logger logger = LoggerFactory.getLogger(LoadStatusCheckerTest.class);
 
+    /**
+     * 本用例执行 {@code status.getMessage}。同时涉及 {@code statusChecker.check}。
+     */
     @Test
     void test() {
         LoadStatusChecker statusChecker = new LoadStatusChecker();

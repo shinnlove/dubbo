@@ -19,26 +19,46 @@ package org.apache.dubbo.common.utils;
 import org.apache.dubbo.common.lang.Prioritized;
 
 /**
+ * 测试使用的 {@code DefaultCharSequence}，以 {@code CharSequence} 作为协作契约。
+ *
  * Default {@link CharSequence}
  *
  * @since 2.7.5
  */
 public class DefaultCharSequence implements CharSequence, Prioritized {
+    /**
+     * 该实现固定返回 {@code 0}。
+     */
     @Override
     public int length() {
         return 0;
     }
 
+    /**
+     * 该实现固定返回 {@code 0}。
+     *
+     * @param index 下标
+     */
     @Override
     public char charAt(int index) {
         return 0;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param start 启动
+     */
     @Override
     public CharSequence subSequence(int start, int end) {
         return null;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @return 优先级
+     */
     @Override
     public int getPriority() {
         return MAX_PRIORITY;

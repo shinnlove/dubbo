@@ -41,13 +41,28 @@ import io.netty.handler.codec.http2.Http2StreamChannelOption;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_RESPONSE;
 
+/**
+ * Triple 协议调用中的 {@code Http2TripleClientStream}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.stream.AbstractTripleClientStream} 的约定。
+ */
 public final class Http2TripleClientStream extends AbstractTripleClientStream {
 
+    /** 记录 Http2TripleClientStream 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(Http2TripleClientStream.class);
 
+    /** 父级。 */
     private final Channel parent;
 
+    /**
+     * 构造时保存父级。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param parent 父级
+     * @param listener 监听器
+     * @param writeQueue 写队列
+     */
     public Http2TripleClientStream(
             FrameworkModel frameworkModel,
             Executor executor,
@@ -59,7 +74,14 @@ public final class Http2TripleClientStream extends AbstractTripleClientStream {
     }
 
     /**
+     * 使用框架作用域模型、执行器、写队列 创建 {@code Http2TripleClientStream}。
+     *
      * For test only
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     * @param listener 监听器
      */
     public Http2TripleClientStream(
             FrameworkModel frameworkModel,
@@ -71,6 +93,12 @@ public final class Http2TripleClientStream extends AbstractTripleClientStream {
         this.parent = http2StreamChannel.parent();
     }
 
+    /**
+     * 相关处理委托给 {@code bootstrap.option}。
+     *
+     * @param parent 父级
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.AbstractTripleClientStream#initStreamChannel0
+     */
     @Override
     protected TripleStreamChannelFuture initStreamChannel0(Channel parent) {
         Http2StreamChannelBootstrap bootstrap = new Http2StreamChannelBootstrap(parent);
@@ -90,6 +118,12 @@ public final class Http2TripleClientStream extends AbstractTripleClientStream {
         return streamChannelFuture;
     }
 
+    /**
+     * {@code numBytes <= 0} 成立时直接结束处理。内部调用 {@link #consumeBytesInEventLoop}。
+     *
+     * @param numBytes 数量字节数据
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.AbstractTripleClientStream#consumeBytes
+     */
     @Override
     protected void consumeBytes(int numBytes) {
         if (numBytes <= 0) {
@@ -113,6 +147,12 @@ public final class Http2TripleClientStream extends AbstractTripleClientStream {
         }
     }
 
+    /**
+     * 内部调用 {@link #getHttp2Connection}。
+     *
+     * @param channel 通道
+     * @param numBytes 数量字节数据
+     */
     private void consumeBytesInEventLoop(Http2StreamChannel channel, int numBytes) {
         Http2Connection connection = getHttp2Connection();
         if (connection == null) {
@@ -133,6 +173,8 @@ public final class Http2TripleClientStream extends AbstractTripleClientStream {
     }
 
     /**
+     * 父级为空时返回 {@code null}。相关处理委托给 {@code parent.pipeline}。
+     *
      * Get Http2Connection from parent channel pipeline.
      */
     private Http2Connection getHttp2Connection() {

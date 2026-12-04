@@ -19,24 +19,47 @@ package org.apache.dubbo.rpc.model;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
+/**
+ * 服务运行时模型的接口。承接 {@link org.apache.dubbo.rpc.model.UnPack} 的约定。
+ */
 public interface WrapperUnPack extends UnPack {
 
+    /**
+     * 结果取自 {@code unpack(data, false)}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.rpc.model.UnPack#unpack(byte[])
+     */
     @Override
     default Object unpack(byte[] data) throws Exception {
         return unpack(data, false);
     }
 
     /**
+     * 实现 {@code unpack} 时以数据、{@code isReturnTriException}为输入，返回 {@code Object} 类型的结果。
+     *
      * @deprecated use {@link #unpack(InputStream, boolean)} instead
+     * @param data 数据
      */
     @Deprecated
     Object unpack(byte[] data, boolean isReturnTriException) throws Exception;
 
+    /**
+     * 结果取自 {@code unpack(inputStream, false)}。
+     *
+     * @param inputStream 输入流
+     * @see org.apache.dubbo.rpc.model.UnPack#unpack(java.io.InputStream)
+     */
     @Override
     default Object unpack(InputStream inputStream) throws Exception {
         return unpack(inputStream, false);
     }
 
+    /**
+     * 相关处理委托给 {@code buffer.write}。
+     *
+     * @param inputStream 输入流
+     */
     default Object unpack(InputStream inputStream, boolean isReturnTriException) throws Exception {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         byte[] tmp = new byte[4096];

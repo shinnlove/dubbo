@@ -112,38 +112,67 @@ import static org.apache.dubbo.metadata.MetadataConstants.METADATA_PUBLISH_DELAY
 import static org.apache.dubbo.remoting.Constants.CLIENT_KEY;
 
 /**
+ * 管理整个应用共享的运行设施和实例发布。各模块分别导出接口，应用部署器汇总这些变化，以应用实例为粒度对接服务发现。
+ *
  * initialize and start application instance
  */
 public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationModel> implements ApplicationDeployer {
 
+    /** 记录 DefaultApplicationDeployer 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DefaultApplicationDeployer.class);
 
+    /** 应用作用域模型。保存 {@link #getApplicationModel} 返回的值。 */
     private final ApplicationModel applicationModel;
 
+    /** 配置管理器。 */
     private final ConfigManager configManager;
 
+    /** 配置环境。 */
     private final Environment environment;
 
+    /** 服务引用缓存。保存 {@link #getReferenceCache} 返回的值。 */
     private final ReferenceCache referenceCache;
 
+    /** 框架执行器仓库。 */
     private final FrameworkExecutorRepository frameworkExecutorRepository;
+
+    /** 执行器仓库。 */
     private final ExecutorRepository executorRepository;
 
+    /** 由 {@link #prepareApplicationInstance} 查询的{@code AtomicBoolean}。 */
     private final AtomicBoolean hasPreparedApplicationInstance = new AtomicBoolean(false);
+
     private volatile boolean hasPreparedInternalModule = false;
 
+    /** 异步元数据异步结果。 */
     private ScheduledFuture<?> asyncMetadataFuture;
+
+    /** 启动异步结果。由 {@link #onStarting} 更新，{@link #start} 读取。 */
     private volatile CompletableFuture<Boolean> startFuture;
+
+    /** 由 {@link #registerShutdownHook} 登记服务的{@code DubboShutdownHook}。 */
     private final DubboShutdownHook dubboShutdownHook;
 
+    /** 指标服务导出句柄。 */
     private volatile MetricsServiceExporter metricsServiceExporter;
 
+    /** 状态锁。 */
     private final Object stateLock = new Object();
+
+    /** 启动锁。 */
     private final Object startLock = new Object();
+
     private final Object destroyLock = new Object();
+
+    /** 内部模块锁。 */
     private final Object internalModuleLock = new Object();
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DefaultApplicationDeployer(ApplicationModel applicationModel) {
         super(applicationModel);
         this.applicationModel = applicationModel;
@@ -165,6 +194,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ScopeModelUtil.getApplicationModel}。
+     */
     public static ApplicationDeployer get(ScopeModel moduleOrApplicationModel) {
         ApplicationModel applicationModel = ScopeModelUtil.getApplicationModel(moduleOrApplicationModel);
         ApplicationDeployer applicationDeployer = applicationModel.getDeployer();
@@ -174,22 +206,42 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return applicationDeployer;
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#getApplicationModel
+     */
     @Override
     public ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 读取扩展加载器。结果取自 {@code applicationModel.getExtensionLoader(type)}。
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param type 类型
+     * @return 扩展加载器
+     */
     private <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
         return applicationModel.getExtensionLoader(type);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code dubboShutdownHook.unregister()}。
+     */
     private void unRegisterShutdownHook() {
         dubboShutdownHook.unregister();
     }
 
     /**
+     * 判断注册消费者实例条件是否成立。注册消费者为空时返回 {@code false}。
+     *
      * Enable registration of instance for pure Consumer process by setting registerConsumer to 'true'
      * by default is false.
+     *
+     * @return 条件是否成立
      */
     private boolean isRegisterConsumerInstance() {
         Boolean registerConsumer = getApplicationOrElseThrow().getRegisterConsumer();
@@ -199,13 +251,23 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return Boolean.TRUE.equals(registerConsumer);
     }
 
+    /**
+     * 读取服务引用缓存。
+     *
+     * @return 服务引用缓存
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#getReferenceCache
+     */
     @Override
     public ReferenceCache getReferenceCache() {
         return referenceCache;
     }
 
     /**
+     * {@code initialized} 成立时直接结束处理。内部调用 {@link #onInitialize}。
+     *
      * Initialize
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#initialize
      */
     @Override
     public void initialize() {
@@ -249,10 +311,16 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code dubboShutdownHook.register()}。
+     */
     private void registerShutdownHook() {
         dubboShutdownHook.register();
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getDefaultModule}。
+     */
     private void initModuleDeployers() {
         // make sure created default module
         applicationModel.getDefaultModule();
@@ -262,10 +330,16 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 加载应用配置集合。具体调用 {@code configManager.loadConfigs()}。
+     */
     private void loadApplicationConfigs() {
         configManager.loadConfigs();
     }
 
+    /**
+     * 启动配置中心。内部调用 {@link #useRegistryAsConfigCenterIfNecessary}。
+     */
     private void startConfigCenter() {
 
         // load application config
@@ -313,6 +387,10 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 启动元数据中心。
+     * {@code !metadataReportInstance.isInitialized()} 成立时抛出 {@code IllegalStateException}。
+     */
     private void startMetadataCenter() {
 
         useRegistryAsMetadataCenterIfNecessary();
@@ -347,6 +425,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
     }
 
     /**
+     * {@code environment.getDynamicConfiguration().isPresent()} 成立时直接结束处理。
+     * 相关处理委托给 {@code environment.getDynamicConfiguration}。
+     *
      * For compatibility purpose, use registry as the default config center when
      * there's no config center specified explicitly and
      * useAsConfigCenter of registryConfig is null or true
@@ -379,12 +460,18 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 初始化指标服务。其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     */
     private void initMetricsService() {
         this.metricsServiceExporter =
                 getExtensionLoader(MetricsServiceExporter.class).getDefaultExtension();
         metricsServiceExporter.init();
     }
 
+    /**
+     * 初始化指标报告器。{@code !MetricsSupportUtil.isSupportMetrics()} 成立时直接结束处理。
+     */
     private void initMetricsReporter() {
         if (!MetricsSupportUtil.isSupportMetrics()) {
             return;
@@ -433,6 +520,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
     }
 
     /**
+     * {@code !configOptional.isPresent() || !configOptional.get().getEnabled()} 成立时直接结束处理。
+     * 相关处理委托给 {@code ObservationSupportUtil.isSupportObservation}。
+     *
      * init ObservationRegistry(Micrometer)
      */
     private void initObservationRegistry() {
@@ -459,11 +549,22 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         dubboObservationRegistry.initObservationRegistry();
     }
 
+    /**
+     * 内部调用 {@link #isUsedRegistryAsCenter}。
+     *
+     * @param registryConfig 注册中心配置
+     * @return 条件是否成立
+     */
     private boolean isUsedRegistryAsConfigCenter(RegistryConfig registryConfig) {
         return isUsedRegistryAsCenter(
                 registryConfig, registryConfig::getUseAsConfigCenter, "config", DynamicConfigurationFactory.class);
     }
 
+    /**
+     * 内部调用 {@link #getRegistryCompatibleAddress}。
+     *
+     * @param registryConfig 注册中心配置
+     */
     private ConfigCenterConfig registryAsConfigCenter(RegistryConfig registryConfig) {
         String protocol = registryConfig.getProtocol();
         Integer port = registryConfig.getPort();
@@ -495,6 +596,10 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return cc;
     }
 
+    /**
+     * {@code metadataConfigsToOverride.size() > 1} 成立时直接结束处理。
+     * 相关处理委托给 {@code configManager.getMetadataConfigs}。
+     */
     private void useRegistryAsMetadataCenterIfNecessary() {
 
         Collection<MetadataReportConfig> originMetadataConfigs = configManager.getMetadataConfigs();
@@ -523,6 +628,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 相关处理委托给 {@code configManager.removeConfig}。
+     */
     private void overrideMetadataReportConfig(
             MetadataReportConfig metadataConfigToOverride, MetadataReportConfig metadataReportConfig) {
         if (metadataReportConfig.getId() == null) {
@@ -549,12 +657,20 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         logger.info("use registry as metadata-center: " + metadataReportConfig);
     }
 
+    /**
+     * 内部调用 {@link #isUsedRegistryAsCenter}。
+     *
+     * @param registryConfig 注册中心配置
+     * @return 条件是否成立
+     */
     private boolean isUsedRegistryAsMetadataCenter(RegistryConfig registryConfig) {
         return isUsedRegistryAsCenter(
                 registryConfig, registryConfig::getUseAsMetadataCenter, "metadata", MetadataReportFactory.class);
     }
 
     /**
+     * 其中判断是否支持扩展的步骤交给 {@link #supportsExtension}。
+     *
      * Is used the specified registry as a center infrastructure
      *
      * @param registryConfig       the {@link RegistryConfig}
@@ -596,6 +712,8 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
     }
 
     /**
+     * 判断是否支持扩展。其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
      * Supports the extension with the specified class and name
      *
      * @param extensionClass the {@link Class} of extension
@@ -611,6 +729,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return false;
     }
 
+    /**
+     * 内部调用 {@link #getRegistryCompatibleAddress}。
+     *
+     * @param registryConfig 注册中心配置
+     */
     private MetadataReportConfig registryAsMetadataCenter(
             RegistryConfig registryConfig, MetadataReportConfig originMetadataReportConfig) {
         MetadataReportConfig metadataReportConfig = originMetadataReportConfig == null
@@ -650,6 +773,12 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return metadataReportConfig;
     }
 
+    /**
+     * {@code ArrayUtils.isEmpty(addresses)} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code registryConfig.getAddress}。
+     *
+     * @param registryConfig 注册中心配置
+     */
     private String getRegistryCompatibleAddress(RegistryConfig registryConfig) {
         String registryAddress = registryConfig.getAddress();
         String[] addresses = REGISTRY_SPLIT_PATTERN.split(registryAddress);
@@ -673,9 +802,12 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
     }
 
     /**
+     * 内部调用 {@link #hasPendingModule}。
+     *
      * Start the bootstrap
      *
      * @return
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#start
      */
     @Override
     public Future start() {
@@ -719,6 +851,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @return 条件是否成立
+     */
     private boolean hasPendingModule() {
         boolean found = false;
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -730,11 +867,20 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return found;
     }
 
+    /**
+     * 读取启动异步结果。
+     *
+     * @return 启动异步结果
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#getStartFuture
+     */
     @Override
     public Future getStartFuture() {
         return startFuture;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code startModules()}。
+     */
     private void doStart() {
         startModules();
 
@@ -765,6 +911,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         //        });
     }
 
+    /**
+     * 其中准备内部模块的步骤交给 {@link #prepareInternalModule}。
+     */
     private void startModules() {
         // ensure init and start internal module first
         prepareInternalModule();
@@ -777,6 +926,12 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 准备应用实例。{@code hasPreparedApplicationInstance.get()} 成立时直接结束处理。
+     *
+     * @param moduleModel 模块作用域模型
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#prepareApplicationInstance
+     */
     @Override
     public void prepareApplicationInstance(ModuleModel moduleModel) {
         if (hasPreparedApplicationInstance.get()) {
@@ -801,11 +956,19 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 导出元数据服务。具体调用 {@code doExportMetadataService()}。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#exportMetadataService
+     */
     @Override
     public synchronized void exportMetadataService() {
         doExportMetadataService();
     }
 
+    /**
+     * 准备内部模块。{@code hasPreparedInternalModule} 成立时直接结束处理。
+     */
     public void prepareInternalModule() {
         if (hasPreparedInternalModule) {
             return;
@@ -836,6 +999,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 导出指标服务。相关处理委托给 {@code metricsServiceExporter.export}。
+     */
     private void exportMetricsService() {
         boolean exportMetrics = applicationModel
                 .getApplicationConfigManager()
@@ -856,6 +1022,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 相关处理委托给 {@code metricsServiceExporter.unexport}。
+     */
     private void unexportMetricsService() {
         if (metricsServiceExporter != null) {
             try {
@@ -866,6 +1035,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 检查当前对象是否包含导出标志服务集合。相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @return 条件是否成立
+     */
     private boolean hasExportedServices() {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
             if (CollectionUtils.isNotEmpty(moduleModel.getConfigManager().getServices())) {
@@ -875,6 +1049,12 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#isBackground
+     */
     @Override
     public boolean isBackground() {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -885,6 +1065,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return false;
     }
 
+    /**
+     * 准备配置环境。其中读取动态配置的步骤交给 {@link #getDynamicConfiguration}。
+     *
+     * @param configCenter 配置中心
+     */
     private DynamicConfiguration prepareEnvironment(ConfigCenterConfig configCenter) {
         if (configCenter.isValid()) {
             if (!configCenter.checkOrUpdateInitialized(true)) {
@@ -970,6 +1155,8 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
     }
 
     /**
+     * 读取动态配置。相关处理委托给 {@code connectionURL.getProtocol}。
+     *
      * Get the instance of {@link DynamicConfiguration} by the specified connection {@link URL} of config-center
      *
      * @param connectionURL of config-center
@@ -984,15 +1171,21 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return factory.getDynamicConfiguration(connectionURL);
     }
 
+    /** 已注册。 */
     private volatile boolean registered = false;
 
     private final AtomicInteger instanceRefreshScheduleTimes = new AtomicInteger(0);
 
     /**
+     * 服务刷新状态。
+     *
      * Indicate that how many threads are updating service
      */
     private final AtomicInteger serviceRefreshState = new AtomicInteger(0);
 
+    /**
+     * 满足发布条件时登记元数据及应用实例，并安排周期刷新。该路径属于注册中心控制面，连接空闲探测由传输层单独处理。
+     */
     public synchronized void registerServiceInstance() {
         if (!registered) {
             try {
@@ -1054,6 +1247,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 对已登记的应用刷新元数据与实例。模块统一注册完成时也会触发这一入口。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#refreshServiceInstance
+     */
     @Override
     public void refreshServiceInstance() {
         if (registered) {
@@ -1065,27 +1263,51 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code serviceRefreshState.incrementAndGet()}。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#increaseServiceRefreshCount
+     */
     @Override
     public void increaseServiceRefreshCount() {
         serviceRefreshState.incrementAndGet();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code serviceRefreshState.decrementAndGet()}。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#decreaseServiceRefreshCount
+     */
     @Override
     public void decreaseServiceRefreshCount() {
         serviceRefreshState.decrementAndGet();
     }
 
+    /**
+     * 撤销注册服务实例。
+     * 相关处理委托给 {@code ServiceInstanceMetadataUtils.unregisterMetadataAndInstance}。
+     */
     private void unregisterServiceInstance() {
         if (registered) {
             ServiceInstanceMetadataUtils.unregisterMetadataAndInstance(applicationModel);
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code applicationModel.destroy()}。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#stop
+     */
     @Override
     public void stop() {
         applicationModel.destroy();
     }
 
+    /**
+     * 内部调用 {@link #onStopping}。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#preDestroy
+     */
     @Override
     public void preDestroy() {
         synchronized (destroyLock) {
@@ -1107,6 +1329,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 内部调用 {@link #doOffline}。
+     */
     private void offline() {
         try {
             for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -1127,6 +1352,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 相关处理委托给 {@code registry.unregister}。
+     */
     private void doOffline(ProviderModel.RegisterStatedURL statedURL) {
         RegistryFactory registryFactory = statedURL
                 .getRegistryUrl()
@@ -1138,6 +1366,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         statedURL.setRegistered(false);
     }
 
+    /**
+     * 内部调用 {@link #destroyRegistries}。
+     *
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#postDestroy
+     */
     @Override
     public void postDestroy() {
         synchronized (destroyLock) {
@@ -1169,12 +1402,22 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getBeanFactory}。
+     */
     private void executeShutdownCallbacks() {
         ShutdownHookCallbacks shutdownHookCallbacks =
                 applicationModel.getBeanFactory().getBean(ShutdownHookCallbacks.class);
         shutdownHookCallbacks.callback();
     }
 
+    /**
+     * 通知模块变化。其中检查状态的步骤交给 {@link #checkState}。
+     *
+     * @param moduleModel 模块作用域模型
+     * @param state 状态
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#notifyModuleChanged
+     */
     @Override
     public void notifyModuleChanged(ModuleModel moduleModel, DeployState state) {
         checkState(moduleModel, state);
@@ -1185,6 +1428,13 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 检查状态。其中准备应用实例的步骤交给 {@link #prepareApplicationInstance}。
+     *
+     * @param moduleModel 模块作用域模型
+     * @param moduleState 模块状态
+     * @see org.apache.dubbo.common.deploy.ApplicationDeployer#checkState
+     */
     @Override
     public void checkState(ModuleModel moduleModel, DeployState moduleState) {
         synchronized (stateLock) {
@@ -1230,6 +1480,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 计算状态。{@code failed > 0} 成立时返回 {@code DeployState.FAILED}。
+     */
     private DeployState calculateState() {
         int total = 0, pending = 0, starting = 0, started = 0, completion = 0, stopping = 0, stopped = 0, failed = 0;
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -1284,6 +1537,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         return DeployState.UNKNOWN;
     }
 
+    /**
+     * 相关处理委托给 {@code listener.onInitialize}。
+     */
     private void onInitialize() {
         for (DeployListener<ApplicationModel> listener : listeners) {
             try {
@@ -1299,6 +1555,10 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 导出元数据服务。
+     * {@code !isStarting() && !isStarted() && !isCompletion()} 成立时直接结束处理。
+     */
     private void doExportMetadataService() {
         if (!isStarting() && !isStarted() && !isCompletion()) {
             return;
@@ -1333,6 +1593,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 处理已启动。{@code !isStarting()} 成立时直接结束处理。
+     */
     private void onStarted() {
         // starting -> started
         if (!isStarting()) {
@@ -1353,6 +1616,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 内部调用 {@link #completeStartFuture}。
+     */
     private void onCompletion() {
         try {
             // started -> completion
@@ -1369,6 +1635,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 启动指标采集器。相关处理委托给 {@code applicationModel.getBeanFactory}。
+     */
     private void startMetricsCollector() {
         DefaultMetricsCollector collector = applicationModel.getBeanFactory().getBean(DefaultMetricsCollector.class);
         if (Objects.nonNull(collector) && collector.isThreadpoolCollectEnabled()) {
@@ -1376,12 +1645,20 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 通过 {@code startFuture} 完成等待结果。
+     *
+     * @param success 成功
+     */
     private void completeStartFuture(boolean success) {
         if (startFuture != null) {
             startFuture.complete(success);
         }
     }
 
+    /**
+     * 内部调用 {@link #completeStartFuture}。
+     */
     private void onStopping() {
         try {
             if (isStopping() || isStopped()) {
@@ -1396,6 +1673,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 处理已停止。内部调用 {@link #completeStartFuture}。
+     */
     private void onStopped() {
         try {
             if (isStopped()) {
@@ -1410,6 +1690,11 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 处理失败。内部调用 {@link #completeStartFuture}。
+     *
+     * @param msg 消息
+     */
     private void onFailed(String msg, Throwable ex) {
         try {
             setFailed(ex);
@@ -1419,6 +1704,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 销毁执行器仓库。相关处理委托给 {@code executorRepository.shutdownServiceExportExecutor}。
+     */
     private void destroyExecutorRepository() {
         // shutdown export/refer executor
         executorRepository.shutdownServiceExportExecutor();
@@ -1426,10 +1714,17 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         ExecutorRepository.getInstance(applicationModel).destroyAll();
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code RegistryManager.getInstance(applicationModel).destroyAll()}。
+     */
     private void destroyRegistries() {
         RegistryManager.getInstance(applicationModel).destroyAll();
     }
 
+    /**
+     * 相关处理委托给 {@code RegistryManager.getInstance}。
+     */
     private void destroyServiceDiscoveries() {
         RegistryManager.getInstance(applicationModel).getServiceDiscoveries().forEach(serviceDiscovery -> {
             try {
@@ -1443,6 +1738,9 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     */
     private void destroyMetadataReports() {
         // only destroy MetadataReport of this application
         List<MetadataReportFactory> metadataReportFactories =
@@ -1452,10 +1750,18 @@ public class DefaultApplicationDeployer extends AbstractDeployer<ApplicationMode
         }
     }
 
+    /**
+     * 结果取自 {@code configManager.getApplicationOrElseThrow()}。
+     */
     private ApplicationConfig getApplicationOrElseThrow() {
         return configManager.getApplicationOrElseThrow();
     }
 
+    /**
+     * 读取应用。结果取自 {@code configManager.getApplication()}。
+     *
+     * @return 应用
+     */
     private Optional<ApplicationConfig> getApplication() {
         return configManager.getApplication();
     }

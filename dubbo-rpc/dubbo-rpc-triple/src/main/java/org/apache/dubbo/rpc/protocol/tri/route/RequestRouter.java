@@ -21,7 +21,17 @@ import org.apache.dubbo.remoting.http12.HttpChannel;
 import org.apache.dubbo.remoting.http12.RequestMetadata;
 import org.apache.dubbo.rpc.protocol.tri.RpcInvocationBuildContext;
 
+/**
+ * Triple 协议调用的接口。实现者通过 {@code route} 参与处理。
+ */
 public interface RequestRouter {
 
+    /**
+     * 实现 {@code route} 时以URL、元数据为输入，返回 {@code RpcInvocationBuildContext} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param metadata 元数据
+     * @param httpChannel HTTP通道
+     */
     RpcInvocationBuildContext route(URL url, RequestMetadata metadata, HttpChannel httpChannel);
 }

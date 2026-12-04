@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.stream;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code onNext} 使用这一契约。
+ *
  * StreamObserver is a common streaming API. It is an observer for receiving messages.
  * Implementations are NOT required to be thread-safe.
  *
@@ -25,6 +27,8 @@ package org.apache.dubbo.common.stream;
 public interface StreamObserver<T> {
 
     /**
+     * 处理下一项。
+     *
      * onNext
      *
      * @param data to process
@@ -32,6 +36,8 @@ public interface StreamObserver<T> {
     void onNext(T data);
 
     /**
+     * 处理错误。
+     *
      * onError
      *
      * @param throwable error
@@ -39,6 +45,8 @@ public interface StreamObserver<T> {
     void onError(Throwable throwable);
 
     /**
+     * 处理完成状态。
+     *
      * onCompleted
      */
     void onCompleted();

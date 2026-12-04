@@ -26,6 +26,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.lang.Nullable;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 
+/**
+ * Spring Security 集成中的 {@code OAuth2ClientAuthenticationTokenMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -35,6 +38,11 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class OAuth2ClientAuthenticationTokenMixin {
 
+    /**
+     * 使用客户端标识、{@code clientAuthenticationMethod}、{@code credentials} 创建 {@code OAuth2ClientAuthenticationTokenMixin}。
+     *
+     * @param clientId 客户端标识
+     */
     @JsonCreator
     public OAuth2ClientAuthenticationTokenMixin(
             @JsonProperty("clientId") String clientId,

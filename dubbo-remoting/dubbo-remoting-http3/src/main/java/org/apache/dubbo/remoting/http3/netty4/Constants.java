@@ -16,9 +16,15 @@
  */
 package org.apache.dubbo.remoting.http3.netty4;
 
+/**
+ * 远程通信使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public final class Constants {
 
+    /** 参数键，取值为 {@code "http3PipelineConfigurator"}。 */
     public static final String PIPELINE_CONFIGURATOR_KEY = "http3PipelineConfigurator";
+
+    /** 字符串常量，取值为 {@code "tri-ping"}。 */
     public static final CharSequence TRI_PING = "tri-ping";
 
     private Constants() {}

@@ -27,12 +27,19 @@ import static org.apache.dubbo.common.utils.StringUtils.isEmpty;
 import static org.apache.dubbo.common.utils.StringUtils.replace;
 
 /**
+ * 框架公共工具的接口。实现者通过 {@code buildPath} 参与处理。
+ *
  * Path Utilities class
  *
  * @since 2.7.6
  */
 public interface PathUtils {
 
+    /**
+     * 构造路径。内部调用 {@link #normalize}。
+     *
+     * @param rootPath 根节点路径
+     */
     static String buildPath(String rootPath, String... subPaths) {
 
         Set<String> paths = new LinkedHashSet<>();
@@ -43,6 +50,9 @@ public interface PathUtils {
     }
 
     /**
+     * {@code isEmpty(path)} 成立时返回 {@code SLASH}。
+     * 相关处理委托给 {@code normalizedPath.indexOf}。
+     *
      * Normalize path:
      * <ol>
      * <li>To remove query string if presents</li>

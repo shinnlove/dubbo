@@ -24,69 +24,118 @@ import java.lang.reflect.Type;
 
 import com.alibaba.dubbo.common.serialize.ObjectInput;
 
+/**
+ * 测试使用的 {@code MyObjectInput}，以 {@link com.alibaba.dubbo.common.serialize.ObjectInput} 作为协作契约。
+ */
 public class MyObjectInput implements ObjectInput {
 
+    /** 测试使用的读取器。 */
     private final BufferedReader reader;
 
+    /**
+     * 使用输入流 创建 {@code MyObjectInput}。
+     *
+     * @param inputStream 输入流
+     */
     public MyObjectInput(InputStream inputStream) {
         this.reader = new BufferedReader(new InputStreamReader(inputStream));
     }
 
+    /**
+     * 读取对象。该实现固定返回 {@code null}。
+     */
     @Override
     public Object readObject() throws IOException, ClassNotFoundException {
         return null;
     }
 
+    /**
+     * 读取对象。该实现固定返回 {@code null}。
+     */
     @Override
     public <T> T readObject(Class<T> cls) throws IOException, ClassNotFoundException {
         return null;
     }
 
+    /**
+     * 读取对象。该实现固定返回 {@code null}。
+     *
+     * @param type 类型
+     */
     @Override
     public <T> T readObject(Class<T> cls, Type type) throws IOException, ClassNotFoundException {
         return null;
     }
 
+    /**
+     * 读取布尔。该实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean readBool() throws IOException {
         return false;
     }
 
+    /**
+     * 读取字节。该实现固定返回 {@code 0}。
+     */
     @Override
     public byte readByte() throws IOException {
         return 0;
     }
 
+    /**
+     * 读取短整型。该实现固定返回 {@code 0}。
+     */
     @Override
     public short readShort() throws IOException {
         return 0;
     }
 
+    /**
+     * 读取整数。该实现固定返回 {@code 0}。
+     */
     @Override
     public int readInt() throws IOException {
         return 0;
     }
 
+    /**
+     * 读取长整型。该实现固定返回 {@code 0}。
+     */
     @Override
     public long readLong() throws IOException {
         return 0;
     }
 
+    /**
+     * 读取单精度浮点数。该实现固定返回 {@code 0}。
+     */
     @Override
     public float readFloat() throws IOException {
         return 0;
     }
 
+    /**
+     * 读取双精度浮点数。该实现固定返回 {@code 0}。
+     */
     @Override
     public double readDouble() throws IOException {
         return 0;
     }
 
+    /**
+     * 结果取自 {@code reader.readLine()}。
+     */
     @Override
     public String readUTF() throws IOException {
         return reader.readLine();
     }
 
+    /**
+     * 读取字节数据。
+     */
     @Override
     public byte[] readBytes() throws IOException {
         return new byte[0];

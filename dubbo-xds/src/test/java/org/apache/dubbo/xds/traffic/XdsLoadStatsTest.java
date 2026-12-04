@@ -25,9 +25,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsLoadStats} 的测试。
+ * 可从 {@code cumulativeDropsSurviveIdleAndSnapshotsDoNotResetCounters} 查看测试输入和断言。
+ */
 class XdsLoadStatsTest {
+    /** 测试使用的集群。 */
     private final Cluster cluster = Cluster.newBuilder().setName("business").build();
 
+    /**
+     * 验证 {@code stats.snapshot().isEmpty()} 为真。
+     */
     @Test
     void cumulativeDropsSurviveIdleAndSnapshotsDoNotResetCounters() {
         XdsLoadStats stats = new XdsLoadStats();
@@ -52,6 +60,9 @@ class XdsLoadStatsTest {
         assertTrue(stats.snapshot().isEmpty());
     }
 
+    /**
+     * 核对 {@code value.getInProgress()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void concurrentCompletionAndCancellationHaveOneTerminalOutcome() {
         XdsLoadStats stats = new XdsLoadStats();
@@ -68,6 +79,9 @@ class XdsLoadStatsTest {
         assertEquals(0, value.getInProgress());
     }
 
+    /**
+     * 核对 {@code stats.snapshot().size()} 的结果，预期为 {@code 128}。
+     */
     @Test
     void retirementKeepsInflightCountersAndBoundsIdleHistory() {
         XdsLoadStats stats = new XdsLoadStats();

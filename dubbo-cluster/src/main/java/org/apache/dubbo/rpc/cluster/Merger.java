@@ -18,8 +18,14 @@ package org.apache.dubbo.rpc.cluster;
 
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 消费端集群调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface Merger<T> {
 
+    /**
+     * 实现 {@code merge} 时以{@code items}为输入，返回 {@code T} 类型的结果。
+     */
     T merge(T... items);
 }

@@ -32,29 +32,45 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.CollectionTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link CollectionTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class CollectionTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private CollectionTypeDefinitionBuilder builder;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement stringsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement colorsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement primitiveTypeModelsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement modelsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement modelArraysField;
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code classesToBeCompiled.add(CollectionTypeModel.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(CollectionTypeModel.class);
     }
 
+    /**
+     * 相关处理委托给 {@code stringsField.getSimpleName}。
+     */
     @Override
     protected void beforeEach() {
         builder = new CollectionTypeDefinitionBuilder();
@@ -73,6 +89,9 @@ class CollectionTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTe
         assertEquals("modelArrays", modelArraysField.getSimpleName().toString());
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, modelArraysField.asType())} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(builder.accept(processingEnv, stringsField.asType()));

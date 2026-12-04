@@ -37,7 +37,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.qos.server.handler.HttpProcessHandler} 的测试。
+ * 可从 {@code test1} 查看测试输入和断言。
+ */
 class HttpProcessHandlerTest {
+    /**
+     * 本用例执行 {@code response.status}。同时涉及 {@code context.writeAndFlush}。
+     */
     @Test
     void test1() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -55,6 +62,9 @@ class HttpProcessHandlerTest {
         assertThat(response.status().code(), equalTo(404));
     }
 
+    /**
+     * 本用例执行 {@code response.status}。同时涉及 {@code context.writeAndFlush}。
+     */
     @Test
     void test2() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -76,6 +86,9 @@ class HttpProcessHandlerTest {
         assertThat(response.status().code(), equalTo(200));
     }
 
+    /**
+     * 本用例执行 {@code response.status}。同时涉及 {@code context.writeAndFlush}。
+     */
     @Test
     void test3() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);

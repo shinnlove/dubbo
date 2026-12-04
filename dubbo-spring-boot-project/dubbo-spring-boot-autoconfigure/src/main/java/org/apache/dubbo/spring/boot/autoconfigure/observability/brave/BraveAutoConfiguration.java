@@ -41,6 +41,8 @@ import org.springframework.core.env.Environment;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * 保存Spring Boot 集成所需的Dubbo配置属性集合。
+ *
  * provider Brave when you are using Boot <3.0 or you are not using spring-boot-starter-actuator
  */
 @ConditionalOnProperty(prefix = DUBBO_PREFIX, name = "enabled", matchIfMissing = true)
@@ -62,16 +64,27 @@ public class BraveAutoConfiguration {
             new io.micrometer.tracing.brave.bridge.BraveBaggageManager();
 
     /**
+     * 字符串常量，取值为 {@code "unknown_dubbo_service"}。
+     *
      * Default value for application name if {@code spring.application.name} is not set.
      */
     private static final String DEFAULT_APPLICATION_NAME = "unknown_dubbo_service";
 
+    /** Dubbo配置属性集合。 */
     private final DubboConfigurationProperties dubboConfigProperties;
 
+    /**
+     * 构造时保存Dubbo配置属性集合。
+     *
+     * @param dubboConfigProperties Dubbo配置属性集合
+     */
     public BraveAutoConfiguration(DubboConfigurationProperties dubboConfigProperties) {
         this.dubboConfigProperties = dubboConfigProperties;
     }
 
+    /**
+     * 相关处理委托给 {@code predicates.orderedStream}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -85,6 +98,9 @@ public class BraveAutoConfiguration {
                 filters.orderedStream().collect(Collectors.toList()));
     }
 
+    /**
+     * 相关处理委托给 {@code dubboConfigProperties.getApplication}。
+     */
     @Bean
     @ConditionalOnMissingBean
     public brave.Tracing braveTracing(
@@ -112,12 +128,18 @@ public class BraveAutoConfiguration {
         return builder.build();
     }
 
+    /**
+     * 结果取自 {@code tracing.tracer()}。
+     */
     @Bean
     @ConditionalOnMissingBean
     public brave.Tracer braveTracer(brave.Tracing tracing) {
         return tracing.tracer();
     }
 
+    /**
+     * 相关处理委托给 {@code brave.propagation.ThreadLocalCurrentTraceContext.newBuilder}。
+     */
     @Bean
     @ConditionalOnMissingBean
     public brave.propagation.CurrentTraceContext braveCurrentTraceContext(
@@ -133,6 +155,11 @@ public class BraveAutoConfiguration {
         return builder.build();
     }
 
+    /**
+     * 相关处理委托给 {@code brave.sampler.Sampler.create}。
+     *
+     * @param properties 属性集合
+     */
     @Bean
     @ConditionalOnMissingBean
     public brave.sampler.Sampler braveSampler(DubboConfigurationProperties properties) {
@@ -140,6 +167,11 @@ public class BraveAutoConfiguration {
                 properties.getTracing().getSampling().getProbability());
     }
 
+    /**
+     * 构造 {@code io.micrometer.tracing.brave.bridge.BraveTracer} 并返回给调用方。
+     *
+     * @param currentTraceContext 当前跟踪上下文
+     */
     @Bean
     @ConditionalOnMissingBean(io.micrometer.tracing.Tracer.class)
     io.micrometer.tracing.brave.bridge.BraveTracer braveTracerBridge(
@@ -150,28 +182,44 @@ public class BraveAutoConfiguration {
                 BRAVE_BAGGAGE_MANAGER);
     }
 
+    /**
+     * 新建并返回 {@code io.micrometer.tracing.brave.bridge.BravePropagator}。
+     */
     @Bean
     @ConditionalOnMissingBean
     io.micrometer.tracing.brave.bridge.BravePropagator bravePropagator(brave.Tracing tracing) {
         return new io.micrometer.tracing.brave.bridge.BravePropagator(tracing);
     }
 
+    /**
+     * 结果取自 {@code brave.CurrentSpanCustomizer.create(tracing)}。
+     */
     @Bean
     @ConditionalOnMissingBean(brave.SpanCustomizer.class)
     brave.CurrentSpanCustomizer currentSpanCustomizer(brave.Tracing tracing) {
         return brave.CurrentSpanCustomizer.create(tracing);
     }
 
+    /**
+     * 新建并返回 {@code io.micrometer.tracing.brave.bridge.BraveSpanCustomizer}。
+     */
     @Bean
     @ConditionalOnMissingBean(io.micrometer.tracing.SpanCustomizer.class)
     io.micrometer.tracing.brave.bridge.BraveSpanCustomizer braveSpanCustomizer(brave.SpanCustomizer spanCustomizer) {
         return new io.micrometer.tracing.brave.bridge.BraveSpanCustomizer(spanCustomizer);
     }
 
+    /**
+     * Spring Boot 集成中的 {@code BraveNoBaggageConfiguration}。
+     * 可从 {@code propagationFactory} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(value = ObservabilityUtils.DUBBO_TRACING_BAGGAGE_ENABLED, havingValue = "false")
     static class BraveNoBaggageConfiguration {
 
+        /**
+         * 相关处理委托给 {@code tracing.getTracing}。
+         */
         @Bean
         @ConditionalOnMissingBean
         brave.propagation.Propagation.Factory propagationFactory(DubboConfigurationProperties tracing) {
@@ -189,15 +237,27 @@ public class BraveAutoConfiguration {
         }
     }
 
+    /**
+     * 保存Spring Boot 集成所需的Dubbo配置属性集合。
+     */
     @ConditionalOnProperty(value = ObservabilityUtils.DUBBO_TRACING_BAGGAGE_ENABLED, matchIfMissing = true)
     @Configuration(proxyBeanMethods = false)
     static class BraveBaggageConfiguration {
+        /** Dubbo配置属性集合。 */
         private final DubboConfigurationProperties dubboConfigProperties;
 
+        /**
+         * 构造时保存Dubbo配置属性集合。
+         *
+         * @param dubboConfigProperties Dubbo配置属性集合
+         */
         public BraveBaggageConfiguration(DubboConfigurationProperties dubboConfigProperties) {
             this.dubboConfigProperties = dubboConfigProperties;
         }
 
+        /**
+         * 相关处理委托给 {@code brave.propagation.B3Propagation.newFactoryBuilder}。
+         */
         @Bean
         @ConditionalOnMissingBean
         @ConditionalOnProperty(
@@ -216,6 +276,9 @@ public class BraveAutoConfiguration {
             return builder;
         }
 
+        /**
+         * 相关处理委托给 {@code brave.baggage.BaggagePropagation.newFactoryBuilder}。
+         */
         @Bean
         @ConditionalOnMissingBean
         @ConditionalOnProperty(
@@ -248,6 +311,11 @@ public class BraveAutoConfiguration {
             };
         }
 
+        /**
+         * 结果取自 {@code factoryBuilder.build()}。
+         *
+         * @param factoryBuilder 工厂构建器
+         */
         @Bean
         @ConditionalOnMissingBean
         brave.propagation.Propagation.Factory propagationFactory(
@@ -255,6 +323,9 @@ public class BraveAutoConfiguration {
             return factoryBuilder.build();
         }
 
+        /**
+         * 相关处理委托给 {@code brave.context.slf4j.MDCScopeDecorator.newBuilder}。
+         */
         @Bean
         @ConditionalOnMissingBean
         brave.baggage.CorrelationScopeDecorator.Builder mdcCorrelationScopeDecoratorBuilder(
@@ -288,6 +359,11 @@ public class BraveAutoConfiguration {
             };
         }
 
+        /**
+         * 结果取自 {@code builder.build()}。
+         *
+         * @param builder 构建器
+         */
         @Bean
         @ConditionalOnMissingBean(brave.propagation.CurrentTraceContext.ScopeDecorator.class)
         brave.propagation.CurrentTraceContext.ScopeDecorator correlationScopeDecorator(

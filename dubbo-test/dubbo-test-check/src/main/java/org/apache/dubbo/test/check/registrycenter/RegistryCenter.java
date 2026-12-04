@@ -19,6 +19,8 @@ package org.apache.dubbo.test.check.registrycenter;
 import org.apache.dubbo.test.check.exception.DubboTestException;
 
 /**
+ * 服务注册与发现的接口。实现者通过 {@code startup} 参与处理。
+ *
  * The registry center.
  */
 public interface RegistryCenter {

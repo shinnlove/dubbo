@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.utils;
 
 /**
+ * 框架公共工具中的 {@code ArrayUtils}。可从 {@code isEmpty} 查看具体处理。
+ *
  * Contains some methods to check array.
  */
 public final class ArrayUtils {
@@ -24,6 +26,8 @@ public final class ArrayUtils {
     private ArrayUtils() {}
 
     /**
+     * 判断空值条件是否成立。判定条件为 {@code array == null || array.length == 0}。
+     *
      * <p>Checks if the array is null or empty. <p/>
      *
      * @param array th array to check
@@ -34,6 +38,8 @@ public final class ArrayUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !isEmpty(array)}。
+     *
      * <p>Checks if the array is not null or empty. <p/>
      *
      * @param array th array to check
@@ -43,10 +49,23 @@ public final class ArrayUtils {
         return !isEmpty(array);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code indexOf(array, valueToFind, 0) != -1}。
+     *
+     * @param array 数组
+     * @return 条件是否成立
+     */
     public static boolean contains(final String[] array, String valueToFind) {
         return indexOf(array, valueToFind, 0) != -1;
     }
 
+    /**
+     * {@code isEmpty(array) || valueToFind == null} 成立时返回 {@code -1}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
+     * @param array 数组
+     * @param startIndex 启动下标
+     */
     public static int indexOf(String[] array, String valueToFind, int startIndex) {
         if (isEmpty(array) || valueToFind == null) {
             return -1;
@@ -66,6 +85,8 @@ public final class ArrayUtils {
     }
 
     /**
+     * 返回路径中使用 {@code values} 作为结果。
+     *
      * Convert from variable arguments to array
      *
      * @param values variable arguments
@@ -77,6 +98,11 @@ public final class ArrayUtils {
         return values;
     }
 
+    /**
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
+     * @param data 数据
+     */
     public static <T> T first(T[] data) {
         return isEmpty(data) ? null : data[0];
     }

@@ -19,6 +19,8 @@ package org.apache.dubbo.config.bootstrap;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * Dubbo 启动配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * call on DubboBootstrap start or stop.
  *
  * @scene 2.7.9
@@ -28,7 +30,17 @@ import org.apache.dubbo.common.extension.SPI;
 @Deprecated
 public interface DubboBootstrapStartStopListener {
 
+    /**
+     * 处理启动。
+     *
+     * @param bootstrap 启动
+     */
     void onStart(DubboBootstrap bootstrap);
 
+    /**
+     * 处理停止。
+     *
+     * @param bootstrap 启动
+     */
     void onStop(DubboBootstrap bootstrap);
 }

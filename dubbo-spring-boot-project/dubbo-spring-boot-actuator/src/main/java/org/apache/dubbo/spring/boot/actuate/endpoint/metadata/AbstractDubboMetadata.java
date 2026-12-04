@@ -43,16 +43,28 @@ import static org.springframework.beans.factory.BeanFactoryUtils.beansOfTypeIncl
 import static org.springframework.util.ClassUtils.isPrimitiveOrWrapper;
 
 /**
+ * Spring Boot 集成中的 {@code AbstractDubboMetadata}。
+ * 承接 {@code ApplicationContextAware} 的约定。
+ * 主要处理入口为 {@code resolveBeanMetadata}。
+ *
  * Abstract Dubbo Metadata
  *
  * @since 2.7.0
  */
 public abstract class AbstractDubboMetadata implements ApplicationContextAware, EnvironmentAware {
 
+    /** Spring应用上下文。由 {@link #setApplicationContext} 更新的状态。 */
     protected ApplicationContext applicationContext;
 
+    /** 配置环境。 */
     protected ConfigurableEnvironment environment;
 
+    /**
+     * 判断简单类型条件是否成立。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     private static boolean isSimpleType(Class<?> type) {
         return isPrimitiveOrWrapper(type)
                 || type == String.class
@@ -63,11 +75,21 @@ public abstract class AbstractDubboMetadata implements ApplicationContextAware, 
                 || type == Class.class;
     }
 
+    /**
+     * 设置Spring应用上下文。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
     }
 
+    /**
+     * 设置配置环境。
+     *
+     * @param environment 配置环境
+     */
     @Override
     public void setEnvironment(Environment environment) {
         if (environment instanceof ConfigurableEnvironment) {
@@ -75,6 +97,11 @@ public abstract class AbstractDubboMetadata implements ApplicationContextAware, 
         }
     }
 
+    /**
+     * 解析Bean对象元数据。其中判断简单类型条件是否成立的步骤交给 {@link #isSimpleType}。
+     *
+     * @param bean Bean对象
+     */
     protected Map<String, Object> resolveBeanMetadata(final Object bean) {
 
         final Map<String, Object> beanMetadata = new LinkedHashMap<>();
@@ -105,14 +132,26 @@ public abstract class AbstractDubboMetadata implements ApplicationContextAware, 
         return beanMetadata;
     }
 
+    /**
+     * 结果取自 {@code beansOfTypeIncludingAncestors(applicationContext, ServiceBean.class)}。
+     */
     protected Map<String, ServiceBean> getServiceBeansMap() {
         return beansOfTypeIncludingAncestors(applicationContext, ServiceBean.class);
     }
 
+    /**
+     * 结果取自 {@code DubboBeanUtils.getReferenceAnnotationBeanPostProcessor(applicationContext)}。
+     */
     protected ReferenceAnnotationBeanPostProcessor getReferenceAnnotationBeanPostProcessor() {
         return DubboBeanUtils.getReferenceAnnotationBeanPostProcessor(applicationContext);
     }
 
+    /**
+     * 读取协议配置集合Bean对象映射表。
+     * 结果取自 {@code beansOfTypeIncludingAncestors(applicationContext, ProtocolConfig.class)}。
+     *
+     * @return 协议配置集合Bean对象映射表
+     */
     protected Map<String, ProtocolConfig> getProtocolConfigsBeanMap() {
         return beansOfTypeIncludingAncestors(applicationContext, ProtocolConfig.class);
     }

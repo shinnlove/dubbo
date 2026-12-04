@@ -45,14 +45,28 @@ import static org.apache.dubbo.rpc.Constants.RETURN_KEY;
 import static org.apache.dubbo.rpc.Constants.RETURN_PREFIX;
 import static org.apache.dubbo.rpc.Constants.THROW_PREFIX;
 
+/**
+ * 执行消费端配置的替代行为。按 mock 配置解析返回值、抛出异常或调用替代实现。该对象只在降级路径工作。
+ */
 public final class MockInvoker<T> implements Invoker<T> {
+    /** 代理工厂。 */
     private final ProxyFactory proxyFactory;
+
     private static final Map<String, Invoker<?>> MOCK_MAP = new ConcurrentHashMap<>();
     private static final Map<String, Throwable> THROWABLE_MAP = new ConcurrentHashMap<>();
 
+    /** URL。保存 {@link #getUrl} 返回的值。 */
     private final URL url;
+
+    /** 类型。保存 {@link #getInterface} 返回的值。 */
     private final Class<T> type;
 
+    /**
+     * 构造时保存URL、类型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param type 类型
+     */
     public MockInvoker(URL url, Class<T> type) {
         this.url = url;
         this.type = type;
@@ -61,10 +75,21 @@ public final class MockInvoker<T> implements Invoker<T> {
                 .getAdaptiveExtension();
     }
 
+    /**
+     * 解析降级模拟值。结果取自 {@code parseMockValue(mock, null)}。
+     *
+     * @param mock 降级模拟
+     */
     public static Object parseMockValue(String mock) throws Exception {
         return parseMockValue(mock, null);
     }
 
+    /**
+     * 解析降级模拟值。相关处理委托给 {@code ReflectUtils.getEmptyObject}。
+     *
+     * @param mock 降级模拟
+     * @param returnTypes 返回类型集合
+     */
     public static Object parseMockValue(String mock, Type[] returnTypes) throws Exception {
         Object value;
         if ("empty".equals(mock)) {
@@ -96,6 +121,15 @@ public final class MockInvoker<T> implements Invoker<T> {
         return value;
     }
 
+    /**
+     * {@code StringUtils.isBlank(mock)} 成立时抛出 {@code RpcException}。
+     * 内部调用 {@link #normalizeMock}。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Invoker#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         if (invocation instanceof RpcInvocation) {
@@ -137,6 +171,11 @@ public final class MockInvoker<T> implements Invoker<T> {
         }
     }
 
+    /**
+     * 读取异常对象。异常对象有值时返回 {@code throwable}。
+     *
+     * @return 异常对象
+     */
     public static Throwable getThrowable(String throwstr) {
         Throwable throwable = THROWABLE_MAP.get(throwstr);
         if (throwable != null) {
@@ -158,6 +197,12 @@ public final class MockInvoker<T> implements Invoker<T> {
         }
     }
 
+    /**
+     * 读取调用器。调用器有值时返回 {@code invoker}。
+     *
+     * @param mock 降级模拟
+     * @return 用于执行目标调用的 Invoker
+     */
     @SuppressWarnings("unchecked")
     private Invoker<T> getInvoker(String mock) {
         Class<T> serviceType = (Class<T>) ReflectUtils.forName(url.getServiceInterface());
@@ -175,6 +220,15 @@ public final class MockInvoker<T> implements Invoker<T> {
         return invoker;
     }
 
+    /**
+     * 读取降级模拟对象。
+     * {@code mockClass == null || !serviceType.isAssignableFrom(mockClass)} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param extensionDirector 扩展管理器
+     * @param mockService 降级模拟服务
+     * @param serviceType 服务接口类型
+     * @return 降级模拟对象
+     */
     @SuppressWarnings("unchecked")
     public static Object getMockObject(ExtensionDirector extensionDirector, String mockService, Class serviceType) {
         boolean isDefault = ConfigUtils.isDefault(mockService);
@@ -217,6 +271,8 @@ public final class MockInvoker<T> implements Invoker<T> {
     }
 
     /**
+     * 降级模拟为空时返回 {@code mock}。相关处理委托给 {@code mock.trim}。
+     *
      * Normalize mock string:
      *
      * <ol>
@@ -264,21 +320,44 @@ public final class MockInvoker<T> implements Invoker<T> {
         return mock;
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return this.url;
     }
 
+    /**
+     * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return true;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {
         // do nothing
     }
 
+    /**
+     * 读取类型。
+     *
+     * @return 接口
+     * @see org.apache.dubbo.rpc.Invoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return type;

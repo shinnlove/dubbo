@@ -18,11 +18,25 @@ package org.apache.dubbo.qos.command;
 
 import org.apache.dubbo.qos.api.CommandContext;
 
+/**
+ * QoS 管理命令中的工厂。
+ */
 public class CommandContextFactory {
+    /**
+     * 新建并返回 {@code CommandContext}。
+     *
+     * @param commandName 命令名称
+     */
     public static CommandContext newInstance(String commandName) {
         return new CommandContext(commandName);
     }
 
+    /**
+     * 新建并返回 {@code CommandContext}。
+     *
+     * @param commandName 命令名称
+     * @param args 实参数组
+     */
     public static CommandContext newInstance(String commandName, String[] args, boolean isHttp) {
         return new CommandContext(commandName, args, isHttp);
     }

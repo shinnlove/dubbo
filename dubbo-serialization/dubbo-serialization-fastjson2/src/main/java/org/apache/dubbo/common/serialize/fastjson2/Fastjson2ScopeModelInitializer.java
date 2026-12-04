@@ -23,8 +23,18 @@ import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
 import java.util.Arrays;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code fastjson2} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责对象序列化。
+ */
 public class Fastjson2ScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 初始化框架作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         boolean classExist = false;

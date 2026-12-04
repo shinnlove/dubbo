@@ -22,19 +22,42 @@ import java.util.stream.Collectors;
 import com.alibaba.dubbo.common.DelegateURL;
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.registry.NotifyListener}。
+ */
 @Deprecated
 public interface NotifyListener {
 
+    /**
+     * 实现 {@code notify} 时以URL集合为输入。
+     *
+     * @param urls URL集合
+     */
     void notify(List<URL> urls);
 
+    /**
+     * 服务注册与发现中的监听器。承接 {@link com.alibaba.dubbo.registry.NotifyListener} 的约定。
+     */
     class CompatibleNotifyListener implements NotifyListener {
 
+        /** 监听器。 */
         private org.apache.dubbo.registry.NotifyListener listener;
 
+        /**
+         * 构造时保存监听器。
+         *
+         * @param listener 监听器
+         */
         public CompatibleNotifyListener(org.apache.dubbo.registry.NotifyListener listener) {
             this.listener = listener;
         }
 
+        /**
+         * 相关处理委托给 {@code listener.notify}。
+         *
+         * @param urls URL集合
+         * @see com.alibaba.dubbo.registry.NotifyListener#notify
+         */
         @Override
         public void notify(List<URL> urls) {
             if (listener != null) {
@@ -43,14 +66,29 @@ public interface NotifyListener {
         }
     }
 
+    /**
+     * 服务注册与发现中的监听器。承接 {@link org.apache.dubbo.registry.NotifyListener} 的约定。
+     */
     class ReverseCompatibleNotifyListener implements org.apache.dubbo.registry.NotifyListener {
 
+        /** 监听器。 */
         private NotifyListener listener;
 
+        /**
+         * 构造时保存监听器。
+         *
+         * @param listener 监听器
+         */
         public ReverseCompatibleNotifyListener(NotifyListener listener) {
             this.listener = listener;
         }
 
+        /**
+         * 相关处理委托给 {@code listener.notify}。
+         *
+         * @param urls URL集合
+         * @see org.apache.dubbo.registry.NotifyListener#notify
+         */
         @Override
         public void notify(List<org.apache.dubbo.common.URL> urls) {
             if (listener != null) {

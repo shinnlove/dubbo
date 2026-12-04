@@ -21,13 +21,19 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * Triple 协议调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface DeCompressor extends MessageEncoding {
 
     DeCompressor NONE = Identity.IDENTITY;
 
     /**
+     * 读取压缩器。{@code null == compressorStr} 成立时返回 {@code null}。
+     *
      * @return the decompressor for the given grpc-encoding, or {@code null} if it is not supported
+     * @param frameworkModel 框架作用域模型
      */
     static DeCompressor getCompressor(FrameworkModel frameworkModel, String compressorStr) {
         if (null == compressorStr) {
@@ -44,6 +50,8 @@ public interface DeCompressor extends MessageEncoding {
     }
 
     /**
+     * 实现 {@code decompress} 时以{@code payloadByteArr}为输入，返回 {@code byte[]} 类型的结果。
+     *
      * decompress payload
      *
      * @param payloadByteArr payload byte array

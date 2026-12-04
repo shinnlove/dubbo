@@ -23,32 +23,62 @@ import org.apache.dubbo.common.profiler.ProfilerSwitch;
 
 import java.util.concurrent.Callable;
 
+/**
+ * RPC 调用中的 {@code InvocationProfilerUtils}。
+ * 可从 {@code enterSimpleProfiler} 查看具体处理。
+ */
 public class InvocationProfilerUtils {
 
+    /**
+     * 内部调用 {@code enterProfiler}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void enterSimpleProfiler(Invocation invocation, Callable<String> messageCallable) {
         if (ProfilerSwitch.isEnableSimpleProfiler()) {
             enterProfiler(invocation, messageCallable);
         }
     }
 
+    /**
+     * 内部调用 {@link #releaseProfiler}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void releaseSimpleProfiler(Invocation invocation) {
         if (ProfilerSwitch.isEnableSimpleProfiler()) {
             releaseProfiler(invocation);
         }
     }
 
+    /**
+     * 内部调用 {@code enterProfiler}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void enterDetailProfiler(Invocation invocation, Callable<String> messageCallable) {
         if (ProfilerSwitch.isEnableDetailProfiler()) {
             enterProfiler(invocation, messageCallable);
         }
     }
 
+    /**
+     * 内部调用 {@link #releaseProfiler}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void releaseDetailProfiler(Invocation invocation) {
         if (ProfilerSwitch.isEnableDetailProfiler()) {
             releaseProfiler(invocation);
         }
     }
 
+    /**
+     * 内部调用 {@link #diagnosticMessage}。
+     *
+     * @param invocation 本次调用描述
+     * @param message 消息
+     */
     public static void enterProfiler(Invocation invocation, String message) {
         Object fromInvocation = invocation.get(Profiler.PROFILER_KEY);
         if (fromInvocation instanceof ProfilerEntry) {
@@ -58,6 +88,11 @@ public class InvocationProfilerUtils {
         }
     }
 
+    /**
+     * 内部调用 {@link #diagnosticMessage}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void enterProfiler(Invocation invocation, Callable<String> messageCallable) {
         Object fromInvocation = invocation.get(Profiler.PROFILER_KEY);
         if (fromInvocation instanceof ProfilerEntry) {
@@ -73,11 +108,22 @@ public class InvocationProfilerUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code invocation.getDiagnosticSpan}。
+     *
+     * @param invocation 本次调用描述
+     * @param message 消息
+     */
     private static String diagnosticMessage(Invocation invocation, String message) {
         DiagnosticSpan span = invocation.getDiagnosticSpan();
         return span == null ? message : message + " [diagnosticId=" + span.getId() + "]";
     }
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invocation 本次调用描述
+     */
     public static void releaseProfiler(Invocation invocation) {
         Object fromInvocation = invocation.get(Profiler.PROFILER_KEY);
         if (fromInvocation instanceof ProfilerEntry) {

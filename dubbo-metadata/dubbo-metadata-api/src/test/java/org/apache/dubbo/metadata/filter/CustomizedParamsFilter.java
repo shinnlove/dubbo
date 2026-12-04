@@ -24,6 +24,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.GROUP_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 
+/**
+ * 测试使用的 {@code CustomizedParamsFilter}，以 {@link org.apache.dubbo.metadata.MetadataParamsFilter} 作为协作契约。
+ */
 @Activate(order = 3) // Will take effect after ExcludedParamsFilter
 public class CustomizedParamsFilter implements MetadataParamsFilter {
 
@@ -32,12 +35,17 @@ public class CustomizedParamsFilter implements MetadataParamsFilter {
         return new String[] {APPLICATION_KEY, TIMEOUT_KEY, GROUP_KEY, VERSION_KEY};
     }
 
+    /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     */
     @Override
     public String[] serviceParamsExcluded() {
         return new String[0];
     }
 
     /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     *
      * Not included in this test
      */
     @Override
@@ -45,6 +53,9 @@ public class CustomizedParamsFilter implements MetadataParamsFilter {
         return new String[0];
     }
 
+    /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     */
     @Override
     public String[] instanceParamsExcluded() {
         return new String[0];

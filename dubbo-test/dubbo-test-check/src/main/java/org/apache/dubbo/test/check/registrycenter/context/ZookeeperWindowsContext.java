@@ -28,6 +28,9 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.exec.ExecuteWatchdog;
 
 /**
+ * 服务注册与发现中的 {@code ZookeeperWindowsContext}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.context.ZookeeperContext} 的约定。
+ *
  * The global context for zookeeper on Windows OS.
  */
 public class ZookeeperWindowsContext extends ZookeeperContext {
@@ -50,16 +53,22 @@ public class ZookeeperWindowsContext extends ZookeeperContext {
     private final ExecuteWatchdog WATCHDOG = new ExecuteWatchdog(ExecuteWatchdog.INFINITE_TIMEOUT);
 
     /**
+     * 由 {@link #getWatchdog} 更新的状态。
+     *
      * Set it to TRUE when using WatchDog.
      */
     private boolean usedWatchDog = false;
 
     /**
+     * {@code processIds}的索引，映射类型为 {@code Map<Integer, Integer>}。
+     *
      * The map to store the pair of clientPort and PID.
      */
     private Map<Integer, Integer> processIds = new HashMap<>();
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code this.processIds.put(clientPort, pid)}。
+     *
      * Register the process id of zookeeper.
      *
      * @param clientPort the client port of zookeeper.
@@ -70,6 +79,8 @@ public class ZookeeperWindowsContext extends ZookeeperContext {
     }
 
     /**
+     * 结果取自 {@code this.processIds.get(clientPort)}。
+     *
      * Returns the pid of zookeeper instance with the given client port.
      *
      * @param clientPort the client port of zookeeper instance.
@@ -80,6 +91,8 @@ public class ZookeeperWindowsContext extends ZookeeperContext {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code this.processIds.remove(clientPort)}。
+     *
      * Remove the registered pid with the given client port.
      * @param clientPort the client port of zookeeper instance.
      */
@@ -88,13 +101,19 @@ public class ZookeeperWindowsContext extends ZookeeperContext {
     }
 
     /**
+     * 读取默认执行器服务。
+     *
      * Returns the default executor service to manage the lifecycle of zookeeper.
+     *
+     * @return 线程池
      */
     public ExecutorService getExecutorService() {
         return DEFAULT_EXECUTOR_SERVICE;
     }
 
     /**
+     * 将 {@code true} 保存到字段 {@code usedWatchDog}。
+     *
      * Returns the {@link ExecuteWatchdog}.
      */
     public ExecuteWatchdog getWatchdog() {
@@ -103,6 +122,8 @@ public class ZookeeperWindowsContext extends ZookeeperContext {
     }
 
     /**
+     * 执行期间清空 {@code this.processIds}。
+     *
      * Destroy all registered resources.
      */
     public void destroy() {

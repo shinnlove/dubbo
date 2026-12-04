@@ -25,10 +25,18 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
+ * 框架公共工具中的 {@code RegexProperties}。承接 {@code Properties} 的约定。
+ *
  * Regex matching of keys is supported.
  */
 public class RegexProperties extends Properties {
 
+    /**
+     * 读取属性。值有值时返回 {@code value}。
+     *
+     * @param key 键
+     * @return 属性
+     */
     @Override
     public String getProperty(String key) {
         String value = super.getProperty(key);

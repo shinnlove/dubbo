@@ -23,6 +23,8 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
 /**
+ * 框架公共工具的接口。调用方可通过 {@code isStatic} 使用这一契约。
+ *
  * Java Reflection {@link Member} Utilities class
  *
  * @since 2.7.6
@@ -30,6 +32,9 @@ import java.lang.reflect.Modifier;
 public interface MemberUtils {
 
     /**
+     * 判断静态条件是否成立。
+     * 判定条件为 {@code member != null && Modifier.isStatic(member.getModifiers())}。
+     *
      * check the specified {@link Member member} is static or not ?
      *
      * @param member {@link Member} instance, e.g, {@link Constructor}, {@link Method} or {@link Field}
@@ -40,6 +45,9 @@ public interface MemberUtils {
     }
 
     /**
+     * 检查当前状态。
+     * 判定条件为 {@code member != null && Modifier.isPrivate(member.getModifiers())}。
+     *
      * check the specified {@link Member member} is private or not ?
      *
      * @param member {@link Member} instance, e.g, {@link Constructor}, {@link Method} or {@link Field}
@@ -50,6 +58,9 @@ public interface MemberUtils {
     }
 
     /**
+     * 检查当前状态。
+     * 判定条件为 {@code member != null && Modifier.isPublic(member.getModifiers())}。
+     *
      * check the specified {@link Member member} is public or not ?
      *
      * @param member {@link Member} instance, e.g, {@link Constructor}, {@link Method} or {@link Field}

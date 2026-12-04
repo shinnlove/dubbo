@@ -23,12 +23,22 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ScopeModelAware;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code adaptive} 登记到 {@link org.apache.dubbo.common.compiler.Compiler}。
+ * 所在模块负责自适应扩展的运行时编译。
+ *
  * AdaptiveCompiler. (SPI, Singleton, ThreadSafe)
  */
 @Adaptive
 public class AdaptiveCompiler implements Compiler, ScopeModelAware {
+    /** 框架作用域模型。由 {@link #setFrameworkModel} 更新的状态。 */
     private FrameworkModel frameworkModel;
 
+    /**
+     * 设置框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setFrameworkModel
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
@@ -36,10 +46,20 @@ public class AdaptiveCompiler implements Compiler, ScopeModelAware {
 
     private static volatile String DEFAULT_COMPILER;
 
+    /**
+     * 将 {@code compiler} 保存到字段 {@code DEFAULT_COMPILER}。
+     */
     public static void setDefaultCompiler(String compiler) {
         DEFAULT_COMPILER = compiler;
     }
 
+    /**
+     * 相关处理委托给 {@code frameworkModel.getExtensionLoader}。
+     *
+     * @param code 代码
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.common.compiler.Compiler
+     */
     @Override
     public Class<?> compile(Class<?> neighbor, String code, ClassLoader classLoader) {
         Compiler compiler;

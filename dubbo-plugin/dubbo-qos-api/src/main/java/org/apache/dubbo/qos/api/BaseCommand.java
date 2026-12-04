@@ -19,12 +19,26 @@ package org.apache.dubbo.qos.api;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * QoS 管理命令的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface BaseCommand {
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     default boolean logResult() {
         return true;
     }
 
+    /**
+     * 实现 {@code execute} 时以命令上下文、实参数组为输入，返回 {@code String} 类型的结果。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     */
     String execute(CommandContext commandContext, String[] args);
 }

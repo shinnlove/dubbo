@@ -22,8 +22,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.aot.hint.RuntimeHints;
 
+/**
+ * {@link org.apache.dubbo.config.spring6.utils.AotUtils} 的测试。
+ * 可从 {@code registerSerializationForServiceTest} 查看测试输入和断言。
+ */
 public class AotUtilsTest {
 
+    /**
+     * 验证 {@code containHelloResponse.get()} 为真。
+     */
     @Test
     void registerSerializationForServiceTest() {
 
@@ -72,6 +79,9 @@ public class AotUtilsTest {
         Assertions.assertTrue(containHelloResponse.get());
     }
 
+    /**
+     * 验证 {@code containSexEnum.get()} 为真。
+     */
     @Test
     void registerSerializationForCircularDependencyFieldTest() {
         RuntimeHints runtimeHints = new RuntimeHints();

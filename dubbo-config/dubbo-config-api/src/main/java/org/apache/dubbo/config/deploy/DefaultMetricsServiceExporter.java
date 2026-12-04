@@ -36,21 +36,38 @@ import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_DEFAUL
 import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMETHEUS;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.metrics.service.MetricsServiceExporter}。
+ * 所在模块负责部署生命周期。
+ *
  * Export metrics service
  */
 public class DefaultMetricsServiceExporter implements MetricsServiceExporter, ScopeModelAware {
 
+    /** 记录 DefaultMetricsServiceExporter 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 应用作用域模型。由 {@link #setApplicationModel} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 指标服务。 */
     private MetricsService metricsService;
+
+    /** 服务发布配置。 */
     private volatile ServiceConfig<MetricsService> serviceConfig;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code initialize()}。
+     *
+     * @see org.apache.dubbo.metrics.service.MetricsServiceExporter#init
+     */
     @Override
     public void init() {
         initialize();
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     */
     private void initialize() {
         MetricsConfig metricsConfig =
                 applicationModel.getApplicationConfigManager().getMetrics().orElse(null);
@@ -72,11 +89,22 @@ public class DefaultMetricsServiceExporter implements MetricsServiceExporter, Sc
         }
     }
 
+    /**
+     * 设置应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setApplicationModel
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 其中判断导出条件是否成立的步骤交给 {@link #isExported}。
+     *
+     * @see org.apache.dubbo.metrics.service.MetricsServiceExporter#export
+     */
     @Override
     public MetricsServiceExporter export() {
         if (metricsService != null) {
@@ -121,6 +149,11 @@ public class DefaultMetricsServiceExporter implements MetricsServiceExporter, Sc
         return this;
     }
 
+    /**
+     * 其中判断导出条件是否成立的步骤交给 {@link #isExported}。
+     *
+     * @see org.apache.dubbo.metrics.service.MetricsServiceExporter#unexport
+     */
     @Override
     public MetricsServiceExporter unexport() {
         if (isExported()) {
@@ -129,6 +162,12 @@ public class DefaultMetricsServiceExporter implements MetricsServiceExporter, Sc
         return this;
     }
 
+    /**
+     * 读取指标配置。
+     * {@code metricsConfig.isPresent()} 成立时返回 {@code metricsConfig.get()}。
+     *
+     * @return 指标配置
+     */
     private MetricsConfig getMetricsConfig() {
         Optional<MetricsConfig> metricsConfig =
                 applicationModel.getApplicationConfigManager().getMetrics();
@@ -139,6 +178,11 @@ public class DefaultMetricsServiceExporter implements MetricsServiceExporter, Sc
         }
     }
 
+    /**
+     * 判断导出条件是否成立。相关处理委托给 {@code serviceConfig.isExported}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isExported() {
         return serviceConfig != null && serviceConfig.isExported() && !serviceConfig.isUnexported();
     }

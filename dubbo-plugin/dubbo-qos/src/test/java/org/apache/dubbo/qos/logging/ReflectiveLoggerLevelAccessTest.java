@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.qos.logging.ReflectiveLoggerLevelAccess} 的测试。
+ * 可从 {@code log4j2ExplicitConfigWithInheritedLevelAndOtherPropertiesSurvivesRestoration} 查看测试输入和断言。
+ *
  * Real backends in isolated loaders: Maven test properties select versions without touching
  * production dependency scopes. Appender assertions prove real output, not adapter-field updates.
  */
@@ -42,6 +45,10 @@ class ReflectiveLoggerLevelAccessTest {
     private static final String PARENT = "org.apache.dubbo.logleveltest";
     private static final String CHILD = PARENT + ".Client";
 
+    /**
+     * 本用例执行 {@code backend.configs}。
+     * 同时涉及 {@code ReflectiveLoggerLevelAccess.forLogger}。
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void realDebugOutputAndInheritedRestoration(boolean logback) throws Exception {
@@ -68,6 +75,9 @@ class ReflectiveLoggerLevelAccessTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code access.effectiveLevel}。同时涉及 {@code backend.level}。
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void explicitLevelIsRestored(boolean logback) throws Exception {
@@ -88,6 +98,9 @@ class ReflectiveLoggerLevelAccessTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code access.configuredLevel}。同时涉及 {@code backend.addConfig}。
+     */
     @Test
     void log4j2ExplicitConfigWithInheritedLevelAndOtherPropertiesSurvivesRestoration() throws Exception {
         try (Backend backend = new Backend(false)) {
@@ -100,6 +113,9 @@ class ReflectiveLoggerLevelAccessTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code afterReload.configuredLevel}。同时涉及 {@code manager.execute}。
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void reloadAtTheSameLevelIsDetectedAndNeverOverwritten(boolean logback) throws Exception {
@@ -121,6 +137,9 @@ class ReflectiveLoggerLevelAccessTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code UnsupportedOperationException.class} 对应的异常。
+     */
     @Test
     void unknownBackendFailsWithoutMutation() {
         assertThrows(
@@ -128,24 +147,51 @@ class ReflectiveLoggerLevelAccessTest {
                 () -> ReflectiveLoggerLevelAccess.forLogger(new Object(), () -> true));
     }
 
+    /**
+     * 相关处理委托给 {@code ReflectiveLoggerLevelAccessTest.class.getClassLoader}。
+     *
+     * @param resource 资源
+     * @return 本次操作得到的 URL
+     */
     private static URL jar(String resource) throws Exception {
         URL url = ReflectiveLoggerLevelAccessTest.class.getClassLoader().getResource(resource);
         assertNotNull(url, resource);
         return ((JarURLConnection) url.openConnection()).getJarFileURL();
     }
 
+    /**
+     * 测试使用的 {@code Backend}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class Backend implements AutoCloseable {
         final boolean logback;
+
+        /** 测试使用的加载器。 */
         final URLClassLoader loader;
+
+        /** 测试使用的级别类。 */
         final Class<?> levelClass;
+
+        /** 测试使用的上下文。 */
         final Object context;
+
+        /** 测试使用的子级。 */
         final Object child;
+
+        /** 测试使用的父级。 */
         final Object parent;
+
+        /** 测试使用的根节点。 */
         final Object root;
+
+        /** 测试使用的配置。 */
         Object config;
+
         Object appender;
         final List<Object> captured = new ArrayList<>();
 
+        /**
+         * 构造时保存{@code logback}。
+         */
         Backend(boolean logback) throws Exception {
             this.logback = logback;
             URL[] urls = logback
@@ -221,14 +267,29 @@ class ReflectiveLoggerLevelAccessTest {
             parentLevel("INFO");
         }
 
+        /**
+         * 结果取自 {@code levelClass.getField(name).get(null)}。
+         *
+         * @param name 名称
+         */
         Object level(String name) throws Exception {
             return levelClass.getField(name).get(null);
         }
 
+        /**
+         * 结果取自 {@code context.getClass().getMethod("getLogger", String.class).invoke(context, name)}。
+         *
+         * @param name 名称
+         */
         Object logger(String name) throws Exception {
             return context.getClass().getMethod("getLogger", String.class).invoke(context, name);
         }
 
+        /**
+         * 内部调用 {@link #level}。
+         *
+         * @param name 名称
+         */
         void parentLevel(String name) throws Exception {
             parent.getClass().getMethod("setLevel", levelClass).invoke(parent, level(name));
             if (!logback) {
@@ -236,10 +297,19 @@ class ReflectiveLoggerLevelAccessTest {
             }
         }
 
+        /**
+         * 结果取自 {@code root.getClass().getMethod("getLevel").invoke(root)}。
+         */
         Object rootLevel() throws Exception {
             return root.getClass().getMethod("getLevel").invoke(root);
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code child.getClass().getMethod("debug", String.class).invoke(child, message)}。
+         *
+         * @param message 消息
+         */
         void debug(String message) throws Exception {
             child.getClass().getMethod("debug", String.class).invoke(child, message);
         }
@@ -248,10 +318,19 @@ class ReflectiveLoggerLevelAccessTest {
             return logback ? (List<?>) appender.getClass().getField("list").get(appender) : captured;
         }
 
+        /**
+         * 返回路径中使用 {@code (Map<?, ?>) config.getClass().getMethod("getLoggers").invoke(config)} 作为结果。
+         */
         Map<?, ?> configs() throws Exception {
             return (Map<?, ?>) config.getClass().getMethod("getLoggers").invoke(config);
         }
 
+        /**
+         * 添加配置。相关处理委托给 {@code loader.loadClass}。
+         *
+         * @param name 名称
+         * @param level 级别
+         */
         Object addConfig(String name, Object level) throws Exception {
             Class<?> type = loader.loadClass("org.apache.logging.log4j.core.config.LoggerConfig");
             Object entry =
@@ -261,6 +340,9 @@ class ReflectiveLoggerLevelAccessTest {
             return entry;
         }
 
+        /**
+         * 相关处理委托给 {@code loader.loadClass}。
+         */
         void reload() throws Exception {
             if (logback) {
                 context.getClass().getMethod("reset").invoke(context);
@@ -277,6 +359,9 @@ class ReflectiveLoggerLevelAccessTest {
             }
         }
 
+        /**
+         * 执行期间关闭 {@code loader}。
+         */
         @Override
         public void close() throws Exception {
             context.getClass().getMethod("stop").invoke(context);

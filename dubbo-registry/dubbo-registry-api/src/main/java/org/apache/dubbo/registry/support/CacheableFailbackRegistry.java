@@ -69,6 +69,9 @@ import static org.apache.dubbo.common.constants.RegistryConstants.ENABLE_EMPTY_P
 import static org.apache.dubbo.common.constants.RegistryConstants.PROVIDERS_CATEGORY;
 
 /**
+ * 服务注册与发现中的注册中心。
+ * 承接 {@link org.apache.dubbo.registry.support.FailbackRegistry} 的约定。
+ *
  * <p>
  * Based on FailbackRegistry, it adds a URLAddress and URLParam cache to save RAM space.
  *
@@ -79,24 +82,41 @@ import static org.apache.dubbo.common.constants.RegistryConstants.PROVIDERS_CATE
  * @see org.apache.dubbo.registry.support.AbstractRegistry
  */
 public abstract class CacheableFailbackRegistry extends FailbackRegistry {
+    /** 记录 CacheableFailbackRegistry 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(CacheableFailbackRegistry.class);
 
     private static String[] VARIABLE_KEYS = new String[] {ENCODED_TIMESTAMP_KEY, ENCODED_PID_KEY};
 
+    /** 字符串地址的索引，映射类型为 {@code ConcurrentMap<String, URLAddress>}。 */
     protected ConcurrentMap<String, URLAddress> stringAddress = new ConcurrentHashMap<>();
+
+    /** 字符串参数的索引，映射类型为 {@code ConcurrentMap<String, URLParam>}。 */
     protected ConcurrentMap<String, URLParam> stringParam = new ConcurrentHashMap<>();
 
+    /** 在 {@link #evictURLCache} 中通过 {@code schedule} 访问的 {@code ScheduledExecutorService}。 */
     private ScheduledExecutorService cacheRemovalScheduler;
+
     private int cacheRemovalTaskIntervalInMillis;
     private int cacheClearWaitingThresholdInMillis;
 
+    /** {@code waitForRemove}的索引，映射类型为 {@code Map<ServiceAddressURL, Long>}。 */
     private Map<ServiceAddressURL, Long> waitForRemove = new ConcurrentHashMap<>();
+
+    /** 保存 {@link #getSemaphore} 返回的值。 */
     private Semaphore semaphore = new Semaphore(1);
 
+    /** {@code extraParameters}的索引，映射类型为 {@code Map<String, String>}。 */
     private final Map<String, String> extraParameters;
+
+    /** 字符串URL集合的索引，映射类型为 {@code Map<URL, Map<String, ServiceAddressURL>>}。 */
     protected final Map<URL, Map<String, ServiceAddressURL>> stringUrls = new ConcurrentHashMap<>();
 
+    /**
+     * 使用URL 创建 {@code CacheableFailbackRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected CacheableFailbackRegistry(URL url) {
         super(url);
         extraParameters = new HashMap<>(8);
@@ -111,6 +131,13 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
                 getIntConfig(url.getScopeModel(), CACHE_CLEAR_WAITING_THRESHOLD, 5 * 60 * 1000);
     }
 
+    /**
+     * 读取整数配置。相关处理委托给 {@code ConfigurationUtils.getProperty}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param key 键
+     * @return 整数配置
+     */
     protected static int getIntConfig(ScopeModel scopeModel, String key, int def) {
         String str = ConfigurationUtils.getProperty(scopeModel, key);
         int result = def;
@@ -130,11 +157,23 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return result;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code this.evictURLCache(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnsubscribe
+     */
     @Override
     public void doUnsubscribe(URL url, NotifyListener listener) {
         this.evictURLCache(url);
     }
 
+    /**
+     * 通过 {@code stringUrls} 移除相应条目。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected void evictURLCache(URL url) {
         Map<String, ServiceAddressURL> oldURLs = stringUrls.remove(url);
         try {
@@ -172,6 +211,11 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 内部调用 {@link #stripOffVariableKeys}。
+     *
+     * @param consumer 消费者
+     */
     protected List<URL> toUrlsWithoutEmpty(URL consumer, Collection<String> providers) {
         // keep old urls
         Map<String, ServiceAddressURL> oldURLs = stringUrls.get(consumer);
@@ -232,6 +276,12 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return new ArrayList<>(newURLs.values());
     }
 
+    /**
+     * 内部调用 {@link #toUrlsWithoutEmpty}。
+     *
+     * @param consumer 消费者
+     * @param path 路径
+     */
     protected List<URL> toUrlsWithEmpty(URL consumer, String path, Collection<String> providers) {
         List<URL> urls = new ArrayList<>(1);
         boolean isProviderPath = path.endsWith(PROVIDERS_CATEGORY);
@@ -274,6 +324,9 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
     }
 
     /**
+     * 创建URL。
+     * {@code isMatch(consumerURL, cachedServiceAddressURL)} 成立时返回 {@code cachedServiceAddressURL}。
+     *
      * Create DubboServiceAddress object using provider url, consumer url, and extra parameters.
      *
      * @param rawProvider     provider url string
@@ -330,10 +383,23 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return null;
     }
 
+    /**
+     * 新建并返回 {@code DubboServiceAddressURL}。
+     *
+     * @param address 地址
+     * @param param 参数
+     * @param consumerURL 消费者URL
+     */
     protected ServiceAddressURL createServiceURL(URLAddress address, URLParam param, URL consumerURL) {
         return new DubboServiceAddressURL(address, param, consumerURL, null);
     }
 
+    /**
+     * {@code keys == null || keys.length == 0} 成立时返回 {@code rawProvider}。
+     * 内部调用 {@link #getVariableKeys}。
+     *
+     * @param rawProvider 原始内容提供者
+     */
     private String stripOffVariableKeys(String rawProvider) {
         String[] keys = getVariableKeys();
         if (keys == null || keys.length == 0) {
@@ -404,6 +470,11 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return prefix + (encoded ? ENCODED_QUESTION_MARK : "?") + String.join(andMark, remaining);
     }
 
+    /**
+     * 键为空时返回 {@code null}。相关处理委托给 {@code key.endsWith}。
+     *
+     * @param key 键
+     */
     private String normalizeVariableName(String key) {
         if (key == null) {
             return null;
@@ -417,6 +488,11 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return key;
     }
 
+    /**
+     * 通过 {@code urls} 追加条目。
+     *
+     * @param consumer 消费者
+     */
     private List<URL> toConfiguratorsWithoutEmpty(URL consumer, Collection<String> configurators) {
         List<URL> urls = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(configurators)) {
@@ -432,19 +508,32 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return urls;
     }
 
+    /**
+     * 返回字段 {@code extraParameters}。
+     */
     protected Map<String, String> getExtraParameters() {
         return extraParameters;
     }
 
+    /**
+     * 返回字段 {@code VARIABLE_KEYS}。
+     */
     protected String[] getVariableKeys() {
         return VARIABLE_KEYS;
     }
 
+    /**
+     * 读取默认URL协议。
+     *
+     * @return 默认URL协议
+     */
     protected String getDefaultURLProtocol() {
         return DUBBO;
     }
 
     /**
+     * 返回字段 {@code semaphore}。
+     *
      * This method is for unit test to see if the RemovalTask has completed or not.<br />
      * <strong>Please do not call this method in other places.</strong>
      */
@@ -453,12 +542,24 @@ public abstract class CacheableFailbackRegistry extends FailbackRegistry {
         return semaphore;
     }
 
+    /**
+     * 判断匹配条件是否成立。
+     *
+     * @param subscribeUrl 订阅URL
+     * @param providerUrl 提供者URL
+     * @return 条件是否成立
+     */
     protected abstract boolean isMatch(URL subscribeUrl, URL providerUrl);
 
     /**
+     * 服务注册与发现中的任务。
+     *
      * The cached URL removal task, which will be run on a scheduled thread pool. (It will be run after a delay.)
      */
     private class RemovalTask implements Runnable {
+        /**
+         * 通过 {@code stringAddress} 移除相应条目。
+         */
         @Override
         public void run() {
             logger.info("Clearing cached URLs, waiting to clear size " + waitForRemove.size());

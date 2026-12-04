@@ -21,10 +21,15 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.remoting.Channel;
 import org.apache.dubbo.remoting.RemotingException;
 
+/**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface TelnetHandler {
 
     /**
+     * 实现 {@code telnet} 时以通道、消息为输入，返回 {@code String} 类型的结果。
+     *
      * telnet.
      *
      * @param channel

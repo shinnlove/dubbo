@@ -18,12 +18,21 @@ package org.apache.dubbo.common.config;
 
 import java.util.Properties;
 
+/**
+ * 测试使用的 {@code MockOrderedPropertiesProvider2}，以 {@link org.apache.dubbo.common.config.OrderedPropertiesProvider} 作为协作契约。
+ */
 public class MockOrderedPropertiesProvider2 implements OrderedPropertiesProvider {
+    /**
+     * 该实现固定返回 {@code 1}。
+     */
     @Override
     public int priority() {
         return 1;
     }
 
+    /**
+     * 初始化属性集合。通过 {@code properties} 记录键值映射。
+     */
     @Override
     public Properties initProperties() {
         Properties properties = new Properties();

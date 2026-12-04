@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 预编译元数据中的 {@code ProxyConfigWriter}。可从 {@code write} 查看具体处理。
+ *
  * Write a {@link ProxyConfigMetadataRepository} to the JSON output expected by the GraalVM
  * {@code native-image} compiler, typically named {@code proxy-config.json}.
  */
@@ -30,11 +32,20 @@ public class ProxyConfigWriter {
 
     public static final ProxyConfigWriter INSTANCE = new ProxyConfigWriter();
 
+    /**
+     * 相关处理委托给 {@code writer.writeArray}。
+     *
+     * @param writer 写入器
+     * @param repository 仓库
+     */
     public void write(BasicJsonWriter writer, ProxyConfigMetadataRepository repository) {
         writer.writeArray(
                 repository.getProxyDescribers().stream().map(this::toAttributes).collect(Collectors.toList()));
     }
 
+    /**
+     * 转换为属性集合。内部调用 {@link #handleCondition}。
+     */
     private Map<String, Object> toAttributes(JdkProxyDescriber describer) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         handleCondition(attributes, describer);
@@ -42,6 +53,11 @@ public class ProxyConfigWriter {
         return attributes;
     }
 
+    /**
+     * 通过 {@code conditionAttributes} 记录键值映射。
+     *
+     * @param attributes 属性集合
+     */
     private void handleCondition(Map<String, Object> attributes, JdkProxyDescriber describer) {
         if (describer.getReachableType() != null) {
             Map<String, Object> conditionAttributes = new LinkedHashMap<>();

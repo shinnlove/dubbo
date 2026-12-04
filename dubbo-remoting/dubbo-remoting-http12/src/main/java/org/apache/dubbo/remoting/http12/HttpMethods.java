@@ -18,6 +18,9 @@ package org.apache.dubbo.remoting.http12;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * HTTP 消息与传输使用的枚举。可选值包括 {@code GET}、{@code HEAD}、{@code POST}、{@code PUT}。
+ */
 public enum HttpMethods {
     GET,
     HEAD,
@@ -39,14 +42,30 @@ public enum HttpMethods {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code name().equals(name)}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     public boolean is(String name) {
         return name().equals(name);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code this == POST || this == PUT || this == PATCH}。
+     *
+     * @return 条件是否成立
+     */
     public boolean supportBody() {
         return this == POST || this == PUT || this == PATCH;
     }
 
+    /**
+     * {@code name == GET.name()} 成立时返回 {@code GET}。相关处理委托给 {@code GET.name}。
+     *
+     * @param name 名称
+     */
     @SuppressWarnings("StringEquality")
     public static HttpMethods of(String name) {
         // fast-path
@@ -58,14 +77,32 @@ public enum HttpMethods {
         return valueOf(name);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code GET.name().equals(name)}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     public static boolean isGet(String name) {
         return GET.name().equals(name);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code POST.name().equals(name)}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     public static boolean isPost(String name) {
         return POST.name().equals(name);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code name.charAt(0) == 'P'}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     public static boolean supportBody(String name) {
         return name.charAt(0) == 'P';
     }

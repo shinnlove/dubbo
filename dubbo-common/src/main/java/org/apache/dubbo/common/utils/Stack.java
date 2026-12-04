@@ -21,16 +21,22 @@ import java.util.EmptyStackException;
 import java.util.List;
 
 /**
+ * 保存框架公共工具所需的{@code mSize}、{@code mElements}。
+ *
  * Stack.
  */
 public class Stack<E> {
+    /** 由 {@link #clear} 更新，{@link #size} 读取。 */
     private int mSize = 0;
 
+    /** 由 {@link #push} 更新的{@code List<E>}。 */
     private final List<E> mElements = new ArrayList<>();
 
     public Stack() {}
 
     /**
+     * 相关处理委托给 {@code mElements.set}。
+     *
      * push.
      *
      * @param ele
@@ -45,6 +51,9 @@ public class Stack<E> {
     }
 
     /**
+     * {@code mSize == 0} 成立时抛出 {@code EmptyStackException}。
+     * 相关处理委托给 {@code mElements.set}。
+     *
      * pop.
      *
      * @return the last element.
@@ -57,6 +66,8 @@ public class Stack<E> {
     }
 
     /**
+     * {@code mSize == 0} 成立时抛出 {@code EmptyStackException}。
+     *
      * peek.
      *
      * @return the last element.
@@ -69,6 +80,8 @@ public class Stack<E> {
     }
 
     /**
+     * {@code index >= mSize || index + mSize < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     *
      * get.
      *
      * @param index index.
@@ -83,6 +96,9 @@ public class Stack<E> {
     }
 
     /**
+     * {@code index >= mSize || index + mSize < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     * 相关处理委托给 {@code mElements.set}。
+     *
      * set.
      *
      * @param index index.
@@ -98,6 +114,9 @@ public class Stack<E> {
     }
 
     /**
+     * {@code index >= mSize || index + mSize < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     * 通过 {@code mElements} 移除相应条目。
+     *
      * remove.
      *
      * @param index
@@ -114,6 +133,8 @@ public class Stack<E> {
     }
 
     /**
+     * 返回字段 {@code mSize}。
+     *
      * get stack size.
      *
      * @return size.
@@ -123,6 +144,8 @@ public class Stack<E> {
     }
 
     /**
+     * 判断空值条件是否成立。判定条件为 {@code mSize == 0}。
+     *
      * is empty.
      *
      * @return empty or not.
@@ -132,6 +155,8 @@ public class Stack<E> {
     }
 
     /**
+     * 将 {@code 0} 保存到字段 {@code mSize}。
+     *
      * clear stack.
      */
     public void clear() {

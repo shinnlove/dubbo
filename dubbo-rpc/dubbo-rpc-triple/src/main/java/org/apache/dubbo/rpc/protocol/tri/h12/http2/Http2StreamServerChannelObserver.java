@@ -21,12 +21,27 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.protocol.tri.ExceptionUtils;
 import org.apache.dubbo.rpc.protocol.tri.TripleProtocol;
 
+/**
+ * Triple 协议调用中的 {@code Http2StreamServerChannelObserver}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.Http2ServerStreamObserver} 的约定。
+ */
 public class Http2StreamServerChannelObserver extends Http2ServerStreamObserver {
 
+    /**
+     * 将 {@code frameworkModel, h2StreamChannel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Http2StreamServerChannelObserver(FrameworkModel frameworkModel, H2StreamChannel h2StreamChannel) {
         super(frameworkModel, h2StreamChannel);
     }
 
+    /**
+     * 相关处理委托给 {@code ExceptionUtils.buildVerboseMessage}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#getDisplayMessage
+     */
     @Override
     protected String getDisplayMessage(Throwable throwable) {
         return TripleProtocol.VERBOSE_ENABLED

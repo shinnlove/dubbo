@@ -19,8 +19,15 @@ package org.apache.dubbo.rpc;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.StatusRpcException} 的测试。
+ * 可从 {@code getStatus} 查看测试输入和断言。
+ */
 class StatusRpcExceptionTest {
 
+    /**
+     * 核对 {@code ((StatusRpcException) TriRpcStatus.INTERNAL.asException()).getStatus()} 的结果，预期为 {@code TriRpcStatus.INTERNAL}。
+     */
     @Test
     void getStatus() {
         Assertions.assertEquals(

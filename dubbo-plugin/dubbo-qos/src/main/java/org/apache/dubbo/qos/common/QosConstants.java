@@ -16,12 +16,17 @@
  */
 package org.apache.dubbo.qos.common;
 
+/**
+ * QoS 管理命令使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface QosConstants {
 
+    /** 默认端口的取值为 {@code 22222}。 */
     int DEFAULT_PORT = 22222;
 
     String BR_STR = "\r\n";
     String CLOSE = "close!";
 
+    /** 字符串常量，取值为 {@code "qosPermissionChecker"}。 */
     String QOS_PERMISSION_CHECKER = "qosPermissionChecker";
 }

@@ -20,6 +20,8 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.PROPERTY_NAME_SEPARATOR;
 
 /**
+ * Spring Boot 集成中的 {@code ObservabilityUtils}。
+ *
  * The utilities class for Dubbo Observability
  *
  * @since 3.2.0

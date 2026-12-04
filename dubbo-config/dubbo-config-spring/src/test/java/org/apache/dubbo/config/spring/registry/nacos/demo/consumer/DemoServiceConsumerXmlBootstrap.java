@@ -28,8 +28,14 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
  * {@link DemoService} consumer demo XML bootstrap
  */
 public class DemoServiceConsumerXmlBootstrap {
+    /** 记录 DemoServiceConsumerXmlBootstrap 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DemoServiceConsumerXmlBootstrap.class);
 
+    /**
+     * 相关处理委托给 {@code context.setConfigLocation}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws IOException {
         ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext();
         context.setConfigLocation("/META-INF/spring/dubbo-nacos-consumer-context.xml");

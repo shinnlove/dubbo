@@ -33,6 +33,8 @@ import java.util.concurrent.TimeUnit;
 import static org.apache.dubbo.common.constants.CommonConstants.METHOD_KEY;
 
 /**
+ * 调用结果缓存中的 {@code JCache}。承接 {@link org.apache.dubbo.cache.Cache} 的约定。
+ *
  * This class store the cache value per thread. If a service,method,consumer or provided is configured with key <b>cache</b>
  * with value <b>jcache</b>, dubbo initialize the instance of this class using {@link JCacheFactory} to store method's returns value
  * to server from store without making method call.
@@ -44,8 +46,14 @@ import static org.apache.dubbo.common.constants.CommonConstants.METHOD_KEY;
  */
 public class JCache implements org.apache.dubbo.cache.Cache {
 
+    /** 由 {@link #put} 写入的缓存对象对象。 */
     private final Cache<Object, Object> store;
 
+    /**
+     * 使用URL 创建 {@code JCache}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public JCache(URL url) {
         String method = url.getParameter(METHOD_KEY, "");
         String key = url.getAddress() + "." + url.getServiceKey() + "." + method;
@@ -77,11 +85,24 @@ public class JCache implements org.apache.dubbo.cache.Cache {
         this.store = cache;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code store.put(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.cache.Cache#put
+     */
     @Override
     public void put(Object key, Object value) {
         store.put(key, value);
     }
 
+    /**
+     * 结果取自 {@code store.get(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.cache.Cache#get
+     */
     @Override
     public Object get(Object key) {
         return store.get(key);

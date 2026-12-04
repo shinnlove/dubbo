@@ -31,10 +31,18 @@ import org.mockito.Mockito;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.TimeoutFilter} 的测试。
+ * 可从 {@code testInvokeWithoutTimeout} 查看测试输入和断言。
+ */
 class TimeoutFilterTest {
 
+    /** 测试中创建并持有的 {@code TimeoutFilter} 实例。 */
     private TimeoutFilter timeoutFilter = new TimeoutFilter();
 
+    /**
+     * 核对 {@code result.getValue()} 的结果，预期为 {@code "result"}。
+     */
     @Test
     void testInvokeWithoutTimeout() {
         int timeout = 3000;
@@ -52,6 +60,9 @@ class TimeoutFilterTest {
         Assertions.assertEquals("result", result.getValue());
     }
 
+    /**
+     * 核对 {@code result.getValue()} 的结果，预期为 {@code "Dubbo"}。
+     */
     @Test
     void testInvokeWithTimeout() {
         int timeout = 100;

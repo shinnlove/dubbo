@@ -20,11 +20,15 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.ModuleModel;
 
 /**
+ * 消费者的候选地址路由的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Factory of ConditionMatcher instances.
  */
 @SPI
 public interface ConditionMatcherFactory {
     /**
+     * 判断是否应匹配。
+     *
      * Check if the key is of the form of the current matcher type which this factory instance represents..
      *
      * @param key the key of a particular form
@@ -33,6 +37,8 @@ public interface ConditionMatcherFactory {
     boolean shouldMatch(String key);
 
     /**
+     * 创建匹配器。
+     *
      * Create a matcher instance for the key.
      *
      * @param key   the key value conforms to a specific matcher specification

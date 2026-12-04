@@ -42,17 +42,30 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.configcenter.support.zookeeper.ZookeeperDynamicConfiguration} 的测试。
+ * 可从 {@code testGetConfig} 查看测试输入和断言。
+ *
  * TODO refactor using mockito
  */
 @Disabled("Disabled Due to Zookeeper in Github Actions")
 class ZookeeperDynamicConfigurationTest {
+    /** 测试使用的客户端。 */
     private static CuratorFramework client;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private static URL configUrl;
+
+    /** 测试使用的配置。 */
     private static DynamicConfiguration configuration;
+
     private static int zookeeperServerPort1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private static String zookeeperConnectionAddress1;
 
+    /**
+     * 执行用例前调用 {@code Integer.parseInt}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() throws Exception {
         zookeeperConnectionAddress1 = System.getProperty("zookeeper.connection.address.1");
@@ -81,6 +94,12 @@ class ZookeeperDynamicConfigurationTest {
                 .getDynamicConfiguration(configUrl);
     }
 
+    /**
+     * 设置数据。相关处理委托给 {@code client.setData}。
+     *
+     * @param path 路径
+     * @param data 数据
+     */
     private static void setData(String path, String data) throws Exception {
         if (client.checkExists().forPath(path) == null) {
             client.create().creatingParentsIfNeeded().forPath(path);
@@ -88,6 +107,12 @@ class ZookeeperDynamicConfigurationTest {
         client.setData().forPath(path, data.getBytes());
     }
 
+    /**
+     * 返回路径中使用 {@code listener} 作为结果。
+     *
+     * @param value 值
+     * @param countMap 数量映射表
+     */
     private ConfigurationListener mockListener(CountDownLatch latch, String[] value, Map<String, Integer> countMap) {
         ConfigurationListener listener = Mockito.mock(ConfigurationListener.class);
         Mockito.doAnswer(invoke -> {
@@ -103,12 +128,18 @@ class ZookeeperDynamicConfigurationTest {
         return listener;
     }
 
+    /**
+     * 核对 {@code configuration.getConfig("dubbo.properties", "dubbo")} 的结果，预期为 {@code "The content from dubbo.properties"}。
+     */
     @Test
     void testGetConfig() {
         Assertions.assertEquals(
                 "The content from dubbo.properties", configuration.getConfig("dubbo.properties", "dubbo"));
     }
 
+    /**
+     * 核对 {@code value4[0]} 的结果，预期为 {@code "new value2"}。
+     */
     @Test
     void testAddListener() throws Exception {
         CountDownLatch latch = new CountDownLatch(4);
@@ -150,6 +181,9 @@ class ZookeeperDynamicConfigurationTest {
         Assertions.assertEquals("new value2", value4[0]);
     }
 
+    /**
+     * 核对 {@code configuration.getProperties(key, group)} 的结果，预期为 {@code "test"}。
+     */
     @Test
     void testPublishConfig() {
         String key = "user-service";
@@ -160,6 +194,9 @@ class ZookeeperDynamicConfigurationTest {
         assertEquals("test", configuration.getProperties(key, group));
     }
 
+    /**
+     * 核对 {@code configuration.getConfigItem(key, group).getContent()} 的结果，预期为 {@code "newtest"}。
+     */
     @Test
     void testPublishConfigCas() {
         String key = "user-service-cas";

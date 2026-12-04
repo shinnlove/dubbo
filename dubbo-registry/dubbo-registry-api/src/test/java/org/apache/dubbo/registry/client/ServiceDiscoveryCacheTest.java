@@ -34,8 +34,15 @@ import org.mockito.Mockito;
 import static org.apache.dubbo.common.constants.CommonConstants.METADATA_INFO_CACHE_EXPIRE_KEY;
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@code ServiceDiscoveryCache} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 class ServiceDiscoveryCacheTest {
 
+    /**
+     * 本用例执行 {@code mockServiceDiscovery.register}。
+     * 同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void test() throws InterruptedException {
         ApplicationModel applicationModel = FrameworkModel.defaultModel().newApplication();
@@ -93,6 +100,8 @@ class ServiceDiscoveryCacheTest {
     }
 
     /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     *
      * to fix #14126
      */
     @Test

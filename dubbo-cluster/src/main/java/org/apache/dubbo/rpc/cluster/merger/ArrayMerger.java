@@ -21,10 +21,20 @@ import org.apache.dubbo.rpc.cluster.Merger;
 
 import java.lang.reflect.Array;
 
+/**
+ * 多个调用结果的合并中的 {@code ArrayMerger}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.Merger} 的约定。
+ */
 public class ArrayMerger implements Merger<Object[]> {
 
     public static final ArrayMerger INSTANCE = new ArrayMerger();
 
+    /**
+     * {@code ArrayUtils.isEmpty(items)} 成立时返回 {@code new Object[0]}。
+     * 相关处理委托给 {@code Array.newInstance}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.Merger#merge
+     */
     @Override
     public Object[] merge(Object[]... items) {
         if (ArrayUtils.isEmpty(items)) {

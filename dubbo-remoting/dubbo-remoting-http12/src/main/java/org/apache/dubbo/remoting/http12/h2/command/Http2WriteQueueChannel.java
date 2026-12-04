@@ -26,15 +26,32 @@ import org.apache.dubbo.remoting.http12.h2.Http2ChannelDelegate;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * HTTP 消息与传输中的 {@code Http2WriteQueueChannel}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2ChannelDelegate} 的约定。
+ * 主要处理入口为 {@code writeHeader}。
+ */
 public class Http2WriteQueueChannel extends Http2ChannelDelegate {
 
+    /** HTTP写队列。 */
     private final HttpWriteQueue httpWriteQueue;
 
+    /**
+     * 构造时保存HTTP写队列。
+     *
+     * @param httpWriteQueue HTTP写队列
+     */
     public Http2WriteQueueChannel(H2StreamChannel h2StreamChannel, HttpWriteQueue httpWriteQueue) {
         super(h2StreamChannel);
         this.httpWriteQueue = httpWriteQueue;
     }
 
+    /**
+     * 写入首部。相关处理委托给 {@code cmd.setHttpChannel}。
+     *
+     * @param httpMetadata HTTP元数据
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ChannelDelegate#writeHeader
+     */
     @Override
     public CompletableFuture<Void> writeHeader(HttpMetadata httpMetadata) {
         HeaderQueueCommand cmd = new HeaderQueueCommand(httpMetadata);
@@ -42,6 +59,12 @@ public class Http2WriteQueueChannel extends Http2ChannelDelegate {
         return httpWriteQueue.enqueue(cmd);
     }
 
+    /**
+     * 写入消息。相关处理委托给 {@code cmd.setHttpChannel}。
+     *
+     * @param httpOutputMessage HTTP输出消息
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ChannelDelegate#writeMessage
+     */
     @Override
     public CompletableFuture<Void> writeMessage(HttpOutputMessage httpOutputMessage) {
         DataQueueCommand cmd = new DataQueueCommand(httpOutputMessage);
@@ -49,6 +72,12 @@ public class Http2WriteQueueChannel extends Http2ChannelDelegate {
         return httpWriteQueue.enqueue(cmd);
     }
 
+    /**
+     * 相关处理委托给 {@code cmd.setHttpChannel}。
+     *
+     * @param errorCode 错误代码
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ChannelDelegate#writeResetFrame
+     */
     @Override
     public CompletableFuture<Void> writeResetFrame(long errorCode) {
         ResetQueueCommand cmd = new ResetQueueCommand(errorCode);

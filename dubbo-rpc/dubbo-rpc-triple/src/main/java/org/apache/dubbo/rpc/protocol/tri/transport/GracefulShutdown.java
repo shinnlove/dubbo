@@ -31,6 +31,8 @@ import io.netty.handler.codec.http2.Http2PingFrame;
 import io.netty.util.concurrent.Future;
 
 /**
+ * 保存Triple 协议调用所需的当前上下文、{@code originPromise}、{@code goAwayMessage}。
+ *
  * HTTP/2 graceful shutdown handler for Triple protocol.
  * <p>
  * This class implements the HTTP/2 graceful shutdown mechanism as defined in RFC 7540.
@@ -71,11 +73,15 @@ public class GracefulShutdown {
     private static final long GRACEFUL_SHUTDOWN_PING_TIMEOUT_NANOS = TimeUnit.SECONDS.toNanos(10);
 
     /**
+     * 字符串常量，取值为 {@code "server_readonly"}。
+     *
      * Message sent in the GOAWAY frame for read-only events.
      */
     private static final String READONLY_GOAWAY_MESSAGE = "server_readonly";
 
     /**
+     * 当前上下文。
+     *
      * Channel handler context for writing frames.
      */
     private final ChannelHandlerContext ctx;
@@ -91,16 +97,22 @@ public class GracefulShutdown {
     private final String goAwayMessage;
 
     /**
+     * 由 {@link #secondGoAwayAndClose} 更新的状态。
+     *
      * Flag indicating whether PING ACK has been received or timeout has occurred.
      */
     private boolean pingAckedOrTimeout;
 
     /**
+     * 由 {@link #secondGoAwayAndClose} 取消任务的异步结果。
+     *
      * Scheduled future for the PING timeout.
      */
     private Future<?> pingFuture;
 
     /**
+     * 构造时保存当前上下文、{@code goAwayMessage}、{@code originPromise}。
+     *
      * Create a new GracefulShutdown instance.
      *
      * @param ctx           the channel handler context
@@ -114,6 +126,8 @@ public class GracefulShutdown {
     }
 
     /**
+     * 相关处理委托给 {@code ByteBufUtil.writeAscii}。
+     *
      * Send GOAWAY frame to notify the client that the server is going to shutdown.
      * This method only sends the GOAWAY frame without closing the connection.
      * <p>
@@ -131,6 +145,8 @@ public class GracefulShutdown {
     }
 
     /**
+     * 内部调用 {@link #sendGoAwayFrame}。
+     *
      * Start the full graceful shutdown process.
      * <p>
      * This method performs the following steps:
@@ -156,6 +172,8 @@ public class GracefulShutdown {
     }
 
     /**
+     * {@code pingAckedOrTimeout} 成立时直接结束处理。相关处理委托给 {@code pingFuture.cancel}。
+     *
      * Send the second GOAWAY frame and close the connection.
      * <p>
      * This method is called either when PING ACK is received or when the timeout expires.

@@ -19,8 +19,15 @@ package org.apache.dubbo.common.beanutil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.beanutil.JavaBeanAccessor} 的测试。
+ * 可从 {@code testIsAccessByMethod} 查看测试输入和断言。
+ */
 class JavaBeanAccessorTest {
 
+    /**
+     * 验证 {@code JavaBeanAccessor.isAccessByMethod(JavaBeanAccessor.FIELD)} 为假。
+     */
     @Test
     void testIsAccessByMethod() {
         Assertions.assertTrue(JavaBeanAccessor.isAccessByMethod(JavaBeanAccessor.METHOD));
@@ -28,6 +35,9 @@ class JavaBeanAccessorTest {
         Assertions.assertFalse(JavaBeanAccessor.isAccessByMethod(JavaBeanAccessor.FIELD));
     }
 
+    /**
+     * 验证 {@code JavaBeanAccessor.isAccessByField(JavaBeanAccessor.METHOD)} 为假。
+     */
     @Test
     void testIsAccessByField() {
         Assertions.assertTrue(JavaBeanAccessor.isAccessByField(JavaBeanAccessor.FIELD));

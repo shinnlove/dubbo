@@ -50,11 +50,21 @@ import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_SUBSCRIBE_SERVICE;
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.REGISTER_LEVEL_KEYS;
 
+/**
+ * {@link org.apache.dubbo.metrics.registry.collector.RegistryMetricsCollector} 的测试。
+ * 可从 {@code testRegisterMetrics} 查看测试输入和断言。
+ */
 class RegistryMetricsCollectorTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 测试使用的采集器。 */
     private RegistryMetricsCollector collector;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -68,11 +78,17 @@ class RegistryMetricsCollectorTest {
         collector.setCollectEnabled(true);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code APP_LEVEL_KEYS.size() + REGISTER_LEVEL_KEYS.size() + 5}。
+     */
     @Test
     void testRegisterMetrics() {
         List<String> registryClusterNames = new ArrayList<>();
@@ -142,6 +158,9 @@ class RegistryMetricsCollectorTest {
                 sampleMap.get(new MetricsKeyWrapper(MetricsKey.METRIC_RT_SUM, OP_TYPE_REGISTER).targetKey()), c1 + c2);
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code RegistryMetricsConstants.APP_LEVEL_KEYS.size() + 5 + 3}。
+     */
     @Test
     void testServicePushMetrics() {
 
@@ -219,6 +238,9 @@ class RegistryMetricsCollectorTest {
                 c1 + c2);
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code RegistryMetricsConstants.APP_LEVEL_KEYS.size() + 5 + 3}。
+     */
     @Test
     void testServiceSubscribeMetrics() {
 
@@ -298,6 +320,9 @@ class RegistryMetricsCollectorTest {
                 c1 + c2);
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code (RegistryMetricsConstants.APP_LEVEL_KEYS.size() + 3 + 5)}。
+     */
     @Test
     public void testNotify() {
         Map<String, Integer> lastNumMap = new HashMap<>();

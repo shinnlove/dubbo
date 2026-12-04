@@ -21,13 +21,27 @@ import org.apache.dubbo.common.extension.ext6_inject.Ext6;
 
 import java.util.List;
 
+/**
+ * 测试使用的 {@code Ext6Impl2}，以 {@link org.apache.dubbo.common.extension.ext6_inject.Ext6} 作为协作契约。
+ */
 public class Ext6Impl2 implements Ext6 {
+    /** 由 {@link #setList} 更新，{@link #getList} 读取。 */
     List<String> list;
 
+    /**
+     * 读取列表。
+     *
+     * @return 列表
+     */
     public List<String> getList() {
         return list;
     }
 
+    /**
+     * 设置列表。
+     *
+     * @param list 列表
+     */
     public void setList(List<String> list) {
         this.list = list;
     }

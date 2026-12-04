@@ -36,10 +36,21 @@ import java.util.Properties;
 
 import com.alibaba.fastjson2.JSON;
 
-/** Optional, file-controlled transport fault for owned native priority fixtures only. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeListenerProbe}。可从 {@code watch} 查看具体处理。
+ *
+ * Optional, file-controlled transport fault for owned native priority fixtures only.
+ */
 final class NativeListenerProbe {
     private NativeListenerProbe() {}
 
+    /**
+     * {@code businessPort == metadataPort} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #listener}。
+     *
+     * @param runtime 运行时
+     * @param metadataPort 元数据端口
+     */
     static void watch(Path runtime, int businessPort, int metadataPort) throws IOException {
         if (businessPort == metadataPort)
             throw new IllegalArgumentException("Listener fault needs a separate metadata port");
@@ -52,6 +63,11 @@ final class NativeListenerProbe {
         worker.start();
     }
 
+    /**
+     * 相关处理委托给 {@code PortUnificationExchanger.getServers}。
+     *
+     * @param port 端口
+     */
     private static RemotingServer listener(int port) {
         // The exchanger exposes this registry specifically for transport tests. Protocol wrapper
         // chains can inherit the empty getServers default, so do not use them to find listeners.
@@ -63,6 +79,13 @@ final class NativeListenerProbe {
         throw new IllegalStateException("Native listener is missing on port " + port);
     }
 
+    /**
+     * 内部调用 {@link #listening}。
+     *
+     * @param directory 调用目录
+     * @param metadata 元数据
+     * @param port 端口
+     */
     private static void run(Path directory, RemotingServer business, RemotingServer metadata, int port) {
         while (!Thread.currentThread().isInterrupted()) {
             try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, "*.request")) {
@@ -115,6 +138,12 @@ final class NativeListenerProbe {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code socket.connect}。
+     *
+     * @param port 端口
+     * @return 条件是否成立
+     */
     private static boolean listening(int port) throws IOException {
         // NettyPortUnificationServer.close unbinds the listener without setting AbstractPeer's
         // closed flag. Verify an actual refused connection instead of inventing flag semantics.

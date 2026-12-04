@@ -29,14 +29,31 @@ import org.apache.dubbo.rpc.protocol.tri.stream.StreamUtils;
 
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 
+/**
+ * Triple 协议调用中的 {@code Http2UnaryServerChannelObserver}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.Http2StreamServerChannelObserver} 的约定。
+ * 主要处理入口为 {@code encodeHttpOutputMessage}。
+ */
 public class Http2UnaryServerChannelObserver extends Http2StreamServerChannelObserver {
 
+    /** 记录 Http2UnaryServerChannelObserver 的运行日志。 */
     private static final FluentLogger LOGGER = FluentLogger.of(Http2UnaryServerChannelObserver.class);
 
+    /**
+     * 将 {@code frameworkModel, h2StreamChannel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Http2UnaryServerChannelObserver(FrameworkModel frameworkModel, H2StreamChannel h2StreamChannel) {
         super(frameworkModel, h2StreamChannel);
     }
 
+    /**
+     * 处理下一项。内部调用 {@link #customizeTrailers}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#doOnNext
+     */
     @Override
     protected void doOnNext(Object data) throws Throwable {
         int statusCode = resolveStatusCode(data);
@@ -47,6 +64,12 @@ public class Http2UnaryServerChannelObserver extends Http2StreamServerChannelObs
         sendMessage(message);
     }
 
+    /**
+     * 处理错误。其中编码HTTP输出消息的步骤交给 {@link #encodeHttpOutputMessage}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#doOnError
+     */
     @Override
     protected void doOnError(Throwable throwable) throws Throwable {
         int statusCode = resolveErrorStatusCode(throwable);
@@ -64,20 +87,44 @@ public class Http2UnaryServerChannelObserver extends Http2StreamServerChannelObs
         sendMessage(message);
     }
 
+    /**
+     * 相关处理委托给 {@code StreamUtils.putHeaders}。
+     *
+     * @param headers 首部集合
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#customizeTrailers
+     */
     @Override
     protected void customizeTrailers(HttpHeaders headers, Throwable throwable) {
         StreamUtils.putHeaders(headers, getResponseAttachments(), TripleProtocol.CONVERT_NO_LOWER_HEADER);
         super.customizeTrailers(headers, throwable);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#doOnCompleted
+     */
     @Override
     protected void doOnCompleted(Throwable throwable) {}
 
+    /**
+     * 编码HTTP输出消息。结果取自 {@code getHttpChannel().newOutputMessage(true)}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#encodeHttpOutputMessage
+     */
     @Override
     protected HttpOutputMessage encodeHttpOutputMessage(Object data) {
         return getHttpChannel().newOutputMessage(true);
     }
 
+    /**
+     * 新建并返回 {@code Http2MetadataFrame}。编码HTTP元数据。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerChannelObserver#encodeHttpMetadata
+     */
     @Override
     protected HttpMetadata encodeHttpMetadata(boolean endStream) {
         return new Http2MetadataFrame(new NettyHttpHeaders<>(new DefaultHttp2Headers(false, 8)), endStream);

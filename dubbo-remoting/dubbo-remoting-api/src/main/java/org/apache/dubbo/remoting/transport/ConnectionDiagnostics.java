@@ -23,9 +23,20 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 网络传输与通道事件中的 {@code ConnectionDiagnostics}。可从 {@code observe} 查看具体处理。
+ */
 final class ConnectionDiagnostics {
     private ConnectionDiagnostics() {}
 
+    /**
+     * 通过 {@code details} 记录键值映射。
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @param error 错误
+     * @param started 已启动
+     */
     static void observe(AbstractClient client, String id, String phase, Throwable error, long started) {
         try {
             URL url = client.getUrl();

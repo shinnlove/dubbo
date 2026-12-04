@@ -18,10 +18,21 @@ package org.apache.dubbo.remoting.http12.rest;
 
 import java.util.Collection;
 
+/**
+ * HTTP 消息与传输的接口。实现者通过 {@code export} 参与处理。
+ */
 public interface OpenAPIService {
 
+    /**
+     * 实现 {@code getOpenAPIGroups} 时返回 {@code Collection<String>} 类型的结果。
+     */
     Collection<String> getOpenAPIGroups();
 
+    /**
+     * 实现 {@code getDocument} 时以请求为输入，返回 {@code String} 类型的结果。
+     *
+     * @param request 请求
+     */
     String getDocument(OpenAPIRequest request);
 
     void refresh();

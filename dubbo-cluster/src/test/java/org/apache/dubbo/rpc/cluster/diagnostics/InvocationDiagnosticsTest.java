@@ -60,18 +60,33 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code InvocationDiagnostics} 的测试。
+ * 可从 {@code retryKeepsOneLogicalCallAndSeparateAttemptIdentifiers} 查看测试输入和断言。
+ */
 class InvocationDiagnosticsTest {
+    /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
     private final FrameworkModel framework = new FrameworkModel();
+
+    /** 测试使用的应用。 */
     private final ApplicationModel application = framework.newApplication();
+
+    /** 测试场景使用的端点及参数。 */
     private final URL url =
             URL.valueOf("dubbo://localhost:20880/Demo?retries=1").setScopeModel(application.getDefaultModule());
 
+    /**
+     * 用例结束后调用 {@code RpcContext.removeContext}，完成测试清理。
+     */
     @AfterEach
     void cleanup() {
         RpcContext.removeContext();
         framework.destroy();
     }
 
+    /**
+     * 核对 {@code complete.get("diagnosticId")} 的结果，预期为 {@code invocation.getAttachment(RpcDiagnostics.CALL_ID)}。
+     */
     @Test
     void retryKeepsOneLogicalCallAndSeparateAttemptIdentifiers() {
         RpcInvocation invocation = invocation();
@@ -90,6 +105,9 @@ class InvocationDiagnosticsTest {
         assertFalse(invocation.getAttachment(RpcDiagnostics.ATTEMPT_ID).equals(complete.get("diagnosticId")));
     }
 
+    /**
+     * 核对 {@code details(complete).get("attempts")} 的结果，预期为 {@code "0"}。
+     */
     @Test
     void missingAddressRecordsEvidenceEvenWithNoPhysicalAttempt() {
         RpcInvocation invocation = invocation();
@@ -100,6 +118,9 @@ class InvocationDiagnosticsTest {
         assertEquals("0", details(complete).get("attempts"));
     }
 
+    /**
+     * 核对 {@code event(events(), "call.complete").get("reason")} 的结果，预期为 {@code "FORBIDDEN"}。
+     */
     @Test
     void forbiddenInvocationPreservesTheExceptionAndDoesNotIncrementNoAddressFailures() {
         RpcInvocation invocation = invocation();
@@ -116,6 +137,9 @@ class InvocationDiagnosticsTest {
                         .intValue());
     }
 
+    /**
+     * 核对 {@code details(event(events(), "call.complete")).get("attempts")} 的结果，预期为 {@code "1"}。
+     */
     @Test
     void asynchronousFailureCompletesTheDiagnosticOnlyWhenTheFutureCompletes() throws Exception {
         RpcInvocation invocation = invocation();
@@ -130,6 +154,9 @@ class InvocationDiagnosticsTest {
         assertEquals("1", details(event(events(), "call.complete")).get("attempts"));
     }
 
+    /**
+     * 核对 {@code details(event(events(), "call.complete")).get("side")} 的结果，预期为 {@code "provider"}。
+     */
     @Test
     void providerFailuresBeforeBusinessInvocationPreserveTheOriginalException() {
         RpcInvocation invocation = invocation();
@@ -143,6 +170,9 @@ class InvocationDiagnosticsTest {
         assertEquals("provider", details(event(events(), "call.complete")).get("side"));
     }
 
+    /**
+     * 核对 {@code event(events(), "call.complete").get("reason")} 的结果，预期为 {@code "TIMEOUT"}。
+     */
     @Test
     void streamInitializationDefersLogicalCompletionUntilStreamTerminates() {
         RpcInvocation invocation = invocation();
@@ -166,6 +196,9 @@ class InvocationDiagnosticsTest {
                         .longValue());
     }
 
+    /**
+     * 核对 {@code second.get("private")} 的结果，预期为 {@code null}。
+     */
     @Test
     void concurrentAttemptsCopyMutableContextAndShareOnlyTheLogicalCall() {
         RpcInvocation invocation = invocation();
@@ -183,6 +216,9 @@ class InvocationDiagnosticsTest {
         assertEquals(null, second.get("private"));
     }
 
+    /**
+     * 核对 {@code details(event(events(), "call.complete")).get("firstZero")} 的结果，预期为 {@code "ZeroRouter"}。
+     */
     @Test
     void emptyRouteIsExecutedOnceAndIdentifiesTheRouterThatRemovedAllCandidates() {
         RpcInvocation invocation = invocation();
@@ -198,6 +234,9 @@ class InvocationDiagnosticsTest {
         assertEquals("ZeroRouter", details(event(events(), "call.complete")).get("firstZero"));
     }
 
+    /**
+     * 核对 {@code ((Map<?, ?>) received.get("details")).get("explicitEmpty")} 的结果，预期为 {@code "true"}。
+     */
     @Test
     void rejectedAddressVersionDoesNotBecomeTheAppliedVersionWhenCacheIsReused() {
         DirectoryDiagnostics directory = new DirectoryDiagnostics(url, url);
@@ -225,6 +264,9 @@ class InvocationDiagnosticsTest {
         assertEquals("true", ((Map<?, ?>) received.get("details")).get("explicitEmpty"));
     }
 
+    /**
+     * 验证 {@code events().isEmpty()} 为真。
+     */
     @Test
     void disablingDiagnosticsKeepsInvocationAndAttachmentsUntouched() {
         DiagnosticRecorder.get(application).configure(key -> key.equals("dubbo.diagnostics.enabled") ? "false" : null);
@@ -240,10 +282,19 @@ class InvocationDiagnosticsTest {
         assertTrue(events().isEmpty());
     }
 
+    /**
+     * 新建并返回 {@code RpcInvocation}。
+     */
     private RpcInvocation invocation() {
         return new RpcInvocation("hello", "Demo", "Demo", new Class<?>[0], new Object[0]);
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     */
     @SuppressWarnings("unchecked")
     private Invoker<Object> provider(URL url) {
         Invoker<Object> invoker = mock(Invoker.class);
@@ -253,6 +304,11 @@ class InvocationDiagnosticsTest {
         return invoker;
     }
 
+    /**
+     * 相关处理委托给 {@code directory.getUrl}。
+     *
+     * @return 服务地址目录
+     */
     @SuppressWarnings("unchecked")
     private Directory<Object> directory(List<Invoker<Object>> providers) {
         Directory<Object> directory = mock(Directory.class);
@@ -269,6 +325,11 @@ class InvocationDiagnosticsTest {
                 DiagnosticRecorder.get(application).snapshot("", "", 0, 256).get("events");
     }
 
+    /**
+     * 相关处理委托给 {@code events.stream}。
+     *
+     * @param events 事件集合
+     */
     private Map<String, Object> event(List<Map<String, Object>> events, String stage) {
         return events.stream()
                 .filter(event -> stage.equals(event.get("stage")))
@@ -276,17 +337,33 @@ class InvocationDiagnosticsTest {
                 .orElseThrow(AssertionError::new);
     }
 
+    /**
+     * 返回路径中使用 {@code (Map<?, ?>) event.get("details")} 作为结果。
+     *
+     * @param event 事件
+     */
     private Map<?, ?> details(Map<String, Object> event) {
         return (Map<?, ?>) event.get("details");
     }
 
+    /**
+     * 测试使用的 {@code ZeroRouter}，以 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 作为协作契约。
+     */
     private static class ZeroRouter extends AbstractStateRouter<Object> {
         private int executions;
 
+        /**
+         * 将 {@code url} 传给父类构造器。
+         *
+         * @param url 本次操作使用的 URL
+         */
         private ZeroRouter(URL url) {
             super(url);
         }
 
+        /**
+         * 相关处理委托给 {@code BitList.emptyList}。
+         */
         @Override
         protected BitList<Invoker<Object>> doRoute(
                 BitList<Invoker<Object>> invokers,

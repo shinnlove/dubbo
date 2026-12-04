@@ -25,6 +25,8 @@
 package org.apache.dubbo.common.logger.helpers;
 
 /**
+ * 保存框架日志所需的消息、异常对象、{@code argArray}。
+ *
  * Holds the results of formatting done by {@link MessageFormatter}.
  * This is a copy of org.slf4j.helpers.FormattingTuple from slf4j-api.
  */
@@ -32,28 +34,57 @@ public class FormattingTuple {
 
     static public FormattingTuple NULL = new FormattingTuple(null);
 
+    /** 消息。保存 {@link #getMessage} 返回的值。 */
     private String message;
+
+    /** 异常对象。保存 {@link #getThrowable} 返回的值。 */
     private Throwable throwable;
+
+    /** 保存 {@link #getArgArray} 返回的值。 */
     private Object[] argArray;
 
+    /**
+     * 沿用本类的构造流程，以 {@code message, null, null} 作为委托参数。
+     *
+     * @param message 消息
+     */
     public FormattingTuple(String message) {
         this(message, null, null);
     }
 
+    /**
+     * 构造时保存消息、异常对象、{@code argArray}。
+     *
+     * @param message 消息
+     * @param throwable 异常对象
+     */
     public FormattingTuple(String message, Object[] argArray, Throwable throwable) {
         this.message = message;
         this.throwable = throwable;
         this.argArray = argArray;
     }
 
+    /**
+     * 读取消息。
+     *
+     * @return 消息
+     */
     public String getMessage() {
         return message;
     }
 
+    /**
+     * 返回字段 {@code argArray}。
+     */
     public Object[] getArgArray() {
         return argArray;
     }
 
+    /**
+     * 读取异常对象。
+     *
+     * @return 异常对象
+     */
     public Throwable getThrowable() {
         return throwable;
     }

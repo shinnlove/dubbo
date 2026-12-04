@@ -29,6 +29,7 @@ import java.util.TreeMap;
  */
 public class MapTypeModel {
 
+    /** 测试使用的字符串集合。 */
     private Map<String, String> strings; // The composite element is simple type
 
     private SortedMap<String, Color> colors; // The composite element is Enum type

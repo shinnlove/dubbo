@@ -21,11 +21,26 @@ import org.apache.dubbo.common.constants.CommonConstants;
 import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.rpc.cluster.Configurator;
 
+/**
+ * 旧包名下的兼容入口。
+ * 对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.ConfiguratorFactory}。
+ */
 @Deprecated
 public interface ConfiguratorFactory extends org.apache.dubbo.rpc.cluster.ConfiguratorFactory {
+    /**
+     * 实现 {@code getConfigurator} 时以URL为输入，返回 {@code com.alibaba.dubbo.rpc.cluster.Configurator} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Adaptive(CommonConstants.PROTOCOL_KEY)
     com.alibaba.dubbo.rpc.cluster.Configurator getConfigurator(com.alibaba.dubbo.common.URL url);
 
+    /**
+     * 结果取自 {@code this.getConfigurator(new com.alibaba.dubbo.common.DelegateURL(url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.ConfiguratorFactory#getConfigurator
+     */
     @Override
     default Configurator getConfigurator(URL url) {
         return this.getConfigurator(new com.alibaba.dubbo.common.DelegateURL(url));

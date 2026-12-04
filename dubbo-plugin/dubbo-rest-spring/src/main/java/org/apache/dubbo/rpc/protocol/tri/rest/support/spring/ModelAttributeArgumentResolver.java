@@ -26,19 +26,41 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-model-attribute} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.ModelAttribute")
 public final class ModelAttributeArgumentResolver extends AbstractSpringArgumentResolver {
 
+    /**
+     * 结果取自 {@code Annotations.ModelAttribute.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.ModelAttribute.type();
     }
 
+    /**
+     * 读取参数类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#getParamType
+     */
     @Override
     protected ParamType getParamType(NamedValueMeta meta) {
         return ParamType.Param;
     }
 
+    /**
+     * 解析值。
+     * {@code meta.parameter().isSimple()} 成立时返回 {@code request.parameter(meta.name())}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         if (meta.parameter().isSimple()) {
@@ -47,6 +69,14 @@ public final class ModelAttributeArgumentResolver extends AbstractSpringArgument
         return meta.parameter().bind(request, response);
     }
 
+    /**
+     * 解析集合值。
+     * {@code meta.parameter().isSimple()} 成立时返回 {@code request.parameterValues(meta.name())}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         if (meta.parameter().isSimple()) {
@@ -55,6 +85,14 @@ public final class ModelAttributeArgumentResolver extends AbstractSpringArgument
         return meta.parameter().bind(request, response);
     }
 
+    /**
+     * 解析映射表值。
+     * {@code TypeUtils.isSimpleProperty(meta.nestedType(1))} 成立时返回 {@code RequestUtils.getParametersMap(request)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         if (TypeUtils.isSimpleProperty(meta.nestedType(1))) {

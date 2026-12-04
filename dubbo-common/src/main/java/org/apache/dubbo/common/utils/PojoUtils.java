@@ -64,6 +64,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_REFLE
 import static org.apache.dubbo.common.utils.ClassUtils.isAssignableFrom;
 
 /**
+ * 框架公共工具中的 {@code PojoUtils}。可从 {@code createCollection} 查看具体处理。
+ *
  * PojoUtils. Travel object deeply, and convert complex type to simple type.
  * <p/>
  * Simple type below will be remained:
@@ -79,7 +81,9 @@ import static org.apache.dubbo.common.utils.ClassUtils.isAssignableFrom;
  */
 public class PojoUtils {
 
+    /** 记录 PojoUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(PojoUtils.class);
+
     private static final ConcurrentMap<String, Method> NAME_METHODS_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentMap<Class<?>, ConcurrentMap<String, Field>> CLASS_FIELD_CACHE =
             new ConcurrentHashMap<>();
@@ -100,6 +104,9 @@ public class PojoUtils {
             Boolean.class,
             Character.class);
 
+    /**
+     * 返回路径中使用 {@code dests} 作为结果。
+     */
     public static Object[] generalize(Object[] objs) {
         Object[] dests = new Object[objs.length];
         for (int i = 0; i < objs.length; i++) {
@@ -108,6 +115,11 @@ public class PojoUtils {
         return dests;
     }
 
+    /**
+     * {@code objs.length != types.length} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param types 类型集合
+     */
     public static Object[] realize(Object[] objs, Class<?>[] types) {
         if (objs.length != types.length) {
             throw new IllegalArgumentException("args.length != types.length");
@@ -121,6 +133,11 @@ public class PojoUtils {
         return dests;
     }
 
+    /**
+     * {@code objs.length != types.length || objs.length != gtypes.length} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param types 类型集合
+     */
     public static Object[] realize(Object[] objs, Class<?>[] types, Type[] gtypes) {
         if (objs.length != types.length || objs.length != gtypes.length) {
             throw new IllegalArgumentException("args.length != types.length");
@@ -132,10 +149,16 @@ public class PojoUtils {
         return dests;
     }
 
+    /**
+     * 结果取自 {@code generalize(pojo, new IdentityHashMap<>())}。
+     */
     public static Object generalize(Object pojo) {
         return generalize(pojo, new IdentityHashMap<>());
     }
 
+    /**
+     * {@code pojo}为空时返回 {@code null}。其中创建映射表的步骤交给 {@link #createMap}。
+     */
     @SuppressWarnings("unchecked")
     private static Object generalize(Object pojo, Map<Object, Object> history) {
         if (pojo == null) {
@@ -242,22 +265,50 @@ public class PojoUtils {
         return map;
     }
 
+    /**
+     * 结果取自 {@code realize0(pojo, type, null, new IdentityHashMap<>())}。
+     *
+     * @param type 类型
+     */
     public static Object realize(Object pojo, Class<?> type) {
         return realize0(pojo, type, null, new IdentityHashMap<>());
     }
 
+    /**
+     * 结果取自 {@code realize0(pojo, type, genericType, new IdentityHashMap<>())}。
+     *
+     * @param type 类型
+     * @param genericType 泛化调用标记类型
+     */
     public static Object realize(Object pojo, Class<?> type, Type genericType) {
         return realize0(pojo, type, genericType, new IdentityHashMap<>());
     }
 
+    /**
+     * 框架公共工具中的处理器。承接 {@code InvocationHandler} 的约定。
+     */
     private static class PojoInvocationHandler implements InvocationHandler {
 
+        /** 映射表的索引，映射类型为 {@code Map<Object, Object>}。 */
         private final Map<Object, Object> map;
 
+        /**
+         * 构造时保存映射表。
+         *
+         * @param map 映射表
+         */
         public PojoInvocationHandler(Map<Object, Object> map) {
             this.map = map;
         }
 
+        /**
+         * {@code method.getDeclaringClass() == Object.class} 成立时返回 {@code method.invoke(map, args)}。
+         * 通过 {@code method} 委托执行调用。
+         *
+         * @param proxy 代理对象
+         * @param method 方法
+         * @param args 实参数组
+         */
         @Override
         @SuppressWarnings("unchecked")
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -280,6 +331,12 @@ public class PojoUtils {
         }
     }
 
+    /**
+     * 创建集合。
+     * {@code type.isAssignableFrom(ArrayList.class)} 成立时返回 {@code new ArrayList<>(len)}。
+     *
+     * @param type 类型
+     */
     @SuppressWarnings("unchecked")
     private static Collection<Object> createCollection(Class<?> type, int len) {
         if (type.isAssignableFrom(ArrayList.class)) {
@@ -298,6 +355,9 @@ public class PojoUtils {
         return new ArrayList<>();
     }
 
+    /**
+     * 创建映射表。相关处理委托给 {@code cl.getDeclaredConstructor}。
+     */
     private static Map createMap(Map src) {
         Class<? extends Map> cl = src.getClass();
         Map result = null;
@@ -343,11 +403,24 @@ public class PojoUtils {
         return result;
     }
 
+    /**
+     * 结果取自 {@code realize1(pojo, type, genericType, new HashMap<>(8), history)}。
+     *
+     * @param type 类型
+     * @param genericType 泛化调用标记类型
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Object realize0(Object pojo, Class<?> type, Type genericType, final Map<Object, Object> history) {
         return realize1(pojo, type, genericType, new HashMap<>(8), history);
     }
 
+    /**
+     * {@code pojo}为空时返回 {@code null}。其中创建集合的步骤交给 {@link #createCollection}。
+     *
+     * @param type 类型
+     * @param genericType 泛化调用标记类型
+     * @param mapParent 映射表父级
+     */
     private static Object realize1(
             Object pojo,
             Class<?> type,
@@ -630,6 +703,8 @@ public class PojoUtils {
     }
 
     /**
+     * 相关处理委托给 {@code clazz.getGenericInterfaces}。
+     *
      * Get key type for {@link Map} directly implemented by {@code clazz}.
      * If {@code clazz} does not implement {@link Map} directly, return {@code null}.
      *
@@ -652,6 +727,8 @@ public class PojoUtils {
     }
 
     /**
+     * 相关处理委托给 {@code t.getActualTypeArguments}。
+     *
      * Get parameterized type
      *
      * @param genericType generic type
@@ -669,6 +746,11 @@ public class PojoUtils {
         return clazz;
     }
 
+    /**
+     * 新建异常对象实例。其中新建实例的步骤交给 {@link #newInstance}。
+     *
+     * @param message 消息
+     */
     private static Object newThrowableInstance(Class<?> cls, String message) {
         try {
             Constructor<?> messagedConstructor = cls.getDeclaredConstructor(String.class);
@@ -678,6 +760,9 @@ public class PojoUtils {
         }
     }
 
+    /**
+     * 新建实例。相关处理委托给 {@code constructor.setAccessible}。
+     */
     private static Object newInstance(Class<?> cls) {
         try {
             return cls.getDeclaredConstructor().newInstance();
@@ -711,6 +796,9 @@ public class PojoUtils {
     }
 
     /**
+     * 读取缺省值。
+     * {@code "char".equals(parameterType.getName())} 成立时返回 {@code Character.MIN_VALUE}。
+     *
      * return init value
      *
      * @param parameterType
@@ -732,6 +820,11 @@ public class PojoUtils {
         return parameterType.isPrimitive() ? 0 : null;
     }
 
+    /**
+     * 通过 {@code NAME_METHODS_CACHE} 记录键值映射。
+     *
+     * @param property 属性
+     */
     private static Method getSetterMethod(Class<?> cls, String property, Class<?> valueCls) {
         String name = "set" + property.substring(0, 1).toUpperCase() + property.substring(1);
         Method method = NAME_METHODS_CACHE.get(cls.getName() + "." + name + "(" + valueCls.getName() + ")");
@@ -753,6 +846,11 @@ public class PojoUtils {
         return method;
     }
 
+    /**
+     * 其中读取字段的步骤交给 {@link #getField}。
+     *
+     * @param fieldName 字段名称
+     */
     private static Field getAndCacheField(Class<?> cls, String fieldName) {
         Field result;
         if (CLASS_FIELD_CACHE.containsKey(cls) && CLASS_FIELD_CACHE.get(cls).containsKey(fieldName)) {
@@ -769,6 +867,12 @@ public class PojoUtils {
         return result;
     }
 
+    /**
+     * 读取字段。相关处理委托给 {@code result.setAccessible}。
+     *
+     * @param fieldName 字段名称
+     * @return 字段
+     */
     private static Field getField(Class<?> cls, String fieldName) {
         Field result = null;
         for (Class<?> acls = cls; acls != null; acls = acls.getSuperclass()) {
@@ -791,6 +895,11 @@ public class PojoUtils {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code ReflectUtils.isPrimitives}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isPojo(Class<?> cls) {
         return !ReflectUtils.isPrimitives(cls)
                 && !Collection.class.isAssignableFrom(cls)
@@ -798,6 +907,8 @@ public class PojoUtils {
     }
 
     /**
+     * 相关处理委托给 {@code setterMethod.accept}。
+     *
      * Update the property if absent
      *
      * @param getterMethod the getter method
@@ -813,6 +924,8 @@ public class PojoUtils {
     }
 
     /**
+     * 其中读取字段对象的步骤交给 {@link #getFieldObject}。
+     *
      * convert map to a specific class instance
      *
      * @param map map wait for convert
@@ -841,6 +954,14 @@ public class PojoUtils {
         return instance;
     }
 
+    /**
+     * 读取字段对象。
+     * {@code fieldType instanceof Class<?>} 成立时返回 {@code convertClassType(mapObject, (Class<?>) fieldType)}。
+     *
+     * @param mapObject 映射表对象
+     * @param fieldType 字段类型
+     * @return 字段对象
+     */
     private static Object getFieldObject(Object mapObject, Type fieldType) throws ReflectiveOperationException {
         if (fieldType instanceof Class<?>) {
             return convertClassType(mapObject, (Class<?>) fieldType);
@@ -856,6 +977,13 @@ public class PojoUtils {
         }
     }
 
+    /**
+     * 转换类类型。
+     * {@code type.isPrimitive() || isAssignableFrom(type, mapObject.getClass())} 成立时返回 {@code mapObject}。
+     *
+     * @param mapObject 映射表对象
+     * @param type 类型
+     */
     @SuppressWarnings("unchecked")
     private static Object convertClassType(Object mapObject, Class<?> type) throws ReflectiveOperationException {
         if (type.isPrimitive() || isAssignableFrom(type, mapObject.getClass())) {
@@ -872,6 +1000,13 @@ public class PojoUtils {
         }
     }
 
+    /**
+     * {@code !isAssignableFrom((Class<?>) rawType, mapObject.getClass())} 成立时返回 {@code null}。
+     * 其中读取字段对象的步骤交给 {@link #getFieldObject}。
+     *
+     * @param mapObject 映射表对象
+     * @param type 类型
+     */
     @SuppressWarnings("unchecked")
     private static Object convertParameterizedType(Object mapObject, ParameterizedType type)
             throws ReflectiveOperationException {

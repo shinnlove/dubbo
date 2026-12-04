@@ -21,9 +21,21 @@ import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.proxy.jdk.JdkProxyFactory;
 
+/**
+ * 测试使用的 {@code TestProxyFactory}，以 {@link org.apache.dubbo.rpc.proxy.jdk.JdkProxyFactory} 作为协作契约。
+ */
 public class TestProxyFactory extends JdkProxyFactory {
+    /** 测试使用的数量。 */
     public static int count = 0;
 
+    /**
+     * 读取调用器。相关处理委托给 {@code super.getInvoker}。
+     *
+     * @param proxy 代理对象
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 用于执行目标调用的 Invoker
+     */
     @Override
     public <T> Invoker<T> getInvoker(T proxy, Class<T> type, URL url) throws RpcException {
         count++;

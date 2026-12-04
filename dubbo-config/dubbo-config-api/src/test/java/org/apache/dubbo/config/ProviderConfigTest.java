@@ -29,8 +29,14 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 
+/**
+ * {@code ProviderConfig} 的测试。可从 {@code testProtocol} 查看测试输入和断言。
+ */
 class ProviderConfigTest {
 
+    /**
+     * 本用例执行 {@code provider.getProtocol}。同时涉及 {@code provider.setProtocol}。
+     */
     @Test
     void testProtocol() {
         ProviderConfig provider = new ProviderConfig();
@@ -38,6 +44,9 @@ class ProviderConfigTest {
         assertThat(provider.getProtocol().getName(), equalTo("protocol"));
     }
 
+    /**
+     * 本用例执行 {@code provider.isDefault}。同时涉及 {@code provider.setDefault}。
+     */
     @Test
     void testDefault() {
         ProviderConfig provider = new ProviderConfig();
@@ -48,6 +57,9 @@ class ProviderConfigTest {
         assertThat(parameters, not(hasKey("default")));
     }
 
+    /**
+     * 本用例执行 {@code provider.getHost}。同时涉及 {@code provider.setHost}。
+     */
     @Test
     void testHost() {
         ProviderConfig provider = new ProviderConfig();
@@ -58,6 +70,9 @@ class ProviderConfigTest {
         assertThat(parameters, not(hasKey("host")));
     }
 
+    /**
+     * 本用例执行 {@code provider.getPort}。同时涉及 {@code provider.setPort}。
+     */
     @Test
     void testPort() {
         ProviderConfig provider = new ProviderConfig();
@@ -68,6 +83,9 @@ class ProviderConfigTest {
         assertThat(parameters, not(hasKey("port")));
     }
 
+    /**
+     * 本用例执行 {@code provider.getContextpath}。同时涉及 {@code provider.setPath}。
+     */
     @Test
     void testPath() {
         ProviderConfig provider = new ProviderConfig();
@@ -79,6 +97,10 @@ class ProviderConfigTest {
         assertThat(parameters, not(hasKey("path")));
     }
 
+    /**
+     * 本用例执行 {@code provider.getContextpath}。
+     * 同时涉及 {@code provider.setContextpath}。
+     */
     @Test
     void testContextPath() {
         ProviderConfig provider = new ProviderConfig();
@@ -89,6 +111,9 @@ class ProviderConfigTest {
         assertThat(parameters, not(hasKey("/context-path")));
     }
 
+    /**
+     * 本用例执行 {@code provider.getThreadpool}。同时涉及 {@code provider.setThreadpool}。
+     */
     @Test
     void testThreadpool() {
         ProviderConfig provider = new ProviderConfig();
@@ -96,6 +121,9 @@ class ProviderConfigTest {
         assertThat(provider.getThreadpool(), equalTo("mockthreadpool"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getThreadname}。同时涉及 {@code provider.setThreadname}。
+     */
     @Test
     void testThreadname() {
         ProviderConfig provider = new ProviderConfig();
@@ -103,6 +131,9 @@ class ProviderConfigTest {
         assertThat(provider.getThreadname(), equalTo("test-thread-pool"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getThreads}。同时涉及 {@code provider.setThreads}。
+     */
     @Test
     void testThreads() {
         ProviderConfig provider = new ProviderConfig();
@@ -110,6 +141,9 @@ class ProviderConfigTest {
         assertThat(provider.getThreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getIothreads}。同时涉及 {@code provider.setIothreads}。
+     */
     @Test
     void testIothreads() {
         ProviderConfig provider = new ProviderConfig();
@@ -117,6 +151,9 @@ class ProviderConfigTest {
         assertThat(provider.getIothreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getAlive}。同时涉及 {@code provider.setAlive}。
+     */
     @Test
     void testAlive() {
         ProviderConfig provider = new ProviderConfig();
@@ -124,6 +161,9 @@ class ProviderConfigTest {
         assertThat(provider.getAlive(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getQueues}。同时涉及 {@code provider.setQueues}。
+     */
     @Test
     void testQueues() {
         ProviderConfig provider = new ProviderConfig();
@@ -131,6 +171,9 @@ class ProviderConfigTest {
         assertThat(provider.getQueues(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getAccepts}。同时涉及 {@code provider.setAccepts}。
+     */
     @Test
     void testAccepts() {
         ProviderConfig provider = new ProviderConfig();
@@ -138,6 +181,9 @@ class ProviderConfigTest {
         assertThat(provider.getAccepts(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getCharset}。同时涉及 {@code provider.setCharset}。
+     */
     @Test
     void testCharset() {
         ProviderConfig provider = new ProviderConfig();
@@ -145,6 +191,9 @@ class ProviderConfigTest {
         assertThat(provider.getCharset(), equalTo("utf-8"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getPayload}。同时涉及 {@code provider.setPayload}。
+     */
     @Test
     void testPayload() {
         ProviderConfig provider = new ProviderConfig();
@@ -152,6 +201,9 @@ class ProviderConfigTest {
         assertThat(provider.getPayload(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getBuffer}。同时涉及 {@code provider.setBuffer}。
+     */
     @Test
     void testBuffer() {
         ProviderConfig provider = new ProviderConfig();
@@ -159,6 +211,9 @@ class ProviderConfigTest {
         assertThat(provider.getBuffer(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code provider.getServer}。同时涉及 {@code provider.setServer}。
+     */
     @Test
     void testServer() {
         ProviderConfig provider = new ProviderConfig();
@@ -166,6 +221,9 @@ class ProviderConfigTest {
         assertThat(provider.getServer(), equalTo("demo-server"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getClient}。同时涉及 {@code provider.setClient}。
+     */
     @Test
     void testClient() {
         ProviderConfig provider = new ProviderConfig();
@@ -173,6 +231,9 @@ class ProviderConfigTest {
         assertThat(provider.getClient(), equalTo("client"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getTelnet}。同时涉及 {@code provider.setTelnet}。
+     */
     @Test
     void testTelnet() {
         ProviderConfig provider = new ProviderConfig();
@@ -180,6 +241,9 @@ class ProviderConfigTest {
         assertThat(provider.getTelnet(), equalTo("mocktelnethandler"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getPrompt}。同时涉及 {@code provider.setPrompt}。
+     */
     @Test
     void testPrompt() {
         ProviderConfig provider = new ProviderConfig();
@@ -190,6 +254,9 @@ class ProviderConfigTest {
         assertThat(parameters, hasEntry("prompt", "%23"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getStatus}。同时涉及 {@code provider.setStatus}。
+     */
     @Test
     void testStatus() {
         ProviderConfig provider = new ProviderConfig();
@@ -197,6 +264,10 @@ class ProviderConfigTest {
         assertThat(provider.getStatus(), equalTo("mockstatuschecker"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getTransporter}。
+     * 同时涉及 {@code provider.setTransporter}。
+     */
     @Test
     void testTransporter() {
         ProviderConfig provider = new ProviderConfig();
@@ -204,6 +275,9 @@ class ProviderConfigTest {
         assertThat(provider.getTransporter(), equalTo("mocktransporter"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getExchanger}。同时涉及 {@code provider.setExchanger}。
+     */
     @Test
     void testExchanger() {
         ProviderConfig provider = new ProviderConfig();
@@ -211,6 +285,9 @@ class ProviderConfigTest {
         assertThat(provider.getExchanger(), equalTo("mockexchanger"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getDispatcher}。同时涉及 {@code provider.setDispatcher}。
+     */
     @Test
     void testDispatcher() {
         ProviderConfig provider = new ProviderConfig();
@@ -218,6 +295,9 @@ class ProviderConfigTest {
         assertThat(provider.getDispatcher(), equalTo("mockdispatcher"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getNetworker}。同时涉及 {@code provider.setNetworker}。
+     */
     @Test
     void testNetworker() {
         ProviderConfig provider = new ProviderConfig();
@@ -225,6 +305,9 @@ class ProviderConfigTest {
         assertThat(provider.getNetworker(), equalTo("networker"));
     }
 
+    /**
+     * 本用例执行 {@code provider.getWait}。同时涉及 {@code provider.setWait}。
+     */
     @Test
     void testWait() {
         ProviderConfig provider = new ProviderConfig();
@@ -232,6 +315,9 @@ class ProviderConfigTest {
         assertThat(provider.getWait(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code metaData.size}。同时涉及 {@code config.getMetaData}。
+     */
     @Test
     void testMetaData() {
         ProviderConfig config = new ProviderConfig();

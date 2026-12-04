@@ -29,13 +29,30 @@ import org.apache.dubbo.rpc.Invocation;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.support.RpcUtils;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code accesskey} 登记到 {@link org.apache.dubbo.auth.spi.Authenticator}。
+ * 所在模块负责org.apache.dubbo.auth。
+ */
 public class AccessKeyAuthenticator implements Authenticator {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public AccessKeyAuthenticator(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 内部调用 {@link #getAccessKeyPair}。
+     *
+     * @param invocation 本次调用描述
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.auth.spi.Authenticator#sign
+     */
     @Override
     public void sign(Invocation invocation, URL url) {
         String currentTime = String.valueOf(System.currentTimeMillis());
@@ -48,6 +65,14 @@ public class AccessKeyAuthenticator implements Authenticator {
         invocation.setAttachment(CommonConstants.CONSUMER, url.getApplication());
     }
 
+    /**
+     * {@code !success} 成立时抛出 {@code RpcAuthenticationException}。
+     * 内部调用 {@link #getAccessKeyPair}。
+     *
+     * @param invocation 本次调用描述
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.auth.spi.Authenticator#authenticate
+     */
     @Override
     public void authenticate(Invocation invocation, URL url) throws RpcAuthenticationException {
         String accessKeyId = String.valueOf(invocation.getAttachment(Constants.AK_KEY));
@@ -72,6 +97,12 @@ public class AccessKeyAuthenticator implements Authenticator {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param invocation 本次调用描述
+     * @param url 本次操作使用的 URL
+     */
     AccessKeyPair getAccessKeyPair(Invocation invocation, URL url) {
         AccessKeyStorage accessKeyStorage = frameworkModel
                 .getExtensionLoader(AccessKeyStorage.class)
@@ -90,6 +121,13 @@ public class AccessKeyAuthenticator implements Authenticator {
         return accessKeyPair;
     }
 
+    /**
+     * 相关处理委托给 {@code url.getColonSeparatedKey}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @param time 时间
+     */
     String getSignature(URL url, Invocation invocation, String secretKey, String time) {
         String requestString = String.format(
                 Constants.SIGNATURE_STRING_FORMAT,

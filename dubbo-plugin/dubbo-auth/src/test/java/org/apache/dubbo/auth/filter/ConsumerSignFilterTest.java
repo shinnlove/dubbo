@@ -33,8 +33,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.auth.filter.ConsumerSignFilter} 的测试。
+ * 可从 {@code testAuthDisabled} 查看测试输入和断言。
+ */
 class ConsumerSignFilterTest {
 
+    /**
+     * 本用例执行 {@code consumerSignFilter.invoke}。同时涉及 {@code invoker.getUrl}。
+     */
     @Test
     void testAuthDisabled() {
         URL url = mock(URL.class);
@@ -46,6 +53,9 @@ class ConsumerSignFilterTest {
         verify(invocation, never()).setAttachment(eq(Constants.REQUEST_SIGNATURE_KEY), anyString());
     }
 
+    /**
+     * 本用例执行 {@code consumerSignFilter.invoke}。同时涉及 {@code invoker.getUrl}。
+     */
     @Test
     void testAuthEnabled() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")

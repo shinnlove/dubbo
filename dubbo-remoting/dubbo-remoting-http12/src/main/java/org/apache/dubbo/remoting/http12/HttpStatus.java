@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输使用的枚举。
+ * 可选值包括 {@code OK}、{@code CREATED}、{@code ACCEPTED}、{@code NO_CONTENT}。
+ */
 public enum HttpStatus {
     OK(200),
     CREATED(201),
@@ -29,24 +33,42 @@ public enum HttpStatus {
     NOT_FOUND(404),
     METHOD_NOT_ALLOWED(405),
     NOT_ACCEPTABLE(406),
+    /** 请求超时时间的取值为 {@code (408)}。 */
     REQUEST_TIMEOUT(408),
     CONFLICT(409),
     UNSUPPORTED_MEDIA_TYPE(415),
     INTERNAL_SERVER_ERROR(500);
 
+    /** 代码。保存 {@link #getCode} 返回的值。 */
     private final int code;
 
+    /** 状态字符串。保存 {@link #getStatusString} 返回的值。 */
     private final String statusString;
 
+    /**
+     * 构造时保存代码。
+     *
+     * @param code 代码
+     */
     HttpStatus(int code) {
         this.code = code;
         this.statusString = String.valueOf(code);
     }
 
+    /**
+     * 读取代码。
+     *
+     * @return 代码
+     */
     public int getCode() {
         return code;
     }
 
+    /**
+     * 读取状态字符串。
+     *
+     * @return 状态字符串
+     */
     public String getStatusString() {
         return statusString;
     }

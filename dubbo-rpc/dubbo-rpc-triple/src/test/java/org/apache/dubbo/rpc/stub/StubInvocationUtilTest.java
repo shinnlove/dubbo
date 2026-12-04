@@ -39,13 +39,32 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.stub.StubInvocationUtil} 的测试。
+ * 可从 {@code unaryCall} 查看测试输入和断言。
+ */
 class StubInvocationUtilTest {
+    /** 由 {@link #init} 更新，{@link #createMockInvoker} 读取。 */
     private Invoker<IGreeter> invoker;
+
+    /** 由 {@link #init} 更新，{@link #createMockMethodDescriptor} 读取。 */
     private MethodDescriptor method;
+
+    /** 测试使用的请求。 */
     private String request = "request";
+
+    /** 测试使用的响应。 */
     private String response = "response";
+
+    /** 由 {@link #init} 更新，{@link #createMockResult} 读取。 */
     private Result result;
 
+    /**
+     * 创建降级模拟调用器。相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<IGreeter> createMockInvoker(URL url) {
         Invoker<IGreeter> invoker = Mockito.mock(Invoker.class);
         when(invoker.getUrl()).thenReturn(url);
@@ -53,6 +72,12 @@ class StubInvocationUtilTest {
         return invoker;
     }
 
+    /**
+     * 创建降级模拟URL。相关处理委托给 {@code url.getServiceModel}。
+     *
+     * @param consumerModel 消费者模型
+     * @return 本次操作得到的 URL
+     */
     private URL createMockURL(ConsumerModel consumerModel) {
         URL url = Mockito.mock(URL.class);
         when(url.getServiceModel()).thenReturn(consumerModel);
@@ -61,18 +86,32 @@ class StubInvocationUtilTest {
         return url;
     }
 
+    /**
+     * 创建降级模拟消费者模型。相关处理委托给 {@code consumerModel.getServiceModel}。
+     *
+     * @param serviceDescriptor 服务描述符
+     */
     private ConsumerModel createMockConsumerModel(ServiceDescriptor serviceDescriptor) {
         ConsumerModel consumerModel = Mockito.mock(ConsumerModel.class);
         when(consumerModel.getServiceModel()).thenReturn(serviceDescriptor);
         return consumerModel;
     }
 
+    /**
+     * 创建降级模拟结果。相关处理委托给 {@code result.recreate}。
+     *
+     * @param response 响应
+     * @return 此次调用的 Dubbo 结果
+     */
     private Result createMockResult(String response) throws Throwable {
         Result result = Mockito.mock(Result.class);
         when(result.recreate()).thenReturn(response);
         return result;
     }
 
+    /**
+     * 创建降级模拟方法描述符。相关处理委托给 {@code method.getParameterClasses}。
+     */
     private MethodDescriptor createMockMethodDescriptor() {
         MethodDescriptor method = Mockito.mock(MethodDescriptor.class);
         when(method.getParameterClasses()).thenReturn(new Class[] {String.class});
@@ -80,6 +119,9 @@ class StubInvocationUtilTest {
         return method;
     }
 
+    /**
+     * 执行用例前调用 {@code createMockConsumerModel}，准备测试环境。
+     */
     @BeforeEach
     void init() throws Throwable {
         ServiceDescriptor serviceDescriptor = Mockito.mock(ServiceDescriptor.class);
@@ -90,6 +132,9 @@ class StubInvocationUtilTest {
         method = createMockMethodDescriptor();
     }
 
+    /**
+     * 核对 {@code ret} 的结果，预期为 {@code response}。
+     */
     @Test
     void unaryCall() {
         when(invoker.invoke(any(Invocation.class))).thenReturn(result);
@@ -97,6 +142,9 @@ class StubInvocationUtilTest {
         Assertions.assertEquals(response, ret);
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。
+     */
     @Test
     void unaryCall2() {
         when(invoker.invoke(any(Invocation.class)))
@@ -116,6 +164,9 @@ class StubInvocationUtilTest {
         }
     }
 
+    /**
+     * 核对 {@code atomicReference.get()} 的结果，预期为 {@code response}。
+     */
     @Test
     void testUnaryCall() throws Throwable {
         when(invoker.invoke(any(Invocation.class))).then(invocationOnMock -> result);
@@ -140,6 +191,9 @@ class StubInvocationUtilTest {
         Assertions.assertEquals(response, atomicReference.get());
     }
 
+    /**
+     * 验证 {@code latch.await(1, TimeUnit.SECONDS)} 为真。
+     */
     @Test
     void biOrClientStreamCall() throws InterruptedException {
         when(invoker.invoke(any(Invocation.class))).then(invocationOnMock -> {
@@ -187,6 +241,9 @@ class StubInvocationUtilTest {
         Assertions.assertTrue(latch.await(1, TimeUnit.SECONDS));
     }
 
+    /**
+     * 验证 {@code latch.await(1, TimeUnit.SECONDS)} 为真。
+     */
     @Test
     void serverStreamCall() throws InterruptedException {
         when(invoker.invoke(any(Invocation.class))).then(invocationOnMock -> {

@@ -43,20 +43,34 @@ import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEM
 import static org.apache.dubbo.remoting.Constants.LEAST_RECONNECT_DURATION_KEY;
 
 /**
+ * {@code ClientReconnect} 的测试。可从 {@code testReconnect} 查看测试输入和断言。
+ *
  * Client reconnect test
  */
 class ClientReconnectTest {
+    /** 记录 ClientReconnectTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ClientReconnectTest.class);
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code logger.info(String.valueOf(3 % 1))}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         logger.info(String.valueOf(3 % 1));
     }
 
+    /**
+     * 执行用例前调用 {@code DubboAppender.clear}，准备测试环境。
+     */
     @BeforeEach
     public void clear() {
         DubboAppender.clear();
     }
 
+    /**
+     * 本用例执行 {@code server.close}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testReconnect() throws RemotingException, InterruptedException {
         {
@@ -85,6 +99,12 @@ class ClientReconnectTest {
         }
     }
 
+    /**
+     * 启动客户端。相关处理委托给 {@code applicationConfig.setExecutorManagementMode}。
+     *
+     * @param port 端口
+     * @param heartbeat 心跳间隔
+     */
     public Client startClient(int port, int heartbeat) throws RemotingException {
         URL url = URL.valueOf("exchange://127.0.0.1:" + port + "/client.reconnect.test?client=netty4&check=false&"
                 + Constants.HEARTBEAT_KEY + "=" + heartbeat + "&" + LEAST_RECONNECT_DURATION_KEY + "=0");
@@ -100,6 +120,11 @@ class ClientReconnectTest {
         return Exchangers.connect(url);
     }
 
+    /**
+     * 启动服务端。相关处理委托给 {@code applicationConfig.setExecutorManagementMode}。
+     *
+     * @param port 端口
+     */
     public RemotingServer startServer(int port) throws RemotingException {
         URL url = URL.valueOf("exchange://127.0.0.1:" + port + "/client.reconnect.test?server=netty4");
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -115,17 +140,39 @@ class ClientReconnectTest {
         return Exchangers.bind(url, new HandlerAdapter());
     }
 
+    /**
+     * 测试使用的 {@code HandlerAdapter}，以 {@link org.apache.dubbo.remoting.exchange.support.ExchangeHandlerAdapter} 作为协作契约。
+     */
     static class HandlerAdapter extends ExchangeHandlerAdapter {
+        /**
+         * 将 {@code FrameworkModel.defaultModel()} 传给父类构造器。
+         */
         public HandlerAdapter() {
             super(FrameworkModel.defaultModel());
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param channel 通道
+         */
         @Override
         public void connected(Channel channel) throws RemotingException {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param channel 通道
+         */
         @Override
         public void disconnected(Channel channel) throws RemotingException {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param channel 通道
+         * @param exception 异常
+         */
         @Override
         public void caught(Channel channel, Throwable exception) throws RemotingException {}
     }

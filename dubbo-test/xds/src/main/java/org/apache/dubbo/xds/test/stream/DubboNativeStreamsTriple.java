@@ -41,10 +41,14 @@ import java.util.function.BiConsumer;
 
 import com.google.protobuf.Message;
 
+/**
+ * xDS 配置与流量管理中的 {@code DubboNativeStreamsTriple}。可从 {@code newStub} 查看具体处理。
+ */
 public final class DubboNativeStreamsTriple {
 
     public static final String SERVICE_NAME = NativeStreams.SERVICE_NAME;
 
+    /** 服务描述符。 */
     private static final StubServiceDescriptor serviceDescriptor =
             new StubServiceDescriptor(SERVICE_NAME, NativeStreams.class);
 
@@ -56,6 +60,11 @@ public final class DubboNativeStreamsTriple {
         StubSuppliers.addDescriptor(NativeStreams.JAVA_SERVICE_NAME, serviceDescriptor);
     }
 
+    /**
+     * 新建并返回 {@code NativeStreamsStub}。
+     *
+     * @param invoker 调用器
+     */
     @SuppressWarnings("unchecked")
     public static NativeStreams newStub(Invoker<?> invoker) {
         return new NativeStreamsStub((Invoker<NativeStreams>) invoker);
@@ -86,30 +95,64 @@ public final class DubboNativeStreamsTriple {
         serviceDescriptor.addMethod(chatMethod);
     }
 
+    /**
+     * xDS 配置与流量管理中的 {@code NativeStreamsStub}。
+     * 承接 {@link org.apache.dubbo.xds.test.stream.NativeStreams} 的约定。
+     * 主要处理入口为 {@code collect}。
+     */
     public static class NativeStreamsStub implements NativeStreams, Destroyable {
+        /** 调用器。 */
         private final Invoker<NativeStreams> invoker;
 
+        /**
+         * 构造时保存调用器。
+         *
+         * @param invoker 调用器
+         */
         public NativeStreamsStub(Invoker<NativeStreams> invoker) {
             this.invoker = invoker;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code invoker.destroy()}。
+         *
+         * @see org.apache.dubbo.rpc.service.Destroyable#$destroy
+         */
         @Override
         public void $destroy() {
             invoker.destroy();
         }
 
+        /**
+         * 结果取自 {@code StubInvocationUtil.biOrClientStreamCall(invoker, chatMethod, responseObserver)}。
+         *
+         * @see org.apache.dubbo.xds.test.stream.NativeStreams#chat
+         */
         @Override
         public StreamObserver<NativeStreamMessage> chat(StreamObserver<NativeStreamMessage> responseObserver) {
             return StubInvocationUtil.biOrClientStreamCall(invoker, chatMethod, responseObserver);
         }
 
+        /**
+         * 相关处理委托给 {@code StubInvocationUtil.biOrClientStreamCall}。
+         *
+         * @see org.apache.dubbo.xds.test.stream.NativeStreams#collect
+         */
         @Override
         public StreamObserver<NativeStreamMessage> collect(StreamObserver<NativeStreamMessage> responseObserver) {
             return StubInvocationUtil.biOrClientStreamCall(invoker, collectMethod, responseObserver);
         }
     }
 
+    /**
+     * xDS 配置与流量管理中的 {@code NativeStreamsImplBase}。
+     * 承接 {@link org.apache.dubbo.xds.test.stream.NativeStreams} 的约定。
+     * 主要处理入口为 {@code collect}。
+     */
     public abstract static class NativeStreamsImplBase implements NativeStreams, ServerService<NativeStreams> {
+        /**
+         * 构造 {@code BiConsumer} 并返回给调用方。
+         */
         private <T, R> BiConsumer<T, StreamObserver<R>> syncToAsync(java.util.function.Function<T, R> syncFun) {
             return new BiConsumer<T, StreamObserver<R>>() {
                 @Override
@@ -129,6 +172,12 @@ public final class DubboNativeStreamsTriple {
         // It will not be called if you are NOT using Dubbo3 generated triple stub and <b>DO NOT</b> implement this
         // method.
 
+        /**
+         * 读取调用器。相关处理委托给 {@code pathResolver.addNativeStub}。
+         *
+         * @param url 本次操作使用的 URL
+         * @see org.apache.dubbo.rpc.ServerService#getInvoker
+         */
         @Override
         public final Invoker<NativeStreams> getInvoker(URL url) {
             PathResolver pathResolver = url.getOrDefaultFrameworkModel()
@@ -151,21 +200,41 @@ public final class DubboNativeStreamsTriple {
             return new StubInvoker<>(this, url, NativeStreams.class, handlers);
         }
 
+        /**
+         * 内部调用 {@link #unimplementedMethodException}。
+         *
+         * @see org.apache.dubbo.xds.test.stream.NativeStreams#chat
+         */
         @Override
         public StreamObserver<NativeStreamMessage> chat(StreamObserver<NativeStreamMessage> responseObserver) {
             throw unimplementedMethodException(chatMethod);
         }
 
+        /**
+         * 内部调用 {@link #unimplementedMethodException}。
+         *
+         * @see org.apache.dubbo.xds.test.stream.NativeStreams#collect
+         */
         @Override
         public StreamObserver<NativeStreamMessage> collect(StreamObserver<NativeStreamMessage> responseObserver) {
             throw unimplementedMethodException(collectMethod);
         }
 
+        /**
+         * 读取服务描述符。
+         *
+         * @see org.apache.dubbo.rpc.ServerService#getServiceDescriptor
+         */
         @Override
         public final ServiceDescriptor getServiceDescriptor() {
             return serviceDescriptor;
         }
 
+        /**
+         * 相关处理委托给 {@code serviceDescriptor.getInterfaceName}。
+         *
+         * @param methodDescriptor 方法描述符
+         */
         private RpcException unimplementedMethodException(StubMethodDescriptor methodDescriptor) {
             return TriRpcStatus.UNIMPLEMENTED
                     .withDescription(String.format(

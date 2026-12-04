@@ -19,6 +19,10 @@ package com.alibaba.dubbo.common.extension;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 旧包名下的兼容入口。
+ * 对应的新包类型为 {@link org.apache.dubbo.common.extension.ExtensionFactory}。
+ */
 @Deprecated
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ExtensionFactory extends org.apache.dubbo.common.extension.ExtensionFactory {}

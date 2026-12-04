@@ -26,18 +26,35 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code shutdown} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "shutdown",
         summary = "Shutdown Dubbo Application.",
         example = {"shutdown -t <milliseconds>"})
 public class ShutdownTelnet implements BaseCommand {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ShutdownTelnet(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 执行期间释放 {@code applicationModel}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
 

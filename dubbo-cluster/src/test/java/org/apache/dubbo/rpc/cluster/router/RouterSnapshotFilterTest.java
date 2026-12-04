@@ -27,13 +27,23 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.RouterSnapshotFilter} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class RouterSnapshotFilterTest {
 
+    /**
+     * 执行用例前调用 {@code RpcContext.getServiceContext}，准备测试环境。
+     */
     @BeforeAll
     static void setUp() {
         RpcContext.getServiceContext().setNeedPrintRouterSnapshot(false);
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().isNeedPrintRouterSnapshot()} 为假。
+     */
     @Test
     void test() {
         FrameworkModel frameworkModel = new FrameworkModel();

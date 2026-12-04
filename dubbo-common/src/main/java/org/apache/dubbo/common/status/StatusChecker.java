@@ -19,10 +19,15 @@ package org.apache.dubbo.common.status;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * Dubbo 公共组件的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.APPLICATION)
 public interface StatusChecker {
 
     /**
+     * 实现 {@code check} 时返回 {@code Status} 类型的结果。
+     *
      * check status
      *
      * @return status

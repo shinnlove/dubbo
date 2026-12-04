@@ -30,19 +30,35 @@ import java.util.List;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_API_WRONG_USE;
 
 /**
+ * Dubbo 配置中的 {@code CompositeReferenceCache}。
+ * 承接 {@link org.apache.dubbo.common.config.ReferenceCache} 的约定。
+ *
  * A impl of ReferenceCache for Application
  */
 public class CompositeReferenceCache implements ReferenceCache {
 
+    /** 记录 CompositeReferenceCache 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(CompositeReferenceCache.class);
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public CompositeReferenceCache(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 相关处理委托给 {@code referenceConfig.getInterfaceClass}。
+     *
+     * @param referenceConfig 消费者引用配置
+     * @see org.apache.dubbo.common.config.ReferenceCache#get(org.apache.dubbo.config.ReferenceConfigBase,boolean)
+     */
     @Override
     public <T> T get(ReferenceConfigBase<T> referenceConfig, boolean check) {
 
@@ -68,6 +84,13 @@ public class CompositeReferenceCache implements ReferenceCache {
         return proxy;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param key 键
+     * @param type 类型
+     * @see org.apache.dubbo.common.config.ReferenceCache#get(String,Class)
+     */
     @Override
     public <T> T get(String key, Class<T> type) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -79,6 +102,12 @@ public class CompositeReferenceCache implements ReferenceCache {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.ReferenceCache#get(String)
+     */
     @Override
     public <T> T get(String key) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -90,6 +119,12 @@ public class CompositeReferenceCache implements ReferenceCache {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code proxies.addAll}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.common.config.ReferenceCache#getAll
+     */
     @Override
     public <T> List<T> getAll(Class<T> type) {
         List<T> proxies = new ArrayList<>();
@@ -99,6 +134,12 @@ public class CompositeReferenceCache implements ReferenceCache {
         return proxies;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.common.config.ReferenceCache#get(Class)
+     */
     @Override
     public <T> T get(Class<T> type) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -110,6 +151,13 @@ public class CompositeReferenceCache implements ReferenceCache {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param key 键
+     * @param type 类型
+     * @see org.apache.dubbo.common.config.ReferenceCache#destroy(String,Class)
+     */
     @Override
     public void destroy(String key, Class<?> type) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -117,6 +165,14 @@ public class CompositeReferenceCache implements ReferenceCache {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param key 键
+     * @param type 类型
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.common.config.ReferenceCache#check(String,Class,long)
+     */
     @Override
     public void check(String key, Class<?> type, long timeout) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -124,6 +180,13 @@ public class CompositeReferenceCache implements ReferenceCache {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param referenceConfig 消费者引用配置
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.common.config.ReferenceCache#check(org.apache.dubbo.config.ReferenceConfigBase,long)
+     */
     @Override
     public <T> void check(ReferenceConfigBase<T> referenceConfig, long timeout) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -131,6 +194,12 @@ public class CompositeReferenceCache implements ReferenceCache {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.common.config.ReferenceCache#destroy(Class)
+     */
     @Override
     public void destroy(Class<?> type) {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {
@@ -138,11 +207,23 @@ public class CompositeReferenceCache implements ReferenceCache {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code referenceConfig.getScopeModel().getDeployer().getReferenceCache().destroy(referenceConfig)}。
+     *
+     * @param referenceConfig 消费者引用配置
+     * @see org.apache.dubbo.common.config.ReferenceCache#destroy(org.apache.dubbo.config.ReferenceConfigBase)
+     */
     @Override
     public <T> void destroy(ReferenceConfigBase<T> referenceConfig) {
         referenceConfig.getScopeModel().getDeployer().getReferenceCache().destroy(referenceConfig);
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getModuleModels}。
+     *
+     * @see org.apache.dubbo.common.config.ReferenceCache#destroyAll
+     */
     @Override
     public void destroyAll() {
         for (ModuleModel moduleModel : applicationModel.getModuleModels()) {

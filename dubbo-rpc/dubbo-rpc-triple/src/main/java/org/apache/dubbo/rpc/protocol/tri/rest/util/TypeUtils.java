@@ -70,6 +70,9 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 
+/**
+ * Triple 协议调用中的 {@code TypeUtils}。可从 {@code createCollection} 查看具体处理。
+ */
 public final class TypeUtils {
 
     private static final Set<Class<?>> SIMPLE_TYPES = new ConcurrentHashSet<>();
@@ -94,10 +97,23 @@ public final class TypeUtils {
 
     private TypeUtils() {}
 
+    /**
+     * 判断简单属性条件是否成立。其中判断简单值类型条件是否成立的步骤交给 {@link #isSimpleValueType}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public static boolean isSimpleProperty(Class<?> type) {
         return type == null || isSimpleValueType(type) || type.isArray() && isSimpleValueType(type.getComponentType());
     }
 
+    /**
+     * 判断简单值类型条件是否成立。
+     * {@code type.isPrimitive() || ClassUtils.isPrimitiveWrapper(type)} 成立时返回 {@code true}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     private static boolean isSimpleValueType(Class<?> type) {
         if (type.isPrimitive() || ClassUtils.isPrimitiveWrapper(type)) {
             return true;
@@ -122,14 +138,25 @@ public final class TypeUtils {
         return false;
     }
 
+    /**
+     * 添加简单类型集合。具体调用 {@code SIMPLE_TYPES.addAll(Arrays.asList(types))}。
+     *
+     * @param types 类型集合
+     */
     public static void addSimpleTypes(Class<?>... types) {
         SIMPLE_TYPES.addAll(Arrays.asList(types));
     }
 
+    /**
+     * 返回字段 {@code SYSTEM_PREFIXES}。
+     */
     public static List<String> getSystemPrefixes() {
         return SYSTEM_PREFIXES;
     }
 
+    /**
+     * 通过 {@code SYSTEM_PREFIXES} 追加条目。
+     */
     public static void addSystemPrefixes(String... prefixes) {
         for (String prefix : prefixes) {
             if (StringUtils.isNotEmpty(prefix)) {
@@ -138,6 +165,12 @@ public final class TypeUtils {
         }
     }
 
+    /**
+     * 判断系统类型条件是否成立。内部调用 {@link #getSystemPrefixes}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public static boolean isSystemType(Class<?> type) {
         String name = type.getName();
         List<String> systemPrefixes = getSystemPrefixes();
@@ -154,10 +187,22 @@ public final class TypeUtils {
         return false;
     }
 
+    /**
+     * 判断包装器类型条件是否成立。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public static boolean isWrapperType(Class<?> type) {
         return type == Optional.class || type == CompletableFuture.class || type == StreamObserver.class;
     }
 
+    /**
+     * 读取映射表值类型。其中读取实际值类型的步骤交给 {@link #getActualType}。
+     *
+     * @param targetClass 目标类
+     * @return 映射表值类型
+     */
     public static Class<?> getMapValueType(Class<?> targetClass) {
         for (Type gi : targetClass.getGenericInterfaces()) {
             if (gi instanceof ParameterizedType) {
@@ -170,15 +215,34 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * 内部调用 {@link #getNestedActualType}。
+     *
+     * @param clazz Java类型
+     * @param index 下标
+     * @return 对应的 Java 类型
+     */
     public static Class<?> getSuperGenericType(Class<?> clazz, int index) {
         Class<?> result = getNestedActualType(clazz.getGenericSuperclass(), index);
         return result == null ? getNestedActualType(ArrayUtils.first(clazz.getGenericInterfaces()), index) : result;
     }
 
+    /**
+     * 结果取自 {@code getSuperGenericType(clazz, 0)}。
+     *
+     * @param clazz Java类型
+     * @return 对应的 Java 类型
+     */
     public static Class<?> getSuperGenericType(Class<?> clazz) {
         return getSuperGenericType(clazz, 0);
     }
 
+    /**
+     * 其中读取实际值类型的步骤交给 {@link #getActualType}。
+     *
+     * @param type 类型
+     * @return 对应的 Java 类型
+     */
     public static Class<?>[] getNestedActualTypes(Type type) {
         if (type instanceof ParameterizedType) {
             Type[] typeArgs = ((ParameterizedType) type).getActualTypeArguments();
@@ -192,6 +256,13 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * 其中读取实际值类型的步骤交给 {@link #getActualType}。
+     *
+     * @param type 类型
+     * @param index 下标
+     * @return 对应的 Java 类型
+     */
     public static Class<?> getNestedActualType(Type type, int index) {
         if (type instanceof ParameterizedType) {
             Type[] typeArgs = ((ParameterizedType) type).getActualTypeArguments();
@@ -202,6 +273,12 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * 读取实际值类型。{@code type instanceof Class} 成立时返回 {@code (Class<?>) type}。
+     *
+     * @param type 类型
+     * @return 实际值类型
+     */
     public static Class<?> getActualType(Type type) {
         if (type instanceof Class) {
             return (Class<?>) type;
@@ -222,6 +299,12 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * 其中读取实际值泛化调用标记类型的步骤交给 {@link #getActualGenericType}。
+     *
+     * @param type 类型
+     * @param index 下标
+     */
     public static Type getNestedGenericType(Type type, int index) {
         if (type instanceof ParameterizedType) {
             Type[] typeArgs = ((ParameterizedType) type).getActualTypeArguments();
@@ -232,6 +315,13 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * 读取实际值泛化调用标记类型。
+     * {@code type instanceof TypeVariable} 成立时返回 {@code ((TypeVariable<?>) type).getBounds()[0]}。
+     *
+     * @param type 类型
+     * @return 实际值泛化调用标记类型
+     */
     public static Type getActualGenericType(Type type) {
         if (type instanceof TypeVariable) {
             return ((TypeVariable<?>) type).getBounds()[0];
@@ -242,6 +332,11 @@ public final class TypeUtils {
         return type;
     }
 
+    /**
+     * {@code targetClass == long.class} 成立时返回 {@code 0L}。
+     *
+     * @param targetClass 目标类
+     */
     public static Object nullDefault(Class<?> targetClass) {
         if (targetClass == long.class) {
             return 0L;
@@ -273,6 +368,12 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * {@code targetClass == Long.class} 成立时返回 {@code value}。
+     *
+     * @param value 值
+     * @param targetClass 目标类
+     */
     public static Object longToObject(long value, Class<?> targetClass) {
         if (targetClass == Long.class) {
             return value;
@@ -292,6 +393,11 @@ public final class TypeUtils {
         return null;
     }
 
+    /**
+     * 创建集合。相关处理委托给 {@code targetClass.isInterface}。
+     *
+     * @param targetClass 目标类
+     */
     @SuppressWarnings("rawtypes")
     public static Collection createCollection(Class targetClass) {
         if (targetClass.isInterface()) {
@@ -345,6 +451,11 @@ public final class TypeUtils {
         throw new IllegalArgumentException("Unsupported collection type: " + targetClass.getName());
     }
 
+    /**
+     * 创建映射表。相关处理委托给 {@code targetClass.isInterface}。
+     *
+     * @param targetClass 目标类
+     */
     @SuppressWarnings("rawtypes")
     public static Map createMap(Class targetClass) {
         if (targetClass.isInterface()) {
@@ -397,6 +508,12 @@ public final class TypeUtils {
         throw new IllegalArgumentException("Unsupported map type: " + targetClass.getName());
     }
 
+    /**
+     * {@code method.getParameterCount() == 0} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code method.getParameterCount}。
+     *
+     * @param method 方法
+     */
     public static String buildSig(Method method) {
         if (method.getParameterCount() == 0) {
             return null;
@@ -409,6 +526,11 @@ public final class TypeUtils {
         return sb.toString();
     }
 
+    /**
+     * 转换为类型字符串。其中构造泛化调用标记类型字符串的步骤交给 {@link #buildGenericTypeString}。
+     *
+     * @param type 类型
+     */
     public static String toTypeString(Type type) {
         if (type instanceof Class) {
             Class<?> clazz = (Class<?>) type;
@@ -419,6 +541,11 @@ public final class TypeUtils {
         return result.toString();
     }
 
+    /**
+     * 构造泛化调用标记类型字符串。相关处理委托给 {@code clazz.isArray}。
+     *
+     * @param type 类型
+     */
     private static void buildGenericTypeString(Type type, StringBuilder sb) {
         if (type instanceof Class<?>) {
             Class<?> clazz = (Class<?>) type;
@@ -476,6 +603,11 @@ public final class TypeUtils {
         }
     }
 
+    /**
+     * 读取方法描述符。其中转换为类型字符串的步骤交给 {@link #toTypeString}。
+     *
+     * @return 方法描述符
+     */
     public static Object getMethodDescriptor(MethodMeta methodMeta) {
         StringBuilder sb = new StringBuilder(64);
         sb.append(toTypeString(methodMeta.getGenericReturnType()))

@@ -29,10 +29,16 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.Http2ProtocolDetector} 的测试。
+ * 可从 {@code testDetect} 查看测试输入和断言。
+ *
  * {@link Http2ProtocolDetector}
  */
 class Http2ProtocolDetectorTest {
 
+    /**
+     * 核对 {@code ProtocolDetector.Result.needMoreData().flag()} 的结果，预期为 {@code result.flag()}。
+     */
     @Test
     void testDetect() {
         ProtocolDetector detector = new Http2ProtocolDetector();

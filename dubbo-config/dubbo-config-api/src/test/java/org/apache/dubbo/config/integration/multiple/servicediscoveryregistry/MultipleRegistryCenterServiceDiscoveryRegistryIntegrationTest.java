@@ -46,10 +46,14 @@ import org.slf4j.LoggerFactory;
 import static org.apache.dubbo.config.integration.Constants.MULTIPLE_CONFIG_CENTER_SERVICE_DISCOVERY_REGISTRY;
 
 /**
+ * {@code MultipleRegistryCenterServiceDiscoveryRegistryIntegration} 的测试。
+ * 可从 {@code integrate} 查看测试输入和断言。
+ *
  * The testcases are only for checking the process of exporting provider using service-discovery-registry protocol.
  */
 class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements IntegrationTest {
 
+    /** 记录 MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest 的运行日志。 */
     private static final Logger logger =
             LoggerFactory.getLogger(MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest.class);
 
@@ -69,11 +73,15 @@ class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements I
     private static int PROTOCOL_PORT = 20880;
 
     /**
+     * 由 {@link #setUp} 更新的状态。
+     *
      * Define the {@link ServiceConfig} instance.
      */
     private ServiceConfig<MultipleRegistryCenterServiceDiscoveryRegistryService> serviceConfig;
 
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * Define a {@link RegistryServiceListener} instance.
      */
     private MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListener registryServiceListener;
@@ -88,6 +96,9 @@ class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements I
      */
     private Set<Integer> ports = new HashSet<>(2);
 
+    /**
+     * 执行用例前调用 {@code getClass}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         logger.info(getClass().getSimpleName() + " testcase is beginning...");
@@ -126,6 +137,8 @@ class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements I
     }
 
     /**
+     * 在执行前处理导出。相关处理委托给 {@code Assertions.assertFalse}。
+     *
      * Define a {@link RegistryServiceListener} for helping check.<p>
      * There are some checkpoints need to verify as follow:
      * <ul>
@@ -143,6 +156,8 @@ class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements I
     }
 
     /**
+     * 本用例执行 {@code referenceConfig.get}。同时涉及 {@code DubboBootstrap.getInstance}。
+     *
      * {@inheritDoc}
      */
     @Test
@@ -159,6 +174,8 @@ class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements I
     }
 
     /**
+     * 在完成后处理导出。相关处理委托给 {@code Assertions.assertEquals}。
+     *
      * There are some checkpoints need to check after exported as follow:
      * <ul>
      *     <li>ServiceDiscoveryRegistry is right or not</li>
@@ -194,10 +211,15 @@ class MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest implements I
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * There are some checkpoints need to check after invoked as follow:
      */
     private void afterInvoke() {}
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();

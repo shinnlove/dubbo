@@ -25,14 +25,32 @@ import org.apache.dubbo.remoting.http3.Http3TransportListener;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.protocol.tri.h12.grpc.GrpcUtils;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code grpc} 登记到 {@link org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = -100, onClass = CommonConstants.PROTOBUF_MESSAGE_CLASS_NAME)
 public class GrpcHttp3ServerTransportListenerFactory implements Http3ServerTransportListenerFactory {
 
+    /**
+     * 新建并返回 {@code GrpcHttp3ServerTransportListener}。
+     *
+     * @param streamChannel 流通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory#newInstance
+     */
     @Override
     public Http3TransportListener newInstance(H2StreamChannel streamChannel, URL url, FrameworkModel frameworkModel) {
         return new GrpcHttp3ServerTransportListener(streamChannel, url, frameworkModel);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code GrpcUtils.isGrpcRequest(contentType)}。
+     *
+     * @param contentType 内容类型
+     * @see org.apache.dubbo.remoting.http3.Http3ServerTransportListenerFactory#supportContentType
+     */
     @Override
     public boolean supportContentType(String contentType) {
         return GrpcUtils.isGrpcRequest(contentType);

@@ -38,8 +38,15 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.support.loom.VirtualThreadPool} 的测试。
+ * 可从 {@code getExecutor1} 查看测试输入和断言。
+ */
 public class VirtualThreadPoolTest {
 
+    /**
+     * 本用例执行 {@code latch.getCount}。同时涉及 {@code threadPool.getExecutor}。
+     */
     @Test
     @EnabledForJreRange(min = JRE.JAVA_21)
     void getExecutor1() throws Exception {
@@ -59,6 +66,9 @@ public class VirtualThreadPoolTest {
         assertThat(latch.getCount(), is(0L));
     }
 
+    /**
+     * 本用例执行 {@code Matchers.is}。同时涉及 {@code threadPool.getExecutor}。
+     */
     @Test
     @EnabledForJreRange(min = JRE.JAVA_21)
     void getExecutor2() {
@@ -69,6 +79,9 @@ public class VirtualThreadPoolTest {
                 Matchers.is("java.util.concurrent.ThreadPerTaskExecutor"));
     }
 
+    /**
+     * 本用例执行 {@code latch.getCount}。同时涉及 {@code threadPool.getExecutor}。
+     */
     @Test
     @EnabledForJreRange(min = JRE.JAVA_21)
     void getExecutor3() throws Exception {

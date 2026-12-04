@@ -19,12 +19,27 @@ package org.apache.dubbo.rpc.protocol.tri.h12.grpc;
 import org.apache.dubbo.remoting.http12.h2.H2StreamChannel;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * Triple 协议调用中的 {@code GrpcUnaryServerChannelObserver}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.grpc.GrpcStreamServerChannelObserver} 的约定。
+ */
 public class GrpcUnaryServerChannelObserver extends GrpcStreamServerChannelObserver {
 
+    /**
+     * 将 {@code frameworkModel, h2StreamChannel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GrpcUnaryServerChannelObserver(FrameworkModel frameworkModel, H2StreamChannel h2StreamChannel) {
         super(frameworkModel, h2StreamChannel);
     }
 
+    /**
+     * 相关处理委托给 {@code super.customizeError}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#customizeError
+     */
     @Override
     protected Throwable customizeError(Throwable throwable) {
         throwable = super.customizeError(throwable);

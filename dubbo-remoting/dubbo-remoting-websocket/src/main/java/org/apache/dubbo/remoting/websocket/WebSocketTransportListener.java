@@ -18,4 +18,8 @@ package org.apache.dubbo.remoting.websocket;
 
 import org.apache.dubbo.remoting.http12.h2.Http2TransportListener;
 
+/**
+ * 远程通信的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2TransportListener} 的约定。
+ */
 public interface WebSocketTransportListener extends Http2TransportListener {}

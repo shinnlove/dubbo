@@ -35,15 +35,26 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.rpc.filter.ContextFilter} 的测试。
+ * 可从 {@code testSetContext} 查看测试输入和断言。
+ *
  * ContextFilterTest.java
  * TODO need to enhance assertion
  */
 class ContextFilterTest {
 
+    /** 测试中创建并持有的 {@code Filter} 实例。 */
     Filter contextFilter = new ContextFilter(ApplicationModel.defaultModel());
+
+    /** 由 {@link #testSetContext} 更新的状态。 */
     Invoker<DemoService> invoker;
+
+    /** 由 {@link #testSetContext} 更新的状态。 */
     Invocation invocation;
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getInvoker()} 有值。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testSetContext() {
@@ -66,6 +77,9 @@ class ContextFilterTest {
         assertNotNull(RpcContext.getServiceContext().getInvoker());
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getInvoker()} 有值。
+     */
     @Test
     void testWithAttachments() {
         URL url = URL.valueOf("test://test:11/test?group=dubbo&version=1.1");

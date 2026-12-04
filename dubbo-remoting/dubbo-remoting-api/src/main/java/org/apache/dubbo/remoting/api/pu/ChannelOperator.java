@@ -21,8 +21,19 @@ import org.apache.dubbo.remoting.api.ProtocolDetector;
 
 import java.util.List;
 
+/**
+ * 远程通信的接口。调用方可通过 {@code configChannelHandler} 使用这一契约。
+ */
 public interface ChannelOperator {
+    /**
+     * 实现 {@code configChannelHandler} 时以处理器列表为输入。
+     *
+     * @param handlerList 处理器列表
+     */
     void configChannelHandler(List<ChannelHandler> handlerList);
 
+    /**
+     * 实现 {@code detectResult} 时返回 {@code ProtocolDetector.Result} 类型的结果。
+     */
     ProtocolDetector.Result detectResult();
 }

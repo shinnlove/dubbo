@@ -23,7 +23,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
+/**
+ * {@link org.apache.dubbo.rpc.AppResponse} 的测试。
+ * 可从 {@code testAppResponseWithNormalException} 查看测试输入和断言。
+ */
 class AppResponseTest {
+    /**
+     * 验证 {@code stackTrace.length > 1} 为真。
+     */
     @Test
     void testAppResponseWithNormalException() {
         NullPointerException npe = new NullPointerException();
@@ -35,6 +42,8 @@ class AppResponseTest {
     }
 
     /**
+     * 核对 {@code stackTrace.length} 的结果，预期为 {@code 0}。
+     *
      * please run this test in Run mode
      */
     @Test
@@ -48,6 +57,9 @@ class AppResponseTest {
         Assertions.assertEquals(0, stackTrace.length);
     }
 
+    /**
+     * 验证 {@code stackTrace.length > 1} 为真。
+     */
     @Test
     void testSetExceptionWithNormalException() {
         NullPointerException npe = new NullPointerException();
@@ -60,6 +72,8 @@ class AppResponseTest {
     }
 
     /**
+     * 核对 {@code stackTrace.length} 的结果，预期为 {@code 0}。
+     *
      * please run this test in Run mode
      */
     @Test
@@ -74,6 +88,9 @@ class AppResponseTest {
         Assertions.assertEquals(0, stackTrace.length);
     }
 
+    /**
+     * 异常对象为空时返回 {@code null}。相关处理委托给 {@code e.getStackTrace}。
+     */
     private Throwable buildEmptyStackTraceException() {
         // begin to construct a NullPointerException with empty stackTrace
         Throwable throwable = null;
@@ -99,6 +116,9 @@ class AppResponseTest {
         return throwable;
     }
 
+    /**
+     * 核对 {@code response.getObjectAttachments()} 的结果，预期为 {@code map}。
+     */
     @Test
     void testObjectAttachment() {
         AppResponse response = new AppResponse();

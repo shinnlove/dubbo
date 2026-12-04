@@ -27,12 +27,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.remoting.http12.command.HttpWriteQueue} 的测试。
+ * 可从 {@code defaultConstructorFlushesCommandChannelAfterWrite} 查看测试输入和断言。
+ *
  * Verifies the write queue's batch callback and command ordering.
  *
  * @date 2026-11-10
  */
 class HttpWriteQueueTest {
 
+    /**
+     * 核对 {@code events} 的结果，预期为 {@code java.util.Arrays.asList("write", "flush")}。
+     */
     @org.junit.jupiter.api.Test
     void defaultConstructorFlushesCommandChannelAfterWrite() {
         List<String> events = new ArrayList<>();
@@ -58,6 +64,11 @@ class HttpWriteQueueTest {
         org.mockito.Mockito.verify(channel).flush();
     }
 
+    /**
+     * 核对 {@code flushes} 的结果，预期为 {@code expectedFlushes}。
+     *
+     * @param count 数量
+     */
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 129, 130, 259})
     void flushesEachChunkAfterRunningCommandsInOrder(int count) {

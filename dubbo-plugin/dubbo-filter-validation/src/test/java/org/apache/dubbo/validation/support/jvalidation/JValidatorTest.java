@@ -36,7 +36,14 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.validation.support.jvalidation.JValidator} 的测试。
+ * 可从 {@code testItWithNonExistMethod} 查看测试输入和断言。
+ */
 class JValidatorTest {
+    /**
+     * 验证该场景会抛出 {@code NoSuchMethodException.class} 对应的异常。
+     */
     @Test
     void testItWithNonExistMethod() {
         Assertions.assertThrows(NoSuchMethodException.class, () -> {
@@ -47,6 +54,9 @@ class JValidatorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code jValidator.validate}。
+     */
     @Test
     void testItWithExistMethod() throws Exception {
         URL url =
@@ -55,6 +65,9 @@ class JValidatorTest {
         jValidator.validate("someMethod1", new Class<?>[] {String.class}, new Object[] {"anything"});
     }
 
+    /**
+     * 验证该场景会抛出 {@code ValidationException.class} 对应的异常。
+     */
     @Test
     void testItWhenItViolatedConstraint() {
         Assertions.assertThrows(ValidationException.class, () -> {
@@ -67,6 +80,9 @@ class JValidatorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code jValidator.validate}。
+     */
     @Test
     void testItWhenItMeetsConstraint() throws Exception {
         URL url =
@@ -77,6 +93,9 @@ class JValidatorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code jValidator.validate}。
+     */
     @Test
     void testItWithArrayArg() throws Exception {
         URL url =
@@ -87,6 +106,9 @@ class JValidatorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code jValidator.validate}。
+     */
     @Test
     void testItWithCollectionArg() throws Exception {
         URL url =
@@ -96,6 +118,9 @@ class JValidatorTest {
                 "someMethod4", new Class<?>[] {List.class}, new Object[] {Collections.singletonList("parameter")});
     }
 
+    /**
+     * 本用例执行 {@code jValidator.validate}。同时涉及 {@code map.put}。
+     */
     @Test
     void testItWithMapArg() throws Exception {
         URL url =
@@ -106,6 +131,9 @@ class JValidatorTest {
         jValidator.validate("someMethod5", new Class<?>[] {Map.class}, new Object[] {map});
     }
 
+    /**
+     * 验证该场景会抛出 {@code ValidationException.class} 对应的异常。
+     */
     @Test
     void testItWithPrimitiveArg() {
         Assertions.assertThrows(ValidationException.class, () -> {
@@ -118,6 +146,9 @@ class JValidatorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code e.getMessage}。同时涉及 {@code jValidator.validate}。
+     */
     @Test
     void testItWithPrimitiveArgWithProvidedMessage() {
         URL url =
@@ -134,6 +165,9 @@ class JValidatorTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code e1.getConstraintViolations}。同时涉及 {@code jValidator.validate}。
+     */
     @Test
     void testItWithPartialParameterValidation() {
         URL url =
@@ -151,6 +185,9 @@ class JValidatorTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code ValidationException.class} 对应的异常。
+     */
     @Test
     void testItWithNestedParameterValidationWithNullParam() {
         Assertions.assertThrows(ValidationException.class, () -> {
@@ -162,6 +199,9 @@ class JValidatorTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code e1.getMessage}。同时涉及 {@code jValidator.validate}。
+     */
     @Test
     void testItWithNestedParameterValidationWithNullNestedParam() {
         URL url =
@@ -180,6 +220,9 @@ class JValidatorTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code e1.getMessage}。同时涉及 {@code param.setBody}。
+     */
     @Test
     void testItWithNestedParameterValidationWithNullNestedParams() {
         URL url =

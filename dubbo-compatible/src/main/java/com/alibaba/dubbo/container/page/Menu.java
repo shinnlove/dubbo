@@ -23,6 +23,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * com.alibaba.dubbo.container.page使用的注解。
+ * 可通过 {@code name、desc、order} 指定相应的元数据。
+ *
  * Menu
  */
 @Documented
@@ -30,9 +33,18 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE})
 public @interface Menu {
 
+    /**
+     * 实现 {@code name} 时返回 {@code String} 类型的结果。
+     */
     String name();
 
+    /**
+     * 声明注解属性 {@code desc}。缺省值为 {@code ""}。
+     */
     String desc() default "";
 
+    /**
+     * 声明注解属性 {@code order}。缺省值为 {@code 0}。
+     */
     int order() default 0;
 }

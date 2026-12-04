@@ -21,10 +21,26 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * HTTP 消息与传输的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface Http2ServerTransportListenerFactory {
 
+    /**
+     * 新建实例。
+     *
+     * @param streamChannel 流通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     */
     Http2TransportListener newInstance(H2StreamChannel streamChannel, URL url, FrameworkModel frameworkModel);
 
+    /**
+     * 实现 {@code supportContentType} 时以内容类型为输入，返回 {@code boolean} 类型的结果。
+     *
+     * @param contentType 内容类型
+     * @return 条件是否成立
+     */
     boolean supportContentType(String contentType);
 }

@@ -29,6 +29,10 @@ import java.util.Set;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_UNTRUSTED_SERIALIZE_CLASS;
 
 /**
+ * 框架公共工具中的 {@code DefaultSerializeClassChecker}。
+ * 承接 {@link org.apache.dubbo.common.utils.AllowClassNotifyListener} 的约定。
+ * 主要处理入口为 {@code loadPrefix}。
+ *
  * Inspired by Fastjson2
  * see com.alibaba.fastjson2.filter.ContextAutoTypeBeforeHandler#apply(java.lang.String, java.lang.Class, long)
  */
@@ -36,17 +40,34 @@ public class DefaultSerializeClassChecker implements AllowClassNotifyListener {
 
     private static final long MAGIC_HASH_CODE = 0xcbf29ce484222325L;
     private static final long MAGIC_PRIME = 0x100000001b3L;
+
+    /** 记录 DefaultSerializeClassChecker 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DefaultSerializeClassChecker.class);
+
+    /** 由 {@link #notifyCheckStatus} 更新的状态。 */
     private volatile SerializeCheckStatus checkStatus = AllowClassNotifyListener.DEFAULT_STATUS;
+
+    /** 由 {@link #notifyCheckSerializable} 更新，{@link #isCheckSerializable} 读取。 */
     private volatile boolean checkSerializable = true;
 
+    /** 在 构造函数 中通过 {@code registerListener} 访问的 {@code SerializeSecurityManager}。 */
     private final SerializeSecurityManager serializeSecurityManager;
+
+    /** 类持有者。 */
     private final ClassHolder classHolder;
+
+    /** 由 {@link #notifyPrefix} 更新的状态。 */
     private volatile long[] allowPrefixes = new long[0];
 
+    /** 由 {@link #notifyPrefix} 更新的状态。 */
     private volatile long[] disAllowPrefixes = new long[0];
 
+    /**
+     * 使用框架作用域模型 创建 {@code DefaultSerializeClassChecker}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DefaultSerializeClassChecker(FrameworkModel frameworkModel) {
         serializeSecurityManager = frameworkModel.getBeanFactory().getOrRegisterBean(SerializeSecurityManager.class);
         serializeSecurityManager.registerListener(this);
@@ -54,22 +75,41 @@ public class DefaultSerializeClassChecker implements AllowClassNotifyListener {
                 NativeDetector.inNativeImage() ? frameworkModel.getBeanFactory().getBean(ClassHolder.class) : null;
     }
 
+    /**
+     * 通知前缀。其中加载前缀的步骤交给 {@link #loadPrefix}。
+     *
+     * @see org.apache.dubbo.common.utils.AllowClassNotifyListener#notifyPrefix
+     */
     @Override
     public synchronized void notifyPrefix(Set<String> allowedList, Set<String> disAllowedList) {
         this.allowPrefixes = loadPrefix(allowedList);
         this.disAllowPrefixes = loadPrefix(disAllowedList);
     }
 
+    /**
+     * 将 {@code status} 保存到字段 {@code checkStatus}。
+     *
+     * @param status 状态
+     * @see org.apache.dubbo.common.utils.AllowClassNotifyListener#notifyCheckStatus
+     */
     @Override
     public synchronized void notifyCheckStatus(SerializeCheckStatus status) {
         this.checkStatus = status;
     }
 
+    /**
+     * 将 {@code checkSerializable} 保存到字段 {@code checkSerializable}。
+     *
+     * @see org.apache.dubbo.common.utils.AllowClassNotifyListener#notifyCheckSerializable
+     */
     @Override
     public synchronized void notifyCheckSerializable(boolean checkSerializable) {
         this.checkSerializable = checkSerializable;
     }
 
+    /**
+     * 加载前缀。相关处理委托给 {@code name.length}。
+     */
     private static long[] loadPrefix(Set<String> allowedList) {
         long[] array = new long[allowedList.size()];
 
@@ -100,10 +140,14 @@ public class DefaultSerializeClassChecker implements AllowClassNotifyListener {
     }
 
     /**
+     * 加载类。内部调用 {@link #loadClass0}。
+     *
      * Try load class
      *
      * @param className class name
      * @throws IllegalArgumentException if class is blocked
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
      */
     public Class<?> loadClass(ClassLoader classLoader, String className) throws ClassNotFoundException {
         Class<?> aClass = loadClass0(classLoader, className);
@@ -124,6 +168,14 @@ public class DefaultSerializeClassChecker implements AllowClassNotifyListener {
         return aClass;
     }
 
+    /**
+     * {@code checkStatus == SerializeCheckStatus.DISABLE} 成立时返回 {@code classForName(classLoader, className)}。
+     * 内部调用 {@link #classForName}。
+     *
+     * @param classLoader 类加载器
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     private Class<?> loadClass0(ClassLoader classLoader, String className) throws ClassNotFoundException {
         if (checkStatus == SerializeCheckStatus.DISABLE) {
             return classForName(classLoader, className);
@@ -210,6 +262,13 @@ public class DefaultSerializeClassChecker implements AllowClassNotifyListener {
         return clazz;
     }
 
+    /**
+     * 相关处理委托给 {@code classHolder.loadClass}。
+     *
+     * @param classLoader 类加载器
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     private Class<?> classForName(ClassLoader classLoader, String className) throws ClassNotFoundException {
         if (classHolder != null) {
             Class<?> aClass = classHolder.loadClass(className, classLoader);
@@ -220,10 +279,20 @@ public class DefaultSerializeClassChecker implements AllowClassNotifyListener {
         return ClassUtils.forName(className, classLoader);
     }
 
+    /**
+     * 读取实例。相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
+     * @return 实例
+     */
     public static DefaultSerializeClassChecker getInstance() {
         return FrameworkModel.defaultModel().getBeanFactory().getBean(DefaultSerializeClassChecker.class);
     }
 
+    /**
+     * 返回字段 {@code checkSerializable}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCheckSerializable() {
         return checkSerializable;
     }

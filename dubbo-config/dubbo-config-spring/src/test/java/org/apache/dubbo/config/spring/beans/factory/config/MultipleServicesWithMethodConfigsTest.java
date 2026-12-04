@@ -35,6 +35,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@code MultipleServicesWithMethodConfigs} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = MultipleServicesWithMethodConfigsTest.class)
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
@@ -42,14 +45,22 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @TestPropertySource(properties = {"dubbo.metrics.enabled = false", "dubbo.metrics.protocol = disabled"})
 class MultipleServicesWithMethodConfigsTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
     @Autowired
     private ApplicationContext applicationContext;
 
+    /**
+     * 本用例执行 {@code serviceBean.getMethods}。
+     * 同时涉及 {@code applicationContext.getBeansOfType}。
+     */
     @Test
     void test() {
 

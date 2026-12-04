@@ -17,21 +17,29 @@
 package org.apache.dubbo.config.spring;
 
 /**
+ * Spring 容器中的服务配置使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ *
  * Constants of dubbo spring config
  */
 public interface Constants {
 
     /**
+     * 字符串常量，取值为 {@code "referenceProps"}。
+     *
      * attributes of reference annotation
      */
     String REFERENCE_PROPS = "referenceProps";
 
     /**
+     * 字符串常量，取值为 {@code "referenceSources"}。
+     *
      * Registration sources of the reference, may be xml file or annotation location
      */
     String REFERENCE_SOURCES = "referenceSources";
 
     /**
+     * 字符串常量，取值为 {@code "factoryBeanObjectType"}。
+     *
      * The name of an attribute that can be
      * {@link org.springframework.core.AttributeAccessor#setAttribute set} on a
      * {@link org.springframework.beans.factory.config.BeanDefinition} so that

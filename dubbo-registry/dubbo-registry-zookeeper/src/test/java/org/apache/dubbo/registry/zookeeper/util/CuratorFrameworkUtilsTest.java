@@ -51,17 +51,35 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.zookeeper.util.CuratorFrameworkUtils} 的测试。
+ * 可从 {@code testBuildCuratorFramework} 查看测试输入和断言。
+ *
  * {@link CuratorFrameworkUtils} Test
  */
 class CuratorFrameworkUtilsTest {
+    /** 由 {@link #init} 更新的状态。 */
     private static URL registryUrl;
+
+    /** 由 {@link #init} 更新的状态。 */
     private static String zookeeperConnectionAddress1;
+
+    /** 由 {@link #init} 更新的状态。 */
     private static MetadataReport metadataReport;
+
+    /** 由 {@link #init} 更新的状态。 */
     private static MockedStatic<CuratorFrameworkFactory> curatorFrameworkFactoryMockedStatic;
+
     CuratorFrameworkFactory.Builder spyBuilder = CuratorFrameworkFactory.builder();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private CuratorFramework mockCuratorFramework;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private CuratorZookeeperClient mockCuratorZookeeperClient;
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeAll
     public static void init() throws Exception {
         zookeeperConnectionAddress1 = "zookeeper://localhost:" + "2181";
@@ -82,6 +100,9 @@ class CuratorFrameworkUtilsTest {
                 .thenReturn(spyBuilder);
     }
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         mockCuratorFramework = mock(CuratorFramework.class);
@@ -93,6 +114,9 @@ class CuratorFrameworkUtilsTest {
         when(mockCuratorZookeeperClient.isConnected()).thenReturn(true);
     }
 
+    /**
+     * 验证 {@code curatorFramework.getZookeeperClient().isConnected()} 为真。
+     */
     @Test
     void testBuildCuratorFramework() throws Exception {
         CuratorFramework curatorFramework = CuratorFrameworkUtils.buildCuratorFramework(registryUrl, null);
@@ -101,6 +125,9 @@ class CuratorFrameworkUtilsTest {
         curatorFramework.getZookeeperClient().close();
     }
 
+    /**
+     * 验证 {@code discovery} 有值。
+     */
     @Test
     void testBuildServiceDiscovery() throws Exception {
         CuratorFramework curatorFramework = CuratorFrameworkUtils.buildCuratorFramework(registryUrl, null);
@@ -110,6 +137,9 @@ class CuratorFrameworkUtilsTest {
         curatorFramework.getZookeeperClient().close();
     }
 
+    /**
+     * 本用例执行 {@code mockCuratorZookeeperClient.isConnected}。
+     */
     @Test
     void testBuildCuratorFrameworkCheckConnectDefault() {
         when(mockCuratorZookeeperClient.isConnected()).thenReturn(false);
@@ -119,6 +149,9 @@ class CuratorFrameworkUtilsTest {
         });
     }
 
+    /**
+     * 本例涉及 {@code registryUrl.addParameter}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testBuildCuratorFrameworkNotCheckConnect() {
         when(mockCuratorZookeeperClient.isConnected()).thenReturn(false);
@@ -129,6 +162,9 @@ class CuratorFrameworkUtilsTest {
         });
     }
 
+    /**
+     * 核对 {@code dubboServiceInstance} 的结果，预期为 {@code serviceInstances.get(0)}。
+     */
     @Test
     void testBuild() {
         ServiceInstance dubboServiceInstance =
@@ -165,6 +201,9 @@ class CuratorFrameworkUtilsTest {
         Assertions.assertEquals(serviceInstances.get(0), dubboServiceInstance);
     }
 
+    /**
+     * 用例结束后调用 {@code curatorFrameworkFactoryMockedStatic.close}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() throws Exception {
         if (curatorFrameworkFactoryMockedStatic != null) {

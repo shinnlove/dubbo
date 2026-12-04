@@ -19,14 +19,25 @@ package org.apache.dubbo.rpc.model;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
+/**
+ * 服务运行时模型的接口。调用方可通过 {@code unpack} 使用这一契约。
+ */
 public interface UnPack {
 
     /**
+     * 实现 {@code unpack} 时以数据为输入，返回 {@code Object} 类型的结果。
+     *
      * @deprecated use {@link #unpack(InputStream)} instead
+     * @param data 数据
      */
     @Deprecated
     Object unpack(byte[] data) throws Exception;
 
+    /**
+     * 相关处理委托给 {@code buffer.write}。
+     *
+     * @param inputStream 输入流
+     */
     default Object unpack(InputStream inputStream) throws Exception {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         byte[] tmp = new byte[4096];

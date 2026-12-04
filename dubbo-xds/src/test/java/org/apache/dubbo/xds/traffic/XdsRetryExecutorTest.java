@@ -36,7 +36,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsRetryExecutor} 的测试。
+ * 可从 {@code responseHeadersCommitUnaryButTrailersOnlyFailureCanRetry} 查看测试输入和断言。
+ */
 class XdsRetryExecutorTest {
+    /**
+     * 本用例执行 {@code call.start}。同时涉及 {@code invocation.setMethodName}。
+     */
     @Test
     void responseHeadersCommitUnaryButTrailersOnlyFailureCanRetry() throws Exception {
         for (boolean headers : new boolean[] {true, false}) {

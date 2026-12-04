@@ -21,10 +21,16 @@ import org.apache.dubbo.remoting.http12.message.MediaType;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Triple 协议调用中的 {@code GrpcUtils}。可从 {@code parseTimeoutToMills} 查看具体处理。
+ */
 public class GrpcUtils {
 
     private GrpcUtils() {}
 
+    /**
+     * 相关处理委托给 {@code Long.parseLong}。
+     */
     public static Long parseTimeoutToMills(String timeoutVal) {
         if (StringUtils.isEmpty(timeoutVal) || StringUtils.isContains(timeoutVal, "null")) {
             return null;
@@ -51,6 +57,8 @@ public class GrpcUtils {
     }
 
     /**
+     * 读取超时时间首部值。{@code timeoutNanos < 0} 成立时抛出 {@code IllegalArgumentException}。
+     *
      * Converts a timeout value to the gRPC `grpc-timeout` ASCII string format.
      * <p>
      * This method applies a greedy strategy: it chooses the largest possible unit
@@ -87,6 +95,12 @@ public class GrpcUtils {
         }
     }
 
+    /**
+     * 判断gRPC请求条件是否成立。相关处理委托给 {@code contentType.startsWith}。
+     *
+     * @param contentType 内容类型
+     * @return 条件是否成立
+     */
     public static boolean isGrpcRequest(String contentType) {
         return contentType != null && contentType.startsWith(MediaType.APPLICATION_GRPC.getName());
     }

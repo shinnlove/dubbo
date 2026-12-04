@@ -20,33 +20,64 @@ import org.apache.dubbo.metrics.model.Metric;
 
 import java.util.function.Function;
 
+/**
+ * 保存运行指标采集所需的来源、指标名称、指标。
+ */
 public class MetricsCountSampleConfigurer<S, K, M extends Metric> {
 
+    /** 来源。由 {@link #setSource} 更新，{@link #getSource} 读取。 */
     public S source;
 
+    /** 指标名称。由 {@link #setMetricsName} 更新的状态。 */
     public K metricName;
 
+    /** 指标。由 {@link #configureMetrics} 更新，{@link #getMetric} 读取。 */
     public M metric;
 
+    /**
+     * 设置来源。
+     *
+     * @param source 来源
+     */
     public void setSource(S source) {
         this.source = source;
     }
 
+    /**
+     * 设置指标名称。返回当前对象以便连续配置。
+     *
+     * @param metricName 指标名称
+     */
     public MetricsCountSampleConfigurer<S, K, M> setMetricsName(K metricName) {
         this.metricName = metricName;
         return this;
     }
 
+    /**
+     * 将 {@code builder.apply(this)} 保存到字段 {@code metric}。返回当前对象以便连续配置。
+     *
+     * @param builder 构建器
+     */
     public MetricsCountSampleConfigurer<S, K, M> configureMetrics(
             Function<MetricsCountSampleConfigurer<S, K, M>, M> builder) {
         this.metric = builder.apply(this);
         return this;
     }
 
+    /**
+     * 读取来源。
+     *
+     * @return 来源
+     */
     public S getSource() {
         return source;
     }
 
+    /**
+     * 读取指标。
+     *
+     * @return 指标
+     */
     public M getMetric() {
         return metric;
     }

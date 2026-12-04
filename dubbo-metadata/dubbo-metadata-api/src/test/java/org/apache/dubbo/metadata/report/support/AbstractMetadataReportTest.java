@@ -55,12 +55,23 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.metadata.report.support.AbstractMetadataReport} 的测试。
+ * 可从 {@code testGetProtocol} 查看测试输入和断言。
+ */
 class AbstractMetadataReportTest {
+    /** 记录 AbstractMetadataReportTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(AbstractMetadataReportTest.class);
 
+    /** 由 {@link #before} 更新的状态。 */
     private NewMetadataReport abstractMetadataReport;
+
+    /** 由 {@link #before} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void before() {
         // set the simple name of current class as the application name
@@ -75,12 +86,18 @@ class AbstractMetadataReportTest {
         abstractMetadataReport = new NewMetadataReport(url, applicationModel);
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         // reset
         ApplicationModel.reset();
     }
 
+    /**
+     * 核对 {@code protocol2} 的结果，预期为 {@code "consumer"}。
+     */
     @Test
     void testGetProtocol() {
         URL url = URL.valueOf("dubbo://" + NetUtils.getLocalAddress().getHostName()
@@ -94,6 +111,10 @@ class AbstractMetadataReportTest {
         assertEquals("consumer", protocol2);
     }
 
+    /**
+     * 本用例执行 {@code providerMetadataIdentifier.getUniqueKey}。
+     * 同时涉及 {@code abstractMetadataReport.getReportCacheExecutor}。
+     */
     @Test
     void testStoreProviderUsual() throws ClassNotFoundException {
         String interfaceName = "org.apache.dubbo.metadata.store.InterfaceNameTestService";
@@ -110,6 +131,10 @@ class AbstractMetadataReportTest {
                 abstractMetadataReport.store.get(providerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY)));
     }
 
+    /**
+     * 本用例执行 {@code providerMetadataIdentifier.getUniqueKey}。
+     * 同时涉及 {@code abstractMetadataReport.store.get}。
+     */
     @Test
     void testStoreProviderSync() throws ClassNotFoundException {
         String interfaceName = "org.apache.dubbo.metadata.store.InterfaceNameTestService";
@@ -123,6 +148,9 @@ class AbstractMetadataReportTest {
                 abstractMetadataReport.store.get(providerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY)));
     }
 
+    /**
+     * 验证 {@code singleMetadataReport.file.exists()} 为真。
+     */
     @Test
     void testFileExistAfterPut() throws ClassNotFoundException {
         // just for one method
@@ -150,6 +178,9 @@ class AbstractMetadataReportTest {
                 providerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY)));
     }
 
+    /**
+     * 验证 {@code retryReport.failedReports.isEmpty()} 为真。
+     */
     @Test
     void testRetry() throws ClassNotFoundException {
         String interfaceName = "org.apache.dubbo.metadata.store.RetryTestService";
@@ -187,6 +218,9 @@ class AbstractMetadataReportTest {
         assertTrue(retryReport.failedReports.isEmpty());
     }
 
+    /**
+     * 验证 {@code retryReport.metadataReportRetry.retryExecutor.isShutdown()} 为假。
+     */
     @Test
     void testRetryCancel() throws ClassNotFoundException {
         String interfaceName = "org.apache.dubbo.metadata.store.RetryTestService";
@@ -216,6 +250,14 @@ class AbstractMetadataReportTest {
         await().untilAsserted(() -> assertTrue(retryReport.metadataReportRetry.retryExecutor.isShutdown()));
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param interfaceName 接口全名
+     * @param version 版本
+     * @param group 分组
+     * @param application 应用
+     */
     private MetadataIdentifier storeProvider(
             AbstractMetadataReport abstractMetadataReport,
             String interfaceName,
@@ -238,6 +280,9 @@ class AbstractMetadataReportTest {
         return providerMetadataIdentifier;
     }
 
+    /**
+     * 相关处理委托给 {@code tmp.putAll}。
+     */
     private MetadataIdentifier storeConsumer(
             AbstractMetadataReport abstractMetadataReport,
             String interfaceName,
@@ -258,6 +303,9 @@ class AbstractMetadataReportTest {
         return consumerMetadataIdentifier;
     }
 
+    /**
+     * 核对 {@code abstractMetadataReport.store.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testPublishAll() throws ClassNotFoundException {
         ThreadPoolExecutor reportCacheExecutor = (ThreadPoolExecutor) abstractMetadataReport.getReportCacheExecutor();
@@ -327,6 +375,10 @@ class AbstractMetadataReportTest {
         checkParam(v3Map, application, version + "_3");
     }
 
+    /**
+     * 本用例执行 {@code c.get}。
+     * 同时涉及 {@code abstractMetadataReport.calculateStartTime}。
+     */
     @Test
     void testCalculateStartTime() {
         for (int i = 0; i < 300; i++) {
@@ -338,38 +390,71 @@ class AbstractMetadataReportTest {
         }
     }
 
+    /**
+     * 检查参数。
+     *
+     * @param map 映射表
+     * @param application 应用
+     * @param version 版本
+     */
     private void checkParam(Map<String, String> map, String application, String version) {
         assertEquals(map.get("application"), application);
         assertEquals(map.get("version"), version);
     }
 
+    /**
+     * 测试使用的 {@code NewMetadataReport}，以 {@link org.apache.dubbo.metadata.report.support.AbstractMetadataReport} 作为协作契约。
+     */
     private static class NewMetadataReport extends AbstractMetadataReport {
 
         Map<String, String> store = new ConcurrentHashMap<>();
 
+        /**
+         * 使用{@code metadataReportURL}、应用作用域模型 创建 {@code NewMetadataReport}。
+         *
+         * @param applicationModel 应用作用域模型
+         */
         public NewMetadataReport(URL metadataReportURL, ApplicationModel applicationModel) {
             super(metadataReportURL);
             this.applicationModel = applicationModel;
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code store.put(providerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY), serviceDefinitions)}。
+         */
         @Override
         protected void doStoreProviderMetadata(
                 MetadataIdentifier providerMetadataIdentifier, String serviceDefinitions) {
             store.put(providerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY), serviceDefinitions);
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code store.put(consumerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY), serviceParameterString)}。
+         *
+         * @param serviceParameterString 服务参数字符串
+         */
         @Override
         protected void doStoreConsumerMetadata(
                 MetadataIdentifier consumerMetadataIdentifier, String serviceParameterString) {
             store.put(consumerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY), serviceParameterString);
         }
 
+        /**
+         * 保存元数据。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         protected void doSaveMetadata(ServiceMetadataIdentifier metadataIdentifier, URL url) {
             throw new UnsupportedOperationException(
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 移除元数据。
+         */
         @Override
         protected void doRemoveMetadata(ServiceMetadataIdentifier metadataIdentifier) {
             throw new UnsupportedOperationException(
@@ -382,6 +467,11 @@ class AbstractMetadataReportTest {
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param urls URL集合
+         */
         @Override
         protected void doSaveSubscriberData(SubscriberMetadataIdentifier subscriberMetadataIdentifier, String urls) {}
 
@@ -391,12 +481,23 @@ class AbstractMetadataReportTest {
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 读取服务定义。
+         *
+         * @return 服务定义
+         */
         @Override
         public String getServiceDefinition(MetadataIdentifier consumerMetadataIdentifier) {
             throw new UnsupportedOperationException(
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 移除服务应用映射监听器。
+         *
+         * @param serviceKey 服务键
+         * @param listener 监听器
+         */
         @Override
         public void removeServiceAppMappingListener(String serviceKey, MappingListener listener) {
             throw new UnsupportedOperationException(
@@ -404,19 +505,33 @@ class AbstractMetadataReportTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code RetryMetadataReport}，以 {@link org.apache.dubbo.metadata.report.support.AbstractMetadataReport} 作为协作契约。
+     */
     private static class RetryMetadataReport extends AbstractMetadataReport {
 
         Map<String, String> store = new ConcurrentHashMap<>();
         int needRetryTimes;
         int executeTimes = 0;
+
+        /** 测试中创建并持有的 {@code Semaphore} 实例。 */
         Semaphore semaphore = new Semaphore(Integer.MAX_VALUE);
 
+        /**
+         * 构造时保存{@code needRetryTimes}。
+         *
+         * @param applicationModel 应用作用域模型
+         */
         public RetryMetadataReport(URL metadataReportURL, int needRetryTimes, ApplicationModel applicationModel) {
             super(metadataReportURL);
             this.needRetryTimes = needRetryTimes;
             this.applicationModel = applicationModel;
         }
 
+        /**
+         * {@code executeTimes <= needRetryTimes} 成立时抛出 {@code RuntimeException}。
+         * 通过 {@code store} 记录键值映射。
+         */
         @Override
         protected void doStoreProviderMetadata(
                 MetadataIdentifier providerMetadataIdentifier, String serviceDefinitions) {
@@ -429,6 +544,12 @@ class AbstractMetadataReportTest {
             store.put(providerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY), serviceDefinitions);
         }
 
+        /**
+         * {@code executeTimes <= needRetryTimes} 成立时抛出 {@code RuntimeException}。
+         * 通过 {@code store} 记录键值映射。
+         *
+         * @param serviceParameterString 服务参数字符串
+         */
         @Override
         protected void doStoreConsumerMetadata(
                 MetadataIdentifier consumerMetadataIdentifier, String serviceParameterString) {
@@ -439,12 +560,20 @@ class AbstractMetadataReportTest {
             store.put(consumerMetadataIdentifier.getUniqueKey(KeyTypeEnum.UNIQUE_KEY), serviceParameterString);
         }
 
+        /**
+         * 保存元数据。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         protected void doSaveMetadata(ServiceMetadataIdentifier metadataIdentifier, URL url) {
             throw new UnsupportedOperationException(
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 移除元数据。
+         */
         @Override
         protected void doRemoveMetadata(ServiceMetadataIdentifier metadataIdentifier) {
             throw new UnsupportedOperationException(
@@ -457,6 +586,11 @@ class AbstractMetadataReportTest {
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param urls URL集合
+         */
         @Override
         protected void doSaveSubscriberData(SubscriberMetadataIdentifier subscriberMetadataIdentifier, String urls) {}
 
@@ -466,12 +600,23 @@ class AbstractMetadataReportTest {
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 读取服务定义。
+         *
+         * @return 服务定义
+         */
         @Override
         public String getServiceDefinition(MetadataIdentifier consumerMetadataIdentifier) {
             throw new UnsupportedOperationException(
                     "This extension does not support working as a remote metadata center.");
         }
 
+        /**
+         * 移除服务应用映射监听器。
+         *
+         * @param serviceKey 服务键
+         * @param listener 监听器
+         */
         @Override
         public void removeServiceAppMappingListener(String serviceKey, MappingListener listener) {
             throw new UnsupportedOperationException(

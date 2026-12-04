@@ -20,18 +20,37 @@ import org.apache.dubbo.remoting.http12.HttpChannel;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * HTTP 消息与传输的接口。实现者通过 {@code writeResetFrame} 参与处理。
+ */
 public interface H2StreamChannel extends HttpChannel {
 
+    /**
+     * 实现 {@code writeResetFrame} 时以错误代码为输入，返回 {@code CompletableFuture<Void>} 类型的结果。
+     *
+     * @param errorCode 错误代码
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<Void> writeResetFrame(long errorCode);
 
+    /**
+     * 新建输出消息。结果取自 {@code this.newOutputMessage(false)}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#newOutputMessage
+     */
     @Override
     default Http2OutputMessage newOutputMessage() {
         return this.newOutputMessage(false);
     }
 
+    /**
+     * 新建输出消息。
+     */
     Http2OutputMessage newOutputMessage(boolean endStream);
 
     /**
+     * 实现 {@code consumeBytes} 时以数量字节数据为输入。
+     *
      * Consume bytes from the local flow controller to trigger WINDOW_UPDATE frames.
      * This method should be called when data has been processed and more data can be received.
      *
@@ -41,6 +60,8 @@ public interface H2StreamChannel extends HttpChannel {
     void consumeBytes(int numBytes) throws Exception;
 
     /**
+     * 实现 {@code isReady} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns whether the stream is ready for writing. If false, the caller should avoid
      * calling {@link #writeMessage(org.apache.dubbo.remoting.http12.HttpOutputMessage)}
      * to avoid blocking or excessive buffering.

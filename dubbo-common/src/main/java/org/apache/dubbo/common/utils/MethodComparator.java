@@ -20,6 +20,8 @@ import java.lang.reflect.Method;
 import java.util.Comparator;
 
 /**
+ * 框架公共工具中的 {@code MethodComparator}。承接 {@code Comparator} 的约定。
+ *
  * The Comparator class for {@link Method}, the comparison rule :
  * <ol>
  *     <li>Comparing to two {@link Method#getName() method names} {@link String#compareTo(String) lexicographically}.
@@ -36,6 +38,9 @@ public class MethodComparator implements Comparator<Method> {
 
     private MethodComparator() {}
 
+    /**
+     * {@code m1.equals(m2)} 成立时返回 {@code 0}。相关处理委托给 {@code n1.compareTo}。
+     */
     @Override
     public int compare(Method m1, Method m2) {
 

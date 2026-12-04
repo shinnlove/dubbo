@@ -48,12 +48,25 @@ import static org.apache.dubbo.rpc.cluster.Constants.OVERRIDE_PROVIDERS_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RULE_VERSION_V30;
 import static org.apache.dubbo.rpc.cluster.configurator.parser.model.ConfiguratorConfig.MATCH_CONDITION;
 
+/**
+ * 消费端集群调用中的 {@code AbstractConfigurator}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.Configurator} 的约定。
+ * 主要处理入口为 {@code startWithTilde}。
+ */
 public abstract class AbstractConfigurator implements Configurator {
+    /** 记录 AbstractConfigurator 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(AbstractConfigurator.class);
+
     private static final String TILDE = "~";
 
+    /** 保存 {@link #getUrl} 返回的值。 */
     private final URL configuratorUrl;
 
+    /**
+     * 构造时保存{@code configuratorUrl}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public AbstractConfigurator(URL url) {
         if (url == null) {
             throw new IllegalArgumentException("configurator url == null");
@@ -61,11 +74,22 @@ public abstract class AbstractConfigurator implements Configurator {
         this.configuratorUrl = url;
     }
 
+    /**
+     * 返回字段 {@code configuratorUrl}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.Configurator#getUrl
+     */
     @Override
     public URL getUrl() {
         return configuratorUrl;
     }
 
+    /**
+     * 内部调用 {@link #configureIfMatch}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.Configurator#configure
+     */
     @Override
     public URL configure(URL url) {
         // If override url is not enabled or is invalid, just return.
@@ -96,6 +120,12 @@ public abstract class AbstractConfigurator implements Configurator {
         return url;
     }
 
+    /**
+     * 内部调用 {@link #configureIfMatch}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     @Deprecated
     private URL configureDeprecated(URL url) {
         // If override url has port, means it is a provider address. We want to control a specific provider with this
@@ -122,6 +152,13 @@ public abstract class AbstractConfigurator implements Configurator {
         return url;
     }
 
+    /**
+     * 内部调用 {@link #isV27ConditionMatchOrUnset}。
+     *
+     * @param host 主机名
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private URL configureIfMatch(String host, URL url) {
         if (ANYHOST_VALUE.equals(configuratorUrl.getHost()) || host.equals(configuratorUrl.getHost())) {
             if (isV27ConditionMatchOrUnset(url)) {
@@ -151,6 +188,8 @@ public abstract class AbstractConfigurator implements Configurator {
     }
 
     /**
+     * 相关处理委托给 {@code configuratorUrl.getParameter}。
+     *
      * Check if v2.7 configurator rule is set and can be matched.
      *
      * @param url the configurator rule url
@@ -198,6 +237,12 @@ public abstract class AbstractConfigurator implements Configurator {
         return true;
     }
 
+    /**
+     * 内部调用 {@link #startWithTilde}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private boolean isDeprecatedConditionMatch(Set<String> conditionKeys, URL url) {
         boolean result = true;
         for (Map.Entry<String, String> entry : configuratorUrl.getParameters().entrySet()) {
@@ -219,6 +264,9 @@ public abstract class AbstractConfigurator implements Configurator {
         return result;
     }
 
+    /**
+     * 通过 {@code conditionKeys} 追加条目。
+     */
     private Set<String> genConditionKeys() {
         Set<String> conditionKeys = new HashSet<>();
         conditionKeys.add(CATEGORY_KEY);
@@ -235,9 +283,22 @@ public abstract class AbstractConfigurator implements Configurator {
         return conditionKeys;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code StringUtils.isNotEmpty(key) && key.startsWith(TILDE)}。
+     *
+     * @param key 键
+     * @return 条件是否成立
+     */
     private boolean startWithTilde(String key) {
         return StringUtils.isNotEmpty(key) && key.startsWith(TILDE);
     }
 
+    /**
+     * 实现 {@code doConfigure} 时以当前URL、配置URL为输入，返回 {@code URL} 类型的结果。
+     *
+     * @param currentUrl 当前URL
+     * @param configUrl 配置URL
+     * @return 本次操作得到的 URL
+     */
     protected abstract URL doConfigure(URL currentUrl, URL configUrl);
 }

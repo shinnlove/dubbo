@@ -21,8 +21,16 @@ import org.apache.dubbo.rpc.Invocation;
 import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 测试使用的 {@code RuntimeExceptionInvoker}，以 {@link org.apache.dubbo.rpc.support.MyInvoker} 作为协作契约。
+ */
 public class RuntimeExceptionInvoker extends MyInvoker {
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public RuntimeExceptionInvoker(URL url) {
         super(url);
     }

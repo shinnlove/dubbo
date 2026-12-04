@@ -16,9 +16,14 @@
  */
 package org.apache.dubbo.remoting.api.connection;
 
+/**
+ * 远程通信的接口。调用方可通过 {@code onGoAway} 使用这一契约。
+ */
 public interface ConnectionHandler {
 
     /**
+     * 实现 {@code onGoAway} 时以通道为输入。
+     *
      * when server close connection gracefully.
      *
      * @param channel Channel
@@ -26,6 +31,8 @@ public interface ConnectionHandler {
     void onGoAway(Object channel);
 
     /**
+     * 实现 {@code reconnect} 时以通道为输入。
+     *
      * reconnect
      *
      * @param channel Channel

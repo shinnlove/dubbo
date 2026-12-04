@@ -18,20 +18,35 @@ package org.apache.dubbo.rpc.support;
 
 import java.util.Set;
 
+/**
+ * 保存RPC 调用所需的子节点、{@code isEndOfWord}。
+ */
 class TrieNode {
+    /** 子节点。 */
     TrieNode[] children;
+
     boolean isEndOfWord = false;
 
     // Constructor: Initializes children array
+    /**
+     * 初始化 {@code TrieNode}。
+     */
     public TrieNode() {
         this.children = new TrieNode[29]; // 0-25: 'a' - 'z', 26: '-', 27: '_', 28: '.'
     }
 }
 
+/**
+ * 保存RPC 调用所需的根节点。
+ */
 public class TrieTree {
+    /** 根节点。 */
     private final TrieNode root;
 
     // Constructor: Initializes the Trie and inserts all words from the given set
+    /**
+     * 使用{@code words} 创建 {@code TrieTree}。
+     */
     public TrieTree(Set<String> words) {
         root = new TrieNode();
         for (String word : words) {
@@ -40,6 +55,9 @@ public class TrieTree {
     }
 
     // Inserts a word into the Trie, case-insensitive
+    /**
+     * 其中读取字符下标的步骤交给 {@link #getCharIndex}。
+     */
     private void insert(String word) {
         TrieNode node = root;
         for (char ch : word.toCharArray()) {
@@ -57,6 +75,11 @@ public class TrieTree {
     }
 
     // Checks if a word exists in the Trie, case-insensitive
+    /**
+     * 其中读取字符下标的步骤交给 {@link #getCharIndex}。
+     *
+     * @return 条件是否成立
+     */
     public boolean search(String word) {
         TrieNode node = root;
         for (char ch : word.toCharArray()) {
@@ -72,6 +95,11 @@ public class TrieTree {
     // Maps the character to the array index, handling case-insensitivity
     // 'a-z' -> 0-25, '-' -> 26, '_' -> 27, '.' -> 28
     // Returns -1 if the character is invalid
+    /**
+     * 读取字符下标。{@code ch >= 'a' && ch <= 'z'} 成立时返回 {@code ch - 'a'}。
+     *
+     * @return 字符下标
+     */
     private int getCharIndex(char ch) {
         // Convert uppercase to lowercase within this function
         if (ch >= 'A' && ch <= 'Z') {

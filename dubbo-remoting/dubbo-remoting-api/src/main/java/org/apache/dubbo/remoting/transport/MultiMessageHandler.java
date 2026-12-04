@@ -26,17 +26,33 @@ import org.apache.dubbo.remoting.exchange.support.MultiMessage;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
 /**
+ * 网络传输与通道事件中的处理器。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractChannelHandlerDelegate} 的约定。
+ *
  * @see MultiMessage
  */
 public class MultiMessageHandler extends AbstractChannelHandlerDelegate {
 
+    /** 记录 MultiMessageHandler 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(MultiMessageHandler.class);
 
+    /**
+     * 将 {@code handler} 传给父类构造器。
+     *
+     * @param handler 处理器
+     */
     public MultiMessageHandler(ChannelHandler handler) {
         super(handler);
     }
 
+    /**
+     * 相关处理委托给 {@code handler.received}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.transport.AbstractChannelHandlerDelegate#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         if (message instanceof MultiMessage) {

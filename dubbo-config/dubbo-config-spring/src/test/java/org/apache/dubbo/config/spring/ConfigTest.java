@@ -77,10 +77,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.test.check.registrycenter.Config} 的测试。
+ * 可从 {@code testSpringExtensionInject} 查看测试输入和断言。
+ */
 class ConfigTest {
 
+    /** 测试使用的资源路径。 */
     private static String resourcePath = ConfigTest.class.getPackage().getName().replace('.', '/');
 
+    /**
+     * 执行用例前调用 {@code SysProps.clear}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         SysProps.clear();
@@ -89,12 +97,18 @@ class ConfigTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         SysProps.clear();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testSpringExtensionInject() {
@@ -113,6 +127,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testServiceClass() {
         ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(resourcePath + "/service-class.xml");
@@ -128,6 +145,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.register}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testServiceAnnotation() {
@@ -158,6 +178,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     @SuppressWarnings("unchecked")
     public void testProviderNestedService() {
@@ -178,6 +201,11 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code reference.setRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private DemoService refer(String url) {
         ReferenceConfig<DemoService> reference = new ReferenceConfig<DemoService>();
         reference.setRegistry(new RegistryConfig(RegistryConfig.NO_AVAILABLE));
@@ -191,6 +219,9 @@ class ConfigTest {
         return bootstrap.getCache().get(reference);
     }
 
+    /**
+     * 验证 {@code str.endsWith(" />")} 为真。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testToString() {
@@ -206,6 +237,9 @@ class ConfigTest {
         assertTrue(str.endsWith(" />"));
     }
 
+    /**
+     * 验证 {@code str.contains("forks=\"" + forks + "\"")} 为真。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testForks() {
@@ -221,6 +255,9 @@ class ConfigTest {
         assertTrue(str.contains("forks=\"" + forks + "\""));
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testMultiProtocol() {
         ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(resourcePath + "/multi-protocol.xml");
@@ -237,6 +274,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testMultiProtocolDefault() {
@@ -253,6 +293,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testMultiProtocolError() {
@@ -273,6 +316,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code SimpleRegistryExporter.export}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testMultiProtocolRegister() {
@@ -295,6 +341,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code SimpleRegistryExporter.export}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testMultiRegistry() {
@@ -321,6 +370,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code SimpleRegistryExporter.export}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testDelayFixedTime() throws Exception {
@@ -348,6 +400,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code SimpleRegistryExporter.export}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testDelayOnInitialized() throws Exception {
@@ -370,6 +425,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 核对 {@code SystemPropertyConfigUtils.getSystemProperty(SYSTEM_TCP_RESPONSE_TIMEOUT)} 的结果，预期为 {@code "1000"}。
+     */
     @Test
     void testRmiTimeout() throws Exception {
         SystemPropertyConfigUtils.clearSystemProperty(SYSTEM_TCP_RESPONSE_TIMEOUT);
@@ -380,6 +438,9 @@ class ConfigTest {
         assertEquals("1000", SystemPropertyConfigUtils.getSystemProperty(SYSTEM_TCP_RESPONSE_TIMEOUT));
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testAutowireAndAOP() throws Exception {
@@ -429,6 +490,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code reference.getExportedUrls}。同时涉及 {@code provider.setFilter}。
+     */
     @Test
     void testAppendFilter() throws Exception {
         ApplicationConfig application = new ApplicationConfig("provider");
@@ -478,6 +542,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     void testInitReference() throws Exception {
         ClassPathXmlApplicationContext providerContext = new ClassPathXmlApplicationContext(
@@ -545,6 +612,9 @@ class ConfigTest {
     }
 
     // DUBBO-571 methods key in provider's URLONE doesn't contain the methods from inherited super interface
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void test_noMethodInterface_methodsKeyHasValue() throws Exception {
         List<URL> urls = null;
@@ -571,6 +641,9 @@ class ConfigTest {
     }
 
     // DUBBO-147 find all invoker instances which have been tried from RpcContext
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Disabled("waiting-to-fix")
     @Test
     void test_RpcContext_getUrls() throws Exception {
@@ -604,6 +677,9 @@ class ConfigTest {
     }
 
     // BUG: DUBBO-846 in version 2.0.9, config retry="false" on provider's method doesn't work
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void test_retrySettingFail() throws Exception {
@@ -637,6 +713,9 @@ class ConfigTest {
 
     // BuG: DUBBO-146 Provider doesn't have exception output, and consumer has timeout error when serialization fails
     // for example, object transported on the wire doesn't implement Serializable
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void test_returnSerializationFail() throws Exception {
@@ -665,6 +744,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testXmlOverrideProperties() throws Exception {
@@ -688,6 +770,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code reference.getExportedUrls}。同时涉及 {@code application.setName}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testApiOverrideProperties() throws Exception {
@@ -733,6 +818,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testSystemPropertyOverrideProtocol() throws Exception {
         SysProps.setProperty("dubbo.protocols.tri.port", ""); // empty config should be ignored
@@ -750,6 +838,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testSystemPropertyOverrideMultiProtocol() throws Exception {
         SysProps.setProperty("dubbo.protocols.dubbo.port", "20814");
@@ -770,6 +861,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。同时涉及 {@code SysProps.setProperty}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     @Disabled("waiting-to-fix")
@@ -796,6 +890,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。同时涉及 {@code SysProps.setProperty}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     @Disabled("waiting-to-fix")
@@ -826,6 +923,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code defaultConsumer.isCheck}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testSystemPropertyOverrideReferenceConfig() throws Exception {
         SysProps.setProperty("dubbo.reference.org.apache.dubbo.config.spring.api.DemoService.retries", "5");
@@ -868,6 +968,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getProtocol}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testSystemPropertyOverrideApiDefault() throws Exception {
@@ -894,6 +997,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getPort}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testSystemPropertyOverrideApi() throws Exception {
@@ -937,6 +1043,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.getPort}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testSystemPropertyOverrideProperties() throws Exception {
@@ -979,6 +1088,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     @SuppressWarnings("unchecked")
@@ -996,6 +1108,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code e.getMessage}。同时涉及 {@code service.setPath}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testPath() throws Exception {
@@ -1009,6 +1124,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code SimpleRegistryExporter.export}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testAnnotation() {
@@ -1042,6 +1160,10 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service.getExportedUrls}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testDubboProtocolPortOverride() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -1076,6 +1198,10 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code helloService.getExportedUrls}。
+     * 同时涉及 {@code application.setName}。
+     */
     @Test
     @Disabled("waiting-to-fix")
     public void testProtocolRandomPort() throws Exception {
@@ -1123,6 +1249,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code e.printStackTrace}。同时涉及 {@code rc.setAddress}。
+     */
     @Test
     @Disabled("waiting-to-fix, see: https://github.com/apache/dubbo/pull/8534")
     public void testReferGenericExport() throws Exception {
@@ -1152,6 +1281,10 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code MockRegistryFactory.cleanCachedRegistry}。
+     * 同时涉及 {@code service.setRegistry}。
+     */
     @Test
     void testGenericServiceConfig() throws Exception {
         ServiceConfig<GenericService> service = new ServiceConfig<GenericService>();
@@ -1176,6 +1309,9 @@ class ConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testGenericServiceConfigThroughSpring() throws Exception {
         ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(resourcePath + "/generic-export.xml");

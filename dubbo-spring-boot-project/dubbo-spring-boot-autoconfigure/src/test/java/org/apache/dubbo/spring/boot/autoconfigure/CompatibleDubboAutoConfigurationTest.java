@@ -33,6 +33,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@code CompatibleDubboAutoConfiguration} 的测试。
+ * 可从 {@code testBeans} 查看测试输入和断言。
+ *
  * {@link DubboAutoConfiguration} Test
  * @see DubboAutoConfiguration
  */
@@ -44,12 +47,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @PropertySource(value = "classpath:/META-INF/dubbo.properties")
 class CompatibleDubboAutoConfigurationTest {
 
+    /** 从测试用 Spring 容器注入的 {@code ObjectProvider}。 */
     @Autowired
     private ObjectProvider<ServiceAnnotationPostProcessor> serviceAnnotationPostProcessor;
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
     @Autowired
     private ApplicationContext applicationContext;
 
+    /**
+     * 验证 {@code referenceAnnotationBeanPostProcessor} 有值。
+     */
     @Test
     void testBeans() {
         assertNotNull(serviceAnnotationPostProcessor);

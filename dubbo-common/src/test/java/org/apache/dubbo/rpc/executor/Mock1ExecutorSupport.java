@@ -18,7 +18,16 @@ package org.apache.dubbo.rpc.executor;
 
 import java.util.concurrent.Executor;
 
+/**
+ * 测试使用的 {@code Mock1ExecutorSupport}，以 {@link org.apache.dubbo.rpc.executor.ExecutorSupport} 作为协作契约。
+ */
 public class Mock1ExecutorSupport implements ExecutorSupport {
+    /**
+     * 读取执行器。该实现固定返回 {@code null}。
+     *
+     * @param data 数据
+     * @return 执行器
+     */
     @Override
     public Executor getExecutor(Object data) {
         return null;

@@ -32,9 +32,24 @@ import java.net.InetSocketAddress;
 
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 
-/** Runs before every HTTP/2 listener, including internal services exported with filter=-default. */
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds-security} 登记到 {@link org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerDecorator}。
+ * 所在模块负责xDS 配置与流量管理。
+ *
+ * Runs before every HTTP/2 listener, including internal services exported with filter=-default.
+ */
 @Activate(order = -10000)
 public final class NativeServerTransportDecorator implements Http2ServerTransportListenerDecorator {
+    /**
+     * {@code binding}为空时返回 {@code listener}。
+     * 相关处理委托给 {@code channel.localAddress}。
+     *
+     * @param listener 监听器
+     * @param channel 通道
+     * @param url 本次操作使用的 URL
+     * @param framework 框架
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerDecorator#decorate
+     */
     @Override
     public Http2TransportListener decorate(
             Http2TransportListener listener, H2StreamChannel channel, URL url, FrameworkModel framework) {
@@ -48,19 +63,39 @@ public final class NativeServerTransportDecorator implements Http2ServerTranspor
         return new GuardedListener(listener, channel, binding);
     }
 
+    /**
+     * xDS 配置与流量管理中的监听器。
+     * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2TransportListener} 的约定。
+     */
     private static final class GuardedListener implements Http2TransportListener {
+        /** 委托对象。 */
         final Http2TransportListener delegate;
+
+        /** 通道。 */
         final H2StreamChannel channel;
+
         final XdsServerBindings.Binding binding;
         boolean checked;
         boolean denied;
 
+        /**
+         * 构造时保存委托对象、通道、{@code binding}。
+         *
+         * @param delegate 委托对象
+         * @param channel 通道
+         */
         GuardedListener(Http2TransportListener delegate, H2StreamChannel channel, XdsServerBindings.Binding binding) {
             this.delegate = delegate;
             this.channel = channel;
             this.binding = binding;
         }
 
+        /**
+         * 处理元数据。相关处理委托给 {@code headers.set}。
+         *
+         * @param metadata 元数据
+         * @see org.apache.dubbo.remoting.http12.HttpTransportListener#onMetadata
+         */
         @Override
         public void onMetadata(Http2Header metadata) {
             if (!checked) {
@@ -103,6 +138,12 @@ public final class NativeServerTransportDecorator implements Http2ServerTranspor
             }
         }
 
+        /**
+         * 处理数据。执行期间关闭 {@code message}。
+         *
+         * @param message 消息
+         * @see org.apache.dubbo.remoting.http12.HttpTransportListener#onData
+         */
         @Override
         public void onData(Http2InputMessage message) {
             if (!checked || denied) {
@@ -119,16 +160,32 @@ public final class NativeServerTransportDecorator implements Http2ServerTranspor
             delegate.onData(message);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code delegate.cancelByRemote(errorCode)}。
+         *
+         * @param errorCode 错误代码
+         * @see org.apache.dubbo.remoting.http12.h2.CancelableTransportListener#cancelByRemote
+         */
         @Override
         public void cancelByRemote(long errorCode) {
             delegate.cancelByRemote(errorCode);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code delegate.close()}。
+         *
+         * @see org.apache.dubbo.remoting.http12.h2.Http2TransportListener#close
+         */
         @Override
         public void close() {
             delegate.close();
         }
 
+        /**
+         * 相关处理委托给 {@code delegate.onWritabilityChanged}。
+         *
+         * @see org.apache.dubbo.remoting.http12.h2.Http2TransportListener#onWritabilityChanged
+         */
         @Override
         public void onWritabilityChanged() {
             if (!denied) {

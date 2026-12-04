@@ -36,8 +36,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@code ConsumerConfig} 的测试。可从 {@code testTimeout} 查看测试输入和断言。
+ */
 class ConsumerConfigTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
@@ -46,12 +52,19 @@ class ConsumerConfigTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     * 同时涉及 {@code SystemPropertyConfigUtils.clearSystemProperty}。
+     */
     @Test
     void testTimeout() {
         SystemPropertyConfigUtils.clearSystemProperty(SYSTEM_TCP_RESPONSE_TIMEOUT);
@@ -61,6 +74,9 @@ class ConsumerConfigTest {
         assertThat(SystemPropertyConfigUtils.getSystemProperty(SYSTEM_TCP_RESPONSE_TIMEOUT), equalTo("10"));
     }
 
+    /**
+     * 本用例执行 {@code consumer.isDefault}。同时涉及 {@code consumer.setDefault}。
+     */
     @Test
     void testDefault() throws Exception {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -68,6 +84,9 @@ class ConsumerConfigTest {
         assertThat(consumer.isDefault(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code consumer.getClient}。同时涉及 {@code consumer.setClient}。
+     */
     @Test
     void testClient() {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -75,6 +94,9 @@ class ConsumerConfigTest {
         assertThat(consumer.getClient(), equalTo("client"));
     }
 
+    /**
+     * 本用例执行 {@code consumer.getThreadpool}。同时涉及 {@code consumer.setThreadpool}。
+     */
     @Test
     void testThreadpool() {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -82,6 +104,10 @@ class ConsumerConfigTest {
         assertThat(consumer.getThreadpool(), equalTo("fixed"));
     }
 
+    /**
+     * 本用例执行 {@code consumer.getCorethreads}。
+     * 同时涉及 {@code consumer.setCorethreads}。
+     */
     @Test
     void testCorethreads() {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -89,6 +115,9 @@ class ConsumerConfigTest {
         assertThat(consumer.getCorethreads(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code consumer.getThreads}。同时涉及 {@code consumer.setThreads}。
+     */
     @Test
     void testThreads() {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -96,6 +125,9 @@ class ConsumerConfigTest {
         assertThat(consumer.getThreads(), equalTo(20));
     }
 
+    /**
+     * 本用例执行 {@code consumer.getQueues}。同时涉及 {@code consumer.setQueues}。
+     */
     @Test
     void testQueues() {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -103,6 +135,9 @@ class ConsumerConfigTest {
         assertThat(consumer.getQueues(), equalTo(5));
     }
 
+    /**
+     * 核对 {@code consumerConfig.getThreads()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testOverrideConfigSingle() {
         SysProps.setProperty("dubbo.consumer.check", "false");
@@ -132,6 +167,9 @@ class ConsumerConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code consumerConfig.getThreads()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testOverrideConfigByPluralityId() {
         SysProps.setProperty("dubbo.consumer.group", "demoA"); // ignore
@@ -163,6 +201,9 @@ class ConsumerConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code consumerConfig.getThreads()} 的结果，预期为 {@code 15}。
+     */
     @Test
     void testOverrideConfigBySingularId() {
         // override success
@@ -197,6 +238,10 @@ class ConsumerConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 本用例执行 {@code consumerConfig.getThreads}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testOverrideConfigByDubboProps() {
         ApplicationModel.defaultModel().getDefaultModule();
@@ -241,6 +286,9 @@ class ConsumerConfigTest {
         }
     }
 
+    /**
+     * 核对 {@code referenceConfig.isCheck()} 的结果，预期为 {@code false}。
+     */
     @Test
     void testReferenceAndConsumerConfigOverlay() {
         SysProps.setProperty("dubbo.consumer.group", "demo");
@@ -266,6 +314,9 @@ class ConsumerConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 本用例执行 {@code metaData.size}。同时涉及 {@code consumerConfig.getMetaData}。
+     */
     @Test
     void testMetaData() {
         ConsumerConfig consumerConfig = new ConsumerConfig();
@@ -273,6 +324,9 @@ class ConsumerConfigTest {
         Assertions.assertEquals(0, metaData.size(), "Expect empty metadata but found: " + metaData);
     }
 
+    /**
+     * 本用例执行 {@code JsonUtils.toJson}。同时涉及 {@code consumerConfig.setCorethreads}。
+     */
     @Test
     void testSerialize() {
         ConsumerConfig consumerConfig = new ConsumerConfig();

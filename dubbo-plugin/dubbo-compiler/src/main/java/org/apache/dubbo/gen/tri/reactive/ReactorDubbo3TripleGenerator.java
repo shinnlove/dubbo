@@ -19,27 +19,57 @@ package org.apache.dubbo.gen.tri.reactive;
 import org.apache.dubbo.gen.AbstractGenerator;
 import org.apache.dubbo.gen.DubboGeneratorPlugin;
 
+/**
+ * org.apache.dubbo.gen.tri.reactive中的 {@code ReactorDubbo3TripleGenerator}。
+ * 承接 {@link org.apache.dubbo.gen.AbstractGenerator} 的约定。
+ */
 public class ReactorDubbo3TripleGenerator extends AbstractGenerator {
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code DubboGeneratorPlugin.generate(new ReactorDubbo3TripleGenerator())}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         DubboGeneratorPlugin.generate(new ReactorDubbo3TripleGenerator());
     }
 
+    /**
+     * 读取类前缀。该实现固定返回 {@code "Dubbo"}。
+     *
+     * @see org.apache.dubbo.gen.AbstractGenerator#getClassPrefix
+     */
     @Override
     protected String getClassPrefix() {
         return "Dubbo";
     }
 
+    /**
+     * 读取类后缀。该实现固定返回 {@code "Triple"}。
+     *
+     * @see org.apache.dubbo.gen.AbstractGenerator#getClassSuffix
+     */
     @Override
     protected String getClassSuffix() {
         return "Triple";
     }
 
+    /**
+     * 该实现固定返回 {@code "ReactorDubbo3TripleStub.mustache"}。
+     *
+     * @see org.apache.dubbo.gen.AbstractGenerator#getTemplateFileName
+     */
     @Override
     protected String getTemplateFileName() {
         return "ReactorDubbo3TripleStub.mustache";
     }
 
+    /**
+     * 该实现固定返回 {@code "ReactorDubbo3TripleInterfaceStub.mustache"}。
+     *
+     * @see org.apache.dubbo.gen.AbstractGenerator#getInterfaceTemplateFileName
+     */
     @Override
     protected String getInterfaceTemplateFileName() {
         return "ReactorDubbo3TripleInterfaceStub.mustache";
@@ -50,6 +80,11 @@ public class ReactorDubbo3TripleGenerator extends AbstractGenerator {
         throw new IllegalStateException("Do not support single template!");
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.gen.AbstractGenerator#useMultipleTemplate
+     */
     @Override
     protected boolean useMultipleTemplate(boolean multipleFiles) {
         return true;

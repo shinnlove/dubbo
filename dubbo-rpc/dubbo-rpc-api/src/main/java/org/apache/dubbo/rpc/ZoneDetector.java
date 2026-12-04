@@ -19,13 +19,25 @@ package org.apache.dubbo.rpc;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * RPC 调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Extend and provide your own implementation if you want to distribute traffic around registries.
  * Please, name it as 'default'
  */
 @SPI
 public interface ZoneDetector {
 
+    /**
+     * 实现 {@code getZoneOfCurrentRequest} 时以本次调用描述为输入，返回 {@code String} 类型的结果。
+     *
+     * @param invocation 本次调用描述
+     */
     String getZoneOfCurrentRequest(Invocation invocation);
 
+    /**
+     * 实现 {@code isZoneForcingEnabled} 时以本次调用描述、{@code zone}为输入，返回 {@code String} 类型的结果。
+     *
+     * @param invocation 本次调用描述
+     */
     String isZoneForcingEnabled(Invocation invocation, String zone);
 }

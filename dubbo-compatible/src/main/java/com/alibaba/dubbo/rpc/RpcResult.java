@@ -18,15 +18,29 @@ package com.alibaba.dubbo.rpc;
 
 import org.apache.dubbo.rpc.AppResponse;
 
+/**
+ * RPC 调用中的 {@code RpcResult}。
+ * 承接 {@link org.apache.dubbo.rpc.AppResponse} 的约定。
+ */
 @Deprecated
 public class RpcResult extends AppResponse implements com.alibaba.dubbo.rpc.Result {
 
     public RpcResult() {}
 
+    /**
+     * 将 {@code result} 传给父类构造器。
+     *
+     * @param result 结果
+     */
     public RpcResult(Object result) {
         super(result);
     }
 
+    /**
+     * 将 {@code exception} 传给父类构造器。
+     *
+     * @param exception 异常
+     */
     public RpcResult(Throwable exception) {
         super(exception);
     }

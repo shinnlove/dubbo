@@ -32,13 +32,24 @@ import static org.apache.dubbo.common.BaseServiceMetadata.interfaceFromServiceKe
 import static org.apache.dubbo.common.BaseServiceMetadata.versionFromServiceKey;
 
 /**
+ * {@link org.apache.dubbo.rpc.model.FrameworkServiceRepository} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link FrameworkServiceRepository}
  */
 class FrameworkServiceRepositoryTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = new FrameworkModel();
@@ -46,11 +57,17 @@ class FrameworkServiceRepositoryTest {
         moduleModel = applicationModel.newModule();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code frameworkServiceRepository.lookupExportedServiceWithoutGroup(keyWithoutGroup)} 为空。
+     */
     @Test
     void test() {
         FrameworkServiceRepository frameworkServiceRepository = frameworkModel.getServiceRepository();
@@ -104,6 +121,11 @@ class FrameworkServiceRepositoryTest {
         Assertions.assertNull(frameworkServiceRepository.lookupExportedServiceWithoutGroup(keyWithoutGroup));
     }
 
+    /**
+     * {@code StringUtils.isEmpty(version)} 成立时返回 {@code interfaceName}。
+     *
+     * @param serviceKey 服务键
+     */
     private static String keyWithoutGroup(String serviceKey) {
         String interfaceName = interfaceFromServiceKey(serviceKey);
         String version = versionFromServiceKey(serviceKey);

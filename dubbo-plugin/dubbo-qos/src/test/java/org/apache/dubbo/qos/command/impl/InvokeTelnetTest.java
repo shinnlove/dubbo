@@ -39,16 +39,36 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.InvokeTelnet} 的测试。
+ * 可从 {@code testInvokeWithoutServicePrefixAndWithoutDefaultService} 查看测试输入和断言。
+ */
 class InvokeTelnetTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private BaseCommand invoke;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private BaseCommand select;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private CommandContext mockCommandContext;
+
+    /** 测试中创建并持有的 {@code DefaultAttributeMap} 实例。 */
     private final DefaultAttributeMap defaultAttributeMap = new DefaultAttributeMap();
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleServiceRepository repository;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         DubboBootstrap.reset();
@@ -62,12 +82,18 @@ class InvokeTelnetTest {
         repository = applicationModel.getDefaultModule().getServiceRepository();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         frameworkModel.destroy();
         reset(mockChannel, mockCommandContext);
     }
 
+    /**
+     * 本用例执行 {@code result.contains}。同时涉及 {@code DemoService.class.getName}。
+     */
     @Test
     void testInvokeWithoutServicePrefixAndWithoutDefaultService() throws RemotingException {
         registerProvider(DemoService.class.getName(), new DemoServiceImpl(), DemoService.class);
@@ -77,6 +103,9 @@ class InvokeTelnetTest {
                         + " or you can execute it like [invoke IHelloService.sayHello(\"xxxx\")]"));
     }
 
+    /**
+     * 验证 {@code result.contains("result: \"ok\"")} 为真。
+     */
     @Test
     void testInvokeDefaultService() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -91,6 +120,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("result: \"ok\"")} 为真。
+     */
     @Test
     void testInvokeWithSpecifyService() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(null);
@@ -107,6 +139,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 本用例执行 {@code invoke.execute}。同时涉及 {@code defaultAttributeMap.attr}。
+     */
     @Test
     void testInvokeByPassingNullValue() {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -126,6 +161,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("result: \"High\"")} 为真。
+     */
     @Test
     void testInvokeByPassingEnumValue() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -143,6 +181,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("result: 12")} 为真。
+     */
     @Test
     void testOverriddenMethodWithSpecifyParamType() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -162,6 +203,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("result: 8") || result.contains("result: \"Dubbo\"")} 为真。
+     */
     @Test
     void testInvokeOverriddenMethodBySelect() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -203,6 +247,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(InvokeTelnet.INVOKE_MESSAGE_KEY).remove();
     }
 
+    /**
+     * 本用例执行 {@code result.contains}。同时涉及 {@code defaultAttributeMap.attr}。
+     */
     @Test
     void testInvokeMethodWithMapParameter() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -222,6 +269,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("result: 28")} 为真。
+     */
     @Test
     void testInvokeMultiJsonParamMethod() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -241,6 +291,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 本用例执行 {@code invoke.execute}。同时涉及 {@code defaultAttributeMap.attr}。
+     */
     @Test
     void testMessageNull() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(null);
@@ -259,6 +312,9 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Invalid parameters, format: service.method(args)"}。
+     */
     @Test
     void testInvalidMessage() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(null);
@@ -275,6 +331,12 @@ class InvokeTelnetTest {
         defaultAttributeMap.attr(SelectTelnet.SELECT_KEY).remove();
     }
 
+    /**
+     * 注册提供者。相关处理委托给 {@code repository.registerService}。
+     *
+     * @param key 键
+     * @param interfaceClass 服务接口类型
+     */
     private void registerProvider(String key, Object impl, Class<?> interfaceClass) {
         ServiceDescriptor serviceDescriptor = repository.registerService(interfaceClass);
         repository.registerProvider(key, impl, serviceDescriptor, null, null);

@@ -41,11 +41,23 @@ import static org.apache.dubbo.remoting.Constants.CONNECT_QUEUE_CAPACITY;
 import static org.apache.dubbo.remoting.Constants.CONNECT_QUEUE_WARNING_SIZE;
 import static org.apache.dubbo.remoting.Constants.DEFAULT_CONNECT_QUEUE_WARNING_SIZE;
 
+/**
+ * 网络传输与通道事件中的处理器。
+ * 承接 {@link org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler} 的约定。
+ */
 public class ConnectionOrderedChannelHandler extends WrappedChannelHandler {
 
+    /** 连接执行器。 */
     protected final ThreadPoolExecutor connectionExecutor;
+
     private final int queueWarningLimit;
 
+    /**
+     * 使用处理器、URL 创建 {@code ConnectionOrderedChannelHandler}。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     public ConnectionOrderedChannelHandler(ChannelHandler handler, URL url) {
         super(handler, url);
         String threadName = url.getParameter(THREAD_NAME_KEY, DEFAULT_THREAD_NAME);
@@ -60,6 +72,12 @@ public class ConnectionOrderedChannelHandler extends WrappedChannelHandler {
         queueWarningLimit = url.getParameter(CONNECT_QUEUE_WARNING_SIZE, DEFAULT_CONNECT_QUEUE_WARNING_SIZE);
     }
 
+    /**
+     * 其中检查队列长度的步骤交给 {@link #checkQueueLength}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#connected
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {
         try {
@@ -71,6 +89,12 @@ public class ConnectionOrderedChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 其中检查队列长度的步骤交给 {@link #checkQueueLength}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#disconnected
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         try {
@@ -82,6 +106,13 @@ public class ConnectionOrderedChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         ExecutorService executor = getPreferredExecutorService(message);
@@ -96,6 +127,13 @@ public class ConnectionOrderedChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#caught
+     */
     @Override
     public void caught(Channel channel, Throwable exception) throws RemotingException {
         ExecutorService executor = getSharedExecutorService();
@@ -106,6 +144,9 @@ public class ConnectionOrderedChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 检查队列长度。相关处理委托给 {@code connectionExecutor.getQueue}。
+     */
     private void checkQueueLength() {
         if (connectionExecutor.getQueue().size() > queueWarningLimit) {
             logger.warn(

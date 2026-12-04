@@ -69,22 +69,39 @@ import static org.apache.dubbo.rpc.protocol.dubbo.Constants.CHANNEL_CALLBACK_KEY
 import static org.apache.dubbo.rpc.protocol.dubbo.Constants.IS_CALLBACK_SERVICE;
 
 /**
+ * 经典 Dubbo 协议调用中的编解码器。处理入口为 {@code exportOrUnexportCallbackService}。
+ *
  * callback service helper
  */
 public class CallbackServiceCodec {
+    /** 记录 CallbackServiceCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(CallbackServiceCodec.class);
 
     private static final byte CALLBACK_NONE = 0x0;
     private static final byte CALLBACK_CREATE = 0x1;
     private static final byte CALLBACK_DESTROY = 0x2;
+
+    /** 参数键，取值为 {@code "sys_callback_arg-"}。 */
     private static final String INV_ATT_CALLBACK_KEY = "sys_callback_arg-";
 
+    /** 代理工厂。 */
     private final ProxyFactory proxyFactory;
+
+    /** 协议SPI。 */
     private final Protocol protocolSPI;
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** Dubbo协议。 */
     private final DubboProtocol dubboProtocol;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CallbackServiceCodec(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         proxyFactory = frameworkModel.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
@@ -93,6 +110,13 @@ public class CallbackServiceCodec {
                 frameworkModel.getExtensionLoader(Protocol.class).getExtension(DubboProtocol.NAME, false);
     }
 
+    /**
+     * 相关处理委托给 {@code url.hasServiceMethodParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param protocolServiceKey 带协议的服务键
+     * @param methodName 方法名
+     */
     private static byte isCallBack(URL url, String protocolServiceKey, String methodName, int argIndex) {
         // parameter callback rule: method-name.parameter-index(starting from 0).callback
         byte isCallback = CALLBACK_NONE;
@@ -110,6 +134,8 @@ public class CallbackServiceCodec {
     }
 
     /**
+     * 内部调用 {@link #getClientSideCallbackServiceCacheKey}。
+     *
      * export or unexport callback service on client side
      *
      * @param channel
@@ -214,6 +240,8 @@ public class CallbackServiceCodec {
     }
 
     /**
+     * 内部调用 {@link #getServerSideCallbackInvokerCacheKey}。
+     *
      * refer or destroy callback service on server side
      *
      * @param url
@@ -283,11 +311,20 @@ public class CallbackServiceCodec {
         return proxy;
     }
 
+    /**
+     * 读取过滤器链构建器。相关处理委托给 {@code ScopeModelUtil.getExtensionLoader}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 过滤器链构建器
+     */
     private FilterChainBuilder getFilterChainBuilder(URL url) {
         return ScopeModelUtil.getExtensionLoader(FilterChainBuilder.class, url.getScopeModel())
                 .getDefaultExtension();
     }
 
+    /**
+     * 返回路径中使用 {@code CALLBACK_SERVICE_KEY + "." + instid} 作为结果。
+     */
     private static String getClientSideCallbackServiceCacheKey(int instid) {
         return CALLBACK_SERVICE_KEY + "." + instid;
     }
@@ -297,10 +334,21 @@ public class CallbackServiceCodec {
                 + instid;
     }
 
+    /**
+     * 内部调用 {@link #getServerSideCallbackServiceCacheKey}。
+     *
+     * @param channel 通道
+     * @param interfaceClass 服务接口类型
+     */
     private static String getServerSideCallbackInvokerCacheKey(Channel channel, String interfaceClass, int instid) {
         return getServerSideCallbackServiceCacheKey(channel, interfaceClass, instid) + "." + "invoker";
     }
 
+    /**
+     * 返回路径中使用 {@code CALLBACK_SERVICE_KEY + "." + interfaceClass + ".COUNT"} 作为结果。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     private static String getClientSideCountKey(String interfaceClass) {
         return CALLBACK_SERVICE_KEY + "." + interfaceClass + ".COUNT";
     }
@@ -309,6 +357,15 @@ public class CallbackServiceCodec {
         return CALLBACK_SERVICE_PROXY_KEY + "." + System.identityHashCode(channel) + "." + interfaceClass + ".COUNT";
     }
 
+    /**
+     * {@code count != null && count >= limit} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #getServerSideCountKey}。
+     *
+     * @param channel 通道
+     * @param url 本次操作使用的 URL
+     * @param interfaceClass 服务接口类型
+     * @return 条件是否成立
+     */
     private static boolean isInstancesOverLimit(
             Channel channel, URL url, String interfaceClass, int instid, boolean isServer) {
         Integer count = (Integer) channel.getAttribute(
@@ -325,6 +382,11 @@ public class CallbackServiceCodec {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     */
     private static void increaseInstanceCount(Channel channel, String countkey) {
         try {
             // ignore concurrent problem?
@@ -340,6 +402,11 @@ public class CallbackServiceCodec {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     */
     private static void decreaseInstanceCount(Channel channel, String countkey) {
         try {
             Integer count = (Integer) channel.getAttribute(countkey);
@@ -354,6 +421,11 @@ public class CallbackServiceCodec {
         }
     }
 
+    /**
+     * 编码本次调用描述实参。内部调用 {@link #isCallBack}。
+     *
+     * @param channel 通道
+     */
     public Object encodeInvocationArgument(Channel channel, RpcInvocation inv, int paraIndex) throws IOException {
         // get URL directly
         URL url = inv.getInvoker() == null ? null : inv.getInvoker().getUrl();
@@ -376,6 +448,11 @@ public class CallbackServiceCodec {
         }
     }
 
+    /**
+     * 解码本次调用描述实参。内部调用 {@link #isCallBack}。
+     *
+     * @param channel 通道
+     */
     public Object decodeInvocationArgument(
             Channel channel, RpcInvocation inv, Class<?>[] pts, int paraIndex, Object inObject) throws IOException {
         // if it's a callback, create proxy on client side, callback interface on client side can be invoked through

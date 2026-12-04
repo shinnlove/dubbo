@@ -19,33 +19,61 @@ package org.apache.dubbo.rpc.support;
 import java.io.Serializable;
 
 /**
+ * 测试使用的 {@code Person}，以 {@code Serializable} 作为协作契约。
+ *
  * Person.java
  */
 public class Person implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
+
+    /** 由 {@code setName} 更新，{@code getName} 读取。 */
     private String name;
+
+    /** 由 {@code setAge} 更新，{@code getAge} 读取。 */
     private int age;
 
     public Person() {}
 
+    /**
+     * 构造时保存名称、{@code age}。
+     *
+     * @param name 名称
+     */
     public Person(String name, int age) {
         this.name = name;
         this.age = age;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 返回字段 {@code age}。
+     */
     public int getAge() {
         return age;
     }
 
+    /**
+     * 将 {@code age} 保存到字段 {@code age}。
+     */
     public void setAge(int age) {
         this.age = age;
     }

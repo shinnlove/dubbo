@@ -28,8 +28,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@code Clients} 的测试。可从 {@code testGetTransportEmpty} 查看测试输入和断言。
+ */
 class ClientsTest {
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testGetTransportEmpty() {
         try {
@@ -40,6 +47,9 @@ class ClientsTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testGetTransportNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -48,6 +58,9 @@ class ClientsTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testGetTransport3() {
         String name = "netty3";
@@ -58,6 +71,9 @@ class ClientsTest {
                         .getClass());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testGetTransportWrong() {
         Assertions.assertThrows(IllegalStateException.class, () -> {

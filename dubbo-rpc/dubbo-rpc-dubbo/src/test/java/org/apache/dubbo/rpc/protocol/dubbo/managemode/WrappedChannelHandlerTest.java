@@ -38,10 +38,20 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler} 的测试。
+ * 可从 {@code test_Execute_Error} 查看测试输入和断言。
+ */
 class WrappedChannelHandlerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     WrappedChannelHandler handler;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     URL url = URL.valueOf("dubbo://10.20.30.40:1234");
 
+    /**
+     * 执行用例前调用 {@code url.setScopeModel}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         url = url.setScopeModel(ApplicationModel.defaultModel());
@@ -51,6 +61,13 @@ class WrappedChannelHandlerTest {
     @Test
     void test_Execute_Error() throws RemotingException {}
 
+    /**
+     * 读取字段。相关处理委托给 {@code field.setAccessible}。
+     *
+     * @param obj 对象
+     * @param fieldName 字段名称
+     * @return 字段
+     */
     protected Object getField(Object obj, String fieldName, int parentdepth) {
         try {
             Class<?> clazz = obj.getClass();
@@ -76,6 +93,9 @@ class WrappedChannelHandlerTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Thread.sleep}。
+     */
     protected void sleep(int ms) {
         try {
             Thread.sleep(ms);
@@ -84,21 +104,33 @@ class WrappedChannelHandlerTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code RemotingException.class} 对应的异常。
+     */
     @Test
     void testConnectBizError() throws RemotingException {
         Assertions.assertThrows(RemotingException.class, () -> handler.connected(new MockedChannel()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RemotingException.class} 对应的异常。
+     */
     @Test
     void testDisconnectBizError() throws RemotingException {
         Assertions.assertThrows(RemotingException.class, () -> handler.disconnected(new MockedChannel()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RemotingException.class} 对应的异常。
+     */
     @Test
     void testMessageReceivedBizError() throws RemotingException {
         Assertions.assertThrows(RemotingException.class, () -> handler.received(new MockedChannel(), ""));
     }
 
+    /**
+     * 本用例执行 {@code e.getCause}。同时涉及 {@code handler.caught}。
+     */
     @Test
     void testCaughtBizError() throws RemotingException {
         try {
@@ -109,6 +141,9 @@ class WrappedChannelHandlerTest {
         }
     }
 
+    /**
+     * 核对 {@code executor} 的结果，预期为 {@code preferredExecutorService}。
+     */
     @Test
     void testGetExecutor() {
         ExecutorService sharedExecutorService = handler.getSharedExecutorService();
@@ -140,18 +175,32 @@ class WrappedChannelHandlerTest {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 测试使用的 {@code BizChannelHandler}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.managemode.MockedChannelHandler} 作为协作契约。
+     */
     class BizChannelHandler extends MockedChannelHandler {
         private boolean invokeWithBizError;
 
+        /**
+         * 构造时保存{@code invokeWithBizError}。
+         */
         public BizChannelHandler(boolean invokeWithBizError) {
             super();
             this.invokeWithBizError = invokeWithBizError;
         }
 
+        /**
+         * 初始化 {@code BizChannelHandler}。
+         */
         public BizChannelHandler() {
             super();
         }
 
+        /**
+         * {@code invokeWithBizError} 成立时抛出 {@code RemotingException}。
+         *
+         * @param channel 通道
+         */
         @Override
         public void connected(Channel channel) throws RemotingException {
             if (invokeWithBizError) {
@@ -160,6 +209,11 @@ class WrappedChannelHandlerTest {
             sleep(20);
         }
 
+        /**
+         * {@code invokeWithBizError} 成立时抛出 {@code RemotingException}。
+         *
+         * @param channel 通道
+         */
         @Override
         public void disconnected(Channel channel) throws RemotingException {
             if (invokeWithBizError) {
@@ -168,6 +222,12 @@ class WrappedChannelHandlerTest {
             sleep(20);
         }
 
+        /**
+         * {@code invokeWithBizError} 成立时抛出 {@code RemotingException}。
+         *
+         * @param channel 通道
+         * @param message 消息
+         */
         @Override
         public void received(Channel channel, Object message) throws RemotingException {
             if (invokeWithBizError) {
@@ -177,7 +237,11 @@ class WrappedChannelHandlerTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code BizException}，以 {@code RuntimeException} 作为协作契约。
+     */
     class BizException extends RuntimeException {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = -7541893754900723624L;
     }
 }

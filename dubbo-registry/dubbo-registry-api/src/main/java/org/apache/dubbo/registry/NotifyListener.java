@@ -22,6 +22,8 @@ import org.apache.dubbo.registry.client.event.listener.ServiceInstancesChangedLi
 import java.util.List;
 
 /**
+ * 服务注册与发现的接口。调用方可通过 {@code notify} 使用这一契约。
+ *
  * NotifyListener. (API, Prototype, ThreadSafe)
  *
  * @see org.apache.dubbo.registry.RegistryService#subscribe(URL, NotifyListener)
@@ -29,6 +31,8 @@ import java.util.List;
 public interface NotifyListener {
 
     /**
+     * 实现 {@code notify} 时以URL集合为输入。
+     *
      * Triggered when a service change notification is received.
      * <p>
      * Notify needs to support the contract: <br>
@@ -42,12 +46,27 @@ public interface NotifyListener {
      */
     void notify(List<URL> urls);
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param instanceListener 实例监听器
+     */
     default void addServiceListener(ServiceInstancesChangedListener instanceListener) {}
 
+    /**
+     * 读取服务监听器。该实现固定返回 {@code null}。
+     *
+     * @return 服务监听器
+     */
     default ServiceInstancesChangedListener getServiceListener() {
         return null;
     }
 
+    /**
+     * 读取消费者URL。该实现固定返回 {@code null}。
+     *
+     * @return 消费者URL
+     */
     default URL getConsumerUrl() {
         return null;
     }

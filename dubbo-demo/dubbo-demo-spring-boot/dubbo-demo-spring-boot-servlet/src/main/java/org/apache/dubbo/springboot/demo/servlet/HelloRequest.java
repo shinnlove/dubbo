@@ -18,16 +18,31 @@ package org.apache.dubbo.springboot.demo.servlet;
 
 import java.io.Serializable;
 
+/**
+ * 示例服务中的 {@code HelloRequest}。承接 {@code Serializable} 的约定。
+ */
 public class HelloRequest implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
+    /** 名称。由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }

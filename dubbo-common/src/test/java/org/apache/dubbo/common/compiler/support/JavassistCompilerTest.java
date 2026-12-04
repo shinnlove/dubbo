@@ -23,7 +23,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledForJreRange;
 import org.junit.jupiter.api.condition.JRE;
 
+/**
+ * {@link org.apache.dubbo.common.compiler.support.JavassistCompiler} 的测试。
+ * 可从 {@code testCompileJavaClass} 查看测试输入和断言。
+ */
 class JavassistCompilerTest extends JavaCodeTest {
+    /**
+     * 核对 {@code sayHello.invoke(instance)} 的结果，预期为 {@code "Hello world!"}。
+     */
     @Test
     void testCompileJavaClass() throws Exception {
         JavassistCompiler compiler = new JavassistCompiler();
@@ -37,6 +44,8 @@ class JavassistCompilerTest extends JavaCodeTest {
     }
 
     /**
+     * 本例涉及 {@code sayHello.invoke}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     *
      * javassist compile will find HelloService in classpath
      */
     @Test
@@ -59,6 +68,9 @@ class JavassistCompilerTest extends JavaCodeTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testCompileJavaClass1() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -71,6 +83,9 @@ class JavassistCompilerTest extends JavaCodeTest {
         });
     }
 
+    /**
+     * 核对 {@code sayHello.invoke(instance)} 的结果，预期为 {@code "Hello world!"}。
+     */
     @Test
     void testCompileJavaClassWithImport() throws Exception {
         JavassistCompiler compiler = new JavassistCompiler();
@@ -81,6 +96,9 @@ class JavassistCompilerTest extends JavaCodeTest {
         Assertions.assertEquals("Hello world!", sayHello.invoke(instance));
     }
 
+    /**
+     * 核对 {@code sayHello.invoke(instance)} 的结果，预期为 {@code "Hello world3!"}。
+     */
     @Test
     void testCompileJavaClassWithExtends() throws Exception {
         JavassistCompiler compiler = new JavassistCompiler();

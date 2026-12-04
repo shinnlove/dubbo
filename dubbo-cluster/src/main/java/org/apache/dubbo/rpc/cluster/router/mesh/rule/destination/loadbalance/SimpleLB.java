@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination.loadbalance;
 
+/**
+ * 服务网格路由规则使用的枚举。
+ * 可选值包括 {@code ROUND_ROBIN}、{@code LEAST_CONN}、{@code RANDOM}、{@code PASSTHROUGH}。
+ */
 public enum SimpleLB {
     ROUND_ROBIN,
     LEAST_CONN,

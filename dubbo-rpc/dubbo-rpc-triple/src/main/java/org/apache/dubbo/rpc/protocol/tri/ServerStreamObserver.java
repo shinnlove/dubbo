@@ -19,6 +19,9 @@ package org.apache.dubbo.rpc.protocol.tri;
 import org.apache.dubbo.common.stream.ServerCallStreamObserver;
 
 /**
+ * Triple 协议调用的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.ServerCallStreamObserver} 的约定。
+ *
  * @deprecated use {@link ServerCallStreamObserver} instead
  * @param <T>
  */

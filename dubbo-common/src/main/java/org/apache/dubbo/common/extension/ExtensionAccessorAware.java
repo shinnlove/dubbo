@@ -17,9 +17,14 @@
 package org.apache.dubbo.common.extension;
 
 /**
+ * Dubbo SPI 扩展加载的接口。调用方可通过 {@code setExtensionAccessor} 使用这一契约。
+ *
  * SPI extension can implement this aware interface to obtain appropriate {@link ExtensionAccessor} instance.
  */
 public interface ExtensionAccessorAware {
 
+    /**
+     * 实现 {@code setExtensionAccessor} 时以{@code extensionAccessor}为输入。
+     */
     void setExtensionAccessor(final ExtensionAccessor extensionAccessor);
 }

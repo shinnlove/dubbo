@@ -27,13 +27,20 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_UNDEFINED_ARGUMENT;
 
 /**
+ * {@code PerformanceRegistry} 的测试。可从 {@code testRegistry} 查看测试输入和断言。
+ *
  * RegistryPerformanceTest
  */
 class PerformanceRegistryTest {
 
+    /** 记录 PerformanceRegistryTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(PerformanceRegistryTest.class);
 
+    /**
+     * 本用例执行 {@code PerformanceRegistryTest.class.wait}。
+     * 同时涉及 {@code PerformanceUtils.getProperty}。
+     */
     @Test
     void testRegistry() {
         // read server info from property

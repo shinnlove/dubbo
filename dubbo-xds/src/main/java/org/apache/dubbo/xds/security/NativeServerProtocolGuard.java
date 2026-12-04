@@ -23,9 +23,21 @@ import org.apache.dubbo.remoting.api.ServerProtocolGuard;
 import org.apache.dubbo.remoting.http12.HttpVersion;
 import org.apache.dubbo.rpc.protocol.tri.h12.TripleProtocolDetector;
 
-/** Managed Triple ports admit only the HTTP/2 path on which xDS request policies are enforced. */
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds-security} 登记到 {@link org.apache.dubbo.remoting.api.ServerProtocolGuard}。
+ * 所在模块负责xDS 配置与流量管理。
+ *
+ * Managed Triple ports admit only the HTTP/2 path on which xDS request policies are enforced.
+ */
 @Activate(order = -10000)
 public final class NativeServerProtocolGuard implements ServerProtocolGuard {
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param result 结果
+     * @see org.apache.dubbo.remoting.api.ServerProtocolGuard#check
+     */
     @Override
     public void check(URL url, ProtocolDetector.Result result) {
         int port = url.getParameter("bind.port", url.getPort());

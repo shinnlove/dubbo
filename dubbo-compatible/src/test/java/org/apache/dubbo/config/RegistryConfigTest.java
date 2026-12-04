@@ -31,7 +31,13 @@ import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
 
+/**
+ * {@code RegistryConfig} 的测试。可从 {@code testProtocol} 查看测试输入和断言。
+ */
 class RegistryConfigTest {
+    /**
+     * 本用例执行 {@code registry.getProtocol}。同时涉及 {@code registry.setProtocol}。
+     */
     @Test
     void testProtocol() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -39,6 +45,10 @@ class RegistryConfigTest {
         assertThat(registry.getProtocol(), equalTo(registry.getProtocol()));
     }
 
+    /**
+     * 本用例执行 {@code RegistryConfig.appendParameters}。
+     * 同时涉及 {@code registry.setAddress}。
+     */
     @Test
     void testAddress() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -49,6 +59,9 @@ class RegistryConfigTest {
         assertThat(parameters, not(hasKey("address")));
     }
 
+    /**
+     * 本用例执行 {@code registry.getUsername}。同时涉及 {@code registry.setUsername}。
+     */
     @Test
     void testUsername() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -56,6 +69,9 @@ class RegistryConfigTest {
         assertThat(registry.getUsername(), equalTo("username"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getPassword}。同时涉及 {@code registry.setPassword}。
+     */
     @Test
     void testPassword() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -63,6 +79,9 @@ class RegistryConfigTest {
         assertThat(registry.getPassword(), equalTo("password"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getWait}。同时涉及 {@code registry.setWait}。
+     */
     @Test
     void testWait() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -71,6 +90,9 @@ class RegistryConfigTest {
         assertThat(System.getProperty(SHUTDOWN_WAIT_KEY), equalTo("10"));
     }
 
+    /**
+     * 本用例执行 {@code registry.isCheck}。同时涉及 {@code registry.setCheck}。
+     */
     @Test
     void testCheck() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -78,6 +100,9 @@ class RegistryConfigTest {
         assertThat(registry.isCheck(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code registry.getFile}。同时涉及 {@code registry.setFile}。
+     */
     @Test
     void testFile() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -85,6 +110,10 @@ class RegistryConfigTest {
         assertThat(registry.getFile(), equalTo("file"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getTransporter}。
+     * 同时涉及 {@code registry.setTransporter}。
+     */
     @Test
     void testTransporter() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -92,6 +121,9 @@ class RegistryConfigTest {
         assertThat(registry.getTransporter(), equalTo("transporter"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getClient}。同时涉及 {@code registry.setClient}。
+     */
     @Test
     void testClient() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -99,6 +131,9 @@ class RegistryConfigTest {
         assertThat(registry.getClient(), equalTo("client"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getTimeout}。同时涉及 {@code registry.setTimeout}。
+     */
     @Test
     void testTimeout() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -106,6 +141,9 @@ class RegistryConfigTest {
         assertThat(registry.getTimeout(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code registry.getSession}。同时涉及 {@code registry.setSession}。
+     */
     @Test
     void testSession() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -113,6 +151,9 @@ class RegistryConfigTest {
         assertThat(registry.getSession(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code registry.isDynamic}。同时涉及 {@code registry.setDynamic}。
+     */
     @Test
     void testDynamic() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -120,6 +161,9 @@ class RegistryConfigTest {
         assertThat(registry.isDynamic(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code registry.isRegister}。同时涉及 {@code registry.setRegister}。
+     */
     @Test
     void testRegister() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -127,6 +171,9 @@ class RegistryConfigTest {
         assertThat(registry.isRegister(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code registry.isSubscribe}。同时涉及 {@code registry.setSubscribe}。
+     */
     @Test
     void testSubscribe() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -134,6 +181,9 @@ class RegistryConfigTest {
         assertThat(registry.isSubscribe(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code registry.getCluster}。同时涉及 {@code registry.setCluster}。
+     */
     @Test
     void testCluster() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -141,6 +191,9 @@ class RegistryConfigTest {
         assertThat(registry.getCluster(), equalTo("cluster"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getGroup}。同时涉及 {@code registry.setGroup}。
+     */
     @Test
     void testGroup() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -148,6 +201,9 @@ class RegistryConfigTest {
         assertThat(registry.getGroup(), equalTo("group"));
     }
 
+    /**
+     * 本用例执行 {@code registry.getVersion}。同时涉及 {@code registry.setVersion}。
+     */
     @Test
     void testVersion() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -155,6 +211,10 @@ class RegistryConfigTest {
         assertThat(registry.getVersion(), equalTo("1.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code RegistryConfig.appendParameters}。
+     * 同时涉及 {@code registry.setParameters}。
+     */
     @Test
     void testParameters() throws Exception {
         RegistryConfig registry = new RegistryConfig();
@@ -165,6 +225,9 @@ class RegistryConfigTest {
         assertThat(parameters, hasEntry("k1", "v1"));
     }
 
+    /**
+     * 本用例执行 {@code registry.isDefault}。同时涉及 {@code registry.setDefault}。
+     */
     @Test
     void testDefault() throws Exception {
         RegistryConfig registry = new RegistryConfig();

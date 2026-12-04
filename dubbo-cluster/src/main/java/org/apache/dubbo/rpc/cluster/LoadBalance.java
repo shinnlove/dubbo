@@ -27,6 +27,8 @@ import org.apache.dubbo.rpc.cluster.loadbalance.RandomLoadBalance;
 import java.util.List;
 
 /**
+ * 从已经过目录路由的候选调用器中选出本次尝试的一个节点。失败后是否再选由 Cluster 策略控制。
+ *
  * LoadBalance. (SPI, Singleton, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Load_balancing_(computing)">Load-Balancing</a>
@@ -37,12 +39,16 @@ import java.util.List;
 public interface LoadBalance {
 
     /**
+     * 实现 {@code select} 时以候选调用器集合、URL为输入，返回 {@code Invoker<T>} 类型的结果。
+     *
      * select one invoker in list.
      *
      * @param invokers   invokers.
      * @param url        refer url
      * @param invocation invocation.
      * @return selected invoker.
+     * @param <T> 此方法使用的类型参数
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
      */
     @Adaptive("loadbalance")
     <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) throws RpcException;

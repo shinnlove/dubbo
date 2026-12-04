@@ -34,24 +34,42 @@ import static org.apache.dubbo.rpc.cluster.Constants.EXPORT_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.REFER_KEY;
 
 /**
+ * 服务注册与发现中的工厂。承接 {@link org.apache.dubbo.registry.RegistryFactory} 的约定。
+ *
  * AbstractRegistryFactory. (SPI, Singleton, ThreadSafe)
  *
  * @see org.apache.dubbo.registry.RegistryFactory
  */
 public abstract class AbstractRegistryFactory implements RegistryFactory, ScopeModelAware {
 
+    /** 记录 AbstractRegistryFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(AbstractRegistryFactory.class);
 
+    /** 注册中心管理器。由 {@link #setApplicationModel} 更新的状态。 */
     private RegistryManager registryManager;
+
+    /** 应用作用域模型。由 {@link #setApplicationModel} 更新的状态。 */
     protected ApplicationModel applicationModel;
 
+    /**
+     * 设置应用作用域模型。相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setApplicationModel
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         this.registryManager = applicationModel.getBeanFactory().getBean(RegistryManager.class);
     }
 
+    /**
+     * 读取注册中心。注册中心管理器为空时抛出 {@code IllegalStateException}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.RegistryFactory#getRegistry
+     */
     @Override
     public Registry getRegistry(URL url) {
         if (registryManager == null) {
@@ -116,6 +134,8 @@ public abstract class AbstractRegistryFactory implements RegistryFactory, ScopeM
     }
 
     /**
+     * 创建注册中心缓存键。结果取自 {@code url.toServiceStringWithoutResolving()}。
+     *
      * Create the key for the registries cache.
      * This method may be overridden by the sub-class.
      *
@@ -126,5 +146,10 @@ public abstract class AbstractRegistryFactory implements RegistryFactory, ScopeM
         return url.toServiceStringWithoutResolving();
     }
 
+    /**
+     * 创建注册中心。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract Registry createRegistry(URL url);
 }

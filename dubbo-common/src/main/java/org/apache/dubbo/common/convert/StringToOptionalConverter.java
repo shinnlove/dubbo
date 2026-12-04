@@ -21,17 +21,31 @@ import java.util.Optional;
 import static java.util.Optional.ofNullable;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-optional} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ *
  * The class to convert {@link String} to {@link Optional}
  *
  * @since 2.7.6
  */
 public class StringToOptionalConverter implements StringConverter<Optional> {
 
+    /**
+     * 结果取自 {@code ofNullable(source)}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public Optional convert(String source) {
         return ofNullable(source);
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MIN_PRIORITY;

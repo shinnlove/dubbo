@@ -19,10 +19,13 @@ package org.apache.dubbo.common.utils;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 框架公共工具中的 {@code TimeUtils}。可从 {@code startTicker} 查看具体处理。
+ *
  * Provide currentTimeMillis acquisition for high-frequency access scenarios.
  */
 public final class TimeUtils {
 
+    /** 当前时间毫秒。保存 {@link #currentTimeMillis} 返回的值。 */
     private static volatile long currentTimeMillis;
 
     private static volatile boolean isTickerAlive = false;
@@ -31,6 +34,10 @@ public final class TimeUtils {
 
     private TimeUtils() {}
 
+    /**
+     * {@code isFallback} 成立时返回 {@code System.currentTimeMillis()}。
+     * 内部调用 {@link #startTicker}。
+     */
     public static long currentTimeMillis() {
         // When an exception occurs in the Ticker mechanism, fall back.
         if (isFallback) {
@@ -47,6 +54,9 @@ public final class TimeUtils {
         return currentTimeMillis;
     }
 
+    /**
+     * 相关处理委托给 {@code ticker.setDaemon}。
+     */
     private static synchronized void startTicker() {
         if (!isTickerAlive) {
             currentTimeMillis = System.currentTimeMillis();

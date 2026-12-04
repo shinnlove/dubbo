@@ -27,6 +27,8 @@ import org.springframework.beans.PropertyValues;
 import org.springframework.core.env.PropertyResolver;
 
 /**
+ * Spring 容器中的服务配置中的适配器。承接 {@code PropertyValues} 的约定。
+ *
  * {@link Annotation} {@link PropertyValues} Adapter
  *
  * @see Annotation
@@ -35,9 +37,12 @@ import org.springframework.core.env.PropertyResolver;
  */
 public class AnnotationPropertyValuesAdapter implements PropertyValues {
 
+    /** 委托对象。 */
     private final PropertyValues delegate;
 
     /**
+     * 使用属性集合、属性解析器、{@code ignoreAttributeNames} 创建 {@code AnnotationPropertyValuesAdapter}。
+     *
      * @param attributes
      * @param propertyResolver
      * @param ignoreAttributeNames
@@ -49,6 +54,12 @@ public class AnnotationPropertyValuesAdapter implements PropertyValues {
                 AnnotationUtils.getAttributes(attributes, propertyResolver, ignoreAttributeNames));
     }
 
+    /**
+     * 使用注解、属性解析器、{@code ignoreDefaultValue} 创建 {@code AnnotationPropertyValuesAdapter}。
+     *
+     * @param annotation 注解
+     * @param propertyResolver 属性解析器
+     */
     public AnnotationPropertyValuesAdapter(
             Annotation annotation,
             PropertyResolver propertyResolver,
@@ -58,31 +69,62 @@ public class AnnotationPropertyValuesAdapter implements PropertyValues {
                 AnnotationUtils.getAttributes(annotation, propertyResolver, ignoreDefaultValue, ignoreAttributeNames));
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code annotation, propertyResolver, true, ignoreAttributeNames} 作为委托参数。
+     *
+     * @param annotation 注解
+     * @param propertyResolver 属性解析器
+     */
     public AnnotationPropertyValuesAdapter(
             Annotation annotation, PropertyResolver propertyResolver, String... ignoreAttributeNames) {
         this(annotation, propertyResolver, true, ignoreAttributeNames);
     }
 
+    /**
+     * 读取属性多个值。结果取自 {@code delegate.getPropertyValues()}。
+     *
+     * @return 属性多个值
+     */
     @Override
     public PropertyValue[] getPropertyValues() {
         return delegate.getPropertyValues();
     }
 
+    /**
+     * 读取属性值。结果取自 {@code delegate.getPropertyValue(propertyName)}。
+     *
+     * @param propertyName 属性名称
+     * @return 属性值
+     */
     @Override
     public PropertyValue getPropertyValue(String propertyName) {
         return delegate.getPropertyValue(propertyName);
     }
 
+    /**
+     * 结果取自 {@code delegate.changesSince(old)}。
+     */
     @Override
     public PropertyValues changesSince(PropertyValues old) {
         return delegate.changesSince(old);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code delegate.contains(propertyName)}。
+     *
+     * @param propertyName 属性名称
+     * @return 条件是否成立
+     */
     @Override
     public boolean contains(String propertyName) {
         return delegate.contains(propertyName);
     }
 
+    /**
+     * 判断空值条件是否成立。判定条件为 {@code delegate.isEmpty()}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isEmpty() {
         return delegate.isEmpty();

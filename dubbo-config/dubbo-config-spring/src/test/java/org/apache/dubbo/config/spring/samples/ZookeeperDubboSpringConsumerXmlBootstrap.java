@@ -28,8 +28,14 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
  * @since 2.7.8
  */
 public class ZookeeperDubboSpringConsumerXmlBootstrap {
+    /** 记录 ZookeeperDubboSpringConsumerXmlBootstrap 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ZookeeperDubboSpringConsumerXmlBootstrap.class);
 
+    /**
+     * 执行期间关闭 {@code context}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         String location = "classpath:/META-INF/service-introspection/zookeeper-dubbo-consumer.xml";
         ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(location);

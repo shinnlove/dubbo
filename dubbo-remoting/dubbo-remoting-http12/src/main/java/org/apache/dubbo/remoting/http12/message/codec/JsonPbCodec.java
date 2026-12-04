@@ -33,16 +33,32 @@ import com.google.protobuf.Message;
 import com.google.protobuf.Message.Builder;
 import com.google.protobuf.util.JsonFormat;
 
+/**
+ * HTTP 消息与传输中的编解码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.codec.JsonCodec} 的约定。
+ */
 public final class JsonPbCodec extends JsonCodec {
 
     public static final JsonPbCodec INSTANCE = new JsonPbCodec();
 
     private JsonPbCodec() {}
 
+    /**
+     * 将 {@code frameworkModel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public JsonPbCodec(FrameworkModel frameworkModel) {
         super(frameworkModel);
     }
 
+    /**
+     * 相关处理委托给 {@code os.write}。
+     *
+     * @param data 数据
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.codec.JsonCodec#encode(java.io.OutputStream,Object,java.nio.charset.Charset)
+     */
     @Override
     public void encode(OutputStream os, Object data, Charset charset) throws EncodeException {
         try {
@@ -58,6 +74,13 @@ public final class JsonPbCodec extends JsonCodec {
         super.encode(os, data, charset);
     }
 
+    /**
+     * 内部调用 {@link #isProtobuf}。
+     *
+     * @param targetType 目标类型
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.codec.JsonCodec#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object decode(InputStream is, Class<?> targetType, Charset charset) throws DecodeException {
         try {
@@ -75,6 +98,13 @@ public final class JsonPbCodec extends JsonCodec {
         return super.decode(is, targetType, charset);
     }
 
+    /**
+     * 相关处理委托给 {@code super.decode}。
+     *
+     * @param targetType 目标类型
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.codec.JsonCodec#decode(java.io.InputStream,java.lang.reflect.Type,java.nio.charset.Charset)
+     */
     @Override
     public Object decode(InputStream is, Type targetType, Charset charset) throws DecodeException {
         return targetType instanceof Class
@@ -82,6 +112,13 @@ public final class JsonPbCodec extends JsonCodec {
                 : super.decode(is, targetType, charset);
     }
 
+    /**
+     * 内部调用 {@link #hasProtobuf}。
+     *
+     * @param targetTypes 目标类型集合
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.codec.JsonCodec#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object[] decode(InputStream is, Class<?>[] targetTypes, Charset charset) throws DecodeException {
         try {
@@ -97,6 +134,12 @@ public final class JsonPbCodec extends JsonCodec {
         return super.decode(is, targetTypes, charset);
     }
 
+    /**
+     * 目标类型为空时返回 {@code false}。相关处理委托给 {@code Message.class.isAssignableFrom}。
+     *
+     * @param targetType 目标类型
+     * @return 条件是否成立
+     */
     private static boolean isProtobuf(Class<?> targetType) {
         if (targetType == null) {
             return false;
@@ -104,6 +147,11 @@ public final class JsonPbCodec extends JsonCodec {
         return Message.class.isAssignableFrom(targetType);
     }
 
+    /**
+     * 内部调用 {@link #isProtobuf}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean hasProtobuf(Class<?>[] classes) {
         for (Class<?> clazz : classes) {
             if (isProtobuf(clazz)) {

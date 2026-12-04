@@ -26,13 +26,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@code LogTelnetHandler} 的测试。可从 {@code testChangeLogLevel} 查看测试输入和断言。
+ *
  * LogTelnetHandlerTest.java
  */
 class LogTelnetHandlerTest {
 
+    /** 测试中创建并持有的 {@code TelnetHandler} 实例。 */
     private static TelnetHandler log = new LogTelnetHandler();
+
+    /** 由 {@link #testChangeLogLevel} 更新的状态。 */
     private Channel mockChannel;
 
+    /**
+     * 验证 {@code result2.contains("\r\nCURRENT LOG LEVEL:WARN")} 为真。
+     */
     @Test
     void testChangeLogLevel() throws RemotingException {
         mockChannel = mock(Channel.class);
@@ -43,6 +51,9 @@ class LogTelnetHandlerTest {
         assertTrue(result2.contains("\r\nCURRENT LOG LEVEL:WARN"));
     }
 
+    /**
+     * 验证 {@code result.contains("CURRENT LOG APPENDER")} 为真。
+     */
     @Test
     void testPrintLog() throws RemotingException {
         mockChannel = mock(Channel.class);

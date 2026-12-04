@@ -38,14 +38,33 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.cluster.v3.Cluster;
 
-/** Locality selection is separate from endpoint policy and route cluster weights. */
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds} 登记到 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ * 所在模块负责xDS 配置与流量管理。
+ *
+ * Locality selection is separate from endpoint policy and route cluster weights.
+ */
 public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
+    /** {@code cursors}的索引，映射类型为 {@code Map<String, RoundRobin>}。 */
     private final Map<String, RoundRobin> cursors = new ConcurrentHashMap<>();
+
+    /** 活跃状态的索引，映射类型为 {@code Map<String, AtomicLong>}。 */
     private final Map<String, AtomicLong> active = new ConcurrentHashMap<>();
+
+    /** 由 {@link #close} 关闭的{@code XdsPriorityState}。 */
     private final XdsPriorityState priorities = new XdsPriorityState();
+
+    /** {@code rings}的索引，映射类型为 {@code Map<String, XdsRingHash>}。 */
     private final Map<String, XdsRingHash> rings = new ConcurrentHashMap<>();
+
+    /** 关闭标志。由 {@link #close} 更新的状态。 */
     private volatile boolean closed;
 
+    /**
+     * 内部调用 {@link #choiceCount}。
+     *
+     * @param cluster 集群
+     */
     public static void validate(Cluster cluster) {
         if ((cluster.getLbPolicy() != Cluster.LbPolicy.ROUND_ROBIN
                         && cluster.getLbPolicy() != Cluster.LbPolicy.LEAST_REQUEST
@@ -57,15 +76,29 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         if (cluster.getLbPolicy() == Cluster.LbPolicy.RING_HASH) XdsRingHash.validate(cluster);
     }
 
-    /** Contains only a protocol enum and a typed-policy flag, so it is safe to report in NACK diagnostics. */
+    /**
+     * xDS 配置与流量管理中传递的异常类型。
+     *
+     * Contains only a protocol enum and a typed-policy flag, so it is safe to report in NACK diagnostics.
+     */
     public static final class UnsupportedPolicyException extends IllegalArgumentException {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = 1L;
 
+        /**
+         * 将 {@code "Native xDS LB policy is not enabled: " + policy + (typed ? " (typed policy)" : "")} 传给父类构造器。
+         */
         private UnsupportedPolicyException(Cluster.LbPolicy policy, boolean typed) {
             super("Native xDS LB policy is not enabled: " + policy + (typed ? " (typed policy)" : ""));
         }
     }
 
+    /**
+     * {@code choices < 2} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code cluster.getLeastRequestLbConfig}。
+     *
+     * @param cluster 集群
+     */
     static int choiceCount(Cluster cluster) {
         long choices = cluster.getLeastRequestLbConfig().hasChoiceCount()
                 ? Integer.toUnsignedLong(
@@ -76,6 +109,11 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
     }
 
     // Security/traffic updates may rebuild Invokers while the same logical endpoint is still busy.
+    /**
+     * 相关处理委托给 {@code endpoint.getTarget}。
+     *
+     * @param endpoint 端点
+     */
     private static String key(XdsEndpoint endpoint) {
         return endpoint.getTarget() + "/" + endpoint.getCluster().getName() + "/"
                 + endpoint.getLocality().getPriority() + "/"
@@ -83,12 +121,23 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
                 + endpoint.getHost() + ":" + endpoint.getPort();
     }
 
+    /**
+     * 内部调用 {@link #key}。
+     *
+     * @param endpoint 端点
+     */
     public long active(XdsEndpoint endpoint) {
         AtomicLong count = active.get(key(endpoint));
         return count == null ? 0 : count.get();
     }
 
-    /** Track every dispatched attempt, including RR calls during an online policy switch. */
+    /**
+     * 内部调用 {@link #key}。
+     *
+     * Track every dispatched attempt, including RR calls during an online policy switch.
+     *
+     * @param invoker 调用器
+     */
     public Permit acquire(Invoker<?> invoker) {
         if (closed)
             throw TriRpcStatus.CANCELLED
@@ -110,16 +159,33 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         return permit;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的键、数量、{@code released}。
+     */
     public final class Permit implements AutoCloseable {
+        /** 键。 */
         private final String key;
+
+        /** 数量。 */
         private final AtomicLong count;
+
+        /** 由 {@link #close} 原子更新的{@code AtomicBoolean}。 */
         private final AtomicBoolean released = new AtomicBoolean();
 
+        /**
+         * 构造时保存键、数量。
+         *
+         * @param key 键
+         * @param count 数量
+         */
         private Permit(String key, AtomicLong count) {
             this.key = key;
             this.count = count;
         }
 
+        /**
+         * 相关处理委托给 {@code released.compareAndSet}。
+         */
         @Override
         public void close() {
             if (released.compareAndSet(false, true)) {
@@ -129,6 +195,9 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         }
     }
 
+    /**
+     * 执行期间清空 {@code cursors}。
+     */
     @Override
     public void close() {
         closed = true;
@@ -138,6 +207,14 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         // Outstanding permits retain their counters until actual completion/cancellation.
     }
 
+    /**
+     * 内部调用 {@link #selectReady}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.LoadBalance#select
+     */
     @Override
     public <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         Invoker<T> selected = selectReady(invokers, url, invocation);
@@ -148,7 +225,16 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         return selected;
     }
 
-    /** Returns null when priority policy must buffer; caller owns budget and cancellation. */
+    /**
+     * {@code selected}为空时抛出 {@code RpcException}。内部调用 {@link #validate}。
+     *
+     * Returns null when priority policy must buffer; caller owns budget and cancellation.
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     public <T> Invoker<T> selectReady(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         if (invokers.isEmpty()) {
             throw TriRpcStatus.UNAVAILABLE
@@ -213,6 +299,13 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         throw new RpcException("Native xDS locality selection failed");
     }
 
+    /**
+     * 相关处理委托给 {@code NativeTlsAdapter.endpoint}。
+     *
+     * @param invoker 调用器
+     * @param cluster 集群
+     * @return 条件是否成立
+     */
     private static boolean eligible(Invoker<?> invoker, Cluster cluster) {
         XdsEndpoint endpoint = NativeTlsAdapter.endpoint(invoker.getUrl());
         if (endpoint.getLocality().hasLoadBalancingWeight()
@@ -232,6 +325,12 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
                 || endpoint.getEndpoint().getLoadBalancingWeight().getValue() != 0;
     }
 
+    /**
+     * 内部调用 {@link #key}。
+     *
+     * @param invokers 候选调用器集合
+     * @return 供上层发起调用的 Invoker
+     */
     private <T> Invoker<T> leastRequest(List<Invoker<T>> invokers, int choices) {
         // A48 ignores endpoint weights, including duplicate logical addresses.
         Map<String, Invoker<T>> unique = new LinkedHashMap<>();
@@ -251,9 +350,19 @@ public final class XdsLoadBalance implements LoadBalance, AutoCloseable {
         return selected;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code currents}。
+     */
     private static final class RoundRobin {
+        /** {@code currents}的索引，映射类型为 {@code Map<String, Long>}。 */
         private final Map<String, Long> currents = new LinkedHashMap<>();
 
+        /**
+         * 通过 {@code live} 追加条目。
+         *
+         * @param invokers 候选调用器集合
+         * @return 供上层发起调用的 Invoker
+         */
         synchronized <T> Invoker<T> select(List<Invoker<T>> invokers) {
             Set<String> live = new HashSet<>();
             long total = 0;

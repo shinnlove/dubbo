@@ -18,28 +18,58 @@ package org.apache.dubbo.config.spring.impl;
 
 import org.apache.dubbo.config.spring.api.Box;
 
+/**
+ * 测试使用的 {@code UnserializableBox}，以 {@link org.apache.dubbo.config.spring.api.Box} 作为协作契约。
+ */
 public class UnserializableBox implements Box {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -4141012025649711421L;
 
+    /** 由 {@link #setCount} 更新，{@link #getCount} 读取。 */
     private int count = 3;
+
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name = "Jerry";
 
+    /**
+     * 读取数量。
+     *
+     * @return 数量
+     */
     public int getCount() {
         return count;
     }
 
+    /**
+     * 设置数量。
+     *
+     * @param count 数量
+     */
     public void setCount(int count) {
         this.count = count;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "Box [count=" + count + ", name=" + name + "]";

@@ -36,18 +36,32 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@code CompatibleFilterFilter} 的测试。
+ * 可从 {@code testInvokerGeneric} 查看测试输入和断言。
+ *
  * CompatibleFilterTest.java
  */
 class CompatibleFilterFilterTest {
+    /** 测试中创建并持有的 {@code CompatibleFilter} 实例。 */
     private CompatibleFilter compatibleFilter = new CompatibleFilter();
+
+    /** 由 {@link #testInvokerGeneric} 更新的状态。 */
     private Invocation invocation;
+
+    /** 由 {@link #testInvokerGeneric} 更新的状态。 */
     private Invoker invoker;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code Mockito.reset(invocation, invoker)}。
+     */
     @AfterEach
     public void tearDown() {
         Mockito.reset(invocation, invoker);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code filterResult}。
+     */
     @Test
     void testInvokerGeneric() {
         invocation = mock(RpcInvocation.class);
@@ -68,6 +82,9 @@ class CompatibleFilterFilterTest {
         assertEquals(filterResult, result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code filterResult}。
+     */
     @Test
     void testResultHasException() {
         invocation = mock(RpcInvocation.class);
@@ -89,6 +106,9 @@ class CompatibleFilterFilterTest {
         assertEquals(filterResult, result);
     }
 
+    /**
+     * 核对 {@code appResponse.getValue()} 的结果，预期为 {@code Type.High}。
+     */
     @Test
     void testInvokerJsonPojoSerialization() throws Exception {
         invocation = mock(RpcInvocation.class);
@@ -112,6 +132,9 @@ class CompatibleFilterFilterTest {
         assertEquals(Type.High, appResponse.getValue());
     }
 
+    /**
+     * 核对 {@code appResponse.getValue()} 的结果，预期为 {@code Type.High}。
+     */
     @Test
     void testInvokerNonJsonEnumSerialization() throws Exception {
         invocation = mock(RpcInvocation.class);
@@ -135,6 +158,9 @@ class CompatibleFilterFilterTest {
         assertEquals(Type.High, appResponse.getValue());
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code invocation.getMethodName}。
+     */
     @Test
     void testInvokerNonJsonNonPojoSerialization() {
         invocation = mock(RpcInvocation.class);
@@ -155,6 +181,9 @@ class CompatibleFilterFilterTest {
         assertArrayEquals(new String[] {"High"}, (String[]) filterResult.getValue());
     }
 
+    /**
+     * 核对 {@code filterResult.getValue()} 的结果，预期为 {@code "hello"}。
+     */
     @Test
     void testInvokerNonJsonPojoSerialization() {
         invocation = mock(RpcInvocation.class);

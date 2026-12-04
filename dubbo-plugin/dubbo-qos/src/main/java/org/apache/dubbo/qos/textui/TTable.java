@@ -30,6 +30,9 @@ import static org.apache.dubbo.common.utils.StringUtils.repeat;
 import static org.apache.dubbo.common.utils.StringUtils.replace;
 
 /**
+ * QoS 管理命令中的 {@code TTable}。
+ * 承接 {@link org.apache.dubbo.qos.textui.TComponent} 的约定。
+ *
  * Table
  */
 public class TTable implements TComponent {
@@ -38,15 +41,23 @@ public class TTable implements TComponent {
     private final ColumnDefine[] columnDefineArray;
 
     // border
+    /** 保存 {@link #getBorder} 返回的值。 */
     private final Border border = new Border();
 
     // padding
+    /** 由 {@link #padding} 更新的状态。 */
     private int padding;
 
+    /**
+     * 使用{@code columnDefineArray} 创建 {@code TTable}。
+     */
     public TTable(ColumnDefine[] columnDefineArray) {
         this.columnDefineArray = null == columnDefineArray ? new ColumnDefine[0] : columnDefineArray;
     }
 
+    /**
+     * 使用{@code columnNum} 创建 {@code TTable}。
+     */
     public TTable(int columnNum) {
         this.columnDefineArray = new ColumnDefine[columnNum];
         for (int index = 0; index < this.columnDefineArray.length; index++) {
@@ -54,6 +65,11 @@ public class TTable implements TComponent {
         }
     }
 
+    /**
+     * 内部调用 {@link #getColumnCount}。
+     *
+     * @see org.apache.dubbo.qos.textui.TComponent#rendering
+     */
     @Override
     public String rendering() {
         final StringBuilder tableSB = new StringBuilder();
@@ -92,6 +108,9 @@ public class TTable implements TComponent {
         return tableSB.toString();
     }
 
+    /**
+     * 内部调用 {@link #getColumnCount}。
+     */
     private String drawRow(int[] widthCacheArray, int rowIndex) {
 
         final StringBuilder rowSB = new StringBuilder();
@@ -163,6 +182,11 @@ public class TTable implements TComponent {
         }
     }
 
+    /**
+     * 读取数据。相关处理委托给 {@code columnDefine.getRowCount}。
+     *
+     * @return 数据
+     */
     private String getData(int rowIndex, ColumnDefine columnDefine) {
         return columnDefine.getRowCount() <= rowIndex ? EMPTY_STRING : columnDefine.rows.get(rowIndex);
     }
@@ -186,6 +210,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 相关处理委托给 {@code columnDefine.getRowCount}。
+     *
      * get row count
      */
     private int getRowCount() {
@@ -211,6 +237,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 内部调用 {@link #indexLastCol}。
+     *
      * draw separation line
      */
     private String drawSeparationLine(final int[] widthCacheArray) {
@@ -245,6 +273,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 内部调用 {@link #replaceTab}。
+     *
      * Add a row
      */
     public TTable addRow(Object... columnDataArray) {
@@ -264,6 +294,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * QoS 管理命令使用的枚举。可选值包括 {@code LEFT}、{@code RIGHT}、{@code MIDDLE}。
+     *
      * alignment
      */
     public enum Align {
@@ -285,11 +317,14 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 保存QoS 管理命令所需的{@code width}、{@code isAutoResize}、{@code align}。
+     *
      * column definition
      */
     public static class ColumnDefine {
 
         // column width
+        /** 保存 {@link #getWidth} 返回的值。 */
         private final int width;
 
         // whether to auto resize
@@ -299,31 +334,49 @@ public class TTable implements TComponent {
         private final Align align;
 
         // data rows
+        /** 在 {@link #getRowCount} 中通过 {@code size} 访问的 {@code List}。 */
         private final List<String> rows = new ArrayList<>();
 
+        /**
+         * 构造时保存{@code width}、{@code isAutoResize}、{@code align}。
+         */
         public ColumnDefine(int width, boolean isAutoResize, Align align) {
             this.width = width;
             this.isAutoResize = isAutoResize;
             this.align = align;
         }
 
+        /**
+         * 沿用本类的构造流程，以 {@code 0, true, align} 作为委托参数。
+         */
         public ColumnDefine(Align align) {
             this(0, true, align);
         }
 
+        /**
+         * 沿用本类的构造流程，以 {@code width, false, Align.LEFT} 作为委托参数。
+         */
         public ColumnDefine(int width) {
             this(width, false, Align.LEFT);
         }
 
+        /**
+         * 沿用本类的构造流程，以 {@code width, false, align} 作为委托参数。
+         */
         public ColumnDefine(int width, Align align) {
             this(width, false, align);
         }
 
+        /**
+         * 沿用本类的构造流程，以 {@code Align.LEFT} 作为委托参数。
+         */
         public ColumnDefine() {
             this(Align.LEFT);
         }
 
         /**
+         * {@code !isAutoResize} 成立时返回 {@code width}。
+         *
          * get current width
          *
          * @return width
@@ -345,6 +398,8 @@ public class TTable implements TComponent {
         }
 
         /**
+         * 结果取自 {@code rows.size()}。
+         *
          * get rows for the current column
          *
          * @return current column's rows
@@ -355,6 +410,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 将 {@code padding} 保存到字段 {@code padding}。返回当前对象以便连续配置。
+     *
      * set padding
      *
      * @param padding padding
@@ -365,6 +422,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 返回路径中使用 {@code columnDefineArray.length} 作为结果。
+     *
      * get column count
      *
      * @return column count
@@ -374,6 +433,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 结果取自 {@code replace(string, "\t", " ")}。
+     *
      * replace tab to four spaces
      *
      * @param string the original string
@@ -384,6 +445,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 相关处理委托给 {@code scanner.hasNextLine}。
+     *
      * visible width for the given string.
      *
      * for example: "abc\n1234"'s width is 4.
@@ -402,6 +465,8 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 返回字段 {@code border}。
+     *
      * get border
      *
      * @return table border
@@ -411,10 +476,13 @@ public class TTable implements TComponent {
     }
 
     /**
+     * 保存QoS 管理命令所需的{@code borders}。
+     *
      * border style
      */
     public class Border {
 
+        /** 由 {@link #set} 更新，{@link #get} 读取。 */
         private int borders = BORDER_OUTER | BORDER_INNER;
 
         /**
@@ -464,6 +532,8 @@ public class TTable implements TComponent {
         public static final int BORDER_NON = 0;
 
         /**
+         * {@code null == borderArray} 成立时返回 {@code false}。
+         *
          * whether has one of the specified border styles
          *
          * @param borderArray border styles
@@ -482,6 +552,8 @@ public class TTable implements TComponent {
         }
 
         /**
+         * 返回字段 {@code borders}。
+         *
          * get border style
          *
          * @return border style
@@ -491,6 +563,8 @@ public class TTable implements TComponent {
         }
 
         /**
+         * 将 {@code border} 保存到字段 {@code borders}。返回当前对象以便连续配置。
+         *
          * set border style
          *
          * @param border border style
@@ -501,15 +575,26 @@ public class TTable implements TComponent {
             return this;
         }
 
+        /**
+         * 结果取自 {@code set(get() | border)}。
+         */
         public Border add(int border) {
             return set(get() | border);
         }
 
+        /**
+         * 结果取自 {@code set(get() ^ border)}。
+         */
         public Border remove(int border) {
             return set(get() ^ border);
         }
     }
 
+    /**
+     * 相关处理委托给 {@code string.toCharArray}。
+     *
+     * @param string 字符串
+     */
     public static String wrap(String string, int width) {
         final StringBuilder sb = new StringBuilder();
         final char[] buffer = string.toCharArray();

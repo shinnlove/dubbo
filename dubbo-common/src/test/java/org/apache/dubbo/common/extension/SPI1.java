@@ -18,5 +18,8 @@ package org.apache.dubbo.common.extension;
 
 @SPI
 public interface SPI1 {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String sayHello();
 }

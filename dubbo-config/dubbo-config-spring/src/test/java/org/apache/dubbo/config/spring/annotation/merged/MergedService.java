@@ -26,15 +26,24 @@ import java.lang.annotation.Target;
 
 import org.springframework.core.annotation.AliasFor;
 
+/**
+ * 供Spring 容器中的服务配置测试使用的 {@code MergedService}。可从 {@code group} 访问这个对象。
+ */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE})
 @Service
 public @interface MergedService {
 
+    /**
+     * 测试服务的 {@code group} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @AliasFor(annotation = Service.class, attribute = "group")
     String group() default "dubbo";
 
+    /**
+     * 测试服务的 {@code version} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @AliasFor(annotation = Service.class, attribute = "version")
     String version() default "1.0.0";
 }

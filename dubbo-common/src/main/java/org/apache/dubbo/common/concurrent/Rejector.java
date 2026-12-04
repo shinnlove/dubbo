@@ -19,6 +19,8 @@ package org.apache.dubbo.common.concurrent;
 import java.util.Queue;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code reject} 使用这一契约。
+ *
  * RejectHandler, it works when you need to custom reject action.
  *
  * @see AbortPolicy
@@ -28,6 +30,8 @@ import java.util.Queue;
 public interface Rejector<E> {
 
     /**
+     * 实现 {@code reject} 时以{@code e}、队列为输入。
+     *
      * Method that may be invoked by a Queue when Queue has remained memory
      * return true. This may occur when no more memory are available because their bounds would be exceeded.
      *

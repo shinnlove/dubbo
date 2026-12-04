@@ -35,8 +35,12 @@ import static org.apache.dubbo.rpc.cluster.Constants.WEIGHT_KEY;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@code AbstractLoadBalance} 的测试。可从 {@code testGetWeight} 查看测试输入和断言。
+ */
 class AbstractLoadBalanceTest {
 
+    /** 测试使用的均衡。 */
     private AbstractLoadBalance balance = new AbstractLoadBalance() {
         @Override
         protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
@@ -44,6 +48,9 @@ class AbstractLoadBalanceTest {
         }
     };
 
+    /**
+     * 核对 {@code balance.getWeight(invoker2, invocation)} 的结果，预期为 {@code balance.getWeight(invoker1, invocation)}。
+     */
     @Test
     void testGetWeight() {
         RpcInvocation invocation = new RpcInvocation();
@@ -62,6 +69,9 @@ class AbstractLoadBalanceTest {
         Assertions.assertEquals(balance.getWeight(invoker1, invocation), balance.getWeight(invoker2, invocation));
     }
 
+    /**
+     * 核对 {@code balance.getWeight(invoker2, invocation)} 的结果，预期为 {@code 30}。
+     */
     @Test
     void testGetRegistryWeight() {
         RpcInvocation invocation = new RpcInvocation();

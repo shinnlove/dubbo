@@ -16,8 +16,14 @@
  */
 package org.apache.dubbo.qos;
 
+/**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.qos.DemoService} 作为协作契约。
+ */
 public class DemoServiceImpl implements DemoService {
 
+    /**
+     * 该实现固定返回 {@code "hello world"}。
+     */
     @Override
     public String echo(String str) {
         return "hello world";

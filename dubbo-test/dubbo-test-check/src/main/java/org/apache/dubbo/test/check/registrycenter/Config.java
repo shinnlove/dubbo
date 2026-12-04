@@ -17,37 +17,53 @@
 package org.apache.dubbo.test.check.registrycenter;
 
 /**
+ * 服务注册与发现的接口。调用方可通过 {@code getConnectionAddress} 使用这一契约。
+ *
  * Define the config to obtain the
  */
 public interface Config {
 
     /**
+     * 读取连接地址。结果取自 {@code getConnectionAddress1()}。
+     *
      * Returns the default connection address in single registry center.
+     *
+     * @return 连接地址
      */
     default String getConnectionAddress() {
         return getConnectionAddress1();
     }
 
     /**
+     * 实现 {@code getConnectionAddress1} 时返回 {@code String} 类型的结果。
+     *
      * Returns the first connection address in multiple registry center.
      */
     String getConnectionAddress1();
 
     /**
+     * 实现 {@code getConnectionAddress2} 时返回 {@code String} 类型的结果。
+     *
      * Returns the second connection address in multiple registry center.
      */
     String getConnectionAddress2();
 
     /**
+     * 读取连接地址键。
+     *
      * Returns the default connection address key in single registry center.
      * <h3>How to use</h3>
      * <pre>
      * System.getProperty({@link #getConnectionAddressKey()})
      * </pre>
+     *
+     * @return 连接地址键
      */
     String getConnectionAddressKey();
 
     /**
+     * 实现 {@code getConnectionAddressKey1} 时返回 {@code String} 类型的结果。
+     *
      * Returns the first connection address key in multiple registry center.
      * <h3>How to use</h3>
      * <pre>
@@ -57,6 +73,8 @@ public interface Config {
     String getConnectionAddressKey1();
 
     /**
+     * 实现 {@code getConnectionAddressKey2} 时返回 {@code String} 类型的结果。
+     *
      * Returns the second connection address key in multiple registry center.
      * <h3>How to use</h3>
      * <pre>

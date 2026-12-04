@@ -60,17 +60,27 @@ import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.TYPE_KEY;
 
 /**
+ * 消费者的候选地址路由中的 {@code ScriptStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ * 主要处理入口为 {@code createBindings}。
+ *
  * ScriptRouter
  */
 public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
+    /** 字符串常量，取值为 {@code "SCRIPT_ROUTER"}。 */
     public static final String NAME = "SCRIPT_ROUTER";
+
     private static final int SCRIPT_ROUTER_DEFAULT_PRIORITY = 0;
+
+    /** 记录 ScriptStateRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ScriptStateRouter.class);
 
     private static final ConcurrentMap<String, ScriptEngine> ENGINES = new ConcurrentHashMap<>();
 
+    /** 在 {@link #createBindings} 中通过 {@code createBindings} 访问的 {@code ScriptEngine}。 */
     private final ScriptEngine engine;
 
+    /** 规则。 */
     private final String rule;
 
     private CompiledScript function;
@@ -86,6 +96,11 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
         accessControlContext = new AccessControlContext(new ProtectionDomain[] {domain});
     }
 
+    /**
+     * 使用URL 创建 {@code ScriptStateRouter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ScriptStateRouter(URL url) {
         super(url);
         this.setUrl(url);
@@ -107,7 +122,13 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
     }
 
     /**
+     * 读取规则。
+     * {@code StringUtils.isEmpty(vRule)} 成立时抛出 {@code IllegalStateException}。
+     *
      * get rule from url parameters.
+     *
+     * @param url 本次操作使用的 URL
+     * @return 规则
      */
     private String getRule(URL url) {
         String vRule = url.getParameterAndDecoded(RULE_KEY);
@@ -118,7 +139,11 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
     }
 
     /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
      * create ScriptEngine instance by type from url parameters, then cache it
+     *
+     * @param url 本次操作使用的 URL
      */
     private ScriptEngine getEngine(URL url) {
         String type = url.getParameter(TYPE_KEY, DEFAULT_SCRIPT_TYPE_KEY);
@@ -132,6 +157,11 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
         });
     }
 
+    /**
+     * 内部调用 {@link #createBindings}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     protected BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -170,7 +200,12 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
     }
 
     /**
+     * 相关处理委托给 {@code invokers.clone}。
+     *
      * get routed invokers from result of script rule evaluation
+     *
+     * @param invokers 候选调用器集合
+     * @param obj 对象
      */
     @SuppressWarnings("unchecked")
     protected BitList<Invoker<T>> getRoutedInvokers(BitList<Invoker<T>> invokers, Object obj) {
@@ -187,7 +222,12 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
     }
 
     /**
+     * 通过 {@code bindings} 记录键值映射。
+     *
      * create bindings for script engine
+     *
+     * @param invokers 候选调用器集合
+     * @param invocation 本次调用描述
      */
     private Bindings createBindings(List<Invoker<T>> invokers, Invocation invocation) {
         Bindings bindings = engine.createBindings();
@@ -198,11 +238,21 @@ public class ScriptStateRouter<T> extends AbstractStateRouter<T> {
         return bindings;
     }
 
+    /**
+     * 判断运行时条件是否成立。判定条件为 {@code this.getUrl().getParameter(RUNTIME_KEY, false)}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#isRuntime
+     */
     @Override
     public boolean isRuntime() {
         return this.getUrl().getParameter(RUNTIME_KEY, false);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code this.getUrl().getParameter(FORCE_KEY, false)}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#isForce
+     */
     @Override
     public boolean isForce() {
         return this.getUrl().getParameter(FORCE_KEY, false);

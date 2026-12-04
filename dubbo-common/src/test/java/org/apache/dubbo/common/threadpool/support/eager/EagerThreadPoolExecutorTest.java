@@ -40,12 +40,21 @@ import org.slf4j.LoggerFactory;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.support.eager.EagerThreadPoolExecutor} 的测试。
+ * 可从 {@code testEagerThreadPool} 查看测试输入和断言。
+ */
 class EagerThreadPoolExecutorTest {
 
+    /** 记录 EagerThreadPoolExecutorTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(EagerThreadPoolExecutorTest.class);
+
+    /** 测试场景使用的端点及参数。 */
     private static final URL URL = new ServiceConfigURL("dubbo", "localhost", 8080);
 
     /**
+     * 本用例执行 {@code executor.shutdown}。同时涉及 {@code taskQueue.setExecutor}。
+     *
      * It print like this:
      * thread number in current pool：1,  task number in task queue：0 executor size: 1
      * thread number in current pool：2,  task number in task queue：0 executor size: 2
@@ -110,6 +119,9 @@ class EagerThreadPoolExecutorTest {
         executor.shutdown();
     }
 
+    /**
+     * 验证 {@code started.get()} 为真。
+     */
     @Test
     void testEagerThreadPoolFast() {
         String name = "eager-tf";
@@ -175,6 +187,10 @@ class EagerThreadPoolExecutorTest {
         executor.shutdown();
     }
 
+    /**
+     * 本用例执行 {@code extensionLoader.getExtension}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testSPI() {
         ExtensionLoader<ThreadPool> extensionLoader =
@@ -187,6 +203,9 @@ class EagerThreadPoolExecutorTest {
                 "EagerThreadPoolExecutor", executorService.getClass().getSimpleName(), "test spi fail!");
     }
 
+    /**
+     * 验证该场景会抛出 {@code RejectedExecutionException.class} 对应的异常。
+     */
     @Test
     void testEagerThreadPool_rejectExecution1() {
         String name = "eager-tf";
@@ -232,6 +251,9 @@ class EagerThreadPoolExecutorTest {
         executor.shutdown();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RejectedExecutionException.class} 对应的异常。
+     */
     @Test
     void testEagerThreadPool_rejectExecution2() {
         String name = "eager-tf";

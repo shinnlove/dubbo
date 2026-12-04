@@ -20,23 +20,47 @@ import org.apache.dubbo.common.threadpool.event.ThreadPoolExhaustedEvent;
 import org.apache.dubbo.common.threadpool.event.ThreadPoolExhaustedListener;
 import org.apache.dubbo.metrics.collector.DefaultMetricsCollector;
 
+/**
+ * 运行指标采集中的监听器。
+ * 承接 {@link org.apache.dubbo.common.threadpool.event.ThreadPoolExhaustedListener} 的约定。
+ */
 public class MetricThreadPoolExhaustedListener implements ThreadPoolExhaustedListener {
 
+    /** 在 构造函数 中通过 {@code addMetricName} 访问的 {@code ThreadRejectMetricsCountSampler}。 */
     private final ThreadRejectMetricsCountSampler threadRejectMetricsCountSampler;
 
+    /** 线程池执行器名称。 */
     private final String threadPoolExecutorName;
 
+    /**
+     * 构造时保存线程池执行器名称。
+     *
+     * @param threadPoolExecutorName 线程池执行器名称
+     * @param collector 采集器
+     */
     public MetricThreadPoolExhaustedListener(String threadPoolExecutorName, DefaultMetricsCollector collector) {
         this.threadPoolExecutorName = threadPoolExecutorName;
         this.threadRejectMetricsCountSampler = new ThreadRejectMetricsCountSampler(collector);
     }
 
+    /**
+     * 构造时保存线程池执行器名称、{@code threadRejectMetricsCountSampler}。
+     *
+     * @param threadPoolExecutorName 线程池执行器名称
+     */
     public MetricThreadPoolExhaustedListener(String threadPoolExecutorName, ThreadRejectMetricsCountSampler sampler) {
         this.threadPoolExecutorName = threadPoolExecutorName;
         this.threadRejectMetricsCountSampler = sampler;
         this.threadRejectMetricsCountSampler.addMetricName(threadPoolExecutorName);
     }
 
+    /**
+     * 处理事件。
+     * 具体调用 {@code threadRejectMetricsCountSampler.inc(threadPoolExecutorName, threadPoolExecutorName)}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.threadpool.event.ThreadPoolExhaustedListener#onEvent
+     */
     @Override
     public void onEvent(ThreadPoolExhaustedEvent event) {
         threadRejectMetricsCountSampler.inc(threadPoolExecutorName, threadPoolExecutorName);

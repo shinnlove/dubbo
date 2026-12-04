@@ -35,6 +35,9 @@ import static org.apache.dubbo.config.spring.util.PropertySourcesUtils.getSubPro
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.autoconfigure.BinderDubboConfigBinder} 的测试。
+ * 可从 {@code testBinder} 查看测试输入和断言。
+ *
  * {@link BinderDubboConfigBinder} Test
  *
  * @since 2.7.0
@@ -44,12 +47,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ContextConfiguration(classes = BinderDubboConfigBinder.class)
 class BinderDubboConfigBinderTest {
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurationBeanBinder}。 */
     @Autowired
     private ConfigurationBeanBinder dubboConfigBinder;
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurableEnvironment}。 */
     @Autowired
     private ConfigurableEnvironment environment;
 
+    /**
+     * 核对 {@code protocolConfig.getPort()} 的结果，预期为 {@code Integer.valueOf(20881)}。
+     */
     @Test
     void testBinder() {
 

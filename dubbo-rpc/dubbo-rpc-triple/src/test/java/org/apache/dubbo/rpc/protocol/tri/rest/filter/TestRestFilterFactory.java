@@ -20,9 +20,15 @@ import org.apache.dubbo.common.extension.Activate;
 
 import java.util.function.Supplier;
 
+/**
+ * 测试使用的 {@code TestRestFilterFactory}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension} 作为协作契约。
+ */
 @Activate
 public class TestRestFilterFactory implements RestExtension, Supplier<RestFilter> {
 
+    /**
+     * 新建并返回 {@code TestRestFilter}。
+     */
     @Override
     public RestFilter get() {
         return new TestRestFilter(100, "/filter/*", "/*.filter", "!/filter/one");

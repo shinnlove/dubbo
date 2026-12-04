@@ -34,17 +34,36 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.transport_sockets.tls.v
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.StringMatcher;
 
-/** Explicit certificate-provider TLS contract; unsupported security fields are rejected before ACK. */
+/**
+ * 保存xDS 配置与流量管理所需的TLS、{@code requireClientCertificate}、{@code identityProvider}。
+ *
+ * Explicit certificate-provider TLS contract; unsupported security fields are rejected before ACK.
+ */
 public final class TlsPolicy {
     private static final TlsPolicy PLAINTEXT =
             new TlsPolicy(false, false, null, null, CertificateValidationContext.getDefaultInstance(), null);
+
+    /** TLS。保存 {@link #isTls} 返回的值。 */
     private final boolean tls;
+
+    /** 保存 {@link #isClientCertificateRequired} 返回的值。 */
     private final boolean requireClientCertificate;
+
+    /** 保存 {@link #getIdentityProvider} 返回的值。 */
     private final String identityProvider;
+
+    /** 根节点提供者。保存 {@link #getRootProvider} 返回的值。 */
     private final String rootProvider;
+
+    /** 保存 {@link #getValidation} 返回的值。 */
     private final CertificateValidationContext validation;
+
+    /** 服务端名称。保存 {@link #getServerName} 返回的值。 */
     private final String serverName;
 
+    /**
+     * 构造时保存TLS、{@code requireClientCertificate}、{@code identityProvider}。
+     */
     private TlsPolicy(
             boolean tls,
             boolean requireClientCertificate,
@@ -60,6 +79,13 @@ public final class TlsPolicy {
         this.serverName = serverName == null || serverName.isEmpty() ? null : serverName;
     }
 
+    /**
+     * {@code cluster.getTransportSocketMatchesCount() > 0} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #requireSocket}。
+     *
+     * @param cluster 集群
+     * @param bootstrap 启动
+     */
     public static TlsPolicy client(Cluster cluster, BootstrapInfo bootstrap) {
         if (cluster.getTransportSocketMatchesCount() > 0) {
             throw new IllegalArgumentException("Transport-socket matching is unsupported");
@@ -84,6 +110,13 @@ public final class TlsPolicy {
         }
     }
 
+    /**
+     * {@code !chain.hasTransportSocket()} 成立时返回 {@code PLAINTEXT}。
+     * 内部调用 {@link #requireSocket}。
+     *
+     * @param chain 链
+     * @param bootstrap 启动
+     */
     public static TlsPolicy server(FilterChain chain, BootstrapInfo bootstrap) {
         if (!chain.hasTransportSocket()) {
             return PLAINTEXT;
@@ -108,6 +141,9 @@ public final class TlsPolicy {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code SecurityFields.only}。
+     */
     private static void requireSocket(TransportSocket socket) {
         SecurityFields.only(socket, "name", "typed_config");
         if (!"envoy.transport_sockets.tls".equals(socket.getName()) || !socket.hasTypedConfig()) {
@@ -115,6 +151,13 @@ public final class TlsPolicy {
         }
     }
 
+    /**
+     * 内部调用 {@link #same}。
+     *
+     * @param context 上下文
+     * @param bootstrap 启动
+     * @param serverName 服务端名称
+     */
     private static TlsPolicy common(
             CommonTlsContext context, BootstrapInfo bootstrap, boolean requireClient, String serverName) {
         SecurityFields.only(
@@ -220,6 +263,9 @@ public final class TlsPolicy {
         return new TlsPolicy(true, requireClient, identity, root, validation, serverName);
     }
 
+    /**
+     * {@code modern != null && !modern.equals(deprecated)} 成立时抛出 {@code IllegalArgumentException}。
+     */
     private static String same(String modern, String deprecated) {
         if (modern != null && !modern.equals(deprecated)) {
             throw new IllegalArgumentException("Conflicting certificate-provider fields");
@@ -227,6 +273,12 @@ public final class TlsPolicy {
         return deprecated;
     }
 
+    /**
+     * 相关处理委托给 {@code bootstrap.getCertificateProviders}。
+     *
+     * @param bootstrap 启动
+     * @param name 名称
+     */
     private static void provider(BootstrapInfo bootstrap, String name, boolean identity) {
         CertificateProviderInfo provider = bootstrap.getCertificateProviders().get(name);
         if (name == null || name.isEmpty() || provider == null || !"file_watcher".equals(provider.getPlugin())) {
@@ -237,26 +289,52 @@ public final class TlsPolicy {
         }
     }
 
+    /**
+     * 读取TLS。
+     *
+     * @return 条件是否成立
+     */
     public boolean isTls() {
         return tls;
     }
 
+    /**
+     * 返回字段 {@code requireClientCertificate}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isClientCertificateRequired() {
         return requireClientCertificate;
     }
 
+    /**
+     * 返回字段 {@code identityProvider}。
+     */
     public String getIdentityProvider() {
         return identityProvider;
     }
 
+    /**
+     * 读取根节点提供者。
+     *
+     * @return 根节点提供者
+     */
     public String getRootProvider() {
         return rootProvider;
     }
 
+    /**
+     * 返回字段 {@code validation}。
+     */
     public CertificateValidationContext getValidation() {
         return validation;
     }
 
+    /**
+     * 读取服务端名称。
+     *
+     * @return 服务端名称
+     */
     public String getServerName() {
         return serverName;
     }

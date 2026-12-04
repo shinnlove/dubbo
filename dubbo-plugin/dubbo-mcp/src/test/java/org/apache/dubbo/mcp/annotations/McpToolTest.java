@@ -22,12 +22,25 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.annotations.McpTool} 的测试。
+ * 可从 {@code testMcpToolDefaultValues} 查看测试输入和断言。
+ */
 class McpToolTest {
 
+    /**
+     * 供MCP 服务适配测试使用的 {@code TestService}。可从 {@code defaultMethod} 访问这个对象。
+     */
     static class TestService {
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @McpTool
         public void defaultMethod() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @McpTool(
                 enabled = false,
                 name = "customTool",
@@ -36,14 +49,23 @@ class McpToolTest {
                 priority = 10)
         public void customMethod() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @McpTool(enabled = true)
         public void enabledMethod() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void normalMethod(
                 @McpToolParam String param1,
                 @McpToolParam(name = "customParam", description = "Custom param", required = true) String param2) {}
     }
 
+    /**
+     * 核对 {@code annotation.priority()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testMcpToolDefaultValues() throws NoSuchMethodException {
         Method method = TestService.class.getMethod("defaultMethod");
@@ -57,6 +79,9 @@ class McpToolTest {
         assertEquals(0, annotation.priority());
     }
 
+    /**
+     * 核对 {@code annotation.priority()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testMcpToolCustomValues() throws NoSuchMethodException {
         Method method = TestService.class.getMethod("customMethod");
@@ -72,6 +97,9 @@ class McpToolTest {
         assertEquals(10, annotation.priority());
     }
 
+    /**
+     * 验证 {@code annotation.enabled()} 为真。
+     */
     @Test
     void testMcpToolEnabledTrue() throws NoSuchMethodException {
         Method method = TestService.class.getMethod("enabledMethod");
@@ -81,6 +109,9 @@ class McpToolTest {
         assertTrue(annotation.enabled());
     }
 
+    /**
+     * 验证 {@code annotation.required()} 为假。
+     */
     @Test
     void testMcpToolParamDefaultValues() throws NoSuchMethodException {
         Method method = TestService.class.getMethod("normalMethod", String.class, String.class);
@@ -94,6 +125,9 @@ class McpToolTest {
         assertFalse(annotation.required());
     }
 
+    /**
+     * 验证 {@code annotation.required()} 为真。
+     */
     @Test
     void testMcpToolParamCustomValues() throws NoSuchMethodException {
         Method method = TestService.class.getMethod("normalMethod", String.class, String.class);
@@ -107,6 +141,9 @@ class McpToolTest {
         assertTrue(annotation.required());
     }
 
+    /**
+     * 验证 {@code annotation} 为空。
+     */
     @Test
     void testMethodWithoutAnnotation() throws NoSuchMethodException {
         Method method = TestService.class.getMethod("normalMethod", String.class, String.class);
@@ -115,6 +152,9 @@ class McpToolTest {
         assertNull(annotation);
     }
 
+    /**
+     * 验证 {@code McpToolParam.class.isAnnotationPresent(java.lang.annotation.Target.class)} 为真。
+     */
     @Test
     void testAnnotationPresence() {
         assertTrue(McpTool.class.isAnnotationPresent(java.lang.annotation.Documented.class));
@@ -126,6 +166,9 @@ class McpToolTest {
         assertTrue(McpToolParam.class.isAnnotationPresent(java.lang.annotation.Target.class));
     }
 
+    /**
+     * 核对 {@code paramTarget.value().length} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testAnnotationRetentionAndTarget() {
         java.lang.annotation.Retention retention = McpTool.class.getAnnotation(java.lang.annotation.Retention.class);

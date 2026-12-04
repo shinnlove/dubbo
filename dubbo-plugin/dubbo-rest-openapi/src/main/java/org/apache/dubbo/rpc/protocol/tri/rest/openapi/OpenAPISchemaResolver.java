@@ -21,21 +21,59 @@ import org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Schema;
 
 import java.lang.reflect.Type;
 
+/**
+ * REST 接口的 OpenAPI 描述的接口。实现者通过 {@code resolve} 参与处理。
+ */
 public interface OpenAPISchemaResolver extends OpenAPIExtension {
 
+    /**
+     * 实现 {@code resolve} 时以参数、上下文为输入，返回 {@code Schema} 类型的结果。
+     *
+     * @param parameter 参数
+     * @param context 上下文
+     * @param chain 链
+     */
     Schema resolve(ParameterMeta parameter, SchemaContext context, SchemaChain chain);
 
+    /**
+     * REST 接口的 OpenAPI 描述的接口。实现者通过 {@code resolve} 参与处理。
+     */
     interface SchemaChain {
 
+        /**
+         * 实现 {@code resolve} 时以参数、上下文为输入，返回 {@code Schema} 类型的结果。
+         *
+         * @param parameter 参数
+         * @param context 上下文
+         */
         Schema resolve(ParameterMeta parameter, SchemaContext context);
     }
 
+    /**
+     * REST 接口的 OpenAPI 描述的接口。实现者通过 {@code resolve} 参与处理。
+     */
     interface SchemaContext {
 
+        /**
+         * 实现 {@code defineSchema} 时以类型、模式定义为输入。
+         *
+         * @param type 类型
+         * @param schema 模式定义
+         */
         void defineSchema(Class<?> type, Schema schema);
 
+        /**
+         * 实现 {@code resolve} 时以参数为输入，返回 {@code Schema} 类型的结果。
+         *
+         * @param parameter 参数
+         */
         Schema resolve(ParameterMeta parameter);
 
+        /**
+         * 实现 {@code resolve} 时以类型为输入，返回 {@code Schema} 类型的结果。
+         *
+         * @param type 类型
+         */
         Schema resolve(Type type);
     }
 }

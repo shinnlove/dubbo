@@ -23,19 +23,38 @@ import org.apache.dubbo.common.extension.ext6_inject.Ext6;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * 测试使用的 {@code Ext6Impl1}，以 {@link org.apache.dubbo.common.extension.ext6_inject.Ext6} 作为协作契约。
+ */
 public class Ext6Impl1 implements Ext6 {
+    /** 测试使用的对象。 */
     public Dao obj;
+
+    /** 由 {@link #setExt1} 更新的状态。 */
     SimpleExt ext1;
 
+    /**
+     * 相关处理委托给 {@code Assertions.assertNotNull}。
+     *
+     * @param obj 对象
+     */
     public void setDao(Dao obj) {
         Assertions.assertNotNull(obj, "inject extension instance can not be null");
         Assertions.fail();
     }
 
+    /**
+     * 将 {@code ext1} 保存到字段 {@code ext1}。
+     */
     public void setExt1(SimpleExt ext1) {
         this.ext1 = ext1;
     }
 
+    /**
+     * 相关处理委托给 {@code ext1.echo}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return "Ext6Impl1-echo-" + ext1.echo(url, s);
     }

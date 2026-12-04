@@ -25,6 +25,9 @@ import java.nio.charset.Charset;
 import java.util.List;
 
 /**
+ * HTTP 消息与传输中的编码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageEncoder} 的约定。
+ *
  * Encode the data according to the Server-Sent Events specification.
  * <p>
  * The formatted string follows the text/event-stream format as defined in the HTML specification.
@@ -35,12 +38,26 @@ import java.util.List;
  */
 public final class ServerSentEventEncoder implements HttpMessageEncoder {
 
+    /** HTTP消息编码器。 */
     private final HttpMessageEncoder httpMessageEncoder;
 
+    /**
+     * 构造时保存HTTP消息编码器。
+     *
+     * @param httpMessageEncoder HTTP消息编码器
+     */
     public ServerSentEventEncoder(HttpMessageEncoder httpMessageEncoder) {
         this.httpMessageEncoder = httpMessageEncoder;
     }
 
+    /**
+     * 其中追加字段的步骤交给 {@link #appendField}。
+     *
+     * @param outputStream 输出流
+     * @param data 数据
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#encode(java.io.OutputStream,Object,java.nio.charset.Charset)
+     */
     @Override
     public void encode(OutputStream outputStream, Object data, Charset charset) throws EncodeException {
         StringBuilder sb = new StringBuilder(256);
@@ -77,6 +94,12 @@ public final class ServerSentEventEncoder implements HttpMessageEncoder {
         }
     }
 
+    /**
+     * 编码数据。其中追加字段的步骤交给 {@link #appendField}。
+     *
+     * @param data 数据
+     * @param charset 字符集
+     */
     private void encodeData(StringBuilder sb, Object data, Charset charset) {
         ByteArrayOutputStream bos = new ByteArrayOutputStream(256);
         httpMessageEncoder.encode(bos, data, charset);
@@ -87,21 +110,43 @@ public final class ServerSentEventEncoder implements HttpMessageEncoder {
         }
     }
 
+    /**
+     * 追加字段。具体调用 {@code sb.append(name).append(':').append(value).append('\n')}。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private static void appendField(StringBuilder sb, String name, Object value) {
         sb.append(name).append(':').append(value).append('\n');
     }
 
+    /**
+     * 结果取自 {@code MediaType.TEXT_EVENT_STREAM.getName()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#contentType
+     */
     @Override
     public String contentType() {
         // An idea:sse use text/event-stream regardless of the underlying data encoder...
         return MediaType.TEXT_EVENT_STREAM.getName();
     }
 
+    /**
+     * 返回路径中使用 {@code MediaType.TEXT_EVENT_STREAM} 作为结果。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return MediaType.TEXT_EVENT_STREAM;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code httpMessageEncoder.supports(mediaType)}。
+     *
+     * @param mediaType 媒体类型
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#supports
+     */
     @Override
     public boolean supports(String mediaType) {
         return httpMessageEncoder.supports(mediaType);

@@ -20,7 +20,15 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory;
 import org.apache.dubbo.registry.client.ServiceDiscovery;
 
+/**
+ * 测试使用的 {@code MockServiceDiscoveryFactory}，以 {@link org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory} 作为协作契约。
+ */
 public class MockServiceDiscoveryFactory extends AbstractServiceDiscoveryFactory {
+    /**
+     * 新建并返回 {@code MockServiceDiscovery}。
+     *
+     * @param registryURL 注册中心URL
+     */
     @Override
     protected ServiceDiscovery createDiscovery(URL registryURL) {
         return new MockServiceDiscovery(applicationModel, registryURL);

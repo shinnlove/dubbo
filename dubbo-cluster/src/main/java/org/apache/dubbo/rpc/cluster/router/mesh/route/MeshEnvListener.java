@@ -17,18 +17,33 @@
 package org.apache.dubbo.rpc.cluster.router.mesh.route;
 
 /**
+ * 服务网格路由规则的接口。调用方可通过 {@code isEnable} 使用这一契约。
+ *
  * Mesh Rule Listener
  * Such as Kubernetes, Service Mesh (xDS) environment support define rule in env
  */
 public interface MeshEnvListener {
     /**
+     * 判断启用开关条件是否成立。该实现固定返回 {@code false}。
+     *
      * @return whether current environment support listen
      */
     default boolean isEnable() {
         return false;
     }
 
+    /**
+     * 处理订阅。
+     *
+     * @param appName 应用名称
+     * @param listener 监听器
+     */
     void onSubscribe(String appName, MeshAppRuleListener listener);
 
+    /**
+     * 实现 {@code onUnSubscribe} 时以应用名称为输入。
+     *
+     * @param appName 应用名称
+     */
     void onUnSubscribe(String appName);
 }

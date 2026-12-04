@@ -24,10 +24,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.OrderedPropertiesConfiguration} 的测试。
+ * 可从 {@code testOrderPropertiesProviders} 查看测试输入和断言。
+ *
  * {@link OrderedPropertiesConfiguration}
  */
 class OrderedPropertiesConfigurationTest {
 
+    /**
+     * 核对 {@code configuration.getInternalProperty("testKey")} 的结果，预期为 {@code "999"}。
+     */
     @Test
     void testOrderPropertiesProviders() {
         OrderedPropertiesConfiguration configuration = new OrderedPropertiesConfiguration(
@@ -35,6 +41,9 @@ class OrderedPropertiesConfigurationTest {
         Assertions.assertEquals("999", configuration.getInternalProperty("testKey"));
     }
 
+    /**
+     * 核对 {@code configuration.getString("testKey")} 的结果，预期为 {@code "999"}。
+     */
     @Test
     void testGetPropertyFromOrderedPropertiesConfiguration() {
         FrameworkModel frameworkModel = new FrameworkModel();

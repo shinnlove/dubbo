@@ -25,7 +25,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.common.utils.Log} 的测试。
+ * 可从 {@code testLogName} 查看测试输入和断言。
+ */
 class LogTest {
+    /**
+     * 验证{@code log3} 与 {@code log1} 取值不同。
+     */
     @Test
     void testLogName() {
         Log log1 = new Log();
@@ -40,6 +47,9 @@ class LogTest {
         Assertions.assertNotEquals(log1, log3);
     }
 
+    /**
+     * 验证{@code log3} 与 {@code log1} 取值不同。
+     */
     @Test
     void testLogLevel() {
         Log log1 = new Log();
@@ -54,6 +64,9 @@ class LogTest {
         Assertions.assertNotEquals(log1, log3);
     }
 
+    /**
+     * 验证{@code log3} 与 {@code log1} 取值不同。
+     */
     @Test
     void testLogMessage() {
         Log log1 = new Log();
@@ -68,6 +81,9 @@ class LogTest {
         Assertions.assertNotEquals(log1, log3);
     }
 
+    /**
+     * 验证{@code log3} 与 {@code log1} 取值不同。
+     */
     @Test
     void testLogThread() {
         Log log1 = new Log();

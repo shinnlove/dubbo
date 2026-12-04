@@ -25,12 +25,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory} 的测试。
+ * 可从 {@code testDefaultExtension} 查看测试输入和断言。
+ *
  * {@link DynamicConfigurationFactory} Test
  *
  * @since 2.7.5
  */
 class DynamicConfigurationFactoryTest {
 
+    /**
+     * 核对 {@code factory.getClass()} 的结果，预期为 {@code NopDynamicConfigurationFactory.class}。
+     */
     @Test
     void testDefaultExtension() {
         DynamicConfigurationFactory factory =
@@ -43,6 +49,12 @@ class DynamicConfigurationFactoryTest {
                         .getClass());
     }
 
+    /**
+     * 读取扩展加载器。
+     * 结果取自 {@code ApplicationModel.defaultModel().getDefaultModule().getExtensionLoader(extClass)}。
+     *
+     * @return 扩展加载器
+     */
     private <T> ExtensionLoader<T> getExtensionLoader(Class<T> extClass) {
         return ApplicationModel.defaultModel().getDefaultModule().getExtensionLoader(extClass);
     }

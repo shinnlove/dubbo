@@ -41,11 +41,21 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ZKTools {
+    /** 记录 ZKTools 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ZKTools.class);
+
+    /** 测试使用的客户端。 */
     private static CuratorFramework client;
+
+    /** 测试使用的执行器。 */
     private static ExecutorService executor =
             Executors.newFixedThreadPool(1, new NamedThreadFactory("ZKTools-test", true));
 
+    /**
+     * 内部调用 {@link #testAppMigrationRule}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         client = CuratorFrameworkFactory.newClient(
                 "127.0.0.1:2181", 60 * 1000, 60 * 1000, new ExponentialBackoffRetry(1000, 3));
@@ -73,6 +83,9 @@ public class ZKTools {
         //       Thread.sleep(100000);
     }
 
+    /**
+     * 其中设置数据的步骤交给 {@link #setData}。
+     */
     public static void testMigrationRule() {
         String serviceStr = "key: demo-consumer\n" + "interfaces:\n"
                 + "  - serviceKey: org.apache.dubbo.demo.DemoService:1.0.0\n"
@@ -89,6 +102,9 @@ public class ZKTools {
         }
     }
 
+    /**
+     * 其中设置数据的步骤交给 {@link #setData}。
+     */
     public static void testAppMigrationRule() {
         String serviceStr = "key: demo-consumer\n" + "applications:\n"
                 + "  - name: demo-provider\n"
@@ -109,6 +125,9 @@ public class ZKTools {
         }
     }
 
+    /**
+     * 其中设置数据的步骤交给 {@link #setData}。
+     */
     public static void testStartupConfig() {
         String str =
                 "dubbo.registry.address=zookeeper://127.0.0.1:2181\n" + "dubbo.registry.group=dubboregistrygroup1\n"
@@ -127,6 +146,9 @@ public class ZKTools {
         }
     }
 
+    /**
+     * 其中设置数据的步骤交给 {@link #setData}。
+     */
     public static void testProviderConfig() {
         String str = "---\n" + "apiVersion: v2.7\n"
                 + "scope: service\n"
@@ -162,6 +184,9 @@ public class ZKTools {
         }
     }
 
+    /**
+     * 其中设置数据的步骤交给 {@link #setData}。
+     */
     public static void testConsumerConfig() {
         String serviceStr = "---\n" + "scope: service\n"
                 + "key: org.apache.dubbo.demo.DemoService\n"
@@ -207,6 +232,9 @@ public class ZKTools {
         }
     }
 
+    /**
+     * 其中设置数据的步骤交给 {@link #setData}。
+     */
     public static void tesConditionRule() {
         String serviceStr = "---\n" + "scope: application\n"
                 + "force: true\n"
@@ -226,10 +254,20 @@ public class ZKTools {
         }
     }
 
+    /**
+     * 设置数据。
+     * 具体调用 {@code client.setData().inBackground().forPath(path, data.getBytes(StandardCharsets.UTF_8))}。
+     *
+     * @param path 路径
+     * @param data 数据
+     */
     public static void setData(String path, String data) throws Exception {
         client.setData().inBackground().forPath(path, data.getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * 相关处理委托给 {@code CuratorFrameworkFactory.newClient}。
+     */
     public static void testPathCache() throws Exception {
         CuratorFramework client = CuratorFrameworkFactory.newClient(
                 "127.0.0.1:2181", 60 * 1000, 60 * 1000, new ExponentialBackoffRetry(1000, 3));
@@ -247,6 +285,9 @@ public class ZKTools {
         dataList.stream().map(ChildData::getPath).forEach(logger::info);
     }
 
+    /**
+     * 相关处理委托给 {@code CuratorFrameworkFactory.newClient}。
+     */
     public static void testTreeCache() throws Exception {
         CuratorFramework client = CuratorFrameworkFactory.newClient(
                 "127.0.0.1:2181", 60 * 1000, 60 * 1000, new ExponentialBackoffRetry(1000, 3));
@@ -310,6 +351,12 @@ public class ZKTools {
         });*/
     }
 
+    /**
+     * {@code StringUtils.isEmpty(path)} 成立时返回 {@code path}。
+     * 相关处理委托给 {@code path.replace}。
+     *
+     * @param path 路径
+     */
     private static String pathToKey(String path) {
         if (StringUtils.isEmpty(path)) {
             return path;
@@ -317,6 +364,9 @@ public class ZKTools {
         return path.replace("/dubbo/config/", "").replaceAll("/", ".");
     }
 
+    /**
+     * 相关处理委托给 {@code CuratorFrameworkFactory.newClient}。
+     */
     public static void testCuratorListener() throws Exception {
         CuratorFramework client = CuratorFrameworkFactory.newClient(
                 "127.0.0.1:2181", 60 * 1000, 60 * 1000, new ExponentialBackoffRetry(1000, 3));

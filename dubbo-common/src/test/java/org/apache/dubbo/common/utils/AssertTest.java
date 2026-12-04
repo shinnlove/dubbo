@@ -22,12 +22,22 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.utils.Assert.notEmptyString;
 import static org.apache.dubbo.common.utils.Assert.notNull;
 
+/**
+ * {@link org.apache.dubbo.common.utils.Assert} 的测试。
+ * 可从 {@code testNotNull1} 查看测试输入和断言。
+ */
 class AssertTest {
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testNotNull1() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> notNull(null, "null object"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testNotNull2() {
         Assertions.assertThrows(
@@ -44,11 +54,17 @@ class AssertTest {
         notNull(new Object(), new IllegalStateException("null object"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testNotNullString() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> notEmptyString(null, "Message can't be null"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testNotEmptyString() {
         Assertions.assertThrows(

@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.config.utils.service;
 
+/**
+ * 测试使用的 {@code XxxServiceImpl}，以 {@link org.apache.dubbo.config.utils.service.XxxService} 作为协作契约。
+ */
 public class XxxServiceImpl implements XxxService {}

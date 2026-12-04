@@ -30,8 +30,15 @@ import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 import static org.apache.dubbo.common.constants.CommonConstants.INTERFACE_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.REFERENCE_FILTER_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.filter.DefaultFilterChainBuilder} 的测试。
+ * 可从 {@code testBuildInvokerChainForLocalReference} 查看测试输入和断言。
+ */
 class DefaultFilterChainBuilderTest {
 
+    /**
+     * 验证 {@code invokerAfterBuild instanceof FilterChainBuilder.CallbackRegistrationInvoker} 为真。
+     */
     @Test
     void testBuildInvokerChainForLocalReference() {
         DefaultFilterChainBuilder defaultFilterChainBuilder = new DefaultFilterChainBuilder();
@@ -68,6 +75,9 @@ class DefaultFilterChainBuilderTest {
         Assertions.assertTrue(invokerAfterBuild instanceof FilterChainBuilder.CallbackRegistrationInvoker);
     }
 
+    /**
+     * 验证 {@code invokerAfterBuild instanceof FilterChainBuilder.CallbackRegistrationInvoker} 为真。
+     */
     @Test
     void testBuildInvokerChainForRemoteReference() {
         DefaultFilterChainBuilder defaultFilterChainBuilder = new DefaultFilterChainBuilder();

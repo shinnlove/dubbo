@@ -27,6 +27,11 @@ import org.mockito.Mockito;
 
 public class ObservationConventionUtils {
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @return 供上层发起调用的 Invoker
+     */
     public static Invoker<?> getMockInvokerWithUrl() {
         URL url = URL.valueOf(
                 "dubbo://127.0.0.1:12345/com.example.TestService?anyhost=true&application=test&category=providers&dubbo=2.0.2&generic=false&interface=com.example.TestService&methods=testMethod&pid=26716&side=provider&timestamp=1633863896653");
@@ -35,6 +40,12 @@ public class ObservationConventionUtils {
         return invoker;
     }
 
+    /**
+     * 相关处理委托给 {@code f.setAccessible}。
+     *
+     * @param keyValues 键多个值
+     * @param key 键
+     */
     public static String getValueForKey(KeyValues keyValues, Object key)
             throws NoSuchFieldException, IllegalAccessException {
         Field f = KeyValues.class.getDeclaredField("sortedSet");

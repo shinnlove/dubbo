@@ -45,23 +45,37 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_NAC
 import static org.apache.dubbo.common.constants.RemotingConstants.BACKUP_KEY;
 import static org.apache.dubbo.common.utils.StringConstantFieldValuePredicate.of;
 
+/**
+ * Nacos 注册与订阅中的管理器。处理入口为 {@code createNamingService}。
+ */
 public class NacosConnectionManager {
 
+    /** 记录 NacosConnectionManager 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(NacosNamingServiceUtils.class);
 
+    /** 连接URL。 */
     private final URL connectionURL;
 
+    /** 由 构造函数 添加元素的{@code List<NamingService>}。 */
     private final List<NamingService> namingServiceList = new LinkedList<>();
 
+    /** 重试次数。 */
     private final int retryTimes;
 
     private final int sleepMsBetweenRetries;
 
     private final boolean check;
 
+    /** Nacos属性集合。 */
     private final Properties nacosProperties;
 
+    /**
+     * 构造时保存连接URL、{@code check}、重试次数。
+     *
+     * @param connectionURL 连接URL
+     * @param retryTimes 重试次数
+     */
     public NacosConnectionManager(URL connectionURL, boolean check, int retryTimes, int sleepMsBetweenRetries) {
         this.connectionURL = connectionURL;
         this.check = check;
@@ -73,6 +87,8 @@ public class NacosConnectionManager {
     }
 
     /**
+     * 使用{@code namingService} 创建 {@code NacosConnectionManager}。
+     *
      * @deprecated for ut only
      */
     @Deprecated
@@ -86,6 +102,9 @@ public class NacosConnectionManager {
         this.namingServiceList.add(namingService);
     }
 
+    /**
+     * 内部调用 {@link #createNamingService}。
+     */
     public synchronized NamingService getNamingService() {
         if (namingServiceList.isEmpty()) {
             this.namingServiceList.add(createNamingService());
@@ -93,6 +112,9 @@ public class NacosConnectionManager {
         return namingServiceList.get(ThreadLocalRandom.current().nextInt(namingServiceList.size()));
     }
 
+    /**
+     * 内部调用 {@link #createNamingService}。
+     */
     public synchronized NamingService getNamingService(Set<NamingService> selected) {
         List<NamingService> copyOfNamingService = new LinkedList<>(namingServiceList);
         copyOfNamingService.removeAll(selected);
@@ -103,6 +125,9 @@ public class NacosConnectionManager {
         return copyOfNamingService.get(ThreadLocalRandom.current().nextInt(copyOfNamingService.size()));
     }
 
+    /**
+     * 执行期间清空 {@code this.namingServiceList}。
+     */
     public synchronized void shutdownAll() {
         for (NamingService namingService : namingServiceList) {
             try {
@@ -115,6 +140,8 @@ public class NacosConnectionManager {
     }
 
     /**
+     * 内部调用 {@link #testNamingService}。
+     *
      * Create an instance of {@link NamingService} from specified {@link URL connection url}
      *
      * @return {@link NamingService}
@@ -169,6 +196,11 @@ public class NacosConnectionManager {
         return namingService;
     }
 
+    /**
+     * 相关处理委托给 {@code namingService.getAllInstances}。
+     *
+     * @return 条件是否成立
+     */
     private boolean testNamingService(NamingService namingService) {
         try {
             namingService.getAllInstances("Dubbo-Nacos-Test", false);
@@ -178,6 +210,12 @@ public class NacosConnectionManager {
         }
     }
 
+    /**
+     * 构造Nacos属性集合。
+     * {@code StringUtils.isEmpty(url.getHost())} 成立时返回 {@code properties}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private Properties buildNacosProperties(URL url) {
         Properties properties = new Properties();
         if (StringUtils.isEmpty(url.getHost())) {
@@ -188,6 +226,12 @@ public class NacosConnectionManager {
         return properties;
     }
 
+    /**
+     * 通过 {@code properties} 记录键值映射。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     */
     private void setServerAddr(URL url, Properties properties) {
         StringBuilder serverAddrBuilder = new StringBuilder(url.getHost()) // Host
                 .append(':')
@@ -203,6 +247,12 @@ public class NacosConnectionManager {
         properties.put(SERVER_ADDR, serverAddr);
     }
 
+    /**
+     * 设置属性集合。内部调用 {@link #putPropertyIfAbsent}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     */
     private void setProperties(URL url, Properties properties) {
         putPropertyIfAbsent(url, properties, NACOS_NAMING_LOG_NAME, null);
 
@@ -219,6 +269,14 @@ public class NacosConnectionManager {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code properties.setProperty}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     * @param propertyName 属性名称
+     * @param defaultValue 缺省值
+     */
     private void putPropertyIfAbsent(URL url, Properties properties, String propertyName, String defaultValue) {
         String propertyValue = url.getParameter(propertyName);
         if (StringUtils.isNotEmpty(propertyValue)) {

@@ -29,16 +29,27 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.processor.ZookeeperUnixProcessor} 的约定。
+ *
  * Create {@link Process} to start zookeeper on Unix OS.
  */
 public class StartZookeeperUnixProcessor extends ZookeeperUnixProcessor {
 
+    /** 记录 StartZookeeperUnixProcessor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(StartZookeeperUnixProcessor.class);
     /**
      * The pattern for checking if zookeeper instances started.
      */
     private static final Pattern PATTERN_STARTED = Pattern.compile(".*STARTED.*");
 
+    /**
+     * 通过 {@code commands} 追加条目。
+     *
+     * @param context 上下文
+     * @param clientPort 客户端端口
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperUnixProcessor#doProcess
+     */
     @Override
     protected Process doProcess(ZookeeperContext context, int clientPort) throws DubboTestException {
         logger.info(String.format("The zookeeper-%d is starting...", clientPort));
@@ -67,6 +78,11 @@ public class StartZookeeperUnixProcessor extends ZookeeperUnixProcessor {
         }
     }
 
+    /**
+     * 读取模式已启动。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperUnixProcessor#getPattern
+     */
     @Override
     protected Pattern getPattern() {
         return PATTERN_STARTED;

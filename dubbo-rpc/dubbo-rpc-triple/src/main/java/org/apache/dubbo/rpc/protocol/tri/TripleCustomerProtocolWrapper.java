@@ -28,12 +28,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Triple 协议调用中的包装器。处理入口为 {@code readRawVarint32}。
+ */
 public class TripleCustomerProtocolWrapper {
 
+    /**
+     * 生成标签。
+     *
+     * @param fieldNumber 字段数值
+     */
     static int makeTag(int fieldNumber, int wireType) {
         return fieldNumber << 3 | wireType;
     }
 
+    /**
+     * 内部调用 {@link #varIntComputeLength}。
+     */
     public static byte[] varIntEncode(int val) {
         byte[] data = new byte[varIntComputeLength(val)];
         for (int i = 0; i < data.length - 1; i++) {
@@ -44,6 +55,9 @@ public class TripleCustomerProtocolWrapper {
         return data;
     }
 
+    /**
+     * {@code val == 0} 成立时返回 {@code 1}。
+     */
     public static int varIntComputeLength(int val) {
         if (val == 0) {
             return 1;
@@ -56,6 +70,11 @@ public class TripleCustomerProtocolWrapper {
         return length;
     }
 
+    /**
+     * 相关处理委托给 {@code byteBuffer.position}。
+     *
+     * @param byteBuffer 字节缓冲区
+     */
     public static int readRawVarint32(ByteBuffer byteBuffer) {
         int val = 0;
         int currentPosition = byteBuffer.position();
@@ -74,6 +93,11 @@ public class TripleCustomerProtocolWrapper {
         return val;
     }
 
+    /**
+     * 相关处理委托给 {@code inputStream.read}。
+     *
+     * @param inputStream 输入流
+     */
     public static int readRawVarint32(InputStream inputStream) throws IOException {
         int result = 0;
         int shift = 0;
@@ -91,6 +115,11 @@ public class TripleCustomerProtocolWrapper {
         throw new IOException("Malformed varint");
     }
 
+    /**
+     * 相关处理委托给 {@code inputStream.read}。
+     *
+     * @param inputStream 输入流
+     */
     private static byte[] readExactly(InputStream inputStream, int n) throws IOException {
         byte[] data = new byte[n];
         int offset = 0;
@@ -104,33 +133,69 @@ public class TripleCustomerProtocolWrapper {
         return data;
     }
 
+    /**
+     * 返回路径中使用 {@code tag >> 3} 作为结果。
+     *
+     * @param tag 标签
+     */
     public static int extractFieldNumFromTag(int tag) {
         return tag >> 3;
     }
 
+    /**
+     * 返回路径中使用 {@code tag & 0X07} 作为结果。
+     *
+     * @param tag 标签
+     */
     public static int extractWireTypeFromTag(int tag) {
         return tag & 0X07;
     }
 
+    /**
+     * Triple 协议调用中的包装器。处理入口为 {@code parseFrom}。
+     */
     public static final class TripleResponseWrapper {
+        /** 序列化类型。保存 {@link #getSerializeType} 返回的值。 */
         private String serializeType;
 
+        /** 数据。保存 {@link #getData} 返回的值。 */
         private byte[] data;
 
+        /** 类型。保存 {@link #getType} 返回的值。 */
         private String type;
 
+        /**
+         * 读取序列化类型。
+         *
+         * @return 序列化类型
+         */
         public String getSerializeType() {
             return serializeType;
         }
 
+        /**
+         * 读取数据。
+         *
+         * @return 数据
+         */
         public byte[] getData() {
             return data;
         }
 
+        /**
+         * 读取类型。
+         *
+         * @return 类型
+         */
         public String getType() {
             return type;
         }
 
+        /**
+         * 相关处理委托给 {@code ByteBuffer.wrap}。
+         *
+         * @param data 数据
+         */
         public static TripleResponseWrapper parseFrom(byte[] data) {
             TripleResponseWrapper tripleResponseWrapper = new TripleResponseWrapper();
             ByteBuffer byteBuffer = ByteBuffer.wrap(data);
@@ -164,6 +229,9 @@ public class TripleCustomerProtocolWrapper {
             return tripleResponseWrapper;
         }
 
+        /**
+         * 转换为字节数组。通过 {@code byteBuffer} 记录键值映射。
+         */
         public byte[] toByteArray() {
             int totalSize = 0;
 
@@ -201,6 +269,11 @@ public class TripleCustomerProtocolWrapper {
             return byteBuffer.array();
         }
 
+        /**
+         * 相关处理委托给 {@code inputStream.read}。
+         *
+         * @param inputStream 输入流
+         */
         public static TripleResponseWrapper parseFrom(InputStream inputStream) throws IOException {
             TripleResponseWrapper tripleResponseWrapper = new TripleResponseWrapper();
             int b;
@@ -245,36 +318,68 @@ public class TripleCustomerProtocolWrapper {
             return tripleResponseWrapper;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code outputStream.write(toByteArray())}。
+         *
+         * @param outputStream 输出流
+         */
         public void writeTo(OutputStream outputStream) throws IOException {
             outputStream.write(toByteArray());
         }
 
+        /**
+         * Triple 协议调用中的构建器。处理入口为 {@code build}。
+         */
         public static final class Builder {
+            /** 序列化类型。由 {@link #setSerializeType} 更新的状态。 */
             private String serializeType;
 
+            /** 数据。由 {@link #setData} 更新的状态。 */
             private byte[] data;
 
+            /** 类型。由 {@link #setType} 更新的状态。 */
             private String type;
 
+            /**
+             * 设置序列化类型。返回当前对象以便连续配置。
+             *
+             * @param serializeType 序列化类型
+             */
             public Builder setSerializeType(String serializeType) {
                 this.serializeType = serializeType;
                 return this;
             }
 
+            /**
+             * 设置数据。返回当前对象以便连续配置。
+             *
+             * @param data 数据
+             */
             public Builder setData(byte[] data) {
                 this.data = data;
                 return this;
             }
 
+            /**
+             * 设置类型。返回当前对象以便连续配置。
+             *
+             * @param type 类型
+             */
             public Builder setType(String type) {
                 this.type = type;
                 return this;
             }
 
+            /**
+             * 新建并返回 {@code Builder}。
+             */
             public static Builder newBuilder() {
                 return new Builder();
             }
 
+            /**
+             * 返回路径中使用 {@code tripleResponseWrapper} 作为结果。
+             */
             public TripleResponseWrapper build() {
                 Assert.notNull(serializeType, "serializeType can not be null");
                 Assert.notNull(type, "type can not be null");
@@ -287,28 +392,52 @@ public class TripleCustomerProtocolWrapper {
         }
     }
 
+    /**
+     * Triple 协议调用中的包装器。处理入口为 {@code parseFrom}。
+     */
     public static final class TripleRequestWrapper {
 
+        /** 序列化类型。保存 {@link #getSerializeType} 返回的值。 */
         private String serializeType;
 
+        /** 实参数组。保存 {@link #getArgs} 返回的值。 */
         private List<byte[]> args;
 
+        /** 保存 {@link #getArgTypes} 返回的值。 */
         private List<String> argTypes;
 
+        /**
+         * 读取序列化类型。
+         *
+         * @return 序列化类型
+         */
         public String getSerializeType() {
             return serializeType;
         }
 
+        /**
+         * 读取实参数组。
+         *
+         * @return 实参数组
+         */
         public List<byte[]> getArgs() {
             return args;
         }
 
+        /**
+         * 返回字段 {@code argTypes}。
+         */
         public List<String> getArgTypes() {
             return argTypes;
         }
 
         public TripleRequestWrapper() {}
 
+        /**
+         * 通过 {@code tripleRequestWrapper.args} 追加条目。
+         *
+         * @param data 数据
+         */
         public static TripleRequestWrapper parseFrom(byte[] data) {
             TripleRequestWrapper tripleRequestWrapper = new TripleRequestWrapper();
             ByteBuffer byteBuffer = ByteBuffer.wrap(data);
@@ -344,6 +473,9 @@ public class TripleCustomerProtocolWrapper {
             return tripleRequestWrapper;
         }
 
+        /**
+         * 转换为字节数组。通过 {@code byteBuffer} 记录键值映射。
+         */
         public byte[] toByteArray() {
 
             int totalSize = 0;
@@ -398,6 +530,11 @@ public class TripleCustomerProtocolWrapper {
             return byteBuffer.array();
         }
 
+        /**
+         * 通过 {@code tripleRequestWrapper.args} 追加条目。
+         *
+         * @param inputStream 输入流
+         */
         public static TripleRequestWrapper parseFrom(InputStream inputStream) throws IOException {
             TripleRequestWrapper tripleRequestWrapper = new TripleRequestWrapper();
             tripleRequestWrapper.args = new ArrayList<>();
@@ -444,38 +581,68 @@ public class TripleCustomerProtocolWrapper {
             return tripleRequestWrapper;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code outputStream.write(toByteArray())}。
+         *
+         * @param outputStream 输出流
+         */
         public void writeTo(OutputStream outputStream) throws IOException {
             outputStream.write(toByteArray());
         }
 
+        /**
+         * Triple 协议调用中的构建器。处理入口为 {@code build}。
+         */
         public static final class Builder {
 
+            /** 序列化类型。由 {@link #setSerializeType} 更新的状态。 */
             private String serializeType;
 
+            /** 实参数组。 */
             private final List<byte[]> args = new ArrayList<>();
 
+            /** 由 {@link #addArgTypes} 添加元素的列表字符串。 */
             private final List<String> argTypes = new ArrayList<>();
 
+            /**
+             * 设置序列化类型。返回当前对象以便连续配置。
+             *
+             * @param serializeType 序列化类型
+             */
             public Builder setSerializeType(String serializeType) {
                 this.serializeType = serializeType;
                 return this;
             }
 
+            /**
+             * 通过 {@code argTypes} 追加条目。
+             *
+             * @param argsType 实参数组类型
+             */
             public Builder addArgTypes(String argsType) {
                 Assert.notEmptyString(argsType, "argsType cannot be empty.");
                 argTypes.add(argsType);
                 return this;
             }
 
+            /**
+             * 添加实参数组。通过 {@code args} 追加条目。
+             */
             public Builder addArgs(byte[] arg) {
                 args.add(arg);
                 return this;
             }
 
+            /**
+             * 新建并返回 {@code Builder}。
+             */
             public static Builder newBuilder() {
                 return new Builder();
             }
 
+            /**
+             * 返回路径中使用 {@code tripleRequestWrapper} 作为结果。
+             */
             public TripleRequestWrapper build() {
                 Assert.notNull(serializeType, "serializeType can not be null");
                 TripleRequestWrapper tripleRequestWrapper = new TripleRequestWrapper();
@@ -486,6 +653,11 @@ public class TripleCustomerProtocolWrapper {
             }
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -500,6 +672,10 @@ public class TripleCustomerProtocolWrapper {
                     && Objects.equals(argTypes, that.argTypes);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         * 结果取自 {@code Objects.hash(serializeType, args, argTypes)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(serializeType, args, argTypes);

@@ -56,6 +56,9 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.VULNERABILIT
 import static org.apache.dubbo.rpc.Constants.ACCESS_LOG_FIXED_PATH_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code accesslog} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * Record access log for the service.
  * <p>
  * Logger key is <code><b>dubbo.accesslog</b></code>.
@@ -72,22 +75,31 @@ import static org.apache.dubbo.rpc.Constants.ACCESS_LOG_FIXED_PATH_KEY;
 @Activate(group = PROVIDER)
 public class AccessLogFilter implements Filter {
 
+    /** 记录 AccessLogFilter 的运行日志。 */
     public static ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AccessLogFilter.class);
 
+    /** 参数键，取值为 {@code "dubbo.accesslog"}。 */
     private static final String LOG_KEY = "dubbo.accesslog";
 
     private static final int LOG_MAX_BUFFER = 5000;
 
+    /** {@code LOG_OUTPUT_INTERVAL}的取值为 {@code 5000}。 */
     private static long LOG_OUTPUT_INTERVAL = 5000;
 
+    /** 字符串常量，取值为 {@code "yyyyMMdd"}。 */
     private static final String FILE_DATE_FORMAT = "yyyyMMdd";
 
     // It's safe to declare it as singleton since it runs on single thread only
+    /** 在 {@link #renameFile} 中通过 {@code format} 访问的 {@code DateFormat}。 */
     private final DateFormat fileNameFormatter = new SimpleDateFormat(FILE_DATE_FORMAT);
 
+    /** {@code logEntries}的索引，映射类型为 {@code ConcurrentMap<String, Queue<AccessLogData>>}。 */
     private final ConcurrentMap<String, Queue<AccessLogData>> logEntries = new ConcurrentHashMap<>();
 
+    /** 定时调度。 */
     private final AtomicBoolean scheduled = new AtomicBoolean();
+
+    /** 异步结果。 */
     private ScheduledFuture<?> future;
 
     /**
@@ -97,12 +109,15 @@ public class AccessLogFilter implements Filter {
     public AccessLogFilter() {}
 
     /**
+     * 内部调用 {@link #buildAccessLogData}。
+     *
      * This method logs the access log for service method invocation call.
      *
      * @param invoker service
      * @param inv     Invocation service method.
      * @return Result from service method.
      * @throws RpcException
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
      */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation inv) throws RpcException {
@@ -156,6 +171,9 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * 内部调用 {@link #writeLogSetToFile}。
+     */
     private void log(String accessLog, AccessLogData accessLogData, boolean isFixedPath) {
         Queue<AccessLogData> logQueue =
                 ConcurrentHashMapUtils.computeIfAbsent(logEntries, accessLog, k -> new ConcurrentLinkedQueue<>());
@@ -175,6 +193,9 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * 内部调用 {@link #processWithServiceLogger}。
+     */
     private void writeLogSetToFile(String accessLog, Queue<AccessLogData> logSet, boolean isFixedPath) {
         try {
             if (ConfigUtils.isDefault(accessLog)) {
@@ -210,6 +231,11 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code writer.write}。
+     *
+     * @param file 文件
+     */
     private void processWithAccessKeyLogger(Queue<AccessLogData> logQueue, File file) throws IOException {
         FileWriter writer = new FileWriter(file, true);
         try {
@@ -223,6 +249,11 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code logData.setServiceName}。
+     *
+     * @param invoker 调用器
+     */
     private AccessLogData buildAccessLogData(Invoker<?> invoker, Invocation inv) {
         AccessLogData logData = AccessLogData.newLogData();
         logData.setServiceName(invoker.getInterface().getName());
@@ -235,6 +266,9 @@ public class AccessLogFilter implements Filter {
         return logData;
     }
 
+    /**
+     * 相关处理委托给 {@code logQueue.poll}。
+     */
     private void processWithServiceLogger(Queue<AccessLogData> logQueue) {
         while (!logQueue.isEmpty()) {
             AccessLogData logData = logQueue.poll();
@@ -242,6 +276,11 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code file.getParentFile}。
+     *
+     * @param file 文件
+     */
     private void createIfLogDirAbsent(File file) {
         File dir = file.getParentFile();
         if (null != dir && !dir.exists()) {
@@ -249,6 +288,11 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code file.exists}。
+     *
+     * @param file 文件
+     */
     private void renameFile(File file) {
         if (file.exists()) {
             String now = fileNameFormatter.format(new Date());
@@ -260,13 +304,22 @@ public class AccessLogFilter implements Filter {
         }
     }
 
+    /**
+     * RPC 调用过滤中的任务。内部持有 {@code isFixedPath}。
+     */
     class AccesslogRefreshTask implements Runnable {
         private final boolean isFixedPath;
 
+        /**
+         * 构造时保存{@code isFixedPath}。
+         */
         public AccesslogRefreshTask(boolean isFixedPath) {
             this.isFixedPath = isFixedPath;
         }
 
+        /**
+         * 相关处理委托给 {@code AccessLogFilter.this.logEntries.entrySet}。
+         */
         @Override
         public void run() {
             if (!AccessLogFilter.this.logEntries.isEmpty()) {
@@ -280,16 +333,29 @@ public class AccessLogFilter implements Filter {
     }
 
     // test purpose only
+    /**
+     * 将 {@code interval} 保存到字段 {@code LOG_OUTPUT_INTERVAL}。
+     *
+     * @param interval 间隔
+     */
     public static void setInterval(long interval) {
         LOG_OUTPUT_INTERVAL = interval;
     }
 
     // test purpose only
+    /**
+     * 返回字段 {@code LOG_OUTPUT_INTERVAL}。
+     *
+     * @return 间隔
+     */
     public static long getInterval() {
         return LOG_OUTPUT_INTERVAL;
     }
 
     // test purpose only
+    /**
+     * 将处理委托给下层对象。具体调用 {@code future.cancel(true)}。
+     */
     public void destroy() {
         future.cancel(true);
     }

@@ -22,17 +22,33 @@ import org.apache.dubbo.rpc.model.ScopeModel;
 import org.apache.dubbo.rpc.model.ScopeModelAware;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code scopeBean} 登记到 {@link org.apache.dubbo.common.extension.ExtensionInjector}。
+ *
  * Inject scope bean to SPI extension instance
  */
 public class ScopeBeanExtensionInjector implements ExtensionInjector, ScopeModelAware {
 
+    /** Spring容器。由 {@link #setScopeModel} 更新的状态。 */
     private ScopeBeanFactory beanFactory;
 
+    /**
+     * 将 {@code scopeModel.getBeanFactory()} 保存到字段 {@code beanFactory}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setScopeModel
+     */
     @Override
     public void setScopeModel(final ScopeModel scopeModel) {
         this.beanFactory = scopeModel.getBeanFactory();
     }
 
+    /**
+     * 读取实例。相关处理委托给 {@code beanFactory.getBean}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @see org.apache.dubbo.common.extension.ExtensionInjector#getInstance
+     */
     @Override
     public <T> T getInstance(final Class<T> type, final String name) {
         return beanFactory == null ? null : beanFactory.getBean(name, type);

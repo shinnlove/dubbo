@@ -30,10 +30,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.RpcStatus} 的测试。
+ * 可从 {@code testBeginCountEndCount} 查看测试输入和断言。
+ *
  * {@link RpcStatus}
  */
 class RpcStatusTest {
 
+    /**
+     * 验证 {@code flag} 为假。
+     */
     @Test
     void testBeginCountEndCount() {
         URL url = new ServiceConfigURL("dubbo", "127.0.0.1", 91031, DemoService.class.getName());
@@ -65,6 +71,9 @@ class RpcStatusTest {
         Assertions.assertFalse(flag);
     }
 
+    /**
+     * 核对 {@code max} 的结果，预期为 {@code successCount.get()}。
+     */
     @Test
     void testBeginCountEndCountInMultiThread() throws Exception {
         URL url = new ServiceConfigURL("dubbo", "127.0.0.1", 91032, DemoService.class.getName());
@@ -102,6 +111,10 @@ class RpcStatusTest {
         Assertions.assertEquals(successCount.get(), max);
     }
 
+    /**
+     * 本用例执行 {@code rpcStatus.getFailedAverageElapsed}。
+     * 同时涉及 {@code DemoService.class.getName}。
+     */
     @Test
     void testStatistics() {
         URL url = new ServiceConfigURL("dubbo", "127.0.0.1", 91033, DemoService.class.getName());

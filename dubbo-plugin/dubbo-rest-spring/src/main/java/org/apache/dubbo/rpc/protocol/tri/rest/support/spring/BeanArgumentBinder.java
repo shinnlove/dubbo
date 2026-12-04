@@ -40,18 +40,35 @@ import org.springframework.web.bind.WebDataBinder;
 
 import static org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.BeanMeta.resolveConstructor;
 
+/**
+ * 保存Spring 风格的 REST 接口适配所需的实参解析器、{@code conversionService}。
+ * 相关操作从 {@code createBean} 进入。
+ */
 final class BeanArgumentBinder {
 
     private static final Map<Class<?>, ConstructorMeta> CACHE = CollectionUtils.newConcurrentHashMap();
 
+    /** 实参解析器。 */
     private final ArgumentResolver argumentResolver;
+
     private final ConversionService conversionService;
 
+    /**
+     * 构造时保存实参解析器、{@code conversionService}。
+     *
+     * @param argumentResolver 实参解析器
+     */
     BeanArgumentBinder(CompositeArgumentResolver argumentResolver, ConversionService conversionService) {
         this.argumentResolver = argumentResolver;
         this.conversionService = conversionService;
     }
 
+    /**
+     * 其中创建Bean对象的步骤交给 {@link #createBean}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     public Object bind(ParameterMeta paramMeta, HttpRequest request, HttpResponse response) {
         String name = StringUtils.defaultIf(paramMeta.getName(), DataBinder.DEFAULT_OBJECT_NAME);
         try {
@@ -69,6 +86,13 @@ final class BeanArgumentBinder {
         }
     }
 
+    /**
+     * 创建Bean对象。
+     * {@code Modifier.isAbstract(type.getModifiers())} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     private Object createBean(ParameterMeta paramMeta, HttpRequest request, HttpResponse response) {
         Class<?> type = paramMeta.getActualType();
         if (Modifier.isAbstract(type.getModifiers())) {

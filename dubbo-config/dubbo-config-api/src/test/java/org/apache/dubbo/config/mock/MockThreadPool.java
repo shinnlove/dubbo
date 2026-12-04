@@ -21,7 +21,16 @@ import org.apache.dubbo.common.threadpool.ThreadPool;
 
 import java.util.concurrent.Executor;
 
+/**
+ * 测试使用的 {@code MockThreadPool}，以 {@link org.apache.dubbo.common.threadpool.ThreadPool} 作为协作契约。
+ */
 public class MockThreadPool implements ThreadPool {
+    /**
+     * 读取执行器。该实现固定返回 {@code null}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 执行器
+     */
     @Override
     public Executor getExecutor(URL url) {
         return null;

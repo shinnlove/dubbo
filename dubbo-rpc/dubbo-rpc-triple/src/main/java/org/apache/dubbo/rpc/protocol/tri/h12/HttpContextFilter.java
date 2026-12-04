@@ -29,9 +29,21 @@ import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.RpcServiceContext;
 import org.apache.dubbo.rpc.protocol.tri.TripleConstants;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code http-context} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(group = CommonConstants.PROVIDER, order = -29000)
 public class HttpContextFilter implements Filter {
 
+    /**
+     * {@code invocation.get(TripleConstants.HANDLER_TYPE_KEY) == null} 成立时返回 {@code invoker.invoke(invocation)}。
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         if (invocation.get(TripleConstants.HANDLER_TYPE_KEY) == null) {

@@ -26,19 +26,31 @@ import org.mockito.MockitoAnnotations;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.core.McpServiceExportListener} 的测试。
+ * 可从 {@code testExported_WithNullRef} 查看测试输入和断言。
+ */
 class McpServiceExportListenerTest {
 
+    /** 测试替身，用于控制 {@code ServiceConfig} 的返回行为或验证调用。 */
     @Mock
     private ServiceConfig serviceConfig;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private McpServiceExportListener listener;
 
+    /**
+     * 执行用例前调用 {@code MockitoAnnotations.openMocks}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         listener = new McpServiceExportListener();
     }
 
+    /**
+     * 本用例执行 {@code listener.exported}。同时涉及 {@code serviceConfig.getRef}。
+     */
     @Test
     void testExported_WithNullRef() {
         when(serviceConfig.getRef()).thenReturn(null);
@@ -49,6 +61,9 @@ class McpServiceExportListenerTest {
         verify(serviceConfig, never()).getUniqueServiceName();
     }
 
+    /**
+     * 本用例执行 {@code listener.unexported}。同时涉及 {@code serviceConfig.getRef}。
+     */
     @Test
     void testUnexported_WithNullRef() {
         when(serviceConfig.getRef()).thenReturn(null);
@@ -59,6 +74,9 @@ class McpServiceExportListenerTest {
         verify(serviceConfig, never()).getUniqueServiceName();
     }
 
+    /**
+     * 本例涉及 {@code serviceConfig.getUniqueServiceName}，并用 {@code assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testExported_WithValidRef() {
         Object serviceRef = new TestService();
@@ -71,6 +89,9 @@ class McpServiceExportListenerTest {
         verify(serviceConfig).getUniqueServiceName();
     }
 
+    /**
+     * 本例涉及 {@code serviceConfig.getUniqueServiceName}，并用 {@code assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testUnexported_WithValidRef() {
         Object serviceRef = new TestService();
@@ -83,6 +104,9 @@ class McpServiceExportListenerTest {
         verify(serviceConfig).getUniqueServiceName();
     }
 
+    /**
+     * 本例涉及 {@code serviceConfig.getUniqueServiceName}，并用 {@code assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testExported_WithException() {
         when(serviceConfig.getRef()).thenReturn(new TestService());
@@ -94,6 +118,9 @@ class McpServiceExportListenerTest {
         verify(serviceConfig).getUniqueServiceName();
     }
 
+    /**
+     * 本例涉及 {@code serviceConfig.getUniqueServiceName}，并用 {@code assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testUnexported_WithException() {
         when(serviceConfig.getRef()).thenReturn(new TestService());
@@ -105,6 +132,9 @@ class McpServiceExportListenerTest {
         verify(serviceConfig).getUniqueServiceName();
     }
 
+    /**
+     * 验证 {@code newListener} 有值。
+     */
     @Test
     void testListenerCreation() {
 
@@ -112,7 +142,13 @@ class McpServiceExportListenerTest {
         assertNotNull(newListener);
     }
 
+    /**
+     * 供MCP 服务适配测试使用的 {@code TestService}。可从 {@code testMethod} 访问这个对象。
+     */
     public static class TestService {
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void testMethod() {
             // Test method
         }

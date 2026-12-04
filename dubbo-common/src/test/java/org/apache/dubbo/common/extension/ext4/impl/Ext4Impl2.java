@@ -20,7 +20,16 @@ import org.apache.dubbo.common.extension.ext4.NoUrlParamExt;
 
 import java.util.List;
 
+/**
+ * 测试使用的 {@code Ext4Impl2}，以 {@link org.apache.dubbo.common.extension.ext4.NoUrlParamExt} 作为协作契约。
+ */
 public class Ext4Impl2 implements NoUrlParamExt {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param name 名称
+     * @param list 列表
+     */
     public String bark(String name, List<Object> list) {
         return null;
     }

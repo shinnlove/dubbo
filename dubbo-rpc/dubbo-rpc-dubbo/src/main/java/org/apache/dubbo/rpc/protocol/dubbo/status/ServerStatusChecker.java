@@ -25,9 +25,19 @@ import org.apache.dubbo.rpc.protocol.dubbo.DubboProtocol;
 
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code server} 登记到 {@link org.apache.dubbo.common.status.StatusChecker}。
+ * 所在模块负责经典 Dubbo 协议调用。
+ */
 @Activate
 public class ServerStatusChecker implements StatusChecker {
 
+    /**
+     * {@code servers == null || servers.isEmpty()} 成立时返回 {@code new Status(Status.Level.UNKNOWN)}。
+     * 相关处理委托给 {@code buf.setLength}。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     public Status check() {
         List<ProtocolServer> servers = DubboProtocol.getDubboProtocol().getServers();

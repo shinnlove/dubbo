@@ -19,13 +19,21 @@ package org.apache.dubbo.common.resource;
 import org.apache.dubbo.common.extension.ExtensionAccessor;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code initialize} 参与处理。
+ *
  * An interface for Initializing resources
  */
 public interface Initializable {
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code initialize()}。
+     */
     default void initialize(ExtensionAccessor accessor) {
         initialize();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     default void initialize() {}
 }

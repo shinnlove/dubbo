@@ -21,8 +21,18 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * HTTP 消息与传输的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface HttpMessageDecoderFactory extends CodecMediaType {
 
+    /**
+     * 创建编解码器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param mediaType 媒体类型
+     */
     HttpMessageDecoder createCodec(URL url, FrameworkModel frameworkModel, String mediaType);
 }

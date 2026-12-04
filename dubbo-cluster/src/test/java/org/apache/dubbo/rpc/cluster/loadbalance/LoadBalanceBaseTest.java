@@ -43,17 +43,34 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@code LoadBalanceBase} 的测试。可从 {@code testLoadBalanceWarmup} 查看测试输入和断言。
+ *
  * RoundRobinLoadBalanceTest
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
 class LoadBalanceBaseTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     Invocation invocation;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invocation genericInvocation;
+
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<LoadBalanceBaseTest>> invokers = new ArrayList<Invoker<LoadBalanceBaseTest>>();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<LoadBalanceBaseTest> invoker1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<LoadBalanceBaseTest> invoker2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<LoadBalanceBaseTest> invoker3;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<LoadBalanceBaseTest> invoker4;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<LoadBalanceBaseTest> invoker5;
 
     RpcStatus weightTestRpcStatus1;
@@ -61,15 +78,20 @@ class LoadBalanceBaseTest {
     RpcStatus weightTestRpcStatus3;
     RpcStatus weightTestRpcStatus5;
 
+    /** 由 {@link #before} 更新的状态。 */
     RpcInvocation weightTestInvocation;
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * @throws java.lang.Exception
      */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
     /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     *
      * @throws java.lang.Exception
      */
     @BeforeEach
@@ -126,6 +148,11 @@ class LoadBalanceBaseTest {
         invokers.add(invoker5);
     }
 
+    /**
+     * 其中读取负载均衡策略的步骤交给 {@link #getLoadBalance}。
+     *
+     * @param loadbalanceName 负载均衡策略名称
+     */
     public Map<Invoker, AtomicLong> getInvokeCounter(int runs, String loadbalanceName) {
         Map<Invoker, AtomicLong> counter = new ConcurrentHashMap<Invoker, AtomicLong>();
         LoadBalance lb = getLoadBalance(loadbalanceName);
@@ -140,6 +167,11 @@ class LoadBalanceBaseTest {
         return counter;
     }
 
+    /**
+     * 其中读取负载均衡策略的步骤交给 {@link #getLoadBalance}。
+     *
+     * @param loadbalanceName 负载均衡策略名称
+     */
     public Map<Invoker, AtomicLong> getGenericInvokeCounter(int runs, String loadbalanceName) {
         Map<Invoker, AtomicLong> counter = new ConcurrentHashMap<Invoker, AtomicLong>();
         LoadBalance lb = getLoadBalance(loadbalanceName);
@@ -154,11 +186,20 @@ class LoadBalanceBaseTest {
         return counter;
     }
 
+    /**
+     * 读取负载均衡策略。相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param loadbalanceName 负载均衡策略名称
+     * @return 负载均衡策略
+     */
     protected AbstractLoadBalance getLoadBalance(String loadbalanceName) {
         return (AbstractLoadBalance)
                 ExtensionLoader.getExtensionLoader(LoadBalance.class).getExtension(loadbalanceName);
     }
 
+    /**
+     * 核对 {@code calculateDefaultWarmupWeight(20 * 60 * 1000)} 的结果，预期为 {@code 100}。
+     */
     @Test
     void testLoadBalanceWarmup() {
         Assertions.assertEquals(1, calculateDefaultWarmupWeight(0));
@@ -178,6 +219,8 @@ class LoadBalanceBaseTest {
     }
 
     /**
+     * 相关处理委托给 {@code AbstractLoadBalance.calculateWarmupWeight}。
+     *
      * handle default data
      *
      * @return
@@ -189,54 +232,109 @@ class LoadBalanceBaseTest {
     /*------------------------------------test invokers for weight---------------------------------------*/
 
     protected static class InvokeResult {
+        /** 保存 {@link #getCount} 返回的值。 */
         private AtomicLong count = new AtomicLong();
+
+        /** 保存 {@link #getWeight} 返回的值。 */
         private int weight = 0;
+
+        /** 由 {@link #setTotalWeight} 更新，{@link #getTotalWeight} 读取。 */
         private int totalWeight = 0;
 
+        /**
+         * 构造时保存权重。
+         *
+         * @param weight 权重
+         */
         public InvokeResult(int weight) {
             this.weight = weight;
         }
 
+        /**
+         * 读取数量。
+         *
+         * @return 数量
+         */
         public AtomicLong getCount() {
             return count;
         }
 
+        /**
+         * 读取权重。
+         *
+         * @return 权重
+         */
         public int getWeight() {
             return weight;
         }
 
+        /**
+         * 读取总数权重。
+         *
+         * @return 总数权重
+         */
         public int getTotalWeight() {
             return totalWeight;
         }
 
+        /**
+         * 设置总数权重。
+         *
+         * @param totalWeight 总数权重
+         */
         public void setTotalWeight(int totalWeight) {
             this.totalWeight = totalWeight;
         }
 
+        /**
+         * 读取期望值。结果取自 {@code getWeight() * runCount / getTotalWeight()}。
+         *
+         * @return 期望值
+         */
         public int getExpected(int runCount) {
             return getWeight() * runCount / getTotalWeight();
         }
 
+        /**
+         * 其中读取期望值的步骤交给 {@link #getExpected}。
+         */
         public float getDeltaPercentage(int runCount) {
             int expected = getExpected(runCount);
             return Math.abs((expected - getCount().get()) * 100.0f / expected);
         }
 
+        /**
+         * 转换为字符串。结果取自 {@code JsonUtils.toJson(this)}。
+         */
         @Override
         public String toString() {
             return JsonUtils.toJson(this);
         }
     }
 
+    /** 测试使用的权重候选调用器集合。 */
     protected List<Invoker<LoadBalanceBaseTest>> weightInvokers = new ArrayList<Invoker<LoadBalanceBaseTest>>();
+
     protected List<Invoker<LoadBalanceBaseTest>> weightInvokersSR = new ArrayList<Invoker<LoadBalanceBaseTest>>();
 
+    /** 由 {@link #before} 更新的状态。 */
     protected Invoker<LoadBalanceBaseTest> weightInvoker1;
+
+    /** 由 {@link #before} 更新的状态。 */
     protected Invoker<LoadBalanceBaseTest> weightInvoker2;
+
+    /** 由 {@link #before} 更新的状态。 */
     protected Invoker<LoadBalanceBaseTest> weightInvoker3;
+
+    /** 由 {@link #before} 更新的状态。 */
     protected Invoker<LoadBalanceBaseTest> weightInvokerTmp;
+
+    /** 由 {@link #before} 更新的状态。 */
     protected Invoker<LoadBalanceBaseTest> weightInvoker5;
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void before() throws Exception {
         weightInvoker1 = mock(Invoker.class, Mockito.withSettings().stubOnly());
@@ -297,6 +395,11 @@ class LoadBalanceBaseTest {
         RpcStatus.beginCount(weightInvoker5.getUrl(), weightTestInvocation.getMethodName());
     }
 
+    /**
+     * 其中读取负载均衡策略的步骤交给 {@link #getLoadBalance}。
+     *
+     * @param loadbalanceName 负载均衡策略名称
+     */
     protected Map<Invoker, InvokeResult> getWeightedInvokeResult(int runs, String loadbalanceName) {
         Map<Invoker, InvokeResult> counter = new ConcurrentHashMap<Invoker, InvokeResult>();
         AbstractLoadBalance lb = getLoadBalance(loadbalanceName);

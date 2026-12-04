@@ -20,8 +20,16 @@ import org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.compatible.User;
 
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code AnotherUserRestServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.compatible.rest.AnotherUserRestService} 作为协作契约。
+ */
 public class AnotherUserRestServiceImpl implements AnotherUserRestService {
 
+    /**
+     * 相关处理委托给 {@code user.setId}。
+     *
+     * @param id 标识
+     */
     @Override
     public User getUser(Long id) {
 
@@ -30,27 +38,50 @@ public class AnotherUserRestServiceImpl implements AnotherUserRestService {
         return user;
     }
 
+    /**
+     * 新建并返回 {@code RegistrationResult}。
+     */
     @Override
     public RegistrationResult registerUser(User user) {
         return new RegistrationResult(user.getId());
     }
 
+    /**
+     * 读取上下文。该实现固定返回 {@code "context"}。
+     *
+     * @return 上下文
+     */
     @Override
     public String getContext() {
 
         return "context";
     }
 
+    /**
+     * 返回路径中使用 {@code bytes} 作为结果。
+     *
+     * @param bytes 字节数据
+     */
     @Override
     public byte[] bytes(byte[] bytes) {
         return bytes;
     }
 
+    /**
+     * 返回路径中使用 {@code number} 作为结果。
+     *
+     * @param number 数值
+     */
     @Override
     public Long number(Long number) {
         return number;
     }
 
+    /**
+     * 结果取自 {@code headers.get("headers")}。
+     *
+     * @param headers 首部集合
+     */
     @Override
     public String headerMap(Map<String, String> headers) {
         return headers.get("headers");

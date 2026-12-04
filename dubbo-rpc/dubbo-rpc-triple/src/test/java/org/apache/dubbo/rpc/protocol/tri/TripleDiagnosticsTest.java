@@ -61,17 +61,34 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
+/**
+ * {@code TripleDiagnostics} 的测试。
+ * 可从 {@code providerDecodeFailureBeforeFiltersSharesIdentityWithLaterProviderCall} 查看测试输入和断言。
+ */
 class TripleDiagnosticsTest {
+    /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
     private final FrameworkModel framework = new FrameworkModel();
+
+    /** 测试使用的应用。 */
     private final ApplicationModel application = framework.newApplication();
+
+    /** 测试场景使用的端点及参数。 */
     private final URL url = URL.valueOf("tri://localhost:20880/Demo").setScopeModel(application.getDefaultModule());
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     private final RpcInvocation invocation = new RpcInvocation("hello", "Demo", "Demo", new Class<?>[0], new Object[0]);
 
+    /**
+     * 用例结束后调用 {@code framework.destroy}，完成测试清理。
+     */
     @AfterEach
     void cleanup() {
         framework.destroy();
     }
 
+    /**
+     * 核对 {@code RpcDiagnostics.start(url, invocation, "provider").getId()} 的结果，预期为 {@code identity.getId()}。
+     */
     @Test
     void providerDecodeFailureBeforeFiltersSharesIdentityWithLaterProviderCall() throws Exception {
         PackableMethod packable = mock(PackableMethod.class, withSettings().extraInterfaces(MethodDescriptor.class));
@@ -94,6 +111,9 @@ class TripleDiagnosticsTest {
                 RpcDiagnostics.start(url, invocation, "provider").getId());
     }
 
+    /**
+     * 核对 {@code event("codec.provider.encode").get("reason")} 的结果，预期为 {@code "SERIALIZATION"}。
+     */
     @Test
     void providerEncodeFailureRetainsTheOriginalCodecCause() throws Exception {
         PackableMethod packable = mock(PackableMethod.class, withSettings().extraInterfaces(MethodDescriptor.class));
@@ -111,6 +131,9 @@ class TripleDiagnosticsTest {
         assertEquals("SERIALIZATION", event("codec.provider.encode").get("reason"));
     }
 
+    /**
+     * 核对 {@code event("codec.client.decode").get("reason")} 的结果，预期为 {@code "SERIALIZATION"}。
+     */
     @Test
     void clientEncodeAndDecodeFailuresHaveSeparatePhases() throws Exception {
         PackableMethod packable = mock(PackableMethod.class);
@@ -143,6 +166,9 @@ class TripleDiagnosticsTest {
         assertEquals("SERIALIZATION", event("codec.client.decode").get("reason"));
     }
 
+    /**
+     * 核对 {@code event("transport.lateResponse").get("reason")} 的结果，预期为 {@code "LATE_RESPONSE"}。
+     */
     @Test
     void deadlineTimeoutAndLateResponsePreserveTheLogicalTimeoutReason() throws Exception {
         RpcDiagnostics.Call logical = RpcDiagnostics.start(url, invocation, "consumer");
@@ -156,6 +182,9 @@ class TripleDiagnosticsTest {
         assertEquals("LATE_RESPONSE", event("transport.lateResponse").get("reason"));
     }
 
+    /**
+     * 核对 {@code ((List<?>) recorder.snapshot("", "", 0, 64).get("events")).size()} 的结果，预期为 {@code before}。
+     */
     @Test
     void deadlineCancellationIsNotMisclassifiedAsARemoteFailure() {
         RpcDiagnostics.Call logical = RpcDiagnostics.start(url, invocation, "consumer");
@@ -170,6 +199,9 @@ class TripleDiagnosticsTest {
         assertEquals(before, ((List<?>) recorder.snapshot("", "", 0, 64).get("events")).size());
     }
 
+    /**
+     * 相关处理委托给 {@code events.stream}。
+     */
     private Map<String, Object> event(String phase) {
         List<Map<String, Object>> events = (List<Map<String, Object>>)
                 DiagnosticRecorder.get(application).snapshot("", "", 0, 64).get("events");

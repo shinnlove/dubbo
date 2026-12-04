@@ -28,12 +28,18 @@ class Menu {
 
     public Menu() {}
 
+    /**
+     * 使用{@code menus} 创建 {@code Menu}。
+     */
     public Menu(Map<String, List<String>> menus) {
         for (Map.Entry<String, List<String>> entry : menus.entrySet()) {
             this.menus.put(entry.getKey(), new ArrayList<String>(entry.getValue()));
         }
     }
 
+    /**
+     * 通过 {@code menus} 记录键值映射。
+     */
     public void putMenuItem(String menu, String item) {
         List<String> items = menus.get(menu);
         if (item == null) {
@@ -43,6 +49,9 @@ class Menu {
         items.add(item);
     }
 
+    /**
+     * 通过 {@code menus} 记录键值映射。
+     */
     public void addMenu(String menu, List<String> items) {
         List<String> menuItems = menus.get(menu);
         if (menuItems == null) {
@@ -52,10 +61,16 @@ class Menu {
         }
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableMap(menus)}。
+     */
     public Map<String, List<String>> getMenus() {
         return Collections.unmodifiableMap(menus);
     }
 
+    /**
+     * 内部调用 {@link #addMenu}。
+     */
     public void merge(Menu menu) {
         for (Map.Entry<String, List<String>> entry : menu.menus.entrySet()) {
             addMenu(entry.getKey(), entry.getValue());

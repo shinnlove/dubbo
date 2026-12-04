@@ -42,7 +42,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsRingHashRouting} 的测试。
+ * 可从 {@code nativeWireHeadersChooseStickyEndpointsAndDoNotChangeRouteClusterSelection} 查看测试输入和断言。
+ */
 class XdsRingHashRoutingTest {
+    /**
+     * 本用例执行 {@code entry.getKey}。同时涉及 {@code sticky.put}。
+     */
     @Test
     void nativeWireHeadersChooseStickyEndpointsAndDoNotChangeRouteClusterSelection() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -67,6 +74,9 @@ class XdsRingHashRoutingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.green.calls.get}。同时涉及 {@code f.blue.reset}。
+     */
     @Test
     void unaryRetriesRetainTheRequestHashAndRandomFallbackIsNotResampledByAttempts() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -93,6 +103,9 @@ class XdsRingHashRoutingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code XdsLeastRequestTest.blue}。
+     */
     @Test
     void invalidCdsAndRingEndpointUpdatesNackAndKeepTheLastWorkingRing() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -136,6 +149,9 @@ class XdsRingHashRoutingTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     */
     private static void install(Fixture f) throws Exception {
         XdsEndpoint blue = XdsLeastRequestTest.blue(f);
         XdsLeastRequestTest.policy(
@@ -162,6 +178,13 @@ class XdsRingHashRoutingTest {
         await(() -> routes.equals(blue.getSnapshot().getRoutes().get("routes")));
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.removeClientAttachment}。
+     *
+     * @param key 键
+     * @param value 值
+     * @return 表示后续完成结果的 Future
+     */
     private static CompletableFuture<String> call(Fixture f, String key, String value) {
         if (key != null) RpcContext.getClientAttachment().setAttachment("x-user", key);
         RpcContext.getClientAttachment().setAttachment("timeout", 6000);
@@ -172,6 +195,9 @@ class XdsRingHashRoutingTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < until) Thread.sleep(10);

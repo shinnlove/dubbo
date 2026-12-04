@@ -31,8 +31,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.config.ReferenceCache} 的测试。
+ * 可从 {@code testGetCacheSameReference} 查看测试输入和断言。
+ */
 class ReferenceCacheTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         DubboBootstrap.reset();
@@ -44,6 +51,9 @@ class ReferenceCacheTest {
         SimpleReferenceCache.CACHE_HOLDER.clear();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
@@ -51,6 +61,9 @@ class ReferenceCacheTest {
         SimpleReferenceCache.CACHE_HOLDER.clear();
     }
 
+    /**
+     * 核对 {@code proxyOfCopyConfig} 的结果，预期为 {@code proxy}。
+     */
     @Test
     void testGetCacheSameReference() throws Exception {
         ReferenceCache cache = SimpleReferenceCache.getCache();
@@ -72,6 +85,9 @@ class ReferenceCacheTest {
         assertEquals(proxy, proxyOfCopyConfig);
     }
 
+    /**
+     * 核对 {@code configCopy.getCounter()} 的结果，预期为 {@code 1L}。
+     */
     @Test
     void testGetCacheDiffReference() throws Exception {
         ReferenceCache cache = SimpleReferenceCache.getCache();
@@ -92,6 +108,9 @@ class ReferenceCacheTest {
         assertEquals(1L, configCopy.getCounter());
     }
 
+    /**
+     * 本用例执行 {@code cache.get}。同时涉及 {@code SimpleReferenceCache.getCache}。
+     */
     @Test
     void testGetCacheWithKey() throws Exception {
         ReferenceCache cache = SimpleReferenceCache.getCache();
@@ -102,6 +121,9 @@ class ReferenceCacheTest {
                 value, cache.get("group1/org.apache.dubbo.config.utils.service.FooService:1.0.0", FooService.class));
     }
 
+    /**
+     * 核对 {@code config.getCounter()} 的结果，预期为 {@code 2L}。
+     */
     @Test
     void testGetCacheDiffName() throws Exception {
         SimpleReferenceCache cache = SimpleReferenceCache.getCache();
@@ -121,6 +143,9 @@ class ReferenceCacheTest {
         assertEquals(2L, config.getCounter());
     }
 
+    /**
+     * 核对 {@code cache.getReferenceMap().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testDestroy() throws Exception {
         SimpleReferenceCache cache = SimpleReferenceCache.getCache();
@@ -139,6 +164,9 @@ class ReferenceCacheTest {
         assertEquals(0, cache.getReferenceMap().size());
     }
 
+    /**
+     * 核对 {@code cache.getReferenceMap().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testDestroyAll() throws Exception {
         SimpleReferenceCache cache = SimpleReferenceCache.getCache();
@@ -155,6 +183,13 @@ class ReferenceCacheTest {
         assertEquals(0, cache.getReferenceMap().size());
     }
 
+    /**
+     * 构造降级模拟服务引用配置。相关处理委托给 {@code config.setApplication}。
+     *
+     * @param service 服务
+     * @param group 分组
+     * @param version 版本
+     */
     private MockReferenceConfig buildMockReferenceConfig(String service, String group, String version) {
         MockReferenceConfig config = new MockReferenceConfig();
         config.setApplication(new ApplicationConfig("cache"));
@@ -166,6 +201,13 @@ class ReferenceCacheTest {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setApplication}。
+     *
+     * @param service 服务
+     * @param group 分组
+     * @param version 版本
+     */
     private XxxMockReferenceConfig buildXxxMockReferenceConfig(String service, String group, String version) {
         XxxMockReferenceConfig config = new XxxMockReferenceConfig();
         config.setApplication(new ApplicationConfig("cache"));

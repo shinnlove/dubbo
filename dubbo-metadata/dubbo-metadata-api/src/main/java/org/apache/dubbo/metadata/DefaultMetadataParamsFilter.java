@@ -32,11 +32,21 @@ import static org.apache.dubbo.remoting.Constants.BIND_PORT_KEY;
 import static org.apache.dubbo.remoting.Constants.HEARTBEAT_TIMEOUT_KEY;
 import static org.apache.dubbo.rpc.Constants.INTERFACES;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code dubbo} 登记到 {@link org.apache.dubbo.metadata.MetadataParamsFilter}。
+ * 所在模块负责服务元数据。
+ */
 @Activate
 public class DefaultMetadataParamsFilter implements MetadataParamsFilter {
+    /** 保存 {@link #serviceParamsExcluded} 返回的值。 */
     private final String[] excludedServiceParams;
+
+    /** 保存 {@link #instanceParamsIncluded} 返回的值。 */
     private final String[] includedInstanceParams;
 
+    /**
+     * 初始化 {@code DefaultMetadataParamsFilter}。
+     */
     public DefaultMetadataParamsFilter() {
         this.includedInstanceParams = new String[] {HEARTBEAT_TIMEOUT_KEY, TIMESTAMP_KEY, IPV6_KEY};
         this.excludedServiceParams = new String[] {
@@ -56,11 +66,21 @@ public class DefaultMetadataParamsFilter implements MetadataParamsFilter {
         };
     }
 
+    /**
+     * 返回字段 {@code includedInstanceParams}。
+     *
+     * @see org.apache.dubbo.metadata.MetadataParamsFilter#instanceParamsIncluded
+     */
     @Override
     public String[] instanceParamsIncluded() {
         return includedInstanceParams;
     }
 
+    /**
+     * 返回字段 {@code excludedServiceParams}。
+     *
+     * @see org.apache.dubbo.metadata.MetadataParamsFilter#serviceParamsExcluded
+     */
     @Override
     public String[] serviceParamsExcluded() {
         return excludedServiceParams;

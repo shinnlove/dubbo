@@ -26,12 +26,21 @@ import static org.apache.dubbo.common.constants.CommonConstants.CONFIG_NAMESPACE
 import static org.apache.dubbo.registry.nacos.util.NacosNamingServiceUtils.createNamingService;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code nacos} 登记到 {@link org.apache.dubbo.registry.RegistryFactory}。
+ * 所在模块负责Nacos 注册与订阅。
+ *
  * Nacos {@link RegistryFactory}
  *
  * @since 2.6.5
  */
 public class NacosRegistryFactory extends AbstractRegistryFactory {
 
+    /**
+     * 创建注册中心缓存键。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#createRegistryCacheKey
+     */
     @Override
     protected String createRegistryCacheKey(URL url) {
         String namespace = url.getParameter(CONFIG_NAMESPACE_KEY);
@@ -43,6 +52,12 @@ public class NacosRegistryFactory extends AbstractRegistryFactory {
         return url.toFullString();
     }
 
+    /**
+     * 新建并返回 {@code NacosRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#createRegistry
+     */
     @Override
     protected Registry createRegistry(URL url) {
         return new NacosRegistry(url, createNamingService(url));

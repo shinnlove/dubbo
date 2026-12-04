@@ -24,12 +24,16 @@ import org.apache.dubbo.rpc.cluster.ClusterInvoker;
 import static org.apache.dubbo.common.extension.ExtensionScope.MODULE;
 
 /**
+ * 注册中心与协议的衔接的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * RegistryProtocol listener is introduced to provide a chance to user to customize or change export and refer behavior
  * of RegistryProtocol. For example: re-export or re-refer on the fly when certain condition meets.
  */
 @SPI(scope = MODULE)
 public interface RegistryProtocolListener {
     /**
+     * 处理导出。
+     *
      * Notify RegistryProtocol's listeners when a service is registered
      *
      * @param registryProtocol RegistryProtocol instance
@@ -39,12 +43,15 @@ public interface RegistryProtocolListener {
     void onExport(RegistryProtocol registryProtocol, Exporter<?> exporter);
 
     /**
+     * 实现 {@code onRefer} 时以注册中心协议、调用器为输入。
+     *
      * Notify RegistryProtocol's listeners when a service is subscribed
      *
      * @param registryProtocol RegistryProtocol instance
      * @param invoker          invoker
      * @param url
      * @see RegistryProtocol#refer(Class, URL)
+     * @param registryURL 注册中心URL
      */
     void onRefer(RegistryProtocol registryProtocol, ClusterInvoker<?> invoker, URL url, URL registryURL);
 

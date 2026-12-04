@@ -23,6 +23,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.EnvironmentConfiguration} 的测试。
+ * 可从 {@code testGetInternalProperty} 查看测试输入和断言。
+ *
  * The type Environment configuration test.
  */
 class EnvironmentConfigurationTest {
@@ -30,6 +33,11 @@ class EnvironmentConfigurationTest {
     private static final String MOCK_KEY = "DUBBO_KEY";
     private static final String MOCK_VALUE = "mockValue";
 
+    /**
+     * 新建并返回 {@code EnvironmentConfiguration}。
+     *
+     * @param map 映射表
+     */
     private EnvironmentConfiguration envConfig(Map<String, String> map) {
         return new EnvironmentConfiguration() {
             @Override
@@ -39,6 +47,9 @@ class EnvironmentConfigurationTest {
         };
     }
 
+    /**
+     * 核对 {@code configuration.getInternalProperty(MOCK_KEY)} 的结果，预期为 {@code MOCK_VALUE}。
+     */
     @Test
     void testGetInternalProperty() {
         Map<String, String> map = new HashMap<>();
@@ -50,6 +61,9 @@ class EnvironmentConfigurationTest {
         Assertions.assertEquals(MOCK_VALUE, configuration.getInternalProperty(MOCK_KEY));
     }
 
+    /**
+     * 核对 {@code configuration.getProperties()} 的结果，预期为 {@code map}。
+     */
     @Test
     void testGetProperties() {
         Map<String, String> map = new HashMap<>();
@@ -63,6 +77,9 @@ class EnvironmentConfigurationTest {
         Assertions.assertEquals(map, configuration.getProperties());
     }
 
+    /**
+     * 验证 {@code configuration.getProperty(dubboKey)} 为空。
+     */
     @Test
     void testHyphenAndDotKeyResolveFromEnv() {
         Map<String, String> envMap = new HashMap<>();

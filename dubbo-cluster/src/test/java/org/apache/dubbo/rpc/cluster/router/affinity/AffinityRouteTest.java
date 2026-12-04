@@ -38,13 +38,22 @@ import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code AffinityRoute} 的测试。可从 {@code testMetAffinityRoute} 查看测试输入和断言。
+ */
 public class AffinityRouteTest {
+    /** 记录 AffinityRouteTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(AffinityRouteTest.class);
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private static BitList<Invoker<String>> invokers;
 
+    /** 测试使用的提供者URL集合。 */
     private static List<String> providerUrls;
 
+    /**
+     * 执行用例前调用 {@code Arrays.asList}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
 
@@ -97,11 +106,20 @@ public class AffinityRouteTest {
         invokers = new BitList<>(invokerList);
     }
 
+    /**
+     * 相关处理委托给 {@code invokers.stream}。
+     *
+     * @param invokers 候选调用器集合
+     * @param key 键
+     */
     public List<String> filtrate(List<String> invokers, String key) {
 
         return invokers.stream().filter(invoker -> invoker.contains(key)).collect(Collectors.toList());
     }
 
+    /**
+     * 核对 {@code res.size()} 的结果，预期为 {@code filtered.size()}。
+     */
     @Test
     void testMetAffinityRoute() {
         String config = "configVersion: v3.1\n"
@@ -133,6 +151,9 @@ public class AffinityRouteTest {
         logger.info("The affinity routing condition is met and the result is routed");
     }
 
+    /**
+     * 核对 {@code res.size()} 的结果，预期为 {@code invokers.size()}。
+     */
     @Test
     void testUnMetAffinityRoute() {
         String config = "configVersion: v3.1\n"
@@ -164,6 +185,9 @@ public class AffinityRouteTest {
         logger.info("The affinity routing condition was not met and the result was not routed");
     }
 
+    /**
+     * 核对 {@code res.size()} 的结果，预期为 {@code filtered.size()}。
+     */
     @Test
     void testRatioEqualsAffinityRoute() {
         String config = "configVersion: v3.1\n"
@@ -195,6 +219,9 @@ public class AffinityRouteTest {
         logger.info("The affinity routing condition is met and the result is routed");
     }
 
+    /**
+     * 核对 {@code res.size()} 的结果，预期为 {@code invokers.size()}。
+     */
     @Test
     void testRatioNotEqualsAffinityRoute() {
         String config = "configVersion: v3.1\n"

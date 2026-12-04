@@ -28,13 +28,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.ThreadlessExecutor} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ThreadlessExecutorTest {
+    /** 测试使用的执行器。 */
     private static final ThreadlessExecutor executor;
 
     static {
         executor = new ThreadlessExecutor();
     }
 
+    /**
+     * 验证 {@code invoked.get()} 为真。
+     */
     @Test
     void test() throws InterruptedException {
         for (int i = 0; i < 10; i++) {
@@ -56,6 +64,9 @@ class ThreadlessExecutorTest {
         executor.shutdown();
     }
 
+    /**
+     * 核对 {@code hookRuns.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void shutdownRunsAcceptedTaskBeforeHookAndRejectsConcurrentSubmission() throws InterruptedException {
         ThreadlessExecutor executor = new ThreadlessExecutor();

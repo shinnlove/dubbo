@@ -39,15 +39,26 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
+/**
+ * {@link org.apache.dubbo.remoting.api.connection.MultiplexProtocolConnectionManager} 的测试。
+ * 可从 {@code testConnect} 查看测试输入和断言。
+ */
 public class MultiplexProtocolConnectionManagerTest {
+    /** 由 {@link #init} 更新的状态。 */
     private static URL url1;
 
+    /** 由 {@link #init} 更新的状态。 */
     private static URL url2;
 
+    /** 由 {@link #init} 更新的状态。 */
     private static NettyPortUnificationServer server;
 
+    /** 测试使用的连接管理器。 */
     private static ConnectionManager connectionManager;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeAll
     public static void init() throws Throwable {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -72,6 +83,9 @@ public class MultiplexProtocolConnectionManagerTest {
                 .getExtension(MultiplexProtocolConnectionManager.NAME);
     }
 
+    /**
+     * 用例结束后调用 {@code server.close}，完成测试清理。
+     */
     @AfterAll
     public static void close() {
         try {
@@ -81,6 +95,9 @@ public class MultiplexProtocolConnectionManagerTest {
         }
     }
 
+    /**
+     * 验证 {@code protocolMap.get(url1.getProtocol())} 有值。
+     */
     @Test
     public void testConnect() throws Exception {
         final AbstractConnectionClient connectionClient = connectionManager.connect(url1, new DefaultPuHandler());
@@ -92,6 +109,9 @@ public class MultiplexProtocolConnectionManagerTest {
         connectionClient.close();
     }
 
+    /**
+     * 本用例执行 {@code connectionManager.connect}。同时涉及 {@code server2.bind}。
+     */
     @Test
     public void testForEachConnection() throws Throwable {
         DefaultPuHandler handler = new DefaultPuHandler();

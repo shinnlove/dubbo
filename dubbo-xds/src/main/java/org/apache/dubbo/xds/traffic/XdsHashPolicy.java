@@ -27,11 +27,21 @@ import java.util.concurrent.ThreadLocalRandom;
 import com.google.re2j.Pattern;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.RouteAction.HashPolicy;
 
-/** gRFC A42 route hashing. Unsupported policy kinds contribute no hash. */
+/**
+ * 保存xDS 配置与流量管理所需的规则集合。
+ *
+ * gRFC A42 route hashing. Unsupported policy kinds contribute no hash.
+ */
 final class XdsHashPolicy {
+    /** 字符串常量，取值为 {@code "dubbo.xds.hash-reference-id"}。 */
     static final String REFERENCE_ID_ATTRIBUTE = "dubbo.xds.hash-reference-id";
+
+    /** 规则集合。 */
     private final List<Rule> rules = new ArrayList<>();
 
+    /**
+     * 使用{@code policies} 创建 {@code XdsHashPolicy}。
+     */
     XdsHashPolicy(List<HashPolicy> policies) {
         for (HashPolicy policy : policies) {
             switch (policy.getPolicySpecifierCase()) {
@@ -66,6 +76,12 @@ final class XdsHashPolicy {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code XdsHash64.number}。
+     *
+     * @param headers 首部集合
+     * @param referenceId 服务引用标识
+     */
     long hash(Map<String, String> headers, long referenceId) {
         Long hash = null;
         for (Rule rule : rules) {
@@ -84,12 +100,22 @@ final class XdsHashPolicy {
         return hash == null ? ThreadLocalRandom.current().nextLong() : hash;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的首部、{@code regex}、{@code substitution}。
+     */
     private static final class Rule {
+        /** 首部。 */
         final String header;
+
         final Pattern regex;
         final String substitution;
         final boolean terminal;
 
+        /**
+         * 构造时保存首部、{@code regex}、{@code substitution}。
+         *
+         * @param header 首部
+         */
         Rule(String header, Pattern regex, String substitution, boolean terminal) {
             this.header = header;
             this.regex = regex;

@@ -25,7 +25,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.qos.command.CommandContextFactory} 的测试。
+ * 可从 {@code testNewInstance} 查看测试输入和断言。
+ */
 class CommandContextFactoryTest {
+    /**
+     * 验证 {@code context.isHttp()} 为真。
+     */
     @Test
     void testNewInstance() {
         CommandContext context = CommandContextFactory.newInstance("test");

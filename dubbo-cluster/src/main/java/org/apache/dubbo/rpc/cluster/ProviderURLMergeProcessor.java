@@ -21,10 +21,15 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.Map;
 
+/**
+ * 消费端集群调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI("default")
 public interface ProviderURLMergeProcessor {
 
     /**
+     * 合并URL。
+     *
      * Merging the URL parameters of provider and consumer
      *
      * @param remoteUrl          providerUrl
@@ -33,10 +38,22 @@ public interface ProviderURLMergeProcessor {
      */
     URL mergeUrl(URL remoteUrl, Map<String, String> localParametersMap);
 
+    /**
+     * 合并本地参数集合。
+     *
+     * @param localMap 本地映射表
+     */
     default Map<String, String> mergeLocalParams(Map<String, String> localMap) {
         return localMap;
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @param providerUrl 提供者URL
+     * @param localParametersMap 本地参数集合映射表
+     * @return 条件是否成立
+     */
     default boolean accept(URL providerUrl, Map<String, String> localParametersMap) {
         return true;
     }

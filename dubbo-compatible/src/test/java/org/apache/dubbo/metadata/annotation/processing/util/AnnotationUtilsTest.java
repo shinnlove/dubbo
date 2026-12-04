@@ -48,22 +48,34 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code AnnotationUtils} 的测试。可从 {@code testGetAnnotation} 查看测试输入和断言。
+ *
  * The {@link AnnotationUtils} Test
  *
  * @since 2.7.6
  */
 class AnnotationUtilsTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private TypeElement testType;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {}
 
+    /**
+     * 将 {@code getType(TestServiceImpl.class)} 保存到字段 {@code testType}。
+     */
     @Override
     protected void beforeEach() {
         testType = getType(TestServiceImpl.class);
     }
 
+    /**
+     * 验证 {@code getAnnotation((TypeElement) null, (String) null)} 为空。
+     */
     @Test
     void testGetAnnotation() {
         AnnotationMirror serviceAnnotation = getAnnotation(testType, Service.class);
@@ -84,6 +96,9 @@ class AnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(getAnnotation((TypeElement) null, (String) null));
     }
 
+    /**
+     * 验证 {@code getAnnotations(null, Service.class.getTypeName()).isEmpty()} 为真。
+     */
     @Test
     void testGetAnnotations() {
         List<AnnotationMirror> annotations = getAnnotations(testType);
@@ -133,6 +148,9 @@ class AnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getAnnotations(null, Service.class.getTypeName()).isEmpty());
     }
 
+    /**
+     * 验证 {@code getAllAnnotations((TypeMirror) null, Service.class.getTypeName()) .isEmpty()} 为真。
+     */
     @Test
     void testGetAllAnnotations() {
 
@@ -176,6 +194,9 @@ class AnnotationUtilsTest extends AbstractAnnotationProcessingTest {
                 .isEmpty());
     }
 
+    /**
+     * 验证 {@code findAnnotation(testType.asType(), (String) null)} 为空。
+     */
     @Test
     void testFindAnnotation() {
 
@@ -224,6 +245,9 @@ class AnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         });
     }
 
+    /**
+     * 验证 {@code getAttribute(findAnnotation(testType, (Class) null), null)} 为空。
+     */
     @Test
     void testGetAttribute() {
         assertEquals(
@@ -238,12 +262,18 @@ class AnnotationUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(getAttribute(findAnnotation(testType, (Class) null), null));
     }
 
+    /**
+     * 核对 {@code getValue(pathAnnotation)} 的结果，预期为 {@code "/echo"}。
+     */
     @Test
     void testGetValue() {
         AnnotationMirror pathAnnotation = getAnnotation(getType(TestService.class), Path.class);
         assertEquals("/echo", getValue(pathAnnotation));
     }
 
+    /**
+     * 验证 {@code isAnnotationPresent(testType, "javax.ws.rs.Path")} 为真。
+     */
     @Test
     void testIsAnnotationPresent() {
         assertTrue(isAnnotationPresent(testType, "org.apache.dubbo.config.annotation.Service"));

@@ -41,6 +41,10 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@code MethodConfigCallback} 的测试。
+ * 可从 {@code testMethodAnnotationCallBack} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(
         classes = {
@@ -59,16 +63,23 @@ import static org.awaitility.Awaitility.await;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class MethodConfigCallbackTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurableApplicationContext}。 */
     @Autowired
     private ConfigurableApplicationContext context;
 
@@ -100,6 +111,9 @@ class MethodConfigCallbackTest {
             })
     private HelloService helloServiceMethodCallBack2;
 
+    /**
+     * 核对 {@code notify.getOnReturn2()} 的结果，预期为 {@code return2Builder.toString()}。
+     */
     @Test
     void testMethodAnnotationCallBack() {
         int threadCnt = Math.min(4, Runtime.getRuntime().availableProcessors());
@@ -131,9 +145,16 @@ class MethodConfigCallbackTest {
         Assertions.assertEquals(return2Builder.toString(), notify.getOnReturn2());
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code MethodCallbackConfiguration}。
+     * 可从 {@code methodCallback} 访问这个对象。
+     */
     @Configuration
     static class MethodCallbackConfiguration {
 
+        /**
+         * 新建并返回 {@code MethodCallbackImpl}。
+         */
         @Bean("methodCallback")
         public MethodCallback methodCallback() {
             return new MethodCallbackImpl();

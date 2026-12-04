@@ -40,10 +40,20 @@ import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataU
 import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataUtils.getMetadataServiceParameter;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code metadata-url} 登记到 {@link org.apache.dubbo.registry.client.ServiceInstanceCustomizer}。
+ * 所在模块负责Dubbo 配置。
+ *
  * Used to interact with non-dubbo systems, also see {@link SpringCloudMetadataServiceURLBuilder}
  */
 public class MetadataServiceURLParamsMetadataCustomizer implements ServiceInstanceCustomizer {
 
+    /**
+     * 其中解析元数据属性名称的步骤交给 {@link #resolveMetadataPropertyName}。
+     *
+     * @param serviceInstance 服务实例
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.registry.client.ServiceInstanceCustomizer#customize
+     */
     @Override
     public void customize(ServiceInstance serviceInstance, ApplicationModel applicationModel) {
         Map<String, String> metadata = serviceInstance.getMetadata();
@@ -57,6 +67,11 @@ public class MetadataServiceURLParamsMetadataCustomizer implements ServiceInstan
         metadata.put(METADATA_SERVICE_VERSION_NAME, version);
     }
 
+    /**
+     * 解析元数据服务版本。相关处理委托给 {@code MetadataServiceVersionUtils.needExportV2}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static String resolveMetadataServiceVersion(ApplicationModel applicationModel) {
         boolean needExportV2 = MetadataServiceVersionUtils.needExportV2(applicationModel);
         String version;
@@ -68,10 +83,20 @@ public class MetadataServiceURLParamsMetadataCustomizer implements ServiceInstan
         return version;
     }
 
+    /**
+     * 解析元数据属性名称。
+     *
+     * @param serviceInstance 服务实例
+     */
     private String resolveMetadataPropertyName(ServiceInstance serviceInstance) {
         return METADATA_SERVICE_URL_PARAMS_PROPERTY_NAME;
     }
 
+    /**
+     * 解析元数据属性值。相关处理委托给 {@code applicationModel.getInternalModule}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     private String resolveMetadataPropertyValue(ApplicationModel applicationModel) {
         ModuleServiceRepository serviceRepository =
                 applicationModel.getInternalModule().getServiceRepository();

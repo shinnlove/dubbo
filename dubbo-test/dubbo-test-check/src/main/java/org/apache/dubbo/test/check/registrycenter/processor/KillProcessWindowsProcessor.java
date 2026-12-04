@@ -29,12 +29,22 @@ import org.apache.commons.exec.Executor;
 import org.apache.commons.exec.PumpStreamHandler;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor} 的约定。
+ *
  * Create a {@link org.apache.dubbo.test.check.registrycenter.Processor} to kill pid on Windows OS.
  */
 public class KillProcessWindowsProcessor extends ZookeeperWindowsProcessor {
 
+    /** 记录 KillProcessWindowsProcessor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(KillProcessWindowsProcessor.class);
 
+    /**
+     * 相关处理委托给 {@code executor.setExitValues}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor#doProcess
+     */
     @Override
     protected void doProcess(ZookeeperWindowsContext context) throws DubboTestException {
         for (int clientPort : context.getClientPorts()) {

@@ -28,24 +28,37 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToLongConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToLongConverter} Test
  *
  * @since 2.7.6
  */
 class StringToLongConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToLongConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter = (StringToLongConverter) getExtensionLoader(Converter.class).getExtension("string-to-long");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, Long.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, Long.class));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NumberFormatException.class} 对应的异常。
+     */
     @Test
     void testConvert() {
         assertEquals(Long.valueOf("1"), converter.convert("1"));
@@ -55,6 +68,12 @@ class StringToLongConverterTest {
         });
     }
 
+    /**
+     * 读取扩展加载器。
+     * 结果取自 {@code ApplicationModel.defaultModel().getDefaultModule().getExtensionLoader(extClass)}。
+     *
+     * @return 扩展加载器
+     */
     private <T> ExtensionLoader<T> getExtensionLoader(Class<T> extClass) {
         return ApplicationModel.defaultModel().getDefaultModule().getExtensionLoader(extClass);
     }

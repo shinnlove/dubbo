@@ -32,8 +32,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.rpc.Constants.MOCK_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.support.MockInvoker} 的测试。
+ * 可从 {@code testParseMockValue} 查看测试输入和断言。
+ */
 class MockInvokerTest {
 
+    /**
+     * 核对 {@code MockInvoker.parseMockValue("[]")} 的结果，预期为 {@code new ArrayList<>()}。
+     */
     @Test
     void testParseMockValue() throws Exception {
         Assertions.assertNull(MockInvoker.parseMockValue("null"));
@@ -52,6 +59,9 @@ class MockInvokerTest {
         Assertions.assertEquals("foo", MockInvoker.parseMockValue("foo", new Type[] {String.class}));
     }
 
+    /**
+     * 核对 {@code mockInvoker.invoke(invocation).getObjectAttachments()} 的结果，预期为 {@code new HashMap<>()}。
+     */
     @Test
     void testInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + String.class.getName());
@@ -63,6 +73,9 @@ class MockInvokerTest {
         Assertions.assertEquals(new HashMap<>(), mockInvoker.invoke(invocation).getObjectAttachments());
     }
 
+    /**
+     * 核对 {@code mockInvoker.invoke(invocation).getObjectAttachments()} 的结果，预期为 {@code new HashMap<>()}。
+     */
     @Test
     void testGetDefaultObject() {
         // test methodA in DemoServiceAMock
@@ -85,6 +98,9 @@ class MockInvokerTest {
         Assertions.assertEquals(new HashMap<>(), mockInvoker.invoke(invocation).getObjectAttachments());
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeThrowsRpcException1() {
         URL url = URL.valueOf("remote://1.2.3.4/" + String.class.getName());
@@ -93,6 +109,9 @@ class MockInvokerTest {
         Assertions.assertThrows(RpcException.class, () -> mockInvoker.invoke(new RpcInvocation()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeThrowsRpcException2() {
         URL url = URL.valueOf("remote://1.2.3.4/" + String.class.getName());
@@ -104,6 +123,9 @@ class MockInvokerTest {
         Assertions.assertThrows(RpcException.class, () -> mockInvoker.invoke(invocation));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeThrowsRpcException3() {
         URL url = URL.valueOf("remote://1.2.3.4/" + String.class.getName());
@@ -115,12 +137,18 @@ class MockInvokerTest {
         Assertions.assertThrows(RpcException.class, () -> mockInvoker.invoke(invocation));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testGetThrowable() {
         Assertions.assertThrows(
                 RpcException.class, () -> org.apache.dubbo.rpc.support.MockInvoker.getThrowable("Exception.class"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testGetMockObject() {
         Assertions.assertEquals(
@@ -148,6 +176,9 @@ class MockInvokerTest {
                         Serializable.class));
     }
 
+    /**
+     * 核对 {@code MockInvoker.normalizeMock("return null")} 的结果，预期为 {@code "return null"}。
+     */
     @Test
     void testNormalizeMock() {
         Assertions.assertNull(MockInvoker.normalizeMock(null));

@@ -16,7 +16,11 @@
  */
 package org.apache.dubbo.common.constants;
 
+/**
+ * 框架常量使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface RemotingConstants {
 
+    /** 参数键，取值为 {@code "backup"}。 */
     String BACKUP_KEY = "backup";
 }

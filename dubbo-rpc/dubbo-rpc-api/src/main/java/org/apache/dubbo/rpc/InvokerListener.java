@@ -19,12 +19,16 @@ package org.apache.dubbo.rpc;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * RPC 调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * InvokerListener. (SPI, Singleton, ThreadSafe)
  */
 @SPI
 public interface InvokerListener {
 
     /**
+     * 实现 {@code referred} 时以调用器为输入。
+     *
      * The invoker referred
      *
      * @param invoker
@@ -34,6 +38,8 @@ public interface InvokerListener {
     void referred(Invoker<?> invoker) throws RpcException;
 
     /**
+     * 实现 {@code destroyed} 时以调用器为输入。
+     *
      * The invoker destroyed.
      *
      * @param invoker

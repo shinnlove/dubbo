@@ -49,14 +49,28 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.MergeableClusterInvoker} 的测试。
+ * 可从 {@code testGetMenuSuccessfully} 查看测试输入和断言。
+ */
 class MergeableClusterInvokerTest {
 
+    /** 测试替身，用于控制 {@code Directory} 的返回行为或验证调用。 */
     private Directory directory = mock(Directory.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker firstInvoker = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker secondInvoker = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invocation} 的返回行为或验证调用。 */
     private Invocation invocation = mock(RpcInvocation.class);
+
+    /** 测试替身，用于控制 {@code ModuleModel} 的返回行为或验证调用。 */
     private ModuleModel moduleModel = mock(ModuleModel.class);
 
+    /** 由 {@link #testGetMenuSuccessfully} 更新的状态。 */
     private MergeableClusterInvoker<MenuService> mergeableClusterInvoker;
 
     private String[] list1 = {"10", "11", "12"};
@@ -67,7 +81,10 @@ class MergeableClusterInvokerTest {
             put("2", Arrays.asList(list2));
         }
     };
+
+    /** 测试中创建并持有的 {@code Menu} 实例。 */
     private final Menu firstMenu = new Menu(firstMenuMap);
+
     private String[] list3 = {"23", "24", "25"};
     private String[] list4 = {"30", "31", "32"};
     private final Map<String, List<String>> secondMenuMap = new HashMap<String, List<String>>() {
@@ -76,10 +93,18 @@ class MergeableClusterInvokerTest {
             put("3", Arrays.asList(list4));
         }
     };
+
+    /** 测试中创建并持有的 {@code Menu} 实例。 */
     private final Menu secondMenu = new Menu(secondMenuMap);
 
+    /** 由 {@link #testGetMenuSuccessfully} 更新的状态。 */
     private URL url = URL.valueOf("test://test/" + MenuService.class.getName());
 
+    /**
+     * 相关处理委托给 {@code value.addAll}。
+     *
+     * @param first 首项
+     */
     static void merge(Map<String, List<String>> first, Map<String, List<String>> second) {
         for (Map.Entry<String, List<String>> entry : second.entrySet()) {
             List<String> value = first.get(entry.getKey());
@@ -91,6 +116,9 @@ class MergeableClusterInvokerTest {
         }
     }
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
 
@@ -100,6 +128,9 @@ class MergeableClusterInvokerTest {
         invocation = mock(RpcInvocation.class);
     }
 
+    /**
+     * 核对 {@code menu.getMenus().keySet()} 的结果，预期为 {@code expected.keySet()}。
+     */
     @Test
     void testGetMenuSuccessfully() {
 
@@ -173,6 +204,9 @@ class MergeableClusterInvokerTest {
         }
     }
 
+    /**
+     * 验证 {@code result.getValue()} 为空。
+     */
     @Test
     void testAddMenu() {
 
@@ -218,6 +252,9 @@ class MergeableClusterInvokerTest {
         Assertions.assertNull(result.getValue());
     }
 
+    /**
+     * 验证 {@code result.getValue()} 为空。
+     */
     @Test
     void testAddMenu1() {
 
@@ -284,6 +321,9 @@ class MergeableClusterInvokerTest {
         Assertions.assertNull(result.getValue());
     }
 
+    /**
+     * 本用例执行 {@code invocation.getInvoker}。同时涉及 {@code invocation.getMethodName}。
+     */
     @Test
     void testInvokerToNoInvokerAvailableException() {
         String menu = "first";
@@ -339,6 +379,8 @@ class MergeableClusterInvokerTest {
     }
 
     /**
+     * 本用例执行 {@code invocation.getInvoker}。同时涉及 {@code invocation.getMethodName}。
+     *
      * test when network exception
      */
     @Test
@@ -393,6 +435,9 @@ class MergeableClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invocation.getInvoker}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testGetMenuResultHasException() {
 
@@ -439,6 +484,9 @@ class MergeableClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invocation.getInvoker}。同时涉及 {@code url.addParameter}。
+     */
     @Test
     void testGetMenuWithMergerDefault() {
 
@@ -504,6 +552,9 @@ class MergeableClusterInvokerTest {
         }
     }
 
+    /**
+     * 验证 {@code secondInvoker.isAvailable()} 为假。
+     */
     @Test
     void testDestroy() {
         given(invocation.getMethodName()).willReturn("getMenu");

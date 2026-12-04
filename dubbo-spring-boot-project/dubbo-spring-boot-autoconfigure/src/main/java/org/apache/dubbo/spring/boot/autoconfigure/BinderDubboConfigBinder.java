@@ -36,6 +36,9 @@ import static java.util.Arrays.asList;
 import static org.springframework.boot.context.properties.source.ConfigurationPropertySources.from;
 
 /**
+ * Spring Boot 集成中的 {@code BinderDubboConfigBinder}。
+ * 承接 {@link org.apache.dubbo.config.spring.context.config.ConfigurationBeanBinder} 的约定。
+ *
  * Spring Boot Relaxed {@link DubboConfigBinder} implementation
  * see org.springframework.boot.context.properties.ConfigurationPropertiesBinder
  *
@@ -43,6 +46,13 @@ import static org.springframework.boot.context.properties.source.ConfigurationPr
  */
 class BinderDubboConfigBinder implements ConfigurationBeanBinder {
 
+    /**
+     * 内部调用 {@link #getBindHandler}。
+     *
+     * @param configurationProperties 配置属性集合
+     * @param configurationBean 配置Bean对象
+     * @see org.apache.dubbo.config.spring.context.config.ConfigurationBeanBinder#bind
+     */
     @Override
     public void bind(
             Map<String, Object> configurationProperties,
@@ -69,6 +79,9 @@ class BinderDubboConfigBinder implements ConfigurationBeanBinder {
         binder.bind("", bindable, bindHandler);
     }
 
+    /**
+     * 返回路径中使用 {@code handler} 作为结果。
+     */
     private BindHandler getBindHandler(boolean ignoreUnknownFields, boolean ignoreInvalidFields) {
         BindHandler handler = BindHandler.DEFAULT;
         if (ignoreInvalidFields) {

@@ -24,8 +24,20 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.web.servlet.HandlerInterceptor;
 
+/**
+ * Spring Boot 集成中的 {@code DubboTagHeaderOrParameterInterceptor}。
+ * 承接 {@code HandlerInterceptor} 的约定。
+ */
 public class DubboTagHeaderOrParameterInterceptor implements HandlerInterceptor {
 
+    /**
+     * 相关处理委托给 {@code request.getHeader}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @param handler 处理器
+     * @return 条件是否成立
+     */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
@@ -39,6 +51,14 @@ public class DubboTagHeaderOrParameterInterceptor implements HandlerInterceptor 
         return true;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code RpcContext.getClientAttachment().removeAttachment(CommonConstants.TAG_KEY)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @param handler 处理器
+     */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
             throws Exception {

@@ -19,16 +19,30 @@ package org.apache.dubbo.metrics.report;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
 /**
+ * 运行指标采集中的工厂。
+ * 承接 {@link org.apache.dubbo.metrics.report.MetricsReporterFactory} 的约定。
+ *
  * AbstractMetricsReporterFactory.
  */
 public abstract class AbstractMetricsReporterFactory implements MetricsReporterFactory {
 
+    /** 应用作用域模型。保存 {@link #getApplicationModel} 返回的值。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public AbstractMetricsReporterFactory(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     protected ApplicationModel getApplicationModel() {
         return applicationModel;
     }

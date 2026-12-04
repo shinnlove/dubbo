@@ -18,7 +18,13 @@ package org.apache.dubbo.config.utils;
 
 import org.apache.dubbo.common.serialization.PreferSerializationProvider;
 
+/**
+ * 测试使用的 {@code TestPreferSerializationProvider}，以 {@link org.apache.dubbo.common.serialization.PreferSerializationProvider} 作为协作契约。
+ */
 public class TestPreferSerializationProvider implements PreferSerializationProvider {
+    /**
+     * 该实现固定返回 {@code "fastjson2,hessian2"}。
+     */
     @Override
     public String getPreferSerialization() {
         return "fastjson2,hessian2";

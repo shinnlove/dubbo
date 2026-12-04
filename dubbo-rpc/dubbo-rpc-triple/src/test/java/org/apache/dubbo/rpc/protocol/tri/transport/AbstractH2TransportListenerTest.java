@@ -27,8 +27,15 @@ import org.junit.jupiter.api.Test;
 
 import static io.netty.handler.codec.http.HttpScheme.HTTPS;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.transport.AbstractH2TransportListener} 的测试。
+ * 可从 {@code headersToMap} 查看测试输入和断言。
+ */
 class AbstractH2TransportListenerTest {
 
+    /**
+     * 核对 {@code map.size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void headersToMap() {
         AbstractH2TransportListener listener = new AbstractH2TransportListener() {

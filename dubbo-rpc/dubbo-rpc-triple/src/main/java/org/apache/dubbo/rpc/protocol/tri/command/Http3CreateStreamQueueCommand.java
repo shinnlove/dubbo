@@ -26,12 +26,23 @@ import io.netty.handler.codec.http3.Http3;
 import io.netty.handler.codec.quic.QuicChannel;
 import io.netty.handler.codec.quic.QuicStreamChannel;
 
+/**
+ * Triple 协议调用中的 {@code Http3CreateStreamQueueCommand}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand} 的约定。
+ * 主要处理入口为 {@code create}。
+ */
 public class Http3CreateStreamQueueCommand extends QueuedCommand {
 
     private final ChannelInitializer<QuicStreamChannel> initializer;
 
+    /** 流通道异步结果。 */
     private final TripleStreamChannelFuture streamChannelFuture;
 
+    /**
+     * 构造时保存{@code initializer}、流通道异步结果。
+     *
+     * @param future 异步结果
+     */
     private Http3CreateStreamQueueCommand(
             ChannelInitializer<QuicStreamChannel> initializer, TripleStreamChannelFuture future) {
         this.initializer = initializer;
@@ -40,14 +51,32 @@ public class Http3CreateStreamQueueCommand extends QueuedCommand {
         this.channel(future.getParentChannel());
     }
 
+    /**
+     * 新建并返回 {@code Http3CreateStreamQueueCommand}。
+     *
+     * @param future 异步结果
+     */
     public static Http3CreateStreamQueueCommand create(
             ChannelInitializer<QuicStreamChannel> initializer, TripleStreamChannelFuture future) {
         return new Http3CreateStreamQueueCommand(initializer, future);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#doSend
+     */
     @Override
     public void doSend(ChannelHandlerContext ctx, ChannelPromise promise) {}
 
+    /**
+     * 相关处理委托给 {@code Http3.newRequestStream}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#run
+     */
     @Override
     public void run(Channel channel) {
         Http3.newRequestStream((QuicChannel) channel, initializer).addListener(future -> {

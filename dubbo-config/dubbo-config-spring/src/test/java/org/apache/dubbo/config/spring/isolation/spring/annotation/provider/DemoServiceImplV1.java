@@ -20,14 +20,25 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.apache.dubbo.config.spring.api.Box;
 import org.apache.dubbo.config.spring.api.DemoService;
 
+/**
+ * 测试使用的 {@code DemoServiceImplV1}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ */
 @DubboService(executor = "executor-demo-service", version = "1.0.0", group = "Group1")
 public class DemoServiceImplV1 implements DemoService {
 
+    /**
+     * 该实现固定返回 {@code "server name"}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayName(String name) {
         return "server name";
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Box getBox() {
         return null;

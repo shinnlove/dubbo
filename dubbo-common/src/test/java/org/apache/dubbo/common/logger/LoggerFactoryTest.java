@@ -26,7 +26,14 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.logger.LoggerFactory} 的测试。
+ * 可从 {@code testLoggerLevel} 查看测试输入和断言。
+ */
 class LoggerFactoryTest {
+    /**
+     * 本用例执行 {@code LoggerFactory.getLevel}。同时涉及 {@code LoggerFactory.setLevel}。
+     */
     @Test
     void testLoggerLevel() {
         LoggerFactory.setLevel(Level.INFO);
@@ -35,6 +42,10 @@ class LoggerFactoryTest {
         assertThat(level, is(Level.INFO));
     }
 
+    /**
+     * 本用例执行 {@code LoggerFactory.getFile}。
+     * 同时涉及 {@code LoggerFactory.setLoggerAdapter}。
+     */
     @Test
     void testGetLogFile() {
         LoggerFactory.setLoggerAdapter(FrameworkModel.defaultModel(), "slf4j");
@@ -43,6 +54,9 @@ class LoggerFactoryTest {
         assertThat(file, is(nullValue()));
     }
 
+    /**
+     * 本用例执行 {@code LoggerFactory.getLevel}。同时涉及 {@code Level.values}。
+     */
     @Test
     void testAllLogLevel() {
         for (Level targetLevel : Level.values()) {
@@ -53,6 +67,9 @@ class LoggerFactoryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code this.getClass}。同时涉及 {@code LoggerFactory.getLogger}。
+     */
     @Test
     void testGetLogger() {
         Logger logger1 = LoggerFactory.getLogger(this.getClass());
@@ -61,6 +78,9 @@ class LoggerFactoryTest {
         assertThat(logger1, is(logger2));
     }
 
+    /**
+     * 本用例执行 {@code this.getClass}。同时涉及 {@code LoggerFactory.getLogger}。
+     */
     @Test
     void shouldReturnSameLogger() {
         Logger logger1 = LoggerFactory.getLogger(this.getClass().getName());
@@ -69,6 +89,10 @@ class LoggerFactoryTest {
         assertThat(logger1, is(logger2));
     }
 
+    /**
+     * 本用例执行 {@code this.getClass}。
+     * 同时涉及 {@code LoggerFactory.getErrorTypeAwareLogger}。
+     */
     @Test
     void shouldReturnSameErrorTypeAwareLogger() {
         ErrorTypeAwareLogger logger1 =

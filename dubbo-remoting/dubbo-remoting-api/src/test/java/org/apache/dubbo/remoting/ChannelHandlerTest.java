@@ -31,14 +31,22 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_UNDEFINED_ARGUMENT;
 
 /**
+ * {@code ChannelHandler} 的测试。可从 {@code testClient} 查看测试输入和断言。
+ *
  * ChannelHandlerTest
  * <p>
  * mvn clean test -Dtest=*PerformanceClientTest -Dserver=10.20.153.187:9911
  */
 class ChannelHandlerTest {
 
+    /** 记录 ChannelHandlerTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ChannelHandlerTest.class);
 
+    /**
+     * 初始化客户端。相关处理委托给 {@code Exchangers.connect}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static ExchangeClient initClient(String url) {
         // Create client and build connection
         ExchangeClient exchangeClient = null;
@@ -72,12 +80,21 @@ class ChannelHandlerTest {
         return exchangeClient;
     }
 
+    /**
+     * 关闭客户端。执行期间关闭 {@code client}。
+     *
+     * @param client 客户端
+     */
     public static void closeClient(ExchangeClient client) {
         if (client.isConnected()) {
             client.close();
         }
     }
 
+    /**
+     * 本用例执行 {@code PerformanceUtils.getIntProperty}。
+     * 同时涉及 {@code PerformanceUtils.getProperty}。
+     */
     @Test
     void testClient() throws Throwable {
         // read server info from property
@@ -100,10 +117,16 @@ class ChannelHandlerTest {
         closeClient(exchangeClient);
     }
 
+    /**
+     * 测试使用的 {@code PeformanceTestHandler}，以 {@link org.apache.dubbo.remoting.exchange.support.ExchangeHandlerAdapter} 作为协作契约。
+     */
     static class PeformanceTestHandler extends ExchangeHandlerAdapter {
+        /** 测试使用的URL。 */
         String url = "";
 
         /**
+         * 构造时保存URL。
+         *
          * @param url
          */
         public PeformanceTestHandler(String url) {
@@ -124,6 +147,12 @@ class ChannelHandlerTest {
 
         /* (non-Javadoc)
          * @see org.apache.dubbo.remoting.transport.support.ChannelHandlerAdapter#caught(org.apache.dubbo.remoting.Channel, java.lang.Throwable)
+         */
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param channel 通道
+         * @param exception 异常
          */
         @Override
         public void caught(Channel channel, Throwable exception) throws RemotingException {}

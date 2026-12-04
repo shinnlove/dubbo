@@ -27,13 +27,28 @@ import java.util.stream.Collectors;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_RULE_PARSING;
 import static org.apache.dubbo.rpc.cluster.Constants.RULE_VERSION_V30;
 
+/**
+ * 保存消费者的候选地址路由所需的名称、匹配、地址集合。相关操作从 {@code parseFromMap} 进入。
+ */
 public class Tag {
+    /** 记录 Tag 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(Tag.class);
 
+    /** 名称。由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
+
+    /** 匹配。由 {@link #setMatch} 更新，{@link #getMatch} 读取。 */
     private List<ParamMatch> match;
+
+    /** 地址集合。由 {@link #setAddresses} 更新，{@link #getAddresses} 读取。 */
     private List<String> addresses;
 
+    /**
+     * 相关处理委托给 {@code tag.setName}。
+     *
+     * @param map 映射表
+     * @param version 版本
+     */
     @SuppressWarnings("unchecked")
     public static Tag parseFromMap(Map<String, Object> map, String version) {
         Tag tag = new Tag();
@@ -75,26 +90,56 @@ public class Tag {
         return tag;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 读取地址集合。
+     *
+     * @return 地址集合
+     */
     public List<String> getAddresses() {
         return addresses;
     }
 
+    /**
+     * 设置地址集合。
+     *
+     * @param addresses 地址集合
+     */
     public void setAddresses(List<String> addresses) {
         this.addresses = addresses;
     }
 
+    /**
+     * 读取匹配。
+     *
+     * @return 匹配
+     */
     public List<ParamMatch> getMatch() {
         return match;
     }
 
+    /**
+     * 设置匹配。
+     *
+     * @param match 匹配
+     */
     public void setMatch(List<ParamMatch> match) {
         this.match = match;
     }

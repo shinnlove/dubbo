@@ -25,12 +25,17 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code Wrapper} 的测试。可从 {@code testWrapper} 查看测试输入和断言。
+ *
  * {@link org.apache.dubbo.common.extension.Wrapper} Test
  *
  * @since 2.7.5
  */
 class WrapperTest {
 
+    /**
+     * 验证 {@code demoWrapper2 instanceof DemoWrapper2} 为真。
+     */
     @Test
     void testWrapper() {
         Demo demoWrapper = ExtensionLoader.getExtensionLoader(Demo.class).getExtension("demo");

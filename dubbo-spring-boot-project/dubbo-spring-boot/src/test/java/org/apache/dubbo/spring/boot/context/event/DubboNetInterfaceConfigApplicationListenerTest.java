@@ -36,6 +36,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DU
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.context.event.DubboNetInterfaceConfigApplicationListener} 的测试。
+ * 可从 {@code testOnApplicationEvent} 查看测试输入和断言。
+ *
  * @since 3.3
  */
 public class DubboNetInterfaceConfigApplicationListenerTest {
@@ -44,6 +47,9 @@ public class DubboNetInterfaceConfigApplicationListenerTest {
 
     private static final String IGNORED_NETWORK_INTERFACE_NAME = "eth1";
 
+    /**
+     * 核对 {@code ignoredNetworkInterface} 的结果，预期为 {@code IGNORED_NETWORK_INTERFACE_NAME}。
+     */
     @Test
     public void testOnApplicationEvent() {
 
@@ -61,9 +67,15 @@ public class DubboNetInterfaceConfigApplicationListenerTest {
         assertEquals(IGNORED_NETWORK_INTERFACE_NAME, ignoredNetworkInterface);
     }
 
+    /**
+     * 测试使用的 {@code NetworkInterfaceApplicationListener}，以 {@code ApplicationListener} 作为协作契约。
+     */
     static class NetworkInterfaceApplicationListener
             implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
 
+        /**
+         * 处理应用事件。通过 {@code map} 记录键值映射。
+         */
         @Override
         public void onApplicationEvent(ApplicationEnvironmentPreparedEvent applicationEnvironmentPreparedEvent) {
             ConfigurableEnvironment environment = applicationEnvironmentPreparedEvent.getEnvironment();

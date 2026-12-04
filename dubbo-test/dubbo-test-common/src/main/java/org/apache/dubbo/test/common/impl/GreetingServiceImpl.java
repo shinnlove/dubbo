@@ -18,7 +18,16 @@ package org.apache.dubbo.test.common.impl;
 
 import org.apache.dubbo.test.common.api.GreetingService;
 
+/**
+ * 测试基础设施中的 {@code GreetingServiceImpl}。
+ * 承接 {@link org.apache.dubbo.test.common.api.GreetingService} 的约定。
+ */
 public class GreetingServiceImpl implements GreetingService {
+    /**
+     * 该实现固定返回 {@code "Greetings!"}。
+     *
+     * @see org.apache.dubbo.test.common.api.GreetingService#hello
+     */
     @Override
     public String hello() {
         return "Greetings!";

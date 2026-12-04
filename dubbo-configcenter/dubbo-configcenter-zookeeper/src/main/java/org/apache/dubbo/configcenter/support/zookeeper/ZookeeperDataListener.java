@@ -32,16 +32,36 @@ import java.util.concurrent.CopyOnWriteArraySet;
 import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
 
 /**
+ * Dubbo 配置中的监听器。
+ * 承接 {@link org.apache.dubbo.remoting.zookeeper.curator5.DataListener} 的约定。
+ *
  * one path has multi configurationListeners
  */
 public class ZookeeperDataListener implements DataListener {
 
+    /** 路径。 */
     private String path;
+
+    /** 键。 */
     private String key;
+
+    /** 分组。 */
     private String group;
+
+    /** 监听器集合。保存 {@link #getListeners} 返回的值。 */
     private Set<ConfigurationListener> listeners;
+
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存路径、键、分组。
+     *
+     * @param path 路径
+     * @param key 键
+     * @param group 分组
+     * @param applicationModel 应用作用域模型
+     */
     public ZookeeperDataListener(String path, String key, String group, ApplicationModel applicationModel) {
         this.path = path;
         this.key = key;
@@ -50,18 +70,42 @@ public class ZookeeperDataListener implements DataListener {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 添加监听器。具体调用 {@code listeners.add(configurationListener)}。
+     *
+     * @param configurationListener 配置监听器
+     */
     public void addListener(ConfigurationListener configurationListener) {
         listeners.add(configurationListener);
     }
 
+    /**
+     * 移除监听器。具体调用 {@code listeners.remove(configurationListener)}。
+     *
+     * @param configurationListener 配置监听器
+     */
     public void removeListener(ConfigurationListener configurationListener) {
         listeners.remove(configurationListener);
     }
 
+    /**
+     * 读取监听器集合。
+     *
+     * @return 监听器集合
+     */
     public Set<ConfigurationListener> getListeners() {
         return listeners;
     }
 
+    /**
+     * {@code !this.path.equals(path)} 成立时直接结束处理。
+     * 相关处理委托给 {@code MetricsEventBus.publish}。
+     *
+     * @param path 路径
+     * @param value 值
+     * @param eventType 事件类型
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.DataListener#dataChanged
+     */
     @Override
     public void dataChanged(String path, Object value, EventType eventType) {
         if (!this.path.equals(path)) {

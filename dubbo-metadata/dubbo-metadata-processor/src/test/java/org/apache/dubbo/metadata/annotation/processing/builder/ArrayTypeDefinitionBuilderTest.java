@@ -38,26 +38,39 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.ArrayTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link ArrayTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class ArrayTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private ArrayTypeDefinitionBuilder builder;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private TypeElement testType;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement integersField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement stringsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement primitiveTypeModelsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement modelsField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement colorsField;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(ArrayTypeModel.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(ArrayTypeModel.class);
@@ -74,6 +87,9 @@ class ArrayTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
         colorsField = findField(testType, "colors");
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, colorsField.asType())} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(builder.accept(processingEnv, integersField.asType()));
@@ -120,6 +136,9 @@ class ArrayTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
                 });
     }
 
+    /**
+     * 相关处理委托给 {@code TypeDefinitionBuilder.build}。
+     */
     static void buildAndAssertTypeDefinition(
             ProcessingEnvironment processingEnv,
             VariableElement field,

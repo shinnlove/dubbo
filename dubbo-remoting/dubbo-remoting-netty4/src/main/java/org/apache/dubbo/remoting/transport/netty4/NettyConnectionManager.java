@@ -24,9 +24,21 @@ import org.apache.dubbo.remoting.api.connection.ConnectionManager;
 
 import java.util.function.Consumer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code netty4} 登记到 {@link org.apache.dubbo.remoting.api.connection.ConnectionManager}。
+ * 所在模块负责Netty 4 传输。
+ */
 public class NettyConnectionManager implements ConnectionManager {
+    /** 字符串常量，取值为 {@code "netty4"}。 */
     public static final String NAME = "netty4";
 
+    /**
+     * 返回路径中使用 {@code new NettyConnectionClient(url, handler)} 作为结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.api.connection.ConnectionManager#connect
+     */
     @Override
     public AbstractConnectionClient connect(URL url, ChannelHandler handler) {
         try {
@@ -36,6 +48,12 @@ public class NettyConnectionManager implements ConnectionManager {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param connectionConsumer 连接消费者
+     * @see org.apache.dubbo.remoting.api.connection.ConnectionManager#forEachConnection
+     */
     @Override
     public void forEachConnection(Consumer<AbstractConnectionClient> connectionConsumer) {
         // Do nothing.

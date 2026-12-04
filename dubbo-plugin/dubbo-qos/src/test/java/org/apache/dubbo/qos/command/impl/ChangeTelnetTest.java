@@ -39,24 +39,45 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.ChangeTelnet} 的测试。
+ * 可从 {@code testChangeSimpleName} 查看测试输入和断言。
+ */
 class ChangeTelnetTest {
+    /** 测试中创建并持有的 {@code DefaultAttributeMap} 实例。 */
     private final DefaultAttributeMap defaultAttributeMap = new DefaultAttributeMap();
+
+    /** 由 {@link #beforeEach} 更新的状态。 */
     private BaseCommand change;
 
+    /** 由 {@link #beforeEach} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #beforeEach} 更新的状态。 */
     private CommandContext mockCommandContext;
+
+    /** 由 {@link #beforeEach} 更新的状态。 */
     private Invoker<DemoService> mockInvoker;
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @SuppressWarnings("unchecked")
     @BeforeEach
     public void beforeEach() {
@@ -74,12 +95,19 @@ class ChangeTelnetTest {
         given(mockInvoker.getUrl()).willReturn(URL.valueOf("dubbo://127.0.0.1:20884/demo?group=g&version=1.0.0"));
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         FrameworkModel.destroyAll();
         reset(mockCommandContext, mockChannel, mockInvoker);
     }
 
+    /**
+     * 本用例执行 {@code change.execute}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testChangeSimpleName() {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -89,6 +117,10 @@ class ChangeTelnetTest {
         assertEquals("Used the DemoService as default.\r\nYou can cancel default service by command: cd /", result);
     }
 
+    /**
+     * 本用例执行 {@code change.execute}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testChangeName() {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -101,6 +133,9 @@ class ChangeTelnetTest {
                 result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Used the demo as default.\r\nYou can cancel default service by command: cd /"}。
+     */
     @Test
     void testChangePath() {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -110,6 +145,10 @@ class ChangeTelnetTest {
         assertEquals("Used the demo as default.\r\nYou can cancel default service by command: cd /", result);
     }
 
+    /**
+     * 本用例执行 {@code change.execute}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testChangeServiceKey() {
         ExtensionLoader.getExtensionLoader(Protocol.class)
@@ -119,24 +158,36 @@ class ChangeTelnetTest {
         assertEquals("Used the g/demo:1.0.0 as default.\r\nYou can cancel default service by command: cd /", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Please input service name, eg: \r\ncd XxxService\r\ncd com.xxx.XxxService"}。
+     */
     @Test
     void testChangeMessageNull() {
         String result = change.execute(mockCommandContext, null);
         assertEquals("Please input service name, eg: \r\ncd XxxService\r\ncd com.xxx.XxxService", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "No such service demo"}。
+     */
     @Test
     void testChangeServiceNotExport() {
         String result = change.execute(mockCommandContext, new String[] {"demo"});
         assertEquals("No such service demo", result);
     }
 
+    /**
+     * 本用例执行 {@code change.execute}。
+     */
     @Test
     void testChangeCancel() {
         String result = change.execute(mockCommandContext, new String[] {".."});
         assertEquals("Cancelled default service org.apache.dubbo.rpc.protocol.dubbo.support.DemoService.", result);
     }
 
+    /**
+     * 本用例执行 {@code change.execute}。
+     */
     @Test
     void testChangeCancel2() {
         String result = change.execute(mockCommandContext, new String[] {"/"});

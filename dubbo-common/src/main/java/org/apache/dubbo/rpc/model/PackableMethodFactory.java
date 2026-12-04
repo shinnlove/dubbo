@@ -20,8 +20,18 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 服务运行时模型的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface PackableMethodFactory {
 
+    /**
+     * 实现 {@code create} 时以方法描述符、URL为输入，返回 {@code PackableMethod} 类型的结果。
+     *
+     * @param methodDescriptor 方法描述符
+     * @param url 本次操作使用的 URL
+     * @param contentType 内容类型
+     */
     PackableMethod create(MethodDescriptor methodDescriptor, URL url, String contentType);
 }

@@ -34,6 +34,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@code LocalCall} 的测试。可从 {@code testLocalCall} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(
         locations = {
@@ -43,6 +46,9 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 class LocalCallTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
@@ -51,19 +57,27 @@ class LocalCallTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService helloService;
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     // @Qualifier("localHelloService")
     private HelloService localHelloService;
 
+    /**
+     * 核对 {@code originResult} 的结果，预期为 {@code "Hello world, response from provider: null"}。
+     */
     @Test
     void testLocalCall() {
         // see also: org.apache.dubbo.rpc.protocol.injvm.InjvmInvoker.doInvoke

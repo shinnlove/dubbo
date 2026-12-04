@@ -20,17 +20,31 @@ import static java.lang.Boolean.valueOf;
 import static org.apache.dubbo.common.utils.StringUtils.isNotEmpty;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-boolean} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ *
  * The class to convert {@link String} to {@link Boolean}
  *
  * @since 2.7.6
  */
 public class StringToBooleanConverter implements StringConverter<Boolean> {
 
+    /**
+     * 检查当前状态。判定条件为 {@code isNotEmpty(source) ? valueOf(source) : null}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public Boolean convert(String source) {
         return isNotEmpty(source) ? valueOf(source) : null;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return NORMAL_PRIORITY + 5;

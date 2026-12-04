@@ -21,10 +21,20 @@ import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
+/**
+ * Spring Boot 集成中的 {@code SpringBoot3Condition}。承接 {@code Condition} 的约定。
+ */
 public class SpringBoot3Condition implements Condition {
 
     public static boolean IS_SPRING_BOOT_3 = SpringBootVersion.getVersion().charAt(0) >= '3';
 
+    /**
+     * 返回字段 {@code IS_SPRING_BOOT_3}。
+     *
+     * @param context 上下文
+     * @param metadata 元数据
+     * @return 条件是否成立
+     */
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         return IS_SPRING_BOOT_3;

@@ -51,8 +51,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.core.annotation.AnnotationAttributes;
 
+/**
+ * {@code ReferenceKey} 的测试。可从 {@code testReferenceKey} 查看测试输入和断言。
+ */
 class ReferenceKeyTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     protected void setUp() {
         DubboBootstrap.reset();
@@ -61,12 +67,18 @@ class ReferenceKeyTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 核对 {@code helloServiceWithArgument2} 的结果，预期为 {@code helloServiceWithArgument1}。
+     */
     @Test
     void testReferenceKey() throws Exception {
 
@@ -116,6 +128,9 @@ class ReferenceKeyTest {
         Assertions.assertEquals(helloServiceWithArgument1, helloServiceWithArgument2);
     }
 
+    /**
+     * 核对 {@code referenceBeanMap.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testConfig() {
 
@@ -130,6 +145,9 @@ class ReferenceKeyTest {
                 referenceBeanMap.get("&demoService").getKey());
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     @Disabled("support multi reference config")
     public void testConfig2() {
@@ -151,6 +169,9 @@ class ReferenceKeyTest {
         }
     }
 
+    /**
+     * 核对 {@code consumerConfiguration3.helloService} 的结果，预期为 {@code consumerConfiguration3.demoService}。
+     */
     @Test
     void testConfig3() {
         AnnotationConfigApplicationContext context =
@@ -164,6 +185,9 @@ class ReferenceKeyTest {
         Assertions.assertEquals(consumerConfiguration3.demoService, consumerConfiguration3.helloService);
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     void testConfig4() {
         AnnotationConfigApplicationContext context = null;
@@ -182,6 +206,9 @@ class ReferenceKeyTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     void testConfig5() {
         try {
@@ -195,6 +222,9 @@ class ReferenceKeyTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     void testConfig6() {
         try {
@@ -212,6 +242,9 @@ class ReferenceKeyTest {
         }
     }
 
+    /**
+     * 核对 {@code ((String[]) attributes3.get("providedBy"))[0]} 的结果，预期为 {@code "provided-demo-service-interface"}。
+     */
     @Test
     void testConfig7() throws Exception {
         String fieldName1 = "providedByDemoService1";
@@ -237,12 +270,21 @@ class ReferenceKeyTest {
         Assertions.assertEquals("provided-demo-service-interface", ((String[]) attributes3.get("providedBy"))[0]);
     }
 
+    /**
+     * 相关处理委托给 {@code ex.printStackTrace}。
+     */
     private String getStackTrace(Throwable ex) {
         StringWriter stringWriter = new StringWriter();
         ex.printStackTrace(new PrintWriter(stringWriter));
         return stringWriter.toString();
     }
 
+    /**
+     * 读取服务引用键。相关处理委托给 {@code ReferenceConfiguration.class.getDeclaredField}。
+     *
+     * @param fieldName 字段名称
+     * @return 服务引用键
+     */
     private String getReferenceKey(String fieldName) throws NoSuchFieldException {
         Field field = ReferenceConfiguration.class.getDeclaredField(fieldName);
         AnnotationAttributes attributes =
@@ -251,6 +293,12 @@ class ReferenceKeyTest {
         return ReferenceBeanSupport.generateReferenceKey(attributes, null);
     }
 
+    /**
+     * 读取服务引用属性集合。相关处理委托给 {@code ConsumerConfiguration7.class.getDeclaredField}。
+     *
+     * @param fieldName 字段名称
+     * @return 服务引用属性集合
+     */
     private Map<String, Object> getReferenceAttributes(String fieldName) throws NoSuchFieldException {
         Field field = ConsumerConfiguration7.class.getDeclaredField(fieldName);
         AnnotationAttributes attributes =
@@ -259,6 +307,9 @@ class ReferenceKeyTest {
         return attributes;
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ReferenceConfiguration}。
+     */
     static class ReferenceConfiguration {
         @DubboReference(methods = @Method(name = "sayHello", timeout = 100, retries = 0))
         private HelloService helloService;
@@ -351,6 +402,9 @@ class ReferenceKeyTest {
         private HelloService helloServiceWithArgument2;
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     */
     @Configuration
     @ImportResource({
         "classpath:/org/apache/dubbo/config/spring/init-reference-keys.xml",
@@ -414,6 +468,7 @@ class ReferenceKeyTest {
                 url = "dubbo://127.0.0.1:20813")
         private HelloService demoService;
 
+        /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
         @Autowired
         private HelloService helloService;
     }
@@ -426,6 +481,9 @@ class ReferenceKeyTest {
     static class ConsumerConfiguration4 {
 
         // not reference bean: same bean name and type
+        /**
+         * 新建并返回 {@code DemoServiceImpl}。
+         */
         @Bean
         public DemoService demoService() {
             return new DemoServiceImpl();
@@ -440,6 +498,9 @@ class ReferenceKeyTest {
     static class ConsumerConfiguration5 {
 
         // not reference bean: same bean name but difference type
+        /**
+         * 新建并返回 {@code HelloServiceImpl}。
+         */
         @Bean
         public HelloService demoService() {
             return new HelloServiceImpl();

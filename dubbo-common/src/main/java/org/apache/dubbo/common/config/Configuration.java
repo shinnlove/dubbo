@@ -25,13 +25,18 @@ import static org.apache.dubbo.common.config.ConfigurationUtils.isEmptyValue;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_PROPERTY_TYPE_MISMATCH;
 
 /**
+ * Dubbo 配置的接口。实现者通过 {@code convert} 参与处理。
+ *
  * Configuration interface, to fetch the value for the specified key.
  */
 public interface Configuration {
 
+    /** 接口级别日志记录器。 */
     ErrorTypeAwareLogger interfaceLevelLogger = LoggerFactory.getErrorTypeAwareLogger(Configuration.class);
 
     /**
+     * 读取字符串。结果取自 {@code convert(String.class, key, null)}。
+     *
      * Get a string associated with the given configuration key.
      *
      * @param key The configuration key.
@@ -42,6 +47,8 @@ public interface Configuration {
     }
 
     /**
+     * 读取字符串。结果取自 {@code convert(String.class, key, defaultValue)}。
+     *
      * Get a string associated with the given configuration key.
      * If the key doesn't map to an existing object, the default value
      * is returned.
@@ -55,6 +62,12 @@ public interface Configuration {
         return convert(String.class, key, defaultValue);
     }
 
+    /**
+     * 读取整数。{@code i}有值时返回 {@code i}。
+     *
+     * @param key 键
+     * @return 整数
+     */
     default int getInt(String key) {
         Integer i = this.getInteger(key, null);
         if (i != null) {
@@ -64,11 +77,24 @@ public interface Configuration {
         }
     }
 
+    /**
+     * 读取整数。内部调用 {@link #getInteger}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 整数
+     */
     default int getInt(String key, int defaultValue) {
         Integer i = this.getInteger(key, null);
         return i == null ? defaultValue : i;
     }
 
+    /**
+     * 内部调用 {@link #convert}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     */
     default Integer getInteger(String key, Integer defaultValue) {
         try {
             return convert(Integer.class, key, defaultValue);
@@ -85,6 +111,12 @@ public interface Configuration {
         }
     }
 
+    /**
+     * 读取布尔值。{@code b}有值时返回 {@code b}。
+     *
+     * @param key 键
+     * @return 布尔值
+     */
     default boolean getBoolean(String key) {
         Boolean b = this.getBoolean(key, null);
         if (b != null) {
@@ -94,10 +126,24 @@ public interface Configuration {
         }
     }
 
+    /**
+     * 读取布尔值。判定条件为 {@code this.getBoolean(key, toBooleanObject(defaultValue))}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 布尔值
+     */
     default boolean getBoolean(String key, boolean defaultValue) {
         return this.getBoolean(key, toBooleanObject(defaultValue));
     }
 
+    /**
+     * 读取布尔值。内部调用 {@link #convert}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 布尔值
+     */
     default Boolean getBoolean(String key, Boolean defaultValue) {
         try {
             return convert(Boolean.class, key, defaultValue);
@@ -108,6 +154,8 @@ public interface Configuration {
     }
 
     /**
+     * 读取属性。结果取自 {@code getProperty(key, null)}。
+     *
      * Gets a property from the configuration. This is the most basic get
      * method for retrieving values of properties. In a typical implementation
      * of the {@code Configuration} interface the other get methods (that
@@ -128,6 +176,8 @@ public interface Configuration {
     }
 
     /**
+     * 读取属性。其中读取内部属性的步骤交给 {@link #getInternalProperty}。
+     *
      * Gets a property from the configuration. The default value will return if the configuration doesn't contain
      * the mapping for the specified key.
      *
@@ -141,9 +191,17 @@ public interface Configuration {
         return value != null ? value : defaultValue;
     }
 
+    /**
+     * 读取内部属性。
+     *
+     * @param key 键
+     * @return 内部属性
+     */
     Object getInternalProperty(String key);
 
     /**
+     * 检查是否包含键。判定条件为 {@code !isEmptyValue(getProperty(key))}。
+     *
      * Check if the configuration contains the specified key.
      *
      * @param key the key whose presence in this configuration is to be tested
@@ -154,6 +212,12 @@ public interface Configuration {
         return !isEmptyValue(getProperty(key));
     }
 
+    /**
+     * 值为空时返回 {@code defaultValue}。其中读取属性的步骤交给 {@code getProperty}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     */
     default <T> T convert(Class<T> cls, String key, T defaultValue) {
         // we only process String properties for now
         String value = (String) getProperty(key);
@@ -190,6 +254,12 @@ public interface Configuration {
         return cls.cast(obj);
     }
 
+    /**
+     * 转换为布尔值对象。判定条件为 {@code bool ? Boolean.TRUE : Boolean.FALSE}。
+     *
+     * @param bool 布尔
+     * @return 布尔结果
+     */
     static Boolean toBooleanObject(boolean bool) {
         return bool ? Boolean.TRUE : Boolean.FALSE;
     }

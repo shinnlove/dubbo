@@ -35,7 +35,14 @@ import org.mockito.Mockito;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.Answers.CALLS_REAL_METHODS;
 
+/**
+ * {@link org.apache.dubbo.security.cert.DubboCertManager} 的测试。
+ * 可从 {@code test1} 查看测试输入和断言。
+ */
 class DubboCertManagerTest {
+    /**
+     * 核对 {@code certManager.certConfig} 的结果，预期为 {@code new CertConfig("127.0.0.1:30060", "kubernetes", "caCertPath", "oidc345")}。
+     */
     @Test
     void test1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -86,6 +93,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code certManager.refreshFuture} 有值。
+     */
     @Test
     void testRefresh() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -107,6 +117,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code certManager.channel.authority()} 的结果，预期为 {@code "127.0.0.1:30062"}。
+     */
     @Test
     void testConnect1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -119,6 +132,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code certManager.channel.authority()} 的结果，预期为 {@code "127.0.0.1:30062"}。
+     */
     @Test
     void testConnect2() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -133,6 +149,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testConnect3() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -147,6 +166,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code certManager.channel} 为空。
+     */
     @Test
     void testDisconnect() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -164,6 +186,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code certManager.isConnected()} 为真。
+     */
     @Test
     void testConnected() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -183,6 +208,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code certManager.generateCert()} 的结果，预期为 {@code new CertPair("", "", "", 0)}。
+     */
     @Test
     void testGenerateCert() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -220,6 +248,9 @@ class DubboCertManagerTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code keyPair.getSigner()} 有值。
+     */
     @Test
     void testSignWithRsa() {
         DubboCertManager.KeyPair keyPair = DubboCertManager.signWithRsa();
@@ -229,6 +260,9 @@ class DubboCertManagerTest {
         Assertions.assertNotNull(keyPair.getSigner());
     }
 
+    /**
+     * 验证 {@code keyPair.getSigner()} 有值。
+     */
     @Test
     void testSignWithEcdsa() {
         DubboCertManager.KeyPair keyPair = DubboCertManager.signWithEcdsa();
@@ -238,6 +272,9 @@ class DubboCertManagerTest {
         Assertions.assertNotNull(keyPair.getSigner());
     }
 
+    /**
+     * 本用例执行 {@code certPair.getExpireTime}。同时涉及 {@code certManager.refreshCert}。
+     */
     @Test
     void testRefreshCert() throws IOException {
         try (MockedStatic<DubboCertManager> managerMock =

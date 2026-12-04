@@ -21,12 +21,25 @@ import org.apache.dubbo.common.timer.Timeout;
 import org.apache.dubbo.registry.NotifyListener;
 import org.apache.dubbo.registry.support.FailbackRegistry;
 
+/**
+ * 服务注册与发现中的任务。
+ * 承接 {@link org.apache.dubbo.registry.retry.AbstractRetryTask} 的约定。
+ */
 public final class FailedSubscribedTask extends AbstractRetryTask {
 
+    /** 字符串常量，取值为 {@code "retry subscribe"}。 */
     private static final String NAME = "retry subscribe";
 
+    /** 监听器。 */
     private final NotifyListener listener;
 
+    /**
+     * 构造时保存监听器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     * @param listener 监听器
+     */
     public FailedSubscribedTask(URL url, FailbackRegistry registry, NotifyListener listener) {
         super(url, registry, NAME);
         if (listener == null) {
@@ -35,6 +48,14 @@ public final class FailedSubscribedTask extends AbstractRetryTask {
         this.listener = listener;
     }
 
+    /**
+     * 相关处理委托给 {@code registry.removeFailedSubscribedTask}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.registry.retry.AbstractRetryTask#doRetry
+     */
     @Override
     protected void doRetry(URL url, FailbackRegistry registry, Timeout timeout) {
         registry.doSubscribe(url, listener);

@@ -26,12 +26,22 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http2.Http2GoAwayFrame;
 import io.netty.util.ReferenceCountUtil;
 
+/**
+ * Triple 协议调用中的处理器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class TripleGoAwayHandler extends ChannelDuplexHandler {
 
+    /** 记录 TripleGoAwayHandler 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(TripleGoAwayHandler.class);
 
     public TripleGoAwayHandler() {}
 
+    /**
+     * 相关处理委托给 {@code ReferenceCountUtil.release}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof Http2GoAwayFrame) {

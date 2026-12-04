@@ -25,20 +25,41 @@ import java.util.Enumeration;
 
 import io.netty.handler.codec.http2.Http2Headers.PseudoHeaderName;
 
+/**
+ * Triple 协议调用中的适配器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2Header} 的约定。
+ */
 public final class HttpMetadataAdapter implements Http2Header {
 
+    /** 请求。保存 {@link #getRequest} 返回的值。 */
     private final HttpServletRequest request;
 
+    /** 首部集合。保存 {@link #headers} 返回的值。 */
     private HttpHeaders headers;
 
+    /**
+     * 构造时保存请求。
+     *
+     * @param request 请求
+     */
     HttpMetadataAdapter(HttpServletRequest request) {
         this.request = request;
     }
 
+    /**
+     * 读取请求。
+     *
+     * @return 请求
+     */
     public HttpServletRequest getRequest() {
         return request;
     }
 
+    /**
+     * 内部调用 {@link #method}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpMetadata#headers
+     */
     @Override
     public HttpHeaders headers() {
         HttpHeaders headers = this.headers;
@@ -61,22 +82,42 @@ public final class HttpMetadataAdapter implements Http2Header {
         return headers;
     }
 
+    /**
+     * 结果取自 {@code request.getMethod()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.RequestMetadata#method
+     */
     @Override
     public String method() {
         return request.getMethod();
     }
 
+    /**
+     * 相关处理委托给 {@code request.getQueryString}。
+     *
+     * @see org.apache.dubbo.remoting.http12.RequestMetadata#path
+     */
     @Override
     public String path() {
         String query = request.getQueryString();
         return query == null ? request.getRequestURI() : request.getRequestURI() + '?' + query;
     }
 
+    /**
+     * 该实现固定返回 {@code -1L}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2StreamFrame#id
+     */
     @Override
     public long id() {
         return -1L;
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2StreamFrame#isEndStream
+     */
     @Override
     public boolean isEndStream() {
         return false;

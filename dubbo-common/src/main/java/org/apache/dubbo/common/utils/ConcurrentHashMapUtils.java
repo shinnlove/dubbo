@@ -21,14 +21,20 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.function.Function;
 
 /**
+ * 框架公共工具中的 {@code ConcurrentHashMapUtils}。可从 {@code computeIfAbsent} 查看具体处理。
+ *
  * ConcurrentHashMap util
  */
 public class ConcurrentHashMapUtils {
 
     /**
+     * 通过 {@code map} 保留先前已登记的值。
+     *
      * A temporary workaround for Java 8 ConcurrentHashMap#computeIfAbsent specific performance issue: JDK-8161372.</br>
      * @see <a href="https://bugs.openjdk.java.net/browse/JDK-8161372">https://bugs.openjdk.java.net/browse/JDK-8161372</a>
      *
+     * @param map 映射表
+     * @param key 键
      */
     public static <K, V> V computeIfAbsent(ConcurrentMap<K, V> map, K key, Function<? super K, ? extends V> func) {
         Objects.requireNonNull(func);

@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.BoolMatch} 的测试。
+ * 可从 {@code isMatch} 查看测试输入和断言。
+ */
 class BoolMatchTest {
 
+    /**
+     * 验证 {@code boolMatch.isMatch(false)} 为真。
+     */
     @Test
     void isMatch() {
         BoolMatch boolMatch = new BoolMatch();

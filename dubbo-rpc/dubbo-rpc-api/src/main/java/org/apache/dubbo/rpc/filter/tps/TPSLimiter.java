@@ -20,6 +20,8 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.Invocation;
 
 /**
+ * RPC 调用过滤的接口。调用方可通过 {@code isAllowable} 使用这一契约。
+ *
  * Provide boolean information whether a invocation of a provider service's methods or a particular method
  * is allowed within a last invocation and current invocation.
  * <pre>
@@ -30,6 +32,8 @@ import org.apache.dubbo.rpc.Invocation;
 public interface TPSLimiter {
 
     /**
+     * 实现 {@code isAllowable} 时以URL、本次调用描述为输入，返回 {@code boolean} 类型的结果。
+     *
      * judge if the current invocation is allowed by TPS rule
      *
      * @param url        url

@@ -23,10 +23,20 @@ import java.util.function.Predicate;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.HeaderMatcher;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.StringMatcher;
 
-/** Matching is shared by routing and request authorization against the wire header projection. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsHeaderMatcher}。可从 {@code compile} 查看具体处理。
+ *
+ * Matching is shared by routing and request authorization against the wire header projection.
+ */
 public final class XdsHeaderMatcher {
     private XdsHeaderMatcher() {}
 
+    /**
+     * {@code name.isEmpty()} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code SecurityFields.only}。
+     *
+     * @param matcher 匹配器
+     */
     public static Predicate<Map<String, String>> compile(HeaderMatcher matcher) {
         SecurityFields.only(
                 matcher,

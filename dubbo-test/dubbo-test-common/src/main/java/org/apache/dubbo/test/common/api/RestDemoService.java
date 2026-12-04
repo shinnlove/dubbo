@@ -23,21 +23,40 @@ import javax.ws.rs.Path;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 
+/**
+ * 测试基础设施的接口。调用方可通过 {@code hello} 使用这一契约。
+ */
 @Path("/demoService")
 public interface RestDemoService {
+    /**
+     * 实现 {@code hello} 时以{@code a}、{@code b}为输入，返回 {@code Integer} 类型的结果。
+     */
     @GET
     @Path("/hello")
     Integer hello(@QueryParam("a") Integer a, @QueryParam("b") Integer b);
 
+    /**
+     * 实现 {@code error} 时返回 {@code String} 类型的结果。
+     */
     @GET
     @Path("/error")
     String error();
 
+    /**
+     * 实现 {@code sayHello} 时以名称为输入，返回 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @POST
     @Path("/say")
     @Consumes({MediaType.TEXT_PLAIN})
     String sayHello(String name);
 
+    /**
+     * 读取远端应用名称。
+     *
+     * @return 远端应用名称
+     */
     @GET
     @Path("/getRemoteApplicationName")
     String getRemoteApplicationName();

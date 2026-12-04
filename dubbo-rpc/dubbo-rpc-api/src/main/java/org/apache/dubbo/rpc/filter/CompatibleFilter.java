@@ -33,6 +33,9 @@ import java.lang.reflect.Type;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTER_VALIDATION_EXCEPTION;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code compatible} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * CompatibleFilter make the remote method's return value compatible to invoker's version of object.
  * To make return object compatible it does
  * <pre>
@@ -48,13 +51,28 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTE
 @Deprecated
 public class CompatibleFilter implements Filter, Filter.Listener {
 
+    /** 记录 CompatibleFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(CompatibleFilter.class);
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code appResponse.setValue}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         if (!invocation.getMethodName().startsWith("$") && !appResponse.hasException()) {
@@ -89,6 +107,12 @@ public class CompatibleFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {}
 }

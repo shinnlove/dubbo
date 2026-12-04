@@ -51,7 +51,14 @@ import demo.MultiClassLoaderServiceResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code InjvmClassLoader} 的测试。
+ * 可从 {@code testDifferentClassLoaderRequest} 查看测试输入和断言。
+ */
 class InjvmClassLoaderTest {
+    /**
+     * 核对 {@code innerRequestReference.get().getClass().getClassLoader()} 的结果，预期为 {@code classLoader1}。
+     */
     @Test
     void testDifferentClassLoaderRequest() throws Exception {
         String basePath = DemoService.class
@@ -141,6 +148,12 @@ class InjvmClassLoaderTest {
         applicationModel.destroy();
     }
 
+    /**
+     * 相关处理委托给 {@code builder.setClassName}。
+     *
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
+     */
     private Class<?> compileCustomRequest(ClassLoader classLoader)
             throws NotFoundException, CannotCompileException, ClassNotFoundException {
         CtClassBuilder builder = new CtClassBuilder();
@@ -158,6 +171,12 @@ class InjvmClassLoaderTest {
                 JavassistCompiler.class.getProtectionDomain());
     }
 
+    /**
+     * 相关处理委托给 {@code builder.setClassName}。
+     *
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
+     */
     private Class<?> compileCustomResult(ClassLoader classLoader)
             throws NotFoundException, CannotCompileException, ClassNotFoundException {
         CtClassBuilder builder = new CtClassBuilder();
@@ -175,15 +194,31 @@ class InjvmClassLoaderTest {
                 JavassistCompiler.class.getProtectionDomain());
     }
 
+    /**
+     * 测试使用的 {@code TestClassLoader1}，以 {@code ClassLoader} 作为协作契约。
+     */
     private static class TestClassLoader1 extends ClassLoader {
+        /** 测试使用的基础路径。 */
         private String basePath;
 
+        /**
+         * 构造时保存基础路径。
+         *
+         * @param basePath 基础路径
+         */
         public TestClassLoader1(String basePath) {
             this.basePath = basePath;
         }
 
+        /** 保存 {@link #loadClass} 返回的值。 */
         Map<String, Class<?>> loadedClass = new ConcurrentHashMap<>();
 
+        /**
+         * 查找类。其中加载类数据的步骤交给 {@link #loadClassData}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         protected Class<?> findClass(String name) throws ClassNotFoundException {
             try {
@@ -194,6 +229,13 @@ class InjvmClassLoaderTest {
             }
         }
 
+        /**
+         * 加载类。
+         * {@code loadedClass.containsKey(name)} 成立时返回 {@code loadedClass.get(name)}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         public Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
             if (loadedClass.containsKey(name)) {
@@ -220,6 +262,11 @@ class InjvmClassLoaderTest {
             }
         }
 
+        /**
+         * 加载类数据。执行期间关闭 {@code fileInputStream}。
+         *
+         * @param className 类名
+         */
         public byte[] loadClassData(String className) throws IOException {
             className = className.replaceAll("\\.", "/");
             String path = basePath + File.separator + className + ".class";
@@ -234,17 +281,33 @@ class InjvmClassLoaderTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code TestClassLoader2}，以 {@code ClassLoader} 作为协作契约。
+     */
     private static class TestClassLoader2 extends ClassLoader {
+        /** 测试使用的基础路径。 */
         private String basePath;
+
         private TestClassLoader1 testClassLoader;
 
         Map<String, Class<?>> loadedClass = new ConcurrentHashMap<>();
 
+        /**
+         * 构造时保存{@code testClassLoader}、基础路径。
+         *
+         * @param basePath 基础路径
+         */
         public TestClassLoader2(TestClassLoader1 testClassLoader, String basePath) {
             this.testClassLoader = testClassLoader;
             this.basePath = basePath;
         }
 
+        /**
+         * 查找类。其中加载类数据的步骤交给 {@link #loadClassData}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         protected Class<?> findClass(String name) throws ClassNotFoundException {
             try {
@@ -255,6 +318,13 @@ class InjvmClassLoaderTest {
             }
         }
 
+        /**
+         * 加载类。
+         * {@code loadedClass.containsKey(name)} 成立时返回 {@code loadedClass.get(name)}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         public Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
             if (loadedClass.containsKey(name)) {
@@ -272,6 +342,11 @@ class InjvmClassLoaderTest {
             }
         }
 
+        /**
+         * 加载类数据。执行期间关闭 {@code fileInputStream}。
+         *
+         * @param className 类名
+         */
         public byte[] loadClassData(String className) throws IOException {
             className = className.replaceAll("\\.", "/");
             String path = basePath + File.separator + className + ".class";

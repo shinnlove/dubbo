@@ -16,7 +16,14 @@
  */
 package org.apache.dubbo.common.diagnostics;
 
-/** Exposes a local observer to the transport without a dependency on RPC types. */
+/**
+ * 调用过程诊断的接口。调用方可通过 {@code getDiagnosticSpan} 使用这一契约。
+ *
+ * Exposes a local observer to the transport without a dependency on RPC types.
+ */
 public interface DiagnosticCarrier {
+    /**
+     * 实现 {@code getDiagnosticSpan} 时返回 {@code DiagnosticSpan} 类型的结果。
+     */
     DiagnosticSpan getDiagnosticSpan();
 }

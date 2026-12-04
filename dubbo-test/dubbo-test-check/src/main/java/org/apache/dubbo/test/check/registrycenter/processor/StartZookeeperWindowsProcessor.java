@@ -31,22 +31,36 @@ import org.apache.commons.exec.DefaultExecutor;
 import org.apache.commons.exec.Executor;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor} 的约定。
+ *
  * Create {@link Process} to start zookeeper on Windows OS.
  */
 public class StartZookeeperWindowsProcessor extends ZookeeperWindowsProcessor {
 
+    /** 记录 StartZookeeperWindowsProcessor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(StartZookeeperWindowsProcessor.class);
 
     /**
+     * 在 {@link #doProcess} 中通过 {@code process} 访问的 {@code Processor}。
+     *
      * The {@link Processor} to find the pid of zookeeper instance.
      */
     private final Processor findPidProcessor = new FindPidWindowsProcessor();
 
     /**
+     * 在 {@link #doProcess} 中通过 {@code process} 访问的 {@code Processor}。
+     *
      * The {@link Processor} to kill the pid of zookeeper instance.
      */
     private final Processor killPidProcessor = new KillProcessWindowsProcessor();
 
+    /**
+     * 相关处理委托给 {@code executor.setExitValues}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor#doProcess
+     */
     @Override
     protected void doProcess(ZookeeperWindowsContext context) throws DubboTestException {
         // find pid and save into global context.

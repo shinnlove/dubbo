@@ -23,28 +23,54 @@ import org.apache.dubbo.metrics.model.key.MetricsKey;
 import org.apache.dubbo.metrics.model.key.MetricsPlaceValue;
 
 /**
+ * 运行指标采集中的监听器。
+ * 承接 {@link org.apache.dubbo.metrics.listener.AbstractMetricsKeyListener} 的约定。
+ *
  * Service-level listener type, in most cases, can use the static method
  * to produce an anonymous listener for general monitoring.
  * Similar to App-level
  */
 public class MetricsServiceListener extends AbstractMetricsKeyListener {
 
+    /**
+     * 将 {@code metricsKey} 传给父类构造器。
+     *
+     * @param metricsKey 指标键
+     */
     public MetricsServiceListener(MetricsKey metricsKey) {
         super(metricsKey);
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onEvent}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onPostEventBuild(
             MetricsKey metricsKey, MetricsPlaceValue placeType, ServiceMetricsCollector<TimeCounterEvent> collector) {
         return AbstractMetricsKeyListener.onEvent(
                 metricsKey, event -> MetricsSupport.increment(metricsKey, placeType, collector, event));
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onFinish}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onFinishEventBuild(
             MetricsKey metricsKey, MetricsPlaceValue placeType, ServiceMetricsCollector<TimeCounterEvent> collector) {
         return AbstractMetricsKeyListener.onFinish(
                 metricsKey, event -> MetricsSupport.incrAndAddRt(metricsKey, placeType, collector, event));
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onError}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onErrorEventBuild(
             MetricsKey metricsKey, MetricsPlaceValue placeType, ServiceMetricsCollector<TimeCounterEvent> collector) {
         return AbstractMetricsKeyListener.onError(

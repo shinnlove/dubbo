@@ -24,6 +24,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+/**
+ * Spring Security 集成中的 {@code TokenSettingsMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -33,6 +36,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class TokenSettingsMixin {
 
+    /**
+     * 使用{@code settings} 创建 {@code TokenSettingsMixin}。
+     */
     @JsonCreator
     public TokenSettingsMixin(@JsonProperty("settings") Map<String, Object> settings) {}
 }

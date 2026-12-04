@@ -31,10 +31,20 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code ssl-config} 登记到 {@link org.apache.dubbo.common.ssl.CertProvider}。
+ */
 @Activate(order = Integer.MAX_VALUE - 10000)
 public class SSLConfigCertProvider implements CertProvider {
+    /** 记录 SSLConfigCertProvider 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(SSLConfigCertProvider.class);
 
+    /**
+     * 判断支持工具条件是否成立。相关处理委托给 {@code address.getOrDefaultApplicationModel}。
+     *
+     * @param address 地址
+     * @see org.apache.dubbo.common.ssl.CertProvider#isSupport(org.apache.dubbo.common.URL)
+     */
     @Override
     public boolean isSupport(URL address) {
         return address.getOrDefaultApplicationModel()
@@ -43,6 +53,12 @@ public class SSLConfigCertProvider implements CertProvider {
                 .isPresent();
     }
 
+    /**
+     * 读取提供者连接配置。
+     *
+     * @param localAddress 本地地址
+     * @see org.apache.dubbo.common.ssl.CertProvider#getProviderConnectionConfig(org.apache.dubbo.common.URL)
+     */
     @Override
     public ProviderCert getProviderConnectionConfig(URL localAddress) {
         return localAddress
@@ -74,6 +90,12 @@ public class SSLConfigCertProvider implements CertProvider {
                 .orElse(null);
     }
 
+    /**
+     * 读取消费者连接配置。
+     *
+     * @param remoteAddress 对端地址
+     * @see org.apache.dubbo.common.ssl.CertProvider#getConsumerConnectionConfig
+     */
     @Override
     public Cert getConsumerConnectionConfig(URL remoteAddress) {
         return remoteAddress
@@ -105,9 +127,13 @@ public class SSLConfigCertProvider implements CertProvider {
     }
 
     /**
+     * 相关处理委托给 {@code IOUtils.toByteArray}。
+     *
      * Reads the stream into memory and closes it. The streams returned by {@code SslConfig} are
      * file-backed; leaving them open keeps the underlying files locked on Windows and blocks
      * deletion of the containing directory.
+     *
+     * @param inputStream 输入流
      */
     private byte[] readAll(InputStream inputStream) throws IOException {
         try (InputStream stream = inputStream) {

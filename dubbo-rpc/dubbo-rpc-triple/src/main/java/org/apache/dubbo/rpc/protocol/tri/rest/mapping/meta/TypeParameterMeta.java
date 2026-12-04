@@ -22,30 +22,60 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Type;
 
+/**
+ * REST 请求到处理方法的映射中的 {@code TypeParameterMeta}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta} 的约定。
+ */
 public final class TypeParameterMeta extends ParameterMeta {
 
+    /** 类型。保存 {@link #getGenericType} 返回的值。 */
     private final Type type;
 
+    /**
+     * 构造时保存类型。
+     *
+     * @param type 类型
+     */
     public TypeParameterMeta(RestToolKit toolKit, Type type) {
         super(toolKit, null);
         this.type = type;
     }
 
+    /**
+     * 构造时保存类型。
+     *
+     * @param type 类型
+     */
     public TypeParameterMeta(Type type) {
         super(null, null);
         this.type = type;
     }
 
+    /**
+     * 读取类型。结果取自 {@code TypeUtils.getActualType(type)}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getType
+     */
     @Override
     public Class<?> getType() {
         return TypeUtils.getActualType(type);
     }
 
+    /**
+     * 读取类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getGenericType
+     */
     @Override
     public Type getGenericType() {
         return type;
     }
 
+    /**
+     * 结果取自 {@code getActualType()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationSupport#getAnnotatedElement
+     */
     @Override
     protected AnnotatedElement getAnnotatedElement() {
         return getActualType();

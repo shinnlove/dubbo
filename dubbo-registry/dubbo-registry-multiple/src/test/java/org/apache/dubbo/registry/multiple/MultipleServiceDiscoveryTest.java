@@ -43,10 +43,17 @@ import org.mockito.Mockito;
 import static org.apache.dubbo.common.constants.CommonConstants.REVISION_KEY;
 import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataUtils.EXPORTED_SERVICES_REVISION_PROPERTY_NAME;
 
+/**
+ * {@link org.apache.dubbo.registry.multiple.MultipleServiceDiscovery} 的测试。
+ * 可从 {@code testOnEvent} 查看测试输入和断言。
+ */
 public class MultipleServiceDiscoveryTest {
 
     private static String mockZkAddress = "zookeeper://mock-zk:2181?check=false";
 
+    /**
+     * 本用例执行 {@code serviceUrlsField.get}。同时涉及 {@code JsonUtils.toJavaObject}。
+     */
     @Test
     public void testOnEvent() {
         try {
@@ -100,6 +107,9 @@ public class MultipleServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 构造实例集合。相关处理委托给 {@code instance.setRawAddress}。
+     */
     static List<ServiceInstance> buildInstances(List<Object> rawURls) {
         List<ServiceInstance> instances = new ArrayList<>();
 

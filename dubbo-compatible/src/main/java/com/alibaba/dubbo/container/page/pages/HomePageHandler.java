@@ -27,9 +27,19 @@ import com.alibaba.dubbo.container.page.Page;
 import com.alibaba.dubbo.container.page.PageHandler;
 import com.alibaba.dubbo.container.page.PageServlet;
 
+/**
+ * com.alibaba.dubbo.container.page.pages中的处理器。
+ * 承接 {@link com.alibaba.dubbo.container.page.PageHandler} 的约定。
+ */
 @Menu(name = "Home", desc = "Home page.", order = Integer.MIN_VALUE)
 public class HomePageHandler implements PageHandler {
 
+    /**
+     * 通过 {@code row} 追加条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @see com.alibaba.dubbo.container.page.PageHandler#handle
+     */
     @Override
     public Page handle(URL url) {
         List<List<String>> rows = new ArrayList<>();

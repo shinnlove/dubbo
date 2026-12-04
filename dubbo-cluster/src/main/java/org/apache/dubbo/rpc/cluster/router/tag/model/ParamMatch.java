@@ -18,26 +18,59 @@ package org.apache.dubbo.rpc.cluster.router.tag.model;
 
 import org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.StringMatch;
 
+/**
+ * 保存消费者的候选地址路由所需的键、值。
+ */
 public class ParamMatch {
+    /** 键。由 {@link #setKey} 更新，{@link #getKey} 读取。 */
     private String key;
+
+    /** 值。由 {@link #setValue} 更新，{@link #getValue} 读取。 */
     private StringMatch value;
 
+    /**
+     * 读取键。
+     *
+     * @return 键
+     */
     public String getKey() {
         return key;
     }
 
+    /**
+     * 设置键。
+     *
+     * @param key 键
+     */
     public void setKey(String key) {
         this.key = key;
     }
 
+    /**
+     * 读取值。
+     *
+     * @return 值
+     */
     public StringMatch getValue() {
         return value;
     }
 
+    /**
+     * 设置值。
+     *
+     * @param value 值
+     */
     public void setValue(StringMatch value) {
         this.value = value;
     }
 
+    /**
+     * 判断匹配条件是否成立。
+     * {@code getValue() != null} 成立时返回 {@code getValue().isMatch(input)}。
+     *
+     * @param input 输入
+     * @return 条件是否成立
+     */
     public boolean isMatch(String input) {
         if (getValue() != null) {
             return getValue().isMatch(input);

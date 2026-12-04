@@ -19,10 +19,24 @@ package org.apache.dubbo.rpc.protocol.tri.rest.filter;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * Triple 协议调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface RestExtensionAdapter<T> {
 
+    /**
+     * 实现 {@code accept} 时以扩展为输入，返回 {@code boolean} 类型的结果。
+     *
+     * @param extension 扩展
+     * @return 条件是否成立
+     */
     boolean accept(Object extension);
 
+    /**
+     * 实现 {@code adapt} 时以扩展为输入，返回 {@code RestFilter} 类型的结果。
+     *
+     * @param extension 扩展
+     */
     RestFilter adapt(T extension);
 }

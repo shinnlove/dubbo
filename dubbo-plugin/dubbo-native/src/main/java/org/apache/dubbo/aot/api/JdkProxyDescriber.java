@@ -20,28 +20,49 @@ import java.util.List;
 import java.util.Objects;
 
 /**
+ * 预编译元数据中的 {@code JdkProxyDescriber}。
+ * 承接 {@link org.apache.dubbo.aot.api.ConditionalDescriber} 的约定。
+ *
  * A describer that describes the need for a JDK interface-based {@link java.lang.reflect.Proxy}.
  */
 public class JdkProxyDescriber implements ConditionalDescriber {
 
+    /** 保存 {@link #getProxiedInterfaces} 返回的值。 */
     private final List<String> proxiedInterfaces;
 
+    /** 保存 {@link #getReachableType} 返回的值。 */
     private final String reachableType;
 
+    /**
+     * 构造时保存{@code proxiedInterfaces}、{@code reachableType}。
+     */
     public JdkProxyDescriber(List<String> proxiedInterfaces, String reachableType) {
         this.proxiedInterfaces = proxiedInterfaces;
         this.reachableType = reachableType;
     }
 
+    /**
+     * 返回字段 {@code proxiedInterfaces}。
+     */
     public List<String> getProxiedInterfaces() {
         return proxiedInterfaces;
     }
 
+    /**
+     * 返回字段 {@code reachableType}。
+     *
+     * @see org.apache.dubbo.aot.api.ConditionalDescriber#getReachableType
+     */
     @Override
     public String getReachableType() {
         return reachableType;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -55,6 +76,10 @@ public class JdkProxyDescriber implements ConditionalDescriber {
                 && Objects.equals(reachableType, that.reachableType);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * 结果取自 {@code Objects.hash(proxiedInterfaces, reachableType)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(proxiedInterfaces, reachableType);

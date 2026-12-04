@@ -27,11 +27,23 @@ import com.alibaba.dubbo.rpc.Invocation;
 
 import static org.apache.dubbo.common.constants.CommonConstants.METHOD_KEY;
 
+/**
+ * 旧包名下的兼容入口。
+ * 对应的新包类型为 {@link org.apache.dubbo.cache.support.AbstractCacheFactory}。
+ */
 @Deprecated
 public abstract class AbstractCacheFactory implements CacheFactory {
 
+    /** {@code caches}的索引，映射类型为 {@code ConcurrentMap<String, Cache>}。 */
     private final ConcurrentMap<String, Cache> caches = new ConcurrentHashMap<>();
 
+    /**
+     * 读取缓存。其中创建缓存的步骤交给 {@link #createCache}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see com.alibaba.dubbo.cache.CacheFactory#getCache(com.alibaba.dubbo.common.URL,com.alibaba.dubbo.rpc.Invocation)
+     */
     @Override
     public Cache getCache(URL url, Invocation invocation) {
         url = url.addParameter(METHOD_KEY, invocation.getMethodName());
@@ -44,8 +56,21 @@ public abstract class AbstractCacheFactory implements CacheFactory {
         return cache;
     }
 
+    /**
+     * 创建缓存。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract Cache createCache(URL url);
 
+    /**
+     * 读取缓存。
+     * 结果取自 {@code getCache(new DelegateURL(url), new Invocation.CompatibleInvocation(invocation))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see com.alibaba.dubbo.cache.CacheFactory#getCache(com.alibaba.dubbo.common.URL,com.alibaba.dubbo.rpc.Invocation)
+     */
     @Override
     public org.apache.dubbo.cache.Cache getCache(
             org.apache.dubbo.common.URL url, org.apache.dubbo.rpc.Invocation invocation) {

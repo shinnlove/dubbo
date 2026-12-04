@@ -49,6 +49,9 @@ import static org.apache.dubbo.common.utils.CollectionUtils.flip;
 import static org.apache.dubbo.common.utils.CollectionUtils.ofSet;
 import static org.apache.dubbo.common.utils.StringUtils.isEmpty;
 
+/**
+ * 框架公共工具中的 {@code ClassUtils}。可从 {@code resolvePrimitiveClassName} 查看具体处理。
+ */
 public class ClassUtils {
     /**
      * Suffix for array class names: "[]"
@@ -143,19 +146,36 @@ public class ClassUtils {
      */
     private static final char PACKAGE_SEPARATOR_CHAR = '.';
 
+    /**
+     * 结果取自 {@code forName(name, Thread.currentThread().getContextClassLoader())}。
+     *
+     * @param name 名称
+     * @return 对应的 Java 类型
+     */
     public static Class<?> forNameWithThreadContextClassLoader(String name) throws ClassNotFoundException {
         return forName(name, Thread.currentThread().getContextClassLoader());
     }
 
+    /**
+     * 结果取自 {@code forName(name, caller.getClassLoader())}。
+     *
+     * @param name 名称
+     * @return 对应的 Java 类型
+     */
     public static Class<?> forNameWithCallerClassLoader(String name, Class<?> caller) throws ClassNotFoundException {
         return forName(name, caller.getClassLoader());
     }
 
+    /**
+     * 结果取自 {@code caller.getClassLoader()}。
+     */
     public static ClassLoader getCallerClassLoader(Class<?> caller) {
         return caller.getClassLoader();
     }
 
     /**
+     * 读取类加载器。相关处理委托给 {@code clazz.getClassLoader}。
+     *
      * get class loader
      *
      * @param clazz
@@ -190,6 +210,8 @@ public class ClassUtils {
     }
 
     /**
+     * 读取类加载器。结果取自 {@code getClassLoader(ClassUtils.class)}。
+     *
      * Return the default ClassLoader to use: typically the thread context
      * ClassLoader, if available; the ClassLoader that loaded the ClassUtils
      * class will be used as fallback.
@@ -208,14 +230,21 @@ public class ClassUtils {
     }
 
     /**
+     * 结果取自 {@code forName(name, getClassLoader())}。
+     *
      * Same as <code>Class.forName()</code>, except that it works for primitive
      * types.
+     *
+     * @param name 名称
+     * @return 对应的 Java 类型
      */
     public static Class<?> forName(String name) throws ClassNotFoundException {
         return forName(name, getClassLoader());
     }
 
     /**
+     * 内部调用 {@code forName}。
+     *
      *  find class and don`t expect to throw exception
      * @param name
      * @return
@@ -229,6 +258,9 @@ public class ClassUtils {
     }
 
     /**
+     * Java类型有值时返回 {@code clazz}。
+     * 其中解析基本类型类名称的步骤交给 {@link #resolvePrimitiveClassName}。
+     *
      * Replacement for <code>Class.forName()</code> that also returns Class
      * instances for primitives (like "int") and array class names (like
      * "String[]").
@@ -276,6 +308,8 @@ public class ClassUtils {
     }
 
     /**
+     * 解析基本类型类名称。相关处理委托给 {@code name.length}。
+     *
      * Resolve the given class name as primitive class, if appropriate,
      * according to the JVM's naming rules for primitive classes.
      * <p>
@@ -298,6 +332,11 @@ public class ClassUtils {
         return result;
     }
 
+    /**
+     * 转换为短整型字符串。对象为空时返回 {@code "null"}。
+     *
+     * @param obj 对象
+     */
     public static String toShortString(Object obj) {
         if (obj == null) {
             return "null";
@@ -305,6 +344,12 @@ public class ClassUtils {
         return obj.getClass().getSimpleName() + "@" + System.identityHashCode(obj);
     }
 
+    /**
+     * Java类型为空时抛出 {@code NullPointerException}。
+     * 相关处理委托给 {@code className.lastIndexOf}。
+     *
+     * @param clazz Java类型
+     */
     public static String simpleClassName(Class<?> clazz) {
         if (clazz == null) {
             throw new NullPointerException("clazz");
@@ -318,6 +363,9 @@ public class ClassUtils {
     }
 
     /**
+     * 判断基本类型条件是否成立。
+     * 判定条件为 {@code type != null && (type.isPrimitive() || isSimpleType(type))}。
+     *
      * The specified type is primitive type or simple type
      *
      * @param type the type to test
@@ -328,11 +376,20 @@ public class ClassUtils {
         return type != null && (type.isPrimitive() || isSimpleType(type));
     }
 
+    /**
+     * 判断基本类型包装器条件是否成立。
+     * 判定条件为 {@code PRIMITIVE_WRAPPER_TYPE_MAP.containsKey(type)}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public static boolean isPrimitiveWrapper(Class<?> type) {
         return PRIMITIVE_WRAPPER_TYPE_MAP.containsKey(type);
     }
 
     /**
+     * 判断简单类型条件是否成立。判定条件为 {@code SIMPLE_TYPES.contains(type)}。
+     *
      * The specified type is simple type or not
      *
      * @param type the type to test
@@ -344,10 +401,24 @@ public class ClassUtils {
         return SIMPLE_TYPES.contains(type);
     }
 
+    /**
+     * 转换基本类型。
+     * 结果取自 {@code convertPrimitive(FrameworkModel.defaultModel(), type, value)}。
+     *
+     * @param type 类型
+     * @param value 值
+     */
     public static Object convertPrimitive(Class<?> type, String value) {
         return convertPrimitive(FrameworkModel.defaultModel(), type, value);
     }
 
+    /**
+     * 转换基本类型。{@code isEmpty(value)} 成立时返回 {@code null}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param type 类型
+     * @param value 值
+     */
     public static Object convertPrimitive(FrameworkModel frameworkModel, Class<?> type, String value) {
         if (isEmpty(value)) {
             return null;
@@ -364,6 +435,8 @@ public class ClassUtils {
     }
 
     /**
+     * 判断类型匹配条件是否成立。
+     *
      * We only check boolean value at this moment.
      *
      * @param type
@@ -378,6 +451,8 @@ public class ClassUtils {
     }
 
     /**
+     * 通过 {@code allSuperClasses} 追加条目。
+     *
      * Get all super classes from the specified type
      *
      * @param type         the specified type
@@ -400,6 +475,9 @@ public class ClassUtils {
     }
 
     /**
+     * {@code type == null || type.isPrimitive()} 成立时返回 {@code emptySet()}。
+     * 内部调用 {@link #getAllSuperClasses}。
+     *
      * Get all interfaces from the specified type
      *
      * @param type             the specified type
@@ -440,6 +518,8 @@ public class ClassUtils {
     }
 
     /**
+     * 内部调用 {@link #getAllSuperClasses}。
+     *
      * Get all inherited types from the specified type
      *
      * @param type        the specified type
@@ -456,6 +536,9 @@ public class ClassUtils {
     }
 
     /**
+     * {@code superType == null || targetType == null} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code superType.isAssignableFrom}。
+     *
      * the semantics is same as {@link Class#isAssignableFrom(Class)}
      *
      * @param superType  the super type
@@ -477,6 +560,8 @@ public class ClassUtils {
     }
 
     /**
+     * 判断存在条件是否成立。内部调用 {@code forName}。
+     *
      * Test the specified class name is present in the {@link ClassLoader}
      *
      * @param className   the name of {@link Class}
@@ -494,7 +579,12 @@ public class ClassUtils {
     }
 
     /**
+     * 判断存在条件是否成立。其中加载类的步骤交给 {@link #loadClass}。
+     *
      * Test the specified class name is present, array class is not supported
+     *
+     * @param className 类名
+     * @return 条件是否成立
      */
     public static boolean isPresent(String className) {
         try {
@@ -506,7 +596,12 @@ public class ClassUtils {
     }
 
     /**
+     * 加载类。相关处理委托给 {@code className.startsWith}。
+     *
      * Load the {@link Class} by the specified name, array class is not supported
+     *
+     * @param className 类名
+     * @return 对应的 Java 类型
      */
     public static Class<?> loadClass(String className) throws ClassNotFoundException {
         ClassLoader cl = null;
@@ -522,6 +617,11 @@ public class ClassUtils {
         return cl.loadClass(className);
     }
 
+    /**
+     * 相关处理委托给 {@code thread.setContextClassLoader}。
+     *
+     * @param classLoader 类加载器
+     */
     public static void runWith(ClassLoader classLoader, Runnable runnable) {
         Thread thread = Thread.currentThread();
         ClassLoader tccl = thread.getContextClassLoader();
@@ -538,6 +638,8 @@ public class ClassUtils {
     }
 
     /**
+     * 解析类。内部调用 {@code forName}。
+     *
      * Resolve the {@link Class} by the specified name and {@link ClassLoader}
      *
      * @param className   the name of {@link Class}
@@ -555,6 +657,9 @@ public class ClassUtils {
     }
 
     /**
+     * 判断泛化调用标记类条件是否成立。
+     * 判定条件为 {@code type != null && !void.class.equals(type) && !Void.class.equals(type)}。
+     *
      * Is generic class or not?
      *
      * @param type the target type
@@ -565,6 +670,13 @@ public class ClassUtils {
         return type != null && !void.class.equals(type) && !Void.class.equals(type);
     }
 
+    /**
+     * 检查当前对象是否包含方法集合。
+     * {@code methods == null || methods.length == 0} 成立时返回 {@code false}。
+     *
+     * @param methods 方法集合
+     * @return 条件是否成立
+     */
     public static boolean hasMethods(Method[] methods) {
         if (methods == null || methods.length == 0) {
             return false;
@@ -580,6 +692,8 @@ public class ClassUtils {
     private static final String[] OBJECT_METHODS = new String[] {"getClass", "hashCode", "toString", "equals"};
 
     /**
+     * 读取方法名集合。{@code tClass == Object.class} 成立时返回 {@code OBJECT_METHODS}。
+     *
      * get method name array.
      *
      * @return method name array.
@@ -605,6 +719,11 @@ public class ClassUtils {
         return mns.toArray(new String[0]);
     }
 
+    /**
+     * 判断匹配条件是否成立。{@code from == to} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isMatch(Class<?> from, Class<?> to) {
         if (from == to) {
             return true;
@@ -620,6 +739,11 @@ public class ClassUtils {
         return isMatch;
     }
 
+    /**
+     * 匹配基本类型。{@code from == boolean.class} 成立时返回 {@code to == Boolean.class}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean matchPrimitive(Class<?> from, Class<?> to) {
         if (from == boolean.class) {
             return to == Boolean.class;
@@ -644,6 +768,8 @@ public class ClassUtils {
     }
 
     /**
+     * 读取声明的方法名称集合。{@code tClass == Object.class} 成立时返回 {@code OBJECT_METHODS}。
+     *
      * get method name array.
      *
      * @return method name array.
@@ -672,6 +798,12 @@ public class ClassUtils {
         return dmns.toArray(new String[0]);
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code isPresent(CommonConstants.PROTOBUF_MESSAGE_CLASS_NAME)}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean hasProtobuf() {
         return isPresent(CommonConstants.PROTOBUF_MESSAGE_CLASS_NAME);
     }

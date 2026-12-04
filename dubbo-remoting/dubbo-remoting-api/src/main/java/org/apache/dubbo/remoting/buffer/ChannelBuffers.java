@@ -18,26 +18,49 @@ package org.apache.dubbo.remoting.buffer;
 
 import java.nio.ByteBuffer;
 
+/**
+ * 远程通信中的 {@code ChannelBuffers}。可从 {@code dynamicBuffer} 查看具体处理。
+ */
 public final class ChannelBuffers {
 
     public static final ChannelBuffer EMPTY_BUFFER = new HeapChannelBuffer(0);
 
+    /** 默认容量的取值为 {@code 256}。 */
     public static final int DEFAULT_CAPACITY = 256;
 
     private ChannelBuffers() {}
 
+    /**
+     * 结果取自 {@code dynamicBuffer(DEFAULT_CAPACITY)}。
+     */
     public static ChannelBuffer dynamicBuffer() {
         return dynamicBuffer(DEFAULT_CAPACITY);
     }
 
+    /**
+     * 新建并返回 {@code DynamicChannelBuffer}。
+     *
+     * @param capacity 容量
+     */
     public static ChannelBuffer dynamicBuffer(int capacity) {
         return new DynamicChannelBuffer(capacity);
     }
 
+    /**
+     * 新建并返回 {@code DynamicChannelBuffer}。
+     *
+     * @param capacity 容量
+     * @param factory 工厂
+     */
     public static ChannelBuffer dynamicBuffer(int capacity, ChannelBufferFactory factory) {
         return new DynamicChannelBuffer(capacity, factory);
     }
 
+    /**
+     * {@code capacity < 0} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param capacity 容量
+     */
     public static ChannelBuffer buffer(int capacity) {
         if (capacity < 0) {
             throw new IllegalArgumentException("capacity can not be negative");
@@ -48,6 +71,13 @@ public final class ChannelBuffers {
         return new HeapChannelBuffer(capacity);
     }
 
+    /**
+     * 数组为空时抛出 {@code NullPointerException}。
+     *
+     * @param array 数组
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public static ChannelBuffer wrappedBuffer(byte[] array, int offset, int length) {
         if (array == null) {
             throw new NullPointerException("array == null");
@@ -57,6 +87,11 @@ public final class ChannelBuffers {
         return wrappedBuffer(dest);
     }
 
+    /**
+     * 数组为空时抛出 {@code NullPointerException}。
+     *
+     * @param array 数组
+     */
     public static ChannelBuffer wrappedBuffer(byte[] array) {
         if (array == null) {
             throw new NullPointerException("array == null");
@@ -67,6 +102,12 @@ public final class ChannelBuffers {
         return new HeapChannelBuffer(array);
     }
 
+    /**
+     * {@code !buffer.hasRemaining()} 成立时返回 {@code EMPTY_BUFFER}。
+     * 相关处理委托给 {@code buffer.hasRemaining}。
+     *
+     * @param buffer 缓冲区
+     */
     public static ChannelBuffer wrappedBuffer(ByteBuffer buffer) {
         if (!buffer.hasRemaining()) {
             return EMPTY_BUFFER;
@@ -78,6 +119,11 @@ public final class ChannelBuffers {
         }
     }
 
+    /**
+     * {@code capacity == 0} 成立时返回 {@code EMPTY_BUFFER}。执行期间清空 {@code buffer}。
+     *
+     * @param capacity 容量
+     */
     public static ChannelBuffer directBuffer(int capacity) {
         if (capacity == 0) {
             return EMPTY_BUFFER;
@@ -88,6 +134,12 @@ public final class ChannelBuffers {
         return buffer;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     * {@code aLen != bufferB.readableBytes()} 成立时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean equals(ChannelBuffer bufferA, ChannelBuffer bufferB) {
         final int aLen = bufferA.readableBytes();
         if (aLen != bufferB.readableBytes()) {
@@ -111,6 +163,13 @@ public final class ChannelBuffers {
     }
 
     // prefix
+    /**
+     * {@code aLen < count || bLen < count} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code bufferA.readableBytes}。
+     *
+     * @param count 数量
+     * @return 条件是否成立
+     */
     public static boolean prefixEquals(ChannelBuffer bufferA, ChannelBuffer bufferB, int count) {
         final int aLen = bufferA.readableBytes();
         final int bLen = bufferB.readableBytes();
@@ -132,6 +191,11 @@ public final class ChannelBuffers {
         return true;
     }
 
+    /**
+     * 检查当前对象是否包含代码。相关处理委托给 {@code buffer.readableBytes}。
+     *
+     * @param buffer 缓冲区
+     */
     public static int hasCode(ChannelBuffer buffer) {
         final int aLen = buffer.readableBytes();
         final int byteCount = aLen & 7;
@@ -150,6 +214,9 @@ public final class ChannelBuffers {
         return hashCode;
     }
 
+    /**
+     * 相关处理委托给 {@code bufferA.readableBytes}。
+     */
     public static int compare(ChannelBuffer bufferA, ChannelBuffer bufferB) {
         final int aLen = bufferA.readableBytes();
         final int bLen = bufferB.readableBytes();

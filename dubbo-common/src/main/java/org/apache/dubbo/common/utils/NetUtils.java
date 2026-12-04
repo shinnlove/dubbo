@@ -53,17 +53,22 @@ import static org.apache.dubbo.common.constants.CommonConstants.LOCALHOST_VALUE;
 import static org.apache.dubbo.common.utils.CollectionUtils.first;
 
 /**
+ * 框架公共工具中的 {@code NetUtils}。可从 {@code isReuseAddressSupported} 查看具体处理。
+ *
  * IP and Port Helper for RPC
  */
 public final class NetUtils {
 
     /**
+     * 初始化 {@code NetUtils}。
+     *
      * Forbids instantiation.
      */
     private NetUtils() {
         throw new UnsupportedOperationException("No instance of 'NetUtils' for you! ");
     }
 
+    /** 记录 NetUtils 的运行日志。 */
     private static Logger logger;
 
     static {
@@ -85,7 +90,10 @@ public final class NetUtils {
     private static final int RND_PORT_RANGE = 10000;
 
     // valid port range is (0, 65535]
+    /** 最小值端口的取值为 {@code 1}。 */
     private static final int MIN_PORT = 1;
+
+    /** 最大值端口的取值为 {@code 65535}。 */
     private static final int MAX_PORT = 65535;
 
     private static final Pattern ADDRESS_PATTERN = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}\\:\\d{1,5}$");
@@ -100,11 +108,14 @@ public final class NetUtils {
     private static final String SPLIT_IPV6_CHARACTER = ":";
 
     /**
+     * {@code USED_PORT}的取值为 {@code new BitSet(65536)}。
+     *
      * store the used port.
      * the set used only on the synchronized method.
      */
     private static BitSet USED_PORT = new BitSet(65536);
 
+    /** 保存 {@link #isReuseAddressSupported} 返回的值。 */
     private static boolean reuseAddressSupported;
 
     static {
@@ -116,19 +127,38 @@ public final class NetUtils {
         }
     }
 
+    /**
+     * 返回字段 {@code reuseAddressSupported}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isReuseAddressSupported() {
         return reuseAddressSupported;
     }
 
+    /**
+     * 相关处理委托给 {@code ThreadLocalRandom.current}。
+     */
     public static int getRandomPort() {
         return RND_PORT_START + ThreadLocalRandom.current().nextInt(RND_PORT_RANGE);
     }
 
+    /**
+     * 读取可用状态端口。内部调用 {@link #getRandomPort}。
+     *
+     * @return 可用状态端口
+     */
     public static synchronized int getAvailablePort() {
         int randomPort = getRandomPort();
         return getAvailablePort(randomPort);
     }
 
+    /**
+     * 读取可用状态端口。{@code port < MIN_PORT} 成立时返回 {@code MIN_PORT}。
+     *
+     * @param port 端口
+     * @return 可用状态端口
+     */
     public static synchronized int getAvailablePort(int port) {
         if (port < MIN_PORT) {
             return MIN_PORT;
@@ -155,6 +185,8 @@ public final class NetUtils {
     }
 
     /**
+     * 相关处理委托给 {@code serverSocket.setReuseAddress}。
+     *
      * Check the port whether is in use in os
      *
      * @param port port to check
@@ -175,6 +207,8 @@ public final class NetUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code port < MIN_PORT || port > MAX_PORT}。
+     *
      * Tells whether the port to test is an invalid port.
      *
      * @param port port to test
@@ -186,6 +220,8 @@ public final class NetUtils {
     }
 
     /**
+     * 判断有效地址条件是否成立。判定条件为 {@code ADDRESS_PATTERN.matcher(address).matches()}。
+     *
      * Tells whether the address to test is an invalid address.
      *
      * @param address address to test
@@ -196,14 +232,32 @@ public final class NetUtils {
         return ADDRESS_PATTERN.matcher(address).matches();
     }
 
+    /**
+     * 判断本地主机名条件是否成立。相关处理委托给 {@code LOCAL_IP_PATTERN.matcher}。
+     *
+     * @param host 主机名
+     * @return 条件是否成立
+     */
     public static boolean isLocalHost(String host) {
         return host != null && (LOCAL_IP_PATTERN.matcher(host).matches() || host.equalsIgnoreCase(LOCALHOST_KEY));
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code ANYHOST_VALUE.equals(host)}。
+     *
+     * @param host 主机名
+     * @return 条件是否成立
+     */
     public static boolean isAnyHost(String host) {
         return ANYHOST_VALUE.equals(host);
     }
 
+    /**
+     * 相关处理委托给 {@code host.length}。
+     *
+     * @param host 主机名
+     * @return 条件是否成立
+     */
     public static boolean isInvalidLocalHost(String host) {
         return host == null
                 || host.length() == 0
@@ -212,14 +266,32 @@ public final class NetUtils {
                 || host.startsWith("127.");
     }
 
+    /**
+     * 判断有效本地主机名条件是否成立。判定条件为 {@code !isInvalidLocalHost(host)}。
+     *
+     * @param host 主机名
+     * @return 条件是否成立
+     */
     public static boolean isValidLocalHost(String host) {
         return !isInvalidLocalHost(host);
     }
 
+    /**
+     * 内部调用 {@link #isInvalidLocalHost}。
+     *
+     * @param host 主机名
+     * @param port 端口
+     */
     public static InetSocketAddress getLocalSocketAddress(String host, int port) {
         return isInvalidLocalHost(host) ? new InetSocketAddress(port) : new InetSocketAddress(host, port);
     }
 
+    /**
+     * 相关处理委托给 {@code address.isLoopbackAddress}。
+     *
+     * @param address 地址
+     * @return 条件是否成立
+     */
     static boolean isValidV4Address(InetAddress address) {
         if (address == null || address.isLoopbackAddress() || address.isLinkLocalAddress()) {
             return false;
@@ -233,6 +305,8 @@ public final class NetUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code Boolean.getBoolean("java.net.preferIPv6Addresses")}。
+     *
      * Check if an ipv6 address
      *
      * @return true if it is reachable
@@ -242,6 +316,8 @@ public final class NetUtils {
     }
 
     /**
+     * 相关处理委托给 {@code address.getHostAddress}。
+     *
      * normalize the ipv6 Address, convert scope name to scope id.
      * e.g.
      * convert
@@ -275,6 +351,11 @@ public final class NetUtils {
 
     private static volatile String HOST_ADDRESS_V6;
 
+    /**
+     * 读取本地主机名。主机名地址有值时返回 {@code HOST_ADDRESS}。
+     *
+     * @return 本地主机名
+     */
     public static String getLocalHost() {
         if (HOST_ADDRESS != null) {
             return HOST_ADDRESS;
@@ -298,6 +379,10 @@ public final class NetUtils {
         return LOCALHOST_VALUE;
     }
 
+    /**
+     * {@code StringUtils.isNotEmpty(HOST_ADDRESS_V6)} 成立时返回 {@code HOST_ADDRESS_V6}。
+     * 内部调用 {@link #getLocalAddressV6}。
+     */
     public static String getLocalHostV6() {
         if (StringUtils.isNotEmpty(HOST_ADDRESS_V6)) {
             return HOST_ADDRESS_V6;
@@ -321,6 +406,11 @@ public final class NetUtils {
         return null;
     }
 
+    /**
+     * 筛选本地主机名。{@code host == null || host.length() == 0} 成立时返回 {@code host}。
+     *
+     * @param host 主机名
+     */
     public static String filterLocalHost(String host) {
         if (host == null || host.length() == 0) {
             return host;
@@ -343,6 +433,12 @@ public final class NetUtils {
         return host;
     }
 
+    /**
+     * {@code configIp}有值时返回 {@code configIp}。
+     * 其中读取本地主机名的步骤交给 {@link #getLocalHost}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public static String getIpByConfig(ScopeModel scopeModel) {
         String configIp = ConfigurationUtils.getProperty(scopeModel, DUBBO_IP_TO_BIND);
         if (configIp != null) {
@@ -353,6 +449,8 @@ public final class NetUtils {
     }
 
     /**
+     * 读取本地地址。本地地址有值时返回 {@code LOCAL_ADDRESS}。
+     *
      * Find first valid IP from local network card
      *
      * @return first valid local IP
@@ -366,6 +464,10 @@ public final class NetUtils {
         return localAddress;
     }
 
+    /**
+     * {@code LOCAL_ADDRESS_V6}有值时返回 {@code LOCAL_ADDRESS_V6}。
+     * 内部调用 {@link #getLocalAddress0V6}。
+     */
     public static Inet6Address getLocalAddressV6() {
         if (LOCAL_ADDRESS_V6 != null) {
             return LOCAL_ADDRESS_V6;
@@ -375,6 +477,12 @@ public final class NetUtils {
         return localAddress;
     }
 
+    /**
+     * 转换为有效地址。
+     * {@code isValidV4Address(address)} 成立时返回 {@code Optional.of(address)}。
+     *
+     * @param address 地址
+     */
     private static Optional<InetAddress> toValidAddress(InetAddress address) {
         if (address instanceof Inet6Address) {
             Inet6Address v6Address = (Inet6Address) address;
@@ -388,6 +496,9 @@ public final class NetUtils {
         return Optional.empty();
     }
 
+    /**
+     * 内部调用 {@link #findNetworkInterface}。
+     */
     private static InetAddress getLocalAddress0() {
         InetAddress localAddress = null;
 
@@ -426,6 +537,9 @@ public final class NetUtils {
         return localAddress;
     }
 
+    /**
+     * 内部调用 {@link #findNetworkInterface}。
+     */
     private static Inet6Address getLocalAddress0V6() {
         // @since 2.7.6, choose the {@link NetworkInterface} first
         try {
@@ -452,6 +566,8 @@ public final class NetUtils {
     }
 
     /**
+     * 判断唯一本地地址条件是否成立。相关处理委托给 {@code address.getAddress}。
+     *
      * If the address is Unique Local Address.
      *
      * @param address {@link InetAddress}
@@ -463,6 +579,8 @@ public final class NetUtils {
     }
 
     /**
+     * 相关处理委托给 {@code networkInterface.isLoopback}。
+     *
      * Returns {@code true} if the specified {@link NetworkInterface} should be ignored with the given conditions.
      *
      * @param networkInterface the {@link NetworkInterface} to check
@@ -511,6 +629,8 @@ public final class NetUtils {
     }
 
     /**
+     * 内部调用 {@link #ignoreNetworkInterface}。
+     *
      * Get the valid {@link NetworkInterface network interfaces}
      *
      * @return the valid {@link NetworkInterface}s
@@ -531,6 +651,8 @@ public final class NetUtils {
     }
 
     /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     *
      * Is preferred {@link NetworkInterface} or not
      *
      * @param networkInterface {@link NetworkInterface}
@@ -545,6 +667,8 @@ public final class NetUtils {
     }
 
     /**
+     * 内部调用 {@link #getValidNetworkInterfaces}。
+     *
      * Get the suitable {@link NetworkInterface}
      *
      * @return If no {@link NetworkInterface} is available , return <code>null</code>
@@ -598,6 +722,12 @@ public final class NetUtils {
         return result;
     }
 
+    /**
+     * 读取主机名名称。通过 {@code HOST_NAME_CACHE} 记录键值映射。
+     *
+     * @param address 地址
+     * @return 主机名名称
+     */
     public static String getHostName(String address) {
         try {
             int i = address.indexOf(':');
@@ -620,6 +750,11 @@ public final class NetUtils {
         return address;
     }
 
+    /**
+     * 读取本地主机名名称。主机名名称有值时返回 {@code HOST_NAME}。
+     *
+     * @return 本地主机名名称
+     */
     public static String getLocalHostName() {
         if (HOST_NAME != null) {
             return HOST_NAME;
@@ -635,6 +770,8 @@ public final class NetUtils {
     }
 
     /**
+     * 相关处理委托给 {@code InetAddress.getByName}。
+     *
      * @param hostName
      * @return ip address or hostName if UnknownHostException
      */
@@ -646,10 +783,21 @@ public final class NetUtils {
         }
     }
 
+    /**
+     * 转换为地址字符串。
+     * 结果取自 {@code address.getAddress().getHostAddress() + ":" + address.getPort()}。
+     *
+     * @param address 地址
+     */
     public static String toAddressString(InetSocketAddress address) {
         return address.getAddress().getHostAddress() + ":" + address.getPort();
     }
 
+    /**
+     * 转换为地址。相关处理委托给 {@code address.indexOf}。
+     *
+     * @param address 地址
+     */
     public static InetSocketAddress toAddress(String address) {
         int i = address.indexOf(':');
         String host;
@@ -664,6 +812,14 @@ public final class NetUtils {
         return new InetSocketAddress(host, port);
     }
 
+    /**
+     * 转换为URL。相关处理委托给 {@code sb.append}。
+     *
+     * @param protocol 协议
+     * @param host 主机名
+     * @param port 端口
+     * @param path 路径
+     */
     public static String toURL(String protocol, String host, int port, String path) {
         StringBuilder sb = new StringBuilder();
         sb.append(protocol).append("://");
@@ -675,6 +831,9 @@ public final class NetUtils {
         return sb.toString();
     }
 
+    /**
+     * 其中设置接口的步骤交给 {@link #setInterface}。
+     */
     @SuppressWarnings("deprecation")
     public static void joinMulticastGroup(MulticastSocket multicastSocket, InetAddress multicastAddress)
             throws IOException {
@@ -685,6 +844,9 @@ public final class NetUtils {
         multicastSocket.joinGroup(multicastAddress);
     }
 
+    /**
+     * 设置接口。内部调用 {@link #getValidNetworkInterfaces}。
+     */
     @SuppressWarnings("deprecation")
     public static void setInterface(MulticastSocket multicastSocket, boolean preferIpv6) throws IOException {
         boolean interfaceSet = false;
@@ -722,6 +884,8 @@ public final class NetUtils {
     }
 
     /**
+     * 地址为空时返回 {@code false}。内部调用 {@link #matchIpRange}。
+     *
      * Check if address matches with specified pattern.
      *
      * @param pattern cird pattern
@@ -753,6 +917,14 @@ public final class NetUtils {
         return matchIpRange(pattern, host, port);
     }
 
+    /**
+     * 内部调用 {@link #matchIpRange}。
+     *
+     * @param pattern 模式
+     * @param host 主机名
+     * @param port 端口
+     * @return 条件是否成立
+     */
     public static boolean matchIpExpression(String pattern, String host, int port) throws UnknownHostException {
 
         // if the pattern is subnet format, it will not be allowed to config port param in pattern.
@@ -765,6 +937,9 @@ public final class NetUtils {
     }
 
     /**
+     * {@code pattern == null || host == null} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #isValidV4Address}。
+     *
      * @param pattern
      * @param host
      * @param port
@@ -838,6 +1013,8 @@ public final class NetUtils {
     }
 
     /**
+     * 相关处理委托给 {@code host.indexOf}。
+     *
      * is multicast address or not
      *
      * @param host ipv4 address
@@ -855,10 +1032,21 @@ public final class NetUtils {
         return false;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code pattern.contains("*") || pattern.contains("-")}。
+     *
+     * @param pattern 模式
+     * @return 条件是否成立
+     */
     private static boolean ipPatternContainExpression(String pattern) {
         return pattern.contains("*") || pattern.contains("-");
     }
 
+    /**
+     * 检查主机名模式。内部调用 {@link #ipPatternContainExpression}。
+     *
+     * @param pattern 模式
+     */
     private static void checkHostPattern(String pattern, String[] mask, boolean isIpv4) {
         if (!isIpv4) {
             if (mask.length != 8 && ipPatternContainExpression(pattern)) {
@@ -877,6 +1065,11 @@ public final class NetUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code pattern.startsWith}。
+     *
+     * @param pattern 模式
+     */
     private static String[] getPatternHostAndPort(String pattern, boolean isIpv4) {
         String[] result = new String[2];
         if (pattern.startsWith("[") && pattern.contains("]:")) {
@@ -899,6 +1092,10 @@ public final class NetUtils {
         }
     }
 
+    /**
+     * {@code isIpv4} 成立时返回 {@code Integer.parseInt(ipSegment)}。
+     * 相关处理委托给 {@code Integer.parseInt}。
+     */
     private static Integer getNumOfIpSegment(String ipSegment, boolean isIpv4) {
         if (isIpv4) {
             return Integer.parseInt(ipSegment);
@@ -906,6 +1103,12 @@ public final class NetUtils {
         return Integer.parseInt(ipSegment, 16);
     }
 
+    /**
+     * {@code (ip.charAt(0) == '[' && ip.indexOf(']') > 2)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code ip.charAt}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isIPV6URLStdFormat(String ip) {
         if ((ip.charAt(0) == '[' && ip.indexOf(']') > 2)) {
             return true;
@@ -916,6 +1119,9 @@ public final class NetUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ip.charAt}。
+     */
     public static String getLegalIP(String ip) {
         // ipv6 [::FFFF:129.144.52.38]:80
         int ind;

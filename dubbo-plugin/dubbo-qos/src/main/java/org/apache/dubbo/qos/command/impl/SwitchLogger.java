@@ -23,17 +23,35 @@ import org.apache.dubbo.qos.api.Cmd;
 import org.apache.dubbo.qos.api.CommandContext;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code switchLogger} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "switchLogger",
         summary = "Switch logger",
         example = {"switchLogger slf4j"})
 public class SwitchLogger implements BaseCommand {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SwitchLogger(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * {@code args.length != 1} 成立时返回 {@code "Unexpected argument length."}。
+     * 相关处理委托给 {@code LoggerFactory.setLoggerAdapter}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (args.length != 1) {

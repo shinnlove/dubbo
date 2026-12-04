@@ -21,15 +21,33 @@ import org.apache.dubbo.common.extension.ExtensionInjector;
 import org.apache.dubbo.common.extension.ExtensionLoader;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spi} 登记到 {@link org.apache.dubbo.common.extension.ExtensionInjector}。
+ * 所在模块负责Dubbo SPI 扩展加载。
+ */
 public class SpiExtensionInjector implements ExtensionInjector {
 
+    /** 由 {@link #setExtensionAccessor} 更新的状态。 */
     private ExtensionAccessor extensionAccessor;
 
+    /**
+     * 将 {@code extensionAccessor} 保存到字段 {@code extensionAccessor}。
+     *
+     * @see org.apache.dubbo.common.extension.ExtensionInjector#setExtensionAccessor
+     */
     @Override
     public void setExtensionAccessor(final ExtensionAccessor extensionAccessor) {
         this.extensionAccessor = extensionAccessor;
     }
 
+    /**
+     * 读取实例。
+     * {@code !type.isInterface() || !type.isAnnotationPresent(SPI.class)} 成立时返回 {@code null}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @see org.apache.dubbo.common.extension.ExtensionInjector#getInstance
+     */
     @Override
     public <T> T getInstance(final Class<T> type, final String name) {
         if (!type.isInterface() || !type.isAnnotationPresent(SPI.class)) {

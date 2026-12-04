@@ -19,8 +19,14 @@ package org.apache.dubbo.common;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ServiceKeyMatcher} 的测试。可从 {@code testInterface} 查看测试输入和断言。
+ */
 class ServiceKeyMatcherTest {
 
+    /**
+     * 本用例执行 {@code ServiceKey.Matcher.isMatch}。
+     */
     @Test
     void testInterface() {
         Assertions.assertTrue(
@@ -36,6 +42,9 @@ class ServiceKeyMatcherTest {
                 ServiceKey.Matcher.isMatch(new ServiceKey("*", null, null), new ServiceKey(null, null, null)));
     }
 
+    /**
+     * 本用例执行 {@code ServiceKey.Matcher.isMatch}。
+     */
     @Test
     void testVersion() {
         Assertions.assertTrue(
@@ -88,6 +97,9 @@ class ServiceKeyMatcherTest {
                 ServiceKey.Matcher.isMatch(new ServiceKey(null, "*", null), new ServiceKey(null, "1.0.0", null)));
     }
 
+    /**
+     * 本用例执行 {@code ServiceKey.Matcher.isMatch}。
+     */
     @Test
     void testGroup() {
         Assertions.assertTrue(

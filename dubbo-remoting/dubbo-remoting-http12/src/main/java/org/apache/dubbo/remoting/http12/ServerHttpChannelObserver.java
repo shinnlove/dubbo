@@ -21,14 +21,32 @@ import org.apache.dubbo.common.stream.StreamObserver;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.StreamObserver} 的约定。
+ */
 public interface ServerHttpChannelObserver<H extends HttpChannel> extends StreamObserver<Object>, AutoCloseable {
 
+    /**
+     * 读取HTTP通道。
+     *
+     * @return HTTP通道
+     */
     H getHttpChannel();
 
+    /**
+     * 实现 {@code addHeadersCustomizer} 时以{@code headersCustomizer}为输入。
+     */
     void addHeadersCustomizer(BiConsumer<HttpHeaders, Throwable> headersCustomizer);
 
+    /**
+     * 实现 {@code addTrailersCustomizer} 时以{@code trailersCustomizer}为输入。
+     */
     void addTrailersCustomizer(BiConsumer<HttpHeaders, Throwable> trailersCustomizer);
 
+    /**
+     * 实现 {@code setExceptionCustomizer} 时以{@code exceptionCustomizer}为输入。
+     */
     void setExceptionCustomizer(Function<Throwable, ?> exceptionCustomizer);
 
     void close();

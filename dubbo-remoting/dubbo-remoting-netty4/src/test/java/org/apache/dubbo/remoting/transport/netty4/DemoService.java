@@ -17,10 +17,20 @@
 package org.apache.dubbo.remoting.transport.netty4;
 
 /**
+ * 供Netty 4 传输测试使用的 {@code DemoService}。可从 {@code sayHello} 访问这个对象。
+ *
  * <code>TestService</code>
  */
 public interface DemoService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。
+     *
+     * @param name 名称
+     */
     void sayHello(String name);
 
+    /**
+     * 测试服务的 {@code plus} 契约。调用方接收 {@code int} 类型的结果。
+     */
     int plus(int a, int b);
 }

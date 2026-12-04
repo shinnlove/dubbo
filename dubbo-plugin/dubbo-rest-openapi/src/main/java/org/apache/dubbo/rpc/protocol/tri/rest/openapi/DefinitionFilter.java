@@ -42,16 +42,33 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+/**
+ * REST 接口的 OpenAPI 描述中的过滤器。内部持有 {@code extensionFactory}。
+ */
 final class DefinitionFilter {
 
+    /** 扩展工厂。 */
     private final ExtensionFactory extensionFactory;
+
+    /** 模式定义解析器。 */
     private final SchemaResolver schemaResolver;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DefinitionFilter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DefinitionFilter(FrameworkModel frameworkModel) {
         extensionFactory = frameworkModel.getOrRegisterBean(ExtensionFactory.class);
         schemaResolver = frameworkModel.getOrRegisterBean(SchemaResolver.class);
     }
 
+    /**
+     * 内部调用 {@link #filterPaths}。
+     *
+     * @param openAPI 打开API
+     * @param request 请求
+     */
     public OpenAPI filter(OpenAPI openAPI, OpenAPIRequest request) {
         OpenAPIFilter[] filters = extensionFactory.getExtensions(OpenAPIFilter.class, request.getGroup());
         Context context = new ContextImpl(openAPI, schemaResolver, extensionFactory, request);
@@ -81,6 +98,12 @@ final class DefinitionFilter {
         return openAPI;
     }
 
+    /**
+     * 筛选服务端。{@code servers == null || servers.size() != 1} 成立时直接结束处理。
+     *
+     * @param openAPI 打开API
+     * @param context 上下文
+     */
     private static void filterServer(OpenAPI openAPI, Context context) {
         List<Server> servers = openAPI.getServers();
         if (servers == null || servers.size() != 1) {
@@ -106,6 +129,12 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * {@code paths}为空时直接结束处理。内部调用 {@link #filterOperation}。
+     *
+     * @param openAPI 打开API
+     * @param context 上下文
+     */
     private void filterPaths(OpenAPI openAPI, OpenAPIFilter[] filters, Context context) {
         Map<String, PathItem> paths = openAPI.getPaths();
         if (paths == null) {
@@ -133,6 +162,11 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * {@code operations}为空时直接结束处理。其中筛选参数的步骤交给 {@link #filterParameter}。
+     *
+     * @param context 上下文
+     */
     private void filterOperation(PathItem pathItem, OpenAPIFilter[] filters, Context context) {
         Map<HttpMethods, Operation> operations = pathItem.getOperations();
         if (operations == null) {
@@ -163,6 +197,11 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * 筛选参数。参数集合为空时直接结束处理。
+     *
+     * @param context 上下文
+     */
     private void filterParameter(Operation operation, OpenAPIFilter[] filters, Context context) {
         List<Parameter> parameters = operation.getParameters();
         if (parameters == null) {
@@ -189,6 +228,11 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * 筛选请求消息体。消息体为空时直接结束处理。
+     *
+     * @param context 上下文
+     */
     private void filterRequestBody(Operation operation, OpenAPIFilter[] filters, Context context) {
         RequestBody body = operation.getRequestBody();
         if (body == null) {
@@ -210,6 +254,11 @@ final class DefinitionFilter {
         filterContext(body.getContents(), filters, context);
     }
 
+    /**
+     * 筛选响应。{@code responses}为空时直接结束处理。
+     *
+     * @param context 上下文
+     */
     private void filterResponse(Operation operation, OpenAPIFilter[] filters, Context context) {
         Map<String, ApiResponse> responses = operation.getResponses();
         if (responses == null) {
@@ -238,6 +287,12 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * 筛选首部。首部集合为空时直接结束处理。
+     *
+     * @param response 响应
+     * @param context 上下文
+     */
     private void filterHeader(ApiResponse response, Operation operation, OpenAPIFilter[] filters, Context context) {
         Map<String, Header> headers = response.getHeaders();
         if (headers == null) {
@@ -274,6 +329,12 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * 筛选上下文。{@code contents}为空时返回 {@code true}。
+     *
+     * @param context 上下文
+     * @return 条件是否成立
+     */
     private boolean filterContext(Map<String, MediaType> contents, OpenAPIFilter[] filters, Context context) {
         if (contents == null) {
             return true;
@@ -285,6 +346,12 @@ final class DefinitionFilter {
         return false;
     }
 
+    /**
+     * {@code components}为空时直接结束处理。内部调用 {@link #filterSchemas}。
+     *
+     * @param openAPI 打开API
+     * @param context 上下文
+     */
     private void filterComponents(OpenAPI openAPI, OpenAPIFilter[] filters, Context context) {
         Components components = openAPI.getComponents();
         if (components == null) {
@@ -295,6 +362,11 @@ final class DefinitionFilter {
         filterSecuritySchemes(components, filters, context);
     }
 
+    /**
+     * {@code components}为空时直接结束处理。其中筛选模式定义的步骤交给 {@link #filterSchema}。
+     *
+     * @param context 上下文
+     */
     private void filterSchemas(Components components, OpenAPIFilter[] filters, Context context) {
         if (components == null) {
             return;
@@ -310,6 +382,11 @@ final class DefinitionFilter {
         }
     }
 
+    /**
+     * 筛选模式定义。模式定义为空时直接结束处理。
+     *
+     * @param context 上下文
+     */
     private void filterSchema(
             Supplier<Schema> getter, Consumer<Schema> setter, Node<?> owner, OpenAPIFilter[] filters, Context context) {
         Schema schema = getter.get();
@@ -379,6 +456,11 @@ final class DefinitionFilter {
         filterSchema(schema::getNot, schema::setNot, schema, filters, context);
     }
 
+    /**
+     * {@code components}为空时直接结束处理。通过 {@code it} 移除相应条目。
+     *
+     * @param context 上下文
+     */
     private void filterSecuritySchemes(Components components, OpenAPIFilter[] filters, Context context) {
         if (components == null) {
             return;

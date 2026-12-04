@@ -24,6 +24,8 @@ import org.apache.dubbo.rpc.protocol.dubbo.FutureAdapter;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * 保存RPC 调用所需的异步结果、{@code compatibleFuture}。
+ *
  * Used for async call scenario. But if the method you are calling has a {@link CompletableFuture<?>} signature
  * you do not need to use this class since you will get a Future response directly.
  * <p>
@@ -32,6 +34,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public class FutureContext {
 
+    /** 由 {@link #getContext} 查询的内部线程本地异步结果上下文。 */
     private static final InternalThreadLocal<FutureContext> futureTL = new InternalThreadLocal<FutureContext>() {
         @Override
         protected FutureContext initialValue() {
@@ -39,11 +42,19 @@ public class FutureContext {
         }
     };
 
+    /**
+     * 读取上下文。结果取自 {@code futureTL.get()}。
+     *
+     * @return 上下文
+     */
     public static FutureContext getContext() {
         return futureTL.get();
     }
 
+    /** 异步结果。由 {@link #setFuture} 更新的状态。 */
     private CompletableFuture<?> future;
+
+    /** 由 {@link #setCompatibleFuture} 更新的状态。 */
     private CompletableFuture<?> compatibleFuture;
 
     /**
@@ -53,6 +64,8 @@ public class FutureContext {
             CommonConstants.ThirdPartyProperty.CLEAR_FUTURE_AFTER_GET, "false"));
 
     /**
+     * 返回路径中使用 {@code (CompletableFuture<T>) future} 作为结果。
+     *
      * get future.
      *
      * @param <T>
@@ -70,6 +83,8 @@ public class FutureContext {
     }
 
     /**
+     * 设置异步结果。
+     *
      * set future.
      *
      * @param future
@@ -78,6 +93,11 @@ public class FutureContext {
         this.future = future;
     }
 
+    /**
+     * 返回路径中使用 {@code (CompletableFuture<T>) compatibleFuture} 作为结果。
+     *
+     * @return 表示后续完成结果的 Future
+     */
     @Deprecated
     @SuppressWarnings("unchecked")
     public <T> CompletableFuture<T> getCompatibleCompletableFuture() {
@@ -91,6 +111,8 @@ public class FutureContext {
     }
 
     /**
+     * 将 {@code compatibleFuture} 保存到字段 {@code compatibleFuture}。
+     *
      * Guarantee 'using org.apache.dubbo.rpc.RpcContext.getFuture() before proxy returns' can work, a typical scenario is:
      * <pre>{@code
      *      public final class TracingFilter implements Filter {

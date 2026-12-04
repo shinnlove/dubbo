@@ -17,12 +17,18 @@
 package org.apache.dubbo.config.integration.multiple.exportmetadata;
 
 /**
+ * 测试使用的 {@code MultipleRegistryCenterExportMetadataServiceImpl}，以 {@link org.apache.dubbo.config.integration.multiple.exportmetadata.MultipleRegistryCenterExportMetadataService} 作为协作契约。
+ *
  * The simple implementation for {@link MultipleRegistryCenterExportMetadataService}
  */
 public class MultipleRegistryCenterExportMetadataServiceImpl implements MultipleRegistryCenterExportMetadataService {
 
     /**
+     * 返回路径中使用 {@code "Hello " + name} 作为结果。
+     *
      * {@inheritDoc}
+     *
+     * @param name 名称
      */
     @Override
     public String hello(String name) {

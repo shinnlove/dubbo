@@ -21,16 +21,29 @@ import org.apache.dubbo.remoting.transport.ChannelHandlerAdapter;
 import org.apache.dubbo.remoting.transport.ChannelHandlerDispatcher;
 
 /**
+ * 远程通信中的 {@code Transporters}。可从 {@code bind} 查看具体处理。
+ *
  * Transporter facade. (API, Static, ThreadSafe)
  */
 public class Transporters {
 
     private Transporters() {}
 
+    /**
+     * 结果取自 {@code bind(URL.valueOf(url), handler)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public static RemotingServer bind(String url, ChannelHandler... handler) throws RemotingException {
         return bind(URL.valueOf(url), handler);
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。内部调用 {@link #getTransporter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static RemotingServer bind(URL url, ChannelHandler... handlers) throws RemotingException {
         if (url == null) {
             throw new IllegalArgumentException("url == null");
@@ -47,10 +60,21 @@ public class Transporters {
         return getTransporter(url).bind(url, handler);
     }
 
+    /**
+     * 结果取自 {@code connect(URL.valueOf(url), handler)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public static Client connect(String url, ChannelHandler... handler) throws RemotingException {
         return connect(URL.valueOf(url), handler);
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。内部调用 {@link #getTransporter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static Client connect(URL url, ChannelHandler... handlers) throws RemotingException {
         if (url == null) {
             throw new IllegalArgumentException("url == null");
@@ -66,6 +90,11 @@ public class Transporters {
         return getTransporter(url).connect(url, handler);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultFrameworkModel}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static Transporter getTransporter(URL url) {
         return url.getOrDefaultFrameworkModel()
                 .getExtensionLoader(Transporter.class)

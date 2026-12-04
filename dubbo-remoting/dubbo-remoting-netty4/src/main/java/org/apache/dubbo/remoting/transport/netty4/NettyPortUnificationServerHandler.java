@@ -52,19 +52,37 @@ import io.netty.util.AttributeKey;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_SSL_CONNECT_INSECURE;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
+/**
+ * Netty 4 传输中的处理器。承接 {@code ByteToMessageDecoder} 的约定。
+ */
 public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
 
+    /** 记录 NettyPortUnificationServerHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(NettyPortUnificationServerHandler.class);
+
     private static final TlsHandshakeFailureLogger TLS_FAILURES = new TlsHandshakeFailureLogger(LOGGER);
     private final URL url;
+
+    /** 处理器。 */
     private final ChannelHandler handler;
+
     private final boolean detectSsl;
+
+    /** 协议集合的索引，映射类型为 {@code Map<String, WireProtocol>}。 */
     private final Map<String, WireProtocol> protocols;
+
+    /** URL映射器的索引，映射类型为 {@code Map<String, URL>}。 */
     private final Map<String, URL> urlMapper;
+
+    /** 处理器映射器的索引，映射类型为 {@code Map<String, ChannelHandler>}。 */
     private final Map<String, ChannelHandler> handlerMapper;
+
     private static final AttributeKey<SSLSession> SSL_SESSION_KEY = AttributeKey.valueOf(Constants.SSL_SESSION_KEY);
 
+    /**
+     * 构造时保存URL、协议集合、{@code detectSsl}。
+     */
     public NettyPortUnificationServerHandler(
             URL url,
             boolean detectSsl,
@@ -80,6 +98,12 @@ public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
         this.handlerMapper = handlerMapper;
     }
 
+    /**
+     * 处理通道流水线传入的异常。执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         LOGGER.error(
@@ -91,6 +115,11 @@ public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
         ctx.close();
     }
 
+    /**
+     * 执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if (evt instanceof SslHandshakeCompletionEvent) {
@@ -108,6 +137,11 @@ public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
         super.userEventTriggered(ctx, evt);
     }
 
+    /**
+     * {@code in.readableBytes() < 2} 成立时直接结束处理。内部调用 {@link #canDetectSsl}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
         NettyChannel channel = NettyChannel.getOrAddChannel(ctx.channel(), url, handler);
@@ -157,6 +191,12 @@ public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
         detectProtocol(ctx, url, channel, in);
     }
 
+    /**
+     * 启用SSL。相关处理委托给 {@code p.addLast}。
+     *
+     * @param ctx 当前上下文
+     * @param providerConnectionConfig 提供者连接配置
+     */
     private void enableSsl(ChannelHandlerContext ctx, ProviderCert providerConnectionConfig) {
         ChannelPipeline p = ctx.pipeline();
         SslContext sslContext = SslContexts.buildServerSslContext(url, providerConnectionConfig);
@@ -178,11 +218,24 @@ public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
         p.remove(this);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code detectSsl && buf.readableBytes() >= 5}。
+     *
+     * @param buf 缓冲区
+     * @return 条件是否成立
+     */
     private boolean canDetectSsl(ByteBuf buf) {
         // at least 5 bytes to determine if data is encrypted
         return detectSsl && buf.readableBytes() >= 5;
     }
 
+    /**
+     * 判断SSL条件是否成立。
+     * {@code detectSsl && buf.readableBytes() >= 5} 成立时返回 {@code SslHandler.isEncrypted(buf)}。
+     *
+     * @param buf 缓冲区
+     * @return 条件是否成立
+     */
     private boolean isSsl(ByteBuf buf) {
         // at least 5 bytes to determine if data is encrypted
         if (detectSsl && buf.readableBytes() >= 5) {
@@ -191,6 +244,13 @@ public class NettyPortUnificationServerHandler extends ByteToMessageDecoder {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code channel.setUrl}。
+     *
+     * @param ctx 当前上下文
+     * @param url 本次操作使用的 URL
+     * @param channel 通道
+     */
     private void detectProtocol(ChannelHandlerContext ctx, URL url, NettyChannel channel, ByteBuf in) {
         Set<String> supportedProtocolNames = new HashSet<>(protocols.keySet());
         supportedProtocolNames.retainAll(urlMapper.keySet());

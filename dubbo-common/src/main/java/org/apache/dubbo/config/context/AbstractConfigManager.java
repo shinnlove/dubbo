@@ -66,27 +66,52 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_PROPE
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 import static org.apache.dubbo.config.AbstractConfig.getTagName;
 
+/**
+ * Dubbo 配置中的管理器。
+ * 承接 {@link org.apache.dubbo.common.context.LifecycleAdapter} 的约定。
+ */
 public abstract class AbstractConfigManager extends LifecycleAdapter {
 
+    /** 字符串常量，取值为 {@code "getName"}。 */
     private static final String CONFIG_NAME_READ_METHOD = "getName";
 
+    /** 记录 AbstractConfigManager 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbstractConfigManager.class);
+
+    /** 唯一配置类型集合。 */
     private static final Set<Class<? extends AbstractConfig>> uniqueConfigTypes = new ConcurrentHashSet<>();
 
+    /** 配置集合缓存的索引，映射类型为 {@code ConcurrentHashMap<String, Map<String, AbstractConfig>>}。 */
     final ConcurrentHashMap<String, Map<String, AbstractConfig>> configsCache = new ConcurrentHashMap<>();
 
+    /** {@code configIdIndexes}的索引，映射类型为 {@code ConcurrentHashMap<String, AtomicInteger>}。 */
     private final ConcurrentHashMap<String, AtomicInteger> configIdIndexes = new ConcurrentHashMap<>();
 
+    /** 由 {@link #findDuplicatedConfig} 添加元素的集合抽象配置。 */
     protected Set<AbstractConfig> duplicatedConfigs = new ConcurrentHashSet<>();
 
+    /** 当前作用域模型。 */
     protected final ScopeModel scopeModel;
+
+    /** 应用作用域模型。 */
     protected final ApplicationModel applicationModel;
+
+    /** 支持的配置类型集合。 */
     private final Collection<Class<? extends AbstractConfig>> supportedConfigTypes;
+
+    /** 配置环境。 */
     private final Environment environment;
+
+    /** 配置校验器。保存 {@link #getConfigValidator} 返回的值。 */
     private ConfigValidator configValidator;
+
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+
+    /** 配置模式。 */
     protected ConfigMode configMode = ConfigMode.STRICT;
+
     protected boolean ignoreDuplicatedInterface = false;
 
     static {
@@ -102,6 +127,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         uniqueConfigTypes.add(ModuleConfig.class);
     }
 
+    /**
+     * 构造时保存当前作用域模型、支持的配置类型集合。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param supportedConfigTypes 支持的配置类型集合
+     */
     public AbstractConfigManager(
             ScopeModel scopeModel, Collection<Class<? extends AbstractConfig>> supportedConfigTypes) {
         this.scopeModel = scopeModel;
@@ -110,6 +141,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         environment = scopeModel.modelEnvironment();
     }
 
+    /**
+     * {@code !initialized.compareAndSet(false, true)} 成立时直接结束处理。
+     * 通过 {@code map} 记录键值映射。
+     *
+     * @see org.apache.dubbo.common.context.LifecycleAdapter#initialize
+     */
     @Override
     public void initialize() throws IllegalStateException {
         if (!initialized.compareAndSet(false, true)) {
@@ -145,6 +182,8 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * 添加配置。配置为空时返回 {@code null}。
+     *
      * Add the dubbo {@link AbstractConfig config}
      *
      * @param config the dubbo {@link AbstractConfig config}
@@ -182,10 +221,22 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         }
     }
 
+    /**
+     * 判断支持工具配置类型条件是否成立。判定条件为 {@code getTargetConfigType(type) != null}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     protected boolean isSupportConfigType(Class<? extends AbstractConfig> type) {
         return getTargetConfigType(type) != null;
     }
 
+    /**
+     * 读取目标配置类型。相关处理委托给 {@code supportedConfigType.isAssignableFrom}。
+     *
+     * @param type 类型
+     * @return 目标配置类型
+     */
     protected Class<? extends AbstractConfig> getTargetConfigType(Class<? extends AbstractConfig> type) {
         for (Class<? extends AbstractConfig> supportedConfigType : supportedConfigTypes) {
             if (supportedConfigType.isAssignableFrom(type)) {
@@ -196,12 +247,16 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * {@code config == null || configsMap == null} 成立时返回 {@code config}。
+     * 内部调用 {@link #findDuplicatedConfig}。
+     *
      * Add config
      *
      * @param config
      * @param configsMap
      * @return the existing equivalent config or the new adding config
      * @throws IllegalStateException
+     * @param targetConfigType 目标配置类型
      */
     private <C extends AbstractConfig> C addIfAbsent(
             C config, Map<String, C> configsMap, Class<? extends AbstractConfig> targetConfigType)
@@ -243,6 +298,14 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return config;
     }
 
+    /**
+     * {@code config.getId() != null} 成立时返回 {@code configsMap.remove(config.getId(), config)}。
+     * 通过 {@code configsMap} 移除相应条目。
+     *
+     * @param config 配置
+     * @param configsMap 配置集合映射表
+     * @return 条件是否成立
+     */
     protected <C extends AbstractConfig> boolean removeIfAbsent(C config, Map<String, C> configsMap) {
         if (config.getId() != null) {
             return configsMap.remove(config.getId(), config);
@@ -250,6 +313,13 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return configsMap.values().removeIf(c -> config == c);
     }
 
+    /**
+     * 判断唯一配置条件是否成立。
+     * {@code uniqueConfigTypes.contains(config.getClass())} 成立时返回 {@code true}。
+     *
+     * @param config 配置
+     * @return 条件是否成立
+     */
     protected boolean isUniqueConfig(AbstractConfig config) {
         if (uniqueConfigTypes.contains(config.getClass())) {
             return true;
@@ -262,6 +332,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return false;
     }
 
+    /**
+     * {@code size < 1} 成立时返回 {@code null}。
+     * 其中读取配置集合映射表的步骤交给 {@code getConfigsMap}。
+     *
+     * @param configType 配置类型
+     */
     protected <C extends AbstractConfig> C getSingleConfig(String configType) throws IllegalStateException {
         Map<String, AbstractConfig> configsMap = getConfigsMap(configType);
         int size = configsMap.size();
@@ -275,6 +351,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return (C) configsMap.values().iterator().next();
     }
 
+    /**
+     * 内部调用 {@link #findConfigByValue}。
+     *
+     * @param configsMap 配置集合映射表
+     * @param config 配置
+     */
     protected <C extends AbstractConfig> Optional<C> findDuplicatedConfig(Map<String, C> configsMap, C config) {
 
         // find by value
@@ -296,23 +378,48 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return checkUniqueConfig(configsMap, config);
     }
 
+    /**
+     * 读取配置集合映射表。结果取自 {@code getConfigsMap(getTagName(cls))}。
+     *
+     * @return 配置集合映射表
+     */
     public <C extends AbstractConfig> Map<String, C> getConfigsMap(Class<C> cls) {
         return getConfigsMap(getTagName(cls));
     }
 
+    /**
+     * 读取配置集合映射表。相关处理委托给 {@code configsCache.getOrDefault}。
+     *
+     * @param configType 配置类型
+     * @return 配置集合映射表
+     */
     protected <C extends AbstractConfig> Map<String, C> getConfigsMap(String configType) {
         return (Map<String, C>) configsCache.getOrDefault(configType, emptyMap());
     }
 
+    /**
+     * 读取配置集合。其中读取配置集合映射表的步骤交给 {@code getConfigsMap}。
+     *
+     * @param configType 配置类型
+     * @return 配置集合
+     */
     protected <C extends AbstractConfig> Collection<C> getConfigs(String configType) {
         return (Collection<C>) getConfigsMap(configType).values();
     }
 
+    /**
+     * 读取配置集合。其中读取配置集合映射表的步骤交给 {@code getConfigsMap}。
+     *
+     * @param configType 配置类型
+     * @return 配置集合
+     */
     public <C extends AbstractConfig> Collection<C> getConfigs(Class<C> configType) {
         return (Collection<C>) getConfigsMap(getTagName(configType)).values();
     }
 
     /**
+     * 其中读取配置集合映射表的步骤交给 {@code getConfigsMap}。
+     *
      * Get config by id
      *
      * @param configType
@@ -324,6 +431,8 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * 读取配置。内部调用 {@link #getConfigById}。
+     *
      * Get config instance by id or by name
      *
      * @param cls      Config type
@@ -339,6 +448,9 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * {@code configsMap.isEmpty()} 成立时返回 {@code null}。
+     * 其中读取配置集合映射表的步骤交给 {@code getConfigsMap}。
+     *
      * Get config by name if existed
      *
      * @param cls
@@ -365,6 +477,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return null;
     }
 
+    /**
+     * 读取配置名称。相关处理委托给 {@code ReflectUtils.getProperty}。
+     *
+     * @param config 配置
+     * @return 配置名称
+     */
     private <C extends AbstractConfig> String getConfigName(C config) {
         try {
             return ReflectUtils.getProperty(config, CONFIG_NAME_READ_METHOD);
@@ -373,6 +491,13 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         }
     }
 
+    /**
+     * {@code prevConfig.isPresent()} 成立时返回 {@code prevConfig}。
+     * 相关处理委托给 {@code values.stream}。
+     *
+     * @param values 多个值
+     * @param config 配置
+     */
     protected <C extends AbstractConfig> Optional<C> findConfigByValue(Collection<C> values, C config) {
         // 1. find same config instance (speed up raw api usage)
         Optional<C> prevConfig = values.stream().filter(val -> val == config).findFirst();
@@ -385,6 +510,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return prevConfig;
     }
 
+    /**
+     * {@code oldOne == newOne} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code oldOne.refresh}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean isEquals(AbstractConfig oldOne, AbstractConfig newOne) {
         if (oldOne == newOne) {
             return true;
@@ -407,6 +538,11 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return oldOne.equals(newOne);
     }
 
+    /**
+     * 生成配置标识。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param config 配置
+     */
     protected <C extends AbstractConfig> String generateConfigId(C config) {
         String tagName = getTagName(config.getClass());
         int idx = ConcurrentHashMapUtils.computeIfAbsent(configIdIndexes, tagName, clazz -> new AtomicInteger(0))
@@ -414,14 +550,31 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return tagName + "#" + idx;
     }
 
+    /**
+     * 读取默认配置集合。结果取自 {@code getDefaultConfigs(getConfigsMap(getTagName(cls)))}。
+     *
+     * @return 默认配置集合
+     */
     public <C extends AbstractConfig> List<C> getDefaultConfigs(Class<C> cls) {
         return getDefaultConfigs(getConfigsMap(getTagName(cls)));
     }
 
+    /**
+     * 判断默认配置条件是否成立。判定条件为 {@code config.isDefault()}。
+     *
+     * @param config 配置
+     * @return 布尔结果
+     */
     static <C extends AbstractConfig> Boolean isDefaultConfig(C config) {
         return config.isDefault();
     }
 
+    /**
+     * 读取默认配置集合。{@code !list.isEmpty()} 成立时返回 {@code list}。
+     *
+     * @param configsMap 配置集合映射表
+     * @return 默认配置集合
+     */
     static <C extends AbstractConfig> List<C> getDefaultConfigs(Map<String, C> configsMap) {
         // find isDefault() == true
         List<C> list = configsMap.values().stream()
@@ -440,6 +593,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         // exclude isDefault() == false
     }
 
+    /**
+     * 检查唯一配置。其中判断唯一配置条件是否成立的步骤交给 {@link #isUniqueConfig}。
+     *
+     * @param configsMap 配置集合映射表
+     * @param config 配置
+     */
     protected <C extends AbstractConfig> Optional<C> checkUniqueConfig(Map<String, C> configsMap, C config) {
         if (configsMap.size() > 0 && isUniqueConfig(config)) {
             C oldOne = configsMap.values().iterator().next();
@@ -507,8 +666,14 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return Optional.empty();
     }
 
+    /**
+     * 加载配置集合。
+     */
     public abstract void loadConfigs();
 
+    /**
+     * 内部调用 {@link #getConfigIdsFromProps}。
+     */
     public <T extends AbstractConfig> List<T> loadConfigsOfTypeFromProps(Class<T> cls) {
         List<T> tmpConfigs = new ArrayList<>();
         PropertiesConfiguration properties = environment.getPropertiesConfiguration();
@@ -577,6 +742,11 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return tmpConfigs;
     }
 
+    /**
+     * 创建配置。相关处理委托给 {@code config.setScopeModel}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     private <T extends AbstractConfig> T createConfig(Class<T> cls, ScopeModel scopeModel)
             throws ReflectiveOperationException {
         T config = cls.getDeclaredConstructor().newInstance();
@@ -585,6 +755,8 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * 相关处理委托给 {@code AbstractConfig.getPluralTagName}。
+     *
      * Search props and extract config ids of specify type.
      * <pre>
      * # properties
@@ -606,6 +778,12 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return ConfigurationUtils.getSubIds(environment.getConfigurationMaps(), prefix);
     }
 
+    /**
+     * {@code isRequired(configType) && configs.isEmpty()} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #shouldAddDefaultConfig}。
+     *
+     * @param configType 配置类型
+     */
     protected <T extends AbstractConfig> void checkDefaultAndValidateConfigs(Class<T> configType) {
         try {
             if (shouldAddDefaultConfig(configType)) {
@@ -636,6 +814,8 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !(config instanceof MetadataReportConfig)}。
+     *
      * The component configuration that does not affect the main process does not need to be verified.
      *
      * @param config
@@ -646,6 +826,11 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return !(config instanceof MetadataReportConfig);
     }
 
+    /**
+     * 读取配置校验器。相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @return 配置校验器
+     */
     private ConfigValidator getConfigValidator() {
         if (configValidator == null) {
             configValidator = applicationModel.getBeanFactory().getBean(ConfigValidator.class);
@@ -654,6 +839,8 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
     }
 
     /**
+     * 判断必填条件是否成立。
+     *
      * The configuration that does not affect the main process is not necessary.
      *
      * @param clazz
@@ -668,6 +855,13 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
                 && clazz != TracingConfig.class;
     }
 
+    /**
+     * {@code !isRequired(clazz)} 成立时返回 {@code false}。
+     * 其中判断必填条件是否成立的步骤交给 {@link #isRequired}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     private <T extends AbstractConfig> boolean shouldAddDefaultConfig(Class<T> clazz) {
         // Configurations that are not required will not be automatically added to the default configuration
         if (!isRequired(clazz)) {
@@ -676,9 +870,14 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return this.getDefaultConfigs(clazz).isEmpty();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void refreshAll() {}
 
     /**
+     * 移除配置。配置为空时返回 {@code false}。
+     *
      * In some scenario,  we may need to add and remove ServiceConfig or ReferenceConfig dynamically.
      *
      * @param config the config instance to remove.
@@ -699,17 +898,30 @@ public abstract class AbstractConfigManager extends LifecycleAdapter {
         return false;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code clear()}。
+     *
+     * @see org.apache.dubbo.common.context.LifecycleAdapter#destroy
+     */
     @Override
     public void destroy() throws IllegalStateException {
         clear();
     }
 
+    /**
+     * 执行期间清空 {@code this.configsCache}。
+     */
     public void clear() {
         this.configsCache.clear();
         this.configIdIndexes.clear();
         this.duplicatedConfigs.clear();
     }
 
+    /**
+     * 判断初始化条件是否成立。判定条件为 {@code initialized.get()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isInitialized() {
         return initialized.get();
     }

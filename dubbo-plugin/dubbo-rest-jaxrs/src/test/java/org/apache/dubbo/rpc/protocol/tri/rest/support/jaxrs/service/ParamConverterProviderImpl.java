@@ -24,8 +24,20 @@ import javax.ws.rs.ext.ParamConverterProvider;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
+/**
+ * 测试使用的 {@code ParamConverterProviderImpl}，以 {@code ParamConverterProvider} 作为协作契约。
+ */
 public class ParamConverterProviderImpl implements ParamConverterProvider {
 
+    /**
+     * 读取转换器。
+     * {@code rawType.isAssignableFrom(User.class)} 成立时返回 {@code (ParamConverter<T>) new UserParamConverter()}。
+     *
+     * @param rawType 原始内容类型
+     * @param genericType 泛化调用标记类型
+     * @param annotations 注解集合
+     * @return 转换器
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <T> ParamConverter<T> getConverter(Class<T> rawType, Type genericType, Annotation[] annotations) {
@@ -35,7 +47,15 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
         return null;
     }
 
+    /**
+     * 测试使用的 {@code UserParamConverter}，以 {@code ParamConverter} 作为协作契约。
+     */
     static final class UserParamConverter implements ParamConverter<User> {
+        /**
+         * 相关处理委托给 {@code user.setId}。
+         *
+         * @param value 值
+         */
         @Override
         public User fromString(String value) {
             String[] arr = StringUtils.tokenize(value, ',');
@@ -47,6 +67,9 @@ public class ParamConverterProviderImpl implements ParamConverterProvider {
             return user;
         }
 
+        /**
+         * 转换为字符串。相关处理委托给 {@code user.getId}。
+         */
         @Override
         public String toString(User user) {
             return "User{" + "id=" + user.getId() + ", name='" + user.getName() + "\"}";

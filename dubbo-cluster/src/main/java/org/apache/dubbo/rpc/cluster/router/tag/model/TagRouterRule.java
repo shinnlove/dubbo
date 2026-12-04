@@ -33,6 +33,10 @@ import static org.apache.dubbo.rpc.cluster.Constants.RULE_VERSION_V30;
 import static org.apache.dubbo.rpc.cluster.Constants.TAGS_KEY;
 
 /**
+ * 消费者的候选地址路由中的 {@code TagRouterRule}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.AbstractRouterRule} 的约定。
+ * 主要处理入口为 {@code parseFromMap}。
+ *
  * %YAML1.2
  * ---
  * force: true
@@ -48,11 +52,20 @@ import static org.apache.dubbo.rpc.cluster.Constants.TAGS_KEY;
  * ...
  */
 public class TagRouterRule extends AbstractRouterRule {
+    /** 标签集合。由 {@link #setTags} 更新，{@link #getTags} 读取。 */
     private List<Tag> tags;
 
+    /** {@code addressToTagnames}的索引，映射类型为 {@code Map<String, Set<String>>}。 */
     private final Map<String, Set<String>> addressToTagnames = new HashMap<>();
+
+    /** {@code tagnameToAddresses}的索引，映射类型为 {@code Map<String, Set<String>>}。 */
     private final Map<String, Set<String>> tagnameToAddresses = new HashMap<>();
 
+    /**
+     * 相关处理委托给 {@code tagRouterRule.setTags}。
+     *
+     * @param map 映射表
+     */
     @SuppressWarnings("unchecked")
     public static TagRouterRule parseFromMap(Map<String, Object> map) {
         TagRouterRule tagRouterRule = new TagRouterRule();
@@ -69,6 +82,11 @@ public class TagRouterRule extends AbstractRouterRule {
         return tagRouterRule;
     }
 
+    /**
+     * {@code !isValid()} 成立时直接结束处理。相关处理委托给 {@code router.getInvokers}。
+     *
+     * @param router 路由器
+     */
     public void init(TagStateRouter<?> router) {
         if (!isValid()) {
             return;
@@ -115,6 +133,11 @@ public class TagRouterRule extends AbstractRouterRule {
         }
     }
 
+    /**
+     * 读取地址集合。相关处理委托给 {@code tagnameToAddresses.entrySet}。
+     *
+     * @return 地址集合
+     */
     public Set<String> getAddresses() {
         return tagnameToAddresses.entrySet().stream()
                 .filter(entry -> CollectionUtils.isNotEmpty(entry.getValue()))
@@ -122,22 +145,44 @@ public class TagRouterRule extends AbstractRouterRule {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * 读取标签名称集合。
+     * 结果取自 {@code tags.stream().map(Tag::getName).collect(Collectors.toList())}。
+     *
+     * @return 标签名称集合
+     */
     public List<String> getTagNames() {
         return tags.stream().map(Tag::getName).collect(Collectors.toList());
     }
 
+    /**
+     * 返回字段 {@code addressToTagnames}。
+     */
     public Map<String, Set<String>> getAddressToTagnames() {
         return addressToTagnames;
     }
 
+    /**
+     * 返回字段 {@code tagnameToAddresses}。
+     */
     public Map<String, Set<String>> getTagnameToAddresses() {
         return tagnameToAddresses;
     }
 
+    /**
+     * 读取标签集合。
+     *
+     * @return 标签集合
+     */
     public List<Tag> getTags() {
         return tags;
     }
 
+    /**
+     * 设置标签集合。
+     *
+     * @param tags 标签集合
+     */
     public void setTags(List<Tag> tags) {
         this.tags = tags;
     }

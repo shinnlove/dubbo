@@ -31,20 +31,37 @@ import io.netty.handler.codec.http2.Http2ResetFrame;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_RESPONSE;
 
+/**
+ * HTTP 消息与传输中的处理器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class NettyHttp2FrameHandler extends ChannelDuplexHandler {
 
+    /** 记录 NettyHttp2FrameHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(NettyHttp2FrameHandler.class);
 
+    /** 在 {@link #exceptionCaught} 中通过 {@code writeResetFrame} 访问的 {@code H2StreamChannel}。 */
     private final H2StreamChannel h2StreamChannel;
 
+    /** 传输监听器。 */
     private final Http2TransportListener transportListener;
 
+    /**
+     * 构造时保存{@code h2StreamChannel}、传输监听器。
+     *
+     * @param transportListener 传输监听器
+     */
     public NettyHttp2FrameHandler(H2StreamChannel h2StreamChannel, Http2TransportListener transportListener) {
         this.h2StreamChannel = h2StreamChannel;
         this.transportListener = transportListener;
     }
 
+    /**
+     * 相关处理委托给 {@code transportListener.onMetadata}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof Http2Header) {
@@ -56,6 +73,11 @@ public class NettyHttp2FrameHandler extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code transportListener.cancelByRemote}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         // reset frame
@@ -67,6 +89,12 @@ public class NettyHttp2FrameHandler extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 处理通道流水线传入的异常。相关处理委托给 {@code h2StreamChannel.writeResetFrame}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         if (LOGGER.isWarnEnabled()) {
@@ -79,6 +107,11 @@ public class NettyHttp2FrameHandler extends ChannelDuplexHandler {
         h2StreamChannel.writeResetFrame(statusCode);
     }
 
+    /**
+     * 相关处理委托给 {@code transportListener.onWritabilityChanged}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelWritabilityChanged(ChannelHandlerContext ctx) throws Exception {
         // Notify the transport listener when writability changes

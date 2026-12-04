@@ -66,9 +66,14 @@ import static org.apache.dubbo.common.constants.RegistryConstants.ROUTE_PROTOCOL
 import static org.apache.dubbo.common.constants.RegistryConstants.SERVICE_REGISTRY_PROTOCOL;
 import static org.apache.dubbo.common.constants.RegistryConstants.SERVICE_REGISTRY_TYPE;
 
+/**
+ * 框架公共工具中的 {@code UrlUtils}。可从 {@code parseURL} 查看具体处理。
+ */
 public class UrlUtils {
 
     /**
+     * 初始化 {@code UrlUtils}。
+     *
      * Forbids the instantiation.
      */
     private UrlUtils() {
@@ -80,6 +85,13 @@ public class UrlUtils {
      */
     private static final String URL_PARAM_STARTING_SYMBOL = "?";
 
+    /**
+     * 解析URL。
+     * {@code StringUtils.isEmpty(address)} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param address 地址
+     * @return 本次操作得到的 URL
+     */
     public static URL parseURL(String address, Map<String, String> defaults) {
         if (StringUtils.isEmpty(address)) {
             throw new IllegalArgumentException("Address is not allowed to be empty, please re-enter.");
@@ -177,6 +189,12 @@ public class UrlUtils {
         return u;
     }
 
+    /**
+     * {@code StringUtils.isEmpty(address)} 成立时抛出 {@code IllegalArgumentException}。
+     * 其中解析URL的步骤交给 {@link #parseURL}。
+     *
+     * @param address 地址
+     */
     public static List<URL> parseURLs(String address, Map<String, String> defaults) {
         if (StringUtils.isEmpty(address)) {
             throw new IllegalArgumentException("Address is not allowed to be empty, please re-enter.");
@@ -193,6 +211,11 @@ public class UrlUtils {
         return registries;
     }
 
+    /**
+     * 转换注册。通过 {@code newUrls} 记录键值映射。
+     *
+     * @param register 注册
+     */
     public static Map<String, Map<String, String>> convertRegister(Map<String, Map<String, String>> register) {
         Map<String, Map<String, String>> newRegister = new HashMap<>();
         for (Map.Entry<String, Map<String, String>> entry : register.entrySet()) {
@@ -224,6 +247,11 @@ public class UrlUtils {
         return newRegister;
     }
 
+    /**
+     * 转换订阅。通过 {@code newSubscribe} 记录键值映射。
+     *
+     * @param subscribe 订阅
+     */
     public static Map<String, String> convertSubscribe(Map<String, String> subscribe) {
         Map<String, String> newSubscribe = new HashMap<>();
 
@@ -252,6 +280,11 @@ public class UrlUtils {
         return newSubscribe;
     }
 
+    /**
+     * 通过 {@code params} 记录键值映射。
+     *
+     * @param register 注册
+     */
     public static Map<String, Map<String, String>> revertRegister(Map<String, Map<String, String>> register) {
         Map<String, Map<String, String>> newRegister = new HashMap<>();
 
@@ -285,6 +318,11 @@ public class UrlUtils {
         return newRegister;
     }
 
+    /**
+     * 通过 {@code params} 记录键值映射。
+     *
+     * @param subscribe 订阅
+     */
     public static Map<String, String> revertSubscribe(Map<String, String> subscribe) {
 
         Map<String, String> newSubscribe = new HashMap<>();
@@ -313,6 +351,9 @@ public class UrlUtils {
         return newSubscribe;
     }
 
+    /**
+     * 通过 {@code newUrls} 记录键值映射。
+     */
     public static Map<String, Map<String, String>> revertNotify(Map<String, Map<String, String>> notify) {
         if (notify != null && notify.size() > 0) {
             Map<String, Map<String, String>> newNotify = new HashMap<>();
@@ -350,6 +391,11 @@ public class UrlUtils {
     }
 
     // compatible for dubbo-2.0.0
+    /**
+     * 通过 {@code newForbid} 追加条目。
+     *
+     * @param subscribed 已订阅
+     */
     public static List<String> revertForbid(List<String> forbid, Set<URL> subscribed) {
         if (CollectionUtils.isNotEmpty(forbid)) {
             List<String> newForbid = new ArrayList<>();
@@ -370,6 +416,12 @@ public class UrlUtils {
         return forbid;
     }
 
+    /**
+     * 读取空值URL。相关处理委托给 {@code service.indexOf}。
+     *
+     * @param service 服务
+     * @return 空值URL
+     */
     public static URL getEmptyUrl(String service, String category) {
         String group = null;
         String version = null;
@@ -389,6 +441,12 @@ public class UrlUtils {
                 + (version == null ? "" : "&" + VERSION_KEY + "=" + version));
     }
 
+    /**
+     * {@code categories == null || categories.length() == 0} 成立时返回 {@code DEFAULT_CATEGORY.equals(category)}。
+     * 相关处理委托给 {@code categories.length}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isMatchCategory(String category, String categories) {
         if (categories == null || categories.length() == 0) {
             return DEFAULT_CATEGORY.equals(category);
@@ -401,6 +459,13 @@ public class UrlUtils {
         }
     }
 
+    /**
+     * 判断匹配条件是否成立。内部调用 {@link #isMatchCategory}。
+     *
+     * @param consumerUrl 消费者URL
+     * @param providerUrl 提供者URL
+     * @return 条件是否成立
+     */
     public static boolean isMatch(URL consumerUrl, URL providerUrl) {
         String consumerInterface = consumerUrl.getServiceInterface();
         String providerInterface = providerUrl.getServiceInterface();
@@ -453,6 +518,14 @@ public class UrlUtils {
         return groupMatches && versionMatches && classifierMatches;
     }
 
+    /**
+     * 相关处理委托给 {@code pattern.startsWith}。
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @param param 参数
+     * @return 条件是否成立
+     */
     public static boolean isMatchGlobPattern(String pattern, String value, URL param) {
         if (param != null && pattern.startsWith("$")) {
             pattern = param.getRawParameter(pattern.substring(1));
@@ -460,6 +533,14 @@ public class UrlUtils {
         return isMatchGlobPattern(pattern, value);
     }
 
+    /**
+     * {@code "*".equals(pattern)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code pattern.lastIndexOf}。
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isMatchGlobPattern(String pattern, String value) {
         if ("*".equals(pattern)) {
             return true;
@@ -492,42 +573,87 @@ public class UrlUtils {
         }
     }
 
+    /**
+     * 判断服务键匹配条件是否成立。内部调用 {@link #isItemMatch}。
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isServiceKeyMatch(URL pattern, URL value) {
         return pattern.getParameter(INTERFACE_KEY).equals(value.getParameter(INTERFACE_KEY))
                 && isItemMatch(pattern.getGroup(), value.getGroup())
                 && isItemMatch(pattern.getVersion(), value.getVersion());
     }
 
+    /**
+     * 结果取自 {@code urls.stream().filter(predicate).collect(Collectors.toList())}。
+     *
+     * @param urls URL集合
+     */
     public static List<URL> classifyUrls(List<URL> urls, Predicate<URL> predicate) {
         return urls.stream().filter(predicate).collect(Collectors.toList());
     }
 
+    /**
+     * 相关处理委托给 {@code url.getProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isConfigurator(URL url) {
         return OVERRIDE_PROTOCOL.equals(url.getProtocol())
                 || CONFIGURATORS_CATEGORY.equals(url.getCategory(DEFAULT_CATEGORY));
     }
 
+    /**
+     * 判断路由条件是否成立。相关处理委托给 {@code url.getProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isRoute(URL url) {
         return ROUTE_PROTOCOL.equals(url.getProtocol()) || ROUTERS_CATEGORY.equals(url.getCategory(DEFAULT_CATEGORY));
     }
 
+    /**
+     * 判断提供者条件是否成立。相关处理委托给 {@code url.getProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isProvider(URL url) {
         return !OVERRIDE_PROTOCOL.equals(url.getProtocol())
                 && !ROUTE_PROTOCOL.equals(url.getProtocol())
                 && PROVIDERS_CATEGORY.equals(url.getCategory(PROVIDERS_CATEGORY));
     }
 
+    /**
+     * 判断注册中心条件是否成立。相关处理委托给 {@code url.getProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isRegistry(URL url) {
         return REGISTRY_PROTOCOL.equals(url.getProtocol())
                 || SERVICE_REGISTRY_PROTOCOL.equalsIgnoreCase(url.getProtocol())
                 || (url.getProtocol() != null && url.getProtocol().endsWith("-registry-protocol"));
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code url.getParameter(CHECK_KEY, true) && url.getPort() != 0}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isCheck(URL url) {
         return url.getParameter(CHECK_KEY, true) && url.getPort() != 0;
     }
 
     /**
+     * 检查当前对象是否包含服务发现注册中心类型键。相关处理委托给 {@code url.getParameters}。
+     *
      * The specified {@link URL} is service discovery registry type or not
      *
      * @param url the {@link URL} connects to the registry
@@ -538,15 +664,32 @@ public class UrlUtils {
         return hasServiceDiscoveryRegistryTypeKey(url == null ? emptyMap() : url.getParameters());
     }
 
+    /**
+     * 检查当前对象是否包含服务发现注册中心协议。
+     * 判定条件为 {@code SERVICE_REGISTRY_PROTOCOL.equalsIgnoreCase(url.getProtocol())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean hasServiceDiscoveryRegistryProtocol(URL url) {
         return SERVICE_REGISTRY_PROTOCOL.equalsIgnoreCase(url.getProtocol());
     }
 
+    /**
+     * 判断服务发现URL条件是否成立。
+     * 其中检查当前对象是否包含服务发现注册中心协议的步骤交给 {@link #hasServiceDiscoveryRegistryProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isServiceDiscoveryURL(URL url) {
         return hasServiceDiscoveryRegistryProtocol(url) || hasServiceDiscoveryRegistryTypeKey(url);
     }
 
     /**
+     * 检查当前对象是否包含服务发现注册中心类型键。
+     * {@code CollectionUtils.isEmptyMap(parameters)} 成立时返回 {@code false}。
+     *
      * The specified parameters of {@link URL} is service discovery registry type or not
      *
      * @param parameters the parameters of {@link URL} that connects to the registry
@@ -561,6 +704,8 @@ public class UrlUtils {
     }
 
     /**
+     * {@code StringUtils.isEmpty(pattern)} 成立时返回 {@code value == null}。
+     *
      * Check if the given value matches the given pattern. The pattern supports wildcard "*".
      *
      * @param pattern pattern
@@ -576,6 +721,8 @@ public class UrlUtils {
     }
 
     /**
+     * 解析服务键。相关处理委托给 {@code serviceKey.indexOf}。
+     *
      * @param serviceKey, {group}/{interfaceName}:{version}
      * @return [group, interfaceName, version]
      */
@@ -597,6 +744,9 @@ public class UrlUtils {
     }
 
     /**
+     * {@code url == null || (url = url.trim()).length() == 0} 成立时抛出 {@code IllegalArgumentException}。
+     * 通过 {@code parameters} 记录键值映射。
+     *
      * NOTICE: This method allocate too much objects, we can use {@link URLStrParser#parseDecodedStr(String)} instead.
      * <p>
      * Parse url string
@@ -692,10 +842,23 @@ public class UrlUtils {
         return new ServiceConfigURL(protocol, username, password, host, port, path, parameters);
     }
 
+    /**
+     * 判断消费者条件是否成立。
+     * 判定条件为 {@code url.getProtocol().equalsIgnoreCase(CONSUMER) || url.getPort() == 0}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isConsumer(URL url) {
         return url.getProtocol().equalsIgnoreCase(CONSUMER) || url.getPort() == 0;
     }
 
+    /**
+     * 计算服务属性。相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param key 键
+     */
     @SuppressWarnings("unchecked")
     public static <T> T computeServiceAttribute(URL url, String key, Function<URL, T> fn) {
         return Optional.ofNullable(url.getServiceModel())

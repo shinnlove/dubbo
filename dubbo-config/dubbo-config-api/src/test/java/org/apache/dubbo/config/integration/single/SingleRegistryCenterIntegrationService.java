@@ -17,9 +17,17 @@
 package org.apache.dubbo.config.integration.single;
 
 /**
+ * 供Dubbo 配置测试使用的 {@code SingleRegistryCenterIntegrationService}。
+ * 可从 {@code hello} 访问这个对象。
+ *
  * This interface for integration testcases in single registry center.
  */
 public interface SingleRegistryCenterIntegrationService {
 
+    /**
+     * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String hello(String name);
 }

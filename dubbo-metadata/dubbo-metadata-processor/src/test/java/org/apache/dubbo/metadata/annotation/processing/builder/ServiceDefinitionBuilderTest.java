@@ -31,20 +31,31 @@ import static org.apache.dubbo.metadata.annotation.processing.builder.ServiceDef
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@code ServiceDefinitionBuilder} 的测试。可从 {@code testBuild} 查看测试输入和断言。
+ *
  * {@link ServiceDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class ServiceDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(TestServiceImpl.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(TestServiceImpl.class);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void beforeEach() {}
 
+    /**
+     * 核对 {@code serviceDefinition.getMethods().size()} 的结果，预期为 {@code 14}。
+     */
     @Test
     void testBuild() {
         ServiceDefinition serviceDefinition = build(processingEnv, getType(TestServiceImpl.class));
@@ -69,6 +80,13 @@ class ServiceDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
         assertEquals(14, serviceDefinition.getMethods().size());
     }
 
+    /**
+     * 读取类型名称。相关处理委托给 {@code typeDefinition.getType}。
+     *
+     * @param type 类型
+     * @param types 类型集合
+     * @return 类型名称
+     */
     private static String getTypeName(String type, List<TypeDefinition> types) {
         for (TypeDefinition typeDefinition : types) {
             if (type.equals(typeDefinition.getType())) {

@@ -27,6 +27,8 @@ import org.springframework.context.annotation.Configuration;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboExtensionEndpointAutoConfiguration}。
+ *
  * Dubbo Extension Endpoints Auto-{@link Configuration}
  */
 @ConditionalOnProperty(prefix = DUBBO_PREFIX, name = "enabled", matchIfMissing = true)

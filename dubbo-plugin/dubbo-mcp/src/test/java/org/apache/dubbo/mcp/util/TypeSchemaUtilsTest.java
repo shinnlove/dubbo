@@ -31,6 +31,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.util.TypeSchemaUtils} 的测试。
+ * 可从 {@code testResolvePrimitiveTypes} 查看测试输入和断言。
+ */
 class TypeSchemaUtilsTest {
 
     enum TestEnum {
@@ -39,6 +43,9 @@ class TypeSchemaUtilsTest {
         VALUE3
     }
 
+    /**
+     * 核对 {@code booleanSchema.getType()} 的结果，预期为 {@code JsonSchemaType.BOOLEAN_SCHEMA.getJsonSchemaType()}。
+     */
     @Test
     void testResolvePrimitiveTypes() {
         TypeSchemaUtils.TypeSchemaInfo intSchema = TypeSchemaUtils.resolveTypeSchema(int.class, int.class, "test int");
@@ -66,6 +73,9 @@ class TypeSchemaUtilsTest {
         assertEquals(JsonSchemaType.BOOLEAN_SCHEMA.getJsonSchemaType(), booleanSchema.getType());
     }
 
+    /**
+     * 核对 {@code arraySchema.getItems().getType()} 的结果，预期为 {@code JsonSchemaType.INTEGER_SCHEMA.getJsonSchemaType()}。
+     */
     @Test
     void testResolveArrayTypes() {
         TypeSchemaUtils.TypeSchemaInfo arraySchema =
@@ -77,6 +87,9 @@ class TypeSchemaUtilsTest {
                 arraySchema.getItems().getType());
     }
 
+    /**
+     * 验证 {@code enumSchema.getEnumValues().contains("VALUE3")} 为真。
+     */
     @Test
     void testResolveEnumTypes() {
         TypeSchemaUtils.TypeSchemaInfo enumSchema =
@@ -89,6 +102,9 @@ class TypeSchemaUtilsTest {
         assertTrue(enumSchema.getEnumValues().contains("VALUE3"));
     }
 
+    /**
+     * 核对 {@code localDateTimeSchema.getFormat()} 的结果，预期为 {@code JsonSchemaType.DATE_TIME_FORMAT.getJsonSchemaFormat()}。
+     */
     @Test
     void testResolveDateTimeTypes() {
         TypeSchemaUtils.TypeSchemaInfo dateSchema =
@@ -112,6 +128,9 @@ class TypeSchemaUtilsTest {
         assertEquals(JsonSchemaType.DATE_TIME_FORMAT.getJsonSchemaFormat(), localDateTimeSchema.getFormat());
     }
 
+    /**
+     * 核对 {@code mapSchema.getAdditionalProperties().getType()} 的结果，预期为 {@code JsonSchemaType.STRING_SCHEMA.getJsonSchemaType()}。
+     */
     @Test
     void testResolveCollectionTypes() {
         TypeSchemaUtils.TypeSchemaInfo listSchema =
@@ -130,6 +149,9 @@ class TypeSchemaUtilsTest {
                 mapSchema.getAdditionalProperties().getType());
     }
 
+    /**
+     * 核对 {@code objectSchema.getDescription()} 的结果，预期为 {@code "test object (POJO type: Object)"}。
+     */
     @Test
     void testResolveComplexObjectTypes() {
         TypeSchemaUtils.TypeSchemaInfo objectSchema =
@@ -139,6 +161,9 @@ class TypeSchemaUtilsTest {
         assertEquals("test object (POJO type: Object)", objectSchema.getDescription());
     }
 
+    /**
+     * 核对 {@code schemaMap.get(McpConstant.SCHEMA_PROPERTY_DESCRIPTION)} 的结果，预期为 {@code "Email address"}。
+     */
     @Test
     void testToSchemaMap() {
         TypeSchemaUtils.TypeSchemaInfo schemaInfo = TypeSchemaUtils.TypeSchemaInfo.builder()
@@ -154,6 +179,9 @@ class TypeSchemaUtilsTest {
         assertEquals("Email address", schemaMap.get(McpConstant.SCHEMA_PROPERTY_DESCRIPTION));
     }
 
+    /**
+     * 核对 {@code schemaMap.get(McpConstant.SCHEMA_PROPERTY_DESCRIPTION)} 的结果，预期为 {@code "Enum field"}。
+     */
     @Test
     void testToSchemaMapWithEnumValues() {
         List<String> enumValues = new ArrayList<>();
@@ -173,6 +201,9 @@ class TypeSchemaUtilsTest {
         assertEquals("Enum field", schemaMap.get(McpConstant.SCHEMA_PROPERTY_DESCRIPTION));
     }
 
+    /**
+     * 核对 {@code itemsMap.get(McpConstant.SCHEMA_PROPERTY_TYPE)} 的结果，预期为 {@code JsonSchemaType.STRING_SCHEMA.getJsonSchemaType()}。
+     */
     @Test
     void testToSchemaMapWithArrayItems() {
         TypeSchemaUtils.TypeSchemaInfo itemSchema = TypeSchemaUtils.TypeSchemaInfo.builder()
@@ -197,6 +228,9 @@ class TypeSchemaUtilsTest {
         assertEquals(JsonSchemaType.STRING_SCHEMA.getJsonSchemaType(), itemsMap.get(McpConstant.SCHEMA_PROPERTY_TYPE));
     }
 
+    /**
+     * 验证 {@code TypeSchemaUtils.isPrimitiveOrWrapper(Object.class)} 为假。
+     */
     @Test
     void testUtilityMethods() {
         assertTrue(TypeSchemaUtils.isPrimitiveType(int.class));

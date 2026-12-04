@@ -39,16 +39,33 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.FailfastClusterInvoker} 的测试。
+ * 可从 {@code testInvokeException} 查看测试输入和断言。
+ */
 @SuppressWarnings("unchecked")
 class FailfastClusterInvokerTest {
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<FailfastClusterInvokerTest>> invokers = new ArrayList<>();
+
+    /** 测试场景使用的端点及参数。 */
     URL url = URL.valueOf("test://test:11/test");
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     Invoker<FailfastClusterInvokerTest> invoker1 = mock(Invoker.class);
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     RpcInvocation invocation = new RpcInvocation();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Directory<FailfastClusterInvokerTest> dic;
+
+    /** 测试中创建并持有的 {@code Result} 实例。 */
     Result result = new AppResponse();
 
     /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     *
      * @throws java.lang.Exception
      */
     @BeforeEach
@@ -66,18 +83,27 @@ class FailfastClusterInvokerTest {
         invokers.add(invoker1);
     }
 
+    /**
+     * 通过 {@code invoker1} 委托执行调用。
+     */
     private void resetInvoker1ToException() {
         given(invoker1.invoke(invocation)).willThrow(new RuntimeException());
         given(invoker1.getUrl()).willReturn(url);
         given(invoker1.getInterface()).willReturn(FailfastClusterInvokerTest.class);
     }
 
+    /**
+     * 通过 {@code invoker1} 委托执行调用。
+     */
     private void resetInvoker1ToNoException() {
         given(invoker1.invoke(invocation)).willReturn(result);
         given(invoker1.getUrl()).willReturn(url);
         given(invoker1.getInterface()).willReturn(FailfastClusterInvokerTest.class);
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testInvokeException() {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -88,6 +114,9 @@ class FailfastClusterInvokerTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code invoker1.invoke}。
+     */
     @Test
     void testInvokeBizException() {
         given(invoker1.invoke(invocation)).willThrow(new RpcException(RpcException.BIZ_EXCEPTION));
@@ -104,6 +133,9 @@ class FailfastClusterInvokerTest {
         }
     }
 
+    /**
+     * 验证{@code ret} 与 {@code result} 引用同一对象。
+     */
     @Test
     void testInvokeNoException() {
 
@@ -114,6 +146,9 @@ class FailfastClusterInvokerTest {
         assertSame(result, ret);
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code dic.getUrl}。
+     */
     @Test
     void testNoInvoke() {
         dic = mock(Directory.class);

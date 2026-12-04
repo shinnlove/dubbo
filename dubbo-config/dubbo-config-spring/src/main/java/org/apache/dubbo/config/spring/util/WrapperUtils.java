@@ -23,12 +23,16 @@ import org.springframework.core.env.Environment;
 import org.springframework.util.Assert;
 
 /**
+ * Spring 容器中的服务配置中的 {@code WrapperUtils}。可从 {@code unwrap} 查看具体处理。
+ *
  * The utilities class for wrapper interfaces
  *
  */
 public abstract class WrapperUtils {
 
     /**
+     * 相关处理委托给 {@code ConfigurableListableBeanFactory.class.cast}。
+     *
      * Unwrap {@link BeanFactory} to {@link ConfigurableListableBeanFactory}
      *
      * @param beanFactory {@link ConfigurableListableBeanFactory}
@@ -45,6 +49,8 @@ public abstract class WrapperUtils {
     }
 
     /**
+     * 返回路径中使用 {@code (ConfigurableEnvironment) environment} 作为结果。
+     *
      * Unwrap {@link Environment} to {@link ConfigurableEnvironment}
      *
      * @param environment {@link Environment}

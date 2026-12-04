@@ -48,21 +48,49 @@ import static org.apache.dubbo.config.Constants.SERVER_THREAD_POOL_NAME;
 import static org.apache.dubbo.config.Constants.SERVER_THREAD_POOL_PREFIX;
 import static org.apache.dubbo.metrics.model.MetricsCategory.THREAD_POOL;
 
+/**
+ * 运行指标采集中的{@code ThreadPoolMetricsSampler}。
+ * 承接 {@link org.apache.dubbo.metrics.collector.sample.MetricsSampler} 的约定。
+ */
 public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdateListener {
 
+    /** 记录 ThreadPoolMetricsSampler 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ThreadPoolMetricsSampler.class);
 
+    /** 采集器。 */
     private final DefaultMetricsCollector collector;
+
+    /** 框架执行器仓库。 */
     private FrameworkExecutorRepository frameworkExecutorRepository;
+
+    /** 由 {@link #addRpcExecutors} 查询的{@code DataStore}。 */
     private DataStore dataStore;
+
+    /** 采样样本线程池执行器的索引，映射类型为 {@code Map<String, ThreadPoolExecutor>}。 */
     private final Map<String, ThreadPoolExecutor> sampleThreadPoolExecutor = new ConcurrentHashMap<>();
+
+    /** 线程池指标映射表的索引，映射类型为 {@code ConcurrentHashMap<String, ThreadPoolMetric>}。 */
     private final ConcurrentHashMap<String, ThreadPoolMetric> threadPoolMetricMap = new ConcurrentHashMap<>();
+
+    /** 由 {@link #calSamplesChanged} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /**
+     * 构造时保存采集器。
+     *
+     * @param collector 采集器
+     */
     public ThreadPoolMetricsSampler(DefaultMetricsCollector collector) {
         this.collector = collector;
     }
 
+    /**
+     * 内部调用 {@link #addExecutors}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.common.store.DataStoreUpdateListener#onUpdate
+     */
     @Override
     public void onUpdate(String componentName, String key, Object value) {
         if (EXECUTOR_SERVICE_COMPONENT_KEY.equals(componentName)) {
@@ -76,6 +104,12 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param name 名称
+     * @param executorService 线程池
+     */
     public void addExecutors(String name, ExecutorService executorService) {
         Optional.ofNullable(executorService)
                 .filter(Objects::nonNull)
@@ -88,6 +122,11 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
                 });
     }
 
+    /**
+     * 相关处理委托给 {@code sampleThreadPoolExecutor.forEach}。
+     *
+     * @see org.apache.dubbo.metrics.collector.sample.MetricsSampler#sample
+     */
     @Override
     public List<MetricSample> sample() {
         List<MetricSample> metricSamples = new ArrayList<>();
@@ -99,6 +138,12 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
         return metricSamples;
     }
 
+    /**
+     * 创建指标采样样本。通过 {@code list} 追加条目。
+     *
+     * @param name 名称
+     * @param executor 执行器
+     */
     private List<MetricSample> createMetricsSample(String name, ThreadPoolExecutor executor) {
         List<MetricSample> list = new ArrayList<>();
         ThreadPoolMetric threadPoolMetric = ConcurrentHashMapUtils.computeIfAbsent(
@@ -142,6 +187,9 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
         return list;
     }
 
+    /**
+     * 应用作用域模型为空时直接结束处理。内部调用 {@link #addRpcExecutors}。
+     */
     public void registryDefaultSampleThreadPoolExecutor() {
         ApplicationModel applicationModel = collector.getApplicationModel();
         if (applicationModel == null) {
@@ -152,6 +200,9 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
         addExecutorRejectMetrics();
     }
 
+    /**
+     * 相关处理委托给 {@code this.sampleThreadPoolExecutor.entrySet}。
+     */
     private void addExecutorRejectMetrics() {
         ThreadRejectMetricsCountSampler threadRejectMetricsCountSampler =
                 new ThreadRejectMetricsCountSampler(collector);
@@ -167,6 +218,9 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
                 });
     }
 
+    /**
+     * 内部调用 {@link #addExecutors}。
+     */
     private void addRpcExecutors() {
         if (this.dataStore == null) {
             this.dataStore = collector
@@ -195,6 +249,9 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
         }
     }
 
+    /**
+     * 框架执行器仓库为空时直接结束处理。内部调用 {@link #addExecutors}。
+     */
     private void addFrameworkExecutors() {
         try {
             if (this.frameworkExecutorRepository == null) {
@@ -223,6 +280,11 @@ public class ThreadPoolMetricsSampler implements MetricsSampler, DataStoreUpdate
         this.addExecutors("mappingRefreshingExecutor", frameworkExecutorRepository.getMappingRefreshingExecutor());
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.collector.sample.MetricsSampler#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

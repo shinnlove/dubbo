@@ -25,12 +25,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code MemberUtils} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * {@link MemberUtils} Test
  *
  * @since 2.7.6
  */
 class MemberUtilsTest {
 
+    /**
+     * 验证 {@code isPublic(getClass().getMethod("publicMethod"))} 为真。
+     */
     @Test
     void test() throws NoSuchMethodException {
 
@@ -40,11 +45,23 @@ class MemberUtilsTest {
         assertTrue(isPublic(getClass().getMethod("publicMethod")));
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void noStatic() {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public static void staticMethod() {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     private void privateMethod() {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void publicMethod() {}
 }

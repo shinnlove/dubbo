@@ -16,20 +16,39 @@
  */
 package org.apache.dubbo.tracing.utils;
 
+/**
+ * 分布式追踪使用的枚举。可选值包括 {@code W3C}、{@code B3}。
+ */
 public enum PropagationType {
     W3C("W3C"),
     B3("B3");
 
+    /** 值。保存 {@link #getValue} 返回的值。 */
     private final String value;
 
+    /**
+     * 构造时保存值。
+     *
+     * @param type 类型
+     */
     PropagationType(String type) {
         this.value = type;
     }
 
+    /**
+     * 读取值。
+     *
+     * @return 值
+     */
     public String getValue() {
         return value;
     }
 
+    /**
+     * 相关处理委托给 {@code type.getValue}。
+     *
+     * @param value 值
+     */
     public static PropagationType forValue(String value) {
         PropagationType[] values = values();
         for (PropagationType type : values) {

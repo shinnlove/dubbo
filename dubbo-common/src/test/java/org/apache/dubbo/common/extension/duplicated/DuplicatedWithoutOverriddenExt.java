@@ -25,5 +25,8 @@ import org.apache.dubbo.common.extension.SPI;
 @SPI
 public interface DuplicatedWithoutOverriddenExt {
 
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String echo();
 }

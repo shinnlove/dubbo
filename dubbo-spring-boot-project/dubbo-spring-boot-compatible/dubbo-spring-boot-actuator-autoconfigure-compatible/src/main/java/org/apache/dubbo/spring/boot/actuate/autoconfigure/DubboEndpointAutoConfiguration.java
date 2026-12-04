@@ -33,6 +33,9 @@ import org.springframework.context.annotation.Configuration;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboEndpointAutoConfiguration}。
+ * 可从 {@code dubboEndpoint} 查看具体处理。
+ *
  * Dubbo {@link Endpoint} Auto Configuration is compatible with Spring Boot Actuator 1.x
  *
  * @since 2.7.0
@@ -46,6 +49,9 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 @EnableConfigurationProperties(DubboEndpoint.class)
 public class DubboEndpointAutoConfiguration {
 
+    /**
+     * 新建并返回 {@code DubboEndpoint}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnEnabledEndpoint(value = "dubbo")

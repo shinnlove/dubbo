@@ -32,6 +32,9 @@ import static org.apache.dubbo.metrics.model.key.MetricsKey.NETTY_ALLOCATOR_PINN
 import static org.apache.dubbo.metrics.model.key.MetricsKey.NETTY_ALLOCATOR_SMALL_CACHE_SIZE;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.NETTY_ALLOCATOR_THREAD_LOCAL_CACHES_NUM;
 
+/**
+ * 服务注册与发现使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface NettyMetricsConstants {
 
     // App-level

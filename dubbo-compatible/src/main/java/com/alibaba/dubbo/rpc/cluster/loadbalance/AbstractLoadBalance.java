@@ -26,9 +26,22 @@ import com.alibaba.dubbo.rpc.Invocation;
 import com.alibaba.dubbo.rpc.Invoker;
 import com.alibaba.dubbo.rpc.cluster.LoadBalance;
 
+/**
+ * 旧包名下的兼容入口。
+ * 对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance}。
+ */
 @Deprecated
 public abstract class AbstractLoadBalance implements LoadBalance {
 
+    /**
+     * {@code invokers == null || invokers.size() == 0} 成立时返回 {@code null}。
+     * 内部调用 {@link #doSelect}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see com.alibaba.dubbo.rpc.cluster.LoadBalance#select(java.util.List,com.alibaba.dubbo.common.URL,com.alibaba.dubbo.rpc.Invocation)
+     */
     @Override
     public <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         if (invokers == null || invokers.size() == 0) return null;
@@ -36,8 +49,23 @@ public abstract class AbstractLoadBalance implements LoadBalance {
         return doSelect(invokers, url, invocation);
     }
 
+    /**
+     * 实现 {@code doSelect} 时以候选调用器集合、URL为输入，返回 {@code Invoker<T>} 类型的结果。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     protected abstract <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation);
 
+    /**
+     * 读取权重。内部调用 {@link #calculateWarmupWeight}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 权重
+     */
     protected int getWeight(Invoker<?> invoker, Invocation invocation) {
         int weight = invoker.getUrl()
                 .getMethodParameter(RpcUtils.getMethodName(invocation), Constants.WEIGHT_KEY, Constants.DEFAULT_WEIGHT);
@@ -54,6 +82,11 @@ public abstract class AbstractLoadBalance implements LoadBalance {
         return weight;
     }
 
+    /**
+     * 返回路径中使用 {@code ww < 1 ? 1 : (ww > weight ? weight : ww)} 作为结果。
+     *
+     * @param weight 权重
+     */
     static int calculateWarmupWeight(int uptime, int warmup, int weight) {
         int ww = (int) ((float) uptime / ((float) warmup / (float) weight));
         return ww < 1 ? 1 : (ww > weight ? weight : ww);

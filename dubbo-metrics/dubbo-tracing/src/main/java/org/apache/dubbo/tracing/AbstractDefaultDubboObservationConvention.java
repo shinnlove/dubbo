@@ -29,7 +29,16 @@ import static org.apache.dubbo.tracing.DubboObservationDocumentation.LowCardinal
 import static org.apache.dubbo.tracing.DubboObservationDocumentation.LowCardinalityKeyNames.RPC_SERVICE;
 import static org.apache.dubbo.tracing.DubboObservationDocumentation.LowCardinalityKeyNames.RPC_SYSTEM;
 
+/**
+ * 分布式追踪中的 {@code AbstractDefaultDubboObservationConvention}。
+ * 可从 {@code readServiceName} 查看具体处理。
+ */
 class AbstractDefaultDubboObservationConvention {
+    /**
+     * 其中读取服务名的步骤交给 {@link #readServiceName}。
+     *
+     * @param invocation 本次调用描述
+     */
     KeyValues getLowCardinalityKeyValues(Invocation invocation) {
         KeyValues keyValues = KeyValues.of(RPC_SYSTEM.withValue("apache_dubbo"));
         String serviceName = StringUtils.hasText(invocation.getServiceName())
@@ -39,6 +48,14 @@ class AbstractDefaultDubboObservationConvention {
         return appendNonNull(keyValues, RPC_METHOD, RpcUtils.getMethodName(invocation));
     }
 
+    /**
+     * 值有值时返回 {@code keyValues.and(keyName.withValue(value))}。
+     * 相关处理委托给 {@code keyValues.and}。
+     *
+     * @param keyValues 键多个值
+     * @param keyName 键名称
+     * @param value 值
+     */
     protected KeyValues appendNonNull(KeyValues keyValues, KeyName keyName, @Nullable String value) {
         if (value != null) {
             return keyValues.and(keyName.withValue(value));
@@ -46,6 +63,11 @@ class AbstractDefaultDubboObservationConvention {
         return keyValues;
     }
 
+    /**
+     * 其中读取服务名的步骤交给 {@link #readServiceName}。
+     *
+     * @param invocation 本次调用描述
+     */
     String getContextualName(Invocation invocation) {
         String serviceName = StringUtils.hasText(invocation.getServiceName())
                 ? invocation.getServiceName()
@@ -55,6 +77,11 @@ class AbstractDefaultDubboObservationConvention {
         return serviceName + CommonConstants.PATH_SEPARATOR + method;
     }
 
+    /**
+     * 读取服务名。{@code splitByVersion.length == 1} 成立时返回 {@code withVersion}。
+     *
+     * @param targetServiceUniqueName 目标服务唯一名称
+     */
     private String readServiceName(String targetServiceUniqueName) {
         String[] splitByHyphen = targetServiceUniqueName.split(
                 CommonConstants.PATH_SEPARATOR); // foo-provider/a.b.c:1.0.0 or a.b.c:1.0.0

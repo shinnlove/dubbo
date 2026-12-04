@@ -23,9 +23,20 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code multi-value-map-creator} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentConverter}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.util.MultiValueMap")
 public class MultiValueMapCreator implements ArgumentConverter<Integer, MultiValueMap<?, ?>> {
 
+    /**
+     * 新建并返回 {@code LinkedMultiValueMap}。
+     *
+     * @param value 值
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentConverter#convert
+     */
     @Override
     public MultiValueMap<?, ?> convert(Integer value, ParameterMeta parameter) {
         return new LinkedMultiValueMap<>(value);

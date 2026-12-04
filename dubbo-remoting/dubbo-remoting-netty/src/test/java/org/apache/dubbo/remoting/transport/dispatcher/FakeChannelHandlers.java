@@ -21,20 +21,40 @@ import org.apache.dubbo.common.extension.ExtensionLoader;
 import org.apache.dubbo.remoting.ChannelHandler;
 import org.apache.dubbo.remoting.Dispatcher;
 
+/**
+ * 测试使用的 {@code FakeChannelHandlers}，以 {@link org.apache.dubbo.remoting.transport.dispatcher.ChannelHandlers} 作为协作契约。
+ */
 public class FakeChannelHandlers extends ChannelHandlers {
 
+    /**
+     * 初始化 {@code FakeChannelHandlers}。
+     */
     public FakeChannelHandlers() {
         super();
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code ChannelHandlers.setTestingChannelHandlers(new FakeChannelHandlers())}。
+     */
     public static void setTestingChannelHandlers() {
         ChannelHandlers.setTestingChannelHandlers(new FakeChannelHandlers());
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code ChannelHandlers.setTestingChannelHandlers(new ChannelHandlers())}。
+     */
     public static void resetChannelHandlers() {
         ChannelHandlers.setTestingChannelHandlers(new ChannelHandlers());
     }
 
+    /**
+     * 包装内部。相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     @Override
     protected ChannelHandler wrapInternal(ChannelHandler handler, URL url) {
         return ExtensionLoader.getExtensionLoader(Dispatcher.class)

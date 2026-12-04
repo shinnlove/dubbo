@@ -18,17 +18,36 @@ package org.apache.dubbo.config.spring6.utils;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code HelloResponse}，以 {@code Serializable} 作为协作契约。
+ */
 public class HelloResponse implements Serializable {
+    /** 由 {@link #setResponse} 更新，{@link #getResponse} 读取。 */
     private String response;
 
+    /**
+     * 构造时保存响应。
+     *
+     * @param response 响应
+     */
     public HelloResponse(String response) {
         this.response = response;
     }
 
+    /**
+     * 读取响应。
+     *
+     * @return 响应
+     */
     public String getResponse() {
         return response;
     }
 
+    /**
+     * 设置响应。
+     *
+     * @param response 响应
+     */
     public void setResponse(String response) {
         this.response = response;
     }

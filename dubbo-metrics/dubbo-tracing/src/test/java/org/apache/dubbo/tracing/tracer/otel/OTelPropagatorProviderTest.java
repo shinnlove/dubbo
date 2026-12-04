@@ -25,8 +25,16 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.tracing.tracer.otel.OTelPropagatorProvider} 的测试。
+ * 可从 {@code testOTelPropagatorProvider} 查看测试输入和断言。
+ */
 class OTelPropagatorProviderTest {
 
+    /**
+     * 本用例执行 {@code oTelPropagatorProvider.getPropagator}。
+     * 同时涉及 {@code OTelPropagatorProvider.createMicrometerPropagator}。
+     */
     @Test
     void testOTelPropagatorProvider() {
         ContextPropagators contextPropagators = mock(ContextPropagators.class);

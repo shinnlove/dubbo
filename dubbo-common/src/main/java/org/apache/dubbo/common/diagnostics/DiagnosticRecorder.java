@@ -34,36 +34,78 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.LongSupplier;
 
-/** Application-scoped evidence store. Recording is independent of logging levels and tracing sampling. */
+/**
+ * 调用过程诊断中的 {@code DiagnosticRecorder}。
+ * 承接 {@link org.apache.dubbo.common.resource.Disposable} 的约定。
+ * 主要处理入口为 {@code create}。
+ *
+ * Application-scoped evidence store. Recording is independent of logging levels and tracing sampling.
+ */
 public final class DiagnosticRecorder implements Disposable {
     private static final AtomicLong IDS = new AtomicLong();
     private static final String ID_NAMESPACE = DiagnosticPaths.processId().substring("process-".length());
     private static final int MAX_FIELDS = 32;
     private static final int MAX_VALUE_LENGTH = 1024;
+
+    /** 事件集合。 */
     private final Deque<DiagnosticRecord> events = new ArrayDeque<>();
+
+    /** {@code states}的索引，映射类型为 {@code LinkedHashMap<String, DiagnosticRecord>}。 */
     private final LinkedHashMap<String, DiagnosticRecord> states = new LinkedHashMap<>();
+
+    /** {@code detailedServices}的索引，映射类型为 {@code Map<String, Long>}。 */
     private final Map<String, Long> detailedServices = new LinkedHashMap<>();
+
+    /** 在 {@link #enableDetailed} 中通过 {@code getAsLong} 访问的 {@code LongSupplier}。 */
     private final LongSupplier nanoClock;
+
+    /** 启用标志。由 {@link #configure} 更新的状态。 */
     private volatile boolean enabled = true;
+
+    /** 销毁标志。由 {@link #destroy} 更新的状态。 */
     private volatile boolean destroyed;
+
+    /** 由 {@link #enableDetailed} 更新的状态。 */
     private volatile boolean detailedConfigured;
+
+    /** 由 {@link #destroy} 更新的状态。 */
     private volatile DiagnosticTimeoutArchive timeoutArchive;
+
+    /** 由 {@link #configure} 更新的状态。 */
     private volatile String archiveService;
+
+    /** 事件容量。 */
     private int eventCapacity = 1024;
+
+    /** 状态容量。 */
     private int stateCapacity = 256;
+
+    /** 字节容量。 */
     private long byteCapacity = 4 * 1024 * 1024;
+
     private long retentionNanos = TimeUnit.MINUTES.toNanos(10);
     private long sequence;
+
+    /** 由 {@link #clear} 更新的状态。 */
     private long retainedBytes;
+
     private long evicted;
     private long expired;
     private long truncated;
+
+    /** {@code counters}的索引，映射类型为 {@code Map<DiagnosticMetric, LongAdder>}。 */
     private final Map<DiagnosticMetric, LongAdder> counters = new EnumMap<>(DiagnosticMetric.class);
 
+    /**
+     * 沿用本类的构造流程，以 {@code System::nanoTime} 作为委托参数。
+     */
     public DiagnosticRecorder() {
         this(System::nanoTime);
     }
 
+    /**
+     * 构造时保存{@code nanoClock}。
+     */
     DiagnosticRecorder(LongSupplier nanoClock) {
         this.nanoClock = nanoClock;
         for (DiagnosticMetric metric : DiagnosticMetric.values()) {
@@ -71,24 +113,47 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
+    /**
+     * 其中判断启用条件是否成立的步骤交给 {@link #isEnabled}。
+     *
+     * @param metric 指标
+     */
     public void count(DiagnosticMetric metric) {
         if (isEnabled()) {
             counters.get(metric).increment();
         }
     }
 
+    /**
+     * 结果取自 {@code counters.get(metric)}。
+     *
+     * @param metric 指标
+     */
     public Number counter(DiagnosticMetric metric) {
         return counters.get(metric);
     }
 
+    /**
+     * 结果取自 {@code application.getBeanFactory().getBean(DiagnosticRecorder.class)}。
+     *
+     * @param application 应用
+     */
     public static DiagnosticRecorder get(ApplicationModel application) {
         return application.getBeanFactory().getBean(DiagnosticRecorder.class);
     }
 
+    /**
+     * 新建标识。相关处理委托给 {@code Long.toUnsignedString}。
+     */
     public static String newId(String kind) {
         return kind + "-" + ID_NAMESPACE + "-" + Long.toUnsignedString(IDS.incrementAndGet(), 36);
     }
 
+    /**
+     * {@code destroyed} 成立时直接结束处理。内部调用 {@link #number}。
+     *
+     * @param configuration 配置
+     */
     public synchronized void configure(Configuration configuration) {
         if (destroyed) {
             return;
@@ -116,10 +181,18 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
+    /**
+     * 判断启用条件是否成立。判定条件为 {@code enabled && !destroyed}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isEnabled() {
         return enabled && !destroyed;
     }
 
+    /**
+     * {@code !isEnabled()} 成立时直接结束处理。其中判断启用条件是否成立的步骤交给 {@link #isEnabled}。
+     */
     public synchronized void record(
             String objectId, String category, String stage, String outcome, String reason, Map<String, ?> details) {
         if (!isEnabled()) {
@@ -133,6 +206,9 @@ public final class DiagnosticRecorder implements Disposable {
         trim();
     }
 
+    /**
+     * 更新状态。{@code !isEnabled()} 成立时直接结束处理。
+     */
     public synchronized void updateState(
             String objectId, String category, String stage, String outcome, String reason, Map<String, ?> details) {
         if (!isEnabled()) {
@@ -149,6 +225,11 @@ public final class DiagnosticRecorder implements Disposable {
         trim();
     }
 
+    /**
+     * 移除状态。通过 {@code states} 移除相应条目。
+     *
+     * @param objectId 对象标识
+     */
     public synchronized void removeState(String objectId) {
         DiagnosticRecord removed = states.remove(objectId);
         if (removed != null) {
@@ -156,7 +237,15 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
-    /** Enables detailed capture for an exact service key, optionally restricted to an exact method. */
+    /**
+     * {@code !isEnabled()} 成立时直接结束处理。其中判断启用条件是否成立的步骤交给 {@link #isEnabled}。
+     *
+     * Enables detailed capture for an exact service key, optionally restricted to an exact method.
+     *
+     * @param service 服务
+     * @param method 方法
+     * @param seconds 秒
+     */
     public synchronized void enableDetailed(String service, String method, int seconds) {
         if (!isEnabled()) {
             return;
@@ -177,6 +266,14 @@ public final class DiagnosticRecorder implements Disposable {
         detailedConfigured = true;
     }
 
+    /**
+     * {@code !isEnabled()} 成立时返回 {@code false}。
+     * 其中判断启用条件是否成立的步骤交给 {@link #isEnabled}。
+     *
+     * @param service 服务
+     * @param method 方法
+     * @return 条件是否成立
+     */
     public boolean isDetailed(String service, String method) {
         if (!isEnabled()) {
             return false;
@@ -199,6 +296,11 @@ public final class DiagnosticRecorder implements Disposable {
         return timeoutArchive != null && (target == null || target.isEmpty() || target.equals(service));
     }
 
+    /**
+     * 其中判断启用条件是否成立的步骤交给 {@link #isEnabled}。
+     *
+     * @param service 服务
+     */
     public synchronized void archiveTimeout(String callId, String service) {
         DiagnosticTimeoutArchive archive = timeoutArchive;
         if (isEnabled() && archive != null && archives(service) && callId.matches("call-[a-zA-Z0-9_-]+")) {
@@ -206,11 +308,26 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
-    /** A detached, paginated snapshot. Current states do not expire just because addresses did not change. */
+    /**
+     * 结果取自 {@code snapshot(service, objectId, afterSequence, 0, limit)}。
+     *
+     * A detached, paginated snapshot. Current states do not expire just because addresses did not change.
+     *
+     * @param service 服务
+     * @param objectId 对象标识
+     * @param limit 上限
+     */
     public synchronized Map<String, Object> snapshot(String service, String objectId, long afterSequence, int limit) {
         return snapshot(service, objectId, afterSequence, 0, limit);
     }
 
+    /**
+     * 内部调用 {@link #expireEvents}。
+     *
+     * @param service 服务
+     * @param objectId 对象标识
+     * @param limit 上限
+     */
     public synchronized Map<String, Object> snapshot(
             String service, String objectId, long afterSequence, long afterStateSequence, int limit) {
         expireEvents();
@@ -274,6 +391,9 @@ public final class DiagnosticRecorder implements Disposable {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #count}。
+     */
     private void countStage(String stage, String outcome, String reason) {
         if (!outcome.equals("failure") && !outcome.equals("rejected")) {
             return;
@@ -307,6 +427,9 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
+    /**
+     * 内部调用 {@link #bounded}。
+     */
     private DiagnosticRecord create(
             String objectId, String category, String stage, String outcome, String reason, Map<String, ?> details) {
         Map<String, String> copy = new LinkedHashMap<>();
@@ -354,6 +477,11 @@ public final class DiagnosticRecorder implements Disposable {
                 copy);
     }
 
+    /**
+     * 值为空时返回 {@code ""}。相关处理委托给 {@code value.length}。
+     *
+     * @param value 值
+     */
     private String bounded(String value) {
         if (value == null) {
             return "";
@@ -365,6 +493,9 @@ public final class DiagnosticRecorder implements Disposable {
         return value.substring(0, MAX_VALUE_LENGTH);
     }
 
+    /**
+     * 相关处理委托给 {@code events.removeFirst}。
+     */
     private void expireEvents() {
         long now = nanoClock.getAsLong();
         while (!events.isEmpty() && now - events.peekFirst().getMonotonicTime() >= retentionNanos) {
@@ -373,6 +504,9 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
+    /**
+     * 内部调用 {@link #evictEvent}。
+     */
     private void trim() {
         while (events.size() > eventCapacity) {
             evictEvent();
@@ -392,11 +526,17 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code events.removeFirst}。
+     */
     private void evictEvent() {
         retainedBytes -= events.removeFirst().getEstimatedBytes();
         evicted++;
     }
 
+    /**
+     * 通过 {@code iterator} 移除相应条目。
+     */
     private void evictState() {
         Iterator<DiagnosticRecord> iterator = states.values().iterator();
         retainedBytes -= iterator.next().getEstimatedBytes();
@@ -404,6 +544,13 @@ public final class DiagnosticRecorder implements Disposable {
         evicted++;
     }
 
+    /**
+     * 相关处理委托给 {@code record.getDetails}。
+     *
+     * @param service 服务
+     * @param objectId 对象标识
+     * @return 条件是否成立
+     */
     private boolean matches(DiagnosticRecord record, String service, String objectId) {
         return (service == null
                         || service.isEmpty()
@@ -418,10 +565,23 @@ public final class DiagnosticRecorder implements Disposable {
                         || objectId.equals(record.getDetails().get("parentAttemptId")));
     }
 
+    /**
+     * 返回路径中使用 {@code service + "\n" + (method == null ? "" : method)} 作为结果。
+     *
+     * @param service 服务
+     * @param method 方法
+     */
     private String detailKey(String service, String method) {
         return service + "\n" + (method == null ? "" : method);
     }
 
+    /**
+     * 相关处理委托给 {@code Integer.parseInt}。
+     *
+     * @param configuration 配置
+     * @param key 键
+     * @param fallback 回退
+     */
     private int number(Configuration configuration, String key, int fallback) {
         try {
             return Integer.parseInt(configuration.getString(key, String.valueOf(fallback)));
@@ -430,12 +590,18 @@ public final class DiagnosticRecorder implements Disposable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code nanoClock.getAsLong}。
+     */
     private void removeExpiredDetailed() {
         long now = nanoClock.getAsLong();
         detailedServices.values().removeIf(deadline -> now - deadline >= 0);
         detailedConfigured = !detailedServices.isEmpty();
     }
 
+    /**
+     * 执行期间清空 {@code events}。
+     */
     private void clear() {
         events.clear();
         states.clear();
@@ -444,6 +610,11 @@ public final class DiagnosticRecorder implements Disposable {
         retainedBytes = 0;
     }
 
+    /**
+     * 内部调用 {@link #clear}。
+     *
+     * @see org.apache.dubbo.common.resource.Disposable#destroy
+     */
     @Override
     public synchronized void destroy() {
         destroyed = true;

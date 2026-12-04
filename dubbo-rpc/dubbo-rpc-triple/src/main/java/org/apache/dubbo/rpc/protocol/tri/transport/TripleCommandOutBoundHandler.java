@@ -22,8 +22,18 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPromise;
 
+/**
+ * Triple 协议调用中的处理器。承接 {@code ChannelOutboundHandlerAdapter} 的约定。
+ */
 public class TripleCommandOutBoundHandler extends ChannelOutboundHandlerAdapter {
 
+    /**
+     * 通过 {@code command} 发送消息。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (msg instanceof QueuedCommand) {

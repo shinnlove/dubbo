@@ -54,16 +54,26 @@ import static org.apache.dubbo.common.constants.MetricsConstants.TAG_THREAD_NAME
 import static org.apache.dubbo.common.utils.NetUtils.getLocalHost;
 import static org.apache.dubbo.common.utils.NetUtils.getLocalHostName;
 
+/**
+ * {@code PrometheusMetricsThreadPool} 的测试。
+ * 可从 {@code testExporterThreadpoolName} 查看测试输入和断言。
+ */
 public class PrometheusMetricsThreadPoolTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsConfig metricsConfig;
 
+    /** 测试使用的指标采集器。 */
     DefaultMetricsCollector metricsCollector;
 
     HttpServer prometheusExporterHttpServer;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         applicationModel = ApplicationModel.defaultModel();
@@ -76,6 +86,9 @@ public class PrometheusMetricsThreadPoolTest {
         metricsCollector = applicationModel.getBeanFactory().getOrRegisterBean(DefaultMetricsCollector.class);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
@@ -84,6 +97,9 @@ public class PrometheusMetricsThreadPoolTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code reporter.destroy}。同时涉及 {@code exporter.setEnabled}。
+     */
     @Test
     void testExporterThreadpoolName() {
         int port = 30899;
@@ -119,6 +135,12 @@ public class PrometheusMetricsThreadPoolTest {
         }
     }
 
+    /**
+     * 导出HTTP服务端。相关处理委托给 {@code HttpServer.create}。
+     *
+     * @param reporter 报告器
+     * @param port 端口
+     */
     private void exportHttpServer(PrometheusMetricsReporter reporter, int port) {
         try {
             prometheusExporterHttpServer = HttpServer.create(new InetSocketAddress(port), 0);
@@ -137,6 +159,10 @@ public class PrometheusMetricsThreadPoolTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code gaugeSample.applyAsLong}。
+     * 同时涉及 {@code collector.setCollectEnabled}。
+     */
     @Test
     @SuppressWarnings("rawtypes")
     void testThreadPoolRejectMetrics() {

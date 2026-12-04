@@ -25,15 +25,34 @@ import org.apache.dubbo.remoting.api.connection.MultiplexProtocolConnectionManag
 import org.apache.dubbo.remoting.api.pu.AbstractPortUnificationServer;
 import org.apache.dubbo.remoting.api.pu.PortUnificationTransporter;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code netty4} 登记到 {@link org.apache.dubbo.remoting.api.pu.PortUnificationTransporter}。
+ * 所在模块负责Netty 4 传输。
+ */
 public class NettyPortUnificationTransporter implements PortUnificationTransporter {
 
+    /** 字符串常量，取值为 {@code "netty4"}。 */
     public static final String NAME = "netty4";
 
+    /**
+     * 新建并返回 {@code NettyPortUnificationServer}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.api.pu.PortUnificationTransporter#bind
+     */
     @Override
     public AbstractPortUnificationServer bind(URL url, ChannelHandler handler) throws RemotingException {
         return new NettyPortUnificationServer(url, handler);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultFrameworkModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.api.pu.PortUnificationTransporter#connect
+     */
     @Override
     public AbstractConnectionClient connect(URL url, ChannelHandler handler) throws RemotingException {
         ConnectionManager manager = url.getOrDefaultFrameworkModel()

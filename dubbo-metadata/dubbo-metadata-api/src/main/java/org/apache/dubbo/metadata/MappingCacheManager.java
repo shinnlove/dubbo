@@ -31,16 +31,34 @@ import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DU
 import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DUBBO_MAPPING_CACHE_MAXFILESIZE;
 
 /**
+ * 服务元数据中的管理器。承接 {@link org.apache.dubbo.metadata.AbstractCacheManager} 的约定。
+ *
  * TODO, Using randomly accessible file-based cache can be another choice if memory consumption turns to be an issue.
  */
 public class MappingCacheManager extends AbstractCacheManager<Set<String>> {
     private static final String DEFAULT_FILE_NAME = ".mapping";
+
+    /** 默认条目大小的取值为 {@code 10000}。 */
     private static final int DEFAULT_ENTRY_SIZE = 10000;
 
+    /**
+     * 读取实例。
+     * 结果取自 {@code scopeModel.getBeanFactory().getOrRegisterBean(MappingCacheManager.class)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @return 实例
+     */
     public static MappingCacheManager getInstance(ScopeModel scopeModel) {
         return scopeModel.getBeanFactory().getOrRegisterBean(MappingCacheManager.class);
     }
 
+    /**
+     * 使用启用开关文件缓存、名称、线程池 创建 {@code MappingCacheManager}。
+     *
+     * @param enableFileCache 启用开关文件缓存
+     * @param name 名称
+     * @param executorService 线程池
+     */
     public MappingCacheManager(boolean enableFileCache, String name, ScheduledExecutorService executorService) {
         String filePath = SystemPropertyConfigUtils.getSystemProperty(DUBBO_MAPPING_CACHE_FILEPATH);
         String fileName = SystemPropertyConfigUtils.getSystemProperty(DUBBO_MAPPING_CACHE_FILENAME);
@@ -62,11 +80,22 @@ public class MappingCacheManager extends AbstractCacheManager<Set<String>> {
         init(enableFileCache, filePath, fileName, entrySize, maxFileSize, 50, executorService);
     }
 
+    /**
+     * 新建并返回 {@code HashSet}。转换为值类型。
+     *
+     * @param value 值
+     * @see org.apache.dubbo.metadata.AbstractCacheManager#toValueType
+     */
     @Override
     protected Set<String> toValueType(String value) {
         return new HashSet<>(JsonUtils.toJavaList(value, String.class));
     }
 
+    /**
+     * 读取名称。该实现固定返回 {@code "mapping"}。
+     *
+     * @see org.apache.dubbo.metadata.AbstractCacheManager#getName
+     */
     @Override
     protected String getName() {
         return "mapping";

@@ -16,14 +16,28 @@
  */
 package org.apache.dubbo.rpc.cluster.filter;
 
+/**
+ * 测试使用的 {@code DemoServiceStub}，以 {@link org.apache.dubbo.rpc.cluster.filter.DemoService} 作为协作契约。
+ */
 class DemoServiceStub implements DemoService {
 
+    /**
+     * 使用{@code demoService} 创建 {@code DemoServiceStub}。
+     */
     public DemoServiceStub(DemoService demoService) {}
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayHello(String name) {
         return name;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     public int plus(int a, int b) {
         return a + b;
     }

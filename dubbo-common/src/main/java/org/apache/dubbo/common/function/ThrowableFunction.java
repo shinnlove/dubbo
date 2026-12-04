@@ -19,6 +19,8 @@ package org.apache.dubbo.common.function;
 import java.util.function.Function;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code execute} 参与处理。
+ *
  * {@link Function} with {@link Throwable}
  *
  * @param <T> the source type
@@ -31,6 +33,8 @@ import java.util.function.Function;
 public interface ThrowableFunction<T, R> {
 
     /**
+     * 实现 {@code apply} 时以{@code t}为输入，返回 {@code R} 类型的结果。
+     *
      * Applies this function to the given argument.
      *
      * @param t the function argument
@@ -40,6 +44,8 @@ public interface ThrowableFunction<T, R> {
     R apply(T t) throws Throwable;
 
     /**
+     * 内部调用 {@link #apply}。
+     *
      * Executes {@link ThrowableFunction}
      *
      * @param t the function argument
@@ -57,6 +63,8 @@ public interface ThrowableFunction<T, R> {
     }
 
     /**
+     * 结果取自 {@code function.execute(t)}。
+     *
      * Executes {@link ThrowableFunction}
      *
      * @param t        the function argument

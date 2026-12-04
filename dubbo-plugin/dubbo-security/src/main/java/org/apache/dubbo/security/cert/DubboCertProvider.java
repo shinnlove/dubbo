@@ -26,19 +26,42 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code dubbo} 登记到 {@link org.apache.dubbo.common.ssl.CertProvider}。
+ * 所在模块负责org.apache.dubbo.security.cert。
+ */
 @Activate
 public class DubboCertProvider implements CertProvider {
+    /** 在 {@link #isSupport} 中通过 {@code isConnected} 访问的 {@code DubboCertManager}。 */
     private final DubboCertManager dubboCertManager;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DubboCertProvider}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DubboCertProvider(FrameworkModel frameworkModel) {
         dubboCertManager = frameworkModel.getBeanFactory().getBean(DubboCertManager.class);
     }
 
+    /**
+     * 判断支持工具条件是否成立。
+     * 判定条件为 {@code dubboCertManager != null && dubboCertManager.isConnected()}。
+     *
+     * @param address 地址
+     * @see org.apache.dubbo.common.ssl.CertProvider#isSupport(org.apache.dubbo.common.URL)
+     */
     @Override
     public boolean isSupport(URL address) {
         return dubboCertManager != null && dubboCertManager.isConnected();
     }
 
+    /**
+     * 读取提供者连接配置。{@code certPair}为空时返回 {@code null}。
+     *
+     * @param localAddress 本地地址
+     * @see org.apache.dubbo.common.ssl.CertProvider#getProviderConnectionConfig(org.apache.dubbo.common.URL)
+     */
     @Override
     public ProviderCert getProviderConnectionConfig(URL localAddress) {
         CertPair certPair = dubboCertManager.generateCert();
@@ -52,6 +75,12 @@ public class DubboCertProvider implements CertProvider {
                 AuthPolicy.NONE);
     }
 
+    /**
+     * 读取消费者连接配置。{@code certPair}为空时返回 {@code null}。
+     *
+     * @param remoteAddress 对端地址
+     * @see org.apache.dubbo.common.ssl.CertProvider#getConsumerConnectionConfig
+     */
     @Override
     public Cert getConsumerConnectionConfig(URL remoteAddress) {
         CertPair certPair = dubboCertManager.generateCert();

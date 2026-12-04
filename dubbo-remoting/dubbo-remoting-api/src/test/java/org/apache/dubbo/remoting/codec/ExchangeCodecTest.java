@@ -51,6 +51,9 @@ import org.mockito.Mockito;
 import static org.apache.dubbo.common.constants.CommonConstants.READONLY_EVENT;
 
 /**
+ * {@link org.apache.dubbo.remoting.exchange.codec.ExchangeCodec} 的测试。
+ * 可从 {@code test_Decode_Error_MagicNum} 查看测试输入和断言。
+ *
  *
  *         byte 16
  *         0-1 magic code
@@ -70,17 +73,31 @@ class ExchangeCodecTest extends TelnetCodecTest {
     private static final short MAGIC = (short) 0xdabb;
     private static final byte MAGIC_HIGH = (byte) Bytes.short2bytes(MAGIC)[0];
     private static final byte MAGIC_LOW = (byte) Bytes.short2bytes(MAGIC)[1];
+
+    /** 保存 {@link #getSerialization} 返回的值。 */
     Serialization serialization = getSerialization(DefaultSerializationSelector.getDefaultRemotingSerialization());
+
     private static final byte SERIALIZATION_BYTE = FrameworkModel.defaultModel()
             .getExtension(Serialization.class, DefaultSerializationSelector.getDefaultRemotingSerialization())
             .getContentTypeId();
 
+    /**
+     * 读取序列化方式。相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param name 名称
+     * @return 序列化方式
+     */
     private static Serialization getSerialization(String name) {
         Serialization serialization =
                 ExtensionLoader.getExtensionLoader(Serialization.class).getExtension(name);
         return serialization;
     }
 
+    /**
+     * 相关处理委托给 {@code codec.decode}。
+     *
+     * @param request 请求
+     */
     private Object decode(byte[] request) throws IOException {
         ChannelBuffer buffer = ChannelBuffers.wrappedBuffer(request);
         AbstractMockChannel channel = getServerSideChannel(url);
@@ -89,6 +106,13 @@ class ExchangeCodecTest extends TelnetCodecTest {
         return obj;
     }
 
+    /**
+     * 读取请求字节数据。相关处理委托给 {@code out.writeObject}。
+     *
+     * @param obj 对象
+     * @param header 首部
+     * @return 请求字节数据
+     */
     private byte[] getRequestBytes(Object obj, byte[] header) throws IOException {
         // encode request data.
         UnsafeByteArrayOutputStream bos = new UnsafeByteArrayOutputStream(1024);
@@ -105,6 +129,12 @@ class ExchangeCodecTest extends TelnetCodecTest {
         return request;
     }
 
+    /**
+     * 相关处理委托给 {@code out.writeObject}。
+     *
+     * @param obj 对象
+     * @param header 首部
+     */
     private byte[] getReadonlyEventRequestBytes(Object obj, byte[] header) throws IOException {
         // encode request data.
         UnsafeByteArrayOutputStream bos = new UnsafeByteArrayOutputStream(1024);
@@ -121,6 +151,11 @@ class ExchangeCodecTest extends TelnetCodecTest {
         return request;
     }
 
+    /**
+     * 返回路径中使用 {@code newbuf} 作为结果。
+     *
+     * @param header 首部
+     */
     private byte[] assemblyDataProtocol(byte[] header) {
         Person request = new Person();
         byte[] newbuf = join(header, objectToByte(request));
@@ -133,6 +168,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         codec = new ExchangeCodec();
     }
 
+    /**
+     * 本用例执行 {@code entry.getValue}。同时涉及 {@code inputBytes.put}。
+     */
     @Test
     void test_Decode_Error_MagicNum() throws IOException {
         HashMap<byte[], Object> inputBytes = new HashMap<byte[], Object>();
@@ -145,6 +183,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         }
     }
 
+    /**
+     * 核对 {@code buffer.readerIndex()} 的结果，预期为 {@code request.length}。
+     */
     @Test
     void test_Decode_Error_Length() throws IOException {
         DefaultFuture future = DefaultFuture.newFuture(Mockito.mock(Channel.class), new Request(0), 100000, null);
@@ -164,6 +205,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         future.cancel();
     }
 
+    /**
+     * 核对 {@code obj.getStatus()} 的结果，预期为 {@code 90}。
+     */
     @Test
     void test_Decode_Error_Response_Object() throws IOException {
         // 00000010-response/oneway/heartbeat=true |20-stats=ok|id=0|length=0
@@ -178,6 +222,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(90, obj.getStatus());
     }
 
+    /**
+     * 验证 {@code response.getErrorMessage().contains("IOException")} 为真。
+     */
     @Test
     void testInvalidSerializaitonId() throws Exception {
         byte[] header = new byte[] {MAGIC_HIGH, MAGIC_LOW, (byte) 0x8F, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -195,6 +242,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertTrue(response.getErrorMessage().contains("IOException"));
     }
 
+    /**
+     * 本用例执行 {@code codec.decode}。同时涉及 {@code ChannelBuffers.wrappedBuffer}。
+     */
     @Test
     void test_Decode_Check_Payload() throws IOException {
         byte[] header = new byte[] {MAGIC_HIGH, MAGIC_LOW, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
@@ -215,6 +265,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code ExceedPayloadLimitException.class} 对应的异常。
+     */
     @Test
     void testDecodeRejectsCompleteNonMagicInputBeforeCopy() {
         Assumptions.assumeTrue(codec instanceof ExchangeCodec);
@@ -240,6 +293,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         testDecode_assertEquals(header, TelnetCodec.DecodeResult.NEED_MORE_INPUT);
     }
 
+    /**
+     * 核对 {@code buffer.readerIndex()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void test_Decode_MigicCodec_Contain_ExchangeHeader() throws IOException {
         byte[] header = new byte[] {0, 0, MAGIC_HIGH, MAGIC_LOW, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -253,6 +309,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(2, buffer.readerIndex());
     }
 
+    /**
+     * 核对 {@code obj.getResult()} 的结果，预期为 {@code person}。
+     */
     @Test
     void test_Decode_Return_Response_Person() throws IOException {
         DefaultFuture future = DefaultFuture.newFuture(Mockito.mock(Channel.class), new Request(0), 100000, null);
@@ -269,6 +328,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         future.cancel();
     }
 
+    /**
+     * 核对 {@code obj.getErrorMessage()} 的结果，预期为 {@code errorString}。
+     */
     @Test // The status input has a problem, and the read information is wrong when the serialization is serialized.
     public void test_Decode_Return_Response_Error() throws IOException {
         byte[] header = new byte[] {MAGIC_HIGH, MAGIC_LOW, SERIALIZATION_BYTE, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -279,6 +341,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(errorString, obj.getErrorMessage());
     }
 
+    /**
+     * 核对 {@code obj.getVersion()} 的结果，预期为 {@code Version.getProtocolVersion()}。
+     */
     @Test
     @Disabled("Event should not be object.")
     void test_Decode_Return_Request_Event_Object() throws IOException {
@@ -298,6 +363,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         System.clearProperty("deserialization.event.size");
     }
 
+    /**
+     * 核对 {@code obj.getVersion()} 的结果，预期为 {@code Version.getProtocolVersion()}。
+     */
     @Test
     void test_Decode_Return_Request_Event_String() throws IOException {
         // |10011111|20-stats=ok|id=0|length=0
@@ -314,6 +382,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(Version.getProtocolVersion(), obj.getVersion());
     }
 
+    /**
+     * 核对 {@code obj.getVersion()} 的结果，预期为 {@code Version.getProtocolVersion()}。
+     */
     @Test
     void test_Decode_Return_Request_Heartbeat_Object() throws IOException {
         // |10011111|20-stats=ok|id=0|length=0
@@ -328,6 +399,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(Version.getProtocolVersion(), obj.getVersion());
     }
 
+    /**
+     * 核对 {@code obj.getVersion()} 的结果，预期为 {@code Version.getProtocolVersion()}。
+     */
     @Test
     @Disabled("Event should not be object.")
     void test_Decode_Return_Request_Object() throws IOException {
@@ -347,6 +421,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         System.clearProperty("deserialization.event.size");
     }
 
+    /**
+     * 验证 {@code obj.getData() instanceof Throwable} 为真。
+     */
     @Test
     void test_Decode_Error_Request_Object() throws IOException {
         // 00000010-response/oneway/heartbeat=true |20-stats=ok|id=0|length=0
@@ -364,6 +441,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertTrue(obj.getData() instanceof Throwable);
     }
 
+    /**
+     * 核对 {@code obj.getResult()} 的结果，预期为 {@code person}。
+     */
     @Test
     void test_Header_Response_NoSerializationFlag() throws IOException {
         DefaultFuture future = DefaultFuture.newFuture(Mockito.mock(Channel.class), new Request(0), 100000, null);
@@ -380,6 +460,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         future.cancel();
     }
 
+    /**
+     * 核对 {@code obj.getResult()} 的结果，预期为 {@code person}。
+     */
     @Test
     void test_Header_Response_Heartbeat() throws IOException {
         DefaultFuture future = DefaultFuture.newFuture(Mockito.mock(Channel.class), new Request(0), 100000, null);
@@ -396,6 +479,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         future.cancel();
     }
 
+    /**
+     * 核对 {@code obj.getData()} 的结果，预期为 {@code person}。
+     */
     @Test
     void test_Encode_Request() throws IOException {
         ChannelBuffer encodeBuffer = ChannelBuffers.dynamicBuffer(2014);
@@ -417,6 +503,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(person, obj.getData());
     }
 
+    /**
+     * 核对 {@code obj.getResult()} 的结果，预期为 {@code person}。
+     */
     @Test
     @Disabled("Event should not be object.")
     void test_Encode_Response() throws IOException {
@@ -450,6 +539,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         future.cancel();
     }
 
+    /**
+     * 验证 {@code obj.getResult()} 为空。
+     */
     @Test
     void test_Encode_Error_Response() throws IOException {
         ChannelBuffer encodeBuffer = ChannelBuffers.dynamicBuffer(1024);
@@ -479,6 +571,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         //        Assertions.assertEquals(response.getProtocolVersion(), obj.getVersion());
     }
 
+    /**
+     * 核对 {@code decodedRequest.getData()} 的结果，预期为 {@code date}。
+     */
     @Test
     void testMessageLengthGreaterThanMessageActualLength() throws Exception {
         Channel channel = getClientSideChannel(url);
@@ -513,6 +608,9 @@ class ExchangeCodecTest extends TelnetCodecTest {
         Assertions.assertEquals(date, decodedRequest.getData());
     }
 
+    /**
+     * 验证 {@code receiveMessage.getErrorMessage().contains("Data length too large: ")} 为真。
+     */
     @Test
     void testMessageLengthExceedPayloadLimitWhenEncode() throws Exception {
         Request request = new Request(1L);

@@ -30,15 +30,28 @@ import org.apache.dubbo.rpc.service.GenericService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 示例服务中的 {@code Application}。可从 {@code main} 查看具体处理。
+ */
 public class Application {
+    /** 记录 Application 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(Application.class);
 
+    /** 字符串常量，取值为 {@code "zookeeper://127.0.0.1:2181"}。 */
     private static final String ZOOKEEPER_URL = "zookeeper://127.0.0.1:2181";
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code runWithBootstrap()}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         runWithBootstrap();
     }
 
+    /**
+     * 相关处理委托给 {@code reference.setInterface}。
+     */
     private static void runWithBootstrap() {
         ReferenceConfig<DemoService> reference = new ReferenceConfig<>();
         reference.setInterface(DemoService.class);

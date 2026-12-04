@@ -31,8 +31,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.DubboMatchRequest} 的测试。
+ * 可从 {@code isMatch} 查看测试输入和断言。
+ */
 class DubboMatchRequestTest {
 
+    /**
+     * 验证 {@code dubboMatchRequest.isMatch(rpcInvocation, new HashMap<>(), Collections.emptySet())} 为假。
+     */
     @Test
     void isMatch() {
         DubboMatchRequest dubboMatchRequest = new DubboMatchRequest();

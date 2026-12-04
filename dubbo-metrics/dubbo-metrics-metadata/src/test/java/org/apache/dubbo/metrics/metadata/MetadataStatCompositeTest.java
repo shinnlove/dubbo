@@ -40,10 +40,18 @@ import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_STORE_PROVIDER_INTERFACE;
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_SUBSCRIBE;
 
+/**
+ * {@code MetadataStatComposite} 的测试。可从 {@code testInit} 查看测试输入和断言。
+ */
 public class MetadataStatCompositeTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
     private BaseStatComposite statComposite;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -72,6 +80,9 @@ public class MetadataStatCompositeTest {
         };
     }
 
+    /**
+     * 核对 {@code statComposite.getRtStatComposite().getRtStats().size()} 的结果，预期为 {@code 5 * 3}。
+     */
     @Test
     void testInit() {
         Assertions.assertEquals(
@@ -96,6 +107,9 @@ public class MetadataStatCompositeTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code statComposite.incrementApp}。
+     */
     @Test
     void testIncrement() {
         statComposite.incrementApp(MetricsKey.METADATA_PUSH_METRIC_NUM, 1);
@@ -109,6 +123,10 @@ public class MetadataStatCompositeTest {
                         .get());
     }
 
+    /**
+     * 本用例执行 {@code subContainer.ifPresent}。
+     * 同时涉及 {@code statComposite.calcApplicationRt}。
+     */
     @Test
     void testCalcRt() {
         statComposite.calcApplicationRt(OP_TYPE_SUBSCRIBE.getType(), 10L);

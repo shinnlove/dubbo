@@ -21,10 +21,19 @@ import org.apache.dubbo.metrics.report.MetricsReporter;
 import org.apache.dubbo.metrics.report.MetricsReporterFactory;
 
 /**
+ * 运行指标采集中的工厂。
+ * 承接 {@link org.apache.dubbo.metrics.report.MetricsReporterFactory} 的约定。
+ *
  * MetricsReporterFactory to create NopMetricsReporter.
  */
 public class NopMetricsReporterFactory implements MetricsReporterFactory {
 
+    /**
+     * 新建并返回 {@code NopMetricsReporter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metrics.report.MetricsReporterFactory#createMetricsReporter
+     */
     @Override
     public MetricsReporter createMetricsReporter(URL url) {
         return new NopMetricsReporter(url);

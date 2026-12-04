@@ -49,14 +49,23 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.ReplierDispatcher} 的测试。
+ * 可从 {@code testDataPackage} 查看测试输入和断言。
+ */
 class ReplierDispatcherTest {
 
+    /** 由 {@link #startServer} 更新的状态。 */
     private ExchangeServer exchangeServer;
 
     private ConcurrentHashMap<String, ExchangeChannel> clients = new ConcurrentHashMap<>();
 
+    /** 由 {@link #startServer} 更新的状态。 */
     private int port;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeEach
     public void startServer() throws RemotingException {
         FrameworkModel.destroyAll();
@@ -80,6 +89,9 @@ class ReplierDispatcherTest {
         exchangeServer = Exchangers.bind(url, dispatcher);
     }
 
+    /**
+     * 本用例执行 {@code Exchangers.connect}。
+     */
     @Test
     void testDataPackage() throws Exception {
         ExchangeChannel client = Exchangers.connect(
@@ -96,6 +108,10 @@ class ReplierDispatcherTest {
         clients.put(Thread.currentThread().getName(), client);
     }
 
+    /**
+     * 本用例执行 {@code exec.awaitTermination}。
+     * 同时涉及 {@code Executors.newFixedThreadPool}。
+     */
     @Test
     void testMultiThread() throws Exception {
         int tc = 10;
@@ -116,6 +132,11 @@ class ReplierDispatcherTest {
         exec.awaitTermination(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * 通过 {@code clients} 记录键值映射。
+     *
+     * @param port 端口
+     */
     void clientExchangeInfo(int port) throws Exception {
         ExchangeChannel client = Exchangers.connect(
                 URL.valueOf("exchange://localhost:" + port + "?" + CommonConstants.TIMEOUT_KEY + "=60000"));
@@ -136,6 +157,9 @@ class ReplierDispatcherTest {
         }
     }
 
+    /**
+     * 用例结束后调用 {@code exchangeServer.close}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         try {
@@ -149,31 +173,59 @@ class ReplierDispatcherTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Data}，以 {@code Serializable} 作为协作契约。
+     */
     static class Data implements Serializable {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = -4666580993978548778L;
 
+        /** 由 {@link #setData} 更新，{@link #getData} 读取。 */
         private String mData = "";
 
         public Data() {}
 
+        /**
+         * 返回字段 {@code mData}。
+         *
+         * @return 数据
+         */
         public String getData() {
             return mData;
         }
 
+        /**
+         * 将 {@code data} 保存到字段 {@code mData}。
+         *
+         * @param data 数据
+         */
         public void setData(String data) {
             mData = data;
         }
     }
 
+    /**
+     * 测试使用的 {@code StringMessage}，以 {@code Serializable} 作为协作契约。
+     */
     static class StringMessage implements Serializable {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = 7193122183120113947L;
 
+        /** 保存 {@link #toString} 返回的值。 */
         private String mText;
 
+        /**
+         * 构造时保存{@code mText}。
+         *
+         * @param msg 消息
+         */
         StringMessage(String msg) {
             mText = msg;
         }
 
+        /**
+         * 返回字段 {@code mText}。
+         */
         public String toString() {
             return mText;
         }

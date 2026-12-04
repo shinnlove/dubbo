@@ -32,14 +32,21 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.core.io.support.ResourcePropertySource;
 
 /**
+ * {@link org.apache.dubbo.config.spring.context.annotation.DubboConfigConfiguration} 的测试。
+ * 可从 {@code testSingle} 查看测试输入和断言。
+ *
  * {@link DubboConfigConfiguration} Test
  *
  * @since 2.5.8
  */
 class DubboConfigConfigurationTest {
 
+    /** 由 {@code before} 更新的状态。 */
     private AnnotationConfigApplicationContext context;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void before() throws IOException {
         DubboBootstrap.reset();
@@ -49,11 +56,17 @@ class DubboConfigConfigurationTest {
         context.getEnvironment().getPropertySources().addFirst(propertySource);
     }
 
+    /**
+     * 用例结束后调用 {@code context.close}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         context.close();
     }
 
+    /**
+     * 核对 {@code protocolConfig.getPort()} 的结果，预期为 {@code Integer.valueOf(20880)}。
+     */
     @Test
     void testSingle() throws IOException {
 
@@ -78,6 +91,9 @@ class DubboConfigConfigurationTest {
         Assertions.assertEquals(Integer.valueOf(20880), protocolConfig.getPort());
     }
 
+    /**
+     * 核对 {@code registry2.getPort()} 的结果，预期为 {@code 2182}。
+     */
     @Test
     void testMultiple() {
         context.register(DubboConfigConfiguration.Multiple.class);

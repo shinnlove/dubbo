@@ -17,14 +17,28 @@
 package org.apache.dubbo.common.extension;
 
 /**
+ * Dubbo SPI 扩展加载的接口。调用方可通过 {@code postProcessBeforeInitialization} 使用这一契约。
+ *
  * A Post-processor called before or after extension initialization.
  */
 public interface ExtensionPostProcessor {
 
+    /**
+     * 返回路径中使用 {@code instance} 作为结果。
+     *
+     * @param instance 实例
+     * @param name 名称
+     */
     default Object postProcessBeforeInitialization(Object instance, String name) throws Exception {
         return instance;
     }
 
+    /**
+     * 返回路径中使用 {@code instance} 作为结果。
+     *
+     * @param instance 实例
+     * @param name 名称
+     */
     default Object postProcessAfterInitialization(Object instance, String name) throws Exception {
         return instance;
     }

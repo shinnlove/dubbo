@@ -61,6 +61,9 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_DUBBO
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_FAILED;
 
 /**
+ * 以 Spring FactoryBean 的形式暴露消费者接口。
+ * 注入时可先交付惰性代理，真正调用时由 {@link org.apache.dubbo.config.ReferenceConfig} 提供 RPC 代理。
+ *
  * <p>
  * Spring FactoryBean for {@link ReferenceConfig}.
  * </p>
@@ -114,21 +117,30 @@ public class ReferenceBean<T>
                 BeanNameAware,
                 InitializingBean,
                 DisposableBean {
+    /** 记录 ReferenceBean 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
+
+    /** Spring应用上下文。由 {@link #setApplicationContext} 更新的状态。 */
     private transient ApplicationContext applicationContext;
 
+    /** Bean类加载器。由 {@link #setBeanClassLoader} 更新的状态。 */
     private ClassLoader beanClassLoader;
 
     // lazy proxy of reference
+    /** Spring 注入给业务 Bean 的惰性代理，首次取用目标时再解析 RPC 引用。 */
     private Object lazyProxy;
 
     // beanName
+    /** 标识。由 {@link #setId} 更新，{@link #getId} 读取。 */
     protected String id;
 
     // reference key
+    /** 键。由 {@link #setKeyAndReferenceConfig} 更新，{@link #getKey} 读取。 */
     private String key;
 
     /**
+     * 服务接口类型。由 {@link #setInterfaceClass} 更新，{@link #getInterfaceClass} 读取。
+     *
      * The interface class of the reference service
      */
     private Class<?> interfaceClass;
@@ -138,50 +150,79 @@ public class ReferenceBean<T>
      */
     // 'interfaceName' field for compatible with seata-1.4.0:
     // io.seata.rm.tcc.remoting.parser.DubboRemotingParser#getServiceDesc()
+    /** 接口全名。由 {@link #setInterfaceName} 更新，{@link #getServiceInterface} 读取。 */
     private String interfaceName;
 
     // proxy style
+    /** 代理对象。 */
     private String proxy;
 
     // from annotation attributes
+    /** {@code referenceProps}的索引，映射类型为 {@code Map<String, Object>}。 */
     private Map<String, Object> referenceProps;
 
     // from xml bean definition
+    /** 属性多个值。保存 {@link #getPropertyValues} 返回的值。 */
     private MutablePropertyValues propertyValues;
 
     // actual reference config
+    /** 消费者引用配置。由 {@link #setKeyAndReferenceConfig} 更新，{@link #getReferenceConfig} 读取。 */
     private volatile ReferenceConfig referenceConfig;
 
     // ReferenceBeanManager
+    /** 服务引用Bean对象管理器。 */
     private ReferenceBeanManager referenceBeanManager;
 
     // Registration sources of this reference, may be xml file or annotation location
     private List<Map<String, Object>> sources = new ArrayList<>();
 
+    /**
+     * 初始化 {@code ReferenceBean}。
+     */
     public ReferenceBean() {
         super();
     }
 
+    /**
+     * 构造时保存{@code referenceProps}。
+     */
     public ReferenceBean(Map<String, Object> referenceProps) {
         this.referenceProps = referenceProps;
     }
 
+    /**
+     * 设置Spring应用上下文。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) {
         this.applicationContext = applicationContext;
     }
 
+    /**
+     * 将 {@code classLoader} 保存到字段 {@code beanClassLoader}。
+     *
+     * @param classLoader 类加载器
+     */
     @Override
     public void setBeanClassLoader(ClassLoader classLoader) {
         this.beanClassLoader = classLoader;
     }
 
+    /**
+     * 设置Bean名称。具体调用 {@code this.setId(name)}。
+     *
+     * @param name 名称
+     */
     @Override
     public void setBeanName(String name) {
         this.setId(name);
     }
 
     /**
+     * 首次取对象时创建惰性代理，之后返回同一个代理。可以在这里观察 Spring 注入完成和 RPC 引用就绪之间的时间差。
+     *
      * Create bean instance.
      *
      * <p></p>
@@ -206,6 +247,8 @@ public class ReferenceBean<T>
      * @see DubboConfigBeanInitializer
      * @see ReferenceBeanManager#initReferenceBean(ReferenceBean)
      * @see DubboBeanDefinitionParser#configReferenceBean
+     * @return Spring 暴露给使用方的对象
+     * @see org.springframework.beans.factory.FactoryBean#getObject
      */
     @Override
     public T getObject() {
@@ -215,17 +258,30 @@ public class ReferenceBean<T>
         return (T) lazyProxy;
     }
 
+    /**
+     * 读取对象类型。结果取自 {@code getInterfaceClass()}。
+     *
+     * @return 对象类型
+     */
     @Override
     public Class<?> getObjectType() {
         return getInterfaceClass();
     }
 
+    /**
+     * 判断单例条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     @Parameter(excluded = true)
     public boolean isSingleton() {
         return true;
     }
 
+    /**
+     * 在完成后处理属性集合集合。其中读取Spring容器的步骤交给 {@link #getBeanFactory}。
+     */
     @Override
     public void afterPropertiesSet() throws Exception {
         ConfigurableListableBeanFactory beanFactory = getBeanFactory();
@@ -273,24 +329,45 @@ public class ReferenceBean<T>
         referenceBeanManager.addReference(this);
     }
 
+    /**
+     * 读取Spring容器。
+     * 相关处理委托给 {@code applicationContext.getAutowireCapableBeanFactory}。
+     *
+     * @return Spring容器
+     */
     private ConfigurableListableBeanFactory getBeanFactory() {
         return (ConfigurableListableBeanFactory) applicationContext.getAutowireCapableBeanFactory();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void destroy() {
         // do nothing
     }
 
+    /**
+     * 读取标识。
+     *
+     * @return 标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
     /**
+     * 读取服务接口类型。
+     *
      * The interface of this ReferenceBean, for injection purpose
      *
      * @return
@@ -301,14 +378,22 @@ public class ReferenceBean<T>
     }
 
     /**
+     * 读取接口全名。
+     *
      * The interface of remote service
+     *
+     * @return 服务接口
      */
     public String getServiceInterface() {
         return interfaceName;
     }
 
     /**
+     * 读取分组。结果取自 {@code referenceConfig.getGroup()}。
+     *
      * The group of the service
+     *
+     * @return 分组
      */
     public String getGroup() {
         // Compatible with seata-1.4.0: io.seata.rm.tcc.remoting.parser.DubboRemotingParser#getServiceDesc()
@@ -316,25 +401,47 @@ public class ReferenceBean<T>
     }
 
     /**
+     * 读取版本。结果取自 {@code referenceConfig.getVersion()}。
+     *
      * The version of the service
+     *
+     * @return 版本
      */
     public String getVersion() {
         // Compatible with seata-1.4.0: io.seata.rm.tcc.remoting.parser.DubboRemotingParser#getServiceDesc()
         return referenceConfig.getVersion();
     }
 
+    /**
+     * 读取键。
+     *
+     * @return 键
+     */
     public String getKey() {
         return key;
     }
 
+    /**
+     * 返回字段 {@code referenceProps}。
+     */
     public Map<String, Object> getReferenceProps() {
         return referenceProps;
     }
 
+    /**
+     * 读取属性多个值。
+     *
+     * @return 属性多个值
+     */
     public MutablePropertyValues getPropertyValues() {
         return propertyValues;
     }
 
+    /**
+     * 读取消费者引用配置。
+     *
+     * @return 消费者引用配置
+     */
     public ReferenceConfig getReferenceConfig() {
         return referenceConfig;
     }
@@ -345,6 +452,8 @@ public class ReferenceBean<T>
     }
 
     /**
+     * 内部调用 {@link #generateFromJdk}。
+     *
      * Create lazy proxy for reference.
      */
     private void createLazyProxy() {
@@ -379,6 +488,9 @@ public class ReferenceBean<T>
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Proxy.getProxy}。
+     */
     private void generateFromJavassistFirst(List<Class<?>> interfaces) {
         try {
             this.lazyProxy = Proxy.getProxy(interfaces.toArray(new Class[0]))
@@ -417,6 +529,9 @@ public class ReferenceBean<T>
         }
     }
 
+    /**
+     * 相关处理委托给 {@code java.lang.reflect.Proxy.newProxyInstance}。
+     */
     private void generateFromJdk(List<Class<?>> interfaces) {
         try {
             this.lazyProxy = java.lang.reflect.Proxy.newProxyInstance(
@@ -435,6 +550,12 @@ public class ReferenceBean<T>
         }
     }
 
+    /**
+     * 发现引用尚未准备好时，在 Spring 的单例互斥对象下补齐初始化。
+     * 最后从 {@link org.apache.dubbo.config.ReferenceConfig#get} 取得真正执行 RPC 的目标。
+     *
+     * @return 真正执行 RPC 的接口代理
+     */
     private Object getCallProxy() throws Exception {
         if (referenceConfig == null) {
             synchronized (LockUtils.getSingletonMutex(applicationContext)) {
@@ -460,6 +581,7 @@ public class ReferenceBean<T>
         // In particular, subclasses should not have their own mutexes involved in singleton creation, to avoid the
         // potential for deadlocks in lazy-init situations.
         // The redundant type cast is to be compatible with earlier than spring-4.2
+        // 已完成初始化的引用可直接取得，首次创建仍与 Spring 的单例创建使用同一个互斥对象。
         if (referenceConfig.configInitialized()) {
             return referenceConfig.get();
         }
@@ -468,22 +590,43 @@ public class ReferenceBean<T>
         }
     }
 
+    /**
+     * Spring 容器中的服务配置中的 {@code DubboReferenceLazyInitTargetSource}。
+     * 承接 {@link org.apache.dubbo.config.spring.util.LazyTargetSource} 的约定。
+     */
     private class DubboReferenceLazyInitTargetSource implements LazyTargetSource {
+        /**
+         * 读取目标。结果取自 {@code getCallProxy()}。
+         *
+         * @see org.apache.dubbo.config.spring.util.LazyTargetSource#getTarget
+         */
         @Override
         public Object getTarget() throws Exception {
             return getCallProxy();
         }
     }
 
+    /**
+     * 设置服务接口类型。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public void setInterfaceClass(Class<?> interfaceClass) {
         this.interfaceClass = interfaceClass;
     }
 
+    /**
+     * 设置接口全名。
+     *
+     * @param interfaceName 接口全名
+     */
     public void setInterfaceName(String interfaceName) {
         this.interfaceName = interfaceName;
     }
 
     /**
+     * 相关处理委托给 {@code JsonUtils.toJavaObject}。
+     *
      * It is only used in native scenarios to get referenceProps
      * because attribute is not passed by BeanDefinition by default.
      * @param referencePropsJson

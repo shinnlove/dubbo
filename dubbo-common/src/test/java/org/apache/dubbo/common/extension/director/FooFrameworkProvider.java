@@ -21,9 +21,18 @@ import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 供Dubbo SPI 扩展加载测试使用的 {@code FooFrameworkProvider}。
+ * 可从 {@code process} 访问这个对象。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface FooFrameworkProvider {
 
+    /**
+     * 测试服务的 {@code process} 契约。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Adaptive
     void process(URL url);
 }

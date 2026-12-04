@@ -31,6 +31,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+ * 测试使用的 {@code SpringRestService}，以 {@link org.apache.dubbo.metadata.rest.RestService} 作为协作契约。
+ *
  * Spring MVC {@link RestService}
  *
  * @since 2.7.6
@@ -39,12 +41,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class SpringRestService implements RestService {
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param param 参数
+     */
     @Override
     @GetMapping(value = "/param")
     public String param(@RequestParam(defaultValue = "value-param") String param) {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     @PostMapping("/params")
     public String params(
@@ -52,6 +62,12 @@ public class SpringRestService implements RestService {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param header 首部
+     * @param param 参数
+     */
     @Override
     @GetMapping("/headers")
     public String headers(
@@ -61,6 +77,11 @@ public class SpringRestService implements RestService {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param param 参数
+     */
     @Override
     @GetMapping("/path-variables/{p1}/{p2}")
     public String pathVariables(
@@ -68,12 +89,21 @@ public class SpringRestService implements RestService {
         return null;
     }
 
+    /**
+     * 结果取自 {@code String.valueOf(form)}。
+     */
     @Override
     @PostMapping("/form")
     public String form(@RequestParam("f") String form) {
         return String.valueOf(form);
     }
 
+    /**
+     * 相关处理委托给 {@code user.setId}。
+     *
+     * @param data 数据
+     * @param param 参数
+     */
     @Override
     @PostMapping(value = "/request/body/map", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
     public User requestBodyMap(@RequestBody Map<String, Object> data, @RequestParam("param") String param) {
@@ -84,6 +114,9 @@ public class SpringRestService implements RestService {
         return user;
     }
 
+    /**
+     * 通过 {@code map} 记录键值映射。
+     */
     @PostMapping(value = "/request/body/user", consumes = MediaType.APPLICATION_JSON_UTF8_VALUE)
     @Override
     public Map<String, Object> requestBodyUser(@RequestBody User user) {

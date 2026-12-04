@@ -39,15 +39,24 @@ import org.springframework.context.annotation.Configuration;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_ISOLATION;
 
+/**
+ * {@code AnnotationIsolation} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 public class AnnotationIsolationTest extends BaseTest {
 
     // SysProps set inside the test would otherwise leak into other test classes running in the
     // same JVM: Dubbo resolves dubbo.metrics.* from System properties with the highest precedence.
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。同时涉及 {@code SysProps.clear}。
+     */
     @Test
     public void test() throws Exception {
         SysProps.clear();
@@ -74,6 +83,11 @@ public class AnnotationIsolationTest extends BaseTest {
         consumerContext.close();
     }
 
+    /**
+     * 设置服务发布配置。相关处理委托给 {@code providerContext.getBeansOfType}。
+     *
+     * @param providerContext 提供者上下文
+     */
     private void setServiceConfig(AnnotationConfigApplicationContext providerContext) {
         Map<String, ServiceConfig> serviceConfigMap = providerContext.getBeansOfType(ServiceConfig.class);
         serviceConfig1 =
@@ -85,10 +99,17 @@ public class AnnotationIsolationTest extends BaseTest {
     }
 
     // note scanBasePackages, refer three service with dubbo and tri protocol
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     * 可从 {@code registryConfig} 访问这个对象。
+     */
     @Configuration
     @EnableDubbo(scanBasePackages = "org.apache.dubbo.demo.consumer.comp")
     @ComponentScan(value = {"org.apache.dubbo.config.spring.isolation.spring.annotation.consumer"})
     static class ConsumerConfiguration {
+        /**
+         * 相关处理委托给 {@code registryConfig.setAddress}。
+         */
         @Bean
         public RegistryConfig registryConfig() {
             RegistryConfig registryConfig = new RegistryConfig();
@@ -96,6 +117,9 @@ public class AnnotationIsolationTest extends BaseTest {
             return registryConfig;
         }
 
+        /**
+         * 返回路径中使用 {@code applicationConfig} 作为结果。
+         */
         @Bean
         public ApplicationConfig applicationConfig() {
             ApplicationConfig applicationConfig = new ApplicationConfig("consumer-app");
@@ -104,9 +128,16 @@ public class AnnotationIsolationTest extends BaseTest {
     }
 
     // note scanBasePackages, expose three service with dubbo and tri protocol
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ProviderConfiguration}。
+     * 可从 {@code registryConfig} 访问这个对象。
+     */
     @Configuration
     @EnableDubbo(scanBasePackages = "org.apache.dubbo.config.spring.isolation.spring.annotation.provider")
     static class ProviderConfiguration {
+        /**
+         * 相关处理委托给 {@code registryConfig.setAddress}。
+         */
         @Bean
         public RegistryConfig registryConfig() {
             RegistryConfig registryConfig = new RegistryConfig();
@@ -115,6 +146,9 @@ public class AnnotationIsolationTest extends BaseTest {
         }
 
         // NOTE: we need config executor-management-mode="isolation"
+        /**
+         * 相关处理委托给 {@code applicationConfig.setExecutorManagementMode}。
+         */
         @Bean
         public ApplicationConfig applicationConfig() {
             ApplicationConfig applicationConfig = new ApplicationConfig("provider-app");
@@ -124,6 +158,9 @@ public class AnnotationIsolationTest extends BaseTest {
         }
 
         // expose services with dubbo protocol
+        /**
+         * 相关处理委托给 {@code NetUtils.getAvailablePort}。
+         */
         @Bean
         public ProtocolConfig dubbo() {
             ProtocolConfig protocolConfig = new ProtocolConfig("dubbo", NetUtils.getAvailablePort());
@@ -131,6 +168,9 @@ public class AnnotationIsolationTest extends BaseTest {
         }
 
         // expose services with tri protocol
+        /**
+         * 相关处理委托给 {@code NetUtils.getAvailablePort}。
+         */
         @Bean
         public ProtocolConfig tri() {
             ProtocolConfig protocolConfig = new ProtocolConfig("tri", NetUtils.getAvailablePort());
@@ -138,12 +178,18 @@ public class AnnotationIsolationTest extends BaseTest {
         }
 
         // customized thread pool
+        /**
+         * 新建并返回 {@code DemoServiceExecutor}。
+         */
         @Bean("executor-demo-service")
         public Executor demoServiceExecutor() {
             return new DemoServiceExecutor();
         }
 
         // customized thread pool
+        /**
+         * 新建并返回 {@code HelloServiceExecutor}。
+         */
         @Bean("executor-hello-service")
         public Executor helloServiceExecutor() {
             return new HelloServiceExecutor();

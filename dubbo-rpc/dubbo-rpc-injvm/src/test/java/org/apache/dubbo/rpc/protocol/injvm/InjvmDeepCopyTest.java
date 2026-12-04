@@ -35,8 +35,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code InjvmDeepCopy} 的测试。可从 {@code testDeepCopy} 查看测试输入和断言。
+ */
 class InjvmDeepCopyTest {
 
+    /**
+     * 验证 {@code response1} 为空。
+     */
     @Test
     void testDeepCopy() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -96,18 +102,40 @@ class InjvmDeepCopyTest {
     }
 
     interface DemoInterface {
+        /**
+         * 测试服务的 {@code call} 契约。调用方接收 {@code Data} 类型的结果。
+         *
+         * @param obj 对象
+         */
         Data call(Data obj);
     }
 
+    /**
+     * 测试使用的 {@code Demo}，以 {@link org.apache.dubbo.rpc.protocol.injvm.InjvmDeepCopyTest.DemoInterface} 作为协作契约。
+     */
     private static class Demo implements DemoInterface {
+        /** 测试使用的请求服务引用。 */
         private AtomicReference<Data> requestReference;
+
+        /** 测试使用的响应服务引用。 */
         private AtomicReference<Data> responseReference;
 
+        /**
+         * 构造时保存请求服务引用、响应服务引用。
+         *
+         * @param requestReference 请求服务引用
+         * @param responseReference 响应服务引用
+         */
         public Demo(AtomicReference<Data> requestReference, AtomicReference<Data> responseReference) {
             this.requestReference = requestReference;
             this.responseReference = responseReference;
         }
 
+        /**
+         * 相关处理委托给 {@code requestReference.set}。
+         *
+         * @param obj 对象
+         */
         @Override
         public Data call(Data obj) {
             requestReference.set(obj);
@@ -120,5 +148,8 @@ class InjvmDeepCopyTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Data}，以 {@code Serializable} 作为协作契约。
+     */
     private static class Data implements Serializable {}
 }

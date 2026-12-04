@@ -57,10 +57,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.config.spring.schema.DubboNamespaceHandler} 的测试。
+ * 可从 {@code testProviderXmlOnConfigurationClass} 查看测试输入和断言。
+ */
 class DubboNamespaceHandlerTest {
 
+    /** 测试使用的资源路径。 */
     private static String resourcePath = "org.apache.dubbo.config.spring".replace('.', '/');
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
@@ -69,17 +77,26 @@ class DubboNamespaceHandlerTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code XmlConfiguration}。
+     */
     @Configuration
     @PropertySource("classpath:/META-INF/demo-provider.properties")
     @ImportResource(locations = "classpath:/org/apache/dubbo/config/spring/demo-provider.xml")
     static class XmlConfiguration {}
 
+    /**
+     * 本用例执行 {@code applicationContext.register}。
+     */
     @Test
     void testProviderXmlOnConfigurationClass() {
         AnnotationConfigApplicationContext applicationContext = new AnnotationConfigApplicationContext();
@@ -88,6 +105,9 @@ class DubboNamespaceHandlerTest {
         testProviderXml(applicationContext);
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testProviderXml() {
         ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(
@@ -97,6 +117,11 @@ class DubboNamespaceHandlerTest {
         testProviderXml(ctx);
     }
 
+    /**
+     * 相关处理委托给 {@code context.getBeansOfType}。
+     *
+     * @param context 上下文
+     */
     private void testProviderXml(ApplicationContext context) {
 
         String appName = "demo-provider";
@@ -124,6 +149,9 @@ class DubboNamespaceHandlerTest {
         assertThat(service, not(nullValue()));
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testMultiProtocol() {
         ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(resourcePath + "/multi-protocol.xml");
@@ -143,6 +171,9 @@ class DubboNamespaceHandlerTest {
         assertThat(dubboProtocolConfig.getPort(), is(20881));
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testDefaultProtocol() {
         ClassPathXmlApplicationContext ctx =
@@ -154,6 +185,9 @@ class DubboNamespaceHandlerTest {
         assertThat(protocolConfig.getName(), is("dubbo"));
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testCustomParameter() {
         ClassPathXmlApplicationContext ctx =
@@ -169,6 +203,9 @@ class DubboNamespaceHandlerTest {
         assertThat(serviceBean.getParameters().get("service-paramA"), is("service-paramA"));
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testDelayFixedTime() {
         ClassPathXmlApplicationContext ctx =
@@ -178,6 +215,9 @@ class DubboNamespaceHandlerTest {
         assertThat(ctx.getBean(ServiceBean.class).getDelay(), is(300));
     }
 
+    /**
+     * 核对 {@code serviceConfig2.getTimeout()} 的结果，预期为 {@code provider2.getTimeout()}。
+     */
     @Test
     void testTimeoutConfig() {
         ClassPathXmlApplicationContext ctx =
@@ -199,6 +239,9 @@ class DubboNamespaceHandlerTest {
         Assertions.assertEquals(provider2.getTimeout(), serviceConfig2.getTimeout());
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testMonitor() {
         ClassPathXmlApplicationContext ctx =
@@ -226,6 +269,9 @@ class DubboNamespaceHandlerTest {
     //        });
     //    }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testModuleInfo() {
         ClassPathXmlApplicationContext ctx =
@@ -236,6 +282,9 @@ class DubboNamespaceHandlerTest {
         assertThat(moduleConfig.getName(), is("test-module"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code BeanCreationException.class} 对应的异常。
+     */
     @Test
     void testNotificationWithWrongBean() {
         Assertions.assertThrows(BeanCreationException.class, () -> {
@@ -245,6 +294,9 @@ class DubboNamespaceHandlerTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code ctx.start}。
+     */
     @Test
     void testProperty() {
         ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(resourcePath + "/service-class.xml");
@@ -256,6 +308,9 @@ class DubboNamespaceHandlerTest {
         assertThat(prefix, is("welcome:"));
     }
 
+    /**
+     * 核对 {@code metricsBean.getAggregation().getTimeWindowSeconds()} 的结果，预期为 {@code metrics.getAggregation().getTimeWindowSeconds()}。
+     */
     @Test
     void testMetricsAggregation() {
         ClassPathXmlApplicationContext ctx =
@@ -284,6 +339,9 @@ class DubboNamespaceHandlerTest {
                 metricsBean.getAggregation().getTimeWindowSeconds());
     }
 
+    /**
+     * 核对 {@code "job"} 的结果，预期为 {@code metricsBean.getPrometheus().getPushgateway().getJob()}。
+     */
     @Test
     void testMetricsPrometheus() {
         SysProps.setProperty("dubbo.metrics.enabled", "true");

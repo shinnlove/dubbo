@@ -26,8 +26,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.configurator.absent.AbsentConfigurator} 的测试。
+ * 可从 {@code testOverrideApplication} 查看测试输入和断言。
+ */
 class AbsentConfiguratorTest {
 
+    /**
+     * 核对 {@code url.getParameter("timeout")} 的结果，预期为 {@code "1000"}。
+     */
     @Test
     void testOverrideApplication() {
         AbsentConfigurator configurator =
@@ -46,6 +53,9 @@ class AbsentConfiguratorTest {
         Assertions.assertEquals("1000", url.getParameter("timeout"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("timeout")} 的结果，预期为 {@code "1000"}。
+     */
     @Test
     void testOverrideHost() {
         AbsentConfigurator configurator = new AbsentConfigurator(
@@ -67,6 +77,10 @@ class AbsentConfiguratorTest {
     }
 
     // Test the version after 2.7
+    /**
+     * 本用例执行 {@code providerConfiguratorUrl.addParameters}。
+     * 同时涉及 {@code params.put}。
+     */
     @Test
     void testAbsentForVersion27() {
         {

@@ -36,6 +36,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TESTING_INIT
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TESTING_REGISTRY_FAILED_TO_STOP_ZOOKEEPER;
 
 /**
+ * 测试使用的 {@code EmbeddedZooKeeper}，以 {@code SmartLifecycle} 作为协作契约。
+ *
  * from: https://github.com/spring-projects/spring-xd/blob/v1.3.1.RELEASE/spring-xd-dirt/src/main/java/org/springframework/xd/dirt/zookeeper/ZooKeeperUtils.java
  * <p>
  * Helper class to start an embedded instance of standalone (non clustered) ZooKeeper.
@@ -46,21 +48,29 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TESTING_REGI
 public class EmbeddedZooKeeper implements SmartLifecycle {
 
     /**
+     * 记录 EmbeddedZooKeeper 的运行日志。
+     *
      * Logger.
      */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(EmbeddedZooKeeper.class);
 
     /**
+     * 保存 {@link #getClientPort} 返回的值。
+     *
      * ZooKeeper client port. This will be determined dynamically upon startup.
      */
     private final int clientPort;
 
     /**
+     * 由 {@link #setAutoStartup} 更新，{@link #isAutoStartup} 读取。
+     *
      * Whether to auto-start. Default is true.
      */
     private boolean autoStartup = true;
 
     /**
+     * 由 {@link #setPhase} 更新，{@link #getPhase} 读取。
+     *
      * Lifecycle phase. Default is 0.
      */
     private int phase = 0;
@@ -76,6 +86,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     private volatile ZooKeeperServerMain zkServer;
 
     /**
+     * 由 {@link #setErrorHandler} 更新的状态。
+     *
      * {@link ErrorHandler} to be invoked if an Exception is thrown from the ZooKeeper server thread.
      */
     private ErrorHandler errorHandler;
@@ -83,6 +95,9 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     private boolean daemon = true;
 
     /**
+     * 初始化 {@code EmbeddedZooKeeper}。
+     * 相关处理委托给 {@code TestSocketUtils.findAvailableTcpPort}。
+     *
      * Construct an EmbeddedZooKeeper with a random port.
      */
     public EmbeddedZooKeeper() {
@@ -90,6 +105,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 构造时保存客户端端口、{@code daemon}。
+     *
      * Construct an EmbeddedZooKeeper with the provided port.
      *
      * @param clientPort port for ZooKeeper server to bind to
@@ -100,6 +117,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 读取客户端端口。
+     *
      * Returns the port that clients should use to connect to this embedded server.
      *
      * @return dynamically determined client port
@@ -109,6 +128,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 将 {@code autoStartup} 保存到字段 {@code autoStartup}。
+     *
      * Specify whether to start automatically. Default is true.
      *
      * @param autoStartup whether to start automatically
@@ -118,7 +139,11 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 返回字段 {@code autoStartup}。
+     *
      * {@inheritDoc}
+     *
+     * @return 条件是否成立
      */
     @Override
     public boolean isAutoStartup() {
@@ -126,6 +151,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 将 {@code phase} 保存到字段 {@code phase}。
+     *
      * Specify the lifecycle phase for the embedded server.
      *
      * @param phase the lifecycle phase
@@ -135,6 +162,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 返回字段 {@code phase}。
+     *
      * {@inheritDoc}
      */
     @Override
@@ -143,7 +172,11 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code (zkServerThread != null)}。
+     *
      * {@inheritDoc}
+     *
+     * @return 条件是否成立
      */
     @Override
     public boolean isRunning() {
@@ -151,6 +184,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 相关处理委托给 {@code zkServerThread.setDaemon}。
+     *
      * Start the ZooKeeper server in a background thread.
      * <p>
      * Register an error handler via {@link #setErrorHandler} in order to handle
@@ -166,6 +201,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 相关处理委托给 {@code shutdown.setAccessible}。
+     *
      * Shutdown the ZooKeeper server.
      */
     @Override
@@ -198,7 +235,11 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 相关处理委托给 {@code callback.run}。
+     *
      * Stop the server if running and invoke the callback when complete.
+     *
+     * @param callback 回调
      */
     @Override
     public void stop(Runnable callback) {
@@ -207,6 +248,8 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 设置错误处理器。
+     *
      * Provide an {@link ErrorHandler} to be invoked if an Exception is thrown from the ZooKeeper server thread. If none
      * is provided, only error-level logging will occur.
      *
@@ -217,10 +260,15 @@ public class EmbeddedZooKeeper implements SmartLifecycle {
     }
 
     /**
+     * 测试使用的 {@code ServerRunnable}，以 {@code Runnable} 作为协作契约。
+     *
      * Runnable implementation that starts the ZooKeeper server.
      */
     private class ServerRunnable implements Runnable {
 
+        /**
+         * 相关处理委托给 {@code properties.setProperty}。
+         */
         @Override
         public void run() {
             try {

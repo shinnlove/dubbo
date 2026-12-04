@@ -22,10 +22,15 @@ import org.apache.dubbo.common.status.Status.Level;
 import java.util.Map;
 
 /**
+ * Dubbo 公共组件中的 {@code StatusUtils}。可从 {@code getSummaryStatus} 查看具体处理。
+ *
  * StatusManager
  */
 public class StatusUtils {
 
+    /**
+     * 相关处理委托给 {@code statuses.entrySet}。
+     */
     public static Status getSummaryStatus(Map<String, Status> statuses) {
         Level level = Level.OK;
         StringBuilder msg = new StringBuilder();

@@ -21,10 +21,21 @@ import org.apache.dubbo.remoting.Channel;
 import org.apache.dubbo.remoting.telnet.TelnetHandler;
 import org.apache.dubbo.remoting.telnet.support.Help;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code exit} 登记到 {@link org.apache.dubbo.remoting.telnet.TelnetHandler}。
+ * 所在模块负责远程通信。
+ */
 @Activate
 @Help(summary = "Exit the telnet.", detail = "Exit the telnet.")
 public class ExitTelnetHandler implements TelnetHandler {
 
+    /**
+     * 执行期间关闭 {@code channel}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         channel.close();

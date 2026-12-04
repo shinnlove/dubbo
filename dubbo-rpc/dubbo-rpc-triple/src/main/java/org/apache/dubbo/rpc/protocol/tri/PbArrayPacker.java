@@ -22,16 +22,29 @@ import java.io.OutputStream;
 
 import com.google.protobuf.Message;
 
+/**
+ * Triple 协议调用中的 {@code PbArrayPacker}。
+ * 承接 {@link org.apache.dubbo.rpc.model.Pack} 的约定。
+ */
 public class PbArrayPacker implements Pack {
 
     private static final Pack PB_PACK = o -> ((Message) o).toByteArray();
 
     private final boolean singleArgument;
 
+    /**
+     * 构造时保存{@code singleArgument}。
+     */
     public PbArrayPacker(boolean singleArgument) {
         this.singleArgument = singleArgument;
     }
 
+    /**
+     * 相关处理委托给 {@code PB_PACK.pack}。
+     *
+     * @param obj 对象
+     * @see org.apache.dubbo.rpc.model.Pack#pack(Object)
+     */
     @Override
     public byte[] pack(Object obj) throws Exception {
         if (!singleArgument) {

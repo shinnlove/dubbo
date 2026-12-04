@@ -18,11 +18,21 @@ package org.apache.dubbo.api.demo;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 示例服务的接口。调用方可通过 {@code sayHello} 使用这一契约。
+ */
 public interface DemoService {
 
+    /**
+     * 实现 {@code sayHello} 时以名称为输入，返回 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayHello(String name);
 
     /**
+     * 结果取自 {@code CompletableFuture.completedFuture(sayHello(name))}。
+     *
      * Asynchronous method example.
      * <p>
      * This method returns a {@link CompletableFuture<String>} to demonstrate Dubbo's asynchronous invocation capability.

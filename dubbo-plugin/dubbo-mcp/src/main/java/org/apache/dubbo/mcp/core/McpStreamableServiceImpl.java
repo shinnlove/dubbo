@@ -21,10 +21,20 @@ import org.apache.dubbo.common.stream.StreamObserver;
 import org.apache.dubbo.mcp.transport.DubboMcpStreamableTransportProvider;
 import org.apache.dubbo.remoting.http12.message.ServerSentEvent;
 
+/**
+ * MCP 服务适配中的 {@code McpStreamableServiceImpl}。
+ * 承接 {@link org.apache.dubbo.mcp.core.McpStreamableService} 的约定。
+ */
 public class McpStreamableServiceImpl implements McpStreamableService, Disposable {
 
+    /** 传输提供者。 */
     private volatile DubboMcpStreamableTransportProvider transportProvider = null;
 
+    /**
+     * 其中读取传输提供者的步骤交给 {@link #getTransportProvider}。
+     *
+     * @see org.apache.dubbo.mcp.core.McpStreamableService#streamable
+     */
     @Override
     public void streamable(StreamObserver<ServerSentEvent<byte[]>> responseObserver) {
         if (transportProvider == null) {
@@ -37,10 +47,21 @@ public class McpStreamableServiceImpl implements McpStreamableService, Disposabl
         transportProvider.handleRequest(responseObserver);
     }
 
+    /**
+     * 读取传输提供者。
+     * 结果取自 {@code McpApplicationDeployListener.getDubboMcpStreamableTransportProvider()}。
+     *
+     * @return 传输提供者
+     */
     public DubboMcpStreamableTransportProvider getTransportProvider() {
         return McpApplicationDeployListener.getDubboMcpStreamableTransportProvider();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.resource.Disposable#destroy
+     */
     @Override
     public void destroy() {}
 }

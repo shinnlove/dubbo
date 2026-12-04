@@ -35,35 +35,53 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.PrimitiveTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link PrimitiveTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class PrimitiveTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private PrimitiveTypeDefinitionBuilder builder;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement zField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement bField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement cField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement sField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement iField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement lField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement fField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement dField;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(PrimitiveTypeModel.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(PrimitiveTypeModel.class);
     }
 
+    /**
+     * 相关处理委托给 {@code zField.asType}。
+     */
     @Override
     protected void beforeEach() {
 
@@ -90,6 +108,9 @@ class PrimitiveTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTes
         assertEquals("double", dField.asType().toString());
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, dField.asType())} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(builder.accept(processingEnv, zField.asType()));
@@ -115,6 +136,12 @@ class PrimitiveTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTes
         buildAndAssertTypeDefinition(processingEnv, dField, builder);
     }
 
+    /**
+     * 内部调用 {@code assertBasicTypeDefinition}。
+     *
+     * @param field 字段
+     * @param builder 构建器
+     */
     static void buildAndAssertTypeDefinition(
             ProcessingEnvironment processingEnv, VariableElement field, TypeBuilder builder) {
         Map<String, TypeDefinition> typeCache = new HashMap<>();
@@ -123,6 +150,13 @@ class PrimitiveTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTes
         //        assertEquals(field.getSimpleName().toString(), typeDefinition.get$ref());
     }
 
+    /**
+     * 相关处理委托给 {@code typeDefinition.getType}。
+     *
+     * @param typeDefinition 类型定义
+     * @param type 类型
+     * @param builder 构建器
+     */
     static void assertBasicTypeDefinition(TypeDefinition typeDefinition, String type, TypeBuilder builder) {
         assertEquals(type, typeDefinition.getType());
         //        assertEquals(builder.getClass().getName(), typeDefinition.getTypeBuilderName());

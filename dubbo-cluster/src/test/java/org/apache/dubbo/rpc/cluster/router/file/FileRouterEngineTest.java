@@ -49,36 +49,66 @@ import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@code FileRouterEngine} 的测试。可从 {@code testRouteNotAvailable} 查看测试输入和断言。
+ */
 @SuppressWarnings("unchecked")
 class FileRouterEngineTest {
+    /** 测试中创建并持有的 {@code boolean} 实例。 */
     private static boolean isScriptUnsupported = new ScriptEngineManager().getEngineByName("javascript") == null;
+
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<FileRouterEngineTest>> invokers = new ArrayList<Invoker<FileRouterEngineTest>>();
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     Invoker<FileRouterEngineTest> invoker1 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     Invoker<FileRouterEngineTest> invoker2 = mock(Invoker.class);
+
+    /** 由 {@link #initInvocation} 更新的状态。 */
     Invocation invocation;
+
+    /** 由 {@link #initDic} 更新的状态。 */
     StaticDirectory<FileRouterEngineTest> dic;
+
+    /** 测试中创建并持有的 {@code Result} 实例。 */
     Result result = new AppResponse();
+
+    /** 测试使用的路由器工厂。 */
     private StateRouterFactory routerFactory =
             ExtensionLoader.getExtensionLoader(StateRouterFactory.class).getAdaptiveExtension();
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {
         ApplicationModel.defaultModel().getBeanFactory().registerBean(MetricsDispatcher.class);
         System.setProperty(ENABLE_CONNECTIVITY_VALIDATION, "false");
     }
 
+    /**
+     * 执行用例前调用 {@code invokers.add}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         invokers.add(invoker1);
         invokers.add(invoker2);
     }
 
+    /**
+     * 用例结束后调用 {@code RpcContext.removeContext}，完成测试清理。
+     */
     @AfterEach
     public void teardown() throws Exception {
         System.clearProperty(ENABLE_CONNECTIVITY_VALIDATION);
         RpcContext.removeContext();
     }
 
+    /**
+     * 本用例执行 {@code sinvoker.invoke}。
+     */
     @Test
     void testRouteNotAvailable() {
         if (isScriptUnsupported) return;
@@ -95,6 +125,9 @@ class FileRouterEngineTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code sinvoker.invoke}。
+     */
     @Test
     void testRouteAvailable() {
         if (isScriptUnsupported) return;
@@ -111,6 +144,9 @@ class FileRouterEngineTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code sinvoker.invoke}。
+     */
     @Test
     void testRouteByMethodName() {
         if (isScriptUnsupported) return;
@@ -140,6 +176,11 @@ class FileRouterEngineTest {
         }
     }
 
+    /**
+     * 初始化URL。相关处理委托给 {@code url.addParameter}。
+     *
+     * @return 本次操作得到的 URL
+     */
     private URL initUrl(String filename) {
         filename = getClass()
                 .getClassLoader()
@@ -150,15 +191,30 @@ class FileRouterEngineTest {
         return url;
     }
 
+    /**
+     * 将 {@code new RpcInvocation()} 保存到字段 {@code invocation}。
+     *
+     * @param methodName 方法名
+     */
     private void initInvocation(String methodName) {
         invocation = new RpcInvocation();
         ((RpcInvocation) invocation).setMethodName(methodName);
     }
 
+    /**
+     * 初始化候选调用器集合。具体调用 {@code initInvokers(url, true, false)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void initInvokers(URL url) {
         initInvokers(url, true, false);
     }
 
+    /**
+     * 初始化候选调用器集合。通过 {@code invoker1} 委托执行调用。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void initInvokers(URL url, boolean invoker1Status, boolean invoker2Status) {
         given(invoker1.invoke(invocation)).willReturn(result);
         given(invoker1.isAvailable()).willReturn(invoker1Status);
@@ -171,6 +227,11 @@ class FileRouterEngineTest {
         given(invoker2.getInterface()).willReturn(FileRouterEngineTest.class);
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void initDic(URL url) {
         // FIXME: this exposes the design flaw in RouterChain
         URL dicInitUrl = URL.valueOf(
@@ -182,17 +243,40 @@ class FileRouterEngineTest {
                 .setHeadStateRouter(routerFactory.getRouter(FileRouterEngineTest.class, url));
     }
 
+    /**
+     * 测试使用的 {@code MockClusterInvoker}，以 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 作为协作契约。
+     */
     static class MockClusterInvoker<T> extends AbstractClusterInvoker<T> {
+        /** 由 {@link #doInvoke} 更新，{@link #getSelectedInvoker} 读取。 */
         private Invoker<T> selectedInvoker;
 
+        /**
+         * 将 {@code directory} 传给父类构造器。
+         *
+         * @param directory 调用目录
+         */
         public MockClusterInvoker(Directory<T> directory) {
             super(directory);
         }
 
+        /**
+         * 将 {@code directory, url} 传给父类构造器。
+         *
+         * @param directory 调用目录
+         * @param url 本次操作使用的 URL
+         */
         public MockClusterInvoker(Directory<T> directory, URL url) {
             super(directory, url);
         }
 
+        /**
+         * 返回路径中使用 {@code null} 作为结果。
+         *
+         * @param invocation 本次调用描述
+         * @param invokers 候选调用器集合
+         * @param loadbalance 负载均衡策略
+         * @return 此次调用的 Dubbo 结果
+         */
         @Override
         protected Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
                 throws RpcException {
@@ -201,6 +285,11 @@ class FileRouterEngineTest {
             return null;
         }
 
+        /**
+         * 返回字段 {@code selectedInvoker}。
+         *
+         * @return 供上层发起调用的 Invoker
+         */
         public Invoker<T> getSelectedInvoker() {
             return selectedInvoker;
         }

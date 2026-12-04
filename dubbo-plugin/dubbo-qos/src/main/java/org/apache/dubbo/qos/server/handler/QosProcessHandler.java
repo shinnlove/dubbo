@@ -39,21 +39,36 @@ import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.CharsetUtil;
 import io.netty.util.concurrent.ScheduledFuture;
 
+/**
+ * QoS 管理命令中的处理器。承接 {@code ByteToMessageDecoder} 的约定。
+ */
 public class QosProcessHandler extends ByteToMessageDecoder {
 
+    /** 由 {@link #decode} 取消任务的定时调度异步结果。 */
     private ScheduledFuture<?> welcomeFuture;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
     public static final String PROMPT = "dubbo>";
 
     private final QosConfiguration qosConfiguration;
 
+    /**
+     * 构造时保存框架作用域模型、{@code qosConfiguration}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public QosProcessHandler(FrameworkModel frameworkModel, QosConfiguration qosConfiguration) {
         this.frameworkModel = frameworkModel;
         this.qosConfiguration = qosConfiguration;
     }
 
+    /**
+     * 处理底层通道变为活动状态的事件。相关处理委托给 {@code ctx.executor}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelActive(final ChannelHandlerContext ctx) throws Exception {
         welcomeFuture = ctx.executor()
@@ -69,6 +84,12 @@ public class QosProcessHandler extends ByteToMessageDecoder {
                         TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * {@code in.readableBytes() < 1} 成立时直接结束处理。
+     * 其中判断HTTP条件是否成立的步骤交给 {@link #isHttp}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
         if (in.readableBytes() < 1) {
@@ -101,6 +122,11 @@ public class QosProcessHandler extends ByteToMessageDecoder {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ExecutorUtil.cancelScheduledFuture}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if (evt instanceof IdleStateEvent) {
@@ -110,6 +136,11 @@ public class QosProcessHandler extends ByteToMessageDecoder {
     }
 
     // G for GET, and P for POST
+    /**
+     * 判断HTTP条件是否成立。判定条件为 {@code magic == 'G' || magic == 'P'}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isHttp(int magic) {
         return magic == 'G' || magic == 'P';
     }

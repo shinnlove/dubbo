@@ -27,22 +27,49 @@ import org.apache.dubbo.rpc.cluster.filter.ClusterFilter;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metricsConsumerFilter} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责过滤器链组装。
+ */
 @Activate(
         group = {CONSUMER},
         order = Integer.MIN_VALUE + 100)
 public class MetricsConsumerFilter extends MetricsFilter implements ClusterFilter, BaseFilter.Listener {
     public MetricsConsumerFilter() {}
 
+    /**
+     * 结果取自 {@code super.invoke(invoker, invocation, false)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.metrics.filter.MetricsFilter#invoke(org.apache.dubbo.rpc.Invoker,org.apache.dubbo.rpc.Invocation)
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return super.invoke(invoker, invocation, false);
     }
 
+    /**
+     * 处理响应。
+     * 具体调用 {@code super.onResponse(appResponse, invoker, invocation, false)}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.metrics.filter.MetricsFilter#onResponse(org.apache.dubbo.rpc.Result,org.apache.dubbo.rpc.Invoker,org.apache.dubbo.rpc.Invocation)
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         super.onResponse(appResponse, invoker, invocation, false);
     }
 
+    /**
+     * 处理错误。具体调用 {@code super.onError(t, invoker, invocation, false)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.metrics.filter.MetricsFilter#onError(Throwable,org.apache.dubbo.rpc.Invoker,org.apache.dubbo.rpc.Invocation)
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         super.onError(t, invoker, invocation, false);

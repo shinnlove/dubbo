@@ -23,14 +23,29 @@ import java.net.SocketAddress;
 import java.util.List;
 import java.util.function.Function;
 
+/**
+ * Dubbo 公共组件中的管理器。内部持有 {@code certProviders}。
+ */
 public class CertManager {
     private final List<CertProvider> certProviders;
 
+    /**
+     * 使用框架作用域模型 创建 {@code CertManager}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CertManager(FrameworkModel frameworkModel) {
         this.certProviders =
                 frameworkModel.getExtensionLoader(CertProvider.class).getActivateExtensions();
     }
 
+    /**
+     * 读取提供者连接配置。
+     *
+     * @param localAddress 本地地址
+     * @param remoteAddress 对端地址
+     * @return 提供者连接配置
+     */
     public ProviderCert getProviderConnectionConfig(URL localAddress, SocketAddress remoteAddress) {
         return getProviderConnectionConfig(
                 localAddress,
@@ -38,6 +53,13 @@ public class CertManager {
                 provider -> provider.getProviderConnectionConfig(localAddress, remoteAddress));
     }
 
+    /**
+     * 读取提供者连接配置。相关处理委托给 {@code certProvider.isSupport}。
+     *
+     * @param localAddress 本地地址
+     * @param remoteAddress 对端地址
+     * @return 提供者连接配置
+     */
     public ProviderCert getProviderConnectionConfig(
             URL localAddress, SocketAddress remoteAddress, Function<CertProvider, ProviderCert> resolve) {
         for (CertProvider certProvider : certProviders) {
@@ -51,11 +73,23 @@ public class CertManager {
         return null;
     }
 
+    /**
+     * 读取消费者连接配置。
+     *
+     * @param remoteAddress 对端地址
+     * @return 消费者连接配置
+     */
     public Cert getConsumerConnectionConfig(URL remoteAddress) {
         return getConsumerConnectionConfig(
                 remoteAddress, provider -> provider.getConsumerConnectionConfig(remoteAddress));
     }
 
+    /**
+     * 读取消费者连接配置。相关处理委托给 {@code certProvider.isSupport}。
+     *
+     * @param remoteAddress 对端地址
+     * @return 消费者连接配置
+     */
     public Cert getConsumerConnectionConfig(URL remoteAddress, Function<CertProvider, Cert> resolve) {
         for (CertProvider certProvider : certProviders) {
             if (certProvider.isSupport(remoteAddress)) {

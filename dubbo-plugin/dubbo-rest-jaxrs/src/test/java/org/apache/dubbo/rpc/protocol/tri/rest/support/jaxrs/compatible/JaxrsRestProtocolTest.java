@@ -61,25 +61,39 @@ import static org.apache.dubbo.rpc.protocol.tri.rest.RestConstants.EXTENSION_KEY
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@code JaxrsRestProtocol} 的测试。可从 {@code testRestProtocol} 查看测试输入和断言。
+ */
 @Disabled
 class JaxrsRestProtocolTest {
     private final Protocol tProtocol =
             ApplicationModel.defaultModel().getExtensionLoader(Protocol.class).getExtension("tri");
+
+    /** 测试使用的协议。 */
     private final Protocol protocol =
             ApplicationModel.defaultModel().getExtensionLoader(Protocol.class).getExtension("rest");
+
+    /** 测试使用的代理对象。 */
     private final ProxyFactory proxy = ApplicationModel.defaultModel()
             .getExtensionLoader(ProxyFactory.class)
             .getAdaptiveExtension();
 
+    /** 测试使用的可用状态端口。 */
     private final int availablePort = NetUtils.getAvailablePort();
+
+    /** 测试使用的导出URL。 */
     private final URL exportUrl =
             URL.valueOf("tri://127.0.0.1:" + availablePort + "/rest?interface=" + DemoService.class.getName());
 
     private static final String SERVER = "netty4";
 
+    /** 测试使用的仓库。 */
     private final ModuleServiceRepository repository =
             ApplicationModel.defaultModel().getDefaultModule().getServiceRepository();
 
+    /**
+     * 用例结束后调用 {@code tProtocol.destroy}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         tProtocol.destroy();
@@ -87,6 +101,9 @@ class JaxrsRestProtocolTest {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 核对 {@code client.headerInt(1)} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRestProtocol() {
         URL url = URL.valueOf("tri://127.0.0.1:" + NetUtils.getAvailablePort() + "/?version=1.0.0&interface="
@@ -121,6 +138,9 @@ class JaxrsRestProtocolTest {
         testAnotherUserRestProtocol(org.apache.dubbo.remoting.Constants.URL_CONNECTION);
     }
 
+    /**
+     * 其中注册提供者的步骤交给 {@link #registerProvider}。
+     */
     void testAnotherUserRestProtocol(String restClient) {
         URL url = URL.valueOf("tri://127.0.0.1:" + NetUtils.getAvailablePort() + "/?version=1.0.0&interface="
                 + AnotherUserRestService.class.getName() + "&" + org.apache.dubbo.remoting.Constants.CLIENT_KEY + "="
@@ -158,6 +178,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Hello, haha"}。
+     */
     @Test
     void testRestProtocolWithContextPath() {
         DemoServiceImpl server = new DemoServiceImpl();
@@ -181,6 +204,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code tProtocol.export}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testExport() {
         DemoService server = new DemoServiceImpl();
@@ -198,6 +224,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code tProtocol.export}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testNettyServer() {
         DemoService server = new DemoServiceImpl();
@@ -216,6 +245,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 本用例执行 {@code tProtocol.export}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testInvoke() {
         DemoService server = new DemoServiceImpl();
@@ -234,11 +266,17 @@ class JaxrsRestProtocolTest {
         assertThat(result.getValue(), CoreMatchers.<Object>is(5));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getDefaultPort}。
+     */
     @Test
     void testDefaultPort() {
         assertThat(protocol.getDefaultPort(), is(80));
     }
 
+    /**
+     * 核对 {@code referDemoService.error()} 的结果，预期为 {@code "test-exception"}。
+     */
     @Test
     void testRestExceptionMapper() {
 
@@ -255,6 +293,9 @@ class JaxrsRestProtocolTest {
         Assertions.assertEquals("test-exception", referDemoService.error());
     }
 
+    /**
+     * 核对 {@code number} 的结果，预期为 {@code 18l}。
+     */
     @Test
     void testFormConsumerParser() {
         DemoService server = new DemoServiceImpl();
@@ -270,6 +311,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void test404() {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -290,6 +334,9 @@ class JaxrsRestProtocolTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void test400() {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -310,6 +357,9 @@ class JaxrsRestProtocolTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code tProtocol.export}。同时涉及 {@code this.registerProvider}。
+     */
     @Test
     void testPrimitive() {
         DemoService server = new DemoServiceImpl();
@@ -333,6 +383,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.testMapForm(forms)} 的结果，预期为 {@code Arrays.asList("F1")}。
+     */
     @Test
     void testMapParam() {
         DemoService server = new DemoServiceImpl();
@@ -360,6 +413,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.noBodyArg(null)} 的结果，预期为 {@code null}。
+     */
     @Test
     void testNoArgParam() {
         DemoService server = new DemoServiceImpl();
@@ -392,6 +448,9 @@ class JaxrsRestProtocolTest {
         testHttpMethod(org.apache.dubbo.remoting.Constants.URL_CONNECTION);
     }
 
+    /**
+     * 其中注册提供者的步骤交给 {@link #registerProvider}。
+     */
     void testHttpMethod(String restClient) {
         HttpMethodService server = new HttpMethodServiceImpl();
 
@@ -414,6 +473,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void test405() {
         int availablePort = NetUtils.getAvailablePort();
@@ -443,6 +505,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.sayHello("hello")} 的结果，预期为 {@code "return-success"}。
+     */
     @Test
     void testContainerRequestFilter() {
         DemoService server = new DemoServiceImpl();
@@ -459,6 +524,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.sayHello("hello")} 的结果，预期为 {@code "intercept"}。
+     */
     @Test
     void testIntercept() {
         DemoService server = new DemoServiceImpl();
@@ -475,6 +543,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.sayHello("hello")} 的结果，预期为 {@code "response-filter"}。
+     */
     @Test
     void testResponseFilter() {
         DemoService server = new DemoServiceImpl();
@@ -491,6 +562,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.stringMap(map).get("map")} 的结果，预期为 {@code User.getInstance()}。
+     */
     @Test
     void testCollectionResult() {
         DemoService server = new DemoServiceImpl();
@@ -521,6 +595,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code demoService.sayHello("hello")} 的结果，预期为 {@code "header-result"}。
+     */
     @Test
     void testRequestAndResponseFilter() {
         DemoService server = new DemoServiceImpl();
@@ -538,6 +615,9 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code user.getName()} 的结果，预期为 {@code "formBody"}。
+     */
     @Test
     void testFormBody() {
         DemoService server = new DemoServiceImpl();
@@ -556,6 +636,13 @@ class JaxrsRestProtocolTest {
         exporter.unexport();
     }
 
+    /**
+     * 注册提供者。相关处理委托给 {@code repository.registerService}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param interfaceClass 服务接口类型
+     * @return 本次操作得到的 URL
+     */
     private URL registerProvider(URL url, Object impl, Class<?> interfaceClass) {
         ServiceDescriptor serviceDescriptor = repository.registerService(interfaceClass);
         ProviderModel providerModel = new ProviderModel(url.getServiceKey(), impl, serviceDescriptor, null, null);

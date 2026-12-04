@@ -23,12 +23,26 @@ import org.apache.dubbo.aot.api.ResourcePatternDescriber;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code hessian} 登记到 {@link org.apache.dubbo.aot.api.ResourceDescriberRegistrar}。
+ * 所在模块负责对象序列化。
+ */
 public class HessianResourceDescriberRegistrar implements ResourceDescriberRegistrar {
+    /**
+     * 结果取自 {@code Collections.singletonList(new ResourcePatternDescriber("DENY_CLASS", null))}。
+     *
+     * @see org.apache.dubbo.aot.api.ResourceDescriberRegistrar#getResourcePatternDescribers
+     */
     @Override
     public List<ResourcePatternDescriber> getResourcePatternDescribers() {
         return Collections.singletonList(new ResourcePatternDescriber("DENY_CLASS", null));
     }
 
+    /**
+     * 结果取自 {@code Collections.emptyList()}。
+     *
+     * @see org.apache.dubbo.aot.api.ResourceDescriberRegistrar#getResourceBundleDescribers
+     */
     @Override
     public List<ResourceBundleDescriber> getResourceBundleDescribers() {
         return Collections.emptyList();

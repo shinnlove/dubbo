@@ -28,25 +28,38 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToDurationConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToDurationConverter} Test
  *
  * @since 3.2.3
  */
 class StringToDurationConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToDurationConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter =
                 (StringToDurationConverter) getExtensionLoader(Converter.class).getExtension("string-to-duration");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, Duration.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, Duration.class));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testConvert() {
         assertEquals(Duration.ofMillis(1000), converter.convert("1000ms"));

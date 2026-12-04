@@ -30,6 +30,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 
 /**
+ * {@code Issue6252} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * The test-case for https://github.com/apache/dubbo/issues/6252
  *
  * @since 2.7.8
@@ -39,6 +41,9 @@ import org.springframework.context.annotation.PropertySource;
 @PropertySource("classpath:/META-INF/issues/issue6252/config.properties")
 class Issue6252Test {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
@@ -47,6 +52,9 @@ class Issue6252Test {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
@@ -56,6 +64,9 @@ class Issue6252Test {
     @DubboReference
     private DemoService demoService;
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBean}。
+     */
     @Test
     void test() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(Issue6252Test.class);

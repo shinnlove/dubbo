@@ -20,7 +20,16 @@ import org.apache.dubbo.remoting.Channel;
 import org.apache.dubbo.remoting.RemotingException;
 import org.apache.dubbo.remoting.telnet.TelnetHandler;
 
+/**
+ * 测试使用的 {@code MockTelnetHandler}，以 {@link org.apache.dubbo.remoting.telnet.TelnetHandler} 作为协作契约。
+ */
 public class MockTelnetHandler implements TelnetHandler {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @Override
     public String telnet(Channel channel, String message) throws RemotingException {
         return null;

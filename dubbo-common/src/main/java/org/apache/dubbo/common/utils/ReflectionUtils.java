@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * 框架公共工具中的 {@code ReflectionUtils}。可从 {@code invoke} 查看具体处理。
+ *
  * A utility class that provides methods for accessing and manipulating private fields and methods of an object.
  * This is useful for white-box testing, where the internal workings of a class need to be tested directly.
  * <p>
@@ -36,6 +38,8 @@ public class ReflectionUtils {
     private ReflectionUtils() {}
 
     /**
+     * 读取字段。相关处理委托给 {@code f.setAccessible}。
+     *
      * Retrieves the value of the specified field from the given object.
      *
      * @param source    The object from which to retrieve the field value.
@@ -54,6 +58,8 @@ public class ReflectionUtils {
     }
 
     /**
+     * 其中匹配参数集合的步骤交给 {@link #matchParameters}。
+     *
      * Invokes the specified method on the given object with the provided parameters.
      *
      * @param source     The object on which to invoke the method.
@@ -79,6 +85,13 @@ public class ReflectionUtils {
         }
     }
 
+    /**
+     * 匹配参数集合。
+     * {@code methodParamTypes.length != givenParamTypes.length} 成立时返回 {@code false}。
+     *
+     * @param methodParamTypes 方法参数类型集合
+     * @return 条件是否成立
+     */
     private static boolean matchParameters(Class<?>[] methodParamTypes, Class<?>[] givenParamTypes) {
         if (methodParamTypes.length != givenParamTypes.length) {
             return false;
@@ -98,6 +111,8 @@ public class ReflectionUtils {
     }
 
     /**
+     * 通过 {@code generics} 追加条目。
+     *
      * Returns a list of distinct {@link Class} objects representing the generics of the given class that implement the
      * given interface.
      *
@@ -140,12 +155,28 @@ public class ReflectionUtils {
         return generics.stream().distinct().collect(Collectors.toList());
     }
 
+    /**
+     * 框架公共工具中传递的异常类型。
+     */
     public static class ReflectionException extends RuntimeException {
+        /**
+         * 将 {@code cause} 传给父类构造器。
+         *
+         * @param cause 异常原因
+         */
         public ReflectionException(Throwable cause) {
             super(cause);
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ReflectionUtils.getClassGenerics}。
+     *
+     * @param clazz Java类型
+     * @param interfaceClass 服务接口类型
+     * @param event 事件
+     * @return 条件是否成立
+     */
     public static boolean match(Class<?> clazz, Class<?> interfaceClass, Object event) {
         List<Class<?>> eventTypes = ReflectionUtils.getClassGenerics(clazz, interfaceClass);
         return eventTypes.stream().allMatch(eventType -> eventType.isInstance(event));

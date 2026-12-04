@@ -21,7 +21,14 @@ import org.apache.dubbo.aot.api.ResourcePatternDescriber;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.aot.api.ResourcePatternDescriber} 的测试。
+ * 可从 {@code testToRegex} 查看测试输入和断言。
+ */
 public class ResourcePatternDescriberTest {
+    /**
+     * 核对 {@code describer.toRegex().toString()} 的结果，预期为 {@code "\\QMETA-INF/dubbo/internal/org.apache.dubbo.common.extension.ExtensionInjector\\E"}。
+     */
     @Test
     public void testToRegex() {
         ResourcePatternDescriber describer = new ResourcePatternDescriber(

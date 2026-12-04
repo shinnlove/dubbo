@@ -24,7 +24,14 @@ import java.util.HashMap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metadata.definition.builder.DefaultTypeBuilder} 的测试。
+ * 可从 {@code testInnerClass} 查看测试输入和断言。
+ */
 public class DefaultTypeBuilderTest {
+    /**
+     * 核对 {@code DefaultTypeBuilder.build(innerObject.getClass(), new HashMap<>()) .getType()} 的结果，预期为 {@code DefaultTypeBuilderTest.class.getName() + "$1"}。
+     */
     @Test
     void testInnerClass() {
         TypeDefinitionBuilder.initBuilders(FrameworkModel.defaultModel());

@@ -142,6 +142,9 @@ import static org.apache.dubbo.rpc.cluster.Constants.WEIGHT_KEY;
 import static org.apache.dubbo.rpc.model.ScopeModelUtil.getApplicationModel;
 
 /**
+ * 对注册中心 URL 实现 Protocol。
+ * 提供端分开处理协议暴露和注册，消费端建立订阅目录，再用 Cluster 封装为上层只需调用一次的 Invoker。
+ *
  * TODO, replace RegistryProtocol completely in the future.
  */
 public class RegistryProtocol implements Protocol, ScopeModelAware {
@@ -178,47 +181,86 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         APPLICATION_KEY, VERSION_KEY, GROUP_KEY, DUBBO_VERSION_KEY, RELEASE_KEY
     };
 
+    /** 记录 RegistryProtocol 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(RegistryProtocol.class);
 
+    /** 服务配置监听器集合的索引，映射类型为 {@code Map<String, ServiceConfigurationListener>}。 */
     private final Map<String, ServiceConfigurationListener> serviceConfigurationListeners = new ConcurrentHashMap<>();
     // To solve the problem of RMI repeated exposure port conflicts, the services that have been exposed are no longer
     // exposed.
     // provider url <--> registry url <--> exporter
+    /** {@code bounds}的索引，映射类型为 {@code ConcurrentHashMap<String, ConcurrentHashMap<String, ExporterChangeableWrapper<?>>>}。 */
     private final ConcurrentHashMap<String, ConcurrentHashMap<String, ExporterChangeableWrapper<?>>> bounds =
             new ConcurrentHashMap<>();
+
+    /** 协议。由 {@link #setProtocol} 更新的状态。 */
     protected Protocol protocol;
+
+    /** 代理工厂。由 {@link #setProxyFactory} 更新的状态。 */
     protected ProxyFactory proxyFactory;
 
+    /** {@code reExportFailedTasks}的索引，映射类型为 {@code ConcurrentMap<URL, ReExportTask>}。 */
     private ConcurrentMap<URL, ReExportTask> reExportFailedTasks = new ConcurrentHashMap<>();
+
+    /** 重试定时器。 */
     private HashedWheelTimer retryTimer = new HashedWheelTimer(
             new NamedThreadFactory("DubboReexportTimer", true),
             DEFAULT_REGISTRY_RETRY_PERIOD,
             TimeUnit.MILLISECONDS,
             128);
+
+    /** 框架作用域模型。由 {@link #setFrameworkModel} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 导出句柄工厂。由 {@link #setFrameworkModel} 更新的状态。 */
     private ExporterFactory exporterFactory;
 
     public RegistryProtocol() {}
 
+    /**
+     * 设置框架作用域模型。相关处理委托给 {@code frameworkModel.getBeanFactory}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setFrameworkModel
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         this.exporterFactory = frameworkModel.getBeanFactory().getBean(ExporterFactory.class);
     }
 
+    /**
+     * 设置协议。
+     *
+     * @param protocol 协议
+     */
     public void setProtocol(Protocol protocol) {
         this.protocol = protocol;
     }
 
+    /**
+     * 设置代理工厂。
+     *
+     * @param proxyFactory 代理工厂
+     */
     public void setProxyFactory(ProxyFactory proxyFactory) {
         this.proxyFactory = proxyFactory;
     }
 
+    /**
+     * 读取默认端口。该实现固定返回 {@code 9090}。
+     *
+     * @return 默认端口
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return 9090;
     }
 
+    /**
+     * 相关处理委托给 {@code map.putAll}。
+     */
     public Map<URL, Set<NotifyListener>> getOverrideListeners() {
         Map<URL, Set<NotifyListener>> map = new HashMap<>();
         List<ApplicationModel> applicationModels = frameworkModel.getApplicationModels();
@@ -239,6 +281,12 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return map;
     }
 
+    /**
+     * 相关处理委托给 {@code registeredProviderUrl.getOrDefaultApplicationModel}。
+     *
+     * @param registry 注册中心
+     * @param registeredProviderUrl 用于注册的提供者URL
+     */
     private static void register(Registry registry, URL registeredProviderUrl) {
         ApplicationDeployer deployer =
                 registeredProviderUrl.getOrDefaultApplicationModel().getDeployer();
@@ -265,11 +313,27 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code model.addStatedUrl}。
+     *
+     * @param registryUrl 注册中心URL
+     * @param registeredProviderUrl 用于注册的提供者URL
+     * @param registered 已注册
+     */
     private void registerStatedUrl(URL registryUrl, URL registeredProviderUrl, boolean registered) {
         ProviderModel model = (ProviderModel) registeredProviderUrl.getServiceModel();
         model.addStatedUrl(new ProviderModel.RegisterStatedURL(registeredProviderUrl, registryUrl, registered));
     }
 
+    /**
+     * 从外层 URL 取出提供者端点，应用覆盖配置并复用底层导出。再根据注册参数决定何时向注册中心登记。
+     *
+     * @param <T> 业务接口类型
+     * @param originInvoker 持有原始发布配置的调用器
+     * @return 对应协议端点的导出句柄
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(final Invoker<T> originInvoker) throws RpcException {
         URL registryUrl = getRegistryUrl(originInvoker);
@@ -291,6 +355,7 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         // export invoker
         final ExporterChangeableWrapper<T> exporter;
         try {
+            // 先让实际业务协议建立端点，再处理注册中心侧的登记。
             exporter = doLocalExport(originInvoker, providerUrl);
             RegistryDiagnostics.record(
                     registryUrl,
@@ -344,6 +409,12 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return new DestroyableExporter<>(exporter);
     }
 
+    /**
+     * 通知导出。相关处理委托给 {@code exporter.getRegisterUrl}。
+     *
+     * @param <T> 业务接口类型
+     * @param exporter 导出句柄
+     */
     private <T> void notifyExport(ExporterChangeableWrapper<T> exporter) {
         ScopeModel scopeModel = exporter.getRegisterUrl().getScopeModel();
         List<RegistryProtocolListener> listeners = ScopeModelUtil.getExtensionLoader(
@@ -356,6 +427,13 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 其中读取提供者配置监听器的步骤交给 {@code getProviderConfigurationListener}。
+     *
+     * @param providerUrl 提供者URL
+     * @param listener 监听器
+     * @return 本次操作得到的 URL
+     */
     private URL overrideUrlWithConfig(URL providerUrl, OverrideListener listener) {
         ProviderConfigurationListener providerConfigurationListener = getProviderConfigurationListener(providerUrl);
         providerUrl = providerConfigurationListener.overrideUrl(providerUrl);
@@ -366,6 +444,14 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return serviceConfigurationListener.overrideUrl(providerUrl);
     }
 
+    /**
+     * 把注册中心 URL 换成实际服务协议 URL，交给相应 Protocol 并复用导出句柄。
+     * 这里的 local 指当前进程执行协议导出，也可能打开远程监听端口。
+     *
+     * @param <T> 业务接口类型
+     * @param originInvoker 持有原始发布配置的调用器
+     * @param providerUrl 提供者URL
+     */
     @SuppressWarnings("unchecked")
     private <T> ExporterChangeableWrapper<T> doLocalExport(final Invoker<T> originInvoker, URL providerUrl) {
         String providerUrlKey = getProviderUrlKey(originInvoker);
@@ -380,6 +466,12 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
                 s -> new ExporterChangeableWrapper<>((ReferenceCountExporter<T>) exporter, originInvoker));
     }
 
+    /**
+     * 相关处理委托给 {@code exporterWrapper.getOriginInvoker}。
+     *
+     * @param <T> 业务接口类型
+     * @param exporter 导出句柄
+     */
     public <T> void reExport(Exporter<T> exporter, URL newInvokerUrl) {
         if (exporter instanceof ExporterChangeableWrapper) {
             ExporterChangeableWrapper<T> exporterWrapper = (ExporterChangeableWrapper<T>) exporter;
@@ -389,6 +481,8 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * 其中读取提供者URL键的步骤交给 {@link #getProviderUrlKey}。
+     *
      * Reexport the invoker of the modified url
      *
      * @param originInvoker
@@ -453,6 +547,14 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 其中读取注册中心的步骤交给 {@link #getRegistry}。
+     *
+     * @param <T> 业务接口类型
+     * @param originInvoker 持有原始发布配置的调用器
+     * @param exporter 导出句柄
+     * @param registryUrl 注册中心URL
+     */
     private <T> void doReExport(
             final Invoker<T> originInvoker,
             ExporterChangeableWrapper<T> exporter,
@@ -482,6 +584,12 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code frameworkModel.getServiceRepository}。
+     *
+     * @param registryUrl 注册中心URL
+     * @param providerUrl 提供者URL
+     */
     private ProviderModel.RegisterStatedURL getStatedUrl(URL registryUrl, URL providerUrl) {
         ProviderModel providerModel =
                 frameworkModel.getServiceRepository().lookupExportedService(providerUrl.getServiceKey());
@@ -495,6 +603,8 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * 读取注册中心。相关处理委托给 {@code ScopeModelUtil.getExtensionLoader}。
+     *
      * Get an instance of registry based on the address of invoker
      *
      * @param registryUrl
@@ -507,10 +617,23 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return registryFactory.getRegistry(registryUrl);
     }
 
+    /**
+     * 读取注册中心URL。结果取自 {@code originInvoker.getUrl()}。
+     *
+     * @param originInvoker 持有原始发布配置的调用器
+     * @return 注册中心URL
+     */
     protected URL getRegistryUrl(Invoker<?> originInvoker) {
         return originInvoker.getUrl();
     }
 
+    /**
+     * 读取注册中心URL。
+     * {@code SERVICE_REGISTRY_PROTOCOL.equals(url.getProtocol())} 成立时返回 {@code url}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心URL
+     */
     protected URL getRegistryUrl(URL url) {
         if (SERVICE_REGISTRY_PROTOCOL.equals(url.getProtocol())) {
             return url;
@@ -519,6 +642,8 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * 相关处理委托给 {@code providerUrl.putAttribute}。
+     *
      * Return the url that is registered to the registry and filter the url parameter once
      *
      * @param providerUrl provider service url
@@ -543,6 +668,9 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * 读取提供者URL。
+     * {@code !(providerURL instanceof URL)} 成立时抛出 {@code IllegalArgumentException}。
+     *
      * Get the address of the providerUrl through the url of the invoker
      *
      * @param originInvoker
@@ -558,6 +686,8 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * 读取提供者URL键。其中读取提供者URL的步骤交给 {@link #getProviderUrl}。
+     *
      * Get the key cached in bounds by invoker
      *
      * @param originInvoker
@@ -568,11 +698,27 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return providerUrl.removeParameters(DYNAMIC_KEY, ENABLED_KEY).toFullString();
     }
 
+    /**
+     * 读取注册中心URL键。其中读取注册中心URL的步骤交给 {@code getRegistryUrl}。
+     *
+     * @param originInvoker 持有原始发布配置的调用器
+     * @return 注册中心URL键
+     */
     private String getRegistryUrlKey(final Invoker<?> originInvoker) {
         URL registryUrl = getRegistryUrl(originInvoker);
         return registryUrl.removeParameters(DYNAMIC_KEY, ENABLED_KEY).toFullString();
     }
 
+    /**
+     * 将注册中心本身作为服务的特殊引用单独处理。普通业务引用进入集群选择和发现逻辑。
+     *
+     * @param <T> 业务接口类型
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Protocol#refer
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
@@ -596,6 +742,17 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return doRefer(cluster, registry, type, url, qs);
     }
 
+    /**
+     * 组装消费者 URL 并创建迁移调用器，经监听器拦截后返回，以便按发现模式建立目录。
+     *
+     * @param <T> 业务接口类型
+     * @param cluster 集群
+     * @param registry 注册中心
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @param parameters 参数集合
+     * @return 供上层发起调用的 Invoker
+     */
     protected <T> Invoker<T> doRefer(
             Cluster cluster, Registry registry, Class<T> type, URL url, Map<String, String> parameters) {
         Map<String, Object> consumerAttribute = new HashMap<>(url.getAttributes());
@@ -615,10 +772,28 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return interceptInvoker(migrationInvoker, url, consumerUrl);
     }
 
+    /**
+     * 读取路径。相关处理委托给 {@code ProtocolUtils.isGeneric}。
+     *
+     * @param parameters 参数集合
+     * @param type 类型
+     * @return 路径
+     */
     private String getPath(Map<String, String> parameters, Class<?> type) {
         return !ProtocolUtils.isGeneric(parameters.get(GENERIC_KEY)) ? type.getName() : parameters.get(INTERFACE_KEY);
     }
 
+    /**
+     * 新建并返回 {@code ServiceDiscoveryMigrationInvoker}。
+     *
+     * @param <T> 业务接口类型
+     * @param registryProtocol 注册中心协议
+     * @param cluster 集群
+     * @param registry 注册中心
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @param consumerUrl 消费者URL
+     */
     protected <T> ClusterInvoker<T> getMigrationInvoker(
             RegistryProtocol registryProtocol,
             Cluster cluster,
@@ -630,6 +805,9 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * {@code CollectionUtils.isEmpty(listeners)} 成立时返回 {@code invoker}。
+     * 其中查找注册中心协议监听器集合的步骤交给 {@link #findRegistryProtocolListeners}。
+     *
      * This method tries to load all RegistryProtocolListener definitions, which are used to control the behaviour of invoker by interacting with defined, then uses those listeners to
      * change the status and behaviour of the MigrationInvoker.
      * <p>
@@ -653,18 +831,47 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return invoker;
     }
 
+    /**
+     * 读取服务发现调用器。其中创建调用器的步骤交给 {@link #doCreateInvoker}。
+     *
+     * @param <T> 业务接口类型
+     * @param cluster 集群
+     * @param registry 注册中心
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 服务发现调用器
+     */
     public <T> ClusterInvoker<T> getServiceDiscoveryInvoker(
             Cluster cluster, Registry registry, Class<T> type, URL url) {
         DynamicDirectory<T> directory = new ServiceDiscoveryRegistryDirectory<>(type, url);
         return doCreateInvoker(directory, cluster, registry, type);
     }
 
+    /**
+     * 读取调用器。其中创建调用器的步骤交给 {@link #doCreateInvoker}。
+     *
+     * @param <T> 业务接口类型
+     * @param cluster 集群
+     * @param registry 注册中心
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 用于执行目标调用的 Invoker
+     */
     public <T> ClusterInvoker<T> getInvoker(Cluster cluster, Registry registry, Class<T> type, URL url) {
         // FIXME, this method is currently not used, create the right registry before enable.
         DynamicDirectory<T> directory = new RegistryDirectory<>(type, url);
         return doCreateInvoker(directory, cluster, registry, type);
     }
 
+    /**
+     * 为目录设置注册中心和协议，构造路由链，按条件登记消费者，订阅地址变化，再用 {@link org.apache.dubbo.rpc.cluster.Cluster#join} 生成集群入口。
+     *
+     * @param <T> 业务接口类型
+     * @param directory 调用目录
+     * @param cluster 集群
+     * @param registry 注册中心
+     * @param type 类型
+     */
     protected <T> ClusterInvoker<T> doCreateInvoker(
             DynamicDirectory<T> directory, Cluster cluster, Registry registry, Class<T> type) {
         directory.setRegistry(registry);
@@ -685,11 +892,19 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             registry.register(directory.getRegisteredConsumerUrl());
         }
         directory.buildRouterChain(urlToRegistry);
+        // 地址更新由目录接收，调用线程以后读取这个本地视图。
         directory.subscribe(toSubscribeUrl(urlToRegistry));
 
+        // 把一个可变化的候选集合封装成单个 Invoker 交还引用端。
         return (ClusterInvoker<T>) cluster.join(directory, true);
     }
 
+    /**
+     * 相关处理委托给 {@code migrationClusterInvoker.reRefer}。
+     *
+     * @param <T> 业务接口类型
+     * @param invoker 调用器
+     */
     public <T> void reRefer(ClusterInvoker<?> invoker, URL newSubscribeUrl) {
         if (!(invoker instanceof MigrationClusterInvoker)) {
             logger.error(
@@ -705,15 +920,31 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         migrationClusterInvoker.reRefer(newSubscribeUrl);
     }
 
+    /**
+     * 转换为订阅URL。结果取自 {@code url.addParameter(CATEGORY_KEY, ALL_CATEGORIES)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     public static URL toSubscribeUrl(URL url) {
         return url.addParameter(CATEGORY_KEY, ALL_CATEGORIES);
     }
 
+    /**
+     * 查找注册中心协议监听器集合。相关处理委托给 {@code ScopeModelUtil.getExtensionLoader}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected List<RegistryProtocolListener> findRegistryProtocolListeners(URL url) {
         return ScopeModelUtil.getExtensionLoader(RegistryProtocolListener.class, url.getScopeModel())
                 .getActivateExtension(url, REGISTRY_PROTOCOL_LISTENER_KEY);
     }
 
+    /**
+     * 其中读取提供者配置监听器的步骤交给 {@code getProviderConfigurationListener}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#destroy
+     */
     @Override
     public void destroy() {
         // FIXME all application models in framework are removed at this moment
@@ -764,12 +995,23 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         bounds.clear();
     }
 
+    /**
+     * 结果取自 {@code protocol.getServers()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getServers
+     */
     @Override
     public List<ProtocolServer> getServers() {
         return protocol.getServers();
     }
 
     // Merge the urls of configurators
+    /**
+     * 相关处理委托给 {@code configurator.configure}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private static URL getConfiguredInvokerUrl(List<Configurator> configurators, URL url) {
         if (CollectionUtils.isNotEmpty(configurators)) {
             for (Configurator configurator : configurators) {
@@ -779,9 +1021,15 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         return url;
     }
 
+    /**
+     * 注册中心与协议的衔接中的 {@code InvokerDelegate}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.InvokerWrapper} 的约定。
+     */
     public static class InvokerDelegate<T> extends InvokerWrapper<T> {
 
         /**
+         * 将 {@code invoker, url} 传给父类构造器。
+         *
          * @param invoker
          * @param url     invoker.getUrl return this value
          */
@@ -789,6 +1037,12 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             super(invoker, url);
         }
 
+        /**
+         * 读取调用器。
+         * {@code invoker instanceof InvokerDelegate} 成立时返回 {@code ((InvokerDelegate<T>) invoker).getInvoker()}。
+         *
+         * @return 用于执行目标调用的 Invoker
+         */
         public Invoker<T> getInvoker() {
             if (invoker instanceof InvokerDelegate) {
                 return ((InvokerDelegate<T>) invoker).getInvoker();
@@ -798,29 +1052,59 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 注册中心与协议的衔接中的 {@code DestroyableExporter}。
+     * 承接 {@link org.apache.dubbo.rpc.Exporter} 的约定。
+     */
     private static class DestroyableExporter<T> implements Exporter<T> {
 
+        /** 导出句柄。 */
         private Exporter<T> exporter;
 
+        /**
+         * 构造时保存导出句柄。
+         *
+         * @param exporter 导出句柄
+         */
         public DestroyableExporter(Exporter<T> exporter) {
             this.exporter = exporter;
         }
 
+        /**
+         * 读取调用器。结果取自 {@code exporter.getInvoker()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#getInvoker
+         */
         @Override
         public Invoker<T> getInvoker() {
             return exporter.getInvoker();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code exporter.unexport()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#unexport
+         */
         @Override
         public void unexport() {
             exporter.unexport();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code exporter.register()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#register
+         */
         @Override
         public void register() {
             exporter.register();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code exporter.unregister()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#unregister
+         */
         @Override
         public void unregister() {
             exporter.unregister();
@@ -828,25 +1112,39 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
     }
 
     /**
+     * 注册中心与协议的衔接中的监听器。承接 {@link org.apache.dubbo.registry.NotifyListener} 的约定。
+     *
      * Reexport: the exporter destroy problem in protocol
      * 1.Ensure that the exporter returned by registry protocol can be normal destroyed
      * 2.No need to re-register to the registry after notify
      * 3.The invoker passed by the export method , would better to be the invoker of exporter
      */
     private class OverrideListener implements NotifyListener {
+        /** 订阅URL。 */
         private final URL subscribeUrl;
+
+        /** 持有原始发布配置的调用器。 */
         private final Invoker originInvoker;
 
         private List<Configurator> configurators;
 
+        /**
+         * 构造时保存订阅URL、持有原始发布配置的调用器。
+         *
+         * @param subscribeUrl 订阅URL
+         * @param originalInvoker 原始调用器
+         */
         public OverrideListener(URL subscribeUrl, Invoker originalInvoker) {
             this.subscribeUrl = subscribeUrl;
             this.originInvoker = originalInvoker;
         }
 
         /**
+         * {@code matchedUrls.isEmpty()} 成立时直接结束处理。内部调用 {@link #getMatchedUrls}。
+         *
          * @param urls The list of registered information, is always not empty, The meaning is the same as the
          *             return value of {@link org.apache.dubbo.registry.RegistryService#lookup(URL)}.
+         * @see org.apache.dubbo.registry.NotifyListener#notify
          */
         @Override
         public synchronized void notify(List<URL> urls) {
@@ -878,6 +1176,9 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code RegistryProtocol.this.getProviderUrl}。
+         */
         public synchronized void doOverrideIfNecessary() {
             final Invoker<?> invoker;
             if (originInvoker instanceof InvokerDelegate) {
@@ -927,6 +1228,11 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code url.addParameter}。
+         *
+         * @param currentSubscribe 当前订阅
+         */
         private List<URL> getMatchedUrls(List<URL> configuratorUrls, URL currentSubscribe) {
             List<URL> result = new ArrayList<>();
             for (URL url : configuratorUrls) {
@@ -945,10 +1251,23 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 读取提供者配置监听器。
+     * 结果取自 {@code getProviderConfigurationListener(url.getOrDefaultModuleModel())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 提供者配置监听器
+     */
     private ProviderConfigurationListener getProviderConfigurationListener(URL url) {
         return getProviderConfigurationListener(url.getOrDefaultModuleModel());
     }
 
+    /**
+     * 读取提供者配置监听器。
+     *
+     * @param moduleModel 模块作用域模型
+     * @return 提供者配置监听器
+     */
     private ProviderConfigurationListener getProviderConfigurationListener(ModuleModel moduleModel) {
         return moduleModel
                 .getBeanFactory()
@@ -956,12 +1275,27 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
                         ProviderConfigurationListener.class, type -> new ProviderConfigurationListener(moduleModel));
     }
 
+    /**
+     * 注册中心与协议的衔接中的监听器。
+     * 承接 {@link org.apache.dubbo.registry.integration.AbstractConfiguratorListener} 的约定。
+     */
     private class ServiceConfigurationListener extends AbstractConfiguratorListener {
+        /** 提供者URL。 */
         private URL providerUrl;
+
+        /** 地址通知监听器。 */
         private OverrideListener notifyListener;
 
+        /** 模块作用域模型。 */
         private final ModuleModel moduleModel;
 
+        /**
+         * 构造时保存提供者URL、地址通知监听器、模块作用域模型。
+         *
+         * @param moduleModel 模块作用域模型
+         * @param providerUrl 提供者URL
+         * @param notifyListener 地址通知监听器
+         */
         public ServiceConfigurationListener(ModuleModel moduleModel, URL providerUrl, OverrideListener notifyListener) {
             super(moduleModel);
             this.providerUrl = providerUrl;
@@ -975,10 +1309,21 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 结果取自 {@code RegistryProtocol.getConfiguredInvokerUrl(configurators, providerUrl)}。
+         *
+         * @param providerUrl 提供者URL
+         * @return 本次操作得到的 URL
+         */
         private <T> URL overrideUrl(URL providerUrl) {
             return RegistryProtocol.getConfiguredInvokerUrl(configurators, providerUrl);
         }
 
+        /**
+         * 相关处理委托给 {@code this.moduleModel.getApplicationModel}。
+         *
+         * @see org.apache.dubbo.registry.integration.AbstractConfiguratorListener#notifyOverrides
+         */
         @Override
         protected void notifyOverrides() {
             ApplicationDeployer deployer =
@@ -992,12 +1337,23 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 注册中心与协议的衔接中的监听器。
+     * 承接 {@link org.apache.dubbo.registry.integration.AbstractConfiguratorListener} 的约定。
+     */
     private class ProviderConfigurationListener extends AbstractConfiguratorListener {
 
+        /** {@code overrideListeners}的索引，映射类型为 {@code ConcurrentHashMap<URL, Set<NotifyListener>>}。 */
         private final ConcurrentHashMap<URL, Set<NotifyListener>> overrideListeners = new ConcurrentHashMap<>();
 
+        /** 模块作用域模型。 */
         private final ModuleModel moduleModel;
 
+        /**
+         * 构造时保存模块作用域模型。
+         *
+         * @param moduleModel 模块作用域模型
+         */
         public ProviderConfigurationListener(ModuleModel moduleModel) {
             super(moduleModel);
             this.moduleModel = moduleModel;
@@ -1007,6 +1363,8 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
         }
 
         /**
+         * 结果取自 {@code RegistryProtocol.getConfiguredInvokerUrl(configurators, providerUrl)}。
+         *
          * Get existing configuration rule and override provider url before exporting.
          *
          * @param providerUrl
@@ -1017,6 +1375,11 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             return RegistryProtocol.getConfiguredInvokerUrl(configurators, providerUrl);
         }
 
+        /**
+         * 相关处理委托给 {@code this.moduleModel.getApplicationModel}。
+         *
+         * @see org.apache.dubbo.registry.integration.AbstractConfiguratorListener#notifyOverrides
+         */
         @Override
         protected void notifyOverrides() {
             ApplicationDeployer deployer =
@@ -1033,12 +1396,17 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 返回字段 {@code overrideListeners}。
+         */
         public ConcurrentHashMap<URL, Set<NotifyListener>> getOverrideListeners() {
             return overrideListeners;
         }
     }
 
     /**
+     * 注册中心与协议的衔接中的包装器。承接 {@link org.apache.dubbo.rpc.Exporter} 的约定。
+     *
      * exporter proxy, establish the corresponding relationship between the returned exporter and the exporter
      * exported by the protocol, and can modify the relationship at the time of override.
      *
@@ -1046,16 +1414,33 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
      */
     private class ExporterChangeableWrapper<T> implements Exporter<T> {
 
+        /** 执行器。 */
         private final ScheduledExecutorService executor;
 
+        /** 持有原始发布配置的调用器。保存 {@link #getOriginInvoker} 返回的值。 */
         private final Invoker<T> originInvoker;
+
+        /** 导出句柄。由 {@link #setExporter} 更新的状态。 */
         private Exporter<T> exporter;
+
+        /** 订阅URL。由 {@link #setSubscribeUrl} 更新的状态。 */
         private URL subscribeUrl;
+
+        /** 注册URL。由 {@link #setRegisterUrl} 更新，{@link #getRegisterUrl} 读取。 */
         private URL registerUrl;
 
+        /** 地址通知监听器。由 {@link #setNotifyListener} 更新的状态。 */
         private NotifyListener notifyListener;
+
+        /** 已注册。 */
         private final AtomicBoolean registered = new AtomicBoolean(false);
 
+        /**
+         * 构造时保存导出句柄、持有原始发布配置的调用器。
+         *
+         * @param exporter 导出句柄
+         * @param originInvoker 持有原始发布配置的调用器
+         */
         public ExporterChangeableWrapper(ReferenceCountExporter<T> exporter, Invoker<T> originInvoker) {
             this.exporter = exporter;
             exporter.increaseCount();
@@ -1068,19 +1453,39 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             this.executor = frameworkExecutorRepository.getSharedScheduledExecutor();
         }
 
+        /**
+         * 读取持有原始发布配置的调用器。
+         *
+         * @return 持有原始发布配置的调用器
+         */
         public Invoker<T> getOriginInvoker() {
             return originInvoker;
         }
 
+        /**
+         * 读取调用器。结果取自 {@code exporter.getInvoker()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#getInvoker
+         */
         @Override
         public Invoker<T> getInvoker() {
             return exporter.getInvoker();
         }
 
+        /**
+         * 设置导出句柄。
+         *
+         * @param exporter 导出句柄
+         */
         public void setExporter(Exporter<T> exporter) {
             this.exporter = exporter;
         }
 
+        /**
+         * 其中读取注册URL的步骤交给 {@link #getRegisterUrl}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#register
+         */
         @Override
         public void register() {
             if (registered.compareAndSet(false, true)) {
@@ -1105,6 +1510,11 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 其中读取注册URL的步骤交给 {@link #getRegisterUrl}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#unregister
+         */
         @Override
         public synchronized void unregister() {
             if (registered.compareAndSet(true, false)) {
@@ -1178,6 +1588,11 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 内部调用 {@link #unregister}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#unexport
+         */
         @Override
         public synchronized void unexport() {
             String providerUrlKey = getProviderUrlKey(this.originInvoker);
@@ -1191,14 +1606,27 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             doUnExport();
         }
 
+        /**
+         * 设置已注册。具体调用 {@code this.registered.set(registered)}。
+         *
+         * @param registered 已注册
+         */
         public void setRegistered(boolean registered) {
             this.registered.set(registered);
         }
 
+        /**
+         * 判断已注册条件是否成立。判定条件为 {@code registered.get()}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isRegistered() {
             return registered.get();
         }
 
+        /**
+         * 相关处理委托给 {@code exporter.unexport}。
+         */
         private void doUnExport() {
             try {
                 exporter.unexport();
@@ -1207,18 +1635,38 @@ public class RegistryProtocol implements Protocol, ScopeModelAware {
             }
         }
 
+        /**
+         * 设置订阅URL。
+         *
+         * @param subscribeUrl 订阅URL
+         */
         public void setSubscribeUrl(URL subscribeUrl) {
             this.subscribeUrl = subscribeUrl;
         }
 
+        /**
+         * 设置注册URL。
+         *
+         * @param registerUrl 注册URL
+         */
         public void setRegisterUrl(URL registerUrl) {
             this.registerUrl = registerUrl;
         }
 
+        /**
+         * 设置地址通知监听器。
+         *
+         * @param notifyListener 地址通知监听器
+         */
         public void setNotifyListener(NotifyListener notifyListener) {
             this.notifyListener = notifyListener;
         }
 
+        /**
+         * 读取注册URL。
+         *
+         * @return 注册URL
+         */
         public URL getRegisterUrl() {
             return registerUrl;
         }

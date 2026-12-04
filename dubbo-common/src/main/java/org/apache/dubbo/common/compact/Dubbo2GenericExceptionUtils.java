@@ -20,6 +20,10 @@ import org.apache.dubbo.rpc.service.GenericException;
 
 import java.lang.reflect.Constructor;
 
+/**
+ * Dubbo 公共组件中的 {@code Dubbo2GenericExceptionUtils}。
+ * 可从 {@code loadClass} 查看具体处理。
+ */
 public class Dubbo2GenericExceptionUtils {
     private static final Class<? extends org.apache.dubbo.rpc.service.GenericException> GENERIC_EXCEPTION_CLASS;
     private static final Constructor<? extends org.apache.dubbo.rpc.service.GenericException>
@@ -43,6 +47,11 @@ public class Dubbo2GenericExceptionUtils {
                 loadConstructor(String.class, Throwable.class, String.class, String.class);
     }
 
+    /**
+     * 加载类。相关处理委托给 {@code Class.forName}。
+     *
+     * @return 对应的 Java 类型
+     */
     @SuppressWarnings("unchecked")
     private static Class<? extends org.apache.dubbo.rpc.service.GenericException> loadClass() {
         try {
@@ -57,6 +66,12 @@ public class Dubbo2GenericExceptionUtils {
         }
     }
 
+    /**
+     * 泛化调用标记异常类为空时返回 {@code null}。
+     * 相关处理委托给 {@code GENERIC_EXCEPTION_CLASS.getConstructor}。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     */
     private static Constructor<? extends org.apache.dubbo.rpc.service.GenericException> loadConstructor(
             Class<?>... parameterTypes) {
         if (GENERIC_EXCEPTION_CLASS == null) {
@@ -78,10 +93,18 @@ public class Dubbo2GenericExceptionUtils {
                 && GENERIC_EXCEPTION_CONSTRUCTOR_S_T_S_S != null;
     }
 
+    /**
+     * 读取泛化调用标记异常类。
+     *
+     * @return 泛化调用标记异常类
+     */
     public static Class<? extends org.apache.dubbo.rpc.service.GenericException> getGenericExceptionClass() {
         return GENERIC_EXCEPTION_CLASS;
     }
 
+    /**
+     * 新建泛化调用标记异常。{@code GENERIC_EXCEPTION_CONSTRUCTOR}为空时返回 {@code null}。
+     */
     public static org.apache.dubbo.rpc.service.GenericException newGenericException() {
         if (GENERIC_EXCEPTION_CONSTRUCTOR == null) {
             return null;
@@ -93,6 +116,11 @@ public class Dubbo2GenericExceptionUtils {
         }
     }
 
+    /**
+     * 新建泛化调用标记异常。{@code GENERIC_EXCEPTION_CONSTRUCTOR_S}为空时返回 {@code null}。
+     *
+     * @param exceptionMessage 异常消息
+     */
     public static org.apache.dubbo.rpc.service.GenericException newGenericException(String exceptionMessage) {
         if (GENERIC_EXCEPTION_CONSTRUCTOR_S == null) {
             return null;
@@ -104,6 +132,12 @@ public class Dubbo2GenericExceptionUtils {
         }
     }
 
+    /**
+     * 新建泛化调用标记异常。{@code GENERIC_EXCEPTION_CONSTRUCTOR_S_S}为空时返回 {@code null}。
+     *
+     * @param exceptionClass 异常类
+     * @param exceptionMessage 异常消息
+     */
     public static org.apache.dubbo.rpc.service.GenericException newGenericException(
             String exceptionClass, String exceptionMessage) {
         if (GENERIC_EXCEPTION_CONSTRUCTOR_S_S == null) {
@@ -116,6 +150,11 @@ public class Dubbo2GenericExceptionUtils {
         }
     }
 
+    /**
+     * 新建泛化调用标记异常。{@code GENERIC_EXCEPTION_CONSTRUCTOR_T}为空时返回 {@code null}。
+     *
+     * @param cause 异常原因
+     */
     public static org.apache.dubbo.rpc.service.GenericException newGenericException(Throwable cause) {
         if (GENERIC_EXCEPTION_CONSTRUCTOR_T == null) {
             return null;
@@ -127,6 +166,15 @@ public class Dubbo2GenericExceptionUtils {
         }
     }
 
+    /**
+     * 新建泛化调用标记异常。
+     * {@code GENERIC_EXCEPTION_CONSTRUCTOR_S_T_S_S}为空时返回 {@code null}。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     * @param exceptionClass 异常类
+     * @param exceptionMessage 异常消息
+     */
     public static org.apache.dubbo.rpc.service.GenericException newGenericException(
             String message, Throwable cause, String exceptionClass, String exceptionMessage) {
         if (GENERIC_EXCEPTION_CONSTRUCTOR_S_T_S_S == null) {

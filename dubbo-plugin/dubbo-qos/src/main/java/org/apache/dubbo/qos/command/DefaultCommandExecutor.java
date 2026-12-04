@@ -35,14 +35,33 @@ import java.util.Optional;
 
 import io.netty.channel.Channel;
 
+/**
+ * QoS 管理命令中的 {@code DefaultCommandExecutor}。
+ * 承接 {@link org.apache.dubbo.qos.command.CommandExecutor} 的约定。
+ * 主要处理入口为 {@code execute}。
+ */
 public class DefaultCommandExecutor implements CommandExecutor {
+    /** 记录 DefaultCommandExecutor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DefaultCommandExecutor.class);
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DefaultCommandExecutor(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code command.execute}。
+     *
+     * @param commandContext 命令上下文
+     * @see org.apache.dubbo.qos.command.CommandExecutor#execute
+     */
     @Override
     public String execute(CommandContext commandContext) throws NoSuchCommandException, PermissionDenyException {
         String remoteAddress = Optional.ofNullable(commandContext.getRemote())

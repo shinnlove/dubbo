@@ -21,19 +21,43 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.Map;
 
+/**
+ * Dubbo 公共组件的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(value = "simple", scope = ExtensionScope.APPLICATION)
 public interface DataStore {
 
     /**
+     * 实现 {@code get} 时以{@code componentName}为输入，返回 {@code Map<String, Object>} 类型的结果。
+     *
      * return a snapshot value of componentName
      */
     Map<String, Object> get(String componentName);
 
+    /**
+     * 实现 {@code get} 时以{@code componentName}、键为输入，返回 {@code Object} 类型的结果。
+     *
+     * @param key 键
+     */
     Object get(String componentName, String key);
 
+    /**
+     * 实现 {@code put} 时以{@code componentName}、键为输入。
+     *
+     * @param key 键
+     * @param value 值
+     */
     void put(String componentName, String key, Object value);
 
+    /**
+     * 实现 {@code remove} 时以{@code componentName}、键为输入。
+     *
+     * @param key 键
+     */
     void remove(String componentName, String key);
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     default void addListener(DataStoreUpdateListener dataStoreUpdateListener) {}
 }

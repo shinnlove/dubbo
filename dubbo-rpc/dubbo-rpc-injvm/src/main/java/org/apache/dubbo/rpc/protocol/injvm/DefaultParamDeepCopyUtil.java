@@ -32,12 +32,27 @@ import java.lang.reflect.Type;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_ERROR_DESERIALIZE;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.rpc.protocol.injvm.ParamDeepCopyUtil}。
+ * 所在模块负责同 JVM 服务调用。
+ */
 public class DefaultParamDeepCopyUtil implements ParamDeepCopyUtil {
+    /** 记录 DefaultParamDeepCopyUtil 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DefaultParamDeepCopyUtil.class);
 
+    /** 字符串常量，取值为 {@code "default"}。 */
     public static final String NAME = "default";
 
+    /**
+     * {@code src != null && ProtobufUtils.isProtobufClass(src.getClass())} 成立时返回 {@code (T) src}。
+     * 相关处理委托给 {@code objectOutput.writeObject}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param targetClass 目标类
+     * @param type 类型
+     * @see org.apache.dubbo.rpc.protocol.injvm.ParamDeepCopyUtil#copy(org.apache.dubbo.common.URL,Object,Class,java.lang.reflect.Type)
+     */
     @Override
     @SuppressWarnings({"unchecked"})
     public <T> T copy(URL url, Object src, Class<T> targetClass, Type type) {

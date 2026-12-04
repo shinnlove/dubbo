@@ -22,8 +22,15 @@ import io.grpc.health.v1.HealthCheckRequest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.PbUnpack} 的测试。
+ * 可从 {@code unpack} 查看测试输入和断言。
+ */
 class PbUnpackTest {
 
+    /**
+     * 核对 {@code obj.getService()} 的结果，预期为 {@code "service"}。
+     */
     @Test
     void unpack() throws IOException {
         HealthCheckRequest req =

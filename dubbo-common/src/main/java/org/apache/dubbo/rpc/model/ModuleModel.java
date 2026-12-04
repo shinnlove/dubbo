@@ -35,24 +35,49 @@ import java.util.Set;
 import java.util.concurrent.locks.Lock;
 
 /**
+ * 模块级作用域，拥有本模块的配置和服务模型。Spring 登记的 ServiceBean 最终交给这个模块的部署器处理。
+ *
  * Model of a service module
  */
 public class ModuleModel extends ScopeModel {
+    /** 记录 ModuleModel 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ModuleModel.class);
 
+    /** 字符串常量，取值为 {@code "ModuleModel"}。 */
     public static final String NAME = "ModuleModel";
 
+    /** 应用作用域模型。保存 {@link #getApplicationModel} 返回的值。 */
     private final ApplicationModel applicationModel;
+
+    /** 服务仓库。保存 {@link #getServiceRepository} 返回的值。 */
     private volatile ModuleServiceRepository serviceRepository;
+
+    /** 模块配置环境。由 {@link #setModuleEnvironment} 更新，{@link #modelEnvironment} 读取。 */
     private volatile ModuleEnvironment moduleEnvironment;
+
+    /** 模块配置管理器。保存 {@link #getConfigManager} 返回的值。 */
     private volatile ModuleConfigManager moduleConfigManager;
+
+    /** 由 {@link #setDeployer} 更新，{@link #getDeployer} 读取。 */
     private volatile ModuleDeployer deployer;
+
+    /** 由 {@link #setLifeCycleManagedExternally} 更新，{@link #isLifeCycleManagedExternally} 读取。 */
     private boolean lifeCycleManagedExternally = false;
 
+    /**
+     * 沿用本类的构造流程，以 {@code applicationModel, false} 作为委托参数。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     protected ModuleModel(ApplicationModel applicationModel) {
         this(applicationModel, false);
     }
 
+    /**
+     * 使用应用作用域模型、{@code isInternal} 创建 {@code ModuleModel}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     protected ModuleModel(ApplicationModel applicationModel, boolean isInternal) {
         super(applicationModel, ExtensionScope.MODULE, isInternal);
         synchronized (instLock) {
@@ -88,6 +113,9 @@ public class ModuleModel extends ScopeModel {
     }
 
     // already synchronized in constructor
+    /**
+     * 相关处理委托给 {@code this.getExtensionLoader}。
+     */
     private void initModuleExt() {
         Set<ModuleExt> exts = this.getExtensionLoader(ModuleExt.class).getSupportedExtensionInstances();
         for (ModuleExt ext : exts) {
@@ -95,6 +123,11 @@ public class ModuleModel extends ScopeModel {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.removeModule}。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModel#onDestroy
+     */
     @Override
     protected void onDestroy() {
         synchronized (instLock) {
@@ -134,14 +167,30 @@ public class ModuleModel extends ScopeModel {
         }
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     public ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 读取服务仓库。
+     *
+     * @return 服务仓库
+     */
     public ModuleServiceRepository getServiceRepository() {
         return serviceRepository;
     }
 
+    /**
+     * 添加类加载器。相关处理委托给 {@code super.addClassLoader}。
+     *
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeModel#addClassLoader
+     */
     @Override
     public void addClassLoader(ClassLoader classLoader) {
         super.addClassLoader(classLoader);
@@ -150,6 +199,11 @@ public class ModuleModel extends ScopeModel {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code this.getExtensionLoader}。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModel#modelEnvironment
+     */
     @Override
     public ModuleEnvironment modelEnvironment() {
         if (moduleEnvironment == null) {
@@ -159,6 +213,11 @@ public class ModuleModel extends ScopeModel {
         return moduleEnvironment;
     }
 
+    /**
+     * 读取配置管理器。相关处理委托给 {@code this.getExtensionLoader}。
+     *
+     * @return 配置管理器
+     */
     public ModuleConfigManager getConfigManager() {
         if (moduleConfigManager == null) {
             moduleConfigManager = (ModuleConfigManager)
@@ -167,27 +226,50 @@ public class ModuleModel extends ScopeModel {
         return moduleConfigManager;
     }
 
+    /**
+     * 返回字段 {@code deployer}。
+     */
     public ModuleDeployer getDeployer() {
         return deployer;
     }
 
+    /**
+     * 将 {@code deployer} 保存到字段 {@code deployer}。
+     */
     public void setDeployer(ModuleDeployer deployer) {
         this.deployer = deployer;
     }
 
+    /**
+     * 结果取自 {@code getApplicationModel().getFrameworkModel().acquireDestroyLock()}。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModel#acquireDestroyLock
+     */
     @Override
     protected Lock acquireDestroyLock() {
         return getApplicationModel().getFrameworkModel().acquireDestroyLock();
     }
 
     /**
+     * 设置模块配置环境。
+     *
      * for ut only
+     *
+     * @param moduleEnvironment 模块配置环境
      */
     @Deprecated
     public void setModuleEnvironment(ModuleEnvironment moduleEnvironment) {
         this.moduleEnvironment = moduleEnvironment;
     }
 
+    /**
+     * 注册内部消费者。相关处理委托给 {@code serviceMetadata.setVersion}。
+     *
+     * @param internalService 内部服务
+     * @param url 本次操作使用的 URL
+     * @param serviceDescriptor 服务描述符
+     * @param proxyObject 代理对象对象
+     */
     public ConsumerModel registerInternalConsumer(
             Class<?> internalService, URL url, ServiceDescriptor serviceDescriptor, Object proxyObject) {
         ServiceMetadata serviceMetadata = new ServiceMetadata();
@@ -215,19 +297,42 @@ public class ModuleModel extends ScopeModel {
         return consumerModel;
     }
 
+    /**
+     * 注册内部消费者。
+     * 结果取自 {@code registerInternalConsumer(internalService, url, serviceDescriptor, null)}。
+     *
+     * @param internalService 内部服务
+     * @param url 本次操作使用的 URL
+     * @param serviceDescriptor 服务描述符
+     */
     public ConsumerModel registerInternalConsumer(
             Class<?> internalService, URL url, ServiceDescriptor serviceDescriptor) {
         return registerInternalConsumer(internalService, url, serviceDescriptor, null);
     }
 
+    /**
+     * 注册内部消费者。
+     * 结果取自 {@code registerInternalConsumer(internalService, url, null, null)}。
+     *
+     * @param internalService 内部服务
+     * @param url 本次操作使用的 URL
+     */
     public ConsumerModel registerInternalConsumer(Class<?> internalService, URL url) {
         return registerInternalConsumer(internalService, url, null, null);
     }
 
+    /**
+     * 返回字段 {@code lifeCycleManagedExternally}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isLifeCycleManagedExternally() {
         return lifeCycleManagedExternally;
     }
 
+    /**
+     * 将 {@code lifeCycleManagedExternally} 保存到字段 {@code lifeCycleManagedExternally}。
+     */
     public void setLifeCycleManagedExternally(boolean lifeCycleManagedExternally) {
         this.lifeCycleManagedExternally = lifeCycleManagedExternally;
     }

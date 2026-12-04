@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.common.serialize;
 
+/**
+ * 对象序列化使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface Constants {
     byte HESSIAN2_SERIALIZATION_ID = 2;
     byte JAVA_SERIALIZATION_ID = 3;

@@ -32,9 +32,18 @@ import org.apache.dubbo.metrics.model.key.MetricsPlaceValue;
 import static org.apache.dubbo.metrics.DefaultConstants.METRIC_THROWABLE;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_SERVICE_UNAVAILABLE_FAILED;
 
+/**
+ * 运行指标采集中的 {@code DefaultSubDispatcher}。
+ * 承接 {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的约定。
+ */
 @SuppressWarnings({"unchecked", "rawtypes"})
 public final class DefaultSubDispatcher extends SimpleMetricsEventMulticaster {
 
+    /**
+     * 使用采集器 创建 {@code DefaultSubDispatcher}。
+     *
+     * @param collector 采集器
+     */
     public DefaultSubDispatcher(DefaultMetricsCollector collector) {
 
         CategoryOverall categoryOverall = initMethodRequest();
@@ -63,6 +72,9 @@ public final class DefaultSubDispatcher extends SimpleMetricsEventMulticaster {
         });
     }
 
+    /**
+     * 初始化方法请求。
+     */
     private CategoryOverall initMethodRequest() {
 
         return new CategoryOverall(

@@ -29,11 +29,18 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * {@link org.apache.dubbo.config.spring.beans.factory.annotation.DubboConfigAliasPostProcessor} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class DubboConfigAliasPostProcessorTest {
 
     private static final String APP_NAME = "APP_NAME";
     private static final String APP_ID = "APP_ID";
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         DubboBootstrap.reset();
@@ -42,12 +49,18 @@ class DubboConfigAliasPostProcessorTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code context.start}。
+     */
     @Test
     void test() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(TestConfigurationX.class);
@@ -65,6 +78,9 @@ class DubboConfigAliasPostProcessorTest {
     @Configuration
     static class TestConfigurationX {
 
+        /**
+         * 相关处理委托给 {@code applicationConfig.setName}。
+         */
         @Bean(APP_NAME)
         public ApplicationConfig applicationConfig() {
             ApplicationConfig applicationConfig = new ApplicationConfig();

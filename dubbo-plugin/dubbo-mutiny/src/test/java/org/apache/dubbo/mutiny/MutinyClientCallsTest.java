@@ -39,10 +39,16 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.mutiny.calls.MutinyClientCalls} 的测试。
+ * 可从 {@code testOneToOneSuccess} 查看测试输入和断言。
+ *
  * Unit test for MutinyClientCalls
  */
 public class MutinyClientCallsTest {
 
+    /**
+     * 本用例执行 {@code response.await}。同时涉及 {@code Uni.createFrom}。
+     */
     @Test
     void testOneToOneSuccess() {
         Invoker<Object> invoker = Mockito.mock(Invoker.class);
@@ -67,6 +73,9 @@ public class MutinyClientCallsTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code ex.getMessage}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testOneToOneThrowsErrorWithMutinyAwait() {
         Invoker<Object> invoker = Mockito.mock(Invoker.class);
@@ -86,6 +95,9 @@ public class MutinyClientCallsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code multiResponse.subscribe}。同时涉及 {@code Uni.createFrom}。
+     */
     @Test
     void testOneToManyReturnsMultiAndEmitsItems() {
         Invoker<Object> invoker = Mockito.mock(Invoker.class);
@@ -182,6 +194,9 @@ public class MutinyClientCallsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code errorHolder.get}。同时涉及 {@code Multi.createFrom}。
+     */
     @Test
     void testManyToOneSuccess() {
         Invoker<Object> invoker = Mockito.mock(Invoker.class);

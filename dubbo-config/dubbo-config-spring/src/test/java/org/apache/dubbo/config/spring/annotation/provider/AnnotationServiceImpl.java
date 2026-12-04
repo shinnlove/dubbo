@@ -21,15 +21,25 @@ import org.apache.dubbo.config.spring.api.Box;
 import org.apache.dubbo.config.spring.api.DemoService;
 
 /**
+ * 测试使用的 {@code AnnotationServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ *
  * DemoServiceImpl
  */
 @Service(version = "${provider.version}")
 public class AnnotationServiceImpl implements DemoService {
 
+    /**
+     * 返回路径中使用 {@code "annotation:" + name} 作为结果。
+     *
+     * @param name 名称
+     */
     public String sayName(String name) {
         return "annotation:" + name;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     public Box getBox() {
         return null;
     }

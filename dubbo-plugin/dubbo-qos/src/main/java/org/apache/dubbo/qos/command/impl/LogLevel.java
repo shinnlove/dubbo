@@ -27,6 +27,10 @@ import java.util.Map;
 
 import com.alibaba.fastjson2.JSON;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code loglevel} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "loglevel",
         summary = "Inspect or temporarily change a named Dubbo logger (Logback/Log4j2)",
@@ -41,6 +45,14 @@ public class LogLevel implements BaseCommand {
             + " [--level TRACE|DEBUG|INFO|WARN|ERROR|OFF] [--duration 1..600] | loglevel status";
 
     // Intentionally no constructor/static backend probing: help instantiates every QoS command.
+    /**
+     * {@code args == null || args.length == 0} 成立时返回 {@code HELP}。
+     * 通过 {@code options} 记录键值映射。
+     *
+     * @param context 上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext context, String[] args) {
         if (args == null || args.length == 0) {

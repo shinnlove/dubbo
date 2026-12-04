@@ -33,18 +33,38 @@ import org.apache.dubbo.remoting.transport.codec.CodecAdapter;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Netty 4 传输中的 {@code NettyConfigOperator}。
+ * 承接 {@link org.apache.dubbo.remoting.api.pu.ChannelOperator} 的约定。
+ */
 public class NettyConfigOperator implements ChannelOperator {
 
+    /** 通道。 */
     private final Channel channel;
+
+    /** 处理器。 */
     private ChannelHandler handler;
 
+    /** 由 {@link #setDetectResult} 更新，{@link #detectResult} 读取。 */
     private ProtocolDetector.Result detectResult;
 
+    /**
+     * 构造时保存通道、处理器。
+     *
+     * @param channel 通道
+     * @param handler 处理器
+     */
     public NettyConfigOperator(NettyChannel channel, ChannelHandler handler) {
         this.channel = channel;
         this.handler = handler;
     }
 
+    /**
+     * 内部调用 {@link #addRealHandler}。
+     *
+     * @param handlerList 处理器列表
+     * @see org.apache.dubbo.remoting.api.pu.ChannelOperator#configChannelHandler
+     */
     @Override
     public void configChannelHandler(List<ChannelHandler> handlerList) {
         URL url = channel.getUrl();
@@ -96,6 +116,9 @@ public class NettyConfigOperator implements ChannelOperator {
         }
     }
 
+    /**
+     * 其中添加通道处理器的步骤交给 {@link #addChannelHandler}。
+     */
     private void addRealHandler(Object realHandler) {
         if (realHandler instanceof Collection) {
             Collection realHandlers = (Collection) realHandler;
@@ -108,6 +131,12 @@ public class NettyConfigOperator implements ChannelOperator {
         }
     }
 
+    /**
+     * 添加通道处理器。
+     * {@code !(channelHandler instanceof io.netty.channel.ChannelHandler)} 成立时直接结束处理。
+     *
+     * @param channelHandler 通道处理器
+     */
     private void addChannelHandler(Object channelHandler) {
         if (!(channelHandler instanceof io.netty.channel.ChannelHandler)) {
             return;
@@ -115,15 +144,30 @@ public class NettyConfigOperator implements ChannelOperator {
         ((NettyChannel) channel).getNioChannel().pipeline().addLast((io.netty.channel.ChannelHandler) channelHandler);
     }
 
+    /**
+     * 将 {@code detectResult} 保存到字段 {@code detectResult}。
+     */
     public void setDetectResult(ProtocolDetector.Result detectResult) {
         this.detectResult = detectResult;
     }
 
+    /**
+     * 返回字段 {@code detectResult}。
+     *
+     * @see org.apache.dubbo.remoting.api.pu.ChannelOperator#detectResult
+     */
     @Override
     public ProtocolDetector.Result detectResult() {
         return detectResult;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code channel.getUrl().getSide("").equalsIgnoreCase(CommonConstants.CONSUMER)}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     private boolean isClientSide(Channel channel) {
         return channel.getUrl().getSide("").equalsIgnoreCase(CommonConstants.CONSUMER);
     }

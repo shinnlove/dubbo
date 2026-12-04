@@ -25,15 +25,23 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * org.apache.dubbo.reactive中的 {@code ServerTripleReactorSubscriber}。
+ * 承接 {@link org.apache.dubbo.reactive.AbstractTripleReactorSubscriber} 的约定。
+ *
  * The Subscriber in server to passing the data produced by user publisher to responseStream.
  */
 public class ServerTripleReactorSubscriber<T> extends AbstractTripleReactorSubscriber<T> {
 
     /**
+     * 保存 {@link #getExecutionFuture} 返回的值。
+     *
      * The execution future of the current task, in order to be returned to stubInvoker
      */
     private final CompletableFuture<List<T>> executionFuture = new CompletableFuture<>();
+
     /**
+     * 由 {@link #onNext} 添加元素的{@code List<T>}。
+     *
      * The result elements collected by the current task.
      * This class is a flux subscriber, which usually means there will be multiple elements, so it is declared as a list type.
      */
@@ -41,10 +49,18 @@ public class ServerTripleReactorSubscriber<T> extends AbstractTripleReactorSubsc
 
     public ServerTripleReactorSubscriber() {}
 
+    /**
+     * 使用{@code streamObserver} 创建 {@code ServerTripleReactorSubscriber}。
+     */
     public ServerTripleReactorSubscriber(CallStreamObserver<T> streamObserver) {
         this.downstream = streamObserver;
     }
 
+    /**
+     * 通过 {@code super} 登记订阅。
+     *
+     * @see org.apache.dubbo.reactive.AbstractTripleReactorSubscriber#subscribe
+     */
     @Override
     public void subscribe(CallStreamObserver<T> downstream) {
         super.subscribe(downstream);
@@ -61,24 +77,45 @@ public class ServerTripleReactorSubscriber<T> extends AbstractTripleReactorSubsc
         }
     }
 
+    /**
+     * 处理下一项。通过 {@code collectedData} 追加条目。
+     *
+     * @see org.apache.dubbo.reactive.AbstractTripleReactorSubscriber#onNext
+     */
     @Override
     public void onNext(T t) {
         super.onNext(t);
         collectedData.add(t);
     }
 
+    /**
+     * 处理错误。通过 {@code executionFuture} 将等待结果以异常结束。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.reactive.AbstractTripleReactorSubscriber#onError
+     */
     @Override
     public void onError(Throwable throwable) {
         super.onError(throwable);
         executionFuture.completeExceptionally(throwable);
     }
 
+    /**
+     * 通过 {@code executionFuture} 完成等待结果。
+     *
+     * @see org.apache.dubbo.reactive.AbstractTripleReactorSubscriber#onComplete
+     */
     @Override
     public void onComplete() {
         super.onComplete();
         executionFuture.complete(this.collectedData);
     }
 
+    /**
+     * 返回字段 {@code executionFuture}。
+     *
+     * @return 表示后续完成结果的 Future
+     */
     public CompletableFuture<List<T>> getExecutionFuture() {
         return executionFuture;
     }

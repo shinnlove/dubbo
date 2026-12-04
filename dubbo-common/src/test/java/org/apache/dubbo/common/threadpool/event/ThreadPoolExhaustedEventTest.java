@@ -21,10 +21,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.threadpool.event.ThreadPoolExhaustedEvent} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  *  {@link ThreadPoolExhaustedEvent} Test
  */
 class ThreadPoolExhaustedEventTest {
 
+    /**
+     * 核对 {@code event.getMsg()} 的结果，预期为 {@code msg}。
+     */
     @Test
     void test() {
         String msg =

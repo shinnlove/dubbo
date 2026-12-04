@@ -55,31 +55,45 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.rpc.model.ScopeModelUtil.getFrameworkModel;
 
 /**
+ * Netty 4 传输中的 {@code NettyChannel}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractChannel} 的约定。
+ * 主要处理入口为 {@code buildErrorResponse}。
+ *
  * NettyChannel maintains the cache of channel.
  */
 final class NettyChannel extends AbstractChannel {
 
+    /** 记录 NettyChannel 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(NettyChannel.class);
     /**
      * the cache for netty channel and dubbo channel
      */
     private static final ConcurrentMap<Channel, NettyChannel> CHANNEL_MAP = new ConcurrentHashMap<>();
+
     /**
+     * 通道。保存 {@link #getNioChannel} 返回的值。
+     *
      * netty channel
      */
     private final Channel channel;
 
+    /** 属性集合的索引，映射类型为 {@code Map<String, Object>}。 */
     private final Map<String, Object> attributes = new ConcurrentHashMap<>();
 
+    /** 活跃状态。 */
     private final AtomicBoolean active = new AtomicBoolean(false);
 
+    /** 写队列。 */
     private final Netty4BatchWriteQueue writeQueue;
 
     private final boolean encodeInIOThread;
 
+    /** 编解码器。由 {@link #setCodec} 更新的状态。 */
     private Codec2 codec;
 
     /**
+     * 构造时保存通道。
+     *
      * The constructor of NettyChannel.
      * It is private so NettyChannel usually create by {@link NettyChannel#getOrAddChannel(Channel, URL, ChannelHandler)}
      *
@@ -100,6 +114,8 @@ final class NettyChannel extends AbstractChannel {
     }
 
     /**
+     * {@code ch}为空时返回 {@code null}。通过 {@code CHANNEL_MAP} 保留先前已登记的值。
+     *
      * Get dubbo channel by netty channel through channel cache.
      * Put netty channel into it if dubbo channel don't exist in the cache.
      *
@@ -128,6 +144,8 @@ final class NettyChannel extends AbstractChannel {
     }
 
     /**
+     * 通过 {@code CHANNEL_MAP} 移除相应条目。
+     *
      * Remove the inactive channel.
      *
      * @param ch netty channel
@@ -141,6 +159,9 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 移除通道。通过 {@code CHANNEL_MAP} 移除相应条目。
+     */
     static void removeChannel(Channel ch) {
         if (ch != null) {
             NettyChannel nettyChannel = CHANNEL_MAP.remove(ch);
@@ -150,43 +171,80 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 读取本地地址。结果取自 {@code AddressUtils.getLocalAddress(this)}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress() {
         return AddressUtils.getLocalAddress(this);
     }
 
+    /**
+     * 读取对端地址。结果取自 {@code AddressUtils.getRemoteAddress(this)}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#getRemoteAddress
+     */
     @Override
     public InetSocketAddress getRemoteAddress() {
         return AddressUtils.getRemoteAddress(this);
     }
 
+    /**
+     * 读取本地地址键。结果取自 {@code AddressUtils.getLocalAddressKey(this)}。
+     *
+     * @return 本地地址键
+     */
     public String getLocalAddressKey() {
         return AddressUtils.getLocalAddressKey(this);
     }
 
+    /**
+     * 读取远端地址键。结果取自 {@code AddressUtils.getRemoteAddressKey(this)}。
+     *
+     * @return 远端地址键
+     */
     public String getRemoteAddressKey() {
         return AddressUtils.getRemoteAddressKey(this);
     }
 
+    /**
+     * 判断已连接条件是否成立。判定条件为 {@code !isClosed() && active.get()}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#isConnected
+     */
     @Override
     public boolean isConnected() {
         return !isClosed() && active.get();
     }
 
+    /**
+     * 判断活跃状态条件是否成立。判定条件为 {@code active.get()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isActive() {
         return active.get();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code active.set(isActive)}。
+     */
     public void markActive(boolean isActive) {
         active.set(isActive);
     }
 
     /**
+     * {@code !success} 成立时抛出 {@code RemotingException}。
+     * 内部调用 {@link #removeChannelIfDisconnected}。
+     *
      * Send message by netty and whether to wait the completion of the sending.
      *
      * @param message message that need send.
      * @param sent    whether to ack async-sent
      * @throws RemotingException throw RemotingException if wait until timeout or any exception thrown by method body that surrounded by try-catch.
+     * @see org.apache.dubbo.remoting.transport.AbstractChannel#send
      */
     @Override
     public void send(Object message, boolean sent) throws RemotingException {
@@ -250,6 +308,11 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 内部调用 {@link #removeChannelIfDisconnected}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#close()
+     */
     @Override
     public void close() {
         try {
@@ -277,16 +340,35 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 检查当前对象是否包含属性。判定条件为 {@code attributes.containsKey(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#hasAttribute
+     */
     @Override
     public boolean hasAttribute(String key) {
         return attributes.containsKey(key);
     }
 
+    /**
+     * 读取属性。结果取自 {@code attributes.get(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#getAttribute
+     */
     @Override
     public Object getAttribute(String key) {
         return attributes.get(key);
     }
 
+    /**
+     * 设置属性。通过 {@code attributes} 移除相应条目。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.remoting.Channel#setAttribute
+     */
     @Override
     public void setAttribute(String key, Object value) {
         // The null value is not allowed in the ConcurrentHashMap.
@@ -297,11 +379,20 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 移除属性。具体调用 {@code attributes.remove(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#removeAttribute
+     */
     @Override
     public void removeAttribute(String key) {
         attributes.remove(key);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -310,11 +401,23 @@ final class NettyChannel extends AbstractChannel {
         return result;
     }
 
+    /**
+     * 设置URL。具体调用 {@code super.setUrl(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.transport.AbstractChannel#setUrl
+     */
     @Override
     protected void setUrl(URL url) {
         super.setUrl(url);
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -333,16 +436,26 @@ final class NettyChannel extends AbstractChannel {
         return getClass() == obj.getClass() && Objects.equals(channel, ((NettyChannel) obj).channel);
     }
 
+    /**
+     * 转换为字符串。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractChannel#toString
+     */
     @Override
     public String toString() {
         return "NettyChannel [channel=" + channel + "]";
     }
 
+    /**
+     * 读取通道。
+     */
     public Channel getNioChannel() {
         return channel;
     }
 
     /**
+     * 构造错误响应。相关处理委托给 {@code response.setStatus}。
+     *
      * build a bad request's response
      *
      * @param request the request
@@ -360,6 +473,12 @@ final class NettyChannel extends AbstractChannel {
         return response;
     }
 
+    /**
+     * 读取通道编解码器。相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 通道编解码器
+     */
     @SuppressWarnings("deprecation")
     private static Codec2 getChannelCodec(URL url) {
         String codecName = url.getParameter(Constants.CODEC_KEY);
@@ -378,6 +497,11 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 设置编解码器。
+     *
+     * @param codec 编解码器
+     */
     public void setCodec(Codec2 codec) {
         this.codec = codec;
     }

@@ -45,10 +45,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * {@code MultipleRegistryCenterExportProviderIntegration} 的测试。
+ * 可从 {@code integrate} 查看测试输入和断言。
+ *
  * The testcases are only for checking the core process of exporting provider.
  */
 class MultipleRegistryCenterExportProviderIntegrationTest implements IntegrationTest {
 
+    /** 记录 MultipleRegistryCenterExportProviderIntegrationTest 的运行日志。 */
     private static final Logger logger =
             LoggerFactory.getLogger(MultipleRegistryCenterExportProviderIntegrationTest.class);
 
@@ -72,30 +76,43 @@ class MultipleRegistryCenterExportProviderIntegrationTest implements Integration
     private static int PROTOCOL_PORT = 20800;
 
     /**
+     * 由 {@link #setUp} 更新的状态。
+     *
      * Define the {@link ServiceConfig} instance.
      */
     private ServiceConfig<MultipleRegistryCenterExportProviderService> serviceConfig;
 
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * Define a {@link RegistryProtocolListener} instance.
      */
     private MultipleRegistryCenterExportProviderRegistryProtocolListener registryProtocolListener;
 
     /**
+     * 测试使用的导出句柄监听器。
+     *
      * Define a {@link ExporterListener} instance.
      */
     private MultipleRegistryCenterExportProviderExporterListener exporterListener;
 
     /**
+     * 测试使用的过滤器。
+     *
      * Define a {@link Filter} instance.
      */
     private MultipleRegistryCenterExportProviderFilter filter;
 
     /**
+     * 测试使用的服务监听器。
+     *
      * Define a {@link ServiceListener} instance.
      */
     private MultipleRegistryCenterExportProviderServiceListener serviceListener;
 
+    /**
+     * 执行用例前调用 {@code getClass}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         logger.info(getClass().getSimpleName() + " testcase is beginning...");
@@ -116,6 +133,8 @@ class MultipleRegistryCenterExportProviderIntegrationTest implements Integration
     }
 
     /**
+     * 在执行前处理导出。相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
      * There are some checkpoints need to verify as follow:
      * <ul>
      *     <li>ServiceConfig is exported or not</li>
@@ -148,6 +167,8 @@ class MultipleRegistryCenterExportProviderIntegrationTest implements Integration
     }
 
     /**
+     * 本用例执行 {@code referenceConfig.get}。同时涉及 {@code DubboBootstrap.getInstance}。
+     *
      * {@inheritDoc}
      */
     @Test
@@ -163,6 +184,8 @@ class MultipleRegistryCenterExportProviderIntegrationTest implements Integration
     }
 
     /**
+     * 在完成后处理导出。相关处理委托给 {@code Assertions.assertTrue}。
+     *
      * There are some checkpoints need to check after exported as follow:
      * <ul>
      *     <li>the exporter is exported or not</li>
@@ -220,6 +243,8 @@ class MultipleRegistryCenterExportProviderIntegrationTest implements Integration
     }
 
     /**
+     * 相关处理委托给 {@code Assertions.assertTrue}。
+     *
      * There are some checkpoints need to check after invoked as follow:
      * <ul>
      *     <li>The MultipleRegistryCenterExportProviderFilter has called or not</li>
@@ -236,6 +261,9 @@ class MultipleRegistryCenterExportProviderIntegrationTest implements Integration
         Assertions.assertEquals("Hello " + PROVIDER_APPLICATION_NAME, filter.getResponse());
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();

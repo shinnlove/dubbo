@@ -16,11 +16,17 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.websocket;
 
+/**
+ * Triple 协议调用使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface WebSocketConstants {
 
+    /** 字符串常量，取值为 {@code "websocket"}。 */
     String TRIPLE_WEBSOCKET_UPGRADE_HEADER_VALUE = "websocket";
 
+    /** 字符串常量，取值为 {@code "tri.websocket.remote.address"}。 */
     String TRIPLE_WEBSOCKET_REMOTE_ADDRESS = "tri.websocket.remote.address";
 
+    /** 字符串常量，取值为 {@code "tri.websocket.listener"}。 */
     String TRIPLE_WEBSOCKET_LISTENER = "tri.websocket.listener";
 }

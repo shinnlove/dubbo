@@ -26,20 +26,36 @@ import org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension;
 
 import javax.servlet.ServletContext;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code servlet} 登记到 {@link org.apache.dubbo.remoting.http12.message.HttpMessageAdapterFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = -100, onClass = "javax.servlet.http.HttpServletRequest")
 public final class ServletHttpMessageAdapterFactory
         implements HttpMessageAdapterFactory<ServletHttpRequestAdapter, HttpMetadata, Void> {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
     private final ServletContext servletContext;
     private final HttpSessionFactory httpSessionFactory;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ServletHttpMessageAdapterFactory(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         servletContext = (ServletContext) createDummyServletContext(frameworkModel);
         httpSessionFactory = getHttpSessionFactory(frameworkModel);
     }
 
+    /**
+     * 相关处理委托给 {@code frameworkModel.getActivateExtensions}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     private HttpSessionFactory getHttpSessionFactory(FrameworkModel frameworkModel) {
         for (RestExtension extension : frameworkModel.getActivateExtensions(RestExtension.class)) {
             if (extension instanceof HttpSessionFactory) {
@@ -49,20 +65,45 @@ public final class ServletHttpMessageAdapterFactory
         return null;
     }
 
+    /**
+     * 新建并返回 {@code ServletHttpRequestAdapter}。
+     *
+     * @param rawRequest 原始内容请求
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageAdapterFactory#adaptRequest
+     */
     @Override
     public ServletHttpRequestAdapter adaptRequest(HttpMetadata rawRequest, HttpChannel channel) {
         return new ServletHttpRequestAdapter(rawRequest, channel, servletContext, httpSessionFactory);
     }
 
+    /**
+     * 新建并返回 {@code ServletHttpResponseAdapter}。
+     *
+     * @param request 请求
+     * @param rawRequest 原始内容请求
+     * @param rawResponse 原始内容响应
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageAdapterFactory
+     */
     @Override
     public HttpResponse adaptResponse(ServletHttpRequestAdapter request, HttpMetadata rawRequest, Void rawResponse) {
         return new ServletHttpResponseAdapter();
     }
 
+    /**
+     * 新建并返回 {@code DummyFilterConfig}。
+     *
+     * @param filterName 过滤器名称
+     */
     public Object adaptFilterConfig(String filterName) {
         return new DummyFilterConfig(filterName, frameworkModel, servletContext);
     }
 
+    /**
+     * 新建并返回 {@code DummyServletContext}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     private Object createDummyServletContext(FrameworkModel frameworkModel) {
         return new DummyServletContext(frameworkModel);
     }

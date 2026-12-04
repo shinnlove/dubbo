@@ -40,19 +40,41 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.qos.protocol.QosProtocolWrapper} 的测试。
+ * 可从 {@code testExport} 查看测试输入和断言。
+ */
 class QosProtocolWrapperTest {
+    /** 测试替身，用于控制 {@code URL} 的返回行为或验证调用。 */
     private URL url = Mockito.mock(URL.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker invoker = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Protocol} 的返回行为或验证调用。 */
     private Protocol protocol = mock(Protocol.class);
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private QosProtocolWrapper wrapper;
 
+    /** 测试替身，用于控制 {@code URL} 的返回行为或验证调用。 */
     private URL triUrl = Mockito.mock(URL.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker triInvoker = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Protocol} 的返回行为或验证调用。 */
     private Protocol triProtocol = mock(Protocol.class);
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private QosProtocolWrapper triWrapper;
 
+    /** 测试使用的服务端。 */
     private Server server;
 
+    /**
+     * 执行用例前调用 {@code when}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         when(url.getParameter(QOS_ENABLE, true)).thenReturn(true);
@@ -79,6 +101,9 @@ class QosProtocolWrapperTest {
         server = FrameworkModel.defaultModel().getBeanFactory().getBean(Server.class);
     }
 
+    /**
+     * 用例结束后调用 {@code server.isStarted}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         if (server.isStarted()) {
@@ -87,6 +112,9 @@ class QosProtocolWrapperTest {
         FrameworkModel.defaultModel().destroy();
     }
 
+    /**
+     * 本用例执行 {@code wrapper.export}。
+     */
     @Test
     void testExport() throws Exception {
         wrapper.export(invoker);
@@ -97,6 +125,9 @@ class QosProtocolWrapperTest {
         verify(protocol).export(invoker);
     }
 
+    /**
+     * 本用例执行 {@code wrapper.refer}。
+     */
     @Test
     void testRefer() throws Exception {
         wrapper.refer(BaseCommand.class, url);
@@ -107,6 +138,9 @@ class QosProtocolWrapperTest {
         verify(protocol).refer(BaseCommand.class, url);
     }
 
+    /**
+     * 本用例执行 {@code triWrapper.export}。
+     */
     @Test
     void testMultiProtocol() throws Exception {
         // tri protocol start first, acceptForeignIp = true

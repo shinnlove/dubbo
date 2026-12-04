@@ -39,8 +39,15 @@ import com.example.test.TestPojo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.serialize.fastjson2.FastJson2Serialization} 的测试。
+ * 可从 {@code testReadString} 查看测试输入和断言。
+ */
 public class FastJson2SerializationTest {
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadString() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -129,6 +136,9 @@ public class FastJson2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadEvent() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -204,6 +214,9 @@ public class FastJson2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadByte() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -292,6 +305,10 @@ public class FastJson2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.getExtensionLoader}。
+     */
     @Test
     void testReadObject() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -386,6 +403,9 @@ public class FastJson2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadObjectNotMatched() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -525,6 +545,9 @@ public class FastJson2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code objectInput.readObject()} 的结果，预期为 {@code trustedPojo}。
+     */
     @Test
     void testLimit1() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -548,6 +571,9 @@ public class FastJson2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code serialization.deserialize}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testLimit4() throws IOException, ClassNotFoundException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -590,6 +616,9 @@ public class FastJson2SerializationTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code serialization.deserialize}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testLimit5() throws IOException, ClassNotFoundException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

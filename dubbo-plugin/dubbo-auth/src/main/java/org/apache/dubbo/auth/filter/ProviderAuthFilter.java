@@ -29,14 +29,31 @@ import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code providerauth} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责org.apache.dubbo.auth.filter。
+ */
 @Activate(group = CommonConstants.PROVIDER, value = Constants.AUTH_KEY, order = -10000)
 public class ProviderAuthFilter implements Filter {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ProviderAuthFilter(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         URL url = invoker.getUrl();

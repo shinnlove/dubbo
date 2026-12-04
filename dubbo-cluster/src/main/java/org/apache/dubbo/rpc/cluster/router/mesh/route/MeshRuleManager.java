@@ -31,16 +31,26 @@ import java.util.stream.Collectors;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_RECEIVE_RULE;
 import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.MESH_RULE_DATA_ID_SUFFIX;
 
+/**
+ * 服务网格路由规则中的管理器。内部持有 {@code ruleRepository}。
+ */
 public class MeshRuleManager {
 
+    /** 记录 MeshRuleManager 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MeshRuleManager.class);
 
     private final ConcurrentHashMap<String, MeshAppRuleListener> APP_RULE_LISTENERS = new ConcurrentHashMap<>();
 
+    /** 规则仓库。 */
     private final GovernanceRuleRepository ruleRepository;
 
     private final Set<MeshEnvListener> envListeners;
 
+    /**
+     * 使用模块作用域模型 创建 {@code MeshRuleManager}。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public MeshRuleManager(ModuleModel moduleModel) {
         this.ruleRepository = moduleModel.getDefaultExtension(GovernanceRuleRepository.class);
         Set<MeshEnvListenerFactory> envListenerFactories =
@@ -51,6 +61,11 @@ public class MeshRuleManager {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * 订阅应用规则。相关处理委托给 {@code ruleRepository.addListener}。
+     *
+     * @param app 应用
+     */
     private synchronized MeshAppRuleListener subscribeAppRule(String app) {
 
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener(app);
@@ -85,6 +100,11 @@ public class MeshRuleManager {
         return meshAppRuleListener;
     }
 
+    /**
+     * 取消订阅应用规则。相关处理委托给 {@code ruleRepository.removeListener}。
+     *
+     * @param app 应用
+     */
     private synchronized void unsubscribeAppRule(String app, MeshAppRuleListener meshAppRuleListener) {
         // demo-app.MESHAPPRULE
         String appRuleDataId = app + MESH_RULE_DATA_ID_SUFFIX;
@@ -100,6 +120,11 @@ public class MeshRuleManager {
         }
     }
 
+    /**
+     * 其中订阅应用规则的步骤交给 {@link #subscribeAppRule}。
+     *
+     * @param app 应用
+     */
     public synchronized <T> void register(String app, MeshRuleListener subscriber) {
         MeshAppRuleListener meshAppRuleListener = APP_RULE_LISTENERS.get(app);
         if (meshAppRuleListener == null) {
@@ -108,6 +133,11 @@ public class MeshRuleManager {
         meshAppRuleListener.register(subscriber);
     }
 
+    /**
+     * 其中取消订阅应用规则的步骤交给 {@link #unsubscribeAppRule}。
+     *
+     * @param app 应用
+     */
     public synchronized <T> void unregister(String app, MeshRuleListener subscriber) {
         MeshAppRuleListener meshAppRuleListener = APP_RULE_LISTENERS.get(app);
         meshAppRuleListener.unregister(subscriber);
@@ -118,7 +148,11 @@ public class MeshRuleManager {
     }
 
     /**
+     * 读取应用规则监听器集合。
+     *
      * for ut only
+     *
+     * @return 应用规则监听器集合
      */
     @Deprecated
     public ConcurrentHashMap<String, MeshAppRuleListener> getAppRuleListeners() {

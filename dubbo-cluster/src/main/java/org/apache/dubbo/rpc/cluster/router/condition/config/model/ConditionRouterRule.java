@@ -24,9 +24,20 @@ import java.util.stream.Collectors;
 
 import static org.apache.dubbo.rpc.cluster.Constants.CONDITIONS_KEY;
 
+/**
+ * 消费者的候选地址路由中的 {@code ConditionRouterRule}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.AbstractRouterRule} 的约定。
+ * 主要处理入口为 {@code parseFromMap}。
+ */
 public class ConditionRouterRule extends AbstractRouterRule {
+    /** 由 {@link #setConditions} 更新，{@link #getConditions} 读取。 */
     private List<String> conditions;
 
+    /**
+     * 相关处理委托给 {@code conditionRouterRule.setConditions}。
+     *
+     * @param map 映射表
+     */
     @SuppressWarnings("unchecked")
     public static AbstractRouterRule parseFromMap(Map<String, Object> map) {
         ConditionRouterRule conditionRouterRule = new ConditionRouterRule();
@@ -43,10 +54,16 @@ public class ConditionRouterRule extends AbstractRouterRule {
 
     public ConditionRouterRule() {}
 
+    /**
+     * 返回字段 {@code conditions}。
+     */
     public List<String> getConditions() {
         return conditions;
     }
 
+    /**
+     * 将 {@code conditions} 保存到字段 {@code conditions}。
+     */
     public void setConditions(List<String> conditions) {
         this.conditions = conditions;
     }

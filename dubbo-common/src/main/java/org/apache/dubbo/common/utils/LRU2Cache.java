@@ -24,6 +24,8 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 /**
+ * 框架公共工具中的 {@code LRU2Cache}。承接 {@code LinkedHashMap} 的约定。
+ *
  * LRU-2
  * <p>
  * When the data accessed for the first time, add it to history list. If the size of history list reaches max capacity, eliminate the earliest data (first in first out).
@@ -33,32 +35,58 @@ import java.util.function.Function;
  */
 public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -5167631809472116969L;
 
     private static final float DEFAULT_LOAD_FACTOR = 0.75f;
+
+    /** 默认最大值容量的取值为 {@code 1000}。 */
     private static final int DEFAULT_MAX_CAPACITY = 1000;
 
+    /** 锁。 */
     private final Lock lock = new ReentrantLock();
+
+    /** 最大值容量。保存 {@link #getMaxCapacity} 返回的值。 */
     private volatile int maxCapacity;
 
     // as history list
+    /** 由 {@link #put} 移除条目的{@code PreCache<K, Boolean>}。 */
     private final PreCache<K, Boolean> preCache;
 
+    /**
+     * 沿用本类的构造流程，以 {@code DEFAULT_MAX_CAPACITY} 作为委托参数。
+     */
     public LRU2Cache() {
         this(DEFAULT_MAX_CAPACITY);
     }
 
+    /**
+     * 构造时保存最大值容量。
+     *
+     * @param maxCapacity 最大值容量
+     */
     public LRU2Cache(int maxCapacity) {
         super(16, DEFAULT_LOAD_FACTOR, true);
         this.maxCapacity = maxCapacity;
         this.preCache = new PreCache<>(maxCapacity);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code size() > maxCapacity}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     protected boolean removeEldestEntry(java.util.Map.Entry<K, V> eldest) {
         return size() > maxCapacity;
     }
 
+    /**
+     * 检查是否包含键。相关处理委托给 {@code lock.lock}。
+     *
+     * @param key 键
+     * @return 条件是否成立
+     */
     @Override
     public boolean containsKey(Object key) {
         lock.lock();
@@ -69,6 +97,11 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code lock.lock}。
+     *
+     * @param key 键
+     */
     @Override
     public V get(Object key) {
         lock.lock();
@@ -79,6 +112,12 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 通过 {@code preCache} 移除相应条目。
+     *
+     * @param key 键
+     * @param value 值
+     */
     @Override
     public V put(K key, V value) {
         lock.lock();
@@ -97,6 +136,11 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 内部调用 {@link #put}。
+     *
+     * @param key 键
+     */
     @Override
     public V computeIfAbsent(K key, Function<? super K, ? extends V> fn) {
         V value = get(key);
@@ -107,6 +151,11 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         return value;
     }
 
+    /**
+     * 通过 {@code preCache} 移除相应条目。
+     *
+     * @param key 键
+     */
     @Override
     public V remove(Object key) {
         lock.lock();
@@ -118,6 +167,9 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code lock.lock}。
+     */
     @Override
     public int size() {
         lock.lock();
@@ -128,6 +180,9 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 执行期间清空 {@code preCache}。
+     */
     @Override
     public void clear() {
         lock.lock();
@@ -139,10 +194,20 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 读取最大值容量。
+     *
+     * @return 最大值容量
+     */
     public int getMaxCapacity() {
         return maxCapacity;
     }
 
+    /**
+     * 设置最大值容量。内部调用 {@link #trimMainCache}。
+     *
+     * @param maxCapacity 最大值容量
+     */
     public void setMaxCapacity(int maxCapacity) {
         lock.lock();
         try {
@@ -154,6 +219,9 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 通过 {@code it} 移除相应条目。
+     */
     private void trimMainCache() {
         while (super.size() > maxCapacity) {
             Iterator<Map.Entry<K, V>> it = super.entrySet().iterator();
@@ -164,29 +232,54 @@ public class LRU2Cache<K, V> extends LinkedHashMap<K, V> {
         }
     }
 
+    /**
+     * 框架公共工具中的 {@code PreCache}。承接 {@code LinkedHashMap} 的约定。
+     */
     static class PreCache<K, V> extends LinkedHashMap<K, V> {
 
+        /** 最大值容量。由 {@link #setMaxCapacity} 更新的状态。 */
         private volatile int maxCapacity;
 
+        /**
+         * 沿用本类的构造流程，以 {@code DEFAULT_MAX_CAPACITY} 作为委托参数。
+         */
         public PreCache() {
             this(DEFAULT_MAX_CAPACITY);
         }
 
+        /**
+         * 构造时保存最大值容量。
+         *
+         * @param maxCapacity 最大值容量
+         */
         public PreCache(int maxCapacity) {
             super(16, DEFAULT_LOAD_FACTOR, true);
             this.maxCapacity = maxCapacity;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code size() > maxCapacity}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         protected boolean removeEldestEntry(java.util.Map.Entry<K, V> eldest) {
             return size() > maxCapacity;
         }
 
+        /**
+         * 设置最大值容量。
+         *
+         * @param maxCapacity 最大值容量
+         */
         public void setMaxCapacity(int maxCapacity) {
             this.maxCapacity = maxCapacity;
             trimToSize();
         }
 
+        /**
+         * 通过 {@code it} 移除相应条目。
+         */
         private void trimToSize() {
             while (super.size() > maxCapacity) {
                 Iterator<Map.Entry<K, V>> it = super.entrySet().iterator();

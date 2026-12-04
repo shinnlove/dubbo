@@ -30,20 +30,39 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
+ * QoS 管理命令中的管理器。处理入口为 {@code execute}。
+ *
  * Process-local, bounded temporary overrides. No work on RPC/logging hot paths.
  * A single lazily started timer observes current deadlines, so an older timeout cannot undo
  * a renewed override. Failed restorations remain visible and retain a slot for manual retry.
  */
 public final class LoggerLevelManager {
     private static final Pattern NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*");
+
+    /** 解析器。 */
     private final LoggerLevelAccess.Resolver resolver;
+
+    /** 在 {@link #set} 中通过 {@code getAsLong} 访问的 {@code LongSupplier}。 */
     private final LongSupplier clock;
+
+    /** 由 {@link #ensureTimer} 查询的{@code Supplier<ScheduledExecutorService>}。 */
     private final Supplier<ScheduledExecutorService> schedulerFactory;
+
+    /** 上限。 */
     private final int limit;
+
+    /** {@code changes}的索引，映射类型为 {@code Map<String, Change>}。 */
     private final Map<String, Change> changes = new LinkedHashMap<>();
+
+    /** 在 {@link #remember} 中通过 {@code addLast} 访问的 {@code Deque}。 */
     private final Deque<Map<String, Object>> recent = new ArrayDeque<>();
+
+    /** 在 {@link #stopIdleTimer} 中通过 {@code shutdown} 访问的 {@code ScheduledExecutorService}。 */
     private ScheduledExecutorService scheduler;
 
+    /**
+     * QoS 管理命令中的 {@code Holder}。
+     */
     private static final class Holder {
         private static final LoggerLevelManager INSTANCE = new LoggerLevelManager(
                 ReflectiveLoggerLevelAccess::resolve,
@@ -57,10 +76,21 @@ public final class LoggerLevelManager {
                 64);
     }
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static LoggerLevelManager getInstance() {
         return Holder.INSTANCE;
     }
 
+    /**
+     * 构造时保存解析器、{@code clock}、{@code schedulerFactory}。
+     *
+     * @param resolver 解析器
+     * @param limit 上限
+     */
     LoggerLevelManager(
             LoggerLevelAccess.Resolver resolver,
             LongSupplier clock,
@@ -72,6 +102,13 @@ public final class LoggerLevelManager {
         this.limit = limit;
     }
 
+    /**
+     * 内部调用 {@link #result}。
+     *
+     * @param action 操作
+     * @param name 名称
+     * @param level 级别
+     */
     public synchronized Map<String, Object> execute(String action, String name, String level, int duration) {
         if ("status".equals(action)) {
             Map<String, Object> result = result("OK", action, "");
@@ -129,6 +166,12 @@ public final class LoggerLevelManager {
         }
     }
 
+    /**
+     * 内部调用 {@code error}。
+     *
+     * @param name 名称
+     * @param level 级别
+     */
     private Map<String, Object> set(String name, String level, int duration) throws Exception {
         Change old = changes.get(name);
         if (old == null && changes.size() >= limit) {
@@ -205,10 +248,21 @@ public final class LoggerLevelManager {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code change.access.isCurrent}。
+     *
+     * @param change 变更
+     * @return 条件是否成立
+     */
     private boolean owned(Change change) throws Exception {
         return change.access.isCurrent() && change.expected.equals(change.access.configuredLevel());
     }
 
+    /**
+     * 内部调用 {@link #owned}。
+     *
+     * @param change 变更
+     */
     private Map<String, Object> restore(Change change, String reason) {
         Map<String, Object> result;
         try {
@@ -251,6 +305,9 @@ public final class LoggerLevelManager {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #restore}。
+     */
     synchronized void expireDue() {
         try {
             long now = clock.getAsLong();
@@ -264,6 +321,9 @@ public final class LoggerLevelManager {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code created.scheduleWithFixedDelay}。
+     */
     private void ensureTimer() {
         if (scheduler == null) {
             ScheduledExecutorService created = schedulerFactory.get();
@@ -277,6 +337,9 @@ public final class LoggerLevelManager {
         }
     }
 
+    /**
+     * 停止空闲定时器。相关处理委托给 {@code changes.values}。
+     */
     private void stopIdleTimer() {
         if (scheduler != null && changes.values().stream().noneMatch(change -> "ACTIVE".equals(change.state))) {
             scheduler.shutdown();
@@ -284,6 +347,13 @@ public final class LoggerLevelManager {
         }
     }
 
+    /**
+     * 内部调用 {@link #result}。
+     *
+     * @param change 变更
+     * @param status 状态
+     * @param action 操作
+     */
     private Map<String, Object> describe(Change change, String status, String action) {
         Map<String, Object> result = result(status, action, change.name);
         result.put("backend", change.access.backend());
@@ -298,6 +368,14 @@ public final class LoggerLevelManager {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #result}。
+     *
+     * @param access 访问
+     * @param status 状态
+     * @param action 操作
+     * @param name 名称
+     */
     private static Map<String, Object> read(LoggerLevelAccess access, String status, String action, String name)
             throws Exception {
         Map<String, Object> result = result(status, action, name);
@@ -308,6 +386,11 @@ public final class LoggerLevelManager {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code recent.addLast}。
+     *
+     * @param result 结果
+     */
     private void remember(Map<String, Object> result) {
         recent.addLast(new LinkedHashMap<>(result));
         while (recent.size() > limit) {
@@ -315,6 +398,13 @@ public final class LoggerLevelManager {
         }
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param status 状态
+     * @param action 操作
+     * @param name 名称
+     */
     private static Map<String, Object> result(String status, String action, String name) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", status);
@@ -323,17 +413,38 @@ public final class LoggerLevelManager {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #rethrowFatal}。
+     *
+     * @param status 状态
+     * @param action 操作
+     * @param name 名称
+     * @param failure 失败
+     */
     private static Map<String, Object> error(String status, String action, String name, Throwable failure) {
         rethrowFatal(failure);
         return error(status, action, name, message(failure));
     }
 
+    /**
+     * 内部调用 {@link #result}。
+     *
+     * @param status 状态
+     * @param action 操作
+     * @param name 名称
+     * @param message 消息
+     */
     private static Map<String, Object> error(String status, String action, String name, String message) {
         Map<String, Object> result = result(status, action, name);
         result.put("message", message);
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code failure.getCause}。
+     *
+     * @param failure 失败
+     */
     private static Throwable unwrap(Throwable failure) {
         while (failure instanceof InvocationTargetException && failure.getCause() != null) {
             failure = failure.getCause();
@@ -341,6 +452,12 @@ public final class LoggerLevelManager {
         return failure;
     }
 
+    /**
+     * 内部调用 {@link #unwrap}。
+     *
+     * @param failure 失败
+     * @return 条件是否成立
+     */
     private static boolean unsupported(Throwable failure) {
         Throwable cause = unwrap(failure);
         return cause instanceof ReflectiveOperationException
@@ -350,6 +467,11 @@ public final class LoggerLevelManager {
                 || cause.getClass().getName().equals("java.lang.reflect.InaccessibleObjectException");
     }
 
+    /**
+     * 内部调用 {@link #unwrap}。
+     *
+     * @param failure 失败
+     */
     private static void rethrowFatal(Throwable failure) {
         Throwable cause = unwrap(failure);
         if (cause instanceof VirtualMachineError) {
@@ -360,20 +482,47 @@ public final class LoggerLevelManager {
         }
     }
 
+    /**
+     * 内部调用 {@link #unwrap}。
+     *
+     * @param failure 失败
+     */
     private static String message(Throwable failure) {
         String value = unwrap(failure).toString();
         return value.length() > 512 ? value.substring(0, 512) : value;
     }
 
+    /**
+     * 保存QoS 管理命令所需的名称、访问、原始。
+     */
     private static final class Change {
+        /** 名称。 */
         final String name;
+
+        /** 访问。 */
         final LoggerLevelAccess access;
+
+        /** 原始。 */
         final String original;
+
+        /** 期望值。 */
         String expected;
+
         long deadline;
+
+        /** 状态。 */
         String state = "ACTIVE";
+
+        /** 末项错误。 */
         String lastError = "";
 
+        /**
+         * 构造时保存名称、访问、原始。
+         *
+         * @param name 名称
+         * @param access 访问
+         * @param original 原始
+         */
         Change(String name, LoggerLevelAccess access, String original) {
             this.name = name;
             this.access = access;

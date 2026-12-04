@@ -31,6 +31,9 @@ import static org.apache.dubbo.config.spring.beans.factory.annotation.ServiceBea
 import static org.apache.dubbo.config.spring.beans.factory.annotation.ServiceBeanNameBuilderTest.VERSION;
 
 /**
+ * {@link org.apache.dubbo.config.spring.beans.factory.annotation.ServiceBeanNameBuilder} 的测试。
+ * 可从 {@code testServiceAnnotation} 查看测试输入和断言。
+ *
  * {@link ServiceBeanNameBuilder} Test
  *
  * @see ServiceBeanNameBuilder
@@ -58,14 +61,21 @@ class ServiceBeanNameBuilderTest {
 
     static final String VERSION = "1.0.0";
 
+    /** 由 {@link #prepare} 更新的状态。 */
     private MockEnvironment environment;
 
+    /**
+     * 执行用例前调用 {@code environment.setProperty}，准备测试环境。
+     */
     @BeforeEach
     public void prepare() {
         environment = new MockEnvironment();
         environment.setProperty("dubbo.version", "1.0.0");
     }
 
+    /**
+     * 核对 {@code builder.build()} 的结果，预期为 {@code "ServiceBean:org.apache.dubbo.config.spring.api.DemoService:1.0.0:DUBBO"}。
+     */
     @Test
     void testServiceAnnotation() {
         Service service = AnnotationUtils.getAnnotation(ServiceBeanNameBuilderTest.class, Service.class);
@@ -74,6 +84,9 @@ class ServiceBeanNameBuilderTest {
                 "ServiceBean:org.apache.dubbo.config.spring.api.DemoService:1.0.0:DUBBO", builder.build());
     }
 
+    /**
+     * 核对 {@code builder.build()} 的结果，预期为 {@code "ServiceBean:org.apache.dubbo.config.spring.api.DemoService:1.0.0:DUBBO"}。
+     */
     @Test
     void testReferenceAnnotation() {
         Reference reference = AnnotationUtils.getAnnotation(
@@ -83,6 +96,9 @@ class ServiceBeanNameBuilderTest {
                 "ServiceBean:org.apache.dubbo.config.spring.api.DemoService:1.0.0:DUBBO", builder.build());
     }
 
+    /**
+     * 验证{@code gBeanName} 与 {@code vBeanName} 取值不同。
+     */
     @Test
     void testServiceNameBuild() {
         ServiceBeanNameBuilder vBuilder = ServiceBeanNameBuilder.create(INTERFACE_CLASS, environment);

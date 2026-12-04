@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.serialize;
 
 /**
+ * 对象序列化的接口。调用方可通过 {@code cleanup} 使用这一契约。
+ *
  * Interface defines that the object is cleanable.
  */
 public interface Cleanable {

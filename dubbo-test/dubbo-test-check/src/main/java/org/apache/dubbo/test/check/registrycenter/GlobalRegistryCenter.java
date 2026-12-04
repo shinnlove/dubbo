@@ -17,6 +17,8 @@
 package org.apache.dubbo.test.check.registrycenter;
 
 /**
+ * 服务注册与发现中的 {@code GlobalRegistryCenter}。可从 {@code startup} 查看具体处理。
+ *
  * The global registry center.
  */
 public class GlobalRegistryCenter {
@@ -27,6 +29,8 @@ public class GlobalRegistryCenter {
     private static final RegistryCenter INSTANCE = new ZookeeperRegistryCenter();
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code INSTANCE.startup()}。
+     *
      * Start the registry center.
      *
      * @throws Exception when an exception occurred
@@ -36,6 +40,8 @@ public class GlobalRegistryCenter {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code INSTANCE.reset()}。
+     *
      * Reset the registry center.
      *
      * @throws Exception when an exception occurred
@@ -45,6 +51,8 @@ public class GlobalRegistryCenter {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code INSTANCE.shutdown()}。
+     *
      * Stop the registry center.
      *
      * @throws Exception when an exception occurred

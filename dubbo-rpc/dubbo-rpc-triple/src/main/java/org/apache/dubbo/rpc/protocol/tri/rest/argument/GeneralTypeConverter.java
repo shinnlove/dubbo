@@ -103,21 +103,43 @@ import static org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils.getActualGen
 import static org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils.getActualType;
 import static org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils.nullDefault;
 
+/**
+ * REST 方法参数解析中的转换器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.TypeConverter} 的约定。
+ */
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class GeneralTypeConverter implements TypeConverter {
 
+    /** 记录 GeneralTypeConverter 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(GeneralTypeConverter.class);
 
+    /** 转换器。 */
     private final CompositeArgumentConverter converter;
+
+    /** 编解码器工具。 */
     private final CodecUtils codecUtils;
+
+    /** HTTPJSON工具。 */
     private final HttpJsonUtils httpJsonUtils;
 
+    /**
+     * 使用框架作用域模型 创建 {@code GeneralTypeConverter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GeneralTypeConverter(FrameworkModel frameworkModel) {
         converter = frameworkModel.getOrRegisterBean(CompositeArgumentConverter.class);
         codecUtils = frameworkModel.getOrRegisterBean(CodecUtils.class);
         httpJsonUtils = frameworkModel.getOrRegisterBean(HttpJsonUtils.class);
     }
 
+    /**
+     * 内部调用 {@code doConvert}。
+     *
+     * @param source 来源
+     * @param targetClass 目标类
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.TypeConverter#convert(Object,Class)
+     */
     @Override
     public <T> T convert(Object source, Class<T> targetClass) {
         try {
@@ -127,6 +149,13 @@ public class GeneralTypeConverter implements TypeConverter {
         }
     }
 
+    /**
+     * 内部调用 {@code doConvert}。
+     *
+     * @param source 来源
+     * @param targetType 目标类型
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.TypeConverter#convert(Object,java.lang.reflect.Type)
+     */
     @Override
     public <T> T convert(Object source, Type targetType) {
         try {
@@ -136,6 +165,12 @@ public class GeneralTypeConverter implements TypeConverter {
         }
     }
 
+    /**
+     * 来源为空时返回 {@code nullDefault(targetClass)}。内部调用 {@link #customConvert}。
+     *
+     * @param source 来源
+     * @param targetClass 目标类
+     */
     private <T> Object doConvert(Object source, Class<T> targetClass) throws Exception {
         if (source == null) {
             return nullDefault(targetClass);
@@ -637,6 +672,13 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * {@code targetType instanceof Class} 成立时返回 {@code doConvert(source, (Class) targetType)}。
+     * 内部调用 {@link #emptyDefault}。
+     *
+     * @param source 来源
+     * @param targetType 目标类型
+     */
     private Object doConvert(Object source, Type targetType) throws Exception {
         if (targetType instanceof Class) {
             return doConvert(source, (Class) targetType);
@@ -779,18 +821,42 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * 结果取自 {@code converter.convert(source, targetClass)}。
+     *
+     * @param source 来源
+     * @param targetClass 目标类
+     */
     protected Object customConvert(Object source, Class<?> targetClass) {
         return converter.convert(source, targetClass);
     }
 
+    /**
+     * 相关处理委托给 {@code converter.convert}。
+     *
+     * @param targetClass 目标类
+     * @param size 大小
+     */
     protected Collection customCreateCollection(Class targetClass, int size) {
         return (Collection) converter.convert(size, targetClass);
     }
 
+    /**
+     * 相关处理委托给 {@code converter.convert}。
+     *
+     * @param targetClass 目标类
+     * @param size 大小
+     */
     protected Map customCreateMap(Class targetClass, int size) {
         return (Map) converter.convert(size, targetClass);
     }
 
+    /**
+     * 创建集合。集合有值时返回 {@code collection}。
+     *
+     * @param targetClass 目标类
+     * @param size 大小
+     */
     private Collection createCollection(Class targetClass, int size) {
         if (targetClass.isInterface()) {
             if (targetClass == List.class || targetClass == Collection.class) {
@@ -855,6 +921,12 @@ public class GeneralTypeConverter implements TypeConverter {
         throw new IllegalArgumentException("Unsupported collection type: " + targetClass.getName());
     }
 
+    /**
+     * 转换集合。{@code targetClass.isInstance(source)} 成立时返回 {@code source}。
+     *
+     * @param source 来源
+     * @param targetClass 目标类
+     */
     private Collection convertCollection(Collection source, Class targetClass) {
         if (targetClass.isInstance(source)) {
             return source;
@@ -930,6 +1002,12 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * 创建映射表。映射表有值时返回 {@code map}。
+     *
+     * @param targetClass 目标类
+     * @param size 大小
+     */
     private Map createMap(Class targetClass, int size) {
         if (targetClass.isInterface()) {
             if (targetClass == Map.class) {
@@ -989,6 +1067,12 @@ public class GeneralTypeConverter implements TypeConverter {
         throw new IllegalArgumentException("Unsupported map type: " + targetClass.getName());
     }
 
+    /**
+     * 转换映射表。{@code targetClass.isInstance(source)} 成立时返回 {@code source}。
+     *
+     * @param source 来源
+     * @param targetClass 目标类
+     */
     private Map convertMap(Map source, Class targetClass) {
         if (targetClass.isInstance(source)) {
             return source;
@@ -1054,6 +1138,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * 目标类为空时返回 {@code null}。其中创建集合的步骤交给 {@link #createCollection}。
+     *
+     * @param targetClass 目标类
+     */
     private Object emptyDefault(Class targetClass) {
         if (targetClass == null) {
             return null;
@@ -1079,6 +1168,10 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * {@code StringUtils.isEmpty(str)} 成立时返回 {@code Collections.emptyMap()}。
+     * 通过 {@code result} 记录键值映射。
+     */
     private static Map<String, String> tokenizeToMap(String str) {
         if (StringUtils.isEmpty(str)) {
             return Collections.emptyMap();
@@ -1097,6 +1190,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return result;
     }
 
+    /**
+     * {@code str}为空时返回 {@code false}。相关处理委托给 {@code str.length}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isMaybeJSONObjectOrArray(String str) {
         if (str == null) {
             return false;
@@ -1131,6 +1229,12 @@ public class GeneralTypeConverter implements TypeConverter {
         return false;
     }
 
+    /**
+     * 内部调用 {@link #isMaybeJSONObjectOrArray}。
+     *
+     * @param value 值
+     * @param targetType 目标类型
+     */
     private Object jsonToObject(String value, Type targetType) {
         if (isMaybeJSONObjectOrArray(value)) {
             try {
@@ -1146,6 +1250,13 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * {@code value.length() < 3} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code value.length}。
+     *
+     * @param value 值
+     * @return 条件是否成立
+     */
     private static boolean isHexNumber(String value) {
         if (value.length() < 3) {
             return false;
@@ -1159,6 +1270,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return c0 == '#';
     }
 
+    /**
+     * 转换为布尔值。{@code type == Double.class} 成立时返回 {@code n.doubleValue() != 0.0D}。
+     *
+     * @return 布尔结果
+     */
     private static Boolean toBoolean(Number n) {
         Class<?> type = n.getClass();
         if (type == Double.class) {
@@ -1173,6 +1289,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return n.intValue() != 0;
     }
 
+    /**
+     * 转换为布尔值。{@code str}为空时返回 {@code null}。
+     *
+     * @return 布尔结果
+     */
     private static Boolean toBoolean(String str) {
         if (str == null) {
             return null;
@@ -1218,6 +1339,9 @@ public class GeneralTypeConverter implements TypeConverter {
         return null;
     }
 
+    /**
+     * 转换为字节数据。相关处理委托给 {@code buffer.putLong}。
+     */
     private static byte[] toBytes(Number n) {
         ByteBuffer buffer;
         if (n instanceof Long || n instanceof AtomicLong) {
@@ -1245,14 +1369,28 @@ public class GeneralTypeConverter implements TypeConverter {
         return buffer.array();
     }
 
+    /**
+     * 结果取自 {@code DateUtils.parse(str).toInstant().atZone(ZoneId.systemDefault())}。
+     */
     private static ZonedDateTime toZonedDateTime(String str) {
         return DateUtils.parse(str).toInstant().atZone(ZoneId.systemDefault());
     }
 
+    /**
+     * 结果取自 {@code Instant.ofEpochMilli(num.longValue()).atZone(ZoneId.systemDefault())}。
+     *
+     * @param num 数量
+     */
     private static ZonedDateTime toZonedDateTime(Number num) {
         return Instant.ofEpochMilli(num.longValue()).atZone(ZoneId.systemDefault());
     }
 
+    /**
+     * {@code offset < -12 || offset > 12} 成立时抛出 {@code RestParameterException}。
+     * 相关处理委托给 {@code sb.append}。
+     *
+     * @param offset 偏移量
+     */
     private static TimeZone toTimeZone(int offset) {
         if (offset < -12 || offset > 12) {
             throw new RestParameterException("Invalid timeZone offset " + offset);
@@ -1274,6 +1412,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return TimeZone.getTimeZone(sb.toString());
     }
 
+    /**
+     * 转换为列表。通过 {@code list} 追加条目。
+     *
+     * @param source 来源
+     */
     private static List toList(Iterable source) {
         List list = new ArrayList(32);
         for (Object item : source) {
@@ -1282,6 +1425,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return list;
     }
 
+    /**
+     * 转换为列表。{@code source instanceof List} 成立时返回 {@code (List) source}。
+     *
+     * @param source 来源
+     */
     private static List toList(Collection source) {
         if (source instanceof List) {
             return (List) source;
@@ -1291,6 +1439,11 @@ public class GeneralTypeConverter implements TypeConverter {
         return list;
     }
 
+    /**
+     * 相关处理委托给 {@code Array.getLength}。
+     *
+     * @param source 来源
+     */
     private static List arrayToList(Object source) {
         int len = Array.getLength(source);
         Object[] array = new Object[len];
@@ -1300,6 +1453,12 @@ public class GeneralTypeConverter implements TypeConverter {
         return Arrays.asList(array);
     }
 
+    /**
+     * 转换为集合。
+     * {@code source instanceof Collection} 成立时返回 {@code (Collection) source}。
+     *
+     * @param source 来源
+     */
     private static Collection toCollection(Object source) {
         if (source instanceof Collection) {
             return (Collection) source;

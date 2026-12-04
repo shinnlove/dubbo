@@ -40,6 +40,9 @@ import org.springframework.util.ClassUtils;
 import static org.springframework.beans.factory.support.BeanDefinitionBuilder.rootBeanDefinition;
 
 /**
+ * 连接 Spring 的 @Import 扩展点和 Dubbo 的服务扫描。
+ * 此时容器接收的是 BeanDefinition，服务实例及监听端口要到后续生命周期才出现。
+ *
  * Dubbo {@link DubboComponentScan} Bean Registrar
  *
  * @see Service
@@ -51,10 +54,18 @@ import static org.springframework.beans.factory.support.BeanDefinitionBuilder.ro
  */
 public class DubboComponentScanRegistrar implements ImportBeanDefinitionRegistrar {
 
+    /**
+     * 先由 {@link org.apache.dubbo.config.spring.context.DubboSpringInitializer} 绑定 Dubbo 与 Spring 的基础设施，再解析扫描包，登记 {@link org.apache.dubbo.config.spring.beans.factory.annotation.ServiceAnnotationPostProcessor}。
+     *
+     * @param importingClassMetadata 导入配置类的注解元数据
+     * @param registry 当前 Spring 容器的 BeanDefinition 注册表
+     * @see org.springframework.context.annotation.ImportBeanDefinitionRegistrar#registerBeanDefinitions(org.springframework.core.type.AnnotationMetadata,org.springframework.beans.factory.support.BeanDefinitionRegistry)
+     */
     @Override
     public void registerBeanDefinitions(AnnotationMetadata importingClassMetadata, BeanDefinitionRegistry registry) {
 
         // initialize dubbo beans
+        // 先让当前 Spring 注册表关联 Dubbo 模块，之后登记的服务定义才能找到相同的作用域。
         DubboSpringInitializer.initialize(registry);
 
         Set<String> packagesToScan = getPackagesToScan(importingClassMetadata);
@@ -63,6 +74,8 @@ public class DubboComponentScanRegistrar implements ImportBeanDefinitionRegistra
     }
 
     /**
+     * 相关处理委托给 {@code builder.addConstructorArgValue}。
+     *
      * Registers {@link ServiceAnnotationPostProcessor}
      *
      * @param packagesToScan packages to scan without resolving placeholders
@@ -78,6 +91,12 @@ public class DubboComponentScanRegistrar implements ImportBeanDefinitionRegistra
         BeanDefinitionReaderUtils.registerWithGeneratedName(beanDefinition, registry);
     }
 
+    /**
+     * 合并注解中显式指定的包和标记类所在包。未给出范围时，以导入配置类所在包为起点。
+     *
+     * @param metadata 元数据
+     * @return 待扫描的包名集合
+     */
     private Set<String> getPackagesToScan(AnnotationMetadata metadata) {
         // get from @DubboComponentScan
         Set<String> packagesToScan =
@@ -95,6 +114,13 @@ public class DubboComponentScanRegistrar implements ImportBeanDefinitionRegistra
         return packagesToScan;
     }
 
+    /**
+     * 属性集合为空时返回 {@code Collections.emptySet()}。
+     * 相关处理委托给 {@code packagesToScan.addAll}。
+     *
+     * @param metadata 元数据
+     * @param annotationClass 注解类
+     */
     private Set<String> getPackagesToScan0(
             AnnotationMetadata metadata,
             Class annotationClass,

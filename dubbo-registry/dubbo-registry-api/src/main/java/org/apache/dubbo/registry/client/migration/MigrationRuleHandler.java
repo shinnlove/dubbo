@@ -28,22 +28,48 @@ import java.util.concurrent.locks.ReentrantLock;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_NO_PARAMETERS_URL;
 
+/**
+ * 服务发现模式迁移中的处理器。内部持有 {@code migrationInvoker}。
+ */
 public class MigrationRuleHandler<T> {
+    /** 字符串常量，取值为 {@code "dubbo.application.migration.step"}。 */
     public static final String DUBBO_SERVICEDISCOVERY_MIGRATION = "dubbo.application.migration.step";
+
+    /** 记录 MigrationRuleHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(MigrationRuleHandler.class);
 
+    /** 在 {@link #refreshInvoker} 中通过 {@code migrateToApplicationFirstInvoker} 访问的 {@code MigrationClusterInvoker}。 */
     private final MigrationClusterInvoker<T> migrationInvoker;
+
+    /** 保存 {@link #getMigrationStep} 返回的值。 */
     private volatile MigrationStep currentStep;
+
+    /** 在 {@link #refreshInvoker} 中通过 {@code equals} 访问的 {@code Float}。 */
     private volatile Float currentThreshold = 0f;
+
+    /** 消费者URL。 */
     private final URL consumerURL;
+
+    /** 锁。 */
     private final ReentrantLock lock = new ReentrantLock();
 
+    /**
+     * 构造时保存{@code migrationInvoker}、消费者URL。
+     *
+     * @param invoker 调用器
+     * @param url 本次操作使用的 URL
+     */
     public MigrationRuleHandler(MigrationClusterInvoker<T> invoker, URL url) {
         this.migrationInvoker = invoker;
         this.consumerURL = url;
     }
 
+    /**
+     * 其中刷新调用器的步骤交给 {@link #refreshInvoker}。
+     *
+     * @param rule 规则
+     */
     public void doMigrate(MigrationRule rule) {
         lock.lock();
         try {
@@ -77,6 +103,12 @@ public class MigrationRuleHandler<T> {
         }
     }
 
+    /**
+     * 刷新调用器。
+     * {@code step == null || threshold == null} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @return 条件是否成立
+     */
     private boolean refreshInvoker(MigrationStep step, Float threshold, MigrationRule newRule) {
         if (step == null || threshold == null) {
             throw new IllegalStateException("Step or threshold of migration rule cannot be null");
@@ -119,6 +151,11 @@ public class MigrationRuleHandler<T> {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code consumerURL.getOrDefaultApplicationModel}。
+     *
+     * @param success 成功
+     */
     private void report(MigrationStep step, MigrationStep originStep, String success) {
         FrameworkStatusReportService reportService =
                 consumerURL.getOrDefaultApplicationModel().getBeanFactory().getBean(FrameworkStatusReportService.class);
@@ -134,10 +171,18 @@ public class MigrationRuleHandler<T> {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code this.migrationInvoker.setMigrationRule(rule)}。
+     *
+     * @param rule 规则
+     */
     private void setMigrationRule(MigrationRule rule) {
         this.migrationInvoker.setMigrationRule(rule);
     }
 
+    /**
+     * 相关处理委托给 {@code this.migrationInvoker.setMigrationStep}。
+     */
     private void setCurrentStepAndThreshold(MigrationStep currentStep, Float currentThreshold) {
         if (currentThreshold != null) {
             this.currentThreshold = currentThreshold;
@@ -149,6 +194,9 @@ public class MigrationRuleHandler<T> {
     }
 
     // for test purpose
+    /**
+     * 返回字段 {@code currentStep}。
+     */
     public MigrationStep getMigrationStep() {
         return currentStep;
     }

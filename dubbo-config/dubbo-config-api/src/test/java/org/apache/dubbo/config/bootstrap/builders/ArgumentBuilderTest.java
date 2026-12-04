@@ -21,8 +21,15 @@ import org.apache.dubbo.config.ArgumentConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ArgumentBuilder} 的测试。
+ * 可从 {@code index} 查看测试输入和断言。
+ */
 class ArgumentBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getIndex()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void index() {
         ArgumentBuilder builder = ArgumentBuilder.newBuilder();
@@ -30,6 +37,9 @@ class ArgumentBuilderTest {
         Assertions.assertEquals(1, builder.build().getIndex());
     }
 
+    /**
+     * 核对 {@code builder.build().getType()} 的结果，预期为 {@code "int"}。
+     */
     @Test
     void type() {
         ArgumentBuilder builder = ArgumentBuilder.newBuilder();
@@ -37,6 +47,9 @@ class ArgumentBuilderTest {
         Assertions.assertEquals("int", builder.build().getType());
     }
 
+    /**
+     * 验证 {@code builder.build().isCallback()} 为假。
+     */
     @Test
     void callback() {
         ArgumentBuilder builder = ArgumentBuilder.newBuilder();
@@ -46,6 +59,9 @@ class ArgumentBuilderTest {
         Assertions.assertFalse(builder.build().isCallback());
     }
 
+    /**
+     * 核对 {@code argument1.getIndex()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void build() {
         ArgumentBuilder builder = ArgumentBuilder.newBuilder();

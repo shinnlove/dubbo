@@ -30,17 +30,33 @@ import static org.apache.dubbo.metadata.annotation.processing.util.FieldUtils.ge
 import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.isEnumType;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code enum-type} 登记到 {@link org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ *
  * {@link TypeBuilder} for Java {@link Enum}
  *
  * @since 2.7.6
  */
 public class EnumTypeDefinitionBuilder implements DeclaredTypeDefinitionBuilder {
 
+    /**
+     * 检查当前状态。判定条件为 {@code isEnumType(type)}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.DeclaredTypeDefinitionBuilder#accept(javax.annotation.processing.ProcessingEnvironment,javax.lang.model.type.DeclaredType)
+     */
     @Override
     public boolean accept(ProcessingEnvironment processingEnv, DeclaredType type) {
         return isEnumType(type);
     }
 
+    /**
+     * 相关处理委托给 {@code typeDefinition.getEnums}。
+     *
+     * @param type 类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(
             ProcessingEnvironment processingEnv, DeclaredType type, Map<String, TypeDefinition> typeCache) {
@@ -52,6 +68,11 @@ public class EnumTypeDefinitionBuilder implements DeclaredTypeDefinitionBuilder 
         return typeDefinition;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MIN_PRIORITY - 2;

@@ -33,6 +33,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.actuate.health.DubboHealthIndicator} 的测试。
+ * 可从 {@code testResolveStatusCheckerNamesMap} 查看测试输入和断言。
+ *
  * {@link DubboHealthIndicator} Test
  *
  * @see DubboHealthIndicator
@@ -57,9 +60,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @EnableDubboConfig
 class DubboHealthIndicatorTest {
 
+    /** 从测试用 Spring 容器注入的 {@code DubboHealthIndicator}。 */
     @Autowired
     private DubboHealthIndicator dubboHealthIndicator;
 
+    /**
+     * 核对 {@code statusCheckerNamesMap.get("threadpool")} 的结果，预期为 {@code "management.health.dubbo.status.extras"}。
+     */
     @Test
     void testResolveStatusCheckerNamesMap() {
 
@@ -74,6 +81,9 @@ class DubboHealthIndicatorTest {
         assertEquals("management.health.dubbo.status.extras", statusCheckerNamesMap.get("threadpool"));
     }
 
+    /**
+     * 核对 {@code health.getStatus()} 的结果，预期为 {@code Status.UNKNOWN}。
+     */
     @Test
     void testHealth() {
 

@@ -22,25 +22,35 @@ import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 保存org.apache.dubbo.mutiny所需的{@code cancelled}、{@code downstream}、已订阅。
+ *
  * The middle layer between {@link CallStreamObserver} and Reactive API. <br>
  * Passing the data from Reactive producer to CallStreamObserver.
  */
 public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscriber<T> {
 
+    /** 保存 {@link #isCancelled} 返回的值。 */
     private volatile boolean cancelled;
 
+    /** 在 {@link #onNext} 中通过 {@code onNext} 访问的 {@code CallStreamObserver}。 */
     protected volatile CallStreamObserver<T> downstream;
 
+    /** 已订阅。 */
     private final AtomicBoolean subscribed = new AtomicBoolean();
 
+    /** 由 {@link #onSubscribe} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean hasSubscribed = new AtomicBoolean();
 
+    /** 订阅。 */
     private volatile Flow.Subscription subscription;
 
     // complete status
     private volatile boolean done;
 
     /**
+     * {@code downstream}为空时抛出 {@code NullPointerException}。
+     * 相关处理委托给 {@code subscribed.compareAndSet}。
+     *
      * Binding the downstream, and call subscription#request(1).
      *
      * @param downstream downstream
@@ -55,6 +65,9 @@ public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscrib
         }
     }
 
+    /**
+     * 处理订阅。相关处理委托给 {@code sub.cancel}。
+     */
     @Override
     public void onSubscribe(Flow.Subscription sub) {
         if (this.subscription == null && hasSubscribed.compareAndSet(false, true)) {
@@ -64,6 +77,9 @@ public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscrib
         sub.cancel();
     }
 
+    /**
+     * 处理下一项。相关处理委托给 {@code downstream.onNext}。
+     */
     @Override
     public void onNext(T item) {
         if (!done && !cancelled) {
@@ -72,6 +88,9 @@ public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscrib
         }
     }
 
+    /**
+     * 处理错误。相关处理委托给 {@code downstream.onError}。
+     */
     @Override
     public void onError(Throwable t) {
         if (!cancelled) {
@@ -80,6 +99,9 @@ public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscrib
         }
     }
 
+    /**
+     * 相关处理委托给 {@code downstream.onCompleted}。
+     */
     @Override
     public void onComplete() {
         if (!cancelled) {
@@ -88,6 +110,9 @@ public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscrib
         }
     }
 
+    /**
+     * 相关处理委托给 {@code subscription.cancel}。
+     */
     public void cancel() {
         if (!cancelled && subscription != null) {
             cancelled = true;
@@ -95,6 +120,11 @@ public abstract class AbstractTripleMutinySubscriber<T> implements Flow.Subscrib
         }
     }
 
+    /**
+     * 返回字段 {@code cancelled}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCancelled() {
         return cancelled;
     }

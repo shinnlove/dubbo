@@ -22,7 +22,14 @@ import org.apache.dubbo.remoting.exchange.Response;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.utils.PayloadDropper} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class PayloadDropperTest {
+    /**
+     * 核对 {@code PayloadDropper.getRequestWithoutData(object)} 的结果，预期为 {@code object}。
+     */
     @Test
     void test() {
         Request request = new Request(1);

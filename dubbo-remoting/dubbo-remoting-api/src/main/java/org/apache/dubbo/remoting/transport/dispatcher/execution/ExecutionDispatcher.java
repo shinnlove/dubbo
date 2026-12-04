@@ -21,12 +21,23 @@ import org.apache.dubbo.remoting.ChannelHandler;
 import org.apache.dubbo.remoting.Dispatcher;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code execution} 登记到 {@link org.apache.dubbo.remoting.Dispatcher}。
+ * 所在模块负责网络传输与通道事件。
+ *
  * In addition to sending all the use thread pool processing
  */
 public class ExecutionDispatcher implements Dispatcher {
 
+    /** 字符串常量，取值为 {@code "execution"}。 */
     public static final String NAME = "execution";
 
+    /**
+     * 新建并返回 {@code ExecutionChannelHandler}。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.Dispatcher#dispatch
+     */
     @Override
     public ChannelHandler dispatch(ChannelHandler handler, URL url) {
         return new ExecutionChannelHandler(handler, url);

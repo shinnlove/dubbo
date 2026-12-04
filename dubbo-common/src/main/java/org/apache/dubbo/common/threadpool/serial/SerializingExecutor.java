@@ -30,24 +30,34 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_ERROR
 import static org.apache.dubbo.common.utils.ExecutorUtil.isShutdown;
 
 /**
+ * 线程池与任务调度中的 {@code SerializingExecutor}。承接 {@code Executor} 的约定。
+ * 主要处理入口为 {@code execute}。
+ *
  * Executor ensuring that all {@link Runnable} tasks submitted are executed in order
  * using the provided {@link Executor}, and serially such that no two will ever be
  * running at the same time.
  */
 public final class SerializingExecutor implements Executor, Runnable {
 
+    /** 记录 SerializingExecutor 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(SerializingExecutor.class);
 
     /**
+     * 由 {@link #schedule} 原子更新的{@code AtomicBoolean}。
+     *
      * Use false to stop and true to run
      */
     private final AtomicBoolean atomicBoolean = new AtomicBoolean();
 
+    /** 执行器。 */
     private final Executor executor;
 
+    /** 由 {@link #execute} 添加元素的{@code Queue<Runnable>}。 */
     private final Queue<Runnable> runQueue = new ConcurrentLinkedQueue<>();
 
     /**
+     * 构造时保存执行器。
+     *
      * Creates a SerializingExecutor, running tasks using {@code executor}.
      *
      * @param executor Executor in which tasks should be run. Must not be null.
@@ -57,6 +67,8 @@ public final class SerializingExecutor implements Executor, Runnable {
     }
 
     /**
+     * 内部调用 {@link #schedule}。
+     *
      * Runs the given runnable strictly after all Runnables that were submitted
      * before it, and using the {@code executor} passed to the constructor.     .
      */
@@ -66,6 +78,9 @@ public final class SerializingExecutor implements Executor, Runnable {
         schedule(r);
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     */
     private void schedule(Runnable removable) {
         if (atomicBoolean.compareAndSet(false, true)) {
             boolean success = false;
@@ -101,6 +116,9 @@ public final class SerializingExecutor implements Executor, Runnable {
         }
     }
 
+    /**
+     * 内部调用 {@link #schedule}。
+     */
     @Override
     public void run() {
         Runnable r;

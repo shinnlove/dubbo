@@ -40,13 +40,27 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.legacy.TraceTelnetHandler} 的测试。
+ * 可从 {@code testTraceTelnetAddTracer} 查看测试输入和断言。
+ */
 class TraceTelnetHandlerTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private TelnetHandler handler;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Invoker<DemoService> mockInvoker;
+
+    /** 测试场景使用的端点及参数。 */
     private URL url = URL.valueOf("dubbo://127.0.0.1:20884/demo");
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         handler = new TraceTelnetHandler();
@@ -56,12 +70,18 @@ class TraceTelnetHandlerTest {
         given(mockInvoker.getUrl()).willReturn(url);
     }
 
+    /**
+     * 用例结束后调用 {@code reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         reset(mockChannel, mockInvoker);
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 验证 {@code channels.contains(mockChannel)} 为真。
+     */
     @Test
     void testTraceTelnetAddTracer() throws Exception {
         String method = "sayHello";

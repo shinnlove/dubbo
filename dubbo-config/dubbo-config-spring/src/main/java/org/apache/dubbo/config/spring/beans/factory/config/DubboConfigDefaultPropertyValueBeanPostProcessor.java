@@ -41,6 +41,9 @@ import static org.springframework.beans.BeanUtils.getPropertyDescriptor;
 import static org.springframework.util.ReflectionUtils.invokeMethod;
 
 /**
+ * Spring 容器中的服务配置中的处理器。
+ * 承接 {@link org.apache.dubbo.config.spring.util.GenericBeanPostProcessorAdapter} 的约定。
+ *
  * The {@link BeanPostProcessor} class for the default property value of {@link AbstractConfig Dubbo's Config Beans}
  *
  * @since 2.7.6
@@ -49,10 +52,19 @@ public class DubboConfigDefaultPropertyValueBeanPostProcessor extends GenericBea
         implements MergedBeanDefinitionPostProcessor, PriorityOrdered {
 
     /**
+     * 字符串常量，取值为 {@code "dubboConfigDefaultPropertyValueBeanPostProcessor"}。
+     *
      * The bean name of {@link DubboConfigDefaultPropertyValueBeanPostProcessor}
      */
     public static final String BEAN_NAME = "dubboConfigDefaultPropertyValueBeanPostProcessor";
 
+    /**
+     * 内部调用 {@link #setPropertyIfAbsent}。
+     *
+     * @param dubboConfigBean Dubbo配置Bean对象
+     * @param beanName Bean名称
+     * @see org.apache.dubbo.config.spring.util.GenericBeanPostProcessorAdapter#processBeforeInitialization
+     */
     @Override
     protected void processBeforeInitialization(AbstractConfig dubboConfigBean, String beanName) throws BeansException {
         // ignore auto generate bean name
@@ -65,11 +77,25 @@ public class DubboConfigDefaultPropertyValueBeanPostProcessor extends GenericBea
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param beanDefinition Bean定义
+     * @param beanType Bean类型
+     * @param beanName Bean名称
+     */
     @Override
     public void postProcessMergedBeanDefinition(RootBeanDefinition beanDefinition, Class<?> beanType, String beanName) {
         // DO NOTHING
     }
 
+    /**
+     * 相关处理委托给 {@code propertyDescriptor.getReadMethod}。
+     *
+     * @param bean Bean对象
+     * @param propertyName 属性名称
+     * @param beanName Bean名称
+     */
     protected void setPropertyIfAbsent(Object bean, String propertyName, String beanName) {
 
         Class<?> beanClass = getTargetClass(bean);
@@ -102,6 +128,8 @@ public class DubboConfigDefaultPropertyValueBeanPostProcessor extends GenericBea
     }
 
     /**
+     * 读取顺序。
+     *
      * @return Higher than {@link InitDestroyAnnotationBeanPostProcessor#getOrder()}
      * @see InitDestroyAnnotationBeanPostProcessor
      * @see CommonAnnotationBeanPostProcessor

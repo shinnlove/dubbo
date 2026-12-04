@@ -17,6 +17,10 @@
 package org.apache.dubbo.metadata;
 
 /**
+ * 服务元数据中的 {@code MetadataInfoV2}。
+ * 承接 {@code com.google.protobuf.GeneratedMessageV3} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ *
  * <pre>
  * Metadata information message.
  * </pre>
@@ -27,28 +31,50 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         implements
         // @@protoc_insertion_point(message_implements:org.apache.dubbo.metadata.MetadataInfoV2)
         MetadataInfoV2OrBuilder {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 0L;
 
     // Use MetadataInfoV2.newBuilder() to construct.
+    /**
+     * 将 {@code builder} 传给父类构造器。
+     *
+     * @param builder 构建器
+     */
     private MetadataInfoV2(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
         super(builder);
     }
 
+    /**
+     * 初始化 {@code MetadataInfoV2}。
+     */
     private MetadataInfoV2() {
         app_ = "";
         version_ = "";
     }
 
+    /**
+     * 新建并返回 {@code MetadataInfoV2}。
+     */
     @Override
     @SuppressWarnings({"unused"})
     protected Object newInstance(UnusedPrivateParameter unused) {
         return new MetadataInfoV2();
     }
 
+    /**
+     * 读取描述符。
+     *
+     * @return 描述符
+     */
     public static final com.google.protobuf.Descriptors.Descriptor getDescriptor() {
         return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_MetadataInfoV2_descriptor;
     }
 
+    /**
+     * 内部调用 {@link #internalGetServices}。
+     *
+     * @param number 数值
+     */
     @SuppressWarnings({"rawtypes"})
     @Override
     protected com.google.protobuf.MapField internalGetMapField(int number) {
@@ -68,16 +94,20 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int APP_FIELD_NUMBER = 1;
 
+    /** 应用。 */
     @SuppressWarnings("serial")
     private volatile Object app_ = "";
 
     /**
+     * 读取应用。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The application name.
      * </pre>
      *
      * <code>string app = 1;</code>
      * @return The app.
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getApp
      */
     @Override
     public String getApp() {
@@ -93,12 +123,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取应用字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The application name.
      * </pre>
      *
      * <code>string app = 1;</code>
      * @return The bytes for app.
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getAppBytes
      */
     @Override
     public com.google.protobuf.ByteString getAppBytes() {
@@ -114,16 +147,20 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int VERSION_FIELD_NUMBER = 2;
 
+    /** 版本。 */
     @SuppressWarnings("serial")
     private volatile Object version_ = "";
 
     /**
+     * 读取版本。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The application version.
      * </pre>
      *
      * <code>string version = 2;</code>
      * @return The version.
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getVersion
      */
     @Override
     public String getVersion() {
@@ -139,12 +176,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取版本字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The application version.
      * </pre>
      *
      * <code>string version = 2;</code>
      * @return The bytes for version.
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getVersionBytes
      */
     @Override
     public com.google.protobuf.ByteString getVersionBytes() {
@@ -160,7 +200,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int SERVICES_FIELD_NUMBER = 3;
 
+    /**
+     * 服务元数据中的 {@code ServicesDefaultEntryHolder}。
+     */
     private static final class ServicesDefaultEntryHolder {
+        /** 默认条目。 */
         static final com.google.protobuf.MapEntry<String, ServiceInfoV2> defaultEntry =
                 com.google.protobuf.MapEntry.<String, ServiceInfoV2>newDefaultInstance(
                         MetadataServiceV2OuterClass
@@ -171,9 +215,13 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
                         ServiceInfoV2.getDefaultInstance());
     }
 
+    /** 服务集合。保存 {@link #internalGetServices} 返回的值。 */
     @SuppressWarnings("serial")
     private com.google.protobuf.MapField<String, ServiceInfoV2> services_;
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.MapField.emptyMapField}。
+     */
     private com.google.protobuf.MapField<String, ServiceInfoV2> internalGetServices() {
         if (services_ == null) {
             return com.google.protobuf.MapField.emptyMapField(ServicesDefaultEntryHolder.defaultEntry);
@@ -181,16 +229,26 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return services_;
     }
 
+    /**
+     * 读取服务集合数量。结果取自 {@code internalGetServices().getMap().size()}。
+     *
+     * @return 服务集合数量
+     */
     public int getServicesCount() {
         return internalGetServices().getMap().size();
     }
 
     /**
+     * 检查是否包含服务集合。键为空时抛出 {@code NullPointerException}。
+     *
      * <pre>
      * A map of service information.
      * </pre>
      *
      * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+     *
+     * @param key 键
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#containsServices
      */
     @Override
     public boolean containsServices(String key) {
@@ -201,7 +259,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取服务集合。结果取自 {@code getServicesMap()}。
+     *
      * Use {@link #getServicesMap()} instead.
+     *
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServices
      */
     @Override
     @Deprecated
@@ -210,11 +272,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取服务集合映射表。结果取自 {@code internalGetServices().getMap()}。
+     *
      * <pre>
      * A map of service information.
      * </pre>
      *
      * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+     *
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServicesMap
      */
     @Override
     public java.util.Map<String, ServiceInfoV2> getServicesMap() {
@@ -222,11 +288,17 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetServices}。
+     *
      * <pre>
      * A map of service information.
      * </pre>
      *
      * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServicesOrDefault
      */
     @Override
     public /* nullable */ ServiceInfoV2 getServicesOrDefault(
@@ -241,11 +313,16 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetServices}。
+     *
      * <pre>
      * A map of service information.
      * </pre>
      *
      * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+     *
+     * @param key 键
+     * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServicesOrThrow
      */
     @Override
     public ServiceInfoV2 getServicesOrThrow(String key) {
@@ -259,8 +336,14 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return map.get(key);
     }
 
+    /** 由 {@link #isInitialized} 更新的状态。 */
     private byte memoizedIsInitialized = -1;
 
+    /**
+     * 判断初始化条件是否成立。{@code isInitialized == 1} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public final boolean isInitialized() {
         byte isInitialized = memoizedIsInitialized;
@@ -275,6 +358,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return true;
     }
 
+    /**
+     * 内部调用 {@link #internalGetServices}。
+     *
+     * @param output 输出
+     */
     @Override
     public void writeTo(com.google.protobuf.CodedOutputStream output) throws java.io.IOException {
         if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(app_)) {
@@ -288,6 +376,9 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         getUnknownFields().writeTo(output);
     }
 
+    /**
+     * {@code size != -1} 成立时返回 {@code size}。内部调用 {@link #internalGetServices}。
+     */
     @Override
     public int getSerializedSize() {
         int size = memoizedSize;
@@ -316,6 +407,12 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return size;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(final Object obj) {
         if (obj == this) {
@@ -341,6 +438,10 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return true;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * {@code memoizedHashCode != 0} 成立时返回 {@code memoizedHashCode}。
+     */
     @Override
     public int hashCode() {
         if (memoizedHashCode != 0) {
@@ -361,85 +462,168 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return hash;
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static MetadataInfoV2 parseFrom(java.nio.ByteBuffer data)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static MetadataInfoV2 parseFrom(
             java.nio.ByteBuffer data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static MetadataInfoV2 parseFrom(com.google.protobuf.ByteString data)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static MetadataInfoV2 parseFrom(
             com.google.protobuf.ByteString data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static MetadataInfoV2 parseFrom(byte[] data) throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static MetadataInfoV2 parseFrom(byte[] data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input)}。
+     *
+     * @param input 输入
+     */
     public static MetadataInfoV2 parseFrom(java.io.InputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static MetadataInfoV2 parseFrom(
             java.io.InputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException}。
+     *
+     * @param input 输入
+     */
     public static MetadataInfoV2 parseDelimitedFrom(java.io.InputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static MetadataInfoV2 parseDelimitedFrom(
             java.io.InputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input)}。
+     *
+     * @param input 输入
+     */
     public static MetadataInfoV2 parseFrom(com.google.protobuf.CodedInputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static MetadataInfoV2 parseFrom(
             com.google.protobuf.CodedInputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code newBuilder()}。
+     */
     @Override
     public Builder newBuilderForType() {
         return newBuilder();
     }
 
+    /**
+     * 新建构建器。结果取自 {@code DEFAULT_INSTANCE.toBuilder()}。
+     */
     public static Builder newBuilder() {
         return DEFAULT_INSTANCE.toBuilder();
     }
 
+    /**
+     * 新建构建器。结果取自 {@code DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype)}。
+     */
     public static Builder newBuilder(MetadataInfoV2 prototype) {
         return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
 
+    /**
+     * 转换为构建器。
+     */
     @Override
     public Builder toBuilder() {
         return this == DEFAULT_INSTANCE ? new Builder() : new Builder().mergeFrom(this);
     }
 
+    /**
+     * 返回路径中使用 {@code builder} 作为结果。
+     *
+     * @param parent 父级
+     */
     @Override
     protected Builder newBuilderForType(BuilderParent parent) {
         Builder builder = new Builder(parent);
@@ -447,6 +631,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 服务元数据中的构建器。承接 {@code com.google.protobuf.GeneratedMessageV3.Builder} 的约定。
+     *
      * <pre>
      * Metadata information message.
      * </pre>
@@ -457,10 +643,20 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             implements
             // @@protoc_insertion_point(builder_implements:org.apache.dubbo.metadata.MetadataInfoV2)
             MetadataInfoV2OrBuilder {
+        /**
+         * 读取描述符。
+         *
+         * @return 描述符
+         */
         public static final com.google.protobuf.Descriptors.Descriptor getDescriptor() {
             return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_MetadataInfoV2_descriptor;
         }
 
+        /**
+         * 内部调用 {@link #internalGetServices}。
+         *
+         * @param number 数值
+         */
         @SuppressWarnings({"rawtypes"})
         protected com.google.protobuf.MapField internalGetMapField(int number) {
             switch (number) {
@@ -471,6 +667,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * 内部调用 {@link #internalGetMutableServices}。
+         *
+         * @param number 数值
+         */
         @SuppressWarnings({"rawtypes"})
         protected com.google.protobuf.MapField internalGetMutableMapField(int number) {
             switch (number) {
@@ -491,10 +692,18 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         // Construct using org.apache.dubbo.metadata.MetadataInfoV2.newBuilder()
         private Builder() {}
 
+        /**
+         * 将 {@code parent} 传给父类构造器。
+         *
+         * @param parent 父级
+         */
         private Builder(BuilderParent parent) {
             super(parent);
         }
 
+        /**
+         * 内部调用 {@link #internalGetMutableServices}。
+         */
         @Override
         public Builder clear() {
             super.clear();
@@ -510,11 +719,17 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_MetadataInfoV2_descriptor;
         }
 
+        /**
+         * 结果取自 {@code MetadataInfoV2.getDefaultInstance()}。
+         */
         @Override
         public MetadataInfoV2 getDefaultInstanceForType() {
             return MetadataInfoV2.getDefaultInstance();
         }
 
+        /**
+         * 内部调用 {@link #buildPartial}。
+         */
         @Override
         public MetadataInfoV2 build() {
             MetadataInfoV2 result = buildPartial();
@@ -524,6 +739,9 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return result;
         }
 
+        /**
+         * 内部调用 {@link #buildPartial0}。
+         */
         @Override
         public MetadataInfoV2 buildPartial() {
             MetadataInfoV2 result = new MetadataInfoV2(this);
@@ -534,6 +752,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return result;
         }
 
+        /**
+         * 内部调用 {@link #internalGetServices}。
+         *
+         * @param result 结果
+         */
         private void buildPartial0(MetadataInfoV2 result) {
             int from_bitField0_ = bitField0_;
             if (((from_bitField0_ & 0x00000001) != 0)) {
@@ -548,37 +771,73 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * 建立此对象的副本。结果取自 {@code super.clone()}。
+         */
         @Override
         public Builder clone() {
             return super.clone();
         }
 
+        /**
+         * 设置字段。结果取自 {@code super.setField(field, value)}。
+         *
+         * @param field 字段
+         * @param value 值
+         */
         @Override
         public Builder setField(com.google.protobuf.Descriptors.FieldDescriptor field, Object value) {
             return super.setField(field, value);
         }
 
+        /**
+         * 清除字段。结果取自 {@code super.clearField(field)}。
+         *
+         * @param field 字段
+         */
         @Override
         public Builder clearField(com.google.protobuf.Descriptors.FieldDescriptor field) {
             return super.clearField(field);
         }
 
+        /**
+         * 结果取自 {@code super.clearOneof(oneof)}。
+         */
         @Override
         public Builder clearOneof(com.google.protobuf.Descriptors.OneofDescriptor oneof) {
             return super.clearOneof(oneof);
         }
 
+        /**
+         * 结果取自 {@code super.setRepeatedField(field, index, value)}。
+         *
+         * @param field 字段
+         * @param index 下标
+         * @param value 值
+         */
         @Override
         public Builder setRepeatedField(
                 com.google.protobuf.Descriptors.FieldDescriptor field, int index, Object value) {
             return super.setRepeatedField(field, index, value);
         }
 
+        /**
+         * 结果取自 {@code super.addRepeatedField(field, value)}。
+         *
+         * @param field 字段
+         * @param value 值
+         */
         @Override
         public Builder addRepeatedField(com.google.protobuf.Descriptors.FieldDescriptor field, Object value) {
             return super.addRepeatedField(field, value);
         }
 
+        /**
+         * {@code other instanceof MetadataInfoV2} 成立时返回 {@code mergeFrom((MetadataInfoV2) other)}。
+         * 相关处理委托给 {@code super.mergeFrom}。
+         *
+         * @param other 比较对象
+         */
         @Override
         public Builder mergeFrom(com.google.protobuf.Message other) {
             if (other instanceof MetadataInfoV2) {
@@ -589,6 +848,12 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * {@code other == MetadataInfoV2.getDefaultInstance()} 成立时返回 {@code this}。
+         * 内部调用 {@link #internalGetMutableServices}。
+         *
+         * @param other 比较对象
+         */
         public Builder mergeFrom(MetadataInfoV2 other) {
             if (other == MetadataInfoV2.getDefaultInstance()) {
                 return this;
@@ -610,11 +875,23 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /**
+         * 判断初始化条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public final boolean isInitialized() {
             return true;
         }
 
+        /**
+         * 扩展注册中心为空时抛出 {@code NullPointerException}。
+         * 内部调用 {@link #internalGetMutableServices}。
+         *
+         * @param input 输入
+         * @param extensionRegistry 扩展注册中心
+         */
         @Override
         public Builder mergeFrom(
                 com.google.protobuf.CodedInputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
@@ -665,11 +942,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 由 {@link #clear} 更新的状态。 */
         private int bitField0_;
 
+        /** 应用。由 {@link #clear} 更新的状态。 */
         private Object app_ = "";
 
         /**
+         * 读取应用。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The application name.
          * </pre>
@@ -690,6 +971,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取应用字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The application name.
          * </pre>
@@ -709,6 +992,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置应用。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The application name.
          * </pre>
@@ -728,6 +1013,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除应用。
+         *
          * <pre>
          * The application name.
          * </pre>
@@ -743,6 +1030,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置应用字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The application name.
          * </pre>
@@ -762,9 +1051,12 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 版本。由 {@link #clear} 更新的状态。 */
         private Object version_ = "";
 
         /**
+         * 读取版本。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The application version.
          * </pre>
@@ -785,6 +1077,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取版本字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The application version.
          * </pre>
@@ -804,6 +1098,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置版本。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The application version.
          * </pre>
@@ -823,6 +1119,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除版本。
+         *
          * <pre>
          * The application version.
          * </pre>
@@ -838,6 +1136,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置版本字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The application version.
          * </pre>
@@ -857,8 +1157,12 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 服务集合。保存 {@link #internalGetServices} 返回的值。 */
         private com.google.protobuf.MapField<String, ServiceInfoV2> services_;
 
+        /**
+         * 相关处理委托给 {@code com.google.protobuf.MapField.emptyMapField}。
+         */
         private com.google.protobuf.MapField<String, ServiceInfoV2> internalGetServices() {
             if (services_ == null) {
                 return com.google.protobuf.MapField.emptyMapField(ServicesDefaultEntryHolder.defaultEntry);
@@ -866,6 +1170,9 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return services_;
         }
 
+        /**
+         * 相关处理委托给 {@code com.google.protobuf.MapField.newMapField}。
+         */
         private com.google.protobuf.MapField<String, ServiceInfoV2> internalGetMutableServices() {
             if (services_ == null) {
                 services_ = com.google.protobuf.MapField.newMapField(ServicesDefaultEntryHolder.defaultEntry);
@@ -878,16 +1185,26 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return services_;
         }
 
+        /**
+         * 读取服务集合数量。结果取自 {@code internalGetServices().getMap().size()}。
+         *
+         * @return 服务集合数量
+         */
         public int getServicesCount() {
             return internalGetServices().getMap().size();
         }
 
         /**
+         * 检查是否包含服务集合。键为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @param key 键
+         * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#containsServices
          */
         @Override
         public boolean containsServices(String key) {
@@ -898,7 +1215,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取服务集合。结果取自 {@code getServicesMap()}。
+         *
          * Use {@link #getServicesMap()} instead.
+         *
+         * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServices
          */
         @Override
         @Deprecated
@@ -907,11 +1228,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取服务集合映射表。结果取自 {@code internalGetServices().getMap()}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServicesMap
          */
         @Override
         public java.util.Map<String, ServiceInfoV2> getServicesMap() {
@@ -919,11 +1244,17 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetServices}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @param key 键
+         * @param defaultValue 缺省值
+         * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServicesOrDefault
          */
         @Override
         public /* nullable */ ServiceInfoV2 getServicesOrDefault(
@@ -938,11 +1269,16 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetServices}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @param key 键
+         * @see org.apache.dubbo.metadata.MetadataInfoV2OrBuilder#getServicesOrThrow
          */
         @Override
         public ServiceInfoV2 getServicesOrThrow(String key) {
@@ -956,6 +1292,9 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return map.get(key);
         }
 
+        /**
+         * 清除服务集合。内部调用 {@link #internalGetMutableServices}。
+         */
         public Builder clearServices() {
             bitField0_ = (bitField0_ & ~0x00000004);
             internalGetMutableServices().getMutableMap().clear();
@@ -963,11 +1302,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 移除服务集合。键为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @param key 键
          */
         public Builder removeServices(String key) {
             if (key == null) {
@@ -978,6 +1321,8 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 内部调用 {@link #internalGetMutableServices}。
+         *
          * Use alternate mutation accessors instead.
          */
         @Deprecated
@@ -987,11 +1332,16 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 写入服务集合。键为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @param key 键
+         * @param value 值
          */
         public Builder putServices(String key, ServiceInfoV2 value) {
             if (key == null) {
@@ -1006,11 +1356,15 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 内部调用 {@link #internalGetMutableServices}。
+         *
          * <pre>
          * A map of service information.
          * </pre>
          *
          * <code>map&lt;string, .org.apache.dubbo.metadata.ServiceInfoV2&gt; services = 3;</code>
+         *
+         * @param values 多个值
          */
         public Builder putAllServices(java.util.Map<String, ServiceInfoV2> values) {
             internalGetMutableServices().getMutableMap().putAll(values);
@@ -1018,11 +1372,17 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /**
+         * 结果取自 {@code super.setUnknownFields(unknownFields)}。
+         */
         @Override
         public final Builder setUnknownFields(final com.google.protobuf.UnknownFieldSet unknownFields) {
             return super.setUnknownFields(unknownFields);
         }
 
+        /**
+         * 结果取自 {@code super.mergeUnknownFields(unknownFields)}。
+         */
         @Override
         public final Builder mergeUnknownFields(final com.google.protobuf.UnknownFieldSet unknownFields) {
             return super.mergeUnknownFields(unknownFields);
@@ -1038,6 +1398,11 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
         DEFAULT_INSTANCE = new MetadataInfoV2();
     }
 
+    /**
+     * 读取默认实例。
+     *
+     * @return 默认实例
+     */
     public static MetadataInfoV2 getDefaultInstance() {
         return DEFAULT_INSTANCE;
     }
@@ -1064,15 +1429,24 @@ public final class MetadataInfoV2 extends com.google.protobuf.GeneratedMessageV3
                 }
             };
 
+    /**
+     * 返回字段 {@code PARSER}。
+     */
     public static com.google.protobuf.Parser<MetadataInfoV2> parser() {
         return PARSER;
     }
 
+    /**
+     * 返回字段 {@code PARSER}。
+     */
     @Override
     public com.google.protobuf.Parser<MetadataInfoV2> getParserForType() {
         return PARSER;
     }
 
+    /**
+     * 读取默认实例。
+     */
     @Override
     public MetadataInfoV2 getDefaultInstanceForType() {
         return DEFAULT_INSTANCE;

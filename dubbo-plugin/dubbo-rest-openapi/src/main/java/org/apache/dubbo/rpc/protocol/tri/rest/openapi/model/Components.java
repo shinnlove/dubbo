@@ -22,20 +22,40 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code Components}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ */
 public final class Components extends Node<Components> {
 
+    /** {@code schemas}的索引，映射类型为 {@code Map<String, Schema>}。 */
     private Map<String, Schema> schemas;
+
+    /** {@code securitySchemes}的索引，映射类型为 {@code Map<String, SecurityScheme>}。 */
     private Map<String, SecurityScheme> securitySchemes;
 
+    /**
+     * 返回字段 {@code schemas}。
+     */
     public Map<String, Schema> getSchemas() {
         return schemas;
     }
 
+    /**
+     * 将 {@code schemas} 保存到字段 {@code schemas}。返回当前对象以便连续配置。
+     */
     public Components setSchemas(Map<String, Schema> schemas) {
         this.schemas = schemas;
         return this;
     }
 
+    /**
+     * 添加模式定义。通过 {@code schemas} 记录键值映射。
+     *
+     * @param name 名称
+     * @param schema 模式定义
+     */
     public Components addSchema(String name, Schema schema) {
         if (schemas == null) {
             schemas = new TreeMap<>();
@@ -44,6 +64,11 @@ public final class Components extends Node<Components> {
         return this;
     }
 
+    /**
+     * 移除模式定义。通过 {@code schemas} 移除相应条目。
+     *
+     * @param name 名称
+     */
     public Components removeSchema(String name) {
         if (schemas != null) {
             schemas.remove(name);
@@ -51,15 +76,26 @@ public final class Components extends Node<Components> {
         return this;
     }
 
+    /**
+     * 返回字段 {@code securitySchemes}。
+     */
     public Map<String, SecurityScheme> getSecuritySchemes() {
         return securitySchemes;
     }
 
+    /**
+     * 将 {@code securitySchemes} 保存到字段 {@code securitySchemes}。返回当前对象以便连续配置。
+     */
     public Components setSecuritySchemes(Map<String, SecurityScheme> securitySchemes) {
         this.securitySchemes = securitySchemes;
         return this;
     }
 
+    /**
+     * 通过 {@code securitySchemes} 记录键值映射。
+     *
+     * @param name 名称
+     */
     public Components addSecurityScheme(String name, SecurityScheme securityScheme) {
         if (securitySchemes == null) {
             securitySchemes = new LinkedHashMap<>();
@@ -68,6 +104,11 @@ public final class Components extends Node<Components> {
         return this;
     }
 
+    /**
+     * 通过 {@code securitySchemes} 移除相应条目。
+     *
+     * @param name 名称
+     */
     public Components removeSecurityScheme(String name) {
         if (securitySchemes != null) {
             securitySchemes.remove(name);
@@ -75,6 +116,11 @@ public final class Components extends Node<Components> {
         return this;
     }
 
+    /**
+     * 建立此对象的副本。相关处理委托给 {@code super.clone}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#clone()
+     */
     @Override
     public Components clone() {
         Components clone = super.clone();
@@ -83,6 +129,13 @@ public final class Components extends Node<Components> {
         return clone;
     }
 
+    /**
+     * 返回路径中使用 {@code node} 作为结果。
+     *
+     * @param node 节点
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#writeTo
+     */
     @Override
     public Map<String, Object> writeTo(Map<String, Object> node, Context context) {
         write(node, "schemas", schemas, context);

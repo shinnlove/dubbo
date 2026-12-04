@@ -31,8 +31,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 框架公共工具中的 {@code CompatibleTypeUtils}。
+ * 可从 {@code compatibleTypeConvert} 查看具体处理。
+ */
 public class CompatibleTypeUtils {
 
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd HH:mm:ss"}。 */
     private static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
 
     /**
@@ -43,6 +48,9 @@ public class CompatibleTypeUtils {
     private CompatibleTypeUtils() {}
 
     /**
+     * {@code value == null || type == null || type.isAssignableFrom(value.getClass())} 成立时返回 {@code value}。
+     * 相关处理委托给 {@code type.isAssignableFrom}。
+     *
      * Compatible type convert. Null value is allowed to pass in. If no conversion is needed, then the original value
      * will be returned.
      * <p>
@@ -52,6 +60,9 @@ public class CompatibleTypeUtils {
      * <li> byte, short, int, long -> byte, short, int, long
      * <li> float, double -> float, double
      * </ul>
+     *
+     * @param value 值
+     * @param type 类型
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object compatibleTypeConvert(Object value, Class<?> type) {

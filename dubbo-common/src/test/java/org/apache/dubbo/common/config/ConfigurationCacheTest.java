@@ -20,10 +20,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.ConfigurationCache} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ConfigurationCache}
  */
 class ConfigurationCacheTest {
 
+    /**
+     * 核对 {@code "v1"} 的结果，预期为 {@code value}。
+     */
     @Test
     void test() {
         ConfigurationCache configurationCache = new ConfigurationCache();

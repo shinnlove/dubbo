@@ -30,12 +30,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.extension.AdaptiveClassCodeGenerator} 的测试。
+ * 可从 {@code testGenerate} 查看测试输入和断言。
+ *
  * {@link AdaptiveClassCodeGenerator} Test
  *
  * @since 2.7.5
  */
 class AdaptiveClassCodeGeneratorTest {
 
+    /**
+     * 本用例执行 {@code content.contains}。同时涉及 {@code generator.generate}。
+     */
     @Test
     void testGenerate() throws IOException {
         AdaptiveClassCodeGenerator generator = new AdaptiveClassCodeGenerator(HasAdaptiveExt.class, "adaptive");

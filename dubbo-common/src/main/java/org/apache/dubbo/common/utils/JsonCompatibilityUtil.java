@@ -32,10 +32,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 框架公共工具中的 {@code JsonCompatibilityUtil}。
+ * 可从 {@code checkClassCompatibility} 查看具体处理。
+ */
 public class JsonCompatibilityUtil {
 
+    /** 记录 JsonCompatibilityUtil 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(JsonCompatibilityUtil.class);
 
+    /** 在 {@link #checkType} 中通过 {@code contains} 访问的 {@code Set}。 */
     private static final Set<String> unsupportedClasses = new HashSet<>(Arrays.asList(
             "java.util.Optional",
             "java.util.Calendar",
@@ -44,6 +50,8 @@ public class JsonCompatibilityUtil {
             "java.io.OutputStream"));
 
     /**
+     * 内部调用 {@link #checkMethodCompatibility}。
+     *
      * Determine whether a Class can be serialized by JSON.
      * @param clazz Incoming Class.
      * @return If a Class can be serialized by JSON, return true;
@@ -64,6 +72,8 @@ public class JsonCompatibilityUtil {
     }
 
     /**
+     * 其中检查类型的步骤交给 {@link #checkType}。
+     *
      * Determine whether a Method can be serialized by JSON.
      * @param method Incoming Method.
      * @return If a Method can be serialized by JSON, return true;
@@ -88,6 +98,8 @@ public class JsonCompatibilityUtil {
     }
 
     /**
+     * 内部调用 {@link #checkMethodCompatibility}。
+     *
      * Get unsupported methods.
      * @param clazz
      * @return If there are unsupported methods, return them by List;
@@ -108,6 +120,8 @@ public class JsonCompatibilityUtil {
     }
 
     /**
+     * 检查类型。{@code classType instanceof TypeVariable} 成立时返回 {@code true}。
+     *
      * Determine whether a Type can be serialized by JSON.
      * @param classType Incoming Type.
      * @return If a Type can be serialized by JSON, return true;

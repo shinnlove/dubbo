@@ -41,8 +41,14 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 
+/**
+ * {@code ApplicationConfig} 的测试。可从 {@code testName} 查看测试输入和断言。
+ */
 class ApplicationConfigTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void beforeEach() {
         DubboBootstrap.reset();
@@ -51,12 +57,19 @@ class ApplicationConfigTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code ApplicationConfig.appendParameters}。
+     * 同时涉及 {@code application.setName}。
+     */
     @Test
     void testName() {
         ApplicationConfig application = new ApplicationConfig();
@@ -73,6 +86,10 @@ class ApplicationConfigTest {
         assertThat(parameters, hasEntry(APPLICATION_KEY, "app2"));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationConfig.appendParameters}。
+     * 同时涉及 {@code application.setVersion}。
+     */
     @Test
     void testVersion() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -83,6 +100,9 @@ class ApplicationConfigTest {
         assertThat(parameters, hasEntry("application.version", "1.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code application.getOwner}。同时涉及 {@code application.setOwner}。
+     */
     @Test
     void testOwner() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -90,6 +110,10 @@ class ApplicationConfigTest {
         assertThat(application.getOwner(), equalTo("owner"));
     }
 
+    /**
+     * 本用例执行 {@code application.getOrganization}。
+     * 同时涉及 {@code application.setOrganization}。
+     */
     @Test
     void testOrganization() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -97,6 +121,10 @@ class ApplicationConfigTest {
         assertThat(application.getOrganization(), equalTo("org"));
     }
 
+    /**
+     * 本用例执行 {@code application.getArchitecture}。
+     * 同时涉及 {@code application.setArchitecture}。
+     */
     @Test
     void testArchitecture() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -104,6 +132,10 @@ class ApplicationConfigTest {
         assertThat(application.getArchitecture(), equalTo("arch"));
     }
 
+    /**
+     * 本用例执行 {@code application.getEnvironment}。
+     * 同时涉及 {@code application.setEnvironment}。
+     */
     @Test
     void testEnvironment1() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -115,6 +147,9 @@ class ApplicationConfigTest {
         assertThat(application.getEnvironment(), equalTo("product"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testEnvironment2() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -123,6 +158,10 @@ class ApplicationConfigTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code application.getRegistries}。
+     * 同时涉及 {@code application.setRegistry}。
+     */
     @Test
     void testRegistry() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -134,6 +173,9 @@ class ApplicationConfigTest {
         assertThat(application.getRegistries(), hasSize(1));
     }
 
+    /**
+     * 本用例执行 {@code application.getMonitor}。同时涉及 {@code application.setMonitor}。
+     */
     @Test
     void testMonitor() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -143,6 +185,9 @@ class ApplicationConfigTest {
         assertThat(application.getMonitor().getAddress(), equalTo("monitor-addr"));
     }
 
+    /**
+     * 本用例执行 {@code application.getLogger}。同时涉及 {@code application.setLogger}。
+     */
     @Test
     void testLogger() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -150,6 +195,9 @@ class ApplicationConfigTest {
         assertThat(application.getLogger(), equalTo("log4j2"));
     }
 
+    /**
+     * 本用例执行 {@code application.isDefault}。同时涉及 {@code application.setDefault}。
+     */
     @Test
     void testDefault() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -157,6 +205,10 @@ class ApplicationConfigTest {
         assertThat(application.isDefault(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationConfig.appendParameters}。
+     * 同时涉及 {@code application.setDumpDirectory}。
+     */
     @Test
     void testDumpDirectory() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -167,6 +219,10 @@ class ApplicationConfigTest {
         assertThat(parameters, hasEntry(DUMP_DIRECTORY, "/dump"));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationConfig.appendParameters}。
+     * 同时涉及 {@code application.setQosEnable}。
+     */
     @Test
     void testQosEnable() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -177,6 +233,9 @@ class ApplicationConfigTest {
         assertThat(parameters, hasEntry(QOS_ENABLE, "true"));
     }
 
+    /**
+     * 本用例执行 {@code application.getQosPort}。同时涉及 {@code application.setQosPort}。
+     */
     @Test
     void testQosPort() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -184,6 +243,10 @@ class ApplicationConfigTest {
         assertThat(application.getQosPort(), equalTo(8080));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationConfig.appendParameters}。
+     * 同时涉及 {@code application.setQosAcceptForeignIp}。
+     */
     @Test
     void testQosAcceptForeignIp() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -194,6 +257,10 @@ class ApplicationConfigTest {
         assertThat(parameters, hasEntry(ACCEPT_FOREIGN_IP, "true"));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationConfig.appendParameters}。
+     * 同时涉及 {@code application.setQosAcceptForeignIp}。
+     */
     @Test
     void testParameters() throws Exception {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -205,6 +272,9 @@ class ApplicationConfigTest {
         assertThat(parameters, hasEntry(ACCEPT_FOREIGN_IP, "true"));
     }
 
+    /**
+     * 核对 {@code urlParameters.get("tag3")} 的结果，预期为 {@code "value3"}。
+     */
     @Test
     void testAppendEnvironmentProperties() {
         ApplicationConfig application = new ApplicationConfig("app");
@@ -233,6 +303,9 @@ class ApplicationConfigTest {
         Assertions.assertEquals("value3", urlParameters.get("tag3"));
     }
 
+    /**
+     * 本用例执行 {@code metaData.size}。同时涉及 {@code config.getMetaData}。
+     */
     @Test
     void testMetaData() {
         ApplicationConfig config = new ApplicationConfig();
@@ -240,6 +313,9 @@ class ApplicationConfigTest {
         Assertions.assertEquals(0, metaData.size(), "Expect empty metadata but found: " + metaData);
     }
 
+    /**
+     * 核对 {@code applicationConfig.getVersion()} 的结果，预期为 {@code "1.2.3"}。
+     */
     @Test
     void testOverrideEmptyConfig() {
         String owner = "tom1";
@@ -257,6 +333,9 @@ class ApplicationConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code applicationConfig.getVersion()} 的结果，预期为 {@code "1.2.3"}。
+     */
     @Test
     void testOverrideConfigById() {
         String owner = "tom2";
@@ -277,6 +356,9 @@ class ApplicationConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code applicationConfig.getVersion()} 的结果，预期为 {@code "1.2.3"}。
+     */
     @Test
     void testOverrideConfigByName() {
         String owner = "tom3";
@@ -294,6 +376,9 @@ class ApplicationConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code applicationConfig.getVersion()} 的结果，预期为 {@code "1.2.3"}。
+     */
     @Test
     void testLoadConfig() {
         String owner = "tom4";
@@ -312,6 +397,9 @@ class ApplicationConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code applicationConfig.getName()} 的结果，预期为 {@code "demo-app"}。
+     */
     @Test
     void testOverrideConfigConvertCase() {
         SysProps.setProperty("dubbo.application.NAME", "demo-app");
@@ -331,6 +419,9 @@ class ApplicationConfigTest {
         DubboBootstrap.getInstance().destroy();
     }
 
+    /**
+     * 核对 {@code applicationConfig.getEnableFileCache()} 的结果，预期为 {@code Boolean.TRUE}。
+     */
     @Test
     void testDefaultValue() {
         SysProps.setProperty("dubbo.application.NAME", "demo-app");

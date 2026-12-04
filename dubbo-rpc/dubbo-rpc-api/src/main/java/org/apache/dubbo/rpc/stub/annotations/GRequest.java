@@ -22,9 +22,15 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * RPC 调用使用的注解。可通过 {@code value} 指定相应的元数据。
+ */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 public @interface GRequest {
+    /**
+     * 声明注解属性 {@code value}。缺省值为 {@code ""}。
+     */
     String value() default "";
 }

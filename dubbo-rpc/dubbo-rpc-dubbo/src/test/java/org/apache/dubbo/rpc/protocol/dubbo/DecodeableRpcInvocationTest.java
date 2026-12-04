@@ -47,10 +47,16 @@ import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 import static org.apache.dubbo.rpc.protocol.dubbo.DubboCodec.DUBBO_VERSION;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.DecodeableRpcInvocation} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link DecodeableRpcInvocation}
  */
 class DecodeableRpcInvocationTest {
 
+    /**
+     * 核对 {@code inv.getTargetServiceUniqueName()} 的结果，预期为 {@code decodeableRpcInvocation.getTargetServiceUniqueName()}。
+     */
     @Test
     void test() throws Exception {
         // Simulate the data called by the client(The called data is stored in invocation and written to the buffer)
@@ -105,6 +111,11 @@ class DecodeableRpcInvocationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 写入缓冲区。相关处理委托给 {@code out.writeUTF}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private ChannelBuffer writeBuffer(URL url, RpcInvocation inv, Byte proto) throws IOException {
         Serialization serialization = CodecSupport.getSerializationById(proto);
         ChannelBuffer buffer = ChannelBuffers.buffer(1024);

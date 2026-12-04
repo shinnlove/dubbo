@@ -27,10 +27,16 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Triple 协议调用中的 {@code Helper}。可从 {@code convertCookies} 查看具体处理。
+ */
 final class Helper {
 
     private Helper() {}
 
+    /**
+     * 内部调用 {@code convert}。
+     */
     static javax.servlet.http.Cookie[] convertCookies(Collection<HttpCookie> hCookies) {
         javax.servlet.http.Cookie[] cookies = new javax.servlet.http.Cookie[hCookies.size()];
         int i = 0;
@@ -40,6 +46,9 @@ final class Helper {
         return cookies;
     }
 
+    /**
+     * 相关处理委托给 {@code cookie.setDomain}。
+     */
     static javax.servlet.http.Cookie convert(HttpCookie hCookie) {
         javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie(hCookie.name(), hCookie.value());
         if (hCookie.domain() != null) {
@@ -52,6 +61,9 @@ final class Helper {
         return cookie;
     }
 
+    /**
+     * 相关处理委托给 {@code cookie.setDomain}。
+     */
     static HttpCookie convert(javax.servlet.http.Cookie sCookie) {
         HttpCookie cookie = new HttpCookie(sCookie.getName(), sCookie.getValue());
         cookie.setDomain(sCookie.getDomain());
@@ -62,10 +74,17 @@ final class Helper {
         return cookie;
     }
 
+    /**
+     * 新建并返回 {@code FileUploadPart}。
+     */
     public static FileUploadPart convert(FileUpload part) {
         return new FileUploadPart(part);
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(parts)} 成立时返回 {@code Collections.emptyList()}。
+     * 内部调用 {@code convert}。
+     */
     public static Collection<Part> convertParts(Collection<FileUpload> parts) {
         if (CollectionUtils.isEmpty(parts)) {
             return Collections.emptyList();

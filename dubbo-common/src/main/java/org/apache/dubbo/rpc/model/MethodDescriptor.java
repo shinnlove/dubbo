@@ -19,9 +19,14 @@ package org.apache.dubbo.rpc.model;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 
+/**
+ * 服务运行时模型的接口。调用方可通过 {@code getMethodName} 使用这一契约。
+ */
 public interface MethodDescriptor {
 
     /**
+     * 读取方法名。
+     *
      * Retrieves the method name.
      * <p>
      * In Protobuf scenarios, this name may start with an uppercase letter.
@@ -31,6 +36,8 @@ public interface MethodDescriptor {
     String getMethodName();
 
     /**
+     * 实现 {@code getJavaMethodName} 时返回 {@code String} 类型的结果。
+     *
      * Retrieves the Java method name.
      * <p>
      * In Protobuf scenarios, This name is typically converted to start with a lowercase letter for Java naming conventions.
@@ -39,38 +46,94 @@ public interface MethodDescriptor {
      */
     String getJavaMethodName();
 
+    /**
+     * 实现 {@code getParamDesc} 时返回 {@code String} 类型的结果。
+     */
     String getParamDesc();
 
     /**
+     * 实现 {@code getCompatibleParamSignatures} 时返回 {@code String[]} 类型的结果。
+     *
      * duplicate filed as paramDesc, but with different format.
      */
     String[] getCompatibleParamSignatures();
 
+    /**
+     * 实现 {@code getParameterClasses} 时返回 {@code Class<?>[]} 类型的结果。
+     *
+     * @return 对应的 Java 类型
+     */
     Class<?>[] getParameterClasses();
 
+    /**
+     * 实现 {@code getReturnClass} 时返回 {@code Class<?>} 类型的结果。
+     *
+     * @return 对应的 Java 类型
+     */
     Class<?> getReturnClass();
 
+    /**
+     * 读取返回类型集合。
+     *
+     * @return 返回类型集合
+     */
     Type[] getReturnTypes();
 
+    /**
+     * 实现 {@code getRpcType} 时返回 {@code RpcType} 类型的结果。
+     */
     RpcType getRpcType();
 
+    /**
+     * 判断泛化调用标记条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     boolean isGeneric();
 
     /**
+     * 读取方法。
+     *
      * Only available for ReflectionMethod
      *
      * @return method
      */
     Method getMethod();
 
+    /**
+     * 添加属性。
+     *
+     * @param key 键
+     * @param value 值
+     */
     void addAttribute(String key, Object value);
 
+    /**
+     * 读取属性。
+     *
+     * @param key 键
+     * @return 属性
+     */
     Object getAttribute(String key);
 
+    /**
+     * 读取实际值请求类型集合。
+     *
+     * @return 实际值请求类型集合
+     */
     Class<?>[] getActualRequestTypes();
 
+    /**
+     * 读取实际值响应类型。
+     *
+     * @return 实际值响应类型
+     */
     Class<?> getActualResponseType();
 
+    /**
+     * 服务运行时模型使用的枚举。
+     * 可选值包括 {@code UNARY}、{@code CLIENT_STREAM}、{@code SERVER_STREAM}、{@code BI_STREAM}。
+     */
     enum RpcType {
         UNARY,
         CLIENT_STREAM,

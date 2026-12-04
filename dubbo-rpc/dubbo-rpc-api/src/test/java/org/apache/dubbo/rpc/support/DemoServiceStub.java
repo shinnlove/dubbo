@@ -16,13 +16,23 @@
  */
 package org.apache.dubbo.rpc.support;
 
+/**
+ * 测试使用的 {@code DemoServiceStub}，以 {@link org.apache.dubbo.rpc.support.DemoServiceImpl} 作为协作契约。
+ */
 public class DemoServiceStub extends DemoServiceImpl {
+    /** 保存 {@link #getDemoService} 返回的值。 */
     private DemoService demoService;
 
+    /**
+     * 构造时保存{@code demoService}。
+     */
     public DemoServiceStub(DemoService demoService) {
         this.demoService = demoService;
     }
 
+    /**
+     * 返回字段 {@code demoService}。
+     */
     public DemoService getDemoService() {
         return demoService;
     }

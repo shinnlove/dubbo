@@ -20,12 +20,26 @@ import org.apache.dubbo.common.URL;
 
 import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.STANDARD_ROUTER_KEY;
 
+/**
+ * 服务网格路由规则中的 {@code StandardMeshRuleRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleRouter} 的约定。
+ */
 public class StandardMeshRuleRouter<T> extends MeshRuleRouter<T> {
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public StandardMeshRuleRouter(URL url) {
         super(url);
     }
 
+    /**
+     * 返回路径中使用 {@code STANDARD_ROUTER_KEY} 作为结果。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.mesh.util.MeshRuleListener#ruleSuffix
+     */
     @Override
     public String ruleSuffix() {
         return STANDARD_ROUTER_KEY;

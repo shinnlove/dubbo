@@ -33,6 +33,8 @@ import static org.apache.dubbo.common.utils.ClassUtils.resolveClass;
 import static org.apache.dubbo.common.utils.StringUtils.isEmpty;
 
 /**
+ * 框架公共工具中的解析器。处理入口为 {@code loadServiceAnnotationClasses}。
+ *
  * The resolver class for {@link Service @Service}
  *
  * @see Service
@@ -48,6 +50,9 @@ public class ServiceAnnotationResolver {
      */
     public static List<Class<? extends Annotation>> SERVICE_ANNOTATION_CLASSES = loadServiceAnnotationClasses();
 
+    /**
+     * 相关处理委托给 {@code Dubbo2CompactUtils.isEnabled}。
+     */
     private static List<Class<? extends Annotation>> loadServiceAnnotationClasses() {
         if (Dubbo2CompactUtils.isEnabled() && Dubbo2CompactUtils.isServiceClassLoaded()) {
             return unmodifiableList(asList(DubboService.class, Service.class, Dubbo2CompactUtils.getServiceClass()));
@@ -56,15 +61,28 @@ public class ServiceAnnotationResolver {
         }
     }
 
+    /** 服务注解。保存 {@code getServiceAnnotation} 返回的值。 */
     private final Annotation serviceAnnotation;
 
+    /** 服务接口类型。保存 {@link #getServiceType} 返回的值。 */
     private final Class<?> serviceType;
 
+    /**
+     * 构造时保存服务接口类型。
+     *
+     * @param serviceType 服务接口类型
+     */
     public ServiceAnnotationResolver(Class<?> serviceType) throws IllegalArgumentException {
         this.serviceType = serviceType;
         this.serviceAnnotation = getServiceAnnotation(serviceType);
     }
 
+    /**
+     * 读取服务注解。服务注解为空时抛出 {@code IllegalArgumentException}。
+     *
+     * @param serviceType 服务接口类型
+     * @return 服务注解
+     */
     private Annotation getServiceAnnotation(Class<?> serviceType) {
 
         Annotation serviceAnnotation = null;
@@ -86,6 +104,8 @@ public class ServiceAnnotationResolver {
     }
 
     /**
+     * 解析接口类名称。其中解析属性的步骤交给 {@link #resolveAttribute}。
+     *
      * Resolve the class name of interface
      *
      * @return if not found, return <code>null</code>
@@ -118,22 +138,43 @@ public class ServiceAnnotationResolver {
         return interfaceName;
     }
 
+    /**
+     * 解析版本。结果取自 {@code resolveAttribute("version")}。
+     */
     public String resolveVersion() {
         return resolveAttribute("version");
     }
 
+    /**
+     * 解析分组。结果取自 {@code resolveAttribute("group")}。
+     */
     public String resolveGroup() {
         return resolveAttribute("group");
     }
 
+    /**
+     * 解析属性。结果取自 {@code getAttribute(serviceAnnotation, attributeName)}。
+     *
+     * @param attributeName 属性名称
+     */
     private <T> T resolveAttribute(String attributeName) {
         return getAttribute(serviceAnnotation, attributeName);
     }
 
+    /**
+     * 读取服务注解。
+     *
+     * @return 服务注解
+     */
     public Annotation getServiceAnnotation() {
         return serviceAnnotation;
     }
 
+    /**
+     * 读取服务接口类型。
+     *
+     * @return 服务接口类型
+     */
     public Class<?> getServiceType() {
         return serviceType;
     }

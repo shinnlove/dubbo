@@ -28,11 +28,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 服务元数据中的 {@code ClassUtils}。可从 {@code getCodeSource} 查看具体处理。
+ *
  * 2015/1/27.
  */
 public final class ClassUtils {
 
     /**
+     * 读取代码来源。
+     * {@code protectionDomain == null || protectionDomain.getCodeSource() == null} 成立时返回 {@code null}。
+     *
      * Get the code source file or class path of the Class passed in.
      *
      * @param clazz
@@ -59,6 +64,8 @@ public final class ClassUtils {
     }
 
     /**
+     * 通过 {@code result} 追加条目。
+     *
      * Get all non-static fields of the Class passed in or its super classes.
      * <p>
      *
@@ -89,6 +96,8 @@ public final class ClassUtils {
     }
 
     /**
+     * 通过 {@code result} 追加条目。
+     *
      * Get all public, non-static methods of the Class passed in.
      * <p>
      *
@@ -108,6 +117,9 @@ public final class ClassUtils {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code parameterizedType.getOwnerType}。
+     */
     public static String getCanonicalNameForParameterizedType(ParameterizedType parameterizedType) {
         StringBuilder sb = new StringBuilder();
         Type ownerType = parameterizedType.getOwnerType();

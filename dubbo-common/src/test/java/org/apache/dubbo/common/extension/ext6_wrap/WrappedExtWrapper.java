@@ -18,5 +18,8 @@ package org.apache.dubbo.common.extension.ext6_wrap;
 
 public interface WrappedExtWrapper {
 
+    /**
+     * 测试服务的 {@code getOrigin} 契约。调用方接收 {@code WrappedExt} 类型的结果。
+     */
     WrappedExt getOrigin();
 }

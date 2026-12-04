@@ -18,21 +18,36 @@ package org.apache.dubbo.rpc.protocol.tri.support;
 
 import org.apache.dubbo.common.stream.StreamObserver;
 
+/**
+ * 测试使用的 {@code IGreeterImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.support.IGreeter} 作为协作契约。
+ */
 public class IGreeterImpl implements IGreeter {
 
+    /** 保存 {@link #bidirectionalStream} 返回的值。 */
     private StreamObserver<String> mockStreamObserver;
 
+    /**
+     * 返回路径中使用 {@code request} 作为结果。
+     *
+     * @param request 请求
+     */
     @Override
     public String echo(String request) {
         return request;
     }
 
+    /**
+     * 相关处理委托给 {@code observer.onNext}。
+     */
     @Override
     public void serverStream(String str, StreamObserver<String> observer) {
         observer.onNext(str);
         observer.onCompleted();
     }
 
+    /**
+     * 返回路径中使用 {@code mockStreamObserver} 作为结果。
+     */
     @Override
     public StreamObserver<String> bidirectionalStream(StreamObserver<String> observer) {
         mockStreamObserver = new MockStreamObserver() {
@@ -52,6 +67,9 @@ public class IGreeterImpl implements IGreeter {
         return mockStreamObserver; // This will serve as the server's outboundMessageSubscriber
     }
 
+    /**
+     * 返回字段 {@code mockStreamObserver}。
+     */
     public StreamObserver<String> getMockStreamObserver() {
         return mockStreamObserver;
     }

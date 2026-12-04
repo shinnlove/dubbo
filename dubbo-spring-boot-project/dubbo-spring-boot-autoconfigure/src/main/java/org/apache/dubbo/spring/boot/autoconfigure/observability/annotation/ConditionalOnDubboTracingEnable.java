@@ -28,6 +28,8 @@ import java.lang.annotation.Target;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
+ * Spring Boot 集成使用的注解。作为标记附着在声明上。
+ *
  * Checks whether tracing is enabled.
  * It matches if the value of the {@code dubbo.tracing.enabled} property is {@code true} or if it
  * is not configured.

@@ -16,10 +16,22 @@
  */
 package org.apache.dubbo.remoting.http12.message;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code mediaType} 使用这一契约。
+ */
 public interface CodecMediaType {
 
+    /**
+     * 实现 {@code mediaType} 时返回 {@code MediaType} 类型的结果。
+     */
     MediaType mediaType();
 
+    /**
+     * 检查当前状态。判定条件为 {@code mediaType.startsWith(mediaType().getName())}。
+     *
+     * @param mediaType 媒体类型
+     * @return 条件是否成立
+     */
     default boolean supports(String mediaType) {
         return mediaType.startsWith(mediaType().getName());
     }

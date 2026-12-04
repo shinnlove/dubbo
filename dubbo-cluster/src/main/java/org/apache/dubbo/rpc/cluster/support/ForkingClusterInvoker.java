@@ -44,6 +44,10 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.DEFAULT_FORKS;
 
 /**
+ * 集群调用与容错中的 {@code ForkingClusterInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * NOTICE! This implementation does not work well with async call.
  * <p>
  * Invoke a specific number of invokers concurrently, usually used for demanding real-time operations, but need to waste more service resources.
@@ -53,11 +57,18 @@ import static org.apache.dubbo.rpc.cluster.Constants.DEFAULT_FORKS;
 public class ForkingClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
     /**
+     * 执行器。
+     *
      * Use {@link NamedInternalThreadFactory} to produce {@link org.apache.dubbo.common.threadlocal.InternalThread}
      * which with the use of {@link org.apache.dubbo.common.threadlocal.InternalThreadLocal} in {@link RpcContext}.
      */
     private final ExecutorService executor;
 
+    /**
+     * 使用调用目录 创建 {@code ForkingClusterInvoker}。
+     *
+     * @param directory 调用目录
+     */
     public ForkingClusterInvoker(Directory<T> directory) {
         super(directory);
         executor = directory
@@ -68,6 +79,14 @@ public class ForkingClusterInvoker<T> extends AbstractClusterInvoker<T> {
                 .getSharedExecutor();
     }
 
+    /**
+     * 通过 {@code selected} 追加条目。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Result doInvoke(final Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)

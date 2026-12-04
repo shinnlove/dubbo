@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.deploy;
 
 /**
+ * 部署事件使用的状态值。对于模块启动，STARTED 位于统一注册之前，COMPLETION 在注册与引用检查之后。失败和关闭各有独立通知。
+ *
  * Deploy state enum
  */
 public enum DeployState {

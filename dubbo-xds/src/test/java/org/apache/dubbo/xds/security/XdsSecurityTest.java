@@ -97,13 +97,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code XdsSecurity} 的测试。
+ * 可从 {@code trustRequiresBothTrustedChainAndMatchingSan} 查看测试输入和断言。
+ */
 class XdsSecurityTest {
     private static final String PRINCIPAL = "spiffe://cluster.local/ns/test/sa/provider";
+
+    /** 测试中创建并持有的 {@code AtomicLong} 实例。 */
     private static final AtomicLong SERIAL = new AtomicLong(1);
 
+    /** 测试使用的调用目录。 */
     @TempDir
     Path directory;
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void trustRequiresBothTrustedChainAndMatchingSan() throws Exception {
         Authority ca = new Authority();
@@ -121,6 +131,9 @@ class XdsSecurityTest {
         assertThrows(IllegalArgumentException.class, () -> new XdsTrustManager(new byte[0], validation));
     }
 
+    /**
+     * 验证{@code files.current()} 与 {@code rotated} 引用同一对象。
+     */
     @Test
     void certificateRotationRetainsCoherentSnapshotAndNormalizesAgentKey() throws Exception {
         Authority ca = new Authority();
@@ -145,6 +158,9 @@ class XdsSecurityTest {
         assertSame(rotated, files.current());
     }
 
+    /**
+     * 核对 {@code interrupted.getLastRefreshError()} 的结果，预期为 {@code "NoSuchFileException"}。
+     */
     @Test
     void certificateInspectionKeepsAcceptedValidityAndClearsRecoveredRefreshErrors() throws Exception {
         Authority ca = new Authority();
@@ -180,6 +196,9 @@ class XdsSecurityTest {
         assertEquals("NoSuchFileException", interrupted.getLastRefreshError());
     }
 
+    /**
+     * 本例涉及 {@code ready.await}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void runtimeCertificateInspectionDoesNotLoadFilesAndSharedOwnersObserveRecovery() throws Exception {
         BootstrapInfo bootstrap = bootstrap("900s");
@@ -218,6 +237,9 @@ class XdsSecurityTest {
         }
     }
 
+    /**
+     * 验证 {@code files.inspect().getLastRefreshError()} 为空。
+     */
     @Test
     void expiredAcceptedIdentityRemainsObservableButCannotBeUsed() throws Exception {
         Authority ca = new Authority();
@@ -247,6 +269,9 @@ class XdsSecurityTest {
         assertNull(files.inspect().getLastRefreshError());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void rejectsConflictingProvidersAndUnknownSecurityRestrictions() throws Exception {
         BootstrapInfo bootstrap = bootstrap();
@@ -285,6 +310,9 @@ class XdsSecurityTest {
         assertThrows(IllegalArgumentException.class, () -> TlsPolicy.client(cluster(ct), bootstrap));
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void realMutualTlsHandshakeRejectsWrongSanAndMissingClientIdentity() throws Exception {
         Authority ca = new Authority();
@@ -313,6 +341,9 @@ class XdsSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void agentIntermediateChainWithAppendedRootsBuildsNativeTls() throws Exception {
         Authority root = new Authority();
@@ -355,6 +386,9 @@ class XdsSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 本例涉及 {@code XdsRuntimePool.acquire}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void appendedUnrelatedWorkloadCertificateIsNotAnIdentityChain() throws Exception {
         Authority root = new Authority();
@@ -373,6 +407,9 @@ class XdsSecurityTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code retired.identity}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void retiredRootAppendedToIdentityDoesNotRestoreTrust() throws Exception {
         Authority root = new Authority();
@@ -411,12 +448,19 @@ class XdsSecurityTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code output.write}。
+     */
     private static byte[] concatenate(byte[]... certificates) throws Exception {
         StringWriter output = new StringWriter();
         for (byte[] certificate : certificates) output.write(new String(certificate, StandardCharsets.US_ASCII));
         return output.toString().getBytes(StandardCharsets.US_ASCII);
     }
 
+    /**
+     * 本用例执行 {@code manager.getConsumerConnectionConfig}。
+     * 同时涉及 {@code ca.identity}。
+     */
     @Test
     void nativeCertProviderBuildsTlsAndSeparatesPoliciesAtTheSameSocket() throws Exception {
         Authority ca = new Authority();
@@ -451,6 +495,9 @@ class XdsSecurityTest {
         }
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void sharedRuntimeNotifiesOnlyAfterAValidCertificateRotation() throws Exception {
         Authority ca = new Authority();
@@ -482,6 +529,9 @@ class XdsSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void independentRootRolloverSupportsOverlapAndRejectsRetiredPeers() throws Exception {
         Authority oldAuthority = new Authority();
@@ -549,6 +599,11 @@ class XdsSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     *
+     * @param previous 上一个
+     */
     private static void awaitEpoch(XdsRuntimePool.Lease lease, long previous) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (lease.getSecurity().getEpoch() <= previous && System.nanoTime() < deadline) {
@@ -557,6 +612,9 @@ class XdsSecurityTest {
         assertTrue(lease.getSecurity().getEpoch() > previous, "Certificate update did not notify the shared runtime");
     }
 
+    /**
+     * 本例涉及 {@code ready.await}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void missingAgentFilesRecoverWithoutWaitingForTheNormalRefreshInterval() throws Exception {
         Authority ca = new Authority();
@@ -573,6 +631,13 @@ class XdsSecurityTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code url.putAttribute}。
+     *
+     * @param cluster 集群
+     * @param framework 框架
+     * @return 本次操作得到的 URL
+     */
     private static URL clientUrl(XdsRuntimePool.Lease lease, Cluster cluster, FrameworkModel framework) {
         Snapshot snapshot = mock(Snapshot.class);
         when(snapshot.getClusters()).thenReturn(Collections.singletonMap(cluster.getName(), cluster));
@@ -592,6 +657,13 @@ class XdsSecurityTest {
         return NativeTlsAdapter.decorate(url);
     }
 
+    /**
+     * 执行期间关闭 {@code connection}。
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @return 条件是否成立
+     */
     private static boolean handshake(SslContext server, NativeCertificate client, boolean identity) throws Exception {
         SslContextBuilder builder = SslContextBuilder.forClient()
                 .protocols("TLSv1.2")
@@ -652,10 +724,18 @@ class XdsSecurityTest {
         }
     }
 
+    /**
+     * 结果取自 {@code bootstrap("0.1s")}。
+     */
     private BootstrapInfo bootstrap() throws Exception {
         return bootstrap("0.1s");
     }
 
+    /**
+     * 相关处理委托给 {@code Bootstrapper.parse}。
+     *
+     * @param interval 间隔
+     */
     private BootstrapInfo bootstrap(String interval) throws Exception {
         return Bootstrapper.parse(
                 "{\"xds_servers\":[{\"server_uri\":\"127.0.0.1:1\",\"channel_creds\":[{\"type\":\"insecure\"}],\"server_features\":[\"xds_v3\"]}],"
@@ -666,18 +746,27 @@ class XdsSecurityTest {
                         + "\",\"refresh_interval\":\"" + interval + "\"}}}}");
     }
 
+    /**
+     * 内部调用 {@link #pem}。
+     */
     private void writeIdentity(Identity identity, Authority ca) throws Exception {
         Files.write(directory.resolve("cert.pem"), pem(identity.certificate));
         Files.write(directory.resolve("key.pem"), pem(identity.keys.getPrivate()));
         Files.write(directory.resolve("root.pem"), pem(ca.certificate));
     }
 
+    /**
+     * 相关处理委托给 {@code CertificateValidationContext.newBuilder}。
+     */
     private static CertificateValidationContext validation(String principal) {
         return CertificateValidationContext.newBuilder()
                 .addMatchSubjectAltNames(StringMatcher.newBuilder().setExact(principal))
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #validation}。
+     */
     static CommonTlsContext common(String principal) {
         CertificateProviderPluginInstance identity = CertificateProviderPluginInstance.newBuilder()
                 .setInstanceName("default")
@@ -702,6 +791,11 @@ class XdsSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code Cluster.newBuilder}。
+     *
+     * @param context 上下文
+     */
     static Cluster cluster(CommonTlsContext context) {
         return Cluster.newBuilder()
                 .setName("outbound|7070||echo.test.svc.cluster.local")
@@ -714,6 +808,11 @@ class XdsSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code writer.writeObject}。
+     *
+     * @param value 值
+     */
     static byte[] pem(Object value) throws Exception {
         StringWriter output = new StringWriter();
         try (JcaPEMWriter writer = new JcaPEMWriter(output)) {
@@ -722,6 +821,9 @@ class XdsSecurityTest {
         return output.toString().getBytes(StandardCharsets.US_ASCII);
     }
 
+    /**
+     * 相关处理委托给 {@code KeyPairGenerator.getInstance}。
+     */
     private static KeyPair keyPair() throws Exception {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(2048);
@@ -729,9 +831,16 @@ class XdsSecurityTest {
     }
 
     static final class Identity {
+        /** 测试使用的键集合。 */
         final KeyPair keys;
+
         final X509Certificate certificate;
 
+        /**
+         * 构造时保存键集合、{@code certificate}。
+         *
+         * @param keys 键集合
+         */
         Identity(KeyPair keys, X509Certificate certificate) {
             this.keys = keys;
             this.certificate = certificate;
@@ -739,14 +848,26 @@ class XdsSecurityTest {
     }
 
     static final class Authority {
+        /** 测试使用的键集合。 */
         final KeyPair keys = keyPair();
+
+        /** 测试中创建并持有的 {@code X500Name} 实例。 */
         final X500Name name = new X500Name("CN=xds-test-root-" + SERIAL.getAndIncrement());
+
         final X509Certificate certificate;
 
+        /**
+         * 沿用本类的构造流程，以 {@code null} 作为委托参数。
+         */
         Authority() throws Exception {
             this(null);
         }
 
+        /**
+         * 使用父级 创建 {@code Authority}。
+         *
+         * @param parent 父级
+         */
         Authority(Authority parent) throws Exception {
             JcaX509v3CertificateBuilder builder = builder(parent == null ? name : parent.name, name, keys);
             builder.addExtension(
@@ -757,11 +878,17 @@ class XdsSecurityTest {
             certificate = parent == null ? sign(builder) : parent.sign(builder);
         }
 
+        /**
+         * 返回路径中使用 {@code identity(principal, now - 60_000, now + 3_600_000)} 作为结果。
+         */
         Identity identity(String principal) throws Exception {
             long now = System.currentTimeMillis();
             return identity(principal, now - 60_000, now + 3_600_000);
         }
 
+        /**
+         * 内部调用 {@link #sign}。
+         */
         Identity identity(String principal, long notBefore, long notAfter) throws Exception {
             KeyPair leaf = keyPair();
             JcaX509v3CertificateBuilder builder = new JcaX509v3CertificateBuilder(
@@ -784,12 +911,20 @@ class XdsSecurityTest {
             return new Identity(leaf, sign(builder));
         }
 
+        /**
+         * 相关处理委托给 {@code builder.build}。
+         *
+         * @param builder 构建器
+         */
         private X509Certificate sign(JcaX509v3CertificateBuilder builder) throws Exception {
             return new JcaX509CertificateConverter()
                     .getCertificate(
                             builder.build(new JcaContentSignerBuilder("SHA256withRSA").build(keys.getPrivate())));
         }
 
+        /**
+         * 相关处理委托给 {@code BigInteger.valueOf}。
+         */
         private static JcaX509v3CertificateBuilder builder(X500Name issuer, X500Name subject, KeyPair pair) {
             long now = System.currentTimeMillis();
             return new JcaX509v3CertificateBuilder(

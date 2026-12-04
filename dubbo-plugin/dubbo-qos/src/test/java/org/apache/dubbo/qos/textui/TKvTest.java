@@ -21,7 +21,13 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 
+/**
+ * {@link org.apache.dubbo.qos.textui.TKv} 的测试。可从 {@code test1} 查看测试输入和断言。
+ */
 class TKvTest {
+    /**
+     * 本用例执行 {@code tTable.rendering}。同时涉及 {@code tKv.add}。
+     */
     @Test
     void test1() {
         TKv tKv = new TKv(
@@ -45,6 +51,9 @@ class TKvTest {
         assertThat(table, containsString("|KEY-3"));
     }
 
+    /**
+     * 本用例执行 {@code tKv.rendering}。同时涉及 {@code tKv.add}。
+     */
     @Test
     void test2() throws Exception {
         TKv tKv = new TKv();

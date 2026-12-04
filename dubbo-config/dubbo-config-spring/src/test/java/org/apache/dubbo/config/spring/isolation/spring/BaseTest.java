@@ -35,6 +35,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 
+/**
+ * {@code Base} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 public abstract class BaseTest {
 
     protected ServiceConfig serviceConfig1;
@@ -46,6 +49,12 @@ public abstract class BaseTest {
         test();
     }
 
+    /**
+     * 内部调用 {@link #rpcInvoke}。
+     *
+     * @param providerContext 提供者上下文
+     * @param consumerContext 消费者上下文
+     */
     protected void assertExecutor(ApplicationContext providerContext, ApplicationContext consumerContext) {
 
         // find configured "executor-demo-service" executor
@@ -92,6 +101,9 @@ public abstract class BaseTest {
         Assertions.assertEquals(threadNum3.get(), 201);
     }
 
+    /**
+     * 相关处理委托给 {@code demoServiceV1.sayName}。
+     */
     private void rpcInvoke(DemoService demoServiceV1, HelloService helloServiceV2, HelloService helloServiceV3) {
         for (int i = 0; i < 250; i++) {
             demoServiceV1.sayName("name");

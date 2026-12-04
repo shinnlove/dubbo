@@ -33,15 +33,31 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/**
+ * 测试使用的 {@code SimpleRegistryService}，以 {@link org.apache.dubbo.config.spring.AbstractRegistryService} 作为协作契约。
+ */
 public class SimpleRegistryService extends AbstractRegistryService {
 
+    /** 记录 SimpleRegistryService 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(SimpleRegistryService.class);
+
+    /** 测试使用的远端已注册。 */
     private final ConcurrentMap<String, ConcurrentMap<String, URL>> remoteRegistered =
             new ConcurrentHashMap<String, ConcurrentMap<String, URL>>();
+
+    /** 测试使用的远端监听器集合。 */
     private final ConcurrentMap<String, ConcurrentMap<String, NotifyListener>> remoteListeners =
             new ConcurrentHashMap<String, ConcurrentMap<String, NotifyListener>>();
+
+    /** 由 {@link #setRegistries} 更新，{@link #getRegistries} 读取。 */
     private List<String> registries;
 
+    /**
+     * 通过 {@code super} 登记目标。
+     *
+     * @param service 服务
+     * @param url 描述本次注册或订阅对象的 URL
+     */
     @Override
     public void register(String service, URL url) {
         super.register(service, url);
@@ -52,6 +68,12 @@ public class SimpleRegistryService extends AbstractRegistryService {
         notify(service, getRegistered().get(service));
     }
 
+    /**
+     * 相关处理委托给 {@code super.unregister}。
+     *
+     * @param service 服务
+     * @param url 描述本次注册或订阅对象的 URL
+     */
     @Override
     public void unregister(String service, URL url) {
         super.unregister(service, url);
@@ -63,6 +85,13 @@ public class SimpleRegistryService extends AbstractRegistryService {
         notify(service, getRegistered().get(service));
     }
 
+    /**
+     * 内部调用 {@link #register}。
+     *
+     * @param service 服务
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     */
     @Override
     public void subscribe(String service, URL url, NotifyListener listener) {
         String client = RpcContext.getServiceContext().getRemoteAddressString();
@@ -97,6 +126,13 @@ public class SimpleRegistryService extends AbstractRegistryService {
         }
     }
 
+    /**
+     * 通过 {@code listeners} 移除相应条目。
+     *
+     * @param service 服务
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     */
     @Override
     public void unsubscribe(String service, URL url, NotifyListener listener) {
         super.unsubscribe(service, url, listener);
@@ -111,6 +147,9 @@ public class SimpleRegistryService extends AbstractRegistryService {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code super.unregister}。
+     */
     public void disconnect() {
         String client = RpcContext.getServiceContext().getRemoteAddressString();
         if (logger.isInfoEnabled()) {
@@ -139,10 +178,16 @@ public class SimpleRegistryService extends AbstractRegistryService {
         }
     }
 
+    /**
+     * 返回字段 {@code registries}。
+     */
     public List<String> getRegistries() {
         return registries;
     }
 
+    /**
+     * 将 {@code registries} 保存到字段 {@code registries}。
+     */
     public void setRegistries(List<String> registries) {
         this.registries = registries;
     }

@@ -25,55 +25,113 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code PathItem}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ */
 public final class PathItem extends Node<PathItem> {
 
+    /** 业务实现的引用。由 {@link #setRef} 更新，{@link #getRef} 读取。 */
     private String ref;
+
+    /** 由 {@link #setSummary} 更新，{@link #getSummary} 读取。 */
     private String summary;
+
+    /** 描述。由 {@link #setDescription} 更新，{@link #getDescription} 读取。 */
     private String description;
+
+    /** {@code operations}的索引，映射类型为 {@code Map<HttpMethods, Operation>}。 */
     private Map<HttpMethods, Operation> operations;
+
+    /** 由 {@link #setServers} 更新，{@link #getServers} 读取。 */
     private List<Server> servers;
+
+    /** 参数集合。由 {@link #setParameters} 更新，{@link #getParameters} 读取。 */
     private List<Parameter> parameters;
 
+    /**
+     * 读取业务实现的引用。
+     *
+     * @return 业务实现的引用
+     */
     public String getRef() {
         return ref;
     }
 
+    /**
+     * 设置业务实现的引用。返回当前对象以便连续配置。
+     *
+     * @param ref 业务实现的引用
+     */
     public PathItem setRef(String ref) {
         this.ref = ref;
         return this;
     }
 
+    /**
+     * 返回字段 {@code summary}。
+     */
     public String getSummary() {
         return summary;
     }
 
+    /**
+     * 将 {@code summary} 保存到字段 {@code summary}。返回当前对象以便连续配置。
+     */
     public PathItem setSummary(String summary) {
         this.summary = summary;
         return this;
     }
 
+    /**
+     * 读取描述。
+     *
+     * @return 描述
+     */
     public String getDescription() {
         return description;
     }
 
+    /**
+     * 设置描述。返回当前对象以便连续配置。
+     *
+     * @param description 描述
+     */
     public PathItem setDescription(String description) {
         this.description = description;
         return this;
     }
 
+    /**
+     * 返回字段 {@code operations}。
+     */
     public Map<HttpMethods, Operation> getOperations() {
         return operations;
     }
 
+    /**
+     * 返回路径中使用 {@code operations == null ? null : operations.get(method)} 作为结果。
+     *
+     * @param method 方法
+     */
     public Operation getOperation(HttpMethods method) {
         return operations == null ? null : operations.get(method);
     }
 
+    /**
+     * 将 {@code operations} 保存到字段 {@code operations}。返回当前对象以便连续配置。
+     */
     public PathItem setOperations(Map<HttpMethods, Operation> operations) {
         this.operations = operations;
         return this;
     }
 
+    /**
+     * 通过 {@code operations} 记录键值映射。
+     *
+     * @param method 方法
+     */
     public PathItem addOperation(HttpMethods method, Operation operation) {
         if (operations == null) {
             operations = new LinkedHashMap<>();
@@ -82,6 +140,11 @@ public final class PathItem extends Node<PathItem> {
         return this;
     }
 
+    /**
+     * 通过 {@code operations} 移除相应条目。
+     *
+     * @param method 方法
+     */
     public PathItem removeOperation(HttpMethods method) {
         if (operations != null) {
             operations.remove(method);
@@ -89,15 +152,26 @@ public final class PathItem extends Node<PathItem> {
         return this;
     }
 
+    /**
+     * 返回字段 {@code servers}。
+     */
     public List<Server> getServers() {
         return servers;
     }
 
+    /**
+     * 将 {@code servers} 保存到字段 {@code servers}。返回当前对象以便连续配置。
+     */
     public PathItem setServers(List<Server> servers) {
         this.servers = servers;
         return this;
     }
 
+    /**
+     * 添加服务端。通过 {@code servers} 追加条目。
+     *
+     * @param server 服务端
+     */
     public PathItem addServer(Server server) {
         if (servers == null) {
             servers = new ArrayList<>();
@@ -106,6 +180,11 @@ public final class PathItem extends Node<PathItem> {
         return this;
     }
 
+    /**
+     * 移除服务端。通过 {@code servers} 移除相应条目。
+     *
+     * @param server 服务端
+     */
     public PathItem removeServer(Server server) {
         if (servers != null) {
             servers.remove(server);
@@ -113,15 +192,30 @@ public final class PathItem extends Node<PathItem> {
         return this;
     }
 
+    /**
+     * 读取参数集合。
+     *
+     * @return 参数集合
+     */
     public List<Parameter> getParameters() {
         return parameters;
     }
 
+    /**
+     * 设置参数集合。返回当前对象以便连续配置。
+     *
+     * @param parameters 参数集合
+     */
     public PathItem setParameters(List<Parameter> parameters) {
         this.parameters = parameters;
         return this;
     }
 
+    /**
+     * 添加参数。通过 {@code thisParameters} 追加条目。
+     *
+     * @param parameter 参数
+     */
     public PathItem addParameter(Parameter parameter) {
         List<Parameter> thisParameters = parameters;
         if (thisParameters == null) {
@@ -138,6 +232,11 @@ public final class PathItem extends Node<PathItem> {
         return this;
     }
 
+    /**
+     * 移除参数。通过 {@code parameters} 移除相应条目。
+     *
+     * @param parameter 参数
+     */
     public PathItem removeParameter(Parameter parameter) {
         if (parameters != null) {
             parameters.remove(parameter);
@@ -145,6 +244,11 @@ public final class PathItem extends Node<PathItem> {
         return this;
     }
 
+    /**
+     * 建立此对象的副本。相关处理委托给 {@code super.clone}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#clone()
+     */
     @Override
     public PathItem clone() {
         PathItem clone = super.clone();
@@ -154,6 +258,13 @@ public final class PathItem extends Node<PathItem> {
         return clone;
     }
 
+    /**
+     * 相关处理委托给 {@code Helper.pathToRef}。
+     *
+     * @param node 节点
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#writeTo
+     */
     @Override
     public Map<String, Object> writeTo(Map<String, Object> node, Context context) {
         if (ref != null) {

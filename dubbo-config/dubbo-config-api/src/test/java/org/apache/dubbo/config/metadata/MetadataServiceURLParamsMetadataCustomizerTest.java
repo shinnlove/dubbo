@@ -46,28 +46,47 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMESTAMP_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataUtils.METADATA_SERVICE_URL_PARAMS_PROPERTY_NAME;
 
+/**
+ * {@link org.apache.dubbo.config.metadata.MetadataServiceURLParamsMetadataCustomizer} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MetadataServiceURLParamsMetadataCustomizerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     public DefaultServiceInstance instance;
+
+    /** 测试使用的元数据服务URL。 */
     private URL metadataServiceURL = URL.valueOf(
             "dubbo://10.225.12.124:2002/org.apache.dubbo.metadata.MetadataService"
                     + "?application=MetadataServiceURLParamsMetadataCustomizerTest&group=MetadataServiceURLParamsMetadataCustomizerTest"
                     + "&interface=org.apache.dubbo.metadata.MetadataService&side=provider&timestamp=1637573430740&version=1.0.0");
 
+    /**
+     * 新建并返回 {@code DefaultServiceInstance}。
+     */
     public static DefaultServiceInstance createInstance() {
         return new DefaultServiceInstance("A", "127.0.0.1", 20880, ApplicationModel.defaultModel());
     }
 
+    /**
+     * 执行用例前调用 {@code createInstance}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         instance = createInstance();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code Mockito.framework().clearInlineMocks()}。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         Mockito.framework().clearInlineMocks();
     }
 
+    /**
+     * 验证 {@code map.containsKey(APPLICATION_KEY)} 为假。
+     */
     @Test
     void test() throws InterruptedException {
         DubboBootstrap providerBootstrap = DubboBootstrap.newInstance();

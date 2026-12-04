@@ -31,16 +31,29 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http.FullHttpRequest;
 
+/**
+ * 远程通信中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 public class WebSocketProtocolSelectorHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
 
     private final URL url;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /** Triple配置。 */
     private final TripleConfig tripleConfig;
 
+    /** 在 {@link #channelRead0} 中通过 {@code newInstance} 访问的 {@code WebSocketServerTransportListenerFactory}。 */
     private final WebSocketServerTransportListenerFactory defaultWebSocketServerTransportListenerFactory;
 
+    /**
+     * 构造时保存URL、框架作用域模型、Triple配置。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param tripleConfig Triple配置
+     */
     public WebSocketProtocolSelectorHandler(
             URL url,
             FrameworkModel frameworkModel,
@@ -52,6 +65,12 @@ public class WebSocketProtocolSelectorHandler extends SimpleChannelInboundHandle
         this.defaultWebSocketServerTransportListenerFactory = defaultWebSocketServerTransportListenerFactory;
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.channel}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest msg) {
         H2StreamChannel streamChannel = new NettyWebSocketChannel(ctx.channel(), tripleConfig);

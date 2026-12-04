@@ -18,20 +18,34 @@ package org.apache.dubbo.rpc.model.person;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code Phone}，以 {@code Serializable} 作为协作契约。
+ */
 public class Phone implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 4399060521859707703L;
 
+    /** 由 {@link #setCountry} 更新，{@link #getCountry} 读取。 */
     private String country;
 
+    /** 由 {@link #setArea} 更新，{@link #getArea} 读取。 */
     private String area;
 
+    /** 由 {@link #setNumber} 更新，{@link #getNumber} 读取。 */
     private String number;
 
+    /** 由 {@link #setExtensionNumber} 更新，{@link #getExtensionNumber} 读取。 */
     private String extensionNumber;
 
     public Phone() {}
 
+    /**
+     * 构造时保存{@code country}、{@code area}、数值。
+     *
+     * @param number 数值
+     * @param extensionNumber 扩展数值
+     */
     public Phone(String country, String area, String number, String extensionNumber) {
         this.country = country;
         this.area = area;
@@ -39,38 +53,73 @@ public class Phone implements Serializable {
         this.extensionNumber = extensionNumber;
     }
 
+    /**
+     * 返回字段 {@code country}。
+     */
     public String getCountry() {
         return country;
     }
 
+    /**
+     * 将 {@code country} 保存到字段 {@code country}。
+     */
     public void setCountry(String country) {
         this.country = country;
     }
 
+    /**
+     * 返回字段 {@code area}。
+     */
     public String getArea() {
         return area;
     }
 
+    /**
+     * 将 {@code area} 保存到字段 {@code area}。
+     */
     public void setArea(String area) {
         this.area = area;
     }
 
+    /**
+     * 读取数值。
+     *
+     * @return 数值
+     */
     public String getNumber() {
         return number;
     }
 
+    /**
+     * 设置数值。
+     *
+     * @param number 数值
+     */
     public void setNumber(String number) {
         this.number = number;
     }
 
+    /**
+     * 读取扩展数值。
+     *
+     * @return 扩展数值
+     */
     public String getExtensionNumber() {
         return extensionNumber;
     }
 
+    /**
+     * 设置扩展数值。
+     *
+     * @param extensionNumber 扩展数值
+     */
     public void setExtensionNumber(String extensionNumber) {
         this.extensionNumber = extensionNumber;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -82,6 +131,12 @@ public class Phone implements Serializable {
         return result;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -103,6 +158,9 @@ public class Phone implements Serializable {
         return true;
     }
 
+    /**
+     * 转换为字符串。相关处理委托给 {@code country.length}。
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

@@ -20,22 +20,43 @@ import org.apache.dubbo.remoting.http12.exception.DecodeException;
 
 import java.io.InputStream;
 
+/**
+ * HTTP 消息与传输的接口。实现者通过 {@code decode} 参与处理。
+ */
 public interface ListeningDecoder {
 
+    /**
+     * 实现 {@code decode} 时以输入流为输入。
+     *
+     * @param inputStream 输入流
+     */
     void decode(InputStream inputStream) throws DecodeException;
 
     void close();
 
+    /**
+     * 设置监听器。
+     *
+     * @param listener 监听器
+     */
     void setListener(Listener listener);
 
+    /**
+     * HTTP 消息与传输的接口。调用方可通过 {@code onMessage} 使用这一契约。
+     */
     interface Listener {
 
         /**
+         * 处理消息。
+         *
          * call on decode finish
          * @param message decoded object
          */
         void onMessage(Object message);
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         default void onClose() {}
     }
 }

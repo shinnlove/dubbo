@@ -46,18 +46,36 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code getConfig} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "getConfig",
         summary = "Get current running config.",
         example = {"getConfig ReferenceConfig com.example.DemoService", "getConfig ApplicationConfig"},
         requiredPermissionLevel = PermissionLevel.PRIVATE)
 public class GetConfig implements BaseCommand {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GetConfig(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * {@code http} 成立时返回 {@code JsonUtils.toJson(frameworkMap)}。
+     * 其中追加框架配置的步骤交给 {@link #appendFrameworkConfig}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         boolean http = commandContext.isHttp();
@@ -73,6 +91,12 @@ public class GetConfig implements BaseCommand {
         }
     }
 
+    /**
+     * 追加框架配置。其中追加应用配置集合的步骤交给 {@link #appendApplicationConfigs}。
+     *
+     * @param args 实参数组
+     * @param frameworkMap 框架映射表
+     */
     private void appendFrameworkConfig(String[] args, StringBuilder plainOutput, Map<String, Object> frameworkMap) {
         for (ApplicationModel applicationModel : frameworkModel.getApplicationModels()) {
             Map<String, Object> applicationMap = new HashMap<>();
@@ -88,6 +112,14 @@ public class GetConfig implements BaseCommand {
         }
     }
 
+    /**
+     * 追加应用配置集合。其中追加配置集合的步骤交给 {@link #appendConfigs}。
+     *
+     * @param args 实参数组
+     * @param applicationModel 应用作用域模型
+     * @param applicationMap 应用映射表
+     * @param configManager 配置管理器
+     */
     private static void appendApplicationConfigs(
             String[] args,
             StringBuilder plainOutput,
@@ -142,6 +174,13 @@ public class GetConfig implements BaseCommand {
         }
     }
 
+    /**
+     * 追加模块配置集合。其中追加配置集合的步骤交给 {@link #appendConfigs}。
+     *
+     * @param args 实参数组
+     * @param moduleMap 模块映射表
+     * @param moduleConfigManager 模块配置管理器
+     */
     private static void appendModuleConfigs(
             String[] args,
             StringBuilder plainOutput,
@@ -168,6 +207,9 @@ public class GetConfig implements BaseCommand {
         }
     }
 
+    /**
+     * 追加配置集合。{@code !isMatch(type, id, args)} 成立时直接结束处理。
+     */
     @SuppressWarnings("unchecked")
     private static void appendConfigs(
             String type, String id, Object config, StringBuilder plainOutput, Map<String, Object> map, String[] args) {
@@ -190,6 +232,9 @@ public class GetConfig implements BaseCommand {
         typeMap.put(id, config);
     }
 
+    /**
+     * 追加配置。{@code !isMatch(type, id, args)} 成立时直接结束处理。
+     */
     private static void appendConfig(
             String type, String id, Object config, StringBuilder plainOutput, Map<String, Object> map, String[] args) {
         if (!isMatch(type, id, args)) {
@@ -209,6 +254,14 @@ public class GetConfig implements BaseCommand {
         map.put(type, config);
     }
 
+    /**
+     * 判断匹配条件是否成立。实参数组为空时返回 {@code true}。
+     *
+     * @param type 类型
+     * @param id 标识
+     * @param args 实参数组
+     * @return 条件是否成立
+     */
     private static boolean isMatch(String type, String id, String[] args) {
         if (args == null) {
             return true;

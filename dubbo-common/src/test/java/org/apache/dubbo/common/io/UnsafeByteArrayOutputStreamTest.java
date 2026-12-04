@@ -32,12 +32,22 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.common.io.UnsafeByteArrayOutputStream} 的测试。
+ * 可从 {@code testWrongSize} 查看测试输入和断言。
+ */
 class UnsafeByteArrayOutputStreamTest {
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testWrongSize() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> new UnsafeByteArrayOutputStream(-1));
     }
 
+    /**
+     * 本用例执行 {@code outputStream.toString}。同时涉及 {@code outputStream.write}。
+     */
     @Test
     void testWrite() {
         UnsafeByteArrayOutputStream outputStream = new UnsafeByteArrayOutputStream(1);
@@ -48,6 +58,9 @@ class UnsafeByteArrayOutputStreamTest {
         assertThat(outputStream.toString(), is("abc"));
     }
 
+    /**
+     * 本用例执行 {@code byteBuffer.get}。同时涉及 {@code outputStream.write}。
+     */
     @Test
     void testToByteBuffer() {
         UnsafeByteArrayOutputStream outputStream = new UnsafeByteArrayOutputStream(1);
@@ -57,6 +70,9 @@ class UnsafeByteArrayOutputStreamTest {
         assertThat(byteBuffer.get(), is("a".getBytes()[0]));
     }
 
+    /**
+     * 本用例执行 {@code outputStream.writeTo}。同时涉及 {@code outputStream.write}。
+     */
     @Test
     void testExtendLengthForBuffer() throws IOException {
         UnsafeByteArrayOutputStream outputStream = new UnsafeByteArrayOutputStream(1);
@@ -70,6 +86,9 @@ class UnsafeByteArrayOutputStreamTest {
         Mockito.verify(stream).write(any(byte[].class), anyInt(), eq(10));
     }
 
+    /**
+     * 本用例执行 {@code outputStream.toString}。同时涉及 {@code outputStream.write}。
+     */
     @Test
     void testToStringWithCharset() throws IOException {
         UnsafeByteArrayOutputStream outputStream = new UnsafeByteArrayOutputStream();

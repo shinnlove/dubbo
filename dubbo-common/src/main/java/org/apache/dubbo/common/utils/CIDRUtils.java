@@ -29,20 +29,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 保存框架公共工具所需的{@code cidr}、{@code inetAddress}、启动地址。
+ *
  * A class that enables to get an IP range from CIDR specification. It supports
  * both IPv4 and IPv6.
  * <p>
  * From https://github.com/edazdarevic/CIDRUtils/blob/master/CIDRUtils.java
  */
 public class CIDRUtils {
+    /** 在 构造函数 中通过 {@code contains} 访问的 {@code String}。 */
     private final String cidr;
 
+    /** 在 {@link #calculate} 中通过 {@code getAddress} 访问的 {@code InetAddress}。 */
     private InetAddress inetAddress;
+
+    /** 启动地址。由 {@link #calculate} 更新的状态。 */
     private InetAddress startAddress;
+
+    /** 由 {@link #calculate} 更新的状态。 */
     private InetAddress endAddress;
+
+    /** 前缀长度。 */
     private final int prefixLength;
 
 
+    /**
+     * 构造时保存{@code cidr}。
+     */
     public CIDRUtils(String cidr) throws UnknownHostException {
 
         this.cidr = cidr;
@@ -63,6 +76,9 @@ public class CIDRUtils {
     }
 
 
+    /**
+     * 其中转换为字节数据的步骤交给 {@link #toBytes}。
+     */
     private void calculate() throws UnknownHostException {
 
         ByteBuffer maskBuffer;
@@ -96,6 +112,12 @@ public class CIDRUtils {
 
     }
 
+    /**
+     * 转换为字节数据。通过 {@code newArr} 追加条目。
+     *
+     * @param array 数组
+     * @param targetSize 目标大小
+     */
     private byte[] toBytes(byte[] array, int targetSize) {
         int counter = 0;
         List<Byte> newArr = new ArrayList<>();
@@ -117,15 +139,26 @@ public class CIDRUtils {
         return ret;
     }
 
+    /**
+     * 结果取自 {@code this.startAddress.getHostAddress()}。
+     */
     public String getNetworkAddress() {
 
         return this.startAddress.getHostAddress();
     }
 
+    /**
+     * 结果取自 {@code this.endAddress.getHostAddress()}。
+     */
     public String getBroadcastAddress() {
         return this.endAddress.getHostAddress();
     }
 
+    /**
+     * 相关处理委托给 {@code InetAddress.getByName}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isInRange(String ipAddress) throws UnknownHostException {
         InetAddress address = InetAddress.getByName(ipAddress);
         BigInteger start = new BigInteger(1, this.startAddress.getAddress());

@@ -26,16 +26,26 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.extension.support.ActivateComparator} 的测试。
+ * 可从 {@code testActivateComparator} 查看测试输入和断言。
+ */
 class ActivateComparatorTest {
 
     private ActivateComparator activateComparator;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         activateComparator =
                 new ActivateComparator(ApplicationModel.defaultModel().getExtensionDirector());
     }
 
+    /**
+     * 核对 {@code filters.get(4)} 的结果，预期为 {@code f1.getClass()}。
+     */
     @Test
     void testActivateComparator() {
         Filter1 f1 = new Filter1();

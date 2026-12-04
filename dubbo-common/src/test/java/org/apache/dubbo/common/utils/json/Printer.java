@@ -17,5 +17,8 @@
 package org.apache.dubbo.common.utils.json;
 
 public interface Printer {
+    /**
+     * 测试服务的 {@code print} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String print();
 }

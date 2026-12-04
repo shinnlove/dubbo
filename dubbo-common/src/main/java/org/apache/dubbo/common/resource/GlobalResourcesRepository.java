@@ -32,21 +32,36 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_SERVER_S
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
 /**
+ * 保存Dubbo 公共组件所需的线程池、{@code oneoffDisposables}。
+ *
  * Global resource repository between all framework models.
  * It will be destroyed only after all framework model is destroyed.
  */
 public class GlobalResourcesRepository {
 
+    /** 记录 GlobalResourcesRepository 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(GlobalResourcesRepository.class);
 
+    /** 实例。保存 {@link #getInstance} 返回的值。 */
     private static volatile GlobalResourcesRepository instance;
+
+    /** 线程池。保存 {@link #getExecutorService} 返回的值。 */
     private volatile ExecutorService executorService;
+
+    /** 保存 {@link #getOneoffDisposables} 返回的值。 */
     private final List<Disposable> oneoffDisposables = new CopyOnWriteArrayList<>();
+
+    /** 保存 {@link #getGlobalReusedDisposables} 返回的值。 */
     private static final List<Disposable> globalReusedDisposables = new CopyOnWriteArrayList<>();
 
     private GlobalResourcesRepository() {}
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static GlobalResourcesRepository getInstance() {
         if (instance == null) {
             synchronized (GlobalResourcesRepository.class) {
@@ -59,6 +74,8 @@ public class GlobalResourcesRepository {
     }
 
     /**
+     * 通过 {@code globalReusedDisposables} 追加条目。
+     *
      * Register a global reused disposable. The disposable will be executed when all dubbo FrameworkModels are destroyed.
      * Note: the global disposable should be registered in static code, it's reusable and will not be removed when dubbo shutdown.
      *
@@ -74,6 +91,9 @@ public class GlobalResourcesRepository {
         }
     }
 
+    /**
+     * 通过 {@code this.globalReusedDisposables} 移除相应条目。
+     */
     public void removeGlobalDisposable(Disposable disposable) {
         if (globalReusedDisposables.contains(disposable)) {
             synchronized (GlobalResourcesRepository.class) {
@@ -84,10 +104,18 @@ public class GlobalResourcesRepository {
         }
     }
 
+    /**
+     * 结果取自 {@code getInstance().getExecutorService()}。
+     */
     public static ExecutorService getGlobalExecutorService() {
         return getInstance().getExecutorService();
     }
 
+    /**
+     * 读取线程池。相关处理委托给 {@code executorService.isShutdown}。
+     *
+     * @return 线程池
+     */
     public ExecutorService getExecutorService() {
         if (executorService == null || executorService.isShutdown()) {
             synchronized (this) {
@@ -103,6 +131,9 @@ public class GlobalResourcesRepository {
         return executorService;
     }
 
+    /**
+     * 执行期间释放 {@code disposable}。
+     */
     public synchronized void destroy() {
         if (logger.isInfoEnabled()) {
             logger.info("Destroying global resources ...");
@@ -147,6 +178,8 @@ public class GlobalResourcesRepository {
     }
 
     /**
+     * 通过 {@code oneoffDisposables} 追加条目。
+     *
      * Register a one-off disposable, the disposable is removed automatically on first shutdown.
      *
      * @param disposable
@@ -161,6 +194,9 @@ public class GlobalResourcesRepository {
         }
     }
 
+    /**
+     * 通过 {@code oneoffDisposables} 移除相应条目。
+     */
     public void removeDisposable(Disposable disposable) {
         if (oneoffDisposables.contains(disposable)) {
             synchronized (this) {
@@ -172,11 +208,17 @@ public class GlobalResourcesRepository {
     }
 
     // for test
+    /**
+     * 返回字段 {@code globalReusedDisposables}。
+     */
     public static List<Disposable> getGlobalReusedDisposables() {
         return globalReusedDisposables;
     }
 
     // for test
+    /**
+     * 返回字段 {@code oneoffDisposables}。
+     */
     public List<Disposable> getOneoffDisposables() {
         return oneoffDisposables;
     }

@@ -39,10 +39,18 @@ import static org.apache.dubbo.rpc.cluster.Constants.OVERRIDE_PROVIDERS_KEY;
 import static org.apache.dubbo.rpc.cluster.configurator.parser.model.ConfiguratorConfig.MATCH_CONDITION;
 
 /**
+ * 消费端集群调用中的{@code ConfigParser}。处理入口为 {@code parseConfigurators}。
+ *
  * Config parser
  */
 public class ConfigParser {
 
+    /**
+     * {@code CollectionUtils.isNotEmpty(compatibleUrls)} 成立时返回 {@code compatibleUrls}。
+     * 其中解析JSON数组的步骤交给 {@link #parseJsonArray}。
+     *
+     * @param rawConfig 原始内容配置
+     */
     public static List<URL> parseConfigurators(String rawConfig) {
         // compatible url JsonArray, such as [ "override://xxx", "override://xxx" ]
         List<URL> compatibleUrls = parseJsonArray(rawConfig);
@@ -66,6 +74,11 @@ public class ConfigParser {
         return urls;
     }
 
+    /**
+     * 解析JSON数组。相关处理委托给 {@code JsonUtils.toJavaList}。
+     *
+     * @param rawConfig 原始内容配置
+     */
     private static List<URL> parseJsonArray(String rawConfig) {
         List<URL> urls = new ArrayList<>();
         try {
@@ -79,12 +92,22 @@ public class ConfigParser {
         return urls;
     }
 
+    /**
+     * 解析对象。相关处理委托给 {@code yaml.load}。
+     *
+     * @param rawConfig 原始内容配置
+     */
     private static ConfiguratorConfig parseObject(String rawConfig) {
         Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
         Map<String, Object> map = yaml.load(rawConfig);
         return ConfiguratorConfig.parseFromMap(map);
     }
 
+    /**
+     * 其中解析地址集合的步骤交给 {@link #parseAddresses}。
+     *
+     * @param config 配置
+     */
     private static List<URL> serviceItemToUrls(ConfigItem item, ConfiguratorConfig config) {
         List<URL> urls = new ArrayList<>();
         List<String> addresses = parseAddresses(item);
@@ -119,6 +142,11 @@ public class ConfigParser {
         return urls;
     }
 
+    /**
+     * 其中解析地址集合的步骤交给 {@link #parseAddresses}。
+     *
+     * @param config 配置
+     */
     private static List<URL> appItemToUrls(ConfigItem item, ConfiguratorConfig config) {
         List<URL> urls = new ArrayList<>();
         List<String> addresses = parseAddresses(item);
@@ -150,6 +178,10 @@ public class ConfigParser {
         return urls;
     }
 
+    /**
+     * 转换为参数字符串。
+     * {@code CollectionUtils.isEmptyMap(parameters)} 成立时抛出 {@code IllegalStateException}。
+     */
     private static String toParameterString(ConfigItem item) {
         StringBuilder sb = new StringBuilder();
         sb.append("category=");
@@ -186,6 +218,12 @@ public class ConfigParser {
         return sb.toString();
     }
 
+    /**
+     * 追加服务。
+     * {@code StringUtils.isEmpty(serviceKey)} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param serviceKey 服务键
+     */
     private static String appendService(String serviceKey) {
         StringBuilder sb = new StringBuilder();
         if (StringUtils.isEmpty(serviceKey)) {
@@ -213,6 +251,12 @@ public class ConfigParser {
         return sb.toString();
     }
 
+    /**
+     * 解析启用标志。相关处理委托给 {@code urlBuilder.append}。
+     *
+     * @param config 配置
+     * @param urlBuilder URL构建器
+     */
     private static void parseEnabled(ConfigItem item, ConfiguratorConfig config, StringBuilder urlBuilder) {
         urlBuilder.append("&enabled=");
         if (item.getType() == null || ConfigItem.GENERAL_TYPE.equals(item.getType())) {
@@ -222,6 +266,9 @@ public class ConfigParser {
         }
     }
 
+    /**
+     * 解析地址集合。通过 {@code addresses} 追加条目。
+     */
     private static List<String> parseAddresses(ConfigItem item) {
         List<String> addresses = item.getAddresses();
         if (addresses == null) {
@@ -233,6 +280,12 @@ public class ConfigParser {
         return addresses;
     }
 
+    /**
+     * 相关处理委托给 {@code url.putAttribute}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private static URL appendMatchCondition(URL url, ConfigItem item) {
         if (item.getMatch() != null) {
             url = url.putAttribute(MATCH_CONDITION, item.getMatch());

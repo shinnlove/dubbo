@@ -29,14 +29,31 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import static org.apache.dubbo.common.constants.CommonConstants.COMMA_SPLIT_PATTERN;
 import static org.apache.dubbo.remoting.Constants.TELNET_KEY;
 
+/**
+ * 远程通信中的适配器。
+ * 承接 {@link org.apache.dubbo.remoting.transport.ChannelHandlerAdapter} 的约定。
+ */
 public class TelnetHandlerAdapter extends ChannelHandlerAdapter implements TelnetHandler {
 
+    /** 扩展加载器。 */
     private final ExtensionLoader<TelnetHandler> extensionLoader;
 
+    /**
+     * 使用框架作用域模型 创建 {@code TelnetHandlerAdapter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public TelnetHandlerAdapter(FrameworkModel frameworkModel) {
         extensionLoader = frameworkModel.getExtensionLoader(TelnetHandler.class);
     }
 
+    /**
+     * 内部调用 {@link #commandEnabled}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) throws RemotingException {
         String prompt = channel.getUrl().getParameterAndDecoded(Constants.PROMPT_KEY, Constants.DEFAULT_PROMPT);
@@ -89,6 +106,14 @@ public class TelnetHandlerAdapter extends ChannelHandlerAdapter implements Telne
         return buf.toString();
     }
 
+    /**
+     * {@code StringUtils.isEmpty(supportCommands)} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param command 命令
+     * @return 条件是否成立
+     */
     private boolean commandEnabled(URL url, String command) {
         String supportCommands = url.getParameter(TELNET_KEY);
         if (StringUtils.isEmpty(supportCommands)) {

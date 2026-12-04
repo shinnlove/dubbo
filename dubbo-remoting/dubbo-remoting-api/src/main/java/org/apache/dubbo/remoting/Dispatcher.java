@@ -23,12 +23,16 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.remoting.transport.dispatcher.all.AllDispatcher;
 
 /**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * ChannelHandlerWrapper (SPI, Singleton, ThreadSafe)
  */
 @SPI(value = AllDispatcher.NAME, scope = ExtensionScope.FRAMEWORK)
 public interface Dispatcher {
 
     /**
+     * 实现 {@code dispatch} 时以处理器、URL为输入，返回 {@code ChannelHandler} 类型的结果。
+     *
      * dispatch the message to threadpool.
      *
      * @param handler

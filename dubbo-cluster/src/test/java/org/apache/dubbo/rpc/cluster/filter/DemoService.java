@@ -16,8 +16,19 @@
  */
 package org.apache.dubbo.rpc.cluster.filter;
 
+/**
+ * 供过滤器链组装测试使用的 {@code DemoService}。可从 {@code sayHello} 访问这个对象。
+ */
 public interface DemoService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayHello(String name);
 
+    /**
+     * 测试服务的 {@code plus} 契约。调用方接收 {@code int} 类型的结果。
+     */
     int plus(int a, int b);
 }

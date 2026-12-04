@@ -16,11 +16,18 @@
  */
 package org.apache.dubbo.config.integration.multiple.servicediscoveryregistry;
 /**
+ * 供Dubbo 配置测试使用的 {@code MultipleRegistryCenterServiceDiscoveryRegistryService}。
+ * 可从 {@code hello} 访问这个对象。
+ *
  * This interface is used to check if the exported service-discovery-registry protocol works well or not.
  */
 public interface MultipleRegistryCenterServiceDiscoveryRegistryService {
     /**
+     * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+     *
      * The simple method for testing.
+     *
+     * @param name 名称
      */
     String hello(String name);
 }

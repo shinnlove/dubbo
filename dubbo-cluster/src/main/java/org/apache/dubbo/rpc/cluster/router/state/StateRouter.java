@@ -25,6 +25,8 @@ import org.apache.dubbo.rpc.cluster.Directory;
 import org.apache.dubbo.rpc.cluster.router.RouterSnapshotNode;
 
 /**
+ * 消费者的候选地址路由的接口。实现者通过 {@code route} 参与处理。
+ *
  * State Router. (SPI, Prototype, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Routing">Routing</a>
@@ -39,13 +41,18 @@ import org.apache.dubbo.rpc.cluster.router.RouterSnapshotNode;
 public interface StateRouter<T> {
 
     /**
+     * 读取URL。
+     *
      * Get the router url.
      *
      * @return url
      */
     URL getUrl();
 
-    /***
+    /**
+     * 实现 {@code route} 时以候选调用器集合、URL为输入，返回 {@code BitList<Invoker<T>>} 类型的结果。
+     *
+     *
      * Filter invokers with current routing rule and only return the invokers that comply with the rule.
      * Caching address lists in BitMap mode improves routing performance.
      * @param invokers  invoker bit list
@@ -54,6 +61,7 @@ public interface StateRouter<T> {
      * @param needToPrintMessage whether to print router state. Such as `use router branch a`.
      * @return state with route result
      * @since 3.0
+     * @param nodeHolder 节点持有者
      */
     BitList<Invoker<T>> route(
             BitList<Invoker<T>> invokers,
@@ -64,6 +72,8 @@ public interface StateRouter<T> {
             throws RpcException;
 
     /**
+     * 判断运行时条件是否成立。
+     *
      * To decide whether this router need to execute every time an RPC comes or should only execute when addresses or
      * rule change.
      *
@@ -72,6 +82,8 @@ public interface StateRouter<T> {
     boolean isRuntime();
 
     /**
+     * 实现 {@code isForce} 时返回 {@code boolean} 类型的结果。
+     *
      * To decide whether this router should take effect when none of the invoker can match the router rule, which
      * means the {@link #route(BitList, URL, Invocation, boolean, Holder)} would be empty. Most of time, most router implementation would
      * default this value to false.
@@ -81,6 +93,8 @@ public interface StateRouter<T> {
     boolean isForce();
 
     /**
+     * 实现 {@code notify} 时以候选调用器集合为输入。
+     *
      * Notify the router the invoker list. Invoker list may change from time to time. This method gives the router a
      * chance to prepare before {@link StateRouter#route(BitList, URL, Invocation, boolean, Holder)} gets called.
      * No need to notify next node.
@@ -90,17 +104,24 @@ public interface StateRouter<T> {
     void notify(BitList<Invoker<T>> invokers);
 
     /**
+     * 实现 {@code buildSnapshot} 时返回 {@code String} 类型的结果。
+     *
      * Build Router's Current State Snapshot for QoS
      *
      * @return Current State
      */
     String buildSnapshot();
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     default void stop() {
         // do nothing by default
     }
 
     /**
+     * 设置下一项路由器。
+     *
      * Notify next router node to current router.
      *
      * @param nextRouter next router node

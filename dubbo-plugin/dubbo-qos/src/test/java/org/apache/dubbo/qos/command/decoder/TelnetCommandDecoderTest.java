@@ -25,7 +25,14 @@ import static org.hamcrest.Matchers.arrayContaining;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.qos.command.decoder.TelnetCommandDecoder} 的测试。
+ * 可从 {@code testDecode} 查看测试输入和断言。
+ */
 class TelnetCommandDecoderTest {
+    /**
+     * 本用例执行 {@code TelnetCommandDecoder.decode}。
+     */
     @Test
     void testDecode() throws Exception {
         CommandContext context = TelnetCommandDecoder.decode("test a b");

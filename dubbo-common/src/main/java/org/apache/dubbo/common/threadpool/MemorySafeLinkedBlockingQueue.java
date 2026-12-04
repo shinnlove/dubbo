@@ -24,6 +24,9 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 线程池与任务调度中的 {@code MemorySafeLinkedBlockingQueue}。
+ * 承接 {@code LinkedBlockingQueue} 的约定。
+ *
  * Can completely solve the OOM problem caused by {@link java.util.concurrent.LinkedBlockingQueue},
  * does not depend on {@link java.lang.instrument.Instrumentation} and is easier to use than
  * {@link MemoryLimitedLinkedBlockingQueue}.
@@ -32,18 +35,27 @@ import java.util.concurrent.TimeUnit;
  */
 public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 8032578371739960142L;
 
     public static int THE_256_MB = 256 * 1024 * 1024;
 
+    /** 由 {@link #setMaxFreeMemory} 更新，{@link #getMaxFreeMemory} 读取。 */
     private long maxFreeMemory;
 
+    /** 由 {@link #setRejector} 更新的状态。 */
     private Rejector<E> rejector;
 
+    /**
+     * 沿用本类的构造流程，以 {@code THE_256_MB} 作为委托参数。
+     */
     public MemorySafeLinkedBlockingQueue() {
         this(THE_256_MB);
     }
 
+    /**
+     * 构造时保存{@code maxFreeMemory}。
+     */
     public MemorySafeLinkedBlockingQueue(final long maxFreeMemory) {
         super(Integer.MAX_VALUE);
         this.maxFreeMemory = maxFreeMemory;
@@ -51,6 +63,9 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
         this.rejector = new DiscardPolicy<>();
     }
 
+    /**
+     * 构造时保存{@code maxFreeMemory}。
+     */
     public MemorySafeLinkedBlockingQueue(final Collection<? extends E> c, final int maxFreeMemory) {
         super(c);
         this.maxFreeMemory = maxFreeMemory;
@@ -59,6 +74,8 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
     }
 
     /**
+     * 将 {@code maxFreeMemory} 保存到字段 {@code maxFreeMemory}。
+     *
      * set the max free memory.
      *
      * @param maxFreeMemory the max free memory
@@ -68,6 +85,8 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
     }
 
     /**
+     * 返回字段 {@code maxFreeMemory}。
+     *
      * get the max free memory.
      *
      * @return the max free memory limit
@@ -77,6 +96,8 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
     }
 
     /**
+     * 将 {@code rejector} 保存到字段 {@code rejector}。
+     *
      * set the rejector.
      *
      * @param rejector the rejector
@@ -86,6 +107,8 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code MemoryLimitCalculator.maxAvailable() > maxFreeMemory}。
+     *
      * determine if there is any remaining free memory.
      *
      * @return true if has free memory
@@ -94,6 +117,9 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
         return MemoryLimitCalculator.maxAvailable() > maxFreeMemory;
     }
 
+    /**
+     * 内部调用 {@link #hasRemainedMemory}。
+     */
     @Override
     public void put(final E e) throws InterruptedException {
         if (hasRemainedMemory()) {
@@ -103,6 +129,12 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
         }
     }
 
+    /**
+     * 内部调用 {@link #hasRemainedMemory}。
+     *
+     * @param timeout 超时时间
+     * @return 条件是否成立
+     */
     @Override
     public boolean offer(final E e, final long timeout, final TimeUnit unit) throws InterruptedException {
         if (!hasRemainedMemory()) {
@@ -112,6 +144,11 @@ public class MemorySafeLinkedBlockingQueue<E> extends LinkedBlockingQueue<E> {
         return super.offer(e, timeout, unit);
     }
 
+    /**
+     * 内部调用 {@link #hasRemainedMemory}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean offer(final E e) {
         if (!hasRemainedMemory()) {

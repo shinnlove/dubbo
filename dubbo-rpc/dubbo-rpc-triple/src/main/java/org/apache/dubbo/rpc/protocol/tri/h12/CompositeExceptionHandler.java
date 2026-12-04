@@ -40,18 +40,37 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Triple 协议调用中的处理器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.ExceptionHandler} 的约定。
+ */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public final class CompositeExceptionHandler implements ExceptionHandler<Throwable, Object> {
 
+    /** 记录 CompositeExceptionHandler 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(CompositeExceptionHandler.class);
 
+    /** 由 {@link #resolveLogLevel} 查询的列表异常处理器。 */
     private final List<ExceptionHandler> exceptionHandlers;
+
+    /** 缓存的索引，映射类型为 {@code Map<Class, List<ExceptionHandler>>}。 */
     private final Map<Class, List<ExceptionHandler>> cache = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * 使用框架作用域模型 创建 {@code CompositeExceptionHandler}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CompositeExceptionHandler(FrameworkModel frameworkModel) {
         exceptionHandlers = frameworkModel.getActivateExtensions(ExceptionHandler.class);
     }
 
+    /**
+     * 内部调用 {@link #getSuitableExceptionHandlers}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#resolveLogLevel
+     */
     @Override
     public Level resolveLogLevel(Throwable throwable) {
         List<ExceptionHandler> exceptionHandlers = getSuitableExceptionHandlers(throwable.getClass());
@@ -65,6 +84,15 @@ public final class CompositeExceptionHandler implements ExceptionHandler<Throwab
         return ExceptionUtils.resolveLogLevel(throwable);
     }
 
+    /**
+     * 解析gRPC状态。内部调用 {@link #getSuitableExceptionHandlers}。
+     *
+     * @param throwable 异常对象
+     * @param headers 首部集合
+     * @param metadata 元数据
+     * @param descriptor 描述符
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#resolveGrpcStatus
+     */
     @Override
     public boolean resolveGrpcStatus(
             Throwable throwable, HttpHeaders headers, RequestMetadata metadata, MethodDescriptor descriptor) {
@@ -89,6 +117,14 @@ public final class CompositeExceptionHandler implements ExceptionHandler<Throwab
         return true;
     }
 
+    /**
+     * 内部调用 {@link #getSuitableExceptionHandlers}。
+     *
+     * @param throwable 异常对象
+     * @param metadata 元数据
+     * @param descriptor 描述符
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#handle
+     */
     @Override
     public Object handle(Throwable throwable, RequestMetadata metadata, MethodDescriptor descriptor) {
         throwable = ExceptionUtils.unwrap(throwable);
@@ -120,6 +156,14 @@ public final class CompositeExceptionHandler implements ExceptionHandler<Throwab
         return grpcStatusCode < 0 ? null : new HttpStatusException(grpcStatusCode, throwable.getMessage(), throwable);
     }
 
+    /**
+     * 处理gRPC。内部调用 {@link #getSuitableExceptionHandlers}。
+     *
+     * @param throwable 异常对象
+     * @param metadata 元数据
+     * @param descriptor 描述符
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#handleGrpc
+     */
     @Override
     public Object handleGrpc(Throwable throwable, RequestMetadata metadata, MethodDescriptor descriptor) {
         throwable = ExceptionUtils.unwrap(throwable);
@@ -151,6 +195,11 @@ public final class CompositeExceptionHandler implements ExceptionHandler<Throwab
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code cache.computeIfAbsent}。
+     *
+     * @param type 类型
+     */
     private List<ExceptionHandler> getSuitableExceptionHandlers(Class type) {
         return cache.computeIfAbsent(type, k -> {
             List<ExceptionHandler> result = new ArrayList<>();

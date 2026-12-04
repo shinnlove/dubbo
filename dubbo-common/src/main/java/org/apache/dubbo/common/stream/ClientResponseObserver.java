@@ -17,6 +17,9 @@
 package org.apache.dubbo.common.stream;
 
 /**
+ * Dubbo 公共组件的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.StreamObserver} 的约定。
+ *
  * A client-side {@link StreamObserver} that provides a callback to receive a reference to the
  * outbound request stream observer before the call starts. This interface mirrors gRPC's
  * {@code io.grpc.stub.ClientResponseObserver} for compatibility.
@@ -67,6 +70,8 @@ package org.apache.dubbo.common.stream;
 public interface ClientResponseObserver<ReqT, RespT> extends StreamObserver<RespT> {
 
     /**
+     * 在执行前处理启动。
+     *
      * Called by the runtime prior to the start of a call to provide a reference to the
      * {@link ClientCallStreamObserver} for the outbound request stream.
      *

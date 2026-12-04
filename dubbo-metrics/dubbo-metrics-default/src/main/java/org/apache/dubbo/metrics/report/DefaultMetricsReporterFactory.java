@@ -19,14 +19,30 @@ package org.apache.dubbo.metrics.report;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.metrics.report.MetricsReporterFactory}。
+ * 所在模块负责运行指标采集。
+ */
 public class DefaultMetricsReporterFactory extends AbstractMetricsReporterFactory {
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DefaultMetricsReporterFactory(ApplicationModel applicationModel) {
         super(applicationModel);
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 新建并返回 {@code DefaultMetricsReporter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metrics.report.MetricsReporterFactory#createMetricsReporter
+     */
     @Override
     public MetricsReporter createMetricsReporter(URL url) {
         return new DefaultMetricsReporter(url, applicationModel);

@@ -31,6 +31,9 @@ import org.springframework.mock.env.MockEnvironment;
 import static org.apache.dubbo.config.spring.util.EnvironmentUtils.filterDubboProperties;
 
 /**
+ * {@link org.apache.dubbo.config.spring.util.EnvironmentUtils} 的测试。
+ * 可从 {@code testExtraProperties} 查看测试输入和断言。
+ *
  * {@link EnvironmentUtils} Test
  *
  * @see EnvironmentUtils
@@ -38,6 +41,9 @@ import static org.apache.dubbo.config.spring.util.EnvironmentUtils.filterDubboPr
  */
 class EnvironmentUtilsTest {
 
+    /**
+     * 本用例执行 {@code properties.get}。同时涉及 {@code map.put}。
+     */
     @Test
     void testExtraProperties() {
 
@@ -69,6 +75,9 @@ class EnvironmentUtilsTest {
         }
     }
 
+    /**
+     * 核对 {@code dubboProperties.get("dubbo.consumer.check")} 的结果，预期为 {@code "false"}。
+     */
     @Test
     void testFilterDubboProperties() {
 

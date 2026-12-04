@@ -40,25 +40,42 @@ import org.slf4j.LoggerFactory;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.filter.TraceFilter} 的测试。
+ * 可从 {@code testAddAndRemoveTracer} 查看测试输入和断言。
+ */
 class TraceFilterTest {
 
+    /** 记录 TraceFilterTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(TraceFilterTest.class);
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockChannel mockChannel;
+
     private static final String TRACE_MAX = "trace.max";
     private static final String TRACE_COUNT = "trace.count";
     private static final String TRACERS_FIELD_NAME = "TRACERS";
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         URL url = URL.valueOf("dubbo://127.0.0.1:20884/demo");
         mockChannel = new MockChannel(url);
     }
 
+    /**
+     * 用例结束后调用 {@code mockChannel.close}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         mockChannel.close();
     }
 
+    /**
+     * 验证 {@code channels.contains(mockChannel)} 为假。
+     */
     @Test
     void testAddAndRemoveTracer() throws Exception {
         String method = "sayHello";
@@ -88,6 +105,9 @@ class TraceFilterTest {
         Assertions.assertFalse(channels.contains(mockChannel));
     }
 
+    /**
+     * 验证 {@code channels.contains(mockChannel)} 为假。
+     */
     @Test
     void testInvoke() throws Exception {
         String method = "sayHello";
@@ -129,6 +149,12 @@ class TraceFilterTest {
         Assertions.assertFalse(channels.contains(mockChannel));
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(objectList)} 成立时返回 {@code ""}。
+     * 相关处理委托给 {@code objectList.forEach}。
+     *
+     * @param objectList 对象列表
+     */
     private static String listToString(List<Object> objectList) {
         StringBuilder sb = new StringBuilder();
         if (CollectionUtils.isEmpty(objectList)) {

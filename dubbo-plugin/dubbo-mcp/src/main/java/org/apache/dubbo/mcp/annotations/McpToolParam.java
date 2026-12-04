@@ -22,12 +22,17 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * MCP 服务适配使用的注解。可通过 {@code name、description、required} 指定相应的元数据。
+ */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.PARAMETER, ElementType.FIELD})
 public @interface McpToolParam {
 
     /**
+     * 声明注解属性 {@code name}。缺省值为 {@code ""}。
+     *
      * The name of the parameter. This will be the key in the JSON schema properties.
      * If not specified, the parameter name will be inferred from the method signature
      * or a default name like "arg0", "arg1", etc.
@@ -35,13 +40,19 @@ public @interface McpToolParam {
     String name() default "";
 
     /**
+     * 声明注解属性 {@code description}。缺省值为 {@code ""}。
+     *
      * A description of the parameter. This will be used in the JSON schema for clarity.
      * If not specified, a default description will be generated.
      */
     String description() default "";
 
     /**
+     * 声明注解属性 {@code required}。缺省值为 {@code false}。
+     *
      * Specifies whether the parameter is required.
+     *
+     * @return 条件是否成立
      */
     boolean required() default false;
 }

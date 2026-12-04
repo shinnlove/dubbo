@@ -52,6 +52,9 @@ import io.netty.handler.codec.http.multipart.HttpDataFactory;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
 import io.netty.handler.codec.http.multipart.InterfaceHttpData;
 
+/**
+ * HTTP 消息与传输中的 {@code HttpUtils}。可从 {@code decodeCookies} 查看具体处理。
+ */
 public final class HttpUtils {
 
     public static final ByteBufAllocator HEAP_ALLOC = new UnpooledByteBufAllocator(false, false);
@@ -60,10 +63,22 @@ public final class HttpUtils {
 
     private HttpUtils() {}
 
+    /**
+     * 读取状态消息。结果取自 {@code HttpResponseStatus.valueOf(status).reasonPhrase()}。
+     *
+     * @param status 状态
+     * @return 状态消息
+     */
     public static String getStatusMessage(int status) {
         return HttpResponseStatus.valueOf(status).reasonPhrase();
     }
 
+    /**
+     * 转换为状态字符串。
+     * {@code statusCode == 200} 成立时返回 {@code HttpStatus.OK.getStatusString()}。
+     *
+     * @param statusCode 状态代码
+     */
     public static String toStatusString(int statusCode) {
         if (statusCode == 200) {
             return HttpStatus.OK.getStatusString();
@@ -74,6 +89,12 @@ public final class HttpUtils {
         return Integer.toString(statusCode);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(value)} 成立时返回 {@code cookies}。
+     * 相关处理委托给 {@code ServerCookieDecoder.LAX.decodeAll}。
+     *
+     * @param value 值
+     */
     public static List<HttpCookie> decodeCookies(String value) {
         List<HttpCookie> cookies = new ArrayList<>();
         if (StringUtils.isEmpty(value)) {
@@ -85,6 +106,11 @@ public final class HttpUtils {
         return cookies;
     }
 
+    /**
+     * 解析字符集。相关处理委托给 {@code contentType.lastIndexOf}。
+     *
+     * @param contentType 内容类型
+     */
     public static String parseCharset(String contentType) {
         String charset = null;
         if (contentType == null) {
@@ -106,6 +132,9 @@ public final class HttpUtils {
         return charset;
     }
 
+    /**
+     * 相关处理委托给 {@code c.setPath}。
+     */
     public static String encodeCookie(HttpCookie cookie) {
         DefaultCookie c = new DefaultCookie(cookie.name(), cookie.value());
         c.setPath(cookie.path());
@@ -117,6 +146,11 @@ public final class HttpUtils {
         return ServerCookieEncoder.LAX.encode(c);
     }
 
+    /**
+     * 首部为空时返回 {@code new ArrayList<>()}。内部调用 {@link #parseQuality}。
+     *
+     * @param header 首部
+     */
     public static List<String> parseAccept(String header) {
         if (header == null) {
             return new ArrayList<>();
@@ -129,6 +163,11 @@ public final class HttpUtils {
         return Item.sortAndGet(mediaTypes);
     }
 
+    /**
+     * 相关处理委托给 {@code expr.indexOf}。
+     *
+     * @param index 下标
+     */
     public static float parseQuality(String expr, int index) {
         float quality = 1.0F;
         if (index != -1) {
@@ -150,6 +189,11 @@ public final class HttpUtils {
         return quality;
     }
 
+    /**
+     * 首部为空时返回 {@code new ArrayList<>()}。内部调用 {@link #parseLocale}。
+     *
+     * @param header 首部
+     */
     public static List<Locale> parseAcceptLanguage(String header) {
         if (header == null) {
             return new ArrayList<>();
@@ -165,6 +209,11 @@ public final class HttpUtils {
         return Item.sortAndGet(locales);
     }
 
+    /**
+     * 首部为空时返回 {@code new ArrayList<>()}。内部调用 {@link #parseLocale}。
+     *
+     * @param header 首部
+     */
     public static List<Locale> parseContentLanguage(String header) {
         if (header == null) {
             return new ArrayList<>();
@@ -188,6 +237,14 @@ public final class HttpUtils {
         }
     }
 
+    /**
+     * 字符集为空时返回 {@code new HttpPostRequestDecoder(DATA_FACTORY, nRequest)}。
+     * 执行期间关闭 {@code inputStream}。
+     *
+     * @param request 请求
+     * @param inputStream 输入流
+     * @param charset 字符集
+     */
     @SuppressWarnings("deprecation")
     public static HttpPostRequestDecoder createPostRequestDecoder(
             HttpRequest request, InputStream inputStream, String charset) {
@@ -233,6 +290,9 @@ public final class HttpUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code e.getMessage}。
+     */
     public static String readPostValue(InterfaceHttpData item) {
         try {
             return ((Attribute) item).getValue();
@@ -241,38 +301,76 @@ public final class HttpUtils {
         }
     }
 
+    /**
+     * 新建并返回 {@code DefaultFileUploadAdapter}。
+     */
     public static HttpRequest.FileUpload readUpload(InterfaceHttpData item) {
         return new DefaultFileUploadAdapter((FileUpload) item);
     }
 
+    /**
+     * HTTP 消息与传输中的适配器。
+     * 承接 {@link org.apache.dubbo.remoting.http12.HttpRequest.FileUpload} 的约定。
+     */
     private static final class DefaultFileUploadAdapter implements HttpRequest.FileUpload {
+        /** 在 {@link #name} 中通过 {@code getName} 访问的 {@code FileUpload}。 */
         private final FileUpload fu;
+
+        /** 输入流。保存 {@link #inputStream} 返回的值。 */
         private InputStream inputStream;
 
+        /**
+         * 构造时保存{@code fu}。
+         */
         DefaultFileUploadAdapter(FileUpload fu) {
             this.fu = fu;
         }
 
+        /**
+         * 结果取自 {@code fu.getName()}。
+         *
+         * @see org.apache.dubbo.remoting.http12.HttpRequest.FileUpload#name
+         */
         @Override
         public String name() {
             return fu.getName();
         }
 
+        /**
+         * 结果取自 {@code fu.getFilename()}。
+         *
+         * @see org.apache.dubbo.remoting.http12.HttpRequest.FileUpload#filename
+         */
         @Override
         public String filename() {
             return fu.getFilename();
         }
 
+        /**
+         * 结果取自 {@code fu.getContentType()}。
+         *
+         * @see org.apache.dubbo.remoting.http12.HttpRequest.FileUpload#contentType
+         */
         @Override
         public String contentType() {
             return fu.getContentType();
         }
 
+        /**
+         * 相关处理委托给 {@code fu.length}。
+         *
+         * @see org.apache.dubbo.remoting.http12.HttpRequest.FileUpload#size
+         */
         @Override
         public int size() {
             return (int) fu.length();
         }
 
+        /**
+         * 相关处理委托给 {@code fu.content}。
+         *
+         * @see org.apache.dubbo.remoting.http12.HttpRequest.FileUpload#inputStream
+         */
         @Override
         public InputStream inputStream() {
             if (inputStream == null) {
@@ -282,20 +380,37 @@ public final class HttpUtils {
         }
     }
 
+    /**
+     * 保存HTTP 消息与传输所需的值、{@code q}。
+     */
     private static final class Item<V> implements Comparable<Item<V>> {
+        /** 值。 */
         private final V value;
+
         private final float q;
 
+        /**
+         * 构造时保存值、{@code q}。
+         *
+         * @param value 值
+         */
         public Item(V value, float q) {
             this.value = value;
             this.q = q;
         }
 
+        /**
+         * 按本类型的自然顺序与另一对象比较。结果取自 {@code Float.compare(o.q, q)}。
+         */
         @Override
         public int compareTo(Item<V> o) {
             return Float.compare(o.q, q);
         }
 
+        /**
+         * {@code size == 0} 成立时返回 {@code Collections.emptyList()}。
+         * 通过 {@code values} 追加条目。
+         */
         public static <T> List<T> sortAndGet(List<Item<T>> items) {
             int size = items.size();
             if (size == 0) {

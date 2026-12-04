@@ -20,20 +20,37 @@ import org.apache.dubbo.remoting.http12.message.ListeningDecoder;
 
 import java.io.InputStream;
 
+/**
+ * Triple 协议调用中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.HttpMessageListener} 的约定。
+ */
 public class DefaultHttpMessageListener implements HttpMessageListener {
 
+    /** 由 {@link #setListeningDecoder} 更新的状态。 */
     private ListeningDecoder listeningDecoder;
 
     public DefaultHttpMessageListener() {}
 
+    /**
+     * 构造时保存{@code listeningDecoder}。
+     */
     public DefaultHttpMessageListener(ListeningDecoder listeningDecoder) {
         this.listeningDecoder = listeningDecoder;
     }
 
+    /**
+     * 将 {@code listeningDecoder} 保存到字段 {@code listeningDecoder}。
+     */
     public void setListeningDecoder(ListeningDecoder listeningDecoder) {
         this.listeningDecoder = listeningDecoder;
     }
 
+    /**
+     * 处理消息。具体调用 {@code listeningDecoder.decode(inputStream)}。
+     *
+     * @param inputStream 输入流
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.HttpMessageListener#onMessage
+     */
     @Override
     public void onMessage(InputStream inputStream) {
         listeningDecoder.decode(inputStream);

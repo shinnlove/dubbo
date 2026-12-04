@@ -24,9 +24,15 @@ import org.apache.dubbo.remoting.http12.rest.Mapping;
 import static org.apache.dubbo.mcp.McpConstant.SETTINGS_MCP_PATHS_MESSAGE;
 import static org.apache.dubbo.mcp.McpConstant.SETTINGS_MCP_PATHS_SSE;
 
+/**
+ * MCP 服务适配的接口。调用方可通过 {@code get} 使用这一契约。
+ */
 @Mapping("")
 public interface McpSseService {
 
+    /**
+     * 实现 {@code get} 时以{@code responseObserver}为输入。
+     */
     @Mapping(value = "//${" + SETTINGS_MCP_PATHS_SSE + ":/mcp/sse}", method = HttpMethods.GET)
     void get(StreamObserver<ServerSentEvent<String>> responseObserver);
 

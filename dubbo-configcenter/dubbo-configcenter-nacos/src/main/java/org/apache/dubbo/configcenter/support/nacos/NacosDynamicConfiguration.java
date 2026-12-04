@@ -58,40 +58,64 @@ import static org.apache.dubbo.common.utils.StringUtils.HYPHEN_CHAR;
 import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
 
 /**
+ * Dubbo 配置中的 {@code NacosDynamicConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.DynamicConfiguration} 的约定。
+ * 主要处理入口为 {@code buildConfigService}。
+ *
  * The nacos implementation of {@link DynamicConfiguration}
  */
 public class NacosDynamicConfiguration implements DynamicConfiguration {
 
     private static final String GET_CONFIG_KEYS_PATH = "/v1/cs/configs";
 
+    /** 记录 NacosDynamicConfiguration 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
+
     /**
+     * 默认超时时间的取值为 {@code 5000L}。
+     *
      * the default timeout in millis to get config from nacos
      */
     private static final long DEFAULT_TIMEOUT = 5000L;
 
+    /** Nacos属性集合。 */
     private final Properties nacosProperties;
 
+    /** 参数键，取值为 {@code "nacos.retry"}。 */
     private static final String NACOS_RETRY_KEY = "nacos.retry";
 
+    /** 参数键，取值为 {@code "nacos.retry-wait"}。 */
     private static final String NACOS_RETRY_WAIT_KEY = "nacos.retry-wait";
 
+    /** 参数键，取值为 {@code "nacos.check"}。 */
     private static final String NACOS_CHECK_KEY = "nacos.check";
 
     /**
+     * 配置服务。
+     *
      * The nacos configService
      */
     private final NacosConfigServiceWrapper configService;
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
     /**
+     * {@code watchListenerMap}的索引，映射类型为 {@code ConcurrentMap<String, NacosConfigListener>}。
+     *
      * The map store the key to {@link NacosConfigListener} mapping
      */
     private final ConcurrentMap<String, NacosConfigListener> watchListenerMap;
 
+    /** 在 {@link #getConfigItem} 中通过 {@code getMd5} 访问的 {@code MD5Utils}。 */
     private final MD5Utils md5Utils = new MD5Utils();
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param applicationModel 应用作用域模型
+     */
     NacosDynamicConfiguration(URL url, ApplicationModel applicationModel) {
         this.nacosProperties = buildNacosProperties(url);
         this.configService = buildConfigService(url);
@@ -99,6 +123,11 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 构造配置服务。内部调用 {@link #testConfigService}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private NacosConfigServiceWrapper buildConfigService(URL url) {
         int retryTimes = url.getPositiveParameter(NACOS_RETRY_KEY, 10);
         int sleepMsBetweenRetries = url.getPositiveParameter(NACOS_RETRY_WAIT_KEY, 1000);
@@ -151,6 +180,12 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return new NacosConfigServiceWrapper(tmpConfigServices);
     }
 
+    /**
+     * 相关处理委托给 {@code configService.getConfig}。
+     *
+     * @param configService 配置服务
+     * @return 条件是否成立
+     */
     private boolean testConfigService(ConfigService configService) {
         try {
             configService.getConfig("Dubbo-Nacos-Test", "Dubbo-Nacos-Test", DEFAULT_TIMEOUT);
@@ -160,6 +195,11 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 构造Nacos属性集合。内部调用 {@link #setServerAddr}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private Properties buildNacosProperties(URL url) {
         Properties properties = new Properties();
         setServerAddr(url, properties);
@@ -167,6 +207,12 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return properties;
     }
 
+    /**
+     * 通过 {@code properties} 记录键值映射。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     */
     private void setServerAddr(URL url, Properties properties) {
         StringBuilder serverAddrBuilder = new StringBuilder(url.getHost()) // Host
                 .append(':')
@@ -181,6 +227,12 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         properties.put(SERVER_ADDR, serverAddr);
     }
 
+    /**
+     * 设置属性集合。相关处理委托给 {@code properties.putAll}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     */
     private static void setProperties(URL url, Properties properties) {
         // Get the parameters from constants
         Map<String, String> parameters = url.getParameters(of(PropertyKeyConst.class));
@@ -194,6 +246,13 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code properties.setProperty}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     * @param propertyName 属性名称
+     */
     private static void putPropertyIfAbsent(URL url, Properties properties, String propertyName) {
         String propertyValue = url.getParameter(propertyName);
         if (StringUtils.isNotEmpty(propertyValue)) {
@@ -201,6 +260,14 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code properties.setProperty}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param properties 属性集合
+     * @param propertyName 属性名称
+     * @param defaultValue 缺省值
+     */
     private static void putPropertyIfAbsent(URL url, Properties properties, String propertyName, String defaultValue) {
         String propertyValue = url.getParameter(propertyName);
         if (StringUtils.isNotEmpty(propertyValue)) {
@@ -211,6 +278,8 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
     }
 
     /**
+     * 创建目标监听器。相关处理委托给 {@code configListener.fillContext}。
+     *
      * Ignores the group parameter.
      *
      * @param key   property key the native listener will listen on
@@ -223,11 +292,24 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return configListener;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code configService.shutdown()}。
+     *
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#close
+     */
     @Override
     public void close() throws Exception {
         configService.shutdown();
     }
 
+    /**
+     * 添加监听器。其中构造监听器键的步骤交给 {@link #buildListenerKey}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#addListener(String,String,org.apache.dubbo.common.config.configcenter.ConfigurationListener)
+     */
     @Override
     public void addListener(String key, String group, ConfigurationListener listener) {
         String listenerKey = buildListenerKey(key, group);
@@ -241,6 +323,14 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 移除监听器。其中构造监听器键的步骤交给 {@link #buildListenerKey}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#removeListener(String,String,org.apache.dubbo.common.config.configcenter.ConfigurationListener)
+     */
     @Override
     public void removeListener(String key, String group, ConfigurationListener listener) {
         String listenerKey = buildListenerKey(key, group);
@@ -250,6 +340,14 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 读取配置。其中读取默认超时时间的步骤交给 {@link #getDefaultTimeout}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#getConfig(String,String,long)
+     */
     @Override
     public String getConfig(String key, String group, long timeout) throws IllegalStateException {
         try {
@@ -264,6 +362,13 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return null;
     }
 
+    /**
+     * 其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#getConfigItem
+     */
     @Override
     public ConfigItem getConfigItem(String key, String group) {
         String content = getConfig(key, group);
@@ -274,6 +379,12 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return new ConfigItem(content, casMd5);
     }
 
+    /**
+     * 读取内部属性。其中读取默认超时时间的步骤交给 {@link #getDefaultTimeout}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.Configuration#getInternalProperty
+     */
     @Override
     public Object getInternalProperty(String key) {
         try {
@@ -284,6 +395,14 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return null;
     }
 
+    /**
+     * 发布配置。相关处理委托给 {@code configService.publishConfig}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param content 内容
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#publishConfig(String,String,String)
+     */
     @Override
     public boolean publishConfig(String key, String group, String content) {
         boolean published = false;
@@ -295,6 +414,14 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return published;
     }
 
+    /**
+     * 相关处理委托给 {@code configService.publishConfigCas}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param content 内容
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#publishConfigCas
+     */
     @Override
     public boolean publishConfigCas(String key, String group, String content, Object ticket) {
         try {
@@ -308,11 +435,23 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 读取默认超时时间。
+     *
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#getDefaultTimeout
+     */
     @Override
     public long getDefaultTimeout() {
         return DEFAULT_TIMEOUT;
     }
 
+    /**
+     * 移除配置。相关处理委托给 {@code configService.removeConfig}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#removeConfig
+     */
     @Override
     public boolean removeConfig(String key, String group) {
         boolean removed = false;
@@ -326,24 +465,45 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         return removed;
     }
 
+    /**
+     * 读取属性。结果取自 {@code nacosProperties.getProperty(name, defaultValue)}。
+     *
+     * @param name 名称
+     * @param defaultValue 缺省值
+     * @return 属性
+     */
     private String getProperty(String name, String defaultValue) {
         return nacosProperties.getProperty(name, defaultValue);
     }
 
+    /**
+     * Dubbo 配置中的监听器。承接 {@code AbstractSharedListener} 的约定。
+     */
     public class NacosConfigListener extends AbstractSharedListener {
 
+        /** 监听器集合。 */
         private Set<ConfigurationListener> listeners = new CopyOnWriteArraySet<>();
+
         /**
+         * 缓存数据的索引，映射类型为 {@code Map<String, String>}。
+         *
          * cache data to store old value
          */
         private Map<String, String> cacheData = new ConcurrentHashMap<>();
 
+        /**
+         * 读取执行器。该实现固定返回 {@code null}。
+         *
+         * @return 执行器
+         */
         @Override
         public Executor getExecutor() {
             return null;
         }
 
         /**
+         * 其中读取变更类型的步骤交给 {@link #getChangeType}。
+         *
          * receive
          *
          * @param dataId     data ID
@@ -371,15 +531,32 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
                     SELF_INCREMENT_SIZE));
         }
 
+        /**
+         * 添加监听器。具体调用 {@code this.listeners.add(configurationListener)}。
+         *
+         * @param configurationListener 配置监听器
+         */
         void addListener(ConfigurationListener configurationListener) {
 
             this.listeners.add(configurationListener);
         }
 
+        /**
+         * 移除监听器。具体调用 {@code this.listeners.remove(configurationListener)}。
+         *
+         * @param configurationListener 配置监听器
+         */
         void removeListener(ConfigurationListener configurationListener) {
             this.listeners.remove(configurationListener);
         }
 
+        /**
+         * 读取变更类型。
+         * {@code StringUtils.isBlank(configInfo)} 成立时返回 {@code ConfigChangeType.DELETED}。
+         *
+         * @param configInfo 配置信息
+         * @return 变更类型
+         */
         private ConfigChangeType getChangeType(String configInfo, String oldValue) {
             if (StringUtils.isBlank(configInfo)) {
                 return ConfigChangeType.DELETED;
@@ -391,6 +568,12 @@ public class NacosDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 构造监听器键。
+     *
+     * @param key 键
+     * @param group 分组
+     */
     protected String buildListenerKey(String key, String group) {
         return key + HYPHEN_CHAR + group;
     }

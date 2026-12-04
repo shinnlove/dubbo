@@ -21,8 +21,19 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
+/**
+ * 线程池与任务调度中的 {@code ScheduledCompletableFuture}。可从 {@code schedule} 查看具体处理。
+ */
 public class ScheduledCompletableFuture {
 
+    /**
+     * 相关处理委托给 {@code executor.schedule}。
+     *
+     * @param executor 执行器
+     * @param task 任务
+     * @param delay 延迟
+     * @return 表示后续完成结果的 Future
+     */
     public static <T> CompletableFuture<T> schedule(
             ScheduledExecutorService executor, Supplier<T> task, long delay, TimeUnit unit) {
         CompletableFuture<T> completableFuture = new CompletableFuture<>();
@@ -39,6 +50,13 @@ public class ScheduledCompletableFuture {
         return completableFuture;
     }
 
+    /**
+     * 相关处理委托给 {@code executor.submit}。
+     *
+     * @param executor 执行器
+     * @param task 任务
+     * @return 表示后续完成结果的 Future
+     */
     public static <T> CompletableFuture<T> submit(ScheduledExecutorService executor, Supplier<T> task) {
         CompletableFuture<T> completableFuture = new CompletableFuture<>();
         executor.submit(() -> {

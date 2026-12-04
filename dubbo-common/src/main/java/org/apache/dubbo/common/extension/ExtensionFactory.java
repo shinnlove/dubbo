@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.extension;
 
 /**
+ * Dubbo SPI 扩展加载的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * ExtensionFactory
  * @deprecated use {@link ExtensionInjector} instead
  */
@@ -24,12 +26,21 @@ package org.apache.dubbo.common.extension;
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ExtensionFactory extends ExtensionInjector {
 
+    /**
+     * 读取实例。结果取自 {@code getExtension(type, name)}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @see org.apache.dubbo.common.extension.ExtensionInjector#getInstance
+     */
     @Override
     default <T> T getInstance(Class<T> type, String name) {
         return getExtension(type, name);
     }
 
     /**
+     * 读取扩展。
+     *
      * Get extension.
      *
      * @param type object type.

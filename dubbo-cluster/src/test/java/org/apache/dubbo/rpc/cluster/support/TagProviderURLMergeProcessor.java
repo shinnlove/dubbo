@@ -23,8 +23,18 @@ import java.util.Map;
 
 import static org.apache.dubbo.common.constants.CommonConstants.TAG_KEY;
 
+/**
+ * 测试使用的 {@code TagProviderURLMergeProcessor}，以 {@link org.apache.dubbo.rpc.cluster.ProviderURLMergeProcessor} 作为协作契约。
+ */
 public class TagProviderURLMergeProcessor implements ProviderURLMergeProcessor {
 
+    /**
+     * 合并URL。相关处理委托给 {@code remoteUrl.removeParameter}。
+     *
+     * @param remoteUrl 远端URL
+     * @param localParametersMap 本地参数集合映射表
+     * @return 本次操作得到的 URL
+     */
     @Override
     public URL mergeUrl(URL remoteUrl, Map<String, String> localParametersMap) {
         String tag = localParametersMap.get(TAG_KEY);
@@ -33,6 +43,11 @@ public class TagProviderURLMergeProcessor implements ProviderURLMergeProcessor {
         return remoteUrl;
     }
 
+    /**
+     * 合并本地参数集合。通过 {@code localMap} 移除相应条目。
+     *
+     * @param localMap 本地映射表
+     */
     @Override
     public Map<String, String> mergeLocalParams(Map<String, String> localMap) {
         localMap.remove(TAG_KEY);

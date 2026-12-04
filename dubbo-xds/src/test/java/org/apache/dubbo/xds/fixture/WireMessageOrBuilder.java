@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.xds.fixture;
 
+/**
+ * 测试使用的 {@code WireMessageOrBuilder}，以 {@code com.google.protobuf.MessageOrBuilder} 作为协作契约。
+ */
 @com.google.protobuf.Generated
 public interface WireMessageOrBuilder
         extends
@@ -23,11 +26,16 @@ public interface WireMessageOrBuilder
         com.google.protobuf.MessageOrBuilder {
 
     /**
+     * 测试服务的 {@code getValue} 契约。调用方接收 {@code java.lang.String} 类型的结果。
+     *
      * <code>string value = 1;</code>
      * @return The value.
      */
     java.lang.String getValue();
     /**
+     * 测试服务的 {@code getValueBytes} 契约。
+     * 调用方接收 {@code com.google.protobuf.ByteString} 类型的结果。
+     *
      * <code>string value = 1;</code>
      * @return The bytes for value.
      */

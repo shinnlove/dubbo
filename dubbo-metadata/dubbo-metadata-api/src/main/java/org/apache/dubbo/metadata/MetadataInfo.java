@@ -55,39 +55,79 @@ import static org.apache.dubbo.common.constants.CommonConstants.METHODS_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMESTAMP_KEY;
 import static org.apache.dubbo.metadata.RevisionResolver.EMPTY_REVISION;
 
+/**
+ * 汇总某应用导出的接口、协议和参数。revision 用于标识这一批元数据。多个实例使用相同 revision 时，消费者可复用已解析的服务信息。
+ */
 public class MetadataInfo implements Serializable {
     public static final MetadataInfo EMPTY = new MetadataInfo();
+
+    /** 记录 MetadataInfo 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MetadataInfo.class);
 
+    /** 应用。由 {@link #setApp} 更新，{@link #getApp} 读取。 */
     private String app;
     // revision that will report to registry or remote meta center, must always update together with rawMetadataInfo,
     // check {@link this#calAndGetRevision}
+
+    /** 元数据版本标识。由 {@link #setRevision} 更新，{@link #getRevision} 读取。 */
     private volatile String revision;
     // key format is '{group}/{interface name}:{version}:{protocol}'
+    /** 服务集合的索引，映射类型为 {@code Map<String, ServiceInfo>}。 */
     private final Map<String, ServiceInfo> services;
 
     /* used at runtime */
+    /** 由 构造函数 查询的{@code AtomicBoolean}。 */
     private transient AtomicBoolean initiated = new AtomicBoolean(false);
     // Json formatted metadata that will report to remote meta center, must always update together with revision, check
     // {@link this#calAndGetRevision}
+
+    /** 原始内容元数据信息。保存 {@link #getContent} 返回的值。 */
     private transient volatile String rawMetadataInfo;
     // key format is '{group}/{interface name}:{version}'
+    /** 已订阅服务集合的索引，映射类型为 {@code Map<String, Set<ServiceInfo>>}。 */
     private transient Map<String, Set<ServiceInfo>> subscribedServices;
+
+    /** {@code extendParams}的索引，映射类型为 {@code Map<String, String>}。 */
     private final transient Map<String, String> extendParams;
+
+    /** 实例参数集合的索引，映射类型为 {@code Map<String, String>}。 */
     private final transient Map<String, String> instanceParams;
+
+    /** 由 {@link #addService} 更新的状态。 */
     protected transient volatile boolean updated = false;
+
+    /** 保存 {@link #getSubscribedServiceURLs} 返回的值。 */
     private transient ConcurrentNavigableMap<String, SortedSet<URL>> subscribedServiceURLs;
+
+    /** 保存 {@link #getExportedServiceURLs} 返回的值。 */
     private transient ConcurrentNavigableMap<String, SortedSet<URL>> exportedServiceURLs;
+
+    /** 加载器。 */
     private transient ExtensionLoader<MetadataParamsFilter> loader;
 
+    /**
+     * 沿用本类的构造流程，以 {@code null} 作为委托参数。
+     */
     public MetadataInfo() {
         this(null);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code app, null, null} 作为委托参数。
+     *
+     * @param app 应用
+     */
     public MetadataInfo(String app) {
         this(app, null, null);
     }
 
+    /**
+     * 构造时保存应用、元数据版本标识。
+     *
+     * @param app 应用
+     * @param revision 元数据版本标识
+     * @param services 服务集合
+     */
     public MetadataInfo(String app, String revision, Map<String, ServiceInfo> services) {
         this.app = app;
         this.revision = revision;
@@ -96,6 +136,15 @@ public class MetadataInfo implements Serializable {
         this.instanceParams = new ConcurrentHashMap<>();
     }
 
+    /**
+     * 构造时保存应用、元数据版本标识、{@code updated}。
+     *
+     * @param app 应用
+     * @param revision 元数据版本标识
+     * @param services 服务集合
+     * @param instanceParams 实例参数集合
+     * @param loader 加载器
+     */
     private MetadataInfo(
             String app,
             String revision,
@@ -122,6 +171,9 @@ public class MetadataInfo implements Serializable {
     }
 
     /**
+     * {@code !initiated.compareAndSet(false, true)} 成立时直接结束处理。
+     * 相关处理委托给 {@code initiated.compareAndSet}。
+     *
      * Initialize is needed when MetadataInfo is created from deserialization on the consumer side before being used for RPC call.
      */
     public void init() {
@@ -143,6 +195,11 @@ public class MetadataInfo implements Serializable {
         }
     }
 
+    /**
+     * 添加服务。其中提取实例参数集合的步骤交给 {@link #extractInstanceParams}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public synchronized void addService(URL url) {
         // fixme, pass in application mode context during initialization of MetadataInfo.
         if (this.loader == null) {
@@ -162,6 +219,11 @@ public class MetadataInfo implements Serializable {
         updated = true;
     }
 
+    /**
+     * 移除服务。URL为空时直接结束处理。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public synchronized void removeService(URL url) {
         if (url == null) {
             return;
@@ -174,11 +236,19 @@ public class MetadataInfo implements Serializable {
         updated = true;
     }
 
+    /**
+     * 读取元数据版本标识。
+     *
+     * @return 元数据版本标识
+     */
     public String getRevision() {
         return revision;
     }
 
     /**
+     * {@code revision != null && !updated} 成立时返回 {@code revision}。
+     * 内部调用 {@link #calRevision}。
+     *
      * Calculation of this instance's status like revision and modification of the same instance must be synchronized among different threads.
      * <p>
      * Usage of this method is strictly restricted to certain points such as when during registration. Always try to use {@link this#getRevision()} instead.
@@ -207,6 +277,9 @@ public class MetadataInfo implements Serializable {
         return revision;
     }
 
+    /**
+     * 相关处理委托给 {@code sb.append}。
+     */
     public synchronized String calRevision() {
         StringBuilder sb = new StringBuilder();
         sb.append(app);
@@ -216,28 +289,55 @@ public class MetadataInfo implements Serializable {
         return RevisionResolver.calRevision(sb.toString());
     }
 
+    /**
+     * 设置元数据版本标识。
+     *
+     * @param revision 元数据版本标识
+     */
     public void setRevision(String revision) {
         this.revision = revision;
     }
 
+    /**
+     * 读取原始内容元数据信息。
+     *
+     * @return 内容
+     */
     @Transient
     public String getContent() {
         return this.rawMetadataInfo;
     }
 
+    /**
+     * 读取应用。
+     *
+     * @return 应用
+     */
     public String getApp() {
         return app;
     }
 
+    /**
+     * 设置应用。
+     *
+     * @param app 应用
+     */
     public void setApp(String app) {
         this.app = app;
     }
 
+    /**
+     * 读取服务集合。
+     *
+     * @return 服务集合
+     */
     public Map<String, ServiceInfo> getServices() {
         return services;
     }
 
     /**
+     * 读取服务信息。结果取自 {@code services.get(protocolServiceKey)}。
+     *
      * Get service info of an interface with specified group, version and protocol
      * @param protocolServiceKey key is of format '{group}/{interface name}:{version}:{protocol}'
      * @return the specific service info related to protocolServiceKey
@@ -247,6 +347,9 @@ public class MetadataInfo implements Serializable {
     }
 
     /**
+     * {@code CollectionUtils.isEmptyMap(subscribedServices)} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code subServices.stream}。
+     *
      * Get service infos of an interface with specified group, version.
      * There may have several service infos of different protocols, this method will simply pick the first one.
      *
@@ -271,6 +374,12 @@ public class MetadataInfo implements Serializable {
         return null;
     }
 
+    /**
+     * 读取有效服务信息。其中读取服务信息的步骤交给 {@link #getServiceInfo}。
+     *
+     * @param serviceKey 服务键
+     * @return 有效服务信息
+     */
     public ServiceInfo getValidServiceInfo(String serviceKey) {
         ServiceInfo serviceInfo = getServiceInfo(serviceKey);
         if (serviceInfo == null) {
@@ -282,20 +391,40 @@ public class MetadataInfo implements Serializable {
         return serviceInfo;
     }
 
+    /**
+     * 其中读取服务集合的步骤交给 {@link #getServices}。
+     *
+     * @param consumerProtocolServiceKey 消费者协议服务键
+     */
     public List<ServiceInfo> getMatchedServiceInfos(ProtocolServiceKey consumerProtocolServiceKey) {
         return getServices().values().stream()
                 .filter(serviceInfo -> serviceInfo.matchProtocolServiceKey(consumerProtocolServiceKey))
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 返回字段 {@code extendParams}。
+     */
     public Map<String, String> getExtendParams() {
         return extendParams;
     }
 
+    /**
+     * 读取实例参数集合。
+     *
+     * @return 实例参数集合
+     */
     public Map<String, String> getInstanceParams() {
         return instanceParams;
     }
 
+    /**
+     * 读取参数。服务信息为空时返回 {@code null}。
+     *
+     * @param key 键
+     * @param serviceKey 服务键
+     * @return 参数
+     */
     public String getParameter(String key, String serviceKey) {
         ServiceInfo serviceInfo = getValidServiceInfo(serviceKey);
         if (serviceInfo == null) {
@@ -304,6 +433,12 @@ public class MetadataInfo implements Serializable {
         return serviceInfo.getParameter(key);
     }
 
+    /**
+     * 读取参数集合。服务信息为空时返回 {@code Collections.emptyMap()}。
+     *
+     * @param serviceKey 服务键
+     * @return 参数集合
+     */
     public Map<String, String> getParameters(String serviceKey) {
         ServiceInfo serviceInfo = getValidServiceInfo(serviceKey);
         if (serviceInfo == null) {
@@ -312,6 +447,12 @@ public class MetadataInfo implements Serializable {
         return serviceInfo.getAllParams();
     }
 
+    /**
+     * 读取服务字符串。带协议的服务键为空时返回 {@code null}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @return 服务字符串
+     */
     public String getServiceString(String protocolServiceKey) {
         if (protocolServiceKey == null) {
             return null;
@@ -324,6 +465,11 @@ public class MetadataInfo implements Serializable {
         return serviceInfo.toFullString();
     }
 
+    /**
+     * 添加订阅URL。其中添加URL的步骤交给 {@link #addURL}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public synchronized void addSubscribedURL(URL url) {
         if (subscribedServiceURLs == null) {
             subscribedServiceURLs = new ConcurrentSkipListMap<>();
@@ -331,6 +477,12 @@ public class MetadataInfo implements Serializable {
         addURL(subscribedServiceURLs, url);
     }
 
+    /**
+     * 移除订阅URL。{@code subscribedServiceURLs}为空时返回 {@code true}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public boolean removeSubscribedURL(URL url) {
         if (subscribedServiceURLs == null) {
             return true;
@@ -338,14 +490,24 @@ public class MetadataInfo implements Serializable {
         return removeURL(subscribedServiceURLs, url);
     }
 
+    /**
+     * 返回字段 {@code subscribedServiceURLs}。
+     */
     public ConcurrentNavigableMap<String, SortedSet<URL>> getSubscribedServiceURLs() {
         return subscribedServiceURLs;
     }
 
+    /**
+     * 返回字段 {@code exportedServiceURLs}。
+     */
     public ConcurrentNavigableMap<String, SortedSet<URL>> getExportedServiceURLs() {
         return exportedServiceURLs;
     }
 
+    /**
+     * 收集导出标志URL集合。
+     * {@code exportedServiceURLs}为空时返回 {@code Collections.emptySet()}。
+     */
     public Set<URL> collectExportedURLSet() {
         if (exportedServiceURLs == null) {
             return Collections.emptySet();
@@ -356,12 +518,24 @@ public class MetadataInfo implements Serializable {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * 添加URL。通过 {@code urls} 追加条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private boolean addURL(Map<String, SortedSet<URL>> serviceURLs, URL url) {
         SortedSet<URL> urls = serviceURLs.computeIfAbsent(url.getServiceKey(), this::newSortedURLs);
         // make sure the parameters of tmpUrl is variable
         return urls.add(url);
     }
 
+    /**
+     * 移除URL。URL集合为空时返回 {@code true}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     boolean removeURL(Map<String, SortedSet<URL>> serviceURLs, URL url) {
         String key = url.getServiceKey();
         SortedSet<URL> urls = serviceURLs.getOrDefault(key, null);
@@ -376,15 +550,29 @@ public class MetadataInfo implements Serializable {
         return r;
     }
 
+    /**
+     * 新建并返回 {@code TreeSet}。
+     *
+     * @param serviceKey 服务键
+     */
     private SortedSet<URL> newSortedURLs(String serviceKey) {
         return new TreeSet<>(URLComparator.INSTANCE);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(app, services)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(app, services);
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (obj == this) {
@@ -402,6 +590,11 @@ public class MetadataInfo implements Serializable {
                         || (services != null && services.equals(other.services)));
     }
 
+    /**
+     * 提取实例参数集合。{@code CollectionUtils.isEmpty(filters)} 成立时直接结束处理。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void extractInstanceParams(URL url, List<MetadataParamsFilter> filters) {
         if (CollectionUtils.isEmpty(filters)) {
             return;
@@ -451,6 +644,9 @@ public class MetadataInfo implements Serializable {
         });
     }
 
+    /**
+     * 转换为字符串。内部调用 {@link #getSimplifiedServices}。
+     */
     @Override
     public String toString() {
         return "metadata{" + "app='"
@@ -460,10 +656,18 @@ public class MetadataInfo implements Serializable {
                 + getSimplifiedServices(services) + "}";
     }
 
+    /**
+     * 转换为完整字符串。
+     */
     public String toFullString() {
         return "metadata{" + "app='" + app + "'," + "revision='" + revision + "'," + "services=" + services + "}";
     }
 
+    /**
+     * 服务集合为空时返回 {@code "[]"}。相关处理委托给 {@code services.keySet}。
+     *
+     * @param services 服务集合
+     */
     private String getSimplifiedServices(Map<String, ServiceInfo> services) {
         if (services == null) {
             return "[]";
@@ -472,6 +676,11 @@ public class MetadataInfo implements Serializable {
         return services.keySet().toString();
     }
 
+    /**
+     * 建立此对象的副本。
+     *
+     * @return 服务元数据
+     */
     @Override
     public synchronized MetadataInfo clone() {
         return new MetadataInfo(
@@ -487,39 +696,74 @@ public class MetadataInfo implements Serializable {
                 loader);
     }
 
+    /**
+     * 新建并返回 {@code MetadataInfo}。
+     */
     private Object readResolve() {
         // create a new object from the deserialized one, in order to call constructor
         return new MetadataInfo(this.app, this.revision, this.services);
     }
 
+    /**
+     * 服务元数据中的 {@code ServiceInfo}。承接 {@code Serializable} 的约定。
+     * 主要处理入口为 {@code buildMatchKey}。
+     */
     public static class ServiceInfo implements Serializable {
+        /** 名称。由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
+
+        /** 分组。由 {@link #setGroup} 更新，{@link #getGroup} 读取。 */
         private String group;
+
+        /** 版本。由 {@link #setVersion} 更新，{@link #getVersion} 读取。 */
         private String version;
+
+        /** 协议。由 {@link #setProtocol} 更新，{@link #getProtocol} 读取。 */
         private String protocol;
+
+        /** 端口。由 {@link #setPort} 更新，{@link #getPort} 读取。 */
         private int port = -1;
+
+        /** 路径。由 {@link #setPath} 更新，{@link #getPath} 读取。 */
         private String path; // most of the time, path is the same with the interface name.
+        /** 参数集合的索引，映射类型为 {@code Map<String, String>}。 */
         private Map<String, String> params;
 
         // params configured on consumer side,
+        /** 消费者参数集合的索引，映射类型为 {@code Map<String, String>}。 */
         private transient volatile Map<String, String> consumerParams;
         // cached method params
+        /** 方法参数集合的索引，映射类型为 {@code Map<String, Map<String, String>>}。 */
         private transient volatile Map<String, Map<String, String>> methodParams;
+
+        /** 消费者方法参数集合的索引，映射类型为 {@code Map<String, Map<String, String>>}。 */
         private transient volatile Map<String, Map<String, String>> consumerMethodParams;
         // cached numbers
+        /** {@code numbers}的索引，映射类型为 {@code Map<String, Number>}。 */
         private transient volatile Map<String, Number> numbers;
+
+        /** {@code methodNumbers}的索引，映射类型为 {@code Map<String, Map<String, Number>>}。 */
         private transient volatile Map<String, Map<String, Number>> methodNumbers;
         // service + group + version
+        /** 服务键。由 {@link #buildServiceKey} 更新，{@link #buildServiceKey} 读取。 */
         private transient volatile String serviceKey;
         // service + group + version + protocol
+        /** 匹配键。由 {@link #buildMatchKey} 更新，{@link #getMatchKey} 读取。 */
         private transient volatile String matchKey;
 
+        /** 带协议的服务键。由 {@link #getProtocolServiceKey} 更新，{@link #getProtocolServiceKey} 读取。 */
         private transient volatile ProtocolServiceKey protocolServiceKey;
 
+        /** URL。保存 {@link #getUrl} 返回的值。 */
         private transient URL url;
 
         public ServiceInfo() {}
 
+        /**
+         * 构造时保存URL。
+         *
+         * @param url 本次操作使用的 URL
+         */
         public ServiceInfo(URL url, List<MetadataParamsFilter> filters) {
             this(
                     url.getServiceInterface(),
@@ -536,6 +780,9 @@ public class MetadataInfo implements Serializable {
             this.consumerMethodParams = URLParam.initMethodParameters(consumerParams);
         }
 
+        /**
+         * 构造时保存名称、分组、版本。
+         */
         public ServiceInfo(
                 String name,
                 String group,
@@ -556,6 +803,11 @@ public class MetadataInfo implements Serializable {
             this.matchKey = buildMatchKey();
         }
 
+        /**
+         * 提取服务参数集合。其中追加方法参数集合的步骤交给 {@link #appendMethodParams}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         private Map<String, String> extractServiceParams(URL url, List<MetadataParamsFilter> filters) {
             Map<String, String> params = new HashMap<>();
 
@@ -614,6 +866,13 @@ public class MetadataInfo implements Serializable {
             return params;
         }
 
+        /**
+         * 追加方法参数集合。通过 {@code params} 记录键值映射。
+         *
+         * @param url 本次操作使用的 URL
+         * @param params 参数集合
+         * @param methods 方法集合
+         */
         private void appendMethodParams(URL url, Map<String, String> params, String[] methods, String p) {
             if (methods != null) {
                 for (String method : methods) {
@@ -626,6 +885,8 @@ public class MetadataInfo implements Serializable {
         }
 
         /**
+         * 其中构造匹配键的步骤交给 {@link #buildMatchKey}。
+         *
          * Initialize necessary caches right after deserialization on the consumer side
          */
         protected void init() {
@@ -639,6 +900,11 @@ public class MetadataInfo implements Serializable {
             // no need to init numbers for it's only for cache purpose
         }
 
+        /**
+         * 读取匹配键。匹配键有值时返回 {@code matchKey}。
+         *
+         * @return 匹配键
+         */
         public String getMatchKey() {
             if (matchKey != null) {
                 return matchKey;
@@ -647,6 +913,9 @@ public class MetadataInfo implements Serializable {
             return matchKey;
         }
 
+        /**
+         * 构造匹配键。其中读取服务键的步骤交给 {@link #getServiceKey}。
+         */
         private String buildMatchKey() {
             matchKey = getServiceKey();
             if (StringUtils.isNotEmpty(protocol)) {
@@ -655,10 +924,22 @@ public class MetadataInfo implements Serializable {
             return matchKey;
         }
 
+        /**
+         * 匹配带协议的服务键。
+         * 判定条件为 {@code ProtocolServiceKey.Matcher.isMatch(protocolServiceKey, getProtocolServiceKey())}。
+         *
+         * @param protocolServiceKey 带协议的服务键
+         * @return 条件是否成立
+         */
         public boolean matchProtocolServiceKey(ProtocolServiceKey protocolServiceKey) {
             return ProtocolServiceKey.Matcher.isMatch(protocolServiceKey, getProtocolServiceKey());
         }
 
+        /**
+         * 读取带协议的服务键。带协议的服务键有值时返回 {@code protocolServiceKey}。
+         *
+         * @return 带协议的服务键
+         */
         public ProtocolServiceKey getProtocolServiceKey() {
             if (protocolServiceKey != null) {
                 return protocolServiceKey;
@@ -667,11 +948,23 @@ public class MetadataInfo implements Serializable {
             return protocolServiceKey;
         }
 
+        /**
+         * 将 {@code URL.buildKey(name, group, version)} 保存到字段 {@code serviceKey}。
+         *
+         * @param name 名称
+         * @param group 分组
+         * @param version 版本
+         */
         private String buildServiceKey(String name, String group, String version) {
             this.serviceKey = URL.buildKey(name, group, version);
             return this.serviceKey;
         }
 
+        /**
+         * 读取服务键。服务键有值时返回 {@code serviceKey}。
+         *
+         * @return 服务键
+         */
         public String getServiceKey() {
             if (serviceKey != null) {
                 return serviceKey;
@@ -680,54 +973,119 @@ public class MetadataInfo implements Serializable {
             return serviceKey;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 读取分组。
+         *
+         * @return 分组
+         */
         public String getGroup() {
             return group;
         }
 
+        /**
+         * 设置分组。
+         *
+         * @param group 分组
+         */
         public void setGroup(String group) {
             this.group = group;
         }
 
+        /**
+         * 读取版本。
+         *
+         * @return 版本
+         */
         public String getVersion() {
             return version;
         }
 
+        /**
+         * 设置版本。
+         *
+         * @param version 版本
+         */
         public void setVersion(String version) {
             this.version = version;
         }
 
+        /**
+         * 读取路径。
+         *
+         * @return 路径
+         */
         public String getPath() {
             return path;
         }
 
+        /**
+         * 设置路径。
+         *
+         * @param path 路径
+         */
         public void setPath(String path) {
             this.path = path;
         }
 
+        /**
+         * 读取协议。
+         *
+         * @return 协议
+         */
         public String getProtocol() {
             return protocol;
         }
 
+        /**
+         * 设置协议。
+         *
+         * @param protocol 协议
+         */
         public void setProtocol(String protocol) {
             this.protocol = protocol;
         }
 
+        /**
+         * 读取端口。
+         *
+         * @return 端口
+         */
         public int getPort() {
             return port;
         }
 
+        /**
+         * 设置端口。
+         *
+         * @param port 端口
+         */
         public void setPort(int port) {
             this.port = port;
         }
 
+        /**
+         * 读取参数集合。参数集合为空时返回 {@code Collections.emptyMap()}。
+         *
+         * @return 参数集合
+         */
         public Map<String, String> getParams() {
             if (params == null) {
                 return Collections.emptyMap();
@@ -735,10 +1093,18 @@ public class MetadataInfo implements Serializable {
             return params;
         }
 
+        /**
+         * 设置参数集合。
+         *
+         * @param params 参数集合
+         */
         public void setParams(Map<String, String> params) {
             this.params = params;
         }
 
+        /**
+         * 相关处理委托给 {@code allParams.putAll}。
+         */
         @Transient
         public Map<String, String> getAllParams() {
             if (consumerParams != null) {
@@ -751,6 +1117,12 @@ public class MetadataInfo implements Serializable {
             return params;
         }
 
+        /**
+         * 读取参数。
+         *
+         * @param key 键
+         * @return 参数
+         */
         public String getParameter(String key) {
             if (consumerParams != null) {
                 String value = consumerParams.get(key);
@@ -761,6 +1133,14 @@ public class MetadataInfo implements Serializable {
             return params.get(key);
         }
 
+        /**
+         * 读取方法参数。值有值时返回 {@code value}。
+         *
+         * @param method 方法
+         * @param key 键
+         * @param defaultValue 缺省值
+         * @return 方法参数
+         */
         public String getMethodParameter(String method, String key, String defaultValue) {
             String value = getMethodParameter(method, key, consumerMethodParams);
             if (value != null) {
@@ -770,6 +1150,14 @@ public class MetadataInfo implements Serializable {
             return value == null ? defaultValue : value;
         }
 
+        /**
+         * 读取方法参数。映射表为空时返回 {@code value}。
+         *
+         * @param method 方法
+         * @param key 键
+         * @param map 映射表
+         * @return 方法参数
+         */
         private String getMethodParameter(String method, String key, Map<String, Map<String, String>> map) {
             String value = null;
             if (map == null) {
@@ -783,20 +1171,42 @@ public class MetadataInfo implements Serializable {
             return value;
         }
 
+        /**
+         * 检查当前对象是否包含方法参数。其中读取方法参数的步骤交给 {@code getMethodParameter}。
+         *
+         * @param method 方法
+         * @param key 键
+         * @return 条件是否成立
+         */
         public boolean hasMethodParameter(String method, String key) {
             String value = this.getMethodParameter(method, key, (String) null);
             return StringUtils.isNotEmpty(value);
         }
 
+        /**
+         * 检查当前对象是否包含方法参数。相关处理委托给 {@code consumerMethodParams.containsKey}。
+         *
+         * @param method 方法
+         * @return 条件是否成立
+         */
         public boolean hasMethodParameter(String method) {
             return (consumerMethodParams != null && consumerMethodParams.containsKey(method))
                     || (methodParams != null && methodParams.containsKey(method));
         }
 
+        /**
+         * 结果取自 {@code this.getMatchKey() + port + path + new TreeMap<>(getParams())}。
+         */
         public String toDescString() {
             return this.getMatchKey() + port + path + new TreeMap<>(getParams());
         }
 
+        /**
+         * 将 {@code URLParam.initMethodParameters(consumerParams)} 保存到字段 {@code consumerMethodParams}。
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void addParameter(String key, String value) {
             if (consumerParams != null) {
                 this.consumerParams.put(key, value);
@@ -805,6 +1215,12 @@ public class MetadataInfo implements Serializable {
             consumerMethodParams = URLParam.initMethodParameters(consumerParams);
         }
 
+        /**
+         * 将 {@code URLParam.initMethodParameters(consumerParams)} 保存到字段 {@code consumerMethodParams}。
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void addParameterIfAbsent(String key, String value) {
             if (consumerParams != null) {
                 this.consumerParams.putIfAbsent(key, value);
@@ -813,6 +1229,11 @@ public class MetadataInfo implements Serializable {
             consumerMethodParams = URLParam.initMethodParameters(consumerParams);
         }
 
+        /**
+         * 添加消费者参数集合。相关处理委托给 {@code URLParam.initMethodParameters}。
+         *
+         * @param params 参数集合
+         */
         public void addConsumerParams(Map<String, String> params) {
             // copy once for one service subscription
             if (consumerParams == null) {
@@ -822,6 +1243,9 @@ public class MetadataInfo implements Serializable {
             }
         }
 
+        /**
+         * 返回路径中使用 {@code numbers} 作为结果。
+         */
         public Map<String, Number> getNumbers() {
             // concurrent initialization is tolerant
             if (numbers == null) {
@@ -830,6 +1254,9 @@ public class MetadataInfo implements Serializable {
             return numbers;
         }
 
+        /**
+         * 返回路径中使用 {@code methodNumbers} 作为结果。
+         */
         public Map<String, Map<String, Number>> getMethodNumbers() {
             if (methodNumbers == null) { // concurrent initialization is tolerant
                 methodNumbers = new ConcurrentHashMap<>();
@@ -837,10 +1264,21 @@ public class MetadataInfo implements Serializable {
             return methodNumbers;
         }
 
+        /**
+         * 读取URL。
+         *
+         * @return URL
+         */
         public URL getUrl() {
             return url;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object obj) {
             if (obj == null) {
@@ -863,16 +1301,25 @@ public class MetadataInfo implements Serializable {
                     && this.getParams().equals(serviceInfo.getParams());
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。其中读取版本的步骤交给 {@link #getVersion}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(getVersion(), getGroup(), getName(), getProtocol(), getPort(), getParams());
         }
 
+        /**
+         * 转换为字符串。结果取自 {@code getMatchKey()}。
+         */
         @Override
         public String toString() {
             return getMatchKey();
         }
 
+        /**
+         * 转换为完整字符串。
+         */
         public String toFullString() {
             return "service{" + "name='"
                     + name + "'," + "group='"
@@ -884,10 +1331,16 @@ public class MetadataInfo implements Serializable {
         }
     }
 
+    /**
+     * 服务元数据中的 {@code URLComparator}。承接 {@code Comparator} 的约定。
+     */
     static class URLComparator implements Comparator<URL> {
 
         public static final URLComparator INSTANCE = new URLComparator();
 
+        /**
+         * 结果取自 {@code o1.toFullString().compareTo(o2.toFullString())}。
+         */
         @Override
         public int compare(URL o1, URL o2) {
             return o1.toFullString().compareTo(o2.toFullString());

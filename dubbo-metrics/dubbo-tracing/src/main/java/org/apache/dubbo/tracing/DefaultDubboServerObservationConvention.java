@@ -21,6 +21,9 @@ import org.apache.dubbo.tracing.context.DubboServerContext;
 import io.micrometer.common.KeyValues;
 
 /**
+ * 分布式追踪中的 {@code DefaultDubboServerObservationConvention}。
+ * 承接 {@link org.apache.dubbo.tracing.AbstractDefaultDubboObservationConvention} 的约定。
+ *
  * Default implementation of the {@link DubboServerObservationConvention}.
  */
 public class DefaultDubboServerObservationConvention extends AbstractDefaultDubboObservationConvention
@@ -31,20 +34,42 @@ public class DefaultDubboServerObservationConvention extends AbstractDefaultDubb
      */
     private static final DubboServerObservationConvention INSTANCE = new DefaultDubboServerObservationConvention();
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static DubboServerObservationConvention getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 读取名称。该实现固定返回 {@code "rpc.server.duration"}。
+     *
+     * @return 名称
+     */
     @Override
     public String getName() {
         return "rpc.server.duration";
     }
 
+    /**
+     * 结果取自 {@code super.getLowCardinalityKeyValues(context.getInvocation())}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.tracing.AbstractDefaultDubboObservationConvention#getLowCardinalityKeyValues
+     */
     @Override
     public KeyValues getLowCardinalityKeyValues(DubboServerContext context) {
         return super.getLowCardinalityKeyValues(context.getInvocation());
     }
 
+    /**
+     * 结果取自 {@code super.getContextualName(context.getInvocation())}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.tracing.AbstractDefaultDubboObservationConvention#getContextualName
+     */
     @Override
     public String getContextualName(DubboServerContext context) {
         return super.getContextualName(context.getInvocation());

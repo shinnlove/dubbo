@@ -38,14 +38,25 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * {@code MultiThread} 的测试。可从 {@code testDubboMultiThreadInvoke} 查看测试输入和断言。
+ */
 class MultiThreadTest {
 
+    /** 记录 MultiThreadTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MultiThreadTest.class);
+
+    /** 测试使用的协议。 */
     private Protocol protocol =
             ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
+
+    /** 测试使用的代理对象。 */
     private ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
 
+    /**
+     * 用例结束后调用 {@code ProtocolUtils.closeAll}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         ProtocolUtils.closeAll();
@@ -55,6 +66,9 @@ class MultiThreadTest {
                 .destroy();
     }
 
+    /**
+     * 核对 {@code service.echo(sb.toString())} 的结果，预期为 {@code sb.toString()}。
+     */
     @Test
     void testDubboMultiThreadInvoke() throws Exception {
         String testService = DemoService.class.getName();

@@ -38,31 +38,55 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 
-/** Validated snapshots tolerate non-atomic agent file updates without publishing a mismatched key pair. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code certificate}、{@code privateKey}、{@code roots}。
+ * 相关操作从 {@code read} 进入。
+ *
+ * Validated snapshots tolerate non-atomic agent file updates without publishing a mismatched key pair.
+ */
 public final class CertificateFiles {
     private static final int MAX_FILE_BYTES = 1024 * 1024;
     private final Path certificate;
     private final Path privateKey;
     private final Path roots;
     private volatile Material material;
+
+    /** 末项错误。保存 {@link #getLastError} 返回的值。 */
     private volatile String lastError;
+
     private byte[] fingerprint;
     private Long identityNotBeforeMillis;
     private Long identityNotAfterMillis;
     private Long lastSuccessfulRefreshMillis;
 
+    /**
+     * 使用提供者 创建 {@code CertificateFiles}。
+     *
+     * @param provider 提供者
+     */
     CertificateFiles(CertificateProviderInfo provider) {
         certificate = path(provider, "certificate_file");
         privateKey = path(provider, "private_key_file");
         roots = path(provider, "ca_certificate_file");
     }
 
+    /**
+     * 相关处理委托给 {@code provider.getConfig}。
+     *
+     * @param provider 提供者
+     * @param key 键
+     */
     private static Path path(CertificateProviderInfo provider, String key) {
         return provider.getConfig().containsFields(key)
                 ? Paths.get(provider.getConfig().getFieldsOrThrow(key).getStringValue())
                 : null;
     }
 
+    /**
+     * 内部调用 {@link #read}。
+     *
+     * @return 条件是否成立
+     */
     synchronized boolean refresh() {
         try {
             byte[] chain = read(certificate);
@@ -113,6 +137,9 @@ public final class CertificateFiles {
         }
     }
 
+    /**
+     * 结果为空时抛出 {@code IllegalStateException}。内部调用 {@link #checkValidity}。
+     */
     public Material current() {
         Material result = material;
         if (result == null) {
@@ -126,11 +153,20 @@ public final class CertificateFiles {
         return result;
     }
 
+    /**
+     * 读取末项错误。
+     *
+     * @return 末项错误
+     */
     public String getLastError() {
         return lastError;
     }
 
-    /** Observes accepted material only; does not read files or expose paths, identity or key-derived hashes. */
+    /**
+     * 构造 {@code Status} 并返回给调用方。
+     *
+     * Observes accepted material only; does not read files or expose paths, identity or key-derived hashes.
+     */
     public synchronized Status inspect() {
         long now = System.currentTimeMillis();
         Status.State state;
@@ -147,7 +183,14 @@ public final class CertificateFiles {
                 state, now, identityNotBeforeMillis, identityNotAfterMillis, lastSuccessfulRefreshMillis, lastError);
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的状态、{@code observedAtMillis}、{@code identityNotBeforeMillis}。
+     */
     public static final class Status {
+        /**
+         * xDS 配置与流量管理使用的枚举。
+         * 可选值包括 {@code NOT_LOADED}、{@code READY}、{@code EXPIRED}、{@code NOT_YET_VALID}。
+         */
         public enum State {
             NOT_LOADED,
             READY,
@@ -156,13 +199,27 @@ public final class CertificateFiles {
             UNAVAILABLE
         }
 
+        /** 状态。保存 {@link #getState} 返回的值。 */
         private final State state;
+
+        /** 保存 {@link #getObservedAtMillis} 返回的值。 */
         private final long observedAtMillis;
+
+        /** 保存 {@link #getIdentityNotBeforeMillis} 返回的值。 */
         private final Long identityNotBeforeMillis;
+
+        /** 保存 {@link #getIdentityNotAfterMillis} 返回的值。 */
         private final Long identityNotAfterMillis;
+
+        /** 保存 {@link #getLastSuccessfulRefreshMillis} 返回的值。 */
         private final Long lastSuccessfulRefreshMillis;
+
+        /** 末项刷新错误。保存 {@link #getLastRefreshError} 返回的值。 */
         private final String lastRefreshError;
 
+        /**
+         * 构造时保存状态、{@code observedAtMillis}、{@code identityNotBeforeMillis}。
+         */
         private Status(
                 State state,
                 long observedAtMillis,
@@ -178,37 +235,69 @@ public final class CertificateFiles {
             this.lastRefreshError = lastRefreshError;
         }
 
+        /**
+         * 读取状态。
+         *
+         * @return 状态
+         */
         public State getState() {
             return state;
         }
 
+        /**
+         * 返回字段 {@code observedAtMillis}。
+         */
         public long getObservedAtMillis() {
             return observedAtMillis;
         }
 
-        /** Last accepted leaf validity; null for a roots-only or never-loaded provider. */
+        /**
+         * 返回字段 {@code identityNotBeforeMillis}。
+         *
+         * Last accepted leaf validity; null for a roots-only or never-loaded provider.
+         */
         public Long getIdentityNotBeforeMillis() {
             return identityNotBeforeMillis;
         }
 
+        /**
+         * 返回字段 {@code identityNotAfterMillis}。
+         */
         public Long getIdentityNotAfterMillis() {
             return identityNotAfterMillis;
         }
 
-        /** Time when changed coherent material was accepted, not the last unchanged poll. */
+        /**
+         * 返回字段 {@code lastSuccessfulRefreshMillis}。
+         *
+         * Time when changed coherent material was accepted, not the last unchanged poll.
+         */
         public Long getLastSuccessfulRefreshMillis() {
             return lastSuccessfulRefreshMillis;
         }
 
+        /**
+         * 读取末项刷新错误。
+         *
+         * @return 末项刷新错误
+         */
         public String getLastRefreshError() {
             return lastRefreshError;
         }
 
+        /**
+         * 新建并返回 {@code Status}。
+         */
         static Status notLoaded() {
             return new Status(State.NOT_LOADED, System.currentTimeMillis(), null, null, null, null);
         }
     }
 
+    /**
+     * 值为空时抛出 {@code IOException}。相关处理委托给 {@code value.leaf.checkValidity}。
+     *
+     * @param value 值
+     */
     private static void checkValidity(Material value) throws Exception {
         if (value == null) {
             throw new IOException("No certificate material");
@@ -218,6 +307,11 @@ public final class CertificateFiles {
         }
     }
 
+    /**
+     * 路径为空时返回 {@code null}。相关处理委托给 {@code output.write}。
+     *
+     * @param path 路径
+     */
     private static byte[] read(Path path) throws IOException {
         if (path == null) {
             return null;
@@ -240,6 +334,9 @@ public final class CertificateFiles {
         return content;
     }
 
+    /**
+     * {@code pem}为空时抛出 {@code IOException}。内部调用 {@link #der}。
+     */
     private static byte[] validatePair(X509Certificate leaf, byte[] pem) throws Exception {
         if (pem == null) {
             throw new IOException("Missing private key");
@@ -314,6 +411,12 @@ public final class CertificateFiles {
                 .getBytes(StandardCharsets.US_ASCII);
     }
 
+    /**
+     * 相关处理委托给 {@code result.write}。
+     *
+     * @param tag 标签
+     * @param value 值
+     */
     private static byte[] der(int tag, byte[] value) throws IOException {
         ByteArrayOutputStream result = new ByteArrayOutputStream();
         result.write(tag);
@@ -330,6 +433,11 @@ public final class CertificateFiles {
         return result.toByteArray();
     }
 
+    /**
+     * 相关处理委托给 {@code text.append}。
+     *
+     * @param bytes 字节数据
+     */
     static String hex(byte[] bytes) {
         StringBuilder text = new StringBuilder(bytes.length * 2);
         for (byte value : bytes) {
@@ -338,13 +446,28 @@ public final class CertificateFiles {
         return text.toString();
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的链、键、{@code roots}。
+     */
     public static final class Material {
+        /** 链。 */
         final byte[] chain;
+
+        /** 键。 */
         final byte[] key;
+
         final byte[] roots;
         final X509Certificate leaf;
+
+        /** 保存 {@link #getFingerprint} 返回的值。 */
         private final String fingerprint;
 
+        /**
+         * 构造时保存链、键、{@code roots}。
+         *
+         * @param chain 链
+         * @param key 键
+         */
         Material(byte[] chain, byte[] key, byte[] roots, X509Certificate leaf, String fingerprint) {
             this.chain = chain;
             this.key = key;
@@ -353,6 +476,9 @@ public final class CertificateFiles {
             this.fingerprint = fingerprint;
         }
 
+        /**
+         * 返回字段 {@code fingerprint}。
+         */
         public String getFingerprint() {
             return fingerprint;
         }

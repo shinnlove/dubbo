@@ -40,10 +40,15 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 
 /**
+ * {@code NettyCodecAdapter} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * {@link NettyCodecAdapter}
  */
 class NettyCodecAdapterTest {
 
+    /**
+     * 验证 {@code encoder instanceof MessageToByteEncoder} 为真。
+     */
     @Test
     void test() {
         Codec2 codec2 = Mockito.mock(Codec2.class);
@@ -56,6 +61,9 @@ class NettyCodecAdapterTest {
         Assertions.assertTrue(encoder instanceof MessageToByteEncoder);
     }
 
+    /**
+     * 核对 {@code input.refCnt()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testDecodeException() throws IOException {
         Codec2 codec2 = Mockito.mock(Codec2.class);

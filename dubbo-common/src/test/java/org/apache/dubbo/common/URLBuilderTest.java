@@ -28,13 +28,23 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.URLBuilder} 的测试。
+ * 可从 {@code testNoArgConstructor} 查看测试输入和断言。
+ */
 class URLBuilderTest {
+    /**
+     * 本用例执行 {@code url.toString}。
+     */
     @Test
     void testNoArgConstructor() {
         URL url = new URLBuilder().build();
         assertThat(url.toString(), equalTo(""));
     }
 
+    /**
+     * 本用例执行 {@code url2.getVersion}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void shouldAddParameter() {
         URL url1 = URL.valueOf(
@@ -49,6 +59,9 @@ class URLBuilderTest {
         assertThat(url2.getVersion(), equalTo("1"));
     }
 
+    /**
+     * 本用例执行 {@code url2.getParameter}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void testDefault() {
         ServiceConfigURL url1 = URLBuilder.from(URL.valueOf(""))
@@ -67,6 +80,9 @@ class URLBuilderTest {
         assertThat(url2.getParameter("default.timeout"), equalTo("5678"));
     }
 
+    /**
+     * 本用例执行 {@code url2.getPath}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void shouldSet() {
         URL url1 = URL.valueOf(
@@ -93,6 +109,9 @@ class URLBuilderTest {
         assertThat(url2.getPort(), equalTo(port2));
     }
 
+    /**
+     * 本用例执行 {@code url2.getParameters}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void shouldClearParameters() {
         URL url1 = URL.valueOf(
@@ -101,6 +120,9 @@ class URLBuilderTest {
         assertThat(url2.getParameters().size(), equalTo(0));
     }
 
+    /**
+     * 本用例执行 {@code url2.getVersion}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void shouldRemoveParameters() {
         URL url1 = URL.valueOf(
@@ -112,6 +134,9 @@ class URLBuilderTest {
         assertThat(url2.getVersion(), equalTo("1.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code url2.getParameter}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void shouldAddIfAbsent() {
         URL url1 = URL.valueOf(
@@ -124,6 +149,9 @@ class URLBuilderTest {
         assertThat(url2.getParameter("absentKey"), equalTo("absentValue"));
     }
 
+    /**
+     * 本用例执行 {@code url2.getParameter}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void shouldAddParameters() {
         URL url1 = URL.valueOf(
@@ -148,6 +176,9 @@ class URLBuilderTest {
         assertThat(url2.getParameter("absentKey2"), equalTo("absentValue2"));
     }
 
+    /**
+     * 本用例执行 {@code url2.getParameter}。同时涉及 {@code URLBuilder.from}。
+     */
     @Test
     void shouldAddParametersIfAbsent() {
         URL url1 = URL.valueOf(

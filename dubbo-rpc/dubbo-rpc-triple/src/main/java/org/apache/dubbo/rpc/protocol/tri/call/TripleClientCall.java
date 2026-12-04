@@ -47,28 +47,75 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAI
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_SERIALIZE_TRIPLE;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_STREAM_LISTENER;
 
+/**
+ * Triple 协议调用中的 {@code TripleClientCall}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.call.ClientCall} 的约定。
+ * 主要处理入口为 {@code start}。
+ */
 public class TripleClientCall implements ClientCall, ClientStream.Listener {
 
+    /** 记录 TripleClientCall 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(TripleClientCall.class);
+
+    /** 连接客户端。 */
     private final AbstractConnectionClient connectionClient;
+
+    /** 执行器。 */
     private final Executor executor;
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 写队列。 */
     private final TripleWriteQueue writeQueue;
+
+    /** 请求元数据。由 {@link #start} 更新的状态。 */
     private RequestMetadata requestMetadata;
+
+    /** 流。 */
     private volatile ClientStream stream;
+
+    /** 由 {@link #cancelAllocatedStream} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean transportCancelled = new AtomicBoolean();
+
+    /** 由 {@link #finishStreamResources} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean connectionReleased = new AtomicBoolean();
+
     private volatile boolean connectionRetained;
+
+    /** 监听器。由 {@link #start} 更新的状态。 */
     private ClientCall.Listener listener;
+
+    /** 由 {@link #onCancelByRemote} 更新的状态。 */
     private volatile boolean canceled;
+
+    /** 取消信号异常原因。 */
     private Throwable cancellationCause;
+
     private boolean headerSent;
+
+    /** 由 {@link #setAutoRequest} 更新，{@link #isAutoRequest} 读取。 */
     private boolean autoRequest = true;
+
+    /** 初始请求。由 {@link #setAutoRequestWithInitial} 更新的状态。 */
     private int initialRequest = 1;
+
     private volatile boolean done;
+
+    /** 由 {@link #start} 更新的状态。 */
     private boolean streamingResponse;
+
+    /** 流异常。 */
     private StreamException streamException;
 
+    /**
+     * 构造时保存连接客户端、执行器、框架作用域模型。
+     *
+     * @param connectionClient 连接客户端
+     * @param executor 执行器
+     * @param frameworkModel 框架作用域模型
+     * @param writeQueue 写队列
+     */
     public TripleClientCall(
             AbstractConnectionClient connectionClient,
             Executor executor,
@@ -80,6 +127,11 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         this.writeQueue = writeQueue;
     }
 
+    /**
+     * {@code canceled} 成立时返回 {@code false}。相关处理委托给 {@code stream.isReady}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#isReady
+     */
     @Override
     public boolean isReady() {
         if (canceled) {
@@ -95,6 +147,12 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
     }
 
     // stream listener start
+    /**
+     * 处理消息。内部调用 {@link #diagnostic}。
+     *
+     * @param message 消息
+     * @param messageLength 消息长度
+     */
     @Override
     public void onMessage(InputStream message, int messageLength, boolean isReturnTriException) {
         if (done) {
@@ -145,6 +203,11 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         }
     }
 
+    /**
+     * {@code canceled} 成立时直接结束处理。内部调用 {@link #onComplete}。
+     *
+     * @param status 状态
+     */
     @Override
     public void onCancelByRemote(TriRpcStatus status) {
         if (canceled) {
@@ -157,6 +220,12 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         onComplete(status, null, null, false);
     }
 
+    /**
+     * 内部调用 {@link #finishStreamResources}。
+     *
+     * @param status 状态
+     * @param attachments 调用附加信息
+     */
     @Override
     public void onComplete(
             TriRpcStatus status,
@@ -198,6 +267,8 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
     }
 
     /**
+     * 监听器为空时直接结束处理。相关处理委托给 {@code executor.execute}。
+     *
      * Called when the stream becomes ready for writing.
      * This method is invoked synchronously from the transport layer (AbstractTripleClientStream.onWritabilityChanged),
      * and it asynchronously dispatches the callback to the business executor to avoid blocking the Netty EventLoop.
@@ -230,6 +301,9 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         });
     }
 
+    /**
+     * 处理关闭。{@code done} 成立时直接结束处理。
+     */
     @Override
     public void onClose() {
         if (done) {
@@ -238,6 +312,9 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         onCancelByRemote(TriRpcStatus.CANCELLED);
     }
 
+    /**
+     * 处理启动。内部调用 {@link #request}。
+     */
     @Override
     public void onStart() {
         if (streamingResponse) {
@@ -248,6 +325,11 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         listener.onStart(this);
     }
 
+    /**
+     * 内部调用 {@link #diagnostic}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#cancelByLocal
+     */
     @Override
     public void cancelByLocal(Throwable t) {
         synchronized (this) {
@@ -267,6 +349,10 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         cancelAllocatedStream(t);
     }
 
+    /**
+     * {@code !transportCancelled.compareAndSet(false, true)} 成立时直接结束处理。
+     * 内部调用 {@link #finishStreamResources}。
+     */
     private void cancelAllocatedStream(Throwable t) {
         ClientStream allocated = stream;
         if (allocated == null) {
@@ -295,6 +381,11 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code requestMetadata.streamCancellation.cancel}。
+     *
+     * @param cause 异常原因
+     */
     private void finishStreamResources(Throwable cause) {
         try {
             if (requestMetadata != null && requestMetadata.streamCancellation != null) {
@@ -307,11 +398,24 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code stream.request(messageNumber)}。
+     *
+     * @param messageNumber 消息数值
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#request
+     */
     @Override
     public void request(int messageNumber) {
         stream.request(messageNumber);
     }
 
+    /**
+     * 发送消息。
+     * {@code canceled && null != streamException} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#sendMessage
+     */
     @Override
     public void sendMessage(Object message) {
         if (canceled && null != streamException) {
@@ -377,6 +481,11 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
     }
     // stream listener end
 
+    /**
+     * {@code !headerSent} 成立时直接结束处理。相关处理委托给 {@code stream.halfClose}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#halfClose
+     */
     @Override
     public void halfClose() {
         if (!headerSent) {
@@ -392,11 +501,23 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code Compressor.getCompressor}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#setCompression
+     */
     @Override
     public void setCompression(String compression) {
         requestMetadata.compressor = Compressor.getCompressor(frameworkModel, compression);
     }
 
+    /**
+     * 内部调用 {@link #diagnostic}。
+     *
+     * @param metadata 元数据
+     * @param responseListener 响应监听器
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#start
+     */
     @Override
     public void start(RequestMetadata metadata, ClientCall.Listener responseListener) {
         // Set listener BEFORE creating stream, so onReady() can access it
@@ -458,22 +579,41 @@ public class TripleClientCall implements ClientCall, ClientStream.Listener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code DiagnosticSpan.observe}。
+     */
     private void diagnostic(String phase, String outcome, String reason, Map<String, ?> details) {
         DiagnosticSpan.observe(
                 requestMetadata == null ? null : requestMetadata.diagnosticSpan, phase, outcome, reason, details);
     }
 
+    /**
+     * 返回字段 {@code autoRequest}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#isAutoRequest
+     */
     @Override
     public boolean isAutoRequest() {
         return autoRequest;
     }
 
+    /**
+     * 设置初始请求。
+     *
+     * @param initialRequest 初始请求
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#setAutoRequestWithInitial
+     */
     @Override
     public void setAutoRequestWithInitial(int initialRequest) {
         setAutoRequest(false);
         this.initialRequest = initialRequest;
     }
 
+    /**
+     * 将 {@code autoRequest} 保存到字段 {@code autoRequest}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall#setAutoRequest
+     */
     @Override
     public void setAutoRequest(boolean autoRequest) {
         this.autoRequest = autoRequest;

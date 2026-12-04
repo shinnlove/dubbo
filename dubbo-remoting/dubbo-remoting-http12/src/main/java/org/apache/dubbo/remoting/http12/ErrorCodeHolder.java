@@ -16,7 +16,15 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code getErrorCode} 使用这一契约。
+ */
 public interface ErrorCodeHolder {
 
+    /**
+     * 读取错误代码。
+     *
+     * @return 错误代码
+     */
     long getErrorCode();
 }

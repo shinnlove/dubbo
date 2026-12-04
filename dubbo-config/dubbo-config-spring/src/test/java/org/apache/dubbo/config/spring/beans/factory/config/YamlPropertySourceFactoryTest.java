@@ -31,6 +31,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
 /**
+ * {@code YamlPropertySourceFactory} 的测试。可从 {@code testProperty} 查看测试输入和断言。
+ *
  * {@link YamlPropertySourceFactory} Test
  *
  * @since 2.6.5
@@ -45,15 +47,18 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 class YamlPropertySourceFactoryTest {
 
+    /** 从测试用 Spring 容器注入的 {@code Environment}。 */
     @Autowired
     private Environment environment;
 
     @Value("${dubbo.consumer.default}")
     private Boolean isDefault;
 
+    /** 测试使用的客户端。 */
     @Value("${dubbo.consumer.client}")
     private String client;
 
+    /** 测试使用的线程池。 */
     @Value("${dubbo.consumer.threadpool}")
     private String threadPool;
 
@@ -66,6 +71,9 @@ class YamlPropertySourceFactoryTest {
     @Value("${dubbo.consumer.queues}")
     private Integer queues;
 
+    /**
+     * 核对 {@code environment.getProperty("dubbo.consumer.queues", Integer.class)} 的结果，预期为 {@code queues}。
+     */
     @Test
     void testProperty() {
         Assertions.assertEquals(isDefault, environment.getProperty("dubbo.consumer.default", Boolean.class));

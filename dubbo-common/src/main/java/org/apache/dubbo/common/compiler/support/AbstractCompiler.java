@@ -26,6 +26,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 自适应扩展的运行时编译中的 {@code AbstractCompiler}。
+ * 承接 {@link org.apache.dubbo.common.compiler.Compiler} 的约定。
+ *
  * Abstract compiler. (SPI, Prototype, ThreadSafe)
  */
 public abstract class AbstractCompiler implements Compiler {
@@ -36,6 +39,13 @@ public abstract class AbstractCompiler implements Compiler {
 
     private static final Map<String, Lock> CLASS_IN_CREATION_MAP = new ConcurrentHashMap<>();
 
+    /**
+     * 内部调用 {@code doCompile}。
+     *
+     * @param code 代码
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.common.compiler.Compiler
+     */
     @Override
     public Class<?> compile(Class<?> neighbor, String code, ClassLoader classLoader) {
         code = code.trim();
@@ -79,10 +89,26 @@ public abstract class AbstractCompiler implements Compiler {
         }
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param classLoader 类加载器
+     * @param name 名称
+     * @param source 来源
+     * @return 对应的 Java 类型
+     */
     protected Class<?> doCompile(ClassLoader classLoader, String name, String source) throws Throwable {
         return null;
     }
 
+    /**
+     * 结果取自 {@code doCompile(classLoader, name, source)}。
+     *
+     * @param classLoader 类加载器
+     * @param name 名称
+     * @param source 来源
+     * @return 对应的 Java 类型
+     */
     protected Class<?> doCompile(Class<?> neighbor, ClassLoader classLoader, String name, String source)
             throws Throwable {
         return doCompile(classLoader, name, source);

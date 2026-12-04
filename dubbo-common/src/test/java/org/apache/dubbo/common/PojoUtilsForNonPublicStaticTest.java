@@ -20,8 +20,15 @@ import org.apache.dubbo.common.utils.PojoUtils;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code PojoUtilsForNonPublicStatic} 的测试。
+ * 可从 {@code testNonPublicStaticClass} 查看测试输入和断言。
+ */
 class PojoUtilsForNonPublicStaticTest {
 
+    /**
+     * 本用例执行 {@code PojoUtils.generalize}。
+     */
     @Test
     void testNonPublicStaticClass() {
         NonPublicStaticData nonPublicStaticData = new NonPublicStaticData("horizon");
@@ -33,16 +40,32 @@ class PojoUtilsForNonPublicStaticTest {
      */
     static class NonPublicStaticData {
 
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
+        /**
+         * 构造时保存名称。
+         *
+         * @param name 名称
+         */
         public NonPublicStaticData(String name) {
             this.name = name;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }

@@ -30,13 +30,24 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.sameInstance;
 
+/**
+ * {@link org.apache.dubbo.config.AbstractMethodConfig} 的测试。
+ * 可从 {@code testTimeout} 查看测试输入和断言。
+ */
 class AbstractMethodConfigTest {
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getTimeout}。
+     * 同时涉及 {@code methodConfig.setTimeout}。
+     */
     @Test
     void testTimeout() {
         MethodConfig methodConfig = new MethodConfig();
@@ -44,6 +55,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getTimeout(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getForks}。同时涉及 {@code methodConfig.setForks}。
+     */
     @Test
     void testForks() {
         MethodConfig methodConfig = new MethodConfig();
@@ -51,6 +65,10 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getForks(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getRetries}。
+     * 同时涉及 {@code methodConfig.setRetries}。
+     */
     @Test
     void testRetries() {
         MethodConfig methodConfig = new MethodConfig();
@@ -58,6 +76,10 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getRetries(), equalTo(3));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getLoadbalance}。
+     * 同时涉及 {@code methodConfig.setLoadbalance}。
+     */
     @Test
     void testLoadbalance() {
         MethodConfig methodConfig = new MethodConfig();
@@ -65,6 +87,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getLoadbalance(), equalTo("mockloadbalance"));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.isAsync}。同时涉及 {@code methodConfig.setAsync}。
+     */
     @Test
     void testAsync() {
         MethodConfig methodConfig = new MethodConfig();
@@ -72,6 +97,10 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.isAsync(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getActives}。
+     * 同时涉及 {@code methodConfig.setActives}。
+     */
     @Test
     void testActives() {
         MethodConfig methodConfig = new MethodConfig();
@@ -79,6 +108,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getActives(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getSent}。同时涉及 {@code methodConfig.setSent}。
+     */
     @Test
     void testSent() {
         MethodConfig methodConfig = new MethodConfig();
@@ -86,6 +118,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getSent(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getMock}。同时涉及 {@code methodConfig.setMock}。
+     */
     @Test
     void testMock() {
         MethodConfig methodConfig = new MethodConfig();
@@ -99,6 +134,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getMock(), equalTo("mock"));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getMerger}。同时涉及 {@code methodConfig.setMerger}。
+     */
     @Test
     void testMerger() {
         MethodConfig methodConfig = new MethodConfig();
@@ -106,6 +144,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getMerger(), equalTo("merger"));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getCache}。同时涉及 {@code methodConfig.setCache}。
+     */
     @Test
     void testCache() {
         MethodConfig methodConfig = new MethodConfig();
@@ -113,6 +154,10 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getCache(), equalTo("cache"));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getValidation}。
+     * 同时涉及 {@code methodConfig.setValidation}。
+     */
     @Test
     void testValidation() {
         MethodConfig methodConfig = new MethodConfig();
@@ -120,6 +165,9 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getValidation(), equalTo("validation"));
     }
 
+    /**
+     * 本用例执行 {@code methodConfig.getParameters}。同时涉及 {@code parameters.put}。
+     */
     @Test
     void testParameters() throws Exception {
         MethodConfig methodConfig = new MethodConfig();
@@ -129,5 +177,8 @@ class AbstractMethodConfigTest {
         assertThat(methodConfig.getParameters(), sameInstance(parameters));
     }
 
+    /**
+     * 测试使用的 {@code MethodConfig}，以 {@link org.apache.dubbo.config.AbstractMethodConfig} 作为协作契约。
+     */
     private static class MethodConfig extends AbstractMethodConfig {}
 }

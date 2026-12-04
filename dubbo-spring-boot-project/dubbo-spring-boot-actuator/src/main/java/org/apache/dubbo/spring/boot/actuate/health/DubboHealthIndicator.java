@@ -36,6 +36,10 @@ import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.util.StringUtils;
 
 /**
+ * Spring Boot 集成中的 {@code DubboHealthIndicator}。
+ * 承接 {@code AbstractHealthIndicator} 的约定。
+ * 主要处理入口为 {@code resolveStatusCheckerNamesMap}。
+ *
  * Dubbo {@link HealthIndicator}
  *
  * @see HealthIndicator
@@ -43,21 +47,31 @@ import org.springframework.util.StringUtils;
  */
 public class DubboHealthIndicator extends AbstractHealthIndicator {
 
+    /** 在 {@link #resolveStatusCheckerNamesMapFromDubboHealthIndicatorProperties} 中通过 {@code getStatus} 访问的 {@code DubboHealthIndicatorProperties}。 */
     @Autowired
     private DubboHealthIndicatorProperties dubboHealthIndicatorProperties;
 
     // @Autowired(required = false)
+    /** 协议配置集合的索引，映射类型为 {@code Map<String, ProtocolConfig>}。 */
     private Map<String, ProtocolConfig> protocolConfigs = Collections.emptyMap();
 
     // @Autowired(required = false)
+    /** 提供者配置集合的索引，映射类型为 {@code Map<String, ProviderConfig>}。 */
     private Map<String, ProviderConfig> providerConfigs = Collections.emptyMap();
 
+    /** 配置管理器。 */
     @Autowired
     private ConfigManager configManager;
 
+    /** 应用作用域模型。 */
     @Autowired
     private ApplicationModel applicationModel;
 
+    /**
+     * 内部调用 {@link #resolveStatusCheckerNamesMap}。
+     *
+     * @param builder 构建器
+     */
     @Override
     protected void doHealthCheck(Health.Builder builder) throws Exception {
 
@@ -104,6 +118,8 @@ public class DubboHealthIndicator extends AbstractHealthIndicator {
     }
 
     /**
+     * 内部调用 {@link #resolveStatusCheckerNamesMapFromDubboHealthIndicatorProperties}。
+     *
      * Resolves the map of {@link StatusChecker}'s name and its' source.
      *
      * @return non-null {@link Map}
@@ -121,6 +137,9 @@ public class DubboHealthIndicator extends AbstractHealthIndicator {
         return statusCheckerNamesMap;
     }
 
+    /**
+     * 通过 {@code statusCheckerNamesMap} 记录键值映射。
+     */
     private Map<String, String> resolveStatusCheckerNamesMapFromDubboHealthIndicatorProperties() {
 
         DubboHealthIndicatorProperties.Status status = dubboHealthIndicatorProperties.getStatus();
@@ -140,6 +159,9 @@ public class DubboHealthIndicator extends AbstractHealthIndicator {
         return statusCheckerNamesMap;
     }
 
+    /**
+     * 内部调用 {@code getStatusCheckerNames}。
+     */
     private Map<String, String> resolveStatusCheckerNamesMapFromProtocolConfigs() {
 
         if (protocolConfigs.isEmpty()) {
@@ -167,6 +189,9 @@ public class DubboHealthIndicator extends AbstractHealthIndicator {
         return statusCheckerNamesMap;
     }
 
+    /**
+     * 内部调用 {@code getStatusCheckerNames}。
+     */
     private Map<String, String> resolveStatusCheckerNamesMapFromProviderConfig() {
 
         if (providerConfigs.isEmpty()) {
@@ -197,16 +222,32 @@ public class DubboHealthIndicator extends AbstractHealthIndicator {
         return statusCheckerNamesMap;
     }
 
+    /**
+     * 相关处理委托给 {@code protocolConfig.getStatus}。
+     *
+     * @param protocolConfig 协议配置
+     */
     private Set<String> getStatusCheckerNames(ProtocolConfig protocolConfig) {
         String status = protocolConfig.getStatus();
         return StringUtils.commaDelimitedListToSet(status);
     }
 
+    /**
+     * 相关处理委托给 {@code providerConfig.getStatus}。
+     *
+     * @param providerConfig 提供者配置
+     */
     private Set<String> getStatusCheckerNames(ProviderConfig providerConfig) {
         String status = providerConfig.getStatus();
         return StringUtils.commaDelimitedListToSet(status);
     }
 
+    /**
+     * 构造来源。
+     *
+     * @param beanName Bean名称
+     * @param bean Bean对象
+     */
     private String buildSource(String beanName, Object bean) {
         return beanName + "@" + bean.getClass().getSimpleName() + ".getStatus()";
     }

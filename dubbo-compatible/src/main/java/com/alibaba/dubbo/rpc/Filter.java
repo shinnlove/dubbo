@@ -21,11 +21,29 @@ import org.apache.dubbo.rpc.AttachmentsAdapter;
 
 import java.util.Map;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.Filter}。
+ */
 @Deprecated
 public interface Filter extends org.apache.dubbo.rpc.Filter {
 
+    /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException;
 
+    /**
+     * {@code invokeResult instanceof Result.CompatibleResult} 成立时返回 {@code ((Result.CompatibleResult) invokeResult).getDelegate()}。
+     * 相关处理委托给 {@code asyncRpcResult.setValue}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     default org.apache.dubbo.rpc.Result invoke(
             org.apache.dubbo.rpc.Invoker<?> invoker, org.apache.dubbo.rpc.Invocation invocation)

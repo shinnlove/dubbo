@@ -19,9 +19,16 @@ package org.apache.dubbo.config.spring.api;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * 供Spring 容器中的服务配置测试使用的 {@code SpringControllerService}。
+ * 可从 {@code sayHello} 访问这个对象。
+ */
 @RequestMapping("/controller")
 public class SpringControllerService {
 
+    /**
+     * 返回路径中使用 {@code say} 作为结果。
+     */
     @GetMapping("/sayHello")
     public String sayHello(String say) {
         return say;

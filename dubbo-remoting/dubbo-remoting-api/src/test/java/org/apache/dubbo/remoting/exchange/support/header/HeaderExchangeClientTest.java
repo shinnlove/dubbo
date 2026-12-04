@@ -23,7 +23,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.header.HeaderExchangeClient} 的测试。
+ * 可从 {@code testReconnect} 查看测试输入和断言。
+ */
 public class HeaderExchangeClientTest {
+    /**
+     * 验证 {@code headerExchangeClient.shouldReconnect(URL.valueOf("localhost?reconnect=FALSE"))} 为假。
+     */
     @Test
     void testReconnect() {
         HeaderExchangeClient headerExchangeClient = new HeaderExchangeClient(Mockito.mock(Client.class), false);

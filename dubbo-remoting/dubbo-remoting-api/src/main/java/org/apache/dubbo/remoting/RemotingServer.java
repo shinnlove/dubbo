@@ -22,6 +22,8 @@ import java.net.InetSocketAddress;
 import java.util.Collection;
 
 /**
+ * 远程通信的接口。承接 {@link org.apache.dubbo.remoting.Endpoint} 的约定。
+ *
  * Remoting Server. (API/SPI, Prototype, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Client%E2%80%93server_model">Client/Server</a>
@@ -31,6 +33,8 @@ import java.util.Collection;
 public interface RemotingServer extends Endpoint, Resetable, IdleSensible {
 
     /**
+     * 实现 {@code isBound} 时返回 {@code boolean} 类型的结果。
+     *
      * is bound.
      *
      * @return bound
@@ -38,6 +42,8 @@ public interface RemotingServer extends Endpoint, Resetable, IdleSensible {
     boolean isBound();
 
     /**
+     * 读取通道集合。
+     *
      * get channels.
      *
      * @return channels
@@ -45,6 +51,8 @@ public interface RemotingServer extends Endpoint, Resetable, IdleSensible {
     Collection<Channel> getChannels();
 
     /**
+     * 实现 {@code fireChannelEvent} 时以事件为输入。
+     *
      * Fire a custom event to all connected channels.
      * <p>
      * Different protocols can interpret and handle these events in their own way.
@@ -54,6 +62,8 @@ public interface RemotingServer extends Endpoint, Resetable, IdleSensible {
     void fireChannelEvent(ChannelEvent event);
 
     /**
+     * 读取通道。
+     *
      * get channel.
      *
      * @param remoteAddress
@@ -61,6 +71,11 @@ public interface RemotingServer extends Endpoint, Resetable, IdleSensible {
      */
     Channel getChannel(InetSocketAddress remoteAddress);
 
+    /**
+     * 实现 {@code reset} 时以参数集合为输入。
+     *
+     * @param parameters 参数集合
+     */
     @Deprecated
     void reset(org.apache.dubbo.common.Parameters parameters);
 }

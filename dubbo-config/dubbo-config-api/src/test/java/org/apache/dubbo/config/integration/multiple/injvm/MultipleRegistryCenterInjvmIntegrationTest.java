@@ -41,10 +41,14 @@ import org.slf4j.LoggerFactory;
 import static org.apache.dubbo.rpc.Constants.SCOPE_LOCAL;
 
 /**
+ * {@code MultipleRegistryCenterInjvmIntegration} 的测试。
+ * 可从 {@code integrate} 查看测试输入和断言。
+ *
  * The testcases are only for checking the process of exporting provider using injvm protocol.
  */
 class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
 
+    /** 记录 MultipleRegistryCenterInjvmIntegrationTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MultipleRegistryCenterInjvmIntegrationTest.class);
 
     /**
@@ -58,25 +62,36 @@ class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
     private static String SPI_NAME = "multipleConfigCenterInjvm";
 
     /**
+     * 由 {@link #setUp} 更新的状态。
+     *
      * Define the {@link ServiceConfig} instance.
      */
     private ServiceConfig<MultipleRegistryCenterInjvmService> serviceConfig;
 
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * The listener to record exported services
      */
     private MultipleRegistryCenterInjvmServiceListener serviceListener;
 
     /**
+     * 测试使用的导出句柄监听器。
+     *
      * The listener to record exported exporters.
      */
     private MultipleRegistryCenterInjvmExporterListener exporterListener;
 
     /**
+     * 测试使用的过滤器。
+     *
      * The filter for checking filter chain.
      */
     private MultipleRegistryCenterInjvmFilter filter;
 
+    /**
+     * 执行用例前调用 {@code getClass}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         logger.info(getClass().getSimpleName() + " testcase is beginning...");
@@ -97,6 +112,8 @@ class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
     }
 
     /**
+     * 在执行前处理导出。相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
      * Define {@link ServiceListener}, {@link ExporterListener} and {@link Filter} for helping check.
      * <p>Use SPI to load them before exporting.
      * <p>After that, there are some checkpoints need to verify as follow:
@@ -125,6 +142,8 @@ class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
     }
 
     /**
+     * 本用例执行 {@code referenceConfig.get}。同时涉及 {@code DubboBootstrap.getInstance}。
+     *
      * {@inheritDoc}
      */
     @Test
@@ -141,6 +160,8 @@ class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
     }
 
     /**
+     * 在完成后处理导出。相关处理委托给 {@code Assertions.assertEquals}。
+     *
      * There are some checkpoints need to check after exported as follow:
      * <ul>
      *     <li>The exported service is only one or not</li>
@@ -166,6 +187,8 @@ class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
     }
 
     /**
+     * 相关处理委托给 {@code Assertions.assertTrue}。
+     *
      * There are some checkpoints need to check after invoked as follow:
      * <ul>
      *     <li>The MultipleRegistryCenterInjvmFilter has called or not</li>
@@ -182,6 +205,9 @@ class MultipleRegistryCenterInjvmIntegrationTest implements IntegrationTest {
         Assertions.assertEquals("Hello Dubbo in multiple registry center", filter.getResponse());
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();

@@ -31,10 +31,19 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.ClassLoaderFilter} 的测试。
+ * 可从 {@code testInvoke} 查看测试输入和断言。
+ */
 class ClassLoaderFilterTest {
 
+    /** 测试中创建并持有的 {@code ClassLoaderFilter} 实例。 */
     private ClassLoaderFilter classLoaderFilter = new ClassLoaderFilter();
 
+    /**
+     * 本用例执行 {@code classLoaderFilter.invoke}。
+     * 同时涉及 {@code DemoService.class.getResource}。
+     */
     @Test
     void testInvoke() throws Exception {
         URL url = URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1");

@@ -19,13 +19,40 @@ package org.apache.dubbo.registry;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 服务注册与发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface RegistryServiceListener {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     default void onRegister(URL url, Registry registry) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     default void onUnregister(URL url, Registry registry) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     default void onSubscribe(URL url, Registry registry) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     default void onUnsubscribe(URL url, Registry registry) {}
 }

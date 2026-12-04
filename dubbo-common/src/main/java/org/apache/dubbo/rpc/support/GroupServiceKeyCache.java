@@ -21,18 +21,36 @@ import org.apache.dubbo.common.utils.StringUtils;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/**
+ * 保存RPC 调用所需的服务分组、服务键映射表。相关操作从 {@code createServiceKey} 进入。
+ */
 public class GroupServiceKeyCache {
 
+    /** 服务分组。 */
     private final String serviceGroup;
 
     // ConcurrentMap<serviceName, ConcurrentMap<serviceVersion, ConcurrentMap<port, String>>>
+    /** 服务键映射表的索引，映射类型为 {@code ConcurrentMap<String, ConcurrentMap<String, ConcurrentMap<Integer, String>>>}。 */
     private final ConcurrentMap<String, ConcurrentMap<String, ConcurrentMap<Integer, String>>> serviceKeyMap;
 
+    /**
+     * 构造时保存服务分组。
+     *
+     * @param serviceGroup 服务分组
+     */
     public GroupServiceKeyCache(String serviceGroup) {
         this.serviceGroup = serviceGroup;
         this.serviceKeyMap = new ConcurrentHashMap<>(512);
     }
 
+    /**
+     * 读取服务键。其中创建服务键的步骤交给 {@link #createServiceKey}。
+     *
+     * @param serviceName 服务名
+     * @param serviceVersion 服务版本
+     * @param port 端口
+     * @return 服务键
+     */
     public String getServiceKey(String serviceName, String serviceVersion, int port) {
         ConcurrentMap<String, ConcurrentMap<Integer, String>> versionMap = serviceKeyMap.get(serviceName);
         if (versionMap == null) {
@@ -55,6 +73,13 @@ public class GroupServiceKeyCache {
         return serviceKey;
     }
 
+    /**
+     * 创建服务键。相关处理委托给 {@code buf.append}。
+     *
+     * @param serviceName 服务名
+     * @param serviceVersion 服务版本
+     * @param port 端口
+     */
     private String createServiceKey(String serviceName, String serviceVersion, int port) {
         StringBuilder buf = new StringBuilder();
         if (StringUtils.isNotEmpty(serviceGroup)) {

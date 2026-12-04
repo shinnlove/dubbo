@@ -35,12 +35,23 @@ import java.util.ServiceLoader;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_ERROR_LOAD_EXTENSION;
 import static org.apache.dubbo.common.logger.LoggerFactory.getErrorTypeAwareLogger;
 
+/**
+ * JAX-RS 注解适配中的工厂。内部持有 {@code cache}。
+ */
 final class ParamConverterFactory {
 
+    /** 记录 ParamConverterFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = getErrorTypeAwareLogger(ParamConverterFactory.class);
+
+    /** 缓存的索引，映射类型为 {@code Map<List<Object>, Optional<ParamConverter<?>>>}。 */
     private final Map<List<Object>, Optional<ParamConverter<?>>> cache = CollectionUtils.newConcurrentHashMap();
+
+    /** 由 构造函数 添加元素的列表参数转换器提供者。 */
     private final List<ParamConverterProvider> providers = new ArrayList<>();
 
+    /**
+     * 初始化 {@code ParamConverterFactory}。通过 {@code providers} 追加条目。
+     */
     ParamConverterFactory() {
         Iterator<ParamConverterProvider> it =
                 ServiceLoader.load(ParamConverterProvider.class).iterator();
@@ -53,6 +64,14 @@ final class ParamConverterFactory {
         }
     }
 
+    /**
+     * 读取参数转换器。{@code providers.isEmpty()} 成立时返回 {@code null}。
+     *
+     * @param type 类型
+     * @param genericType 泛化调用标记类型
+     * @param annotations 注解集合
+     * @return 参数转换器
+     */
     @SuppressWarnings("unchecked")
     public <T> ParamConverter<T> getParamConverter(Class<T> type, Type genericType, Annotation[] annotations) {
         if (providers.isEmpty()) {

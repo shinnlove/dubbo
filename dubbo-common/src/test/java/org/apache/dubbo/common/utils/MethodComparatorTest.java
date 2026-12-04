@@ -22,25 +22,50 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.common.utils.MethodComparator} 的测试。
+ * 可从 {@code testCompare} 查看测试输入和断言。
+ */
 class MethodComparatorTest {
 
     // The test methods: we use interface since
     // It is the fastest way compared to class
     // which will need the curly braces
     interface TestInterface {
+        /**
+         * 测试服务的 {@code a} 契约。
+         */
         void a();
 
+        /**
+         * 测试服务的 {@code b} 契约。
+         */
         void b();
 
+        /**
+         * 测试服务的 {@code c} 契约。
+         */
         void c(int i);
 
+        /**
+         * 测试服务的 {@code c} 契约。
+         */
         void c(int i, int j);
 
+        /**
+         * 测试服务的 {@code d} 契约。
+         */
         void d(Integer i);
 
+        /**
+         * 测试服务的 {@code d} 契约。
+         */
         void d(String s);
     }
 
+    /**
+     * 验证 {@code comparator.compare(dInt, dStr) < 0} 为真。
+     */
     @Test
     void testCompare() throws Exception {
         MethodComparator comparator = MethodComparator.INSTANCE;

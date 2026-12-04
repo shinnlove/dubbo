@@ -20,6 +20,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 对象序列化中的注册中心。
+ *
  * Provide a unified serialization registry, this class used for {@code dubbo-serialization-fst}
  * and {@code dubbo-serialization-kryo}, it will register some classes at startup time (for example {@link AbstractKryoFactory#create})
  */
@@ -28,6 +30,8 @@ public abstract class SerializableClassRegistry {
     private static final Map<Class<?>, Object> REGISTRATIONS = new HashMap<>();
 
     /**
+     * 注册类。具体调用 {@code registerClass(clazz, null)}。
+     *
      * only supposed to be called at startup time
      *
      * @param clazz object type
@@ -37,6 +41,8 @@ public abstract class SerializableClassRegistry {
     }
 
     /**
+     * 注册类。Java类型为空时抛出 {@code IllegalArgumentException}。
+     *
      * only supposed to be called at startup time
      *
      * @param clazz object type
@@ -50,10 +56,13 @@ public abstract class SerializableClassRegistry {
     }
 
     /**
+     * 返回字段 {@code REGISTRATIONS}。
+     *
      * get registered classes
      *
      * @return class serializer
-     * */
+     *
+     */
     public static Map<Class<?>, Object> getRegisteredClasses() {
         return REGISTRATIONS;
     }

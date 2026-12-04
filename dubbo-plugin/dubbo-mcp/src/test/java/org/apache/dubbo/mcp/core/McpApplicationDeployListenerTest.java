@@ -25,13 +25,22 @@ import org.mockito.MockitoAnnotations;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.core.McpApplicationDeployListener} 的测试。
+ * 可从 {@code testOnInitialize} 查看测试输入和断言。
+ */
 class McpApplicationDeployListenerTest {
 
+    /** 测试替身，用于控制 {@code ApplicationModel} 的返回行为或验证调用。 */
     @Mock
     private ApplicationModel applicationModel;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private McpApplicationDeployListener listener;
 
+    /**
+     * 执行用例前调用 {@code MockitoAnnotations.openMocks}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -54,6 +63,9 @@ class McpApplicationDeployListenerTest {
         assertDoesNotThrow(() -> listener.onStarted(null));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testOnStarted_WithMockModel() {
         assertThrows(NullPointerException.class, () -> listener.onStarted(applicationModel));
@@ -84,6 +96,9 @@ class McpApplicationDeployListenerTest {
         assertDoesNotThrow(() -> McpApplicationDeployListener.getDubboMcpSseTransportProvider());
     }
 
+    /**
+     * 验证 {@code newListener} 有值。
+     */
     @Test
     void testListenerCreation() {
 

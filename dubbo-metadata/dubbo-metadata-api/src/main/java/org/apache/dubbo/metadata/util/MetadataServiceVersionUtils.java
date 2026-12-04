@@ -34,12 +34,21 @@ import java.util.Optional;
 
 import static org.apache.dubbo.common.constants.CommonConstants.TRIPLE;
 
+/**
+ * 服务元数据中的 {@code MetadataServiceVersionUtils}。可从 {@code toV2} 查看具体处理。
+ */
 public class MetadataServiceVersionUtils {
 
     public static final String V1 = "1.0.0";
 
     public static final String V2 = "2.0.0";
 
+    /**
+     * 服务元数据为空时返回 {@code MetadataInfoV2.newBuilder().build()}。
+     * 内部调用 {@link #ifNullSetEmpty}。
+     *
+     * @param metadataInfo 服务元数据
+     */
     public static MetadataInfoV2 toV2(MetadataInfo metadataInfo) {
         if (metadataInfo == null) {
             return MetadataInfoV2.newBuilder().build();
@@ -54,6 +63,12 @@ public class MetadataServiceVersionUtils {
                 .build();
     }
 
+    /**
+     * 服务信息为空时返回 {@code ServiceInfoV2.newBuilder().build()}。
+     * 内部调用 {@link #ifNullSetEmpty}。
+     *
+     * @param serviceInfo 服务信息
+     */
     public static ServiceInfoV2 toV2(ServiceInfo serviceInfo) {
         if (serviceInfo == null) {
             return ServiceInfoV2.newBuilder().build();
@@ -69,10 +84,20 @@ public class MetadataServiceVersionUtils {
                 .build();
     }
 
+    /**
+     * 返回路径中使用 {@code value == null ? "" : value} 作为结果。
+     *
+     * @param value 值
+     */
     private static String ifNullSetEmpty(String value) {
         return value == null ? "" : value;
     }
 
+    /**
+     * 相关处理委托给 {@code metadataInfoV2.getServicesMap}。
+     *
+     * @return 服务元数据
+     */
     public static MetadataInfo toV1(MetadataInfoV2 metadataInfoV2) {
         Map<String, ServiceInfoV2> servicesV2Map = metadataInfoV2.getServicesMap();
         Map<String, ServiceInfo> serviceMap = new HashMap<>(servicesV2Map.size());
@@ -80,6 +105,9 @@ public class MetadataServiceVersionUtils {
         return new MetadataInfo(metadataInfoV2.getApp(), metadataInfoV2.getVersion(), serviceMap);
     }
 
+    /**
+     * 相关处理委托给 {@code serviceInfo.setGroup}。
+     */
     public static ServiceInfo toV1(ServiceInfoV2 serviceInfoV2) {
         ServiceInfo serviceInfo = new ServiceInfo();
         serviceInfo.setGroup(serviceInfoV2.getGroup());
@@ -93,14 +121,25 @@ public class MetadataServiceVersionUtils {
     }
 
     /**
+     * 检查当前状态。
+     * 判定条件为 {@code !MetadataServiceV2Detector.support() || !onlyExportV2(applicationModel)}。
+     *
      * check if we should export MetadataService
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 条件是否成立
      */
     public static boolean needExportV1(ApplicationModel applicationModel) {
         return !MetadataServiceV2Detector.support() || !onlyExportV2(applicationModel);
     }
 
     /**
+     * 内部调用 {@link #onlyExportV2}。
+     *
      * check if we should export MetadataServiceV2
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 条件是否成立
      */
     public static boolean needExportV2(ApplicationModel applicationModel) {
         return MetadataServiceV2Detector.support()
@@ -108,7 +147,12 @@ public class MetadataServiceVersionUtils {
     }
 
     /**
+     * 其中读取应用配置的步骤交给 {@link #getApplicationConfig}。
+     *
      * check if we should only export MetadataServiceV2
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 条件是否成立
      */
     public static boolean onlyExportV2(ApplicationModel applicationModel) {
         Optional<ApplicationConfig> applicationConfig = getApplicationConfig(applicationModel);
@@ -119,7 +163,12 @@ public class MetadataServiceVersionUtils {
     }
 
     /**
+     * 其中读取应用配置的步骤交给 {@link #getApplicationConfig}。
+     *
      * check if we can use triple as MetadataService protocol
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 条件是否成立
      */
     public static boolean tripleConfigured(ApplicationModel applicationModel) {
         Optional<ConfigManager> configManager = Optional.ofNullable(applicationModel.getApplicationConfigManager());
@@ -143,6 +192,12 @@ public class MetadataServiceVersionUtils {
         return false;
     }
 
+    /**
+     * 读取应用配置。相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 应用配置
+     */
     private static Optional<ApplicationConfig> getApplicationConfig(ApplicationModel applicationModel) {
         Optional<ConfigManager> configManager = Optional.ofNullable(applicationModel.getApplicationConfigManager());
 

@@ -22,6 +22,9 @@ import java.util.List;
 import static org.apache.dubbo.common.utils.StringUtils.repeat;
 
 /**
+ * QoS 管理命令中的 {@code TLadder}。
+ * 承接 {@link org.apache.dubbo.qos.textui.TComponent} 的约定。
+ *
  * Ladder
  */
 public class TLadder implements TComponent {
@@ -35,8 +38,14 @@ public class TLadder implements TComponent {
     // indent length
     private static final int INDENT_STEP = 2;
 
+    /** 由 {@link #addItem} 添加元素的列表字符串。 */
     private final List<String> items = new LinkedList<>();
 
+    /**
+     * 相关处理委托给 {@code ladderSB.append}。
+     *
+     * @see org.apache.dubbo.qos.textui.TComponent#rendering
+     */
     @Override
     public String rendering() {
         final StringBuilder ladderSB = new StringBuilder();
@@ -62,6 +71,8 @@ public class TLadder implements TComponent {
     }
 
     /**
+     * 通过 {@code items} 追加条目。
+     *
      * add one item
      */
     public TLadder addItem(String item) {

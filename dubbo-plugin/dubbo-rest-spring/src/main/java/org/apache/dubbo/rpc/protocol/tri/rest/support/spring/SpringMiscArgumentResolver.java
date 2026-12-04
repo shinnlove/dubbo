@@ -34,6 +34,10 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-misc} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.context.request.WebRequest")
 public class SpringMiscArgumentResolver implements ArgumentResolver {
 
@@ -46,11 +50,26 @@ public class SpringMiscArgumentResolver implements ArgumentResolver {
         SUPPORTED_TYPES.add(HttpHeaders.class);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code SUPPORTED_TYPES.contains(parameter.getActualType())}。
+     *
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#accept
+     */
     @Override
     public boolean accept(ParameterMeta parameter) {
         return SUPPORTED_TYPES.contains(parameter.getActualType());
     }
 
+    /**
+     * {@code type == WebRequest.class || type == NativeWebRequest.class} 成立时返回 {@code new ServletWebRequest((HttpServletRequest) request)}。
+     * 相关处理委托给 {@code parameter.getActualType}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#resolve
+     */
     @Override
     public Object resolve(ParameterMeta parameter, HttpRequest request, HttpResponse response) {
         Class<?> type = parameter.getActualType();

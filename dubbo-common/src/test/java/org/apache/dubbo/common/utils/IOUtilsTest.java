@@ -36,14 +36,29 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.common.utils.IOUtils} 的测试。
+ * 可从 {@code testWrite1} 查看测试输入和断言。
+ */
 class IOUtilsTest {
 
     private static String TEXT = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890";
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private InputStream is;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private OutputStream os;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Reader reader;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Writer writer;
 
+    /**
+     * 执行用例前调用 {@code TEXT.getBytes}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         is = new ByteArrayInputStream(TEXT.getBytes(StandardCharsets.UTF_8));
@@ -52,6 +67,9 @@ class IOUtilsTest {
         writer = new StringWriter();
     }
 
+    /**
+     * 用例结束后调用 {@code is.close}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         is.close();
@@ -60,31 +78,49 @@ class IOUtilsTest {
         writer.close();
     }
 
+    /**
+     * 本用例执行 {@code TEXT.length}。同时涉及 {@code IOUtils.write}。
+     */
     @Test
     void testWrite1() throws Exception {
         assertThat((int) IOUtils.write(is, os, 16), equalTo(TEXT.length()));
     }
 
+    /**
+     * 本用例执行 {@code TEXT.length}。同时涉及 {@code IOUtils.write}。
+     */
     @Test
     void testWrite2() throws Exception {
         assertThat((int) IOUtils.write(reader, writer, 16), equalTo(TEXT.length()));
     }
 
+    /**
+     * 本用例执行 {@code TEXT.length}。同时涉及 {@code IOUtils.write}。
+     */
     @Test
     void testWrite3() throws Exception {
         assertThat((int) IOUtils.write(writer, TEXT), equalTo(TEXT.length()));
     }
 
+    /**
+     * 本用例执行 {@code TEXT.length}。同时涉及 {@code IOUtils.write}。
+     */
     @Test
     void testWrite4() throws Exception {
         assertThat((int) IOUtils.write(is, os), equalTo(TEXT.length()));
     }
 
+    /**
+     * 本用例执行 {@code TEXT.length}。同时涉及 {@code IOUtils.write}。
+     */
     @Test
     void testWrite5() throws Exception {
         assertThat((int) IOUtils.write(reader, writer), equalTo(TEXT.length()));
     }
 
+    /**
+     * 本用例执行 {@code IOUtils.readLines}。同时涉及 {@code tmpDir.getFileName}。
+     */
     @Test
     void testLines(@TempDir Path tmpDir) throws Exception {
         File file = tmpDir.getFileName().toAbsolutePath().toFile();
@@ -95,6 +131,9 @@ class IOUtilsTest {
         tmpDir.getFileName().toAbsolutePath().toFile().delete();
     }
 
+    /**
+     * 本用例执行 {@code IOUtils.readLines}。
+     */
     @Test
     void testReadLines() throws Exception {
         String[] lines = IOUtils.readLines(is);
@@ -102,6 +141,9 @@ class IOUtilsTest {
         assertThat(lines[0], equalTo(TEXT));
     }
 
+    /**
+     * 本用例执行 {@code bos.toByteArray}。同时涉及 {@code IOUtils.writeLines}。
+     */
     @Test
     void testWriteLines() throws Exception {
         IOUtils.writeLines(os, new String[] {TEXT});
@@ -109,11 +151,17 @@ class IOUtilsTest {
         assertThat(new String(bos.toByteArray()), equalTo(TEXT + System.lineSeparator()));
     }
 
+    /**
+     * 本用例执行 {@code IOUtils.read}。
+     */
     @Test
     void testRead() throws Exception {
         assertThat(IOUtils.read(reader), equalTo(TEXT));
     }
 
+    /**
+     * 本用例执行 {@code IOUtils.readLines}。同时涉及 {@code tmpDir.getFileName}。
+     */
     @Test
     void testAppendLines(@TempDir Path tmpDir) throws Exception {
         File file = tmpDir.getFileName().toAbsolutePath().toFile();

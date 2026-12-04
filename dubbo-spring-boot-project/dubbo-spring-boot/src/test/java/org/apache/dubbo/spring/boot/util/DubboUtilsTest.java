@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.util.DubboUtils} 的测试。
+ * 可从 {@code testConstants} 查看测试输入和断言。
+ *
  * {@link DubboUtils} Test
  *
  * @see DubboUtils
@@ -47,6 +50,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DubboUtilsTest {
 
+    /**
+     * 验证 {@code DEFAULT_OVERRIDE_CONFIG_PROPERTY_VALUE} 为真。
+     */
     @Test
     void testConstants() {
 

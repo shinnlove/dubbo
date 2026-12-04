@@ -24,32 +24,68 @@ import java.util.function.Supplier;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
+/**
+ * 框架日志中的 {@code FluentLoggerImpl}。
+ * 承接 {@link org.apache.dubbo.common.logger.FluentLogger} 的约定。
+ */
 final class FluentLoggerImpl implements FluentLogger {
 
+    /** 委托对象。 */
     private final ErrorTypeAwareLogger delegate;
+
+    /** 根节点。 */
     private final FluentLoggerImpl root;
 
+    /** 异常原因。 */
     private String cause = StringUtils.EMPTY_STRING;
+
     private String extendedInformation = StringUtils.EMPTY_STRING;
+
+    /** 由 {@code trace} 查询的{@code Supplier<String>}。 */
     private Supplier<String> messageSupplier;
+
+    /** 消息。 */
     private String message;
+
+    /** 实参数组。保存 {@link #formatArgs} 返回的值。 */
     private Object[] args;
 
+    /**
+     * 使用键 创建 {@code FluentLoggerImpl}。
+     *
+     * @param key 键
+     */
     FluentLoggerImpl(Class<?> key) {
         delegate = LoggerFactory.getErrorTypeAwareLogger(FluentLoggerImpl.class.getName(), key);
         root = this;
     }
 
+    /**
+     * 使用键 创建 {@code FluentLoggerImpl}。
+     *
+     * @param key 键
+     */
     FluentLoggerImpl(String key) {
         delegate = LoggerFactory.getErrorTypeAwareLogger(FluentLoggerImpl.class.getName(), key);
         root = this;
     }
 
+    /**
+     * 构造时保存根节点。
+     *
+     * @param logger 日志记录器
+     */
     private FluentLoggerImpl(FluentLoggerImpl logger) {
         delegate = logger.delegate;
         root = logger;
     }
 
+    /**
+     * 异常原因为空时返回 {@code this}。其中读取日志记录器的步骤交给 {@link #getLogger}。
+     *
+     * @param cause 异常原因
+     * @see org.apache.dubbo.common.logger.FluentLogger#cause
+     */
     @Override
     public FluentLogger cause(String cause) {
         if (cause == null) {
@@ -60,6 +96,12 @@ final class FluentLoggerImpl implements FluentLogger {
         return logger;
     }
 
+    /**
+     * {@code extendedInformation}为空时返回 {@code this}。
+     * 其中读取日志记录器的步骤交给 {@link #getLogger}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#more
+     */
     @Override
     public FluentLogger more(String extendedInformation) {
         if (extendedInformation == null) {
@@ -70,6 +112,12 @@ final class FluentLoggerImpl implements FluentLogger {
         return logger;
     }
 
+    /**
+     * 其中读取日志记录器的步骤交给 {@link #getLogger}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#msg(String)
+     */
     @Override
     public FluentLogger msg(String message) {
         FluentLoggerImpl logger = getLogger();
@@ -77,6 +125,13 @@ final class FluentLoggerImpl implements FluentLogger {
         return logger;
     }
 
+    /**
+     * 其中读取日志记录器的步骤交给 {@link #getLogger}。
+     *
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#msg(String,Object[])
+     */
     @Override
     public FluentLogger msg(String message, Object... args) {
         FluentLoggerImpl logger = getLogger();
@@ -85,6 +140,11 @@ final class FluentLoggerImpl implements FluentLogger {
         return logger;
     }
 
+    /**
+     * 其中读取日志记录器的步骤交给 {@link #getLogger}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#msg(java.util.function.Supplier)
+     */
     @Override
     public FluentLogger msg(Supplier<String> supplier) {
         FluentLoggerImpl logger = getLogger();
@@ -92,6 +152,11 @@ final class FluentLoggerImpl implements FluentLogger {
         return logger;
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#trace()
+     */
     @Override
     public void trace() {
         if (message != null) {
@@ -111,6 +176,11 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#trace(Throwable)
+     */
     @Override
     public void trace(Throwable t) {
         if (message != null) {
@@ -134,11 +204,24 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.trace(message)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#trace(String)
+     */
     @Override
     public void trace(String message) {
         delegate.trace(message);
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#trace(String,Object[])
+     */
     @Override
     public void trace(String message, Object... args) {
         if (args == null || args.length == 0) {
@@ -148,11 +231,22 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.trace(message, t)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#trace(String,Throwable)
+     */
     @Override
     public void trace(String message, Throwable t) {
         delegate.trace(message, t);
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#debug()
+     */
     @Override
     public void debug() {
         if (message != null) {
@@ -172,6 +266,11 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#debug(Throwable)
+     */
     @Override
     public void debug(Throwable t) {
         if (message != null) {
@@ -195,11 +294,24 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.debug(message)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#debug(String)
+     */
     @Override
     public void debug(String message) {
         delegate.debug(message);
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#debug(String,Object[])
+     */
     @Override
     public void debug(String message, Object... args) {
         if (args == null || args.length == 0) {
@@ -209,11 +321,22 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.debug(message, t)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#debug(String,Throwable)
+     */
     @Override
     public void debug(String message, Throwable t) {
         delegate.debug(message, t);
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#info()
+     */
     @Override
     public void info() {
         if (message != null) {
@@ -233,6 +356,11 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#info(Throwable)
+     */
     @Override
     public void info(Throwable t) {
         if (message != null) {
@@ -256,6 +384,13 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#info(String,Object[])
+     */
     @Override
     public void info(String message, Object... args) {
         if (args == null || args.length == 0) {
@@ -265,41 +400,88 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.info(message)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#info(String)
+     */
     @Override
     public void info(String message) {
         delegate.info(message);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.info(message, t)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#info(String,Throwable)
+     */
     @Override
     public void info(String message, Throwable t) {
         delegate.info(message, t);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code warn(INTERNAL_ERROR)}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalWarn()
+     */
     @Override
     public void internalWarn() {
         warn(INTERNAL_ERROR);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code warn(INTERNAL_ERROR, t)}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalWarn(Throwable)
+     */
     @Override
     public void internalWarn(Throwable t) {
         warn(INTERNAL_ERROR, t);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code warn(INTERNAL_ERROR, message)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalWarn(String)
+     */
     @Override
     public void internalWarn(String message) {
         warn(INTERNAL_ERROR, message);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code warn(INTERNAL_ERROR, message, args)}。
+     *
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalWarn(String,Object[])
+     */
     @Override
     public void internalWarn(String message, Object... args) {
         warn(INTERNAL_ERROR, message, args);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code warn(INTERNAL_ERROR, message, t)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalWarn(String,Throwable)
+     */
     @Override
     public void internalWarn(String message, Throwable t) {
         warn(INTERNAL_ERROR, message, t);
     }
 
+    /**
+     * 内部调用 {@link #formatAndWarn}。
+     *
+     * @param code 代码
+     * @see org.apache.dubbo.common.logger.FluentLogger#warn(String)
+     */
     @Override
     public void warn(String code) {
         if (message != null) {
@@ -317,6 +499,12 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @param code 代码
+     * @see org.apache.dubbo.common.logger.FluentLogger#warn(String,Throwable)
+     */
     @Override
     public void warn(String code, Throwable t) {
         if (message != null) {
@@ -333,6 +521,14 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatAndWarn}。
+     *
+     * @param code 代码
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#warn(String,String,Object[])
+     */
     @Override
     public void warn(String code, String message, Object... args) {
         if (args == null || args.length == 0) {
@@ -342,6 +538,13 @@ final class FluentLoggerImpl implements FluentLogger {
         formatAndWarn(code, message, args);
     }
 
+    /**
+     * {@code !delegate.isWarnEnabled()} 成立时直接结束处理。内部调用 {@link #formatArgs}。
+     *
+     * @param code 代码
+     * @param message 消息
+     * @param args 实参数组
+     */
     private void formatAndWarn(String code, String message, Object... args) {
         if (!delegate.isWarnEnabled()) {
             return;
@@ -354,36 +557,79 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code delegate.warn(code, cause, extendedInformation, message, t)}。
+     *
+     * @param code 代码
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#warn(String,String,Throwable)
+     */
     @Override
     public void warn(String code, String message, Throwable t) {
         delegate.warn(code, cause, extendedInformation, message, t);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code error(INTERNAL_ERROR)}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalError()
+     */
     @Override
     public void internalError() {
         error(INTERNAL_ERROR);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code error(INTERNAL_ERROR, t)}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalError(Throwable)
+     */
     @Override
     public void internalError(Throwable t) {
         error(INTERNAL_ERROR, t);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code error(INTERNAL_ERROR, message)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalError(String)
+     */
     @Override
     public void internalError(String message) {
         error(INTERNAL_ERROR, message);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code error(INTERNAL_ERROR, message, args)}。
+     *
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalError(String,Object[])
+     */
     @Override
     public void internalError(String message, Object... args) {
         error(INTERNAL_ERROR, message, args);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code error(INTERNAL_ERROR, message, t)}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#internalError(String,Throwable)
+     */
     @Override
     public void internalError(String message, Throwable t) {
         error(INTERNAL_ERROR, message, t);
     }
 
+    /**
+     * 内部调用 {@link #formatAndError}。
+     *
+     * @param code 代码
+     * @see org.apache.dubbo.common.logger.FluentLogger#error(String)
+     */
     @Override
     public void error(String code) {
         if (message != null) {
@@ -401,6 +647,12 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatArgs}。
+     *
+     * @param code 代码
+     * @see org.apache.dubbo.common.logger.FluentLogger#error(String,Throwable)
+     */
     @Override
     public void error(String code, Throwable t) {
         if (message != null) {
@@ -421,6 +673,14 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@link #formatAndError}。
+     *
+     * @param code 代码
+     * @param message 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#error(String,String,Object[])
+     */
     @Override
     public void error(String code, String message, Object... args) {
         if (args == null || args.length == 0) {
@@ -430,6 +690,13 @@ final class FluentLoggerImpl implements FluentLogger {
         formatAndError(code, message, args);
     }
 
+    /**
+     * {@code !delegate.isErrorEnabled()} 成立时直接结束处理。内部调用 {@link #formatArgs}。
+     *
+     * @param code 代码
+     * @param message 消息
+     * @param args 实参数组
+     */
     private void formatAndError(String code, String message, Object... args) {
         if (!delegate.isErrorEnabled()) {
             return;
@@ -442,11 +709,25 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code delegate.error(code, cause, extendedInformation, message, t)}。
+     *
+     * @param code 代码
+     * @param message 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#error(String,String,Throwable)
+     */
     @Override
     public void error(String code, String message, Throwable t) {
         delegate.error(code, cause, extendedInformation, message, t);
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param level 级别
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(org.apache.dubbo.common.logger.Level)
+     */
     @Override
     public void log(Level level) {
         switch (level) {
@@ -469,6 +750,12 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param level 级别
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(org.apache.dubbo.common.logger.Level,Throwable)
+     */
     @Override
     public void log(Level level, Throwable t) {
         switch (level) {
@@ -491,6 +778,13 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param level 级别
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(org.apache.dubbo.common.logger.Level,String)
+     */
     @Override
     public void log(Level level, String msg) {
         switch (level) {
@@ -513,6 +807,14 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param level 级别
+     * @param msg 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(org.apache.dubbo.common.logger.Level,String,Object[])
+     */
     @Override
     public void log(Level level, String msg, Object... args) {
         switch (level) {
@@ -535,6 +837,13 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param level 级别
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(org.apache.dubbo.common.logger.Level,String,Throwable)
+     */
     @Override
     public void log(Level level, String msg, Throwable t) {
         switch (level) {
@@ -557,6 +866,13 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param code 代码
+     * @param level 级别
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(String,org.apache.dubbo.common.logger.Level)
+     */
     @Override
     public void log(String code, Level level) {
         switch (level) {
@@ -579,6 +895,15 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param code 代码
+     * @param level 级别
+     * @param msg 消息
+     * @param args 实参数组
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(String,org.apache.dubbo.common.logger.Level,String,Object[])
+     */
     @Override
     public void log(String code, Level level, String msg, Object... args) {
         switch (level) {
@@ -601,6 +926,14 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 内部调用 {@code trace}。
+     *
+     * @param code 代码
+     * @param level 级别
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.FluentLogger#log(String,org.apache.dubbo.common.logger.Level,String,Throwable)
+     */
     @Override
     public void log(String code, Level level, String msg, Throwable t) {
         switch (level) {
@@ -623,39 +956,78 @@ final class FluentLoggerImpl implements FluentLogger {
         }
     }
 
+    /**
+     * 判断跟踪启用条件是否成立。判定条件为 {@code delegate.isTraceEnabled()}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#isTraceEnabled
+     */
     @Override
     public boolean isTraceEnabled() {
         return delegate.isTraceEnabled();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code delegate.isDebugEnabled()}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#isDebugEnabled
+     */
     @Override
     public boolean isDebugEnabled() {
         return delegate.isDebugEnabled();
     }
 
+    /**
+     * 判断信息启用条件是否成立。判定条件为 {@code delegate.isInfoEnabled()}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#isInfoEnabled
+     */
     @Override
     public boolean isInfoEnabled() {
         return delegate.isInfoEnabled();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code delegate.isWarnEnabled()}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#isWarnEnabled
+     */
     @Override
     public boolean isWarnEnabled() {
         return delegate.isWarnEnabled();
     }
 
+    /**
+     * 判断错误启用条件是否成立。判定条件为 {@code delegate.isErrorEnabled()}。
+     *
+     * @see org.apache.dubbo.common.logger.FluentLogger#isErrorEnabled
+     */
     @Override
     public boolean isErrorEnabled() {
         return delegate.isErrorEnabled();
     }
 
+    /**
+     * 读取日志记录器。
+     *
+     * @return 日志记录器
+     */
     private FluentLoggerImpl getLogger() {
         return this == root ? new FluentLoggerImpl(this) : this;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code delegate.warn(INTERNAL_ERROR, cause, extendedInformation, "Message must not be empty")}。
+     */
     private void warnMessageMissing() {
         delegate.warn(INTERNAL_ERROR, cause, extendedInformation, "Message must not be empty");
     }
 
+    /**
+     * 返回路径中使用 {@code args} 作为结果。
+     *
+     * @param args 实参数组
+     */
     private static Object[] formatArgs(Object[] args) {
         for (int i = 0; i < args.length; i++) {
             if (args[i] instanceof Supplier) {

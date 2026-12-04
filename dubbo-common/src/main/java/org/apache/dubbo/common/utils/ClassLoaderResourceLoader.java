@@ -35,9 +35,15 @@ import java.util.concurrent.CountDownLatch;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_IO_EXCEPTION;
 
+/**
+ * 框架公共工具中的加载器。处理入口为 {@code loadResources}。
+ */
 public class ClassLoaderResourceLoader {
+    /** 记录 ClassLoaderResourceLoader 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ClassLoaderResourceLoader.class);
+
+    /** 类加载器资源集合缓存。保存 {@link #getClassLoaderResourcesCache} 返回的值。 */
     private static SoftReference<Map<ClassLoader, Map<String, Set<URL>>>> classLoaderResourcesCache = null;
 
     static {
@@ -45,6 +51,11 @@ public class ClassLoaderResourceLoader {
         GlobalResourcesRepository.registerGlobalDisposable(ClassLoaderResourceLoader::destroy);
     }
 
+    /**
+     * 加载资源集合。相关处理委托给 {@code GlobalResourcesRepository.getGlobalExecutorService}。
+     *
+     * @param fileName 文件名称
+     */
     public static Map<ClassLoader, Set<URL>> loadResources(String fileName, Collection<ClassLoader> classLoaders)
             throws InterruptedException {
         Map<ClassLoader, Set<URL>> resources = new ConcurrentHashMap<>();
@@ -59,6 +70,12 @@ public class ClassLoaderResourceLoader {
         return Collections.unmodifiableMap(new LinkedHashMap<>(resources));
     }
 
+    /**
+     * 加载资源集合。通过 {@code classLoaderCache} 保留先前已登记的值。
+     *
+     * @param fileName 文件名称
+     * @param currentClassLoader 当前类加载器
+     */
     public static Set<URL> loadResources(String fileName, ClassLoader currentClassLoader) {
         Map<ClassLoader, Map<String, Set<URL>>> classLoaderCache;
         if (classLoaderResourcesCache == null || (classLoaderCache = classLoaderResourcesCache.get()) == null) {
@@ -105,6 +122,11 @@ public class ClassLoaderResourceLoader {
     }
 
     // for test
+    /**
+     * 读取类加载器资源集合缓存。
+     *
+     * @return 类加载器资源集合缓存
+     */
     protected static SoftReference<Map<ClassLoader, Map<String, Set<URL>>>> getClassLoaderResourcesCache() {
         return classLoaderResourcesCache;
     }

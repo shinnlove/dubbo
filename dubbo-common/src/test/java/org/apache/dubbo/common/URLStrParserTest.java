@@ -27,6 +27,9 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 /**
+ * {@link org.apache.dubbo.common.URLStrParser} 的测试。
+ * 可从 {@code testEncoded} 查看测试输入和断言。
+ *
  * Created by LinShunkang on 2020/03/12
  */
 class URLStrParserTest {
@@ -64,6 +67,9 @@ class URLStrParserTest {
                 + "%91%e2%86%92%e2%86%93%e2%86%94%e2%86%95%e2%88%9e%c2%b1%e9%be%98%e9%9d%90%e9%bd%89%9%d%b");
     }
 
+    /**
+     * 本用例执行 {@code errorEncodedCases.forEach}。同时涉及 {@code testCases.forEach}。
+     */
     @Test
     void testEncoded() {
         testCases.forEach(testCase -> {
@@ -75,6 +81,9 @@ class URLStrParserTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code errorDecodedCases.forEach}。同时涉及 {@code testCases.forEach}。
+     */
     @Test
     void testDecoded() {
         testCases.forEach(testCase -> {
@@ -86,6 +95,9 @@ class URLStrParserTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code URLStrParser.parseEncodedStr}。
+     */
     @Test
     void testEncodedQuerySeparatorCaseAndFirstOccurrence() {
         String prefix = "dubbo%3A%2F%2Fuser%3Apassword%40127.0.0.1%3A20880%2Fservice";
@@ -94,6 +106,9 @@ class URLStrParserTest {
         assertThat(URLStrParser.parseEncodedStr(prefix + "%3fkey%3Dvalue%3Ftail"), equalTo(expected));
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code URLStrParser.parseEncodedStr}。
+     */
     @Test
     void testEncodedQuerySeparatorInsideEscapedText() {
         String text = "dubbo://127.0.0.1:20880/service%3Fpart?key=%3fvalue";
@@ -104,6 +119,9 @@ class URLStrParserTest {
                 URLStrParser.parseEncodedStr("dubbo%3A%2F%2F127.0.0.1%3f"), equalTo(URL.valueOf("dubbo://127.0.0.1?")));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testEncodedQuerySeparatorWithTruncatedEscape() {
         Assertions.assertThrows(
@@ -114,6 +132,9 @@ class URLStrParserTest {
                 () -> URLStrParser.parseEncodedStr("dubbo%3A%2F%2F127.0.0.1%3fkey%3Dvalue%3"));
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code URLStrParser.parseEncodedStr}。
+     */
     @Test
     void testDefault() {
         URL url1 = URLStrParser.parseEncodedStr(URL.encode("dubbo://127.0.0.1?timeout=1234&default.timeout=5678"));
@@ -125,6 +146,9 @@ class URLStrParserTest {
         assertThat(url2.getParameter("default.timeout"), equalTo("5678"));
     }
 
+    /**
+     * 核对 {@code url2.getHost()} 的结果，预期为 {@code "a"}。
+     */
     @Test
     void testPond() {
         String str = "https://a#@b";

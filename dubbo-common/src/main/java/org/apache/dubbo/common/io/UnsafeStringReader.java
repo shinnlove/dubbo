@@ -20,19 +20,30 @@ import java.io.IOException;
 import java.io.Reader;
 
 /**
+ * Dubbo 公共组件中的 {@code UnsafeStringReader}。承接 {@code Reader} 的约定。
+ * 主要处理入口为 {@code read}。
+ *
  * Thread-unsafe StringReader.
  */
 public class UnsafeStringReader extends Reader {
+    /** 由 {@link #close} 更新的状态。 */
     private String mString;
 
+    /** 由 {@link #reset} 更新的状态。 */
     private int mPosition, mLimit, mMark;
 
+    /**
+     * 构造时保存{@code mString}。
+     */
     public UnsafeStringReader(String str) {
         mString = str;
         mLimit = str.length();
         mPosition = mMark = 0;
     }
 
+    /**
+     * {@code mPosition >= mLimit} 成立时返回 {@code -1}。内部调用 {@link #ensureOpen}。
+     */
     @Override
     public int read() throws IOException {
         ensureOpen();
@@ -43,6 +54,9 @@ public class UnsafeStringReader extends Reader {
         return mString.charAt(mPosition++);
     }
 
+    /**
+     * {@code len == 0} 成立时返回 {@code 0}。内部调用 {@link #ensureOpen}。
+     */
     @Override
     public int read(char[] cs, int off, int len) throws IOException {
         ensureOpen();
@@ -64,6 +78,9 @@ public class UnsafeStringReader extends Reader {
         return n;
     }
 
+    /**
+     * {@code mPosition >= mLimit} 成立时返回 {@code 0}。内部调用 {@link #ensureOpen}。
+     */
     @Override
     public long skip(long ns) throws IOException {
         ensureOpen();
@@ -77,17 +94,31 @@ public class UnsafeStringReader extends Reader {
         return n;
     }
 
+    /**
+     * 内部调用 {@link #ensureOpen}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean ready() throws IOException {
         ensureOpen();
         return true;
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean markSupported() {
         return true;
     }
 
+    /**
+     * {@code readAheadLimit < 0} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #ensureOpen}。
+     */
     @Override
     public void mark(int readAheadLimit) throws IOException {
         if (readAheadLimit < 0) {
@@ -98,17 +129,26 @@ public class UnsafeStringReader extends Reader {
         mMark = mPosition;
     }
 
+    /**
+     * 将 {@code mMark} 保存到字段 {@code mPosition}。
+     */
     @Override
     public void reset() throws IOException {
         ensureOpen();
         mPosition = mMark;
     }
 
+    /**
+     * 将 {@code null} 保存到字段 {@code mString}。
+     */
     @Override
     public void close() throws IOException {
         mString = null;
     }
 
+    /**
+     * {@code mString}为空时抛出 {@code IOException}。
+     */
     private void ensureOpen() throws IOException {
         if (mString == null) {
             throw new IOException("Stream closed");

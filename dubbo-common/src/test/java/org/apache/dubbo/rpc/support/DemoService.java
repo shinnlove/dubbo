@@ -16,6 +16,14 @@
  */
 package org.apache.dubbo.rpc.support;
 
+/**
+ * 供RPC 调用测试使用的 {@code DemoService}。可从 {@code sayHello} 访问这个对象。
+ */
 public interface DemoService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayHello(String name);
 }

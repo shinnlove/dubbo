@@ -17,6 +17,8 @@
 package org.apache.dubbo.metrics.report;
 
 /**
+ * 运行指标采集的接口。调用方可通过 {@code init} 使用这一契约。
+ *
  * Metrics Reporter.
  * Report metrics to specific metrics server(e.g. Prometheus).
  */
@@ -29,8 +31,18 @@ public interface MetricsReporter {
 
     void resetIfSamplesChanged();
 
+    /**
+     * 读取响应。
+     *
+     * @return 响应
+     */
     String getResponse();
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param metricsName 指标名称
+     */
     default String getResponseWithName(String metricsName) {
         return null;
     }

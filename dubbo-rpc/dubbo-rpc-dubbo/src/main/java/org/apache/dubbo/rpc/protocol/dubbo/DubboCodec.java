@@ -59,11 +59,15 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAI
 import static org.apache.dubbo.rpc.protocol.dubbo.Constants.DEFAULT_DECODE_IN_IO_THREAD;
 
 /**
+ * 经典 dubbo 协议的编解码器。在交换层帧的基础上处理接口路径、版本、方法、参数和附加信息。与 Triple 的请求编码各自独立。
+ *
  * Dubbo codec.
  */
 public class DubboCodec extends ExchangeCodec {
 
+    /** 字符串常量，取值为 {@code "dubbo"}。 */
     public static final String NAME = "dubbo";
+
     public static final String DUBBO_VERSION = Version.getProtocolVersion();
     public static final byte RESPONSE_WITH_EXCEPTION = 0;
     public static final byte RESPONSE_VALUE = 1;
@@ -73,14 +77,30 @@ public class DubboCodec extends ExchangeCodec {
     public static final byte RESPONSE_NULL_VALUE_WITH_ATTACHMENTS = 5;
     public static final Object[] EMPTY_OBJECT_ARRAY = new Object[0];
     public static final Class<?>[] EMPTY_CLASS_ARRAY = new Class<?>[0];
+
+    /** 记录 DubboCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger log = LoggerFactory.getErrorTypeAwareLogger(DubboCodec.class);
 
+    /** 由 {@link #isDecodeDataInIoThread} 原子更新的{@code AtomicBoolean}。 */
     private static final AtomicBoolean decodeInUserThreadLogged = new AtomicBoolean(false);
+
+    /** 回调服务编解码器。 */
     private final CallbackServiceCodec callbackServiceCodec;
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 在 {@link #decodeBody} 中通过 {@code getRpcResult} 访问的 {@code ByteAccessor}。 */
     private final ByteAccessor customByteAccessor;
+
+    /** 参数键，取值为 {@code "decode.in.io.thread"}。 */
     private static final String DECODE_IN_IO_THREAD_KEY = "decode.in.io.thread";
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DubboCodec(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         callbackServiceCodec = new CallbackServiceCodec(frameworkModel);
@@ -91,6 +111,14 @@ public class DubboCodec extends ExchangeCodec {
                 .orElse(null);
     }
 
+    /**
+     * 解码消息体。其中读取消息数据的步骤交给 {@link #readMessageData}。
+     *
+     * @param channel 通道
+     * @param header 首部
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.exchange.codec.ExchangeCodec#decodeBody
+     */
     @Override
     protected Object decodeBody(Channel channel, InputStream is, byte[] header) throws IOException {
         byte flag = header[2], proto = (byte) (flag & SERIALIZATION_MASK);
@@ -249,6 +277,13 @@ public class DubboCodec extends ExchangeCodec {
         }
     }
 
+    /**
+     * {@code obj instanceof Boolean} 成立时返回 {@code (Boolean) obj}。
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     private boolean isDecodeDataInIoThread(Channel channel) {
         Object obj = channel.getAttribute(DECODE_IN_IO_THREAD_KEY);
         if (obj instanceof Boolean) {
@@ -277,6 +312,11 @@ public class DubboCodec extends ExchangeCodec {
         return decodeDataInIoThread;
     }
 
+    /**
+     * 读取消息数据。相关处理委托给 {@code is.available}。
+     *
+     * @throws IOException 底层输入输出操作失败
+     */
     private byte[] readMessageData(InputStream is) throws IOException {
         if (is.available() > 0) {
             byte[] result = new byte[is.available()];
@@ -286,16 +326,41 @@ public class DubboCodec extends ExchangeCodec {
         return new byte[] {};
     }
 
+    /**
+     * 编码请求数据。具体调用 {@code encodeRequestData(channel, out, data, DUBBO_VERSION)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.exchange.codec.ExchangeCodec#encodeRequestData(org.apache.dubbo.remoting.Channel,org.apache.dubbo.common.serialize.ObjectOutput,Object)
+     */
     @Override
     protected void encodeRequestData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeRequestData(channel, out, data, DUBBO_VERSION);
     }
 
+    /**
+     * 编码响应数据。具体调用 {@code encodeResponseData(channel, out, data, DUBBO_VERSION)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.exchange.codec.ExchangeCodec#encodeResponseData(org.apache.dubbo.remoting.Channel,org.apache.dubbo.common.serialize.ObjectOutput,Object)
+     */
     @Override
     protected void encodeResponseData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeResponseData(channel, out, data, DUBBO_VERSION);
     }
 
+    /**
+     * 编码请求数据。相关处理委托给 {@code out.writeUTF}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @param version 版本
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.exchange.codec.ExchangeCodec#encodeRequestData(org.apache.dubbo.remoting.Channel,org.apache.dubbo.common.serialize.ObjectOutput,Object,String)
+     */
     @Override
     protected void encodeRequestData(Channel channel, ObjectOutput out, Object data, String version)
             throws IOException {
@@ -321,6 +386,15 @@ public class DubboCodec extends ExchangeCodec {
         out.writeAttachments(inv.getObjectAttachments());
     }
 
+    /**
+     * 编码响应数据。相关处理委托给 {@code out.writeByte}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @param version 版本
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.exchange.codec.ExchangeCodec#encodeResponseData(org.apache.dubbo.remoting.Channel,org.apache.dubbo.common.serialize.ObjectOutput,Object,String)
+     */
     @Override
     protected void encodeResponseData(Channel channel, ObjectOutput out, Object data, String version)
             throws IOException {
@@ -348,6 +422,15 @@ public class DubboCodec extends ExchangeCodec {
         }
     }
 
+    /**
+     * 读取序列化方式。
+     * {@code !(req.getData() instanceof Invocation)} 成立时返回 {@code super.getSerialization(channel, req)}。
+     *
+     * @param channel 通道
+     * @param req 请求
+     * @return 序列化方式
+     * @see org.apache.dubbo.remoting.transport.AbstractCodec#getSerialization(org.apache.dubbo.remoting.Channel,org.apache.dubbo.remoting.exchange.Request)
+     */
     @Override
     protected Serialization getSerialization(Channel channel, Request req) {
         if (!(req.getData() instanceof Invocation)) {
@@ -356,6 +439,15 @@ public class DubboCodec extends ExchangeCodec {
         return DubboCodecSupport.getRequestSerialization(channel.getUrl(), (Invocation) req.getData());
     }
 
+    /**
+     * 读取序列化方式。
+     * {@code !(res.getResult() instanceof AppResponse)} 成立时返回 {@code super.getSerialization(channel, res)}。
+     *
+     * @param channel 通道
+     * @param res 响应
+     * @return 序列化方式
+     * @see org.apache.dubbo.remoting.transport.AbstractCodec#getSerialization(org.apache.dubbo.remoting.Channel,org.apache.dubbo.remoting.exchange.Response)
+     */
     @Override
     protected Serialization getSerialization(Channel channel, Response res) {
         if (res instanceof HeartBeatResponse) {

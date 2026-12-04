@@ -20,15 +20,33 @@ import org.apache.dubbo.common.URL;
 
 import org.mockito.Mockito;
 
+/**
+ * 测试使用的 {@code MockTransporter}，以 {@link org.apache.dubbo.remoting.Transporter} 作为协作契约。
+ */
 public class MockTransporter implements Transporter {
+    /** 测试替身，用于控制 {@code RemotingServer} 的返回行为或验证调用。 */
     private RemotingServer server = Mockito.mock(RemotingServer.class);
+
+    /** 测试替身，用于控制 {@code Client} 的返回行为或验证调用。 */
     private Client client = Mockito.mock(Client.class);
 
+    /**
+     * 读取服务端。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Override
     public RemotingServer bind(URL url, ChannelHandler handler) throws RemotingException {
         return server;
     }
 
+    /**
+     * 读取客户端。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Override
     public Client connect(URL url, ChannelHandler handler) throws RemotingException {
         return client;

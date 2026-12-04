@@ -37,10 +37,18 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code UrlUtils} 的测试。可从 {@code testAddressNull} 查看测试输入和断言。
+ */
 class UrlUtilsTest {
 
+    /** 测试使用的本地地址。 */
     String localAddress = "127.0.0.1";
 
+    /**
+     * 本用例执行 {@code illegalArgumentException.getMessage}。
+     * 同时涉及 {@code UrlUtils.parseURL}。
+     */
     @Test
     void testAddressNull() {
         String exceptionMessage = "Address is not allowed to be empty, please re-enter.";
@@ -51,6 +59,9 @@ class UrlUtilsTest {
         }
     }
 
+    /**
+     * 核对 {@code url.getProtocol()} 的结果，预期为 {@code "remote"}。
+     */
     @Test
     void testParseUrl() {
         String address = "remote://root:alibaba@127.0.0.1:9090/dubbo.test.api";
@@ -63,12 +74,18 @@ class UrlUtilsTest {
         assertEquals("remote", url.getProtocol());
     }
 
+    /**
+     * 核对 {@code UrlUtils.parseURL(address, null).toString()} 的结果，预期为 {@code "dubbo://" + address}。
+     */
     @Test
     void testParseURLWithSpecial() {
         String address = "127.0.0.1:2181?backup=127.0.0.1:2182,127.0.0.1:2183";
         assertEquals("dubbo://" + address, UrlUtils.parseURL(address, null).toString());
     }
 
+    /**
+     * 验证 {@code url.getPath()} 为空。
+     */
     @Test
     void testDefaultUrl() {
         String address = "127.0.0.1";
@@ -81,6 +98,9 @@ class UrlUtilsTest {
         assertNull(url.getPath());
     }
 
+    /**
+     * 核对 {@code url.getParameter("ccc")} 的结果，预期为 {@code "ddd"}。
+     */
     @Test
     void testParseFromParameter() {
         String address = "127.0.0.1";
@@ -103,6 +123,9 @@ class UrlUtilsTest {
         assertEquals("ddd", url.getParameter("ccc"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("backup")} 的结果，预期为 {@code "192.168.0.2" + "," + "192.168.0.3"}。
+     */
     @Test
     void testParseUrl2() {
         String address = "192.168.0.1";
@@ -123,6 +146,9 @@ class UrlUtilsTest {
         assertEquals("192.168.0.2" + "," + "192.168.0.3", url.getParameter("backup"));
     }
 
+    /**
+     * 核对 {@code urls.get(1).getAddress()} 的结果，预期为 {@code "192.168.0.2" + ":10000"}。
+     */
     @Test
     void testParseUrls() {
         String addresses = "192.168.0.1|192.168.0.2|192.168.0.3";
@@ -136,6 +162,10 @@ class UrlUtilsTest {
         assertEquals("192.168.0.2" + ":10000", urls.get(1).getAddress());
     }
 
+    /**
+     * 本用例执行 {@code illegalArgumentException.getMessage}。
+     * 同时涉及 {@code UrlUtils.parseURLs}。
+     */
     @Test
     void testParseUrlsAddressNull() {
         String exceptionMessage = "Address is not allowed to be empty, please re-enter.";
@@ -146,6 +176,9 @@ class UrlUtilsTest {
         }
     }
 
+    /**
+     * 核对 {@code newRegister} 的结果，预期为 {@code register}。
+     */
     @Test
     void testConvertRegister() {
         String key = "perf/dubbo.test.api.HelloService:1.0.0";
@@ -155,6 +188,9 @@ class UrlUtilsTest {
         assertEquals(register, newRegister);
     }
 
+    /**
+     * 核对 {@code newRegister.get("test/dubbo.test.api.HelloService:1.0.0")} 的结果，预期为 {@code newService}。
+     */
     @Test
     void testConvertRegister2() {
         String key = "dubbo.test.api.HelloService";
@@ -168,6 +204,9 @@ class UrlUtilsTest {
         assertEquals(newService, newRegister.get("test/dubbo.test.api.HelloService:1.0.0"));
     }
 
+    /**
+     * 核对 {@code newSubscribe} 的结果，预期为 {@code subscribe}。
+     */
     @Test
     void testSubscribe() {
         String key = "perf/dubbo.test.api.HelloService:1.0.0";
@@ -177,6 +216,9 @@ class UrlUtilsTest {
         assertEquals(subscribe, newSubscribe);
     }
 
+    /**
+     * 核对 {@code newSubscribe.get("test/dubbo.test.api.HelloService:1.0.0")} 的结果，预期为 {@code "dubbo.version=2.0.0&group=test&version=1.0.0"}。
+     */
     @Test
     void testSubscribe2() {
         String key = "dubbo.test.api.HelloService";
@@ -188,6 +230,9 @@ class UrlUtilsTest {
                 newSubscribe.get("test/dubbo.test.api.HelloService:1.0.0"));
     }
 
+    /**
+     * 核对 {@code newRegister} 的结果，预期为 {@code expectedRegister}。
+     */
     @Test
     void testRevertRegister() {
         String key = "perf/dubbo.test.api.HelloService:1.0.0";
@@ -202,6 +247,9 @@ class UrlUtilsTest {
         assertEquals(expectedRegister, newRegister);
     }
 
+    /**
+     * 核对 {@code newRegister} 的结果，预期为 {@code expectedRegister}。
+     */
     @Test
     void testRevertRegister2() {
         String key = "dubbo.test.api.HelloService";
@@ -216,6 +264,9 @@ class UrlUtilsTest {
         assertEquals(expectedRegister, newRegister);
     }
 
+    /**
+     * 核对 {@code newSubscribe} 的结果，预期为 {@code expectSubscribe}。
+     */
     @Test
     void testRevertSubscribe() {
         String key = "perf/dubbo.test.api.HelloService:1.0.0";
@@ -227,6 +278,9 @@ class UrlUtilsTest {
         assertEquals(expectSubscribe, newSubscribe);
     }
 
+    /**
+     * 核对 {@code newSubscribe} 的结果，预期为 {@code subscribe}。
+     */
     @Test
     void testRevertSubscribe2() {
         String key = "dubbo.test.api.HelloService";
@@ -236,6 +290,9 @@ class UrlUtilsTest {
         assertEquals(subscribe, newSubscribe);
     }
 
+    /**
+     * 核对 {@code newRegister} 的结果，预期为 {@code expectedRegister}。
+     */
     @Test
     void testRevertNotify() {
         String key = "dubbo.test.api.HelloService";
@@ -250,6 +307,9 @@ class UrlUtilsTest {
         assertEquals(expectedRegister, newRegister);
     }
 
+    /**
+     * 核对 {@code newRegister} 的结果，预期为 {@code expectedRegister}。
+     */
     @Test
     void testRevertNotify2() {
         String key = "perf/dubbo.test.api.HelloService:1.0.0";
@@ -265,6 +325,9 @@ class UrlUtilsTest {
     }
 
     // backward compatibility for version 2.0.0
+    /**
+     * 核对 {@code newForbid} 的结果，预期为 {@code expectForbid}。
+     */
     @Test
     void testRevertForbid() {
         String service = "dubbo.test.api.HelloService";
@@ -278,12 +341,18 @@ class UrlUtilsTest {
         assertEquals(expectForbid, newForbid);
     }
 
+    /**
+     * 验证 {@code newForbid} 为空。
+     */
     @Test
     void testRevertForbid2() {
         List<String> newForbid = UrlUtils.revertForbid(null, null);
         assertNull(newForbid);
     }
 
+    /**
+     * 核对 {@code newForbid} 的结果，预期为 {@code forbid}。
+     */
     @Test
     void testRevertForbid3() {
         String service1 = "dubbo.test.api.HelloService:1.0.0";
@@ -295,6 +364,9 @@ class UrlUtilsTest {
         assertEquals(forbid, newForbid);
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatch(consumerUrl, providerUrl)} 为真。
+     */
     @Test
     void testIsMatch() {
         URL consumerUrl = URL.valueOf("dubbo://127.0.0.1:20880/com.xxx.XxxService?version=1.0.0&group=test");
@@ -302,6 +374,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isMatch(consumerUrl, providerUrl));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatch(consumerUrl, providerUrl)} 为假。
+     */
     @Test
     void testIsMatch2() {
         URL consumerUrl = URL.valueOf("dubbo://127.0.0.1:20880/com.xxx.XxxService?version=2.0.0&group=test");
@@ -309,6 +384,9 @@ class UrlUtilsTest {
         assertFalse(UrlUtils.isMatch(consumerUrl, providerUrl));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatch(consumerUrl, providerUrl)} 为假。
+     */
     @Test
     void testIsMatch3() {
         URL consumerUrl = URL.valueOf("dubbo://127.0.0.1:20880/com.xxx.XxxService?version=1.0.0&group=aa");
@@ -316,6 +394,9 @@ class UrlUtilsTest {
         assertFalse(UrlUtils.isMatch(consumerUrl, providerUrl));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatch(consumerUrl, providerUrl)} 为真。
+     */
     @Test
     void testIsMatch4() {
         URL consumerUrl = URL.valueOf("dubbo://127.0.0.1:20880/com.xxx.XxxService?version=1.0.0&group=*");
@@ -323,6 +404,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isMatch(consumerUrl, providerUrl));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatch(consumerUrl, providerUrl)} 为真。
+     */
     @Test
     void testIsMatch5() {
         URL consumerUrl = URL.valueOf("dubbo://127.0.0.1:20880/com.xxx.XxxService?version=*&group=test");
@@ -330,6 +414,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isMatch(consumerUrl, providerUrl));
     }
 
+    /**
+     * 验证 {@code !UrlUtils.isItemMatch(null, "*")} 为真。
+     */
     @Test
     void testIsItemMatch() throws Exception {
         assertTrue(UrlUtils.isItemMatch(null, null));
@@ -342,6 +429,9 @@ class UrlUtilsTest {
         assertTrue(!UrlUtils.isItemMatch(null, "*"));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isServiceKeyMatch(pattern, value)} 为真。
+     */
     @Test
     void testIsServiceKeyMatch() throws Exception {
         URL url = URL.valueOf("test://127.0.0.1");
@@ -358,12 +448,18 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isServiceKeyMatch(pattern, value));
     }
 
+    /**
+     * 本用例执行 {@code url.toFullString}。同时涉及 {@code UrlUtils.getEmptyUrl}。
+     */
     @Test
     void testGetEmptyUrl() throws Exception {
         URL url = UrlUtils.getEmptyUrl("dubbo/a.b.c.Foo:1.0.0", "test");
         assertThat(url.toFullString(), equalTo("empty://0.0.0.0/a.b.c.Foo?category=test&group=dubbo&version=1.0.0"));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatchGlobPattern("v*e", "value")} 为真。
+     */
     @Test
     void testIsMatchGlobPattern() throws Exception {
         assertTrue(UrlUtils.isMatchGlobPattern("*", "value"));
@@ -376,6 +472,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isMatchGlobPattern("$key", "value", URL.valueOf("dubbo://localhost:8080/Foo?key=v*e")));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isMatch(consumerUrl1, url)} 为真。
+     */
     @Test
     void testIsMatchUrlWithDefaultPrefix() {
         URL url = URL.valueOf("dubbo://127.0.0.1:20880/com.xxx.XxxService?default.version=1.0.0&default.group=test");
@@ -390,6 +489,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isMatch(consumerUrl1, url));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isConsumer(url3)} 为真。
+     */
     @Test
     public void testIsConsumer() {
         String address1 = "remote://root:alibaba@127.0.0.1:9090";
@@ -404,6 +506,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isConsumer(url3));
     }
 
+    /**
+     * 验证该场景会抛出 {@code InvocationTargetException.class} 对应的异常。
+     */
     @Test
     public void testPrivateConstructor() throws Exception {
         Constructor<UrlUtils> constructor = UrlUtils.class.getDeclaredConstructor();
@@ -414,6 +519,9 @@ class UrlUtilsTest {
         });
     }
 
+    /**
+     * 验证 {@code nonConsumerUrls.contains(url3)} 为真。
+     */
     @Test
     public void testClassifyUrls() {
 
@@ -443,6 +551,9 @@ class UrlUtilsTest {
         assertTrue(nonConsumerUrls.contains(url3));
     }
 
+    /**
+     * 验证 {@code UrlUtils.hasServiceDiscoveryRegistryProtocol(url2)} 为真。
+     */
     @Test
     public void testHasServiceDiscoveryRegistryProtocol() {
         String address1 = "http://root:alibaba@127.0.0.1:9090/dubbo.test.api";
@@ -457,6 +568,9 @@ class UrlUtilsTest {
     private static final String SERVICE_REGISTRY_TYPE = "service";
     private static final String REGISTRY_TYPE_KEY = "registry-type";
 
+    /**
+     * 验证 {@code UrlUtils.hasServiceDiscoveryRegistryTypeKey(parameters2)} 为真。
+     */
     @Test
     public void testHasServiceDiscoveryRegistryTypeKey() {
         Map<String, String> parameters1 = new HashMap<>();
@@ -469,6 +583,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.hasServiceDiscoveryRegistryTypeKey(parameters2));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isConfigurator(url3)} 为真。
+     */
     @Test
     public void testIsConfigurator() {
         String address1 = "http://example.com";
@@ -483,6 +600,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isConfigurator(url3));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isRoute(url3)} 为真。
+     */
     @Test
     public void testIsRoute() {
         String address1 = "http://example.com";
@@ -497,6 +617,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isRoute(url3));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isProvider(url5)} 为假。
+     */
     @Test
     public void testIsProvider() {
         String address1 = "http://example.com";
@@ -517,6 +640,9 @@ class UrlUtilsTest {
         assertFalse(UrlUtils.isProvider(url5));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isRegistry(url4)} 为真。
+     */
     @Test
     public void testIsRegistry() {
         String address1 = "http://example.com";
@@ -534,6 +660,9 @@ class UrlUtilsTest {
         assertTrue(UrlUtils.isRegistry(url4));
     }
 
+    /**
+     * 验证 {@code UrlUtils.isServiceDiscoveryURL(url4)} 为真。
+     */
     @Test
     public void testIsServiceDiscoveryURL() {
         String address1 = "http://example.com";

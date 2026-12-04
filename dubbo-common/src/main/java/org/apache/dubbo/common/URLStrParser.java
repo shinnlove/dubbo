@@ -28,6 +28,9 @@ import static org.apache.dubbo.common.utils.StringUtils.EMPTY_STRING;
 import static org.apache.dubbo.common.utils.StringUtils.decodeHexByte;
 import static org.apache.dubbo.common.utils.Utf8Utils.decodeUtf8;
 
+/**
+ * Dubbo 公共组件中的{@code URLStrParser}。处理入口为 {@code parseDecodedStr}。
+ */
 public final class URLStrParser {
     public static final String ENCODED_QUESTION_MARK = "%3F";
     private static final String ENCODED_QUESTION_MARK_LOWER_CASE = "%3f";
@@ -43,9 +46,12 @@ public final class URLStrParser {
     }
 
     /**
+     * 内部调用 {@link #parseDecodedParams}。
+     *
      * @param decodedURLStr : after {@link URL#decode} string
      *                      decodedURLStr format: protocol://username:password@host:port/path?k1=v1&k2=v2
      *                      [protocol://][username:password@][host:port]/[path][?k1=v1&k2=v2]
+     * @return 本次操作得到的 URL
      */
     public static URL parseDecodedStr(String decodedURLStr) {
         Map<String, String> parameters = null;
@@ -60,6 +66,10 @@ public final class URLStrParser {
         return parseURLBody(decodedURLStr, decodedBody, parameters);
     }
 
+    /**
+     * {@code from >= len} 成立时返回 {@code Collections.emptyMap()}。
+     * 其中添加参数的步骤交给 {@link #addParam}。
+     */
     private static Map<String, String> parseDecodedParams(String str, int from) {
         int len = str.length();
         if (from >= len) {
@@ -95,6 +105,8 @@ public final class URLStrParser {
     }
 
     /**
+     * 解析URL消息体。内部调用 {@link #indexOf}。
+     *
      * @param fullURLStr  : fullURLString
      * @param decodedBody : format: [protocol://][username:password@][host:port]/[path]
      * @param parameters  :
@@ -175,6 +187,9 @@ public final class URLStrParser {
         return new ServiceConfigURL(protocol, username, password, host, port, path, parameters);
     }
 
+    /**
+     * 相关处理委托给 {@code URL.decode}。
+     */
     public static String[] parseRawURLToArrays(String rawURLStr, int pathEndIdx) {
         String[] parts = new String[2];
         int paramStartIdx = pathEndIdx + 3; // skip ENCODED_QUESTION_MARK
@@ -196,6 +211,11 @@ public final class URLStrParser {
         return parts;
     }
 
+    /**
+     * 解析参数集合。{@code encoded} 成立时返回 {@code parseEncodedParams(rawParams, 0)}。
+     *
+     * @param rawParams 原始内容参数集合
+     */
     public static Map<String, String> parseParams(String rawParams, boolean encoded) {
         if (encoded) {
             return parseEncodedParams(rawParams, 0);
@@ -204,9 +224,12 @@ public final class URLStrParser {
     }
 
     /**
+     * 内部调用 {@link #parseEncodedParams}。
+     *
      * @param encodedURLStr : after {@link URL#encode(String)} string
      *                      encodedURLStr after decode format: protocol://username:password@host:port/path?k1=v1&k2=v2
      *                      [protocol://][username:password@][host:port]/[path][?k1=v1&k2=v2]
+     * @return 本次操作得到的 URL
      */
     public static URL parseEncodedStr(String encodedURLStr) {
         Map<String, String> parameters = null;
@@ -227,6 +250,10 @@ public final class URLStrParser {
         return parseURLBody(encodedURLStr, decodedBody, parameters);
     }
 
+    /**
+     * {@code from >= len} 成立时返回 {@code Collections.emptyMap()}。
+     * 其中添加参数的步骤交给 {@link #addParam}。
+     */
     private static Map<String, String> parseEncodedParams(String str, int from) {
         int len = str.length();
         if (from >= len) {
@@ -269,6 +296,11 @@ public final class URLStrParser {
         return params;
     }
 
+    /**
+     * 添加参数。{@code nameStart >= valueEnd} 成立时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean addParam(
             String str,
             boolean isEncoded,
@@ -315,6 +347,10 @@ public final class URLStrParser {
         return true;
     }
 
+    /**
+     * {@code len <= 0} 成立时返回 {@code EMPTY_STRING}。
+     * 内部调用 {@link #decodeUtf8Component}。
+     */
     private static String decodeComponent(String s, int from, int toExcluded, boolean isPath, TempBuf tempBuf) {
         int len = toExcluded - from;
         if (len <= 0) {
@@ -343,6 +379,9 @@ public final class URLStrParser {
         return decodeUtf8Component(s, firstEscaped, toExcluded, isPath, buf, charBuf, charBufIdx);
     }
 
+    /**
+     * 相关处理委托给 {@code str.charAt}。
+     */
     private static String decodeUtf8Component(
             String str, int firstEscaped, int toExcluded, boolean isPath, byte[] buf, char[] charBuf, int charBufIdx) {
         int bufIdx;
@@ -368,6 +407,9 @@ public final class URLStrParser {
         return new String(charBuf, 0, charBufIdx);
     }
 
+    /**
+     * {@code from > toExclude} 成立时返回 {@code -1}。相关处理委托给 {@code str.length}。
+     */
     private static int indexOf(String str, char ch, int from, int toExclude) {
         from = Math.max(from, 0);
         toExclude = Math.min(toExclude, str.length());
@@ -383,6 +425,9 @@ public final class URLStrParser {
         return -1;
     }
 
+    /**
+     * {@code from > toExclude} 成立时返回 {@code -1}。相关处理委托给 {@code str.length}。
+     */
     private static int lastIndexOf(String str, char ch, int from, int toExclude) {
         from = Math.max(from, 0);
         toExclude = Math.min(toExclude, str.length() - 1);
@@ -398,17 +443,32 @@ public final class URLStrParser {
         return -1;
     }
 
+    /**
+     * 保存Dubbo 公共组件所需的{@code chars}、字节数据。
+     */
     private static final class TempBuf {
 
+        /** 保存 {@link #charBuf} 返回的值。 */
         private final char[] chars;
 
+        /** 字节数据。保存 {@link #byteBuf} 返回的值。 */
         private final byte[] bytes;
 
+        /**
+         * 使用缓冲区大小 创建 {@code TempBuf}。
+         *
+         * @param bufSize 缓冲区大小
+         */
         TempBuf(int bufSize) {
             this.chars = new char[bufSize];
             this.bytes = new byte[bufSize];
         }
 
+        /**
+         * {@code size <= chars.length} 成立时返回 {@code chars}。
+         *
+         * @param size 大小
+         */
         public char[] charBuf(int size) {
             char[] chars = this.chars;
             if (size <= chars.length) {
@@ -417,6 +477,11 @@ public final class URLStrParser {
             return new char[size];
         }
 
+        /**
+         * {@code size <= bytes.length} 成立时返回 {@code bytes}。
+         *
+         * @param size 大小
+         */
         public byte[] byteBuf(int size) {
             byte[] bytes = this.bytes;
             if (size <= bytes.length) {

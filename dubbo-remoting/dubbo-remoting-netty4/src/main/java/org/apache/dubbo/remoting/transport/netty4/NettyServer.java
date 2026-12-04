@@ -60,28 +60,49 @@ import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_BOSS_POOL_NAME;
 import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_WORKER_POOL_NAME;
 
 /**
+ * 管理提供端监听与接入通道。在经典协议 pipeline 中安装按全空闲触发的处理器，超时后由 NettyServerHandler 关闭连接。
+ *
  * NettyServer.
  */
 public class NettyServer extends AbstractServer {
 
     /**
+     * 通道集合的索引，映射类型为 {@code Map<String, Channel>}。
+     *
      * the cache for alive worker channel.
      * <ip:port, dubbo channel>
      */
     private Map<String, Channel> channels;
+
     /**
+     * 启动。由 {@link #doOpen} 更新，{@link #getServerBootstrap} 读取。
+     *
      * netty server bootstrap.
      */
     private ServerBootstrap bootstrap;
+
     /**
+     * 通道。保存 {@link #getBossChannel} 返回的值。
+     *
      * the boss channel that receive connections and dispatch these to worker channel.
      */
     private io.netty.channel.Channel channel;
 
+    /** 由 {@link #doOpen} 更新，{@link #getBossGroup} 读取。 */
     private EventLoopGroup bossGroup;
+
+    /** 由 {@link #doOpen} 更新，{@link #getWorkerGroup} 读取。 */
     private EventLoopGroup workerGroup;
+
     private int serverShutdownTimeoutMills;
 
+    /**
+     * 将 {@code url, ChannelHandlers.wrap(handler, url)} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     public NettyServer(URL url, ChannelHandler handler) throws RemotingException {
         // you can customize name and type of client thread pool by THREAD_NAME_KEY and THREAD_POOL_KEY in
         // CommonConstants.
@@ -90,9 +111,12 @@ public class NettyServer extends AbstractServer {
     }
 
     /**
+     * 内部调用 {@link #createBossGroup}。
+     *
      * Init and start netty server
      *
      * @throws Throwable
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doOpen
      */
     @Override
     protected void doOpen() throws Throwable {
@@ -149,24 +173,43 @@ public class NettyServer extends AbstractServer {
         }
     }
 
+    /**
+     * 判断支持工具指标条件是否成立。相关处理委托给 {@code NettyServer.class.getClassLoader}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isSupportMetrics() {
         return ClassUtils.isPresent("io.netty.buffer.PooledByteBufAllocatorMetric", NettyServer.class.getClassLoader());
     }
 
+    /**
+     * 结果取自 {@code NettyEventLoopFactory.eventLoopGroup(1, EVENT_LOOP_BOSS_POOL_NAME)}。
+     */
     protected EventLoopGroup createBossGroup() {
         return NettyEventLoopFactory.eventLoopGroup(1, EVENT_LOOP_BOSS_POOL_NAME);
     }
 
+    /**
+     * 相关处理委托给 {@code NettyEventLoopFactory.eventLoopGroup}。
+     */
     protected EventLoopGroup createWorkerGroup() {
         return NettyEventLoopFactory.eventLoopGroup(
                 getUrl().getPositiveParameter(IO_THREADS_KEY, Constants.DEFAULT_IO_THREADS),
                 EVENT_LOOP_WORKER_POOL_NAME);
     }
 
+    /**
+     * 新建并返回 {@code NettyServerHandler}。
+     */
     protected NettyServerHandler createNettyServerHandler() {
         return new NettyServerHandler(getUrl(), this);
     }
 
+    /**
+     * 初始化服务端启动。相关处理委托给 {@code NettyEventLoopFactory.serverSocketChannelClass}。
+     *
+     * @param nettyServerHandler Netty服务端处理器
+     */
     protected void initServerBootstrap(NettyServerHandler nettyServerHandler) {
         boolean keepalive = getUrl().getParameter(KEEP_ALIVE_KEY, Boolean.FALSE);
         bootstrap
@@ -191,6 +234,11 @@ public class NettyServer extends AbstractServer {
                 });
     }
 
+    /**
+     * 其中读取通道集合的步骤交给 {@link #getChannels}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doClose
+     */
     @Override
     protected void doClose() {
         try {
@@ -225,6 +273,9 @@ public class NettyServer extends AbstractServer {
         }
     }
 
+    /**
+     * 关闭启动。相关处理委托给 {@code ConfigurationUtils.reCalShutdownTime}。
+     */
     private void closeBootstrap() {
         try {
             if (bootstrap != null) {
@@ -241,51 +292,108 @@ public class NettyServer extends AbstractServer {
         }
     }
 
+    /**
+     * 读取通道集合大小。结果取自 {@code channels.size()}。
+     *
+     * @return 通道集合大小
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#getChannelsSize
+     */
     @Override
     protected int getChannelsSize() {
         return channels.size();
     }
 
+    /**
+     * 新建并返回 {@code ArrayList}。读取通道集合。
+     *
+     * @return 通道集合
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannels
+     */
     @Override
     public Collection<Channel> getChannels() {
         return new ArrayList<>(channels.values());
     }
 
+    /**
+     * 读取通道。结果取自 {@code channels.get(NetUtils.toAddressString(remoteAddress))}。
+     *
+     * @param remoteAddress 对端地址
+     * @return 通道
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannel
+     */
     @Override
     public Channel getChannel(InetSocketAddress remoteAddress) {
         return channels.get(NetUtils.toAddressString(remoteAddress));
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.remoting.IdleSensible#canHandleIdle
+     */
     @Override
     public boolean canHandleIdle() {
         return true;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code channel.isActive()}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.remoting.RemotingServer#isBound
+     */
     @Override
     public boolean isBound() {
         return channel.isActive();
     }
 
+    /**
+     * 返回字段 {@code bossGroup}。
+     */
     protected EventLoopGroup getBossGroup() {
         return bossGroup;
     }
 
+    /**
+     * 返回字段 {@code workerGroup}。
+     */
     protected EventLoopGroup getWorkerGroup() {
         return workerGroup;
     }
 
+    /**
+     * 读取启动。
+     *
+     * @return 服务端启动
+     */
     protected ServerBootstrap getServerBootstrap() {
         return bootstrap;
     }
 
+    /**
+     * 读取通道。
+     */
     protected io.netty.channel.Channel getBossChannel() {
         return channel;
     }
 
+    /**
+     * 读取通道集合。
+     *
+     * @return 服务端通道集合
+     */
     protected Map<String, Channel> getServerChannels() {
         return channels;
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(channels)} 成立时直接结束处理。
+     * 其中读取通道集合的步骤交给 {@link #getChannels}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#fireChannelEvent
+     */
     @Override
     public void fireChannelEvent(ChannelEvent event) {
         Collection<Channel> channels = getChannels();
@@ -309,6 +417,8 @@ public class NettyServer extends AbstractServer {
     }
 
     /**
+     * 相关处理委托给 {@code nettyChannel.isActive}。
+     *
      * Fire ChannelEvent to the channel.
      * The event will be handled by protocol-specific handlers.
      *

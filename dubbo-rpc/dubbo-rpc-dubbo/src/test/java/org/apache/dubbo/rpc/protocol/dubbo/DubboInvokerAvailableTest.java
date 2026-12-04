@@ -40,26 +40,44 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.SHUTDOWN_WAIT_KEY;
 
 /**
+ * {@code DubboInvokerAvailable} 的测试。
+ * 可从 {@code test_Normal_available} 查看测试输入和断言。
+ *
  * Check available status for dubboInvoker
  */
 class DubboInvokerAvailableTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private static DubboProtocol protocol;
+
+    /** 测试使用的代理对象。 */
     private static ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeAll
     public static void setUpBeforeClass() {}
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         protocol = new DubboProtocol(FrameworkModel.defaultModel());
     }
 
+    /**
+     * 用例结束后调用 {@code ProtocolUtils.closeAll}，完成测试清理。
+     */
     @AfterAll
     public static void tearDownAfterClass() {
         ProtocolUtils.closeAll();
     }
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为假。
+     */
     @Test
     void test_Normal_available() {
         int port = NetUtils.getAvailablePort();
@@ -72,6 +90,9 @@ class DubboInvokerAvailableTest {
         Assertions.assertFalse(invoker.isAvailable());
     }
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为假。
+     */
     @Test
     void test_Normal_ChannelReadOnly() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -89,6 +110,9 @@ class DubboInvokerAvailableTest {
         getClients(invoker)[0].removeAttribute(Constants.CHANNEL_ATTRIBUTE_READONLY_KEY);
     }
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为假。
+     */
     @Disabled
     @Test
     void test_normal_channel_close_wait_gracefully() {
@@ -115,6 +139,9 @@ class DubboInvokerAvailableTest {
         Assertions.assertFalse(invoker.isAvailable());
     }
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为假。
+     */
     @Test
     void test_NoInvokers() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -129,6 +156,9 @@ class DubboInvokerAvailableTest {
         Assertions.assertFalse(invoker.isAvailable());
     }
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为假。
+     */
     @Test
     void test_Lazy_ChannelReadOnly() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -154,6 +184,8 @@ class DubboInvokerAvailableTest {
     }
 
     /**
+     * 核对 {@code service.get()} 的结果，预期为 {@code "ok"}。
+     *
      * The test prefer serialization
      *
      * @throws Exception Exception
@@ -175,6 +207,11 @@ class DubboInvokerAvailableTest {
         Assertions.assertEquals("ok", service.get());
     }
 
+    /**
+     * 相关处理委托给 {@code field.setAccessible}。
+     *
+     * @param invoker 调用器
+     */
     private ExchangeClient[] getClients(DubboInvoker<?> invoker) throws Exception {
         Field field = DubboInvoker.class.getDeclaredField("clientsProvider");
         field.setAccessible(true);
@@ -184,13 +221,25 @@ class DubboInvokerAvailableTest {
         return clients.toArray(new ExchangeClient[0]);
     }
 
+    /**
+     * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.IDemoService} 作为协作契约。
+     */
     public class DemoServiceImpl implements IDemoService {
+        /**
+         * 该实现固定返回 {@code "ok"}。
+         */
         public String get() {
             return "ok";
         }
     }
 
+    /**
+     * 测试使用的 {@code DemoServiceImpl0}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.IDemoService} 作为协作契约。
+     */
     public class DemoServiceImpl0 implements IDemoService {
+        /**
+         * 该实现固定返回 {@code "ok"}。
+         */
         public String get() {
             return "ok";
         }

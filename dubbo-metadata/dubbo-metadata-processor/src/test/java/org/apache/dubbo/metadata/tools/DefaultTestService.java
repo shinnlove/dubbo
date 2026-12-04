@@ -22,6 +22,8 @@ import org.apache.dubbo.metadata.annotation.processing.model.Model;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 测试使用的 {@code DefaultTestService}，以 {@link org.apache.dubbo.metadata.tools.TestService} 作为协作契约。
+ *
  * {@link TestService} Implementation
  *
  * @since 2.7.6
@@ -29,28 +31,51 @@ import java.util.concurrent.TimeUnit;
 @Service(interfaceName = "org.apache.dubbo.metadata.tools.TestService", version = "1.0.0", group = "default")
 public class DefaultTestService implements TestService {
 
+    /** 测试使用的名称。 */
     private String name;
 
+    /**
+     * 返回路径中使用 {@code "[ECHO] " + message} 作为结果。
+     *
+     * @param message 消息
+     */
     @Override
     public String echo(String message) {
         return "[ECHO] " + message;
     }
 
+    /**
+     * 返回路径中使用 {@code model} 作为结果。
+     *
+     * @param model 模型
+     */
     @Override
     public Model model(Model model) {
         return model;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public String testPrimitive(boolean z, int i) {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Model testEnum(TimeUnit timeUnit) {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param intArray 整数数组
+     * @param modelArray 模型数组
+     */
     @Override
     public String testArray(String[] strArray, int[] intArray, Model[] modelArray) {
         return null;

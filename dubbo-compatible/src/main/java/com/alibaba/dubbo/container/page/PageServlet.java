@@ -40,23 +40,48 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.alibaba.dubbo.common.Constants;
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * com.alibaba.dubbo.container.page中的 {@code PageServlet}。
+ * 承接 {@code HttpServlet} 的约定。主要处理入口为 {@code writeMenu}。
+ */
 public class PageServlet extends HttpServlet {
 
+    /** 记录 PageServlet 的运行日志。 */
     protected static final Logger logger = LoggerFactory.getLogger(PageServlet.class);
+
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -8370312705453328501L;
+
     private static PageServlet INSTANCE;
+
+    /** 在 {@link #writeTable} 中通过 {@code nextInt} 访问的 {@code Random}。 */
     protected final Random random = new Random();
+
+    /** {@code pages}的索引，映射类型为 {@code Map<String, PageHandler>}。 */
     protected final Map<String, PageHandler> pages = new ConcurrentHashMap<>();
+
+    /** 由 {@link #init} 添加元素的{@code List<PageHandler>}。 */
     protected final List<PageHandler> menus = new ArrayList<>();
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static PageServlet getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableList(menus)}。
+     */
     public List<PageHandler> getMenus() {
         return Collections.unmodifiableList(menus);
     }
 
+    /**
+     * 通过 {@code pages} 记录键值映射。
+     */
     @Override
     public void init() throws ServletException {
         super.init();
@@ -80,12 +105,24 @@ public class PageServlet extends HttpServlet {
         Collections.sort(menus, new MenuComparator());
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code doPost(request, response)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     @Override
     protected final void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         doPost(request, response);
     }
 
+    /**
+     * 相关处理委托给 {@code response.sendError}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     @Override
     protected final void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -198,6 +235,12 @@ public class PageServlet extends HttpServlet {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code writer.println}。
+     *
+     * @param request 请求
+     * @param writer 写入器
+     */
     protected final void writeMenu(HttpServletRequest request, PrintWriter writer, String nav) {
         writer.println("<table>");
         writer.println("<thead>");
@@ -220,6 +263,11 @@ public class PageServlet extends HttpServlet {
         writer.println("<br/>");
     }
 
+    /**
+     * 写入表。相关处理委托给 {@code random.nextInt}。
+     *
+     * @param writer 写入器
+     */
     protected final void writeTable(PrintWriter writer, String title, List<String> columns, List<List<String>> rows) {
         int n = random.nextInt();
         int c = (columns == null

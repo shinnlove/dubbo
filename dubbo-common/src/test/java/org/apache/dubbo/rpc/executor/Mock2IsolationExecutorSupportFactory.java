@@ -18,7 +18,15 @@ package org.apache.dubbo.rpc.executor;
 
 import org.apache.dubbo.common.URL;
 
+/**
+ * 测试使用的 {@code Mock2IsolationExecutorSupportFactory}，以 {@link org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory} 作为协作契约。
+ */
 public class Mock2IsolationExecutorSupportFactory implements IsolationExecutorSupportFactory {
+    /**
+     * 新建并返回 {@code Mock2ExecutorSupport}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public ExecutorSupport createIsolationExecutorSupport(URL url) {
         return new Mock2ExecutorSupport();

@@ -19,11 +19,15 @@ package org.apache.dubbo.common.serialize;
 import java.io.IOException;
 
 /**
+ * 对象序列化的接口。实现者通过 {@code readBool} 参与处理。
+ *
  * Basic data type input interface.
  */
 public interface DataInput {
 
     /**
+     * 读取布尔。
+     *
      * Read boolean.
      *
      * @return boolean.
@@ -32,6 +36,8 @@ public interface DataInput {
     boolean readBool() throws IOException;
 
     /**
+     * 读取字节。
+     *
      * Read byte.
      *
      * @return byte value.
@@ -40,6 +46,8 @@ public interface DataInput {
     byte readByte() throws IOException;
 
     /**
+     * 读取短整型。
+     *
      * Read short integer.
      *
      * @return short.
@@ -48,6 +56,8 @@ public interface DataInput {
     short readShort() throws IOException;
 
     /**
+     * 读取整数。
+     *
      * Read integer.
      *
      * @return integer.
@@ -56,6 +66,8 @@ public interface DataInput {
     int readInt() throws IOException;
 
     /**
+     * 读取长整型。
+     *
      * Read long.
      *
      * @return long.
@@ -64,6 +76,8 @@ public interface DataInput {
     long readLong() throws IOException;
 
     /**
+     * 读取单精度浮点数。
+     *
      * Read float.
      *
      * @return float.
@@ -72,6 +86,8 @@ public interface DataInput {
     float readFloat() throws IOException;
 
     /**
+     * 读取双精度浮点数。
+     *
      * Read double.
      *
      * @return double.
@@ -80,6 +96,8 @@ public interface DataInput {
     double readDouble() throws IOException;
 
     /**
+     * 实现 {@code readUTF} 时返回 {@code String} 类型的结果。
+     *
      * Read UTF-8 string.
      *
      * @return string.
@@ -88,6 +106,8 @@ public interface DataInput {
     String readUTF() throws IOException;
 
     /**
+     * 读取字节数据。
+     *
      * Read byte array.
      *
      * @return byte array.

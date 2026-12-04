@@ -27,9 +27,16 @@ import org.apache.dubbo.config.RegistryConfig;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * 供Spring Boot 集成测试使用的 {@code TestBeansConfiguration}。
+ * 可从 {@code application1} 访问这个对象。
+ */
 @Configuration
 public class TestBeansConfiguration {
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     ApplicationConfig application1() {
         ApplicationConfig config = new ApplicationConfig();
@@ -37,6 +44,9 @@ public class TestBeansConfiguration {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     ModuleConfig module1() {
         ModuleConfig config = new ModuleConfig();
@@ -44,6 +54,9 @@ public class TestBeansConfiguration {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     RegistryConfig registry1() {
         RegistryConfig config = new RegistryConfig();
@@ -51,6 +64,9 @@ public class TestBeansConfiguration {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     MonitorConfig monitor1() {
         MonitorConfig config = new MonitorConfig();
@@ -58,6 +74,9 @@ public class TestBeansConfiguration {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     ProtocolConfig protocol1() {
         ProtocolConfig config = new ProtocolConfig();
@@ -65,6 +84,9 @@ public class TestBeansConfiguration {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     ConsumerConfig consumer1() {
         ConsumerConfig config = new ConsumerConfig();
@@ -72,6 +94,9 @@ public class TestBeansConfiguration {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setId}。
+     */
     @Bean
     ProviderConfig provider1() {
         ProviderConfig config = new ProviderConfig();

@@ -25,6 +25,8 @@ import org.apache.dubbo.rpc.cluster.router.RouterResult;
 import java.util.List;
 
 /**
+ * 消费端集群调用的接口。实现者通过 {@code route} 参与处理。
+ *
  * Router. (SPI, Prototype, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Routing">Routing</a>
@@ -37,6 +39,8 @@ public interface Router extends Comparable<Router> {
     int DEFAULT_PRIORITY = Integer.MAX_VALUE;
 
     /**
+     * 读取URL。
+     *
      * Get the router url.
      *
      * @return url
@@ -44,6 +48,8 @@ public interface Router extends Comparable<Router> {
     URL getUrl();
 
     /**
+     * 此实现固定返回 {@code null}。
+     *
      * Filter invokers with current routing rule and only return the invokers that comply with the rule.
      *
      * @param invokers   invoker list
@@ -58,6 +64,8 @@ public interface Router extends Comparable<Router> {
     }
 
     /**
+     * 新建并返回 {@code RouterResult}。
+     *
      * ** This method can return the state of whether routerChain needed to continue route. **
      * Filter invokers with current routing rule and only return the invokers that comply with the rule.
      *
@@ -74,6 +82,8 @@ public interface Router extends Comparable<Router> {
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Notify the router the invoker list. Invoker list may change from time to time. This method gives the router a
      * chance to prepare before {@link Router#route(List, URL, Invocation)} gets called.
      *
@@ -83,6 +93,8 @@ public interface Router extends Comparable<Router> {
     default <T> void notify(List<Invoker<T>> invokers) {}
 
     /**
+     * 判断运行时条件是否成立。
+     *
      * To decide whether this router need to execute every time an RPC comes or should only execute when addresses or
      * rule change.
      *
@@ -91,6 +103,8 @@ public interface Router extends Comparable<Router> {
     boolean isRuntime();
 
     /**
+     * 实现 {@code isForce} 时返回 {@code boolean} 类型的结果。
+     *
      * To decide whether this router should take effect when none of the invoker can match the router rule, which
      * means the {@link #route(List, URL, Invocation)} would be empty. Most of time, most router implementation would
      * default this value to false.
@@ -100,16 +114,24 @@ public interface Router extends Comparable<Router> {
     boolean isForce();
 
     /**
+     * 读取优先级。
+     *
      * Router's priority, used to sort routers.
      *
      * @return router's priority
      */
     int getPriority();
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     default void stop() {
         // do nothing by default
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。{@code o}为空时抛出 {@code IllegalArgumentException}。
+     */
     @Override
     default int compareTo(Router o) {
         if (o == null) {

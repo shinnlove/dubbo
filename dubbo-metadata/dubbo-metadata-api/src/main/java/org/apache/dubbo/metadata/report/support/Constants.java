@@ -16,7 +16,11 @@
  */
 package org.apache.dubbo.metadata.report.support;
 
+/**
+ * 服务元数据使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface Constants {
+    /** 参数键，取值为 {@code "metadata"}。 */
     String METADATA_REPORT_KEY = "metadata";
 
     Integer DEFAULT_METADATA_REPORT_RETRY_TIMES = 100;

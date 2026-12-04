@@ -30,10 +30,20 @@ import java.util.concurrent.TimeUnit;
 
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.listener.v3.Listener;
 
-/** Minimal control-plane diagnostic; does not export a business server or read private key contents. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsProbe}。可从 {@code main} 查看具体处理。
+ *
+ * Minimal control-plane diagnostic; does not export a business server or read private key contents.
+ */
 public final class XdsProbe {
     private XdsProbe() {}
 
+    /**
+     * {@code inputs < 2 || inputs > 3} 成立时抛出 {@code IllegalArgumentException}。
+     * 执行期间关闭 {@code serverWatch}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         int inputs = args.length;
         long holdSeconds = 0;

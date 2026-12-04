@@ -19,11 +19,15 @@ package org.apache.dubbo.common.config.configcenter;
 import java.util.EventListener;
 
 /**
+ * Dubbo 配置的接口。实现者通过 {@code process} 参与处理。
+ *
  * Config listener, will get notified when the config it listens on changes.
  */
 public interface ConfigurationListener extends EventListener {
 
     /**
+     * 实现 {@code process} 时以事件为输入。
+     *
      * Listener call back method. Listener gets notified by this method once there's any change happens on the config
      * the listener listens on.
      *

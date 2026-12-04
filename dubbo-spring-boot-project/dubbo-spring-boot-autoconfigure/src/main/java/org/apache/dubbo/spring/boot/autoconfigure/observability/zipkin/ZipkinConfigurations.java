@@ -47,10 +47,15 @@ import zipkin2.reporter.urlconnection.URLConnectionSender;
 import static org.apache.dubbo.spring.boot.autoconfigure.observability.ObservabilityUtils.DUBBO_TRACING_ZIPKIN_CONFIG_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code ZipkinConfigurations}。
+ *
  * Configurations for Zipkin. Those are imported by {@link ZipkinAutoConfiguration}.
  */
 class ZipkinConfigurations {
 
+    /**
+     * Spring Boot 集成中的 {@code SenderConfiguration}。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = DUBBO_TRACING_ZIPKIN_CONFIG_PREFIX, name = "endpoint")
     @Import({
@@ -60,11 +65,20 @@ class ZipkinConfigurations {
     })
     static class SenderConfiguration {}
 
+    /**
+     * Spring Boot 集成中的 {@code UrlConnectionSenderConfiguration}。
+     * 可从 {@code urlConnectionSender} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(URLConnectionSender.class)
     @EnableConfigurationProperties(DubboConfigurationProperties.class)
     static class UrlConnectionSenderConfiguration {
 
+        /**
+         * 相关处理委托给 {@code URLConnectionSender.newBuilder}。
+         *
+         * @param properties 属性集合
+         */
         @Bean
         @ConditionalOnMissingBean(Sender.class)
         URLConnectionSender urlConnectionSender(DubboConfigurationProperties properties) {
@@ -78,11 +92,20 @@ class ZipkinConfigurations {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code RestTemplateSenderConfiguration}。
+     * 可从 {@code restTemplateSender} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(RestTemplate.class)
     @EnableConfigurationProperties(DubboConfigurationProperties.class)
     static class RestTemplateSenderConfiguration {
 
+        /**
+         * 内部调用 {@link #applyCustomizers}。
+         *
+         * @param properties 属性集合
+         */
         @Bean
         @ConditionalOnMissingBean(Sender.class)
         ZipkinRestTemplateSender restTemplateSender(
@@ -97,6 +120,9 @@ class ZipkinConfigurations {
             return new ZipkinRestTemplateSender(zipkinConfig.getEndpoint(), restTemplateBuilder.build());
         }
 
+        /**
+         * 相关处理委托给 {@code customizer.customize}。
+         */
         private RestTemplateBuilder applyCustomizers(
                 RestTemplateBuilder restTemplateBuilder,
                 ObjectProvider<ZipkinRestTemplateBuilderCustomizer> customizers) {
@@ -110,11 +136,20 @@ class ZipkinConfigurations {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code WebClientSenderConfiguration}。
+     * 可从 {@code webClientSender} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(WebClient.class)
     @EnableConfigurationProperties(DubboConfigurationProperties.class)
     static class WebClientSenderConfiguration {
 
+        /**
+         * 相关处理委托给 {@code properties.getTracing}。
+         *
+         * @param properties 属性集合
+         */
         @Bean
         @ConditionalOnMissingBean(Sender.class)
         ZipkinWebClientSender webClientSender(
@@ -127,9 +162,18 @@ class ZipkinConfigurations {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code ReporterConfiguration}。
+     * 可从 {@code spanReporter} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     static class ReporterConfiguration {
 
+        /**
+         * 结果取自 {@code AsyncReporter.builder(sender).build(encoder)}。
+         *
+         * @param encoder 编码器
+         */
         @Bean
         @ConditionalOnMissingBean
         @ConditionalOnBean(Sender.class)
@@ -138,10 +182,19 @@ class ZipkinConfigurations {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code BraveConfiguration}。
+     * 可从 {@code zipkinSpanHandler} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(ZipkinSpanHandler.class)
     static class BraveConfiguration {
 
+        /**
+         * 相关处理委托给 {@code ZipkinSpanHandler.newBuilder}。
+         *
+         * @param spanReporter 跨度报告器
+         */
         @Bean
         @ConditionalOnMissingBean
         @ConditionalOnBean(Reporter.class)
@@ -151,12 +204,22 @@ class ZipkinConfigurations {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code OpenTelemetryConfiguration}。
+     * 可从 {@code zipkinSpanExporter} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(ZipkinSpanExporter.class)
     @ConditionalOnProperty(prefix = DUBBO_TRACING_ZIPKIN_CONFIG_PREFIX, name = "endpoint")
     @EnableConfigurationProperties(DubboConfigurationProperties.class)
     static class OpenTelemetryConfiguration {
 
+        /**
+         * 相关处理委托给 {@code senders.orderedStream}。
+         *
+         * @param properties 属性集合
+         * @param encoder 编码器
+         */
         @Bean
         @ConditionalOnMissingBean
         ZipkinSpanExporter zipkinSpanExporter(

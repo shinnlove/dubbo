@@ -24,8 +24,16 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.tracing.tracer.brave.BravePropagatorProvider} 的测试。
+ * 可从 {@code testBravePropagatorProvider} 查看测试输入和断言。
+ */
 class BravePropagatorProviderTest {
 
+    /**
+     * 本用例执行 {@code bravePropagatorProvider.getPropagator}。
+     * 同时涉及 {@code BravePropagatorProvider.createMicrometerPropagator}。
+     */
     @Test
     void testBravePropagatorProvider() {
         Tracing tracing = mock(Tracing.class);

@@ -21,6 +21,9 @@ import org.apache.dubbo.qos.api.BaseCommand;
 import org.apache.dubbo.qos.api.Cmd;
 import org.apache.dubbo.qos.api.CommandContext;
 
+/**
+ * 测试使用的 {@code GreetingCommand}，以 {@link org.apache.dubbo.qos.api.BaseCommand} 作为协作契约。
+ */
 @Cmd(
         name = "greeting",
         summary = "greeting message",
@@ -28,6 +31,12 @@ import org.apache.dubbo.qos.api.CommandContext;
             "greeting dubbo",
         })
 public class GreetingCommand implements BaseCommand {
+    /**
+     * 相关处理委托给 {@code ArrayUtils.isNotEmpty}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         return ArrayUtils.isNotEmpty(args) ? "greeting " + args[0] : "greeting";

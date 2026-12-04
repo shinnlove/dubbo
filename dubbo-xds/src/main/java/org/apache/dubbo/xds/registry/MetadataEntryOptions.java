@@ -20,18 +20,44 @@ import org.apache.dubbo.common.URL;
 
 import java.util.Objects;
 
-/** An explicit metadata application is independent of the Kubernetes Service name. */
+/**
+ * 保存服务注册与发现所需的应用、分组、协议。
+ *
+ * An explicit metadata application is independent of the Kubernetes Service name.
+ */
 final class MetadataEntryOptions {
+    /** 应用。 */
     final String application;
+
+    /** 分组。 */
     final String group;
+
+    /** 协议。 */
     final String protocol;
+
+    /** 超时毫秒数。 */
     final int timeoutMillis;
+
+    /** 目标。 */
     final DiscoveryTarget target;
 
+    /**
+     * 沿用本类的构造流程，以 {@code new MetadataEntryConfig(reference, registry), target} 作为委托参数。
+     *
+     * @param reference 服务引用
+     * @param registry 注册中心
+     * @param target 目标
+     */
     MetadataEntryOptions(URL reference, URL registry, DiscoveryTarget target) {
         this(new MetadataEntryConfig(reference, registry), target);
     }
 
+    /**
+     * 使用配置、目标 创建 {@code MetadataEntryOptions}。
+     *
+     * @param config 配置
+     * @param target 目标
+     */
     MetadataEntryOptions(MetadataEntryConfig config, DiscoveryTarget target) {
         application =
                 config.parameter(target, "application", target.getHostname().split("\\.")[0]);
@@ -56,10 +82,24 @@ final class MetadataEntryOptions {
         }
     }
 
+    /**
+     * 结果取自 {@code reference.getParameter(key, registry.getParameter(key, fallback))}。
+     *
+     * @param reference 服务引用
+     * @param registry 注册中心
+     * @param key 键
+     * @param fallback 回退
+     */
     static String parameter(URL reference, URL registry, String key, String fallback) {
         return reference.getParameter(key, registry.getParameter(key, fallback));
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param other 比较对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object other) {
         if (!(other instanceof MetadataEntryOptions)) {
@@ -73,6 +113,10 @@ final class MetadataEntryOptions {
                 && timeoutMillis == value.timeoutMillis;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * 结果取自 {@code Objects.hash(application, group, protocol, target, timeoutMillis)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(application, group, protocol, target, timeoutMillis);

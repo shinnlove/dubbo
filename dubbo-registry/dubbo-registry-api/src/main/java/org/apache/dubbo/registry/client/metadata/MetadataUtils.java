@@ -71,9 +71,20 @@ import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataU
 import static org.apache.dubbo.rpc.Constants.AUTH_KEY;
 import static org.apache.dubbo.rpc.Constants.PROXY_KEY;
 
+/**
+ * 应用实例元数据中的 {@code MetadataUtils}。可从 {@code buildMetadataUrl} 查看具体处理。
+ */
 public class MetadataUtils {
+    /** 记录 MetadataUtils 的运行日志。 */
     public static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MetadataUtils.class);
 
+    /**
+     * 发布服务定义。内部调用 {@link #getMetadataReports}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param serviceDescriptor 服务描述符
+     * @param applicationModel 应用作用域模型
+     */
     public static void publishServiceDefinition(
             URL url, ServiceDescriptor serviceDescriptor, ApplicationModel applicationModel) {
         if (getMetadataReports(applicationModel).isEmpty()) {
@@ -131,6 +142,11 @@ public class MetadataUtils {
         }
     }
 
+    /**
+     * 引用元数据服务。其中构造元数据URL的步骤交给 {@link #buildMetadataUrl}。
+     *
+     * @param instance 实例
+     */
     public static RemoteMetadataService referMetadataService(ServiceInstance instance) {
         URL url = buildMetadataUrl(instance);
 
@@ -211,6 +227,13 @@ public class MetadataUtils {
         return remoteMetadataService;
     }
 
+    /**
+     * 构造元数据URL。
+     * {@code CollectionUtils.isEmpty(urls)} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param instance 实例
+     * @return 本次操作得到的 URL
+     */
     private static URL buildMetadataUrl(ServiceInstance instance) {
         MetadataServiceURLBuilder builder;
         ExtensionLoader<MetadataServiceURLBuilder> loader =
@@ -239,6 +262,14 @@ public class MetadataUtils {
         return url;
     }
 
+    /**
+     * 读取远端元数据。其中选择实例的步骤交给 {@link #selectInstance}。
+     *
+     * @param revision 元数据版本标识
+     * @param instances 实例集合
+     * @param metadataReport 元数据报告器
+     * @return 远端元数据
+     */
     public static MetadataInfo getRemoteMetadata(
             String revision, List<ServiceInstance> instances, MetadataReport metadataReport) {
         ServiceInstance instance = selectInstance(instances);
@@ -278,12 +309,25 @@ public class MetadataUtils {
         return metadataInfo;
     }
 
+    /**
+     * 销毁代理对象。执行期间释放 {@code remoteMetadataService}。
+     *
+     * @param remoteMetadataService 远端元数据服务
+     */
     public static void destroyProxy(RemoteMetadataService remoteMetadataService) {
         if (remoteMetadataService != null) {
             remoteMetadataService.destroy();
         }
     }
 
+    /**
+     * 读取元数据。元数据报告器为空时抛出 {@code IllegalStateException}。
+     *
+     * @param revision 元数据版本标识
+     * @param instance 实例
+     * @param metadataReport 元数据报告器
+     * @return 元数据
+     */
     public static MetadataInfo getMetadata(String revision, ServiceInstance instance, MetadataReport metadataReport) {
         SubscriberMetadataIdentifier identifier = new SubscriberMetadataIdentifier(instance.getServiceName(), revision);
 
@@ -307,6 +351,12 @@ public class MetadataUtils {
                 .getMetadataReports(false);
     }
 
+    /**
+     * 选择实例。{@code instances.size() == 1} 成立时返回 {@code instances.get(0)}。
+     *
+     * @param instances 实例集合
+     * @return 应用服务实例
+     */
     private static ServiceInstance selectInstance(List<ServiceInstance> instances) {
         if (instances.size() == 1) {
             return instances.get(0);
@@ -314,22 +364,41 @@ public class MetadataUtils {
         return instances.get(ThreadLocalRandom.current().nextInt(0, instances.size()));
     }
 
+    /**
+     * 保存应用实例元数据所需的消费者模型、代理对象、{@code proxyV2}。
+     */
     public static class RemoteMetadataService {
+        /** 消费者模型。保存 {@link #getConsumerModel} 返回的值。 */
         private final ConsumerModel consumerModel;
 
+        /** 代理对象。 */
         @Deprecated
         private MetadataService proxy;
 
         private MetadataServiceV2 proxyV2;
 
+        /** 内部模型。保存 {@link #getInternalModel} 返回的值。 */
         private final ModuleModel internalModel;
 
+        /**
+         * 构造时保存消费者模型、代理对象、内部模型。
+         *
+         * @param consumerModel 消费者模型
+         * @param proxy 代理对象
+         * @param internalModel 内部模型
+         */
         public RemoteMetadataService(ConsumerModel consumerModel, MetadataService proxy, ModuleModel internalModel) {
             this.consumerModel = consumerModel;
             this.proxy = proxy;
             this.internalModel = internalModel;
         }
 
+        /**
+         * 构造时保存消费者模型、{@code proxyV2}、内部模型。
+         *
+         * @param consumerModel 消费者模型
+         * @param internalModel 内部模型
+         */
         public RemoteMetadataService(
                 ConsumerModel consumerModel, MetadataServiceV2 proxyV2, ModuleModel internalModel) {
             this.consumerModel = consumerModel;
@@ -337,6 +406,9 @@ public class MetadataUtils {
             this.internalModel = internalModel;
         }
 
+        /**
+         * 相关处理委托给 {@code internalModel.getServiceRepository}。
+         */
         public void destroy() {
             if (proxy instanceof Destroyable) {
                 ((Destroyable) proxy).$destroy();
@@ -349,18 +421,40 @@ public class MetadataUtils {
             internalModel.getServiceRepository().unregisterConsumer(consumerModel);
         }
 
+        /**
+         * 读取消费者模型。
+         *
+         * @return 消费者模型
+         */
         public ConsumerModel getConsumerModel() {
             return consumerModel;
         }
 
+        /**
+         * 读取内部代理对象。
+         *
+         * @return 内部代理对象
+         */
         public Object getInternalProxy() {
             return proxy == null ? proxyV2 : proxy;
         }
 
+        /**
+         * 读取内部模型。
+         *
+         * @return 内部模型
+         */
         public ModuleModel getInternalModel() {
             return internalModel;
         }
 
+        /**
+         * 读取远端元数据。
+         * {@code existProxy instanceof MetadataService} 成立时返回 {@code ((MetadataService) existProxy).getMetadataInfo(revision)}。
+         *
+         * @param revision 元数据版本标识
+         * @return 远端元数据
+         */
         public MetadataInfo getRemoteMetadata(String revision) {
             Object existProxy = getInternalProxy();
             if (existProxy instanceof MetadataService) {

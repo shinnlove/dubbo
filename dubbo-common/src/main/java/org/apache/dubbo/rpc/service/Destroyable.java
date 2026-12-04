@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.rpc.service;
 
+/**
+ * RPC 调用的接口。调用方可通过 {@code $destroy} 使用这一契约。
+ */
 public interface Destroyable {
 
     void $destroy();

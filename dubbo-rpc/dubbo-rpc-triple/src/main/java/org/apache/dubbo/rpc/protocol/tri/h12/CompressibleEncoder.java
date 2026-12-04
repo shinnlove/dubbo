@@ -24,28 +24,64 @@ import org.apache.dubbo.rpc.protocol.tri.compressor.Compressor;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 
+/**
+ * Triple 协议调用中的编码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageEncoder} 的约定。
+ */
 public class CompressibleEncoder implements HttpMessageEncoder {
 
+    /** 委托对象。 */
     private final HttpMessageEncoder delegate;
 
+    /** 压缩器。由 {@link #setCompressor} 更新的状态。 */
     private Compressor compressor = Compressor.NONE;
 
+    /**
+     * 构造时保存委托对象。
+     *
+     * @param delegate 委托对象
+     */
     public CompressibleEncoder(HttpMessageEncoder delegate) {
         this.delegate = delegate;
     }
 
+    /**
+     * 设置压缩器。
+     *
+     * @param compressor 压缩器
+     */
     public void setCompressor(Compressor compressor) {
         this.compressor = compressor;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code delegate.encode(compressor.decorate(outputStream), data, charset)}。
+     *
+     * @param outputStream 输出流
+     * @param data 数据
+     * @param charset 字符集
+     */
     public void encode(OutputStream outputStream, Object data, Charset charset) throws EncodeException {
         delegate.encode(compressor.decorate(outputStream), data, charset);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code delegate.encode(outputStream, data, charset)}。
+     *
+     * @param outputStream 输出流
+     * @param data 数据
+     * @param charset 字符集
+     */
     public void encode(OutputStream outputStream, Object[] data, Charset charset) throws EncodeException {
         delegate.encode(outputStream, data, charset);
     }
 
+    /**
+     * 结果取自 {@code delegate.mediaType()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return delegate.mediaType();

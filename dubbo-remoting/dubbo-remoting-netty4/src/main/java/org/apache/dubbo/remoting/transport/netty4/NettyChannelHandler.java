@@ -29,20 +29,39 @@ import java.util.Map;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 
+/**
+ * Netty 4 传输中的处理器。承接 {@code ChannelInboundHandlerAdapter} 的约定。
+ */
 public class NettyChannelHandler extends ChannelInboundHandlerAdapter {
+    /** 记录 NettyChannelHandler 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(NettyChannelHandler.class);
 
+    /** Dubbo通道集合的索引，映射类型为 {@code Map<String, Channel>}。 */
     private final Map<String, Channel> dubboChannels;
 
     private final URL url;
+
+    /** 处理器。 */
     private final ChannelHandler handler;
 
+    /**
+     * 构造时保存Dubbo通道集合、URL、处理器。
+     *
+     * @param dubboChannels Dubbo通道集合
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyChannelHandler(Map<String, Channel> dubboChannels, URL url, ChannelHandler handler) {
         this.dubboChannels = dubboChannels;
         this.url = url;
         this.handler = handler;
     }
 
+    /**
+     * 处理底层通道变为活动状态的事件。通过 {@code dubboChannels} 记录键值映射。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         super.channelActive(ctx);
@@ -62,6 +81,11 @@ public class NettyChannelHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
+    /**
+     * 处理底层通道失效的事件。通过 {@code dubboChannels} 移除相应条目。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         super.channelInactive(ctx);

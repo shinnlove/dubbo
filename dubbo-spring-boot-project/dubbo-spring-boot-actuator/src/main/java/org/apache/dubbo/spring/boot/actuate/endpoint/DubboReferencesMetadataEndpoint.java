@@ -27,6 +27,9 @@ import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 
 /**
+ * Spring Boot 集成中的 {@code DubboReferencesMetadataEndpoint}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ *
  * {@link DubboReference} Metadata {@link Endpoint}
  *
  * @since 2.7.0
@@ -34,9 +37,13 @@ import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 @Endpoint(id = "dubboreferences")
 public class DubboReferencesMetadataEndpoint extends AbstractDubboMetadata {
 
+    /** Dubbo引用集合元数据。 */
     @Autowired
     private DubboReferencesMetadata dubboReferencesMetadata;
 
+    /**
+     * 结果取自 {@code dubboReferencesMetadata.references()}。
+     */
     @ReadOperation
     public Map<String, Map<String, Object>> references() {
         return dubboReferencesMetadata.references();

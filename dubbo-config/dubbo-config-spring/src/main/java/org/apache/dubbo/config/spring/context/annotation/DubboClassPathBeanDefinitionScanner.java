@@ -32,6 +32,9 @@ import org.springframework.core.io.ResourceLoader;
 import static org.springframework.context.annotation.AnnotationConfigUtils.registerAnnotationConfigProcessors;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboClassPathBeanDefinitionScanner}。
+ * 承接 {@code ClassPathBeanDefinitionScanner} 的约定。
+ *
  * Dubbo {@link ClassPathBeanDefinitionScanner} that exposes some methods to be public.
  *
  * @see #doScan(String...)
@@ -41,10 +44,19 @@ import static org.springframework.context.annotation.AnnotationConfigUtils.regis
 public class DubboClassPathBeanDefinitionScanner extends ClassPathBeanDefinitionScanner {
 
     /**
+     * Bean对象定义映射表的索引，映射类型为 {@code ConcurrentMap<String, Set<BeanDefinition>>}。
+     *
      * key is package to scan, value is BeanDefinition
      */
     private final ConcurrentMap<String, Set<BeanDefinition>> beanDefinitionMap = new ConcurrentHashMap<>();
 
+    /**
+     * 使用注册中心、{@code useDefaultFilters}、配置环境 创建 {@code DubboClassPathBeanDefinitionScanner}。
+     *
+     * @param registry Spring Bean 定义注册表
+     * @param environment 配置环境
+     * @param resourceLoader 资源加载器
+     */
     public DubboClassPathBeanDefinitionScanner(
             BeanDefinitionRegistry registry,
             boolean useDefaultFilters,
@@ -62,12 +74,22 @@ public class DubboClassPathBeanDefinitionScanner extends ClassPathBeanDefinition
         }
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code registry, false, environment, resourceLoader} 作为委托参数。
+     *
+     * @param registry Spring Bean 定义注册表
+     * @param environment 配置环境
+     * @param resourceLoader 资源加载器
+     */
     public DubboClassPathBeanDefinitionScanner(
             BeanDefinitionRegistry registry, Environment environment, ResourceLoader resourceLoader) {
 
         this(registry, false, environment, resourceLoader);
     }
 
+    /**
+     * 通过 {@code beanDefinitionMap} 记录键值映射。
+     */
     @Override
     public Set<BeanDefinition> findCandidateComponents(String basePackage) {
         Set<BeanDefinition> beanDefinitions = beanDefinitionMap.get(basePackage);

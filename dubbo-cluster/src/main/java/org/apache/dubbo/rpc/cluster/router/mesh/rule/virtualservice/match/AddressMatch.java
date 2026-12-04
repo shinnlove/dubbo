@@ -28,36 +28,71 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAIL
 import static org.apache.dubbo.common.utils.NetUtils.matchIpExpression;
 import static org.apache.dubbo.common.utils.UrlUtils.isMatchGlobPattern;
 
+/**
+ * 保存服务网格路由规则所需的{@code wildcard}、{@code cird}、{@code exact}。
+ */
 public class AddressMatch {
+    /** 记录 AddressMatch 的运行日志。 */
     public static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AddressMatch.class);
+
+    /** 由 {@link #setWildcard} 更新，{@link #getWildcard} 读取。 */
     private String wildcard;
+
+    /** 由 {@link #setCird} 更新，{@link #getCird} 读取。 */
     private String cird;
+
+    /** 由 {@link #setExact} 更新，{@link #getExact} 读取。 */
     private String exact;
 
+    /**
+     * 返回字段 {@code wildcard}。
+     */
     public String getWildcard() {
         return wildcard;
     }
 
+    /**
+     * 将 {@code wildcard} 保存到字段 {@code wildcard}。
+     */
     public void setWildcard(String wildcard) {
         this.wildcard = wildcard;
     }
 
+    /**
+     * 返回字段 {@code cird}。
+     */
     public String getCird() {
         return cird;
     }
 
+    /**
+     * 将 {@code cird} 保存到字段 {@code cird}。
+     */
     public void setCird(String cird) {
         this.cird = cird;
     }
 
+    /**
+     * 返回字段 {@code exact}。
+     */
     public String getExact() {
         return exact;
     }
 
+    /**
+     * 将 {@code exact} 保存到字段 {@code exact}。
+     */
     public void setExact(String exact) {
         this.exact = exact;
     }
 
+    /**
+     * 判断匹配条件是否成立。
+     * {@code getExact() != null && input != null} 成立时返回 {@code input.equals(getExact())}。
+     *
+     * @param input 输入
+     * @return 条件是否成立
+     */
     public boolean isMatch(String input) {
         if (getCird() != null && input != null) {
             try {
@@ -86,6 +121,12 @@ public class AddressMatch {
         return false;
     }
 
+    /**
+     * 内部调用 {@link #getCird}。
+     *
+     * @param input 输入
+     * @return 条件是否成立
+     */
     private boolean matchCird(String input) throws UnknownHostException {
         String host = input;
         int port = 0;

@@ -21,12 +21,15 @@ import org.apache.dubbo.registry.client.ServiceInstance;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
 /**
+ * {@link org.apache.dubbo.registry.client.metadata.MetadataServiceURLBuilder} 的测试。
+ *
  * {@link MetadataServiceURLBuilder} Test
  *
  * @since 2.7.5
  */
 class MetadataServiceURLBuilderTest {
 
+    /** 测试中创建并持有的 {@code ServiceInstance} 实例。 */
     static ServiceInstance serviceInstance =
             new DefaultServiceInstance("test", "127.0.0.1", 8080, ApplicationModel.defaultModel());
 

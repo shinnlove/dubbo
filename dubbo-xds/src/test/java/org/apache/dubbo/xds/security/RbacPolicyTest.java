@@ -46,7 +46,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.xds.security.RbacPolicy} 的测试。
+ * 可从 {@code authenticatedPrincipalComesFromCertificateAndDenyAlwaysWins} 查看测试输入和断言。
+ */
 class RbacPolicyTest {
+    /**
+     * 验证 {@code new RbacPolicy(Collections.emptyList()).permits(request(spoofed, null))} 为真。
+     */
     @Test
     void authenticatedPrincipalComesFromCertificateAndDenyAlwaysWins() throws Exception {
         HttpHeaders spoofed =
@@ -65,6 +72,9 @@ class RbacPolicyTest {
         assertTrue(new RbacPolicy(Collections.emptyList()).permits(request(spoofed, null)));
     }
 
+    /**
+     * 核对 {@code request(headers, null).headers.get(":path")} 的结果，预期为 {@code "/service/method?query=1#fragment"}。
+     */
     @Test
     void matchesWirePathHeadersSocketAddressAndPortTogether() {
         Permission permission = Permission.newBuilder()
@@ -107,6 +117,9 @@ class RbacPolicyTest {
                 request(headers, null).headers.get(":path"));
     }
 
+    /**
+     * 验证 {@code RbacPolicy.header(inverted).test(absent)} 为假。
+     */
     @Test
     void missingHeaderDoesNotSatisfyInvertedValueUnlessExplicitlyAllowed() {
         HeaderMatcher inverted = HeaderMatcher.newBuilder()
@@ -126,6 +139,9 @@ class RbacPolicyTest {
                 .test(absent));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void unsupportedRestrictionsAreRejectedAndUnavailableSniDoesNotErasePrincipal() throws Exception {
         UnknownFieldSet unknown = UnknownFieldSet.newBuilder()
@@ -148,6 +164,11 @@ class RbacPolicyTest {
         assertTrue(new RbacPolicy(Collections.singletonList(allow())).permits(request(HttpHeaders.create(), session)));
     }
 
+    /**
+     * 新建并返回 {@code RbacRequest}。
+     *
+     * @param headers 首部集合
+     */
     private static RbacRequest request(HttpHeaders headers, SSLSession session) {
         return new RbacRequest(
                 headers, new InetSocketAddress("127.0.0.1", 17070), new InetSocketAddress("10.1.2.3", 10000), session);

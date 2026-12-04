@@ -16,17 +16,35 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match;
 
+/**
+ * 保存服务网格路由规则所需的{@code exact}。
+ */
 public class BoolMatch {
+    /** 由 {@link #setExact} 更新，{@link #getExact} 读取。 */
     private Boolean exact;
 
+    /**
+     * 返回字段 {@code exact}。
+     *
+     * @return 布尔结果
+     */
     public Boolean getExact() {
         return exact;
     }
 
+    /**
+     * 将 {@code exact} 保存到字段 {@code exact}。
+     */
     public void setExact(Boolean exact) {
         this.exact = exact;
     }
 
+    /**
+     * 判断匹配条件是否成立。{@code exact}有值时返回 {@code input == exact}。
+     *
+     * @param input 输入
+     * @return 条件是否成立
+     */
     public boolean isMatch(boolean input) {
         if (exact != null) {
             return input == exact;

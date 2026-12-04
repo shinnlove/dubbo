@@ -35,13 +35,21 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
 /**
+ * {@code NettyClient} 的测试。可从 {@code testClientClose} 查看测试输入和断言。
+ *
  * Date: 5/3/11
  * Time: 5:47 PM
  */
 class NettyClientTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     static RemotingServer server;
+
+    /** 测试使用的端口。 */
     static int port = NetUtils.getAvailablePort();
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() throws Exception {
         FrameworkModel.destroyAll();
@@ -54,6 +62,9 @@ class NettyClientTest {
         server = Exchangers.bind(url, new TelnetServerHandler());
     }
 
+    /**
+     * 用例结束后调用 {@code server.close}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() {
         try {
@@ -68,6 +79,10 @@ class NettyClientTest {
     //        Thread.sleep(60 * 1000 * 50);
     //    }
 
+    /**
+     * 本用例执行 {@code Exchangers.connect}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testClientClose() throws Exception {
         List<ExchangeChannel> clients = new ArrayList<ExchangeChannel>(100);
@@ -88,6 +103,9 @@ class NettyClientTest {
         Thread.sleep(1000);
     }
 
+    /**
+     * 本用例执行 {@code aServer.close}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testServerClose() throws Exception {
         for (int i = 0; i < 100; i++) {

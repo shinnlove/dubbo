@@ -32,6 +32,8 @@ import static org.apache.dubbo.common.constants.RegistryConstants.REGISTRY_SERVI
 import static org.apache.dubbo.rpc.cluster.Constants.WEIGHT_KEY;
 
 /**
+ * 在候选提供者之间随机分配请求。权重相同走均匀随机。需要加权时按累积权重落点选择。
+ *
  * This class select one provider from multiple providers randomly.
  * You can define weights for each provider:
  * If the weights are all the same then it will use random.nextInt(number of invokers).
@@ -41,9 +43,12 @@ import static org.apache.dubbo.rpc.cluster.Constants.WEIGHT_KEY;
  */
 public class RandomLoadBalance extends AbstractLoadBalance {
 
+    /** 字符串常量，取值为 {@code "random"}。 */
     public static final String NAME = "random";
 
     /**
+     * 无需加权时均匀随机。有不同权重且总权重大于零时，以累积权重构造区间，用随机偏移命中某个提供者。小集合逐项查找，较大集合使用二分查找。
+     *
      * Select one invoker between a list using a random criteria
      *
      * @param invokers   List of possible invokers
@@ -51,6 +56,7 @@ public class RandomLoadBalance extends AbstractLoadBalance {
      * @param invocation Invocation
      * @param <T>
      * @return The selected invoker
+     * @see org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance#doSelect
      */
     @Override
     protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
@@ -105,6 +111,14 @@ public class RandomLoadBalance extends AbstractLoadBalance {
         return invokers.get(ThreadLocalRandom.current().nextInt(length));
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param invokers 候选调用器集合
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private <T> boolean needWeightLoadBalance(List<Invoker<T>> invokers, Invocation invocation) {
         Invoker<T> invoker = invokers.get(0);
         URL invokerUrl = invoker.getUrl();

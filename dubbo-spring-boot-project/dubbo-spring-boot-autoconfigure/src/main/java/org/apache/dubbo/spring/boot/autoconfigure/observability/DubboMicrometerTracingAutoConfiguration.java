@@ -36,6 +36,9 @@ import org.springframework.core.annotation.Order;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboMicrometerTracingAutoConfiguration}。
+ * 可从 {@code defaultTracingObservationHandler} 查看具体处理。
+ *
  * copy from {@link org.springframework.boot.actuate.autoconfigure.tracing.MicrometerTracingAutoConfiguration}
  * this class is available starting from Boot 3.0. It's not available if you're using Boot < 3.0
  */
@@ -64,6 +67,9 @@ public class DubboMicrometerTracingAutoConfiguration {
      */
     public static final int SENDER_TRACING_OBSERVATION_HANDLER_ORDER = 2000;
 
+    /**
+     * 新建并返回 {@code io.micrometer.tracing.handler.DefaultTracingObservationHandler}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean(io.micrometer.tracing.Tracer.class)
@@ -72,6 +78,9 @@ public class DubboMicrometerTracingAutoConfiguration {
         return new io.micrometer.tracing.handler.DefaultTracingObservationHandler(tracer);
     }
 
+    /**
+     * 新建并返回 {@code PropagatingSenderTracingObservationHandler}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean({io.micrometer.tracing.Tracer.class, io.micrometer.tracing.propagation.Propagator.class})
@@ -81,6 +90,9 @@ public class DubboMicrometerTracingAutoConfiguration {
         return new PropagatingSenderTracingObservationHandler<>(tracer, propagator);
     }
 
+    /**
+     * 新建并返回 {@code PropagatingReceiverTracingObservationHandler}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean({io.micrometer.tracing.Tracer.class, io.micrometer.tracing.propagation.Propagator.class})
@@ -90,6 +102,9 @@ public class DubboMicrometerTracingAutoConfiguration {
         return new PropagatingReceiverTracingObservationHandler<>(tracer, propagator);
     }
 
+    /**
+     * 新建并返回 {@code DubboClientTracingObservationHandler}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean({io.micrometer.tracing.Tracer.class})
@@ -99,6 +114,9 @@ public class DubboMicrometerTracingAutoConfiguration {
         return new DubboClientTracingObservationHandler<>(tracer);
     }
 
+    /**
+     * 新建并返回 {@code DubboServerTracingObservationHandler}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean({io.micrometer.tracing.Tracer.class})

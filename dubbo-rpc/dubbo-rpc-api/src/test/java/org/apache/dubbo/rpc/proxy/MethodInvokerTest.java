@@ -23,8 +23,15 @@ import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+/**
+ * {@link org.apache.dubbo.rpc.proxy.MethodInvoker} 的测试。
+ * 可从 {@code testNewInstance} 查看测试输入和断言。
+ */
 class MethodInvokerTest {
 
+    /**
+     * 本用例执行 {@code methodInvoker.invoke}。同时涉及 {@code MethodInvoker.newInstance}。
+     */
     @Test
     void testNewInstance() throws Throwable {
         String singleMethodName = "getThreadName";

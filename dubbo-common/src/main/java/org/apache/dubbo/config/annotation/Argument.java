@@ -24,6 +24,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 注解式服务配置使用的注解。可通过 {@code index、type、callback} 指定相应的元数据。
+ *
  * @since 2.6.5
  *
  * 2018/9/29
@@ -34,11 +36,22 @@ import java.lang.annotation.Target;
 @Inherited
 public @interface Argument {
     // argument: index -1 represents not set
+    /**
+     * 声明注解属性 {@code index}。缺省值为 {@code -1}。
+     */
     int index() default -1;
 
     // argument type
+    /**
+     * 声明注解属性 {@code type}。缺省值为 {@code ""}。
+     */
     String type() default "";
 
     // callback interface
+    /**
+     * 声明注解属性 {@code callback}。缺省值为 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     boolean callback() default false;
 }

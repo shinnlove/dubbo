@@ -22,6 +22,10 @@ import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 /**
+ * Dubbo 公共组件中的 {@code GlobalResourceInitializer}。
+ * 承接 {@link org.apache.dubbo.common.concurrent.CallableSafeInitializer} 的约定。
+ * 主要处理入口为 {@code initialize}。
+ *
  * A initializer to release resource automatically on dubbo shutdown
  */
 public class GlobalResourceInitializer<T> extends CallableSafeInitializer<T> {
@@ -33,20 +37,34 @@ public class GlobalResourceInitializer<T> extends CallableSafeInitializer<T> {
 
     private Disposable disposable;
 
+    /**
+     * 将 {@code initializer} 传给父类构造器。
+     */
     public GlobalResourceInitializer(Callable<T> initializer) {
         super(initializer);
     }
 
+    /**
+     * 构造时保存{@code disposeAction}。
+     */
     public GlobalResourceInitializer(Callable<T> initializer, Consumer<T> disposeAction) {
         super(initializer);
         this.disposeAction = disposeAction;
     }
 
+    /**
+     * 构造时保存{@code disposable}。
+     */
     public GlobalResourceInitializer(Callable<T> callable, Disposable disposable) {
         super(callable);
         this.disposable = disposable;
     }
 
+    /**
+     * 相关处理委托给 {@code super.initialize}。
+     *
+     * @see org.apache.dubbo.common.concurrent.CallableSafeInitializer#initialize
+     */
     @Override
     protected T initialize() {
         T value = super.initialize();

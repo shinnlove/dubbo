@@ -32,9 +32,20 @@ import com.alibaba.dubbo.container.page.Menu;
 import com.alibaba.dubbo.container.page.Page;
 import com.alibaba.dubbo.container.page.PageHandler;
 
+/**
+ * com.alibaba.dubbo.container.page.pages中的处理器。
+ * 承接 {@link com.alibaba.dubbo.container.page.PageHandler} 的约定。
+ */
 @Menu(name = "Status", desc = "Show system status.", order = Integer.MAX_VALUE - 12000)
 public class StatusPageHandler implements PageHandler {
 
+    /**
+     * {@code "status".equals(url.getPath())} 成立时返回 {@code new Page("", "", "", status.getLevel().toString())}。
+     * 内部调用 {@link #getLevelHtml}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see com.alibaba.dubbo.container.page.PageHandler#handle
+     */
     @Override
     public Page handle(URL url) {
         List<List<String>> rows = new ArrayList<>();
@@ -71,10 +82,20 @@ public class StatusPageHandler implements PageHandler {
         }
     }
 
+    /**
+     * 内部调用 {@link #getLevelColor}。
+     *
+     * @param level 级别
+     */
     private String getLevelHtml(Status.Level level) {
         return "<font color=\"" + getLevelColor(level) + "\">" + level.name() + "</font>";
     }
 
+    /**
+     * {@code level == Status.Level.OK} 成立时返回 {@code "green"}。
+     *
+     * @param level 级别
+     */
     private String getLevelColor(Status.Level level) {
         if (level == Status.Level.OK) {
             return "green";

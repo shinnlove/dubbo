@@ -26,22 +26,43 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPromise;
 
+/**
+ * 保存Triple 协议调用所需的队列、定时调度。
+ */
 @Deprecated
 public class WriteQueue {
 
+    /** {@code DEQUE_CHUNK_SIZE}的取值为 {@code 128}。 */
     static final int DEQUE_CHUNK_SIZE = 128;
+
+    /** 队列。 */
     private final Queue<QueuedCommand> queue;
+
+    /** 定时调度。 */
     private final AtomicBoolean scheduled;
 
+    /**
+     * 初始化 {@code WriteQueue}。
+     */
     public WriteQueue() {
         queue = new ConcurrentLinkedQueue<>();
         scheduled = new AtomicBoolean(false);
     }
 
+    /**
+     * 结果取自 {@code enqueue(command)}。
+     *
+     * @param command 命令
+     */
     public ChannelFuture enqueue(QueuedCommand command, boolean rst) {
         return enqueue(command);
     }
 
+    /**
+     * 内部调用 {@link #scheduleFlush}。
+     *
+     * @param command 命令
+     */
     public ChannelFuture enqueue(QueuedCommand command) {
         ChannelPromise promise = command.promise();
         if (promise == null) {
@@ -54,12 +75,18 @@ public class WriteQueue {
         return promise;
     }
 
+    /**
+     * 相关处理委托给 {@code scheduled.compareAndSet}。
+     */
     public void scheduleFlush(Channel ch) {
         if (scheduled.compareAndSet(false, true)) {
             ch.parent().eventLoop().execute(this::flush);
         }
     }
 
+    /**
+     * 内部调用 {@link #scheduleFlush}。
+     */
     private void flush() {
         Channel ch = null;
         try {

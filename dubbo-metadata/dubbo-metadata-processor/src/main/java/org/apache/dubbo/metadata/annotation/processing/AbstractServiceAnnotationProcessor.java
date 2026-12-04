@@ -37,32 +37,55 @@ import static javax.lang.model.util.ElementFilter.methodsIn;
 import static org.apache.dubbo.metadata.annotation.processing.util.ServiceAnnotationUtils.SUPPORTED_ANNOTATION_TYPES;
 
 /**
+ * 服务元数据中的处理器。承接 {@code AbstractProcessor} 的约定。
+ *
  * Abstract {@link Processor} for the classes that were annotated by Dubbo's @Service
  *
  * @since 2.7.6
  */
 public abstract class AbstractServiceAnnotationProcessor extends AbstractProcessor {
 
+    /** 由 {@link #init} 更新的状态。 */
     protected Elements elements;
 
     private List<? extends Element> objectMembers;
 
+    /**
+     * 相关处理委托给 {@code super.init}。
+     */
     public synchronized void init(ProcessingEnvironment processingEnv) {
         super.init(processingEnv);
         this.elements = processingEnv.getElementUtils();
         this.objectMembers = elements.getAllMembers(elements.getTypeElement(Object.class.getName()));
     }
 
+    /**
+     * 相关处理委托给 {@code members.removeAll}。
+     *
+     * @param type 类型
+     */
     protected List<? extends Element> getActualMembers(TypeElement type) {
         List<? extends Element> members = new LinkedList<>(elements.getAllMembers(type));
         members.removeAll(objectMembers);
         return members;
     }
 
+    /**
+     * 读取实际值方法集合。结果取自 {@code methodsIn(getActualMembers(type))}。
+     *
+     * @param type 类型
+     * @return 实际值方法集合
+     */
     protected List<? extends ExecutableElement> getActualMethods(TypeElement type) {
         return methodsIn(getActualMembers(type));
     }
 
+    /**
+     * 读取实际值方法集合映射表。其中读取实际值方法集合的步骤交给 {@link #getActualMethods}。
+     *
+     * @param type 类型
+     * @return 实际值方法集合映射表
+     */
     protected Map<String, ExecutableElement> getActualMethodsMap(TypeElement type) {
         Map<String, ExecutableElement> methodsMap = new HashMap<>();
         getActualMethods(type).forEach(method -> {
@@ -71,6 +94,12 @@ public abstract class AbstractServiceAnnotationProcessor extends AbstractProcess
         return methodsMap;
     }
 
+    /**
+     * {@code !ElementKind.METHOD.equals(method.getKind())} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code method.getKind}。
+     *
+     * @param method 方法
+     */
     public static String getMethodSignature(ExecutableElement method) {
         if (!ElementKind.METHOD.equals(method.getKind())) {
             throw new IllegalArgumentException("The argument must be Method Kind");
@@ -87,19 +116,39 @@ public abstract class AbstractServiceAnnotationProcessor extends AbstractProcess
         return methodSignatureBuilder.toString();
     }
 
+    /**
+     * 结果取自 {@code elements.getTypeElement(className)}。
+     *
+     * @param className 类名
+     */
     protected TypeElement getTypeElement(CharSequence className) {
         return elements.getTypeElement(className);
     }
 
+    /**
+     * 结果取自 {@code this.elements.getPackageOf(type)}。
+     *
+     * @param type 类型
+     */
     protected PackageElement getPackageElement(Element type) {
         return this.elements.getPackageOf(type);
     }
 
+    /**
+     * 读取支持的来源版本。结果取自 {@code SourceVersion.latest()}。
+     *
+     * @return 支持的来源版本
+     */
     @Override
     public SourceVersion getSupportedSourceVersion() {
         return SourceVersion.latest();
     }
 
+    /**
+     * 读取支持的注解类型集合。
+     *
+     * @return 支持的注解类型集合
+     */
     @Override
     public final Set<String> getSupportedAnnotationTypes() {
         return SUPPORTED_ANNOTATION_TYPES;

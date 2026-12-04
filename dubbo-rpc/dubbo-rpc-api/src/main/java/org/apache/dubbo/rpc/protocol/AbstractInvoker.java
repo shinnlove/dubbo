@@ -58,35 +58,49 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAI
 import static org.apache.dubbo.rpc.Constants.SERIALIZATION_ID_KEY;
 
 /**
+ * 协议 Invoker 的公共模板。整理调用模式与附加信息后执行协议实现。同步模式在公共层等待结果，异步模式允许 Future 继续完成。
+ *
  * This Invoker works on Consumer side.
  */
 public abstract class AbstractInvoker<T> implements Invoker<T> {
 
+    /** 记录 AbstractInvoker 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractInvoker.class);
 
     /**
+     * 类型。保存 {@link #getInterface} 返回的值。
+     *
      * Service interface type
      */
     private final Class<T> type;
 
     /**
+     * URL。保存 {@link #getUrl} 返回的值。
+     *
      * {@link Node} url
      */
     private final URL url;
 
     /**
+     * 调用附加项的索引，映射类型为 {@code Map<String, Object>}。
+     *
      * {@link Invoker} default attachment
      */
     private final Map<String, Object> attachment;
 
+    /** 版本。 */
     protected final String version;
 
     /**
+     * 可用状态。由 {@link #setAvailable} 更新，{@link #isAvailable} 读取。
+     *
      * {@link Node} available
      */
     private volatile boolean available = true;
 
     /**
+     * 销毁标志。由 {@link #destroy} 更新，{@link #isDestroyed} 读取。
+     *
      * {@link Node} destroy
      */
     private volatile boolean destroyed = false;
@@ -99,14 +113,34 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
 
     // -- Constructor
 
+    /**
+     * 沿用本类的构造流程，以 {@code type, url, (Map<String, Object>) null} 作为委托参数。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     */
     public AbstractInvoker(Class<T> type, URL url) {
         this(type, url, (Map<String, Object>) null);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code type, url, convertAttachment(url, keys)} 作为委托参数。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @param keys 键集合
+     */
     public AbstractInvoker(Class<T> type, URL url, String[] keys) {
         this(type, url, convertAttachment(url, keys));
     }
 
+    /**
+     * 构造时保存类型、URL。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @param attachment 调用附加项
+     */
     public AbstractInvoker(Class<T> type, URL url, Map<String, Object> attachment) {
         if (type == null) {
             throw new IllegalArgumentException("service type == null");
@@ -121,6 +155,12 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
         this.version = url.getVersion(DEFAULT_VERSION);
     }
 
+    /**
+     * 转换调用附加项。{@code ArrayUtils.isEmpty(keys)} 成立时返回 {@code null}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param keys 键集合
+     */
     private static Map<String, Object> convertAttachment(URL url, String[] keys) {
         if (ArrayUtils.isEmpty(keys)) {
             return null;
@@ -137,40 +177,84 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
 
     // -- Public api
 
+    /**
+     * 读取类型。
+     *
+     * @return 接口
+     * @see org.apache.dubbo.rpc.Invoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return type;
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return url;
     }
 
+    /**
+     * 读取可用状态。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return available;
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code destroyed}。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {
         this.destroyed = true;
         setAvailable(false);
     }
 
+    /**
+     * 设置可用状态。
+     *
+     * @param available 可用状态
+     */
     protected void setAvailable(boolean available) {
         this.available = available;
     }
 
+    /**
+     * 读取销毁标志。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDestroyed() {
         return destroyed;
     }
 
+    /**
+     * 转换为字符串。
+     * 结果取自 {@code getInterface() + " -> " + (getUrl() == null ? "" : getUrl().getAddress())}。
+     */
     @Override
     public String toString() {
         return getInterface() + " -> " + (getUrl() == null ? "" : getUrl().getAddress());
     }
 
+    /**
+     * 统一处理上下文及调用模式，再触发具体协议的 doInvoke。对同步请求，返回上层前还要等待异步结果。
+     *
+     * @return 此次调用的 Dubbo 结果
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Invoker#invoke
+     */
     @Override
     public Result invoke(Invocation inv) throws RpcException {
         // if invoker is destroyed due to address refresh from registry, let's allow the current invoke to proceed
@@ -198,6 +282,9 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
         return asyncResult;
     }
 
+    /**
+     * 准备本次调用描述。其中添加本次调用描述调用附加信息的步骤交给 {@link #addInvocationAttachments}。
+     */
     private void prepareInvocation(RpcInvocation inv) {
         inv.setInvoker(this);
 
@@ -211,6 +298,8 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
     }
 
     /**
+     * 附加本次调用描述序列化方式标识。通过 {@code inv} 记录键值映射。
+     *
      * Attach Invocation Serialization id
      * <p>
      *     <ol>
@@ -230,6 +319,11 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
         }
     }
 
+    /**
+     * 添加本次调用描述调用附加信息。相关处理委托给 {@code invocation.addObjectAttachmentsIfAbsent}。
+     *
+     * @param invocation 本次调用描述
+     */
     private void addInvocationAttachments(RpcInvocation invocation) {
         // invoker attachment
         if (CollectionUtils.isNotEmptyMap(attachment)) {
@@ -244,6 +338,11 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
         }
     }
 
+    /**
+     * 内部调用 {@link #doInvoke}。
+     *
+     * @param invocation 本次调用描述
+     */
     private AsyncRpcResult doInvokeAndReturn(RpcInvocation invocation) {
         AsyncRpcResult asyncResult;
         try {
@@ -278,6 +377,13 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
         return asyncResult;
     }
 
+    /**
+     * {@code InvokeMode.SYNC != invocation.getInvokeMode()} 成立时直接结束处理。
+     * 相关处理委托给 {@code invocation.getInvokeMode}。
+     *
+     * @param asyncResult 异步结果
+     * @param invocation 本次调用描述
+     */
     private void waitForResultIfSync(AsyncRpcResult asyncResult, RpcInvocation invocation) {
         if (InvokeMode.SYNC != invocation.getInvokeMode()) {
             return;
@@ -344,6 +450,13 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
 
     // -- Protected api
 
+    /**
+     * 读取回调执行器。
+     * {@code InvokeMode.SYNC == RpcUtils.getInvokeMode(getUrl(), inv)} 成立时返回 {@code new ThreadlessExecutor()}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 回调执行器
+     */
     protected ExecutorService getCallbackExecutor(URL url, Invocation inv) {
         if (InvokeMode.SYNC == RpcUtils.getInvokeMode(getUrl(), inv)) {
             return new ThreadlessExecutor();
@@ -353,7 +466,12 @@ public abstract class AbstractInvoker<T> implements Invoker<T> {
     }
 
     /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
      * Specific implementation of the {@link #invoke(Invocation)} method
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
      */
     protected abstract Result doInvoke(Invocation invocation) throws Throwable;
 }

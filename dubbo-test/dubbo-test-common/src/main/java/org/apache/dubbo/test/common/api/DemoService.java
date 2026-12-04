@@ -18,9 +18,23 @@ package org.apache.dubbo.test.common.api;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 测试基础设施的接口。调用方可通过 {@code sayHello} 使用这一契约。
+ */
 public interface DemoService {
 
+    /**
+     * 实现 {@code sayHello} 时以名称为输入，返回 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayHello(String name);
 
+    /**
+     * 实现 {@code sayHelloAsync} 时以名称为输入，返回 {@code CompletableFuture<String>} 类型的结果。
+     *
+     * @param name 名称
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<String> sayHelloAsync(String name);
 }

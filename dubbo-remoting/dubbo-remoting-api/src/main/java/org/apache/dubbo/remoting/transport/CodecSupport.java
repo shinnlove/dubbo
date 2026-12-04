@@ -40,8 +40,13 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_SERIALIZATION;
 
+/**
+ * 网络传输与通道事件中的 {@code CodecSupport}。可从 {@code deserialize} 查看具体处理。
+ */
 public class CodecSupport {
+    /** 记录 CodecSupport 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(CodecSupport.class);
+
     private static Map<Byte, Serialization> ID_SERIALIZATION_MAP = new HashMap<>();
     private static Map<Byte, String> ID_SERIALIZATIONNAME_MAP = new HashMap<>();
     private static Map<String, Byte> SERIALIZATIONNAME_ID_MAP = new HashMap<>();
@@ -76,20 +81,42 @@ public class CodecSupport {
 
     private CodecSupport() {}
 
+    /**
+     * 结果取自 {@code ID_SERIALIZATION_MAP.get(id)}。
+     *
+     * @param id 标识
+     */
     public static Serialization getSerializationById(Byte id) {
         return ID_SERIALIZATION_MAP.get(id);
     }
 
+    /**
+     * 结果取自 {@code SERIALIZATIONNAME_ID_MAP.get(name)}。
+     *
+     * @param name 名称
+     */
     public static Byte getIDByName(String name) {
         return SERIALIZATIONNAME_ID_MAP.get(name);
     }
 
+    /**
+     * 读取序列化方式。相关处理委托给 {@code url.getOrDefaultFrameworkModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 序列化方式
+     */
     public static Serialization getSerialization(URL url) {
         return url.getOrDefaultFrameworkModel()
                 .getExtensionLoader(Serialization.class)
                 .getExtension(UrlUtils.serializationOrDefault(url));
     }
 
+    /**
+     * 读取序列化方式。结果为空时抛出 {@code IOException}。
+     *
+     * @param id 标识
+     * @return 序列化方式
+     */
     public static Serialization getSerialization(Byte id) throws IOException {
         Serialization result = getSerializationById(id);
         if (result == null) {
@@ -98,12 +125,19 @@ public class CodecSupport {
         return result;
     }
 
+    /**
+     * 其中读取序列化方式的步骤交给 {@code getSerialization}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static ObjectInput deserialize(URL url, InputStream is, byte proto) throws IOException {
         Serialization s = getSerialization(proto);
         return s.deserialize(url, is);
     }
 
     /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get the null object serialize result byte[] of Serialization from the cache,
      * if not, generate it first.
      *
@@ -134,6 +168,8 @@ public class CodecSupport {
     }
 
     /**
+     * 其中读取缓冲区的步骤交给 {@link #getBuffer}。
+     *
      * Read all payload to byte[]
      *
      * @param is
@@ -151,6 +187,12 @@ public class CodecSupport {
         return baos.toByteArray();
     }
 
+    /**
+     * 读取缓冲区。{@code size <= bytes.length} 成立时返回 {@code bytes}。
+     *
+     * @param size 大小
+     * @return 缓冲区
+     */
     private static byte[] getBuffer(int size) {
         byte[] bytes = TL_BUFFER.get();
         if (size <= bytes.length) {
@@ -160,6 +202,9 @@ public class CodecSupport {
     }
 
     /**
+     * 检查当前状态。
+     * 判定条件为 {@code Arrays.equals(payload, getNullBytesOf(getSerializationById(proto)))}。
+     *
      * Check if payload is null object serialize result byte[] of serialization
      *
      * @param payload
@@ -170,11 +215,22 @@ public class CodecSupport {
         return Arrays.equals(payload, getNullBytesOf(getSerializationById(proto)));
     }
 
+    /**
+     * 检查序列化方式。相关处理委托给 {@code UrlUtils.allSerializations}。
+     *
+     * @param requestSerializeName 请求序列化名称
+     * @param url 本次操作使用的 URL
+     */
     public static void checkSerialization(String requestSerializeName, URL url) throws IOException {
         Collection<String> all = UrlUtils.allSerializations(url);
         checkSerialization(requestSerializeName, all);
     }
 
+    /**
+     * 检查序列化方式。
+     *
+     * @param requestSerializeName 请求序列化名称
+     */
     public static void checkSerialization(String requestSerializeName, Collection<String> allSerializeName)
             throws IOException {
         for (String serialization : allSerializeName) {

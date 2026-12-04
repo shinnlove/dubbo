@@ -19,42 +19,76 @@ package org.apache.dubbo.metadata.rest;
 import java.io.Serializable;
 
 /**
+ * 测试使用的 {@code User}，以 {@code Serializable} 作为协作契约。
+ *
  * User Entity
  *
  * @since 2.7.6
  */
 public class User implements Serializable {
 
+    /** 由 {@link #setId} 更新，{@link #getId} 读取。 */
     private Long id;
 
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
 
+    /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
     private Integer age;
 
+    /**
+     * 读取标识。
+     *
+     * @return 标识
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     *
+     * @param id 标识
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 返回字段 {@code age}。
+     */
     public Integer getAge() {
         return age;
     }
 
+    /**
+     * 将 {@code age} 保存到字段 {@code age}。
+     */
     public void setAge(Integer age) {
         this.age = age;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "User{" + "id=" + id + ", name='" + name + '\'' + ", age=" + age + '}';

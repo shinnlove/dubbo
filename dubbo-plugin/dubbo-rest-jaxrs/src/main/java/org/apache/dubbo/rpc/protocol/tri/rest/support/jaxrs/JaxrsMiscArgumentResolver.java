@@ -37,6 +37,10 @@ import java.util.Set;
 import org.jboss.resteasy.specimpl.ResteasyHttpHeaders;
 import org.jboss.resteasy.spi.ResteasyUriInfo;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jaxrs-misc} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(onClass = "javax.ws.rs.Path")
 public class JaxrsMiscArgumentResolver implements ArgumentResolver {
 
@@ -51,11 +55,26 @@ public class JaxrsMiscArgumentResolver implements ArgumentResolver {
         SUPPORTED_TYPES.add(UriInfo.class);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code SUPPORTED_TYPES.contains(parameter.getActualType())}。
+     *
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#accept
+     */
     @Override
     public boolean accept(ParameterMeta parameter) {
         return SUPPORTED_TYPES.contains(parameter.getActualType());
     }
 
+    /**
+     * {@code Cookie.class.isAssignableFrom(type)} 成立时返回 {@code Helper.convert(request.cookie(parameter.getRequiredName()))}。
+     * 相关处理委托给 {@code parameter.getActualType}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#resolve
+     */
     @Override
     @SuppressWarnings({"rawtypes", "unchecked"})
     public Object resolve(ParameterMeta parameter, HttpRequest request, HttpResponse response) {

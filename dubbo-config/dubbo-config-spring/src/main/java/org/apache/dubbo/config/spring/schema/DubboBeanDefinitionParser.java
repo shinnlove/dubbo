@@ -71,28 +71,62 @@ import static org.apache.dubbo.common.constants.CommonConstants.HIDE_KEY_PREFIX;
 import static org.apache.dubbo.config.spring.util.SpringCompatUtils.getPropertyValue;
 
 /**
+ * Spring 容器中的服务配置中的{@code DubboBeanDefinitionParser}。
+ * 承接 {@code BeanDefinitionParser} 的约定。
+ *
  * AbstractBeanDefinitionParser
  *
  * @export
  */
 public class DubboBeanDefinitionParser implements BeanDefinitionParser {
 
+    /** 记录 DubboBeanDefinitionParser 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DubboBeanDefinitionParser.class);
+
     private static final Pattern GROUP_AND_VERSION = Pattern.compile("^[\\-.0-9_a-zA-Z]+(\\:[\\-.0-9_a-zA-Z]+)?$");
+
+    /** 字符串常量，取值为 {@code "onreturn"}。 */
     private static final String ONRETURN = "onreturn";
+
+    /** 字符串常量，取值为 {@code "onthrow"}。 */
     private static final String ONTHROW = "onthrow";
+
+    /** 字符串常量，取值为 {@code "oninvoke"}。 */
     private static final String ONINVOKE = "oninvoke";
+
+    /** 字符串常量，取值为 {@code "executor"}。 */
     private static final String EXECUTOR = "executor";
+
+    /** 字符串常量，取值为 {@code "Method"}。 */
     private static final String METHOD = "Method";
+
+    /** 字符串常量，取值为 {@code "BEAN_NAME"}。 */
     private static final String BEAN_NAME = "BEAN_NAME";
+
     private static boolean resolvePlaceholdersEnabled = true;
+
+    /** Bean类型。 */
     private final Class<?> beanClass;
+
+    /** {@code beanPropsCache}的索引，映射类型为 {@code Map<String, Map<String, Class>>}。 */
     private static Map<String, Map<String, Class>> beanPropsCache = new HashMap<>();
 
+    /**
+     * 构造时保存Bean类型。
+     *
+     * @param beanClass Bean类型
+     */
     public DubboBeanDefinitionParser(Class<?> beanClass) {
         this.beanClass = beanClass;
     }
 
+    /**
+     * {@code parserContext.getRegistry().containsBeanDefinition(beanName)} 成立时抛出 {@code IllegalStateException}。
+     * 其中解析属性的步骤交给 {@link #resolveAttribute}。
+     *
+     * @param beanClass Bean类型
+     * @param registered 已注册
+     */
     @SuppressWarnings("unchecked")
     private static RootBeanDefinition parse(
             Element element, ParserContext parserContext, Class<?> beanClass, boolean registered) {
@@ -283,6 +317,11 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         return beanDefinition;
     }
 
+    /**
+     * 解析指标。内部调用 {@link #assignProperties}。
+     *
+     * @param beanDefinition Bean定义
+     */
     private static void parseMetrics(Element element, ParserContext parserContext, RootBeanDefinition beanDefinition) {
         NodeList childNodes = element.getChildNodes();
         PrometheusConfig prometheus = null;
@@ -326,6 +365,11 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 其中解析属性的步骤交给 {@link #resolveAttribute}。
+     *
+     * @param obj 对象
+     */
     private static void assignProperties(Object obj, Element ele, ParserContext parserContext) {
         Method[] methods = obj.getClass().getMethods();
         for (Method method : methods) {
@@ -346,6 +390,12 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 其中解析属性的步骤交给 {@link #resolveAttribute}。
+     *
+     * @param beanDefinition Bean定义
+     * @param consumerDefinition 消费者定义
+     */
     private static void configReferenceBean(
             Element element,
             ParserContext parserContext,
@@ -387,6 +437,11 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 读取属性映射表。通过 {@code beanPropsMap} 记录键值映射。
+     *
+     * @param beanClass Bean类型
+     */
     private static void getPropertyMap(Class<?> beanClass, Map<String, Class> beanPropsMap) {
         for (Method setter : beanClass.getMethods()) {
             String name = setter.getName();
@@ -420,6 +475,12 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code value} 作为结果。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     private static String getCompatibleDefaultValue(String property, String value) {
         if ("async".equals(property) && "false".equals(value)
                 || "timeout".equals(property) && "0".equals(value)
@@ -433,6 +494,11 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         return value;
     }
 
+    /**
+     * 判断基本类型条件是否成立。相关处理委托给 {@code cls.isPrimitive}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isPrimitive(Class<?> cls) {
         return cls.isPrimitive()
                 || cls == Boolean.class
@@ -448,6 +514,9 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
                 || cls == Class.class;
     }
 
+    /**
+     * 节点列表为空时直接结束处理。其中解析属性的步骤交给 {@link #resolveAttribute}。
+     */
     private static void parseNested(
             Element element,
             ParserContext parserContext,
@@ -488,6 +557,12 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 解析属性集合。节点列表为空时直接结束处理。
+     *
+     * @param nodeList 节点列表
+     * @param beanDefinition Bean定义
+     */
     private static void parseProperties(
             NodeList nodeList, RootBeanDefinition beanDefinition, ParserContext parserContext) {
         if (nodeList == null) {
@@ -517,6 +592,12 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 解析参数集合。节点列表为空时返回 {@code null}。
+     *
+     * @param nodeList 节点列表
+     * @param beanDefinition Bean定义
+     */
     @SuppressWarnings("unchecked")
     private static ManagedMap parseParameters(
             NodeList nodeList, RootBeanDefinition beanDefinition, ParserContext parserContext) {
@@ -545,6 +626,13 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         return parameters;
     }
 
+    /**
+     * 解析方法集合。节点列表为空时直接结束处理。
+     *
+     * @param id 标识
+     * @param nodeList 节点列表
+     * @param beanDefinition Bean定义
+     */
     @SuppressWarnings("unchecked")
     private static void parseMethods(
             String id, NodeList nodeList, RootBeanDefinition beanDefinition, ParserContext parserContext) {
@@ -584,10 +672,26 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 检查当前对象是否包含属性值。
+     * 判定条件为 {@code beanDefinition.getPropertyValues().contains(propertyName)}。
+     *
+     * @param beanDefinition Bean定义
+     * @param propertyName 属性名称
+     * @return 条件是否成立
+     */
     private static boolean hasPropertyValue(AbstractBeanDefinition beanDefinition, String propertyName) {
         return beanDefinition.getPropertyValues().contains(propertyName);
     }
 
+    /**
+     * 添加属性值。
+     * {@code StringUtils.isBlank(propertyName) || StringUtils.isBlank(propertyValue)} 成立时直接结束处理。
+     *
+     * @param beanDefinition Bean定义
+     * @param propertyName 属性名称
+     * @param propertyValue 属性值
+     */
     private static void addPropertyValue(
             AbstractBeanDefinition beanDefinition, String propertyName, String propertyValue) {
         if (StringUtils.isBlank(propertyName) || StringUtils.isBlank(propertyValue)) {
@@ -596,6 +700,13 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         beanDefinition.getPropertyValues().addPropertyValue(propertyName, propertyValue);
     }
 
+    /**
+     * 解析实参数组。节点列表为空时直接结束处理。
+     *
+     * @param id 标识
+     * @param nodeList 节点列表
+     * @param beanDefinition Bean定义
+     */
     @SuppressWarnings("unchecked")
     private static void parseArguments(
             String id, NodeList nodeList, RootBeanDefinition beanDefinition, ParserContext parserContext) {
@@ -625,11 +736,19 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         }
     }
 
+    /**
+     * 结果取自 {@code parse(element, parserContext, beanClass, true)}。
+     */
     @Override
     public BeanDefinition parse(Element element, ParserContext parserContext) {
         return parse(element, parserContext, beanClass, true);
     }
 
+    /**
+     * 解析属性。相关处理委托给 {@code element.getAttribute}。
+     *
+     * @param attributeName 属性名称
+     */
     private static String resolveAttribute(Element element, String attributeName, ParserContext parserContext) {
         String attributeValue = element.getAttribute(attributeName);
         // Early resolve place holder may be wrong ( Before
@@ -641,6 +760,9 @@ public class DubboBeanDefinitionParser implements BeanDefinitionParser {
         return attributeValue;
     }
 
+    /**
+     * 相关处理委托给 {@code parserContext.getReaderContext}。
+     */
     private static String resolvePlaceholders(String str, ParserContext parserContext) {
         if (resolvePlaceholdersEnabled) {
             try {

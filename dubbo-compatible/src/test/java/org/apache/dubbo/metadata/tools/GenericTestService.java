@@ -21,12 +21,19 @@ import java.util.EventListener;
 import com.alibaba.dubbo.config.annotation.Service;
 
 /**
+ * 测试使用的 {@code GenericTestService}，以 {@link org.apache.dubbo.metadata.tools.DefaultTestService} 作为协作契约。
+ *
  * {@link TestService} Implementation
  *
  * @since 2.7.6
  */
 @Service(version = "2.0.0", group = "generic")
 public class GenericTestService extends DefaultTestService implements TestService, EventListener {
+    /**
+     * 返回路径中使用 {@code "[ECHO] " + message} 作为结果。
+     *
+     * @param message 消息
+     */
     @Override
     public String echo(String message) {
         return "[ECHO] " + message;

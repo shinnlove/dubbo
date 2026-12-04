@@ -22,9 +22,18 @@ import org.apache.dubbo.rpc.Exporter;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 注册中心与协议的衔接中的工厂。处理入口为 {@code createExporter}。
+ */
 public class ExporterFactory {
+    /** {@code exporters}的索引，映射类型为 {@code ConcurrentHashMap<String, ReferenceCountExporter<?>>}。 */
     private final ConcurrentHashMap<String, ReferenceCountExporter<?>> exporters = new ConcurrentHashMap<>();
 
+    /**
+     * 创建导出句柄。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param providerKey 提供者键
+     */
     protected ReferenceCountExporter<?> createExporter(String providerKey, Callable<Exporter<?>> exporterProducer) {
         return ConcurrentHashMapUtils.computeIfAbsent(exporters, providerKey, key -> {
             try {
@@ -35,6 +44,12 @@ public class ExporterFactory {
         });
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code exporters.remove(key, exporter)}。
+     *
+     * @param key 键
+     * @param exporter 导出句柄
+     */
     protected void remove(String key, ReferenceCountExporter<?> exporter) {
         exporters.remove(key, exporter);
     }

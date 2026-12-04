@@ -26,13 +26,19 @@ import java.util.function.Supplier;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_METRICS_COLLECTOR_EXCEPTION;
 
 /**
+ * 运行指标采集中的 {@code MetricsEventBus}。可从 {@code publish} 查看具体处理。
+ *
  * Dispatches events to listeners, and provides ways for listeners to register themselves.
  */
 public class MetricsEventBus {
 
+    /** 记录 MetricsEventBus 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MetricsEventBus.class);
 
     /**
+     * {@code event == null || event.getSource() == null} 成立时直接结束处理。
+     * 相关处理委托给 {@code event.getSource}。
+     *
      * Posts an event to all registered subscribers and only once.
      *
      * @param event event to post.
@@ -48,6 +54,8 @@ public class MetricsEventBus {
     }
 
     /**
+     * 结果取自 {@code post(event, targetSupplier, null)}。
+     *
      * Posts an event to all registered subscribers.
      * Full lifecycle post, judging success or failure by whether there is an exception
      * Loop around the event target and return the original processing result
@@ -60,6 +68,8 @@ public class MetricsEventBus {
     }
 
     /**
+     * 内部调用 {@link #tryInvoke}。
+     *
      * Full lifecycle post, success and failure conditions can be customized
      *
      * @param event          event to post.
@@ -91,6 +101,9 @@ public class MetricsEventBus {
         return result;
     }
 
+    /**
+     * {@code runnable}为空时直接结束处理。相关处理委托给 {@code runnable.run}。
+     */
     public static void tryInvoke(Runnable runnable) {
         if (runnable == null) {
             return;
@@ -103,8 +116,12 @@ public class MetricsEventBus {
     }
 
     /**
+     * 分派器为空时直接结束处理。内部调用 {@link #validate}。
+     *
      * Applicable to the scene where execution and return are separated,
      * eventSaveRunner saves the event, so that the calculation rt is introverted
+     *
+     * @param event 事件
      */
     public static void before(MetricsEvent event) {
         MetricsEventMulticaster dispatcher = validate(event);
@@ -113,6 +130,12 @@ public class MetricsEventBus {
         tryInvoke(() -> dispatcher.publishEvent(event));
     }
 
+    /**
+     * 分派器为空时直接结束处理。内部调用 {@link #validate}。
+     *
+     * @param event 事件
+     * @param result 结果
+     */
     public static void after(MetricsEvent event, Object result) {
         MetricsEventMulticaster dispatcher = validate(event);
         if (dispatcher == null) return;
@@ -124,6 +147,11 @@ public class MetricsEventBus {
         });
     }
 
+    /**
+     * 分派器为空时直接结束处理。内部调用 {@link #validate}。
+     *
+     * @param event 事件
+     */
     public static void error(MetricsEvent event) {
         MetricsEventMulticaster dispatcher = validate(event);
         if (dispatcher == null) return;
@@ -134,6 +162,11 @@ public class MetricsEventBus {
         });
     }
 
+    /**
+     * 分派器为空时返回 {@code null}。相关处理委托给 {@code event.getMetricsEventMulticaster}。
+     *
+     * @param event 事件
+     */
     private static MetricsEventMulticaster validate(MetricsEvent event) {
         MetricsEventMulticaster dispatcher = event.getMetricsEventMulticaster();
         if (dispatcher == null) {

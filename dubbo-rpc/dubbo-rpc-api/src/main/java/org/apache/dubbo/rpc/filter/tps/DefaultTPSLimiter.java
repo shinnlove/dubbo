@@ -28,6 +28,9 @@ import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_INTERVAL_KEY;
 import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_RATE_KEY;
 
 /**
+ * RPC 调用过滤中的 {@code DefaultTPSLimiter}。
+ * 承接 {@link org.apache.dubbo.rpc.filter.tps.TPSLimiter} 的约定。
+ *
  * DefaultTPSLimiter is a default implementation for tps filter. It is an in memory based implementation for storing
  * tps information. It internally use
  *
@@ -35,8 +38,16 @@ import static org.apache.dubbo.rpc.Constants.TPS_LIMIT_RATE_KEY;
  */
 public class DefaultTPSLimiter implements TPSLimiter {
 
+    /** {@code stats}的索引，映射类型为 {@code ConcurrentMap<String, StatItem>}。 */
     private final ConcurrentMap<String, StatItem> stats = new ConcurrentHashMap<>();
 
+    /**
+     * 通过 {@code stats} 保留先前已登记的值。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.filter.tps.TPSLimiter#isAllowable
+     */
     @Override
     public boolean isAllowable(URL url, Invocation invocation) {
         boolean isMethodLevelTpsConfigured =

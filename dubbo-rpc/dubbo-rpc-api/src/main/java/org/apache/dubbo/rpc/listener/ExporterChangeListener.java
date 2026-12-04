@@ -19,11 +19,15 @@ package org.apache.dubbo.rpc.listener;
 import org.apache.dubbo.rpc.Exporter;
 
 /**
+ * RPC 调用的接口。调用方可通过 {@code onExporterChangeExport} 使用这一契约。
+ *
  * An interface for listening to changes in the export state of an Exporter object.
  */
 public interface ExporterChangeListener {
 
     /**
+     * 处理导出句柄变更导出。
+     *
      * This method is called when an Exporter object is exported.
      *
      * @param exporter The Exporter object that has been exported.
@@ -31,6 +35,8 @@ public interface ExporterChangeListener {
     void onExporterChangeExport(Exporter<?> exporter);
 
     /**
+     * 实现 {@code onExporterChangeUnExport} 时以导出句柄为输入。
+     *
      * This method is called when an Exporter object is unexported.
      *
      * @param exporter The Exporter object that has been unexported.

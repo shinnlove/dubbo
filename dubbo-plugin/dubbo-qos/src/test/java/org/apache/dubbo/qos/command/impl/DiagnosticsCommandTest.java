@@ -38,15 +38,28 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code DiagnosticsCommand} 的测试。
+ * 可从 {@code noArgumentsReturnDefaultApplicationStatesAndEvents} 查看测试输入和断言。
+ */
 class DiagnosticsCommandTest {
+    /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
     private final FrameworkModel framework = new FrameworkModel();
+
+    /** 测试使用的应用。 */
     private final ApplicationModel application = framework.newApplication();
 
+    /**
+     * 用例结束后调用 {@code framework.destroy}，完成测试清理。
+     */
     @AfterEach
     void cleanup() {
         framework.destroy();
     }
 
+    /**
+     * 核对 {@code ((Map<?, ?>) ((List<?>) page.get("applications")).get(0)).get("applicationId")} 的结果，预期为 {@code application.getInternalId()}。
+     */
     @Test
     void noArgumentsReturnDefaultApplicationStatesAndEvents() {
         DiagnosticRecorder recorder = DiagnosticRecorder.get(application);
@@ -67,6 +80,9 @@ class DiagnosticsCommandTest {
                 ((Map<?, ?>) ((List<?>) page.get("applications")).get(0)).get("applicationId"));
     }
 
+    /**
+     * 验证 {@code ((List<?>) diagnostics.get("states")).isEmpty()} 为真。
+     */
     @Test
     void allApplicationsSummaryDoesNotEnumeratePrivateEventsOrCurrentAddresses() {
         DiagnosticRecorder.get(application)
@@ -79,6 +95,9 @@ class DiagnosticsCommandTest {
         assertTrue(((List<?>) diagnostics.get("states")).isEmpty());
     }
 
+    /**
+     * 核对 {@code next.get("hasMoreEvents")} 的结果，预期为 {@code false}。
+     */
     @Test
     void defaultApplicationQuerySupportsServiceObjectAndIndependentCursors() {
         DiagnosticRecorder recorder = DiagnosticRecorder.get(application);
@@ -103,6 +122,9 @@ class DiagnosticsCommandTest {
         assertEquals(false, next.get("hasMoreEvents"));
     }
 
+    /**
+     * 核对 {@code ((Map<?, ?>) ((List<?>) selected.get("events")).get(0)).get("objectId")} 的结果，预期为 {@code "other"}。
+     */
     @Test
     void explicitApplicationSelectionAndDefaultAliasRemainWithinTheFramework() {
         ApplicationModel other = framework.newApplication();
@@ -126,6 +148,9 @@ class DiagnosticsCommandTest {
         }
     }
 
+    /**
+     * 验证 {@code ((List<?>) next.get("states")).isEmpty()} 为真。
+     */
     @Test
     void exactServiceAndApplicationFilteringWithIndependentCursors() {
         DiagnosticRecorder recorder = DiagnosticRecorder.get(application);
@@ -154,6 +179,9 @@ class DiagnosticsCommandTest {
         assertTrue(((List<?>) next.get("states")).isEmpty());
     }
 
+    /**
+     * 核对 {@code context.getHttpCode()} 的结果，预期为 {@code 400}。
+     */
     @Test
     void queryRejectsOversizedPagesAndInvalidCursors() {
         CommandContext context = new CommandContext("getDiagnostics");
@@ -165,6 +193,9 @@ class DiagnosticsCommandTest {
         assertEquals(400, context.getHttpCode());
     }
 
+    /**
+     * 核对 {@code ((List<?>) result.get("applications")).size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void jsonQueryCanBeParsedByHttpClients() {
         String json = new GetDiagnostics(framework)
@@ -174,6 +205,9 @@ class DiagnosticsCommandTest {
         assertEquals(1, ((List<?>) result.get("applications")).size());
     }
 
+    /**
+     * 验证 {@code DiagnosticRecorder.get(other).isDetailed("Demo", "sayHello")} 为假。
+     */
     @Test
     void detailCaptureIsRestrictedToTheSelectedApplicationAndMethod() {
         ApplicationModel other = framework.newApplication();
@@ -186,6 +220,9 @@ class DiagnosticsCommandTest {
         assertFalse(DiagnosticRecorder.get(other).isDetailed("Demo", "sayHello"));
     }
 
+    /**
+     * 验证 {@code DiagnosticRecorder.get(other).isDetailed("Demo", "anyMethod")} 为真。
+     */
     @Test
     void defaultApplicationCaptureAndExplicitCaptureSelectTheRequestedApplication() {
         ApplicationModel other = framework.newApplication();
@@ -202,6 +239,9 @@ class DiagnosticsCommandTest {
         assertTrue(DiagnosticRecorder.get(other).isDetailed("Demo", "anyMethod"));
     }
 
+    /**
+     * 验证 {@code DiagnosticRecorder.get(application).isDetailed("Demo", "sayHello")} 为假。
+     */
     @Test
     void malformedOrUnknownApplicationSelectorsNeverFallBackToDefaultCapture() {
         for (String[] args : new String[][] {{"--app"}, {"--app", "--all"}, {"--unknown", "Demo"}}) {
@@ -215,6 +255,9 @@ class DiagnosticsCommandTest {
         assertFalse(DiagnosticRecorder.get(application).isDetailed("Demo", "sayHello"));
     }
 
+    /**
+     * 核对 {@code context.getHttpCode()} 的结果，预期为 {@code 409}。
+     */
     @Test
     void captureRejectsInvalidLifetimeAndDisabledApplications() {
         CommandContext context = new CommandContext("enableDiagnostics");
@@ -226,6 +269,9 @@ class DiagnosticsCommandTest {
         assertEquals(409, context.getHttpCode());
     }
 
+    /**
+     * 验证 {@code framework.getExtensionLoader(BaseCommand.class).getExtension("enableDiagnostics")} 有值。
+     */
     @Test
     void commandExtensionsKeepPrivatePermissionRequirement() {
         assertEquals(
@@ -238,6 +284,9 @@ class DiagnosticsCommandTest {
         assertNotNull(framework.getExtensionLoader(BaseCommand.class).getExtension("enableDiagnostics"));
     }
 
+    /**
+     * 返回路径中使用 {@code (Map<?, ?>) ((Map<?, ?>) applications.get(0)).get("diagnostics")} 作为结果。
+     */
     private Map<?, ?> diagnostics(Map<String, Object> page) {
         List<?> applications = (List<?>) page.get("applications");
         assertEquals(1, applications.size());

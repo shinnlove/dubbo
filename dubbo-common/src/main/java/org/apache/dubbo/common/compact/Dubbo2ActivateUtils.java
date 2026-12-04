@@ -19,6 +19,9 @@ package org.apache.dubbo.common.compact;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 
+/**
+ * Dubbo 公共组件中的 {@code Dubbo2ActivateUtils}。可从 {@code loadClass} 查看具体处理。
+ */
 public class Dubbo2ActivateUtils {
     private static final Class<? extends Annotation> ACTIVATE_CLASS;
     private static final Method GROUP_METHOD;
@@ -38,6 +41,11 @@ public class Dubbo2ActivateUtils {
         ON_CLASS_METHOD = loadMethod("onClass");
     }
 
+    /**
+     * 加载类。相关处理委托给 {@code Class.forName}。
+     *
+     * @return 对应的 Java 类型
+     */
     @SuppressWarnings("unchecked")
     private static Class<? extends Annotation> loadClass() {
         try {
@@ -52,14 +60,29 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code ACTIVATE_CLASS != null}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isActivateLoaded() {
         return ACTIVATE_CLASS != null;
     }
 
+    /**
+     * 返回字段 {@code ACTIVATE_CLASS}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<? extends Annotation> getActivateClass() {
         return ACTIVATE_CLASS;
     }
 
+    /**
+     * 加载方法。{@code ACTIVATE_CLASS}为空时返回 {@code null}。
+     *
+     * @param name 名称
+     */
     private static Method loadMethod(String name) {
         if (ACTIVATE_CLASS == null) {
             return null;
@@ -71,6 +94,12 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * 读取分组。分组方法为空时返回 {@code null}。
+     *
+     * @param annotation 注解
+     * @return 分组
+     */
     public static String[] getGroup(Annotation annotation) {
         if (GROUP_METHOD == null) {
             return null;
@@ -87,6 +116,12 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * 读取值。值方法为空时返回 {@code null}。
+     *
+     * @param annotation 注解
+     * @return 值
+     */
     public static String[] getValue(Annotation annotation) {
         if (VALUE_METHOD == null) {
             return null;
@@ -103,6 +138,11 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * {@code BEFORE_METHOD}为空时返回 {@code null}。通过 {@code BEFORE_METHOD} 委托执行调用。
+     *
+     * @param annotation 注解
+     */
     public static String[] getBefore(Annotation annotation) {
         if (BEFORE_METHOD == null) {
             return null;
@@ -119,6 +159,11 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * {@code AFTER_METHOD}为空时返回 {@code null}。通过 {@code AFTER_METHOD} 委托执行调用。
+     *
+     * @param annotation 注解
+     */
     public static String[] getAfter(Annotation annotation) {
         if (AFTER_METHOD == null) {
             return null;
@@ -135,6 +180,12 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * 读取顺序。顺序方法为空时返回 {@code 0}。
+     *
+     * @param annotation 注解
+     * @return 顺序
+     */
     public static int getOrder(Annotation annotation) {
         if (ORDER_METHOD == null) {
             return 0;
@@ -151,6 +202,12 @@ public class Dubbo2ActivateUtils {
         }
     }
 
+    /**
+     * {@code ON_CLASS_METHOD}为空时返回 {@code null}。
+     * 通过 {@code ON_CLASS_METHOD} 委托执行调用。
+     *
+     * @param annotation 注解
+     */
     public static String[] getOnClass(Annotation annotation) {
         if (ON_CLASS_METHOD == null) {
             return null;

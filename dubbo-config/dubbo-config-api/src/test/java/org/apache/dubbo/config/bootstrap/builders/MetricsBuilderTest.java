@@ -24,8 +24,15 @@ import org.apache.dubbo.config.nested.PrometheusConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.MetricsBuilder} 的测试。
+ * 可从 {@code protocol} 查看测试输入和断言。
+ */
 class MetricsBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getProtocol()} 的结果，预期为 {@code "test"}。
+     */
     @Test
     void protocol() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -33,6 +40,9 @@ class MetricsBuilderTest {
         Assertions.assertEquals("test", builder.build().getProtocol());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableJvm()} 为真。
+     */
     @Test
     void enableJvm() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -40,6 +50,9 @@ class MetricsBuilderTest {
         Assertions.assertTrue(builder.build().getEnableJvm());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableThreadpool()} 为假。
+     */
     @Test
     void enableThreadPool() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -47,6 +60,9 @@ class MetricsBuilderTest {
         Assertions.assertFalse(builder.build().getEnableThreadpool());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableRegistry()} 为真。
+     */
     @Test
     void enableRegistry() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -54,6 +70,9 @@ class MetricsBuilderTest {
         Assertions.assertTrue(builder.build().getEnableRegistry());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableMetadata()} 为真。
+     */
     @Test
     void enableMetadata() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -61,6 +80,9 @@ class MetricsBuilderTest {
         Assertions.assertTrue(builder.build().getEnableMetadata());
     }
 
+    /**
+     * 验证 {@code builder.build().getExportMetricsService()} 为假。
+     */
     @Test
     void exportMetricsService() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -68,6 +90,9 @@ class MetricsBuilderTest {
         Assertions.assertFalse(builder.build().getExportMetricsService());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableMetricsInit()} 为真。
+     */
     @Test
     void enableMetricsInit() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -75,6 +100,9 @@ class MetricsBuilderTest {
         Assertions.assertTrue(builder.build().getEnableMetricsInit());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableCollectorSync()} 为真。
+     */
     @Test
     void enableCollectorSync() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -82,6 +110,9 @@ class MetricsBuilderTest {
         Assertions.assertTrue(builder.build().getEnableCollectorSync());
     }
 
+    /**
+     * 核对 {@code builder.build().getCollectorSyncPeriod()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void collectorSyncPeriod() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -89,6 +120,9 @@ class MetricsBuilderTest {
         Assertions.assertEquals(10, builder.build().getCollectorSyncPeriod());
     }
 
+    /**
+     * 核对 {@code builder.build().getExportServiceProtocol()} 的结果，预期为 {@code "tri"}。
+     */
     @Test
     void exportServiceProtocol() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -96,6 +130,9 @@ class MetricsBuilderTest {
         Assertions.assertEquals("tri", builder.build().getExportServiceProtocol());
     }
 
+    /**
+     * 核对 {@code builder.build().getExportServicePort()} 的结果，预期为 {@code 2999}。
+     */
     @Test
     void exportServicePort() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -103,6 +140,9 @@ class MetricsBuilderTest {
         Assertions.assertEquals(2999, builder.build().getExportServicePort());
     }
 
+    /**
+     * 验证 {@code builder.build().getUseGlobalRegistry()} 为真。
+     */
     @Test
     void useGlobalRegistry() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -110,6 +150,9 @@ class MetricsBuilderTest {
         Assertions.assertTrue(builder.build().getUseGlobalRegistry());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnableRpc()} 为假。
+     */
     @Test
     void enableRpc() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -117,6 +160,9 @@ class MetricsBuilderTest {
         Assertions.assertFalse(builder.build().getEnableRpc());
     }
 
+    /**
+     * 核对 {@code builder.build().getRpcLevel()} 的结果，预期为 {@code "SERVICE"}。
+     */
     @Test
     void rpcLevel() {
         MetricsBuilder builder = MetricsBuilder.newBuilder();
@@ -124,6 +170,9 @@ class MetricsBuilderTest {
         Assertions.assertEquals("SERVICE", builder.build().getRpcLevel());
     }
 
+    /**
+     * 核对 {@code builder.build().getAggregation().getBucketNum()} 的结果，预期为 {@code 100}。
+     */
     @Test
     void aggregation() {
         AggregationConfig aggregation = new AggregationConfig();
@@ -140,6 +189,9 @@ class MetricsBuilderTest {
         Assertions.assertEquals(100, builder.build().getAggregation().getBucketNum());
     }
 
+    /**
+     * 核对 {@code builder.build().getHistogram().getMaxExpectedMs()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void histogram() {
         HistogramConfig histogram = new HistogramConfig();
@@ -162,6 +214,9 @@ class MetricsBuilderTest {
                 builder.build().getHistogram().getPercentiles());
     }
 
+    /**
+     * 核对 {@code builder.build().getPrometheus().getPushgateway().getPushInterval()} 的结果，预期为 {@code 30}。
+     */
     @Test
     void prometheus() {
         PrometheusConfig.Exporter exporter = new PrometheusConfig.Exporter();
@@ -205,6 +260,9 @@ class MetricsBuilderTest {
                 30, builder.build().getPrometheus().getPushgateway().getPushInterval());
     }
 
+    /**
+     * 核对 {@code config.getRpcLevel()} 的结果，预期为 {@code "METHOD"}。
+     */
     @Test
     void build() {
         PrometheusConfig.Exporter exporter = new PrometheusConfig.Exporter();

@@ -32,19 +32,36 @@ import io.netty.util.AttributeKey;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UNEXPECTED_EXCEPTION;
 
+/**
+ * Netty 4 传输中的处理器。承接 {@code ChannelInboundHandlerAdapter} 的约定。
+ */
 @Sharable
 public class NettyConnectionHandler extends ChannelInboundHandlerAdapter implements ConnectionHandler {
 
+    /** 记录 NettyConnectionHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(NettyConnectionHandler.class);
 
     private static final AttributeKey<Boolean> GO_AWAY_KEY = AttributeKey.valueOf("dubbo_channel_goaway");
+
+    /** 连接客户端。 */
     private final AbstractNettyConnectionClient connectionClient;
 
+    /**
+     * 构造时保存连接客户端。
+     *
+     * @param connectionClient 连接客户端
+     */
     public NettyConnectionHandler(AbstractNettyConnectionClient connectionClient) {
         this.connectionClient = connectionClient;
     }
 
+    /**
+     * {@code !(channel instanceof Channel)} 成立时直接结束处理。内部调用 {@link #reconnect}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.api.connection.ConnectionHandler#onGoAway
+     */
     @Override
     public void onGoAway(Object channel) {
         if (!(channel instanceof Channel)) {
@@ -67,6 +84,13 @@ public class NettyConnectionHandler extends ChannelInboundHandlerAdapter impleme
         reconnect(nettyChannel);
     }
 
+    /**
+     * {@code !(channel instanceof Channel)} 成立时直接结束处理。
+     * 相关处理委托给 {@code connectionClient.scheduleReconnect}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.api.connection.ConnectionHandler#reconnect
+     */
     @Override
     public void reconnect(Object channel) {
         if (!(channel instanceof Channel)) {
@@ -82,6 +106,11 @@ public class NettyConnectionHandler extends ChannelInboundHandlerAdapter impleme
         connectionClient.scheduleReconnect(1, TimeUnit.SECONDS);
     }
 
+    /**
+     * 处理底层通道变为活动状态的事件。执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelActive(ChannelHandlerContext ctx) {
         ctx.fireChannelActive();
@@ -102,6 +131,11 @@ public class NettyConnectionHandler extends ChannelInboundHandlerAdapter impleme
         }
     }
 
+    /**
+     * 处理底层通道失效的事件。内部调用 {@link #reconnect}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         super.channelInactive(ctx);
@@ -126,6 +160,12 @@ public class NettyConnectionHandler extends ChannelInboundHandlerAdapter impleme
         }
     }
 
+    /**
+     * 处理通道流水线传入的异常。执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
         LOGGER.warn(TRANSPORT_UNEXPECTED_EXCEPTION, "", "", String.format("Channel error:%s", ctx.channel()), cause);

@@ -21,11 +21,18 @@ import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.config.integration.AbstractRegistryCenterExporterListener;
 import org.apache.dubbo.metadata.MetadataService;
 
+/**
+ * 测试使用的 {@code MultipleRegistryCenterExportMetadataExporterListener}，以 {@link org.apache.dubbo.config.integration.AbstractRegistryCenterExporterListener} 作为协作契约。
+ */
 @Activate(group = CommonConstants.PROVIDER, order = 1000)
 public class MultipleRegistryCenterExportMetadataExporterListener extends AbstractRegistryCenterExporterListener {
 
     /**
+     * 读取接口。
+     *
      * Returns the interface of exported service.
+     *
+     * @return 接口
      */
     @Override
     protected Class<?> getInterface() {

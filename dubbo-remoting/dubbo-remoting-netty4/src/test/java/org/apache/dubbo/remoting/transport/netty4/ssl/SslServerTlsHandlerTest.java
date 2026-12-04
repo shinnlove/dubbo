@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.netty4.ssl.SslServerTlsHandler} 的测试。
+ * 可从 {@code testExceptionCaughtShouldCloseChannel} 查看测试输入和断言。
+ */
 class SslServerTlsHandlerTest {
 
+    /**
+     * 验证 {@code channel.isOpen()} 为假。
+     */
     @Test
     public void testExceptionCaughtShouldCloseChannel() {
         SslServerTlsHandler handler = new SslServerTlsHandler(null);

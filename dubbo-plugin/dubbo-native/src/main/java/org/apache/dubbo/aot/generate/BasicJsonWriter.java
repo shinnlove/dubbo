@@ -26,14 +26,19 @@ import java.util.function.Consumer;
 
 
 /**
+ * 保存预编译元数据所需的写入器。相关操作从 {@code writeObject} 进入。
+ *
  * Very basic json writer for the purposes of translating runtime hints to native
  * configuration.
  */
 class BasicJsonWriter {
 
+    /** 写入器。 */
     private final IndentingWriter writer;
 
     /**
+     * 使用写入器、{@code singleIndent} 创建 {@code BasicJsonWriter}。
+     *
      * Create a new instance with the specified indent value.
      *
      * @param writer       the writer to use
@@ -44,6 +49,8 @@ class BasicJsonWriter {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code writer, " "} 作为委托参数。
+     *
      * Create a new instance using two whitespaces for the indent.
      *
      * @param writer the writer to use
@@ -54,6 +61,8 @@ class BasicJsonWriter {
 
 
     /**
+     * 写入对象。具体调用 {@code writeObject(attributes, true)}。
+     *
      * Write an object with the specified attributes. Each attribute is
      * written according to its value type:
      * <ul>
@@ -69,6 +78,8 @@ class BasicJsonWriter {
     }
 
     /**
+     * 写入数组。具体调用 {@code writeArray(items, true)}。
+     *
      * Write an array with the specified items. Each item in the
      * list is written either as a nested object or as an attribute
      * depending on its type.
@@ -80,6 +91,11 @@ class BasicJsonWriter {
         writeArray(items, true);
     }
 
+    /**
+     * 写入对象。内部调用 {@link #writeAll}。
+     *
+     * @param attributes 属性集合
+     */
     private void writeObject(Map<String, Object> attributes, boolean newLine) {
         if (attributes.isEmpty()) {
             this.writer.print("{ }");
@@ -92,6 +108,9 @@ class BasicJsonWriter {
         }
     }
 
+    /**
+     * 写入数组。内部调用 {@link #writeAll}。
+     */
     private void writeArray(List<?> items, boolean newLine) {
         if (items.isEmpty()) {
             this.writer.print("[ ]");
@@ -117,11 +136,22 @@ class BasicJsonWriter {
         };
     }
 
+    /**
+     * 写入属性。内部调用 {@link #quote}。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private void writeAttribute(String name, Object value) {
         this.writer.print(quote(name) + ": ");
         writeValue(value);
     }
 
+    /**
+     * 写入值。其中写入对象的步骤交给 {@code writeObject}。
+     *
+     * @param value 值
+     */
     @SuppressWarnings("unchecked")
     private void writeValue(Object value) {
         if (value instanceof Map<?, ?>) {
@@ -137,11 +167,21 @@ class BasicJsonWriter {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code "\"" + name + "\""} 作为结果。
+     *
+     * @param name 名称
+     */
     private String quote(String name) {
         return "\"" + name + "\"";
     }
 
 
+    /**
+     * 相关处理委托给 {@code input.chars}。
+     *
+     * @param input 输入
+     */
     private static String escape(CharSequence input) {
         StringBuilder builder = new StringBuilder();
         input.chars().forEach(c -> {
@@ -169,24 +209,37 @@ class BasicJsonWriter {
     }
 
 
+    /**
+     * 预编译元数据中的 {@code IndentingWriter}。承接 {@code Writer} 的约定。
+     * 主要处理入口为 {@code write}。
+     */
     static class IndentingWriter extends Writer {
 
+        /** 由 {@link #close} 关闭的写入器。 */
         private final Writer out;
 
         private final String singleIndent;
 
+        /** 级别。 */
         private int level = 0;
 
+        /** 由 {@link #refreshIndent} 更新的状态。 */
         private String currentIndent = "";
 
+        /** 由 {@code println} 更新的状态。 */
         private boolean prependIndent = false;
 
+        /**
+         * 构造时保存{@code out}、{@code singleIndent}。
+         */
         IndentingWriter(Writer out, String singleIndent) {
             this.out = out;
             this.singleIndent = singleIndent;
         }
 
         /**
+         * 内部调用 {@link #write}。
+         *
          * Write the specified text.
          *
          * @param string the content to write
@@ -197,6 +250,8 @@ class BasicJsonWriter {
         }
 
         /**
+         * 内部调用 {@link #write}。
+         *
          * Write the specified text and append a new line.
          *
          * @param string the content to write
@@ -207,6 +262,8 @@ class BasicJsonWriter {
         }
 
         /**
+         * 相关处理委托给 {@code this.out.write}。
+         *
          * Write a new line.
          */
         public IndentingWriter println() {
@@ -221,6 +278,8 @@ class BasicJsonWriter {
         }
 
         /**
+         * 内部调用 {@link #indent}。
+         *
          * Increase the indentation level and execute the {@link Runnable}. Decrease the
          * indentation level on completion.
          *
@@ -233,6 +292,8 @@ class BasicJsonWriter {
         }
 
         /**
+         * 内部调用 {@link #refreshIndent}。
+         *
          * Increase the indentation level.
          */
         private IndentingWriter indent() {
@@ -241,6 +302,8 @@ class BasicJsonWriter {
         }
 
         /**
+         * 内部调用 {@link #refreshIndent}。
+         *
          * Decrease the indentation level.
          */
         private IndentingWriter outdent() {
@@ -248,6 +311,9 @@ class BasicJsonWriter {
             return refreshIndent();
         }
 
+        /**
+         * 相关处理委托给 {@code str.append}。
+         */
         private IndentingWriter refreshIndent() {
             int count = Math.max(0, this.level);
             StringBuilder str = new StringBuilder();
@@ -258,6 +324,12 @@ class BasicJsonWriter {
             return this;
         }
 
+        /**
+         * 相关处理委托给 {@code this.out.write}。
+         *
+         * @param offset 偏移量
+         * @param length 长度
+         */
         @Override
         public void write(char[] chars, int offset, int length) {
             try {
@@ -271,11 +343,17 @@ class BasicJsonWriter {
             }
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code this.out.flush()}。
+         */
         @Override
         public void flush() throws IOException {
             this.out.flush();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code this.out.close()}。
+         */
         @Override
         public void close() throws IOException {
             this.out.close();

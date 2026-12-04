@@ -28,18 +28,37 @@ import org.apache.dubbo.rpc.model.ProviderModel;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code mcpServiceExportListener} 登记到 {@link org.apache.dubbo.config.ServiceListener}。
+ * 所在模块负责MCP 服务适配。
+ */
 public class McpServiceExportListener implements ServiceListener {
 
+    /** 记录 McpServiceExportListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(McpServiceExportListener.class);
 
+    /** {@code registeredServiceTools}的索引，映射类型为 {@code Map<String, RegisteredServiceInfo>}。 */
     private final Map<String, RegisteredServiceInfo> registeredServiceTools = new ConcurrentHashMap<>();
 
+    /**
+     * 保存MCP 服务适配所需的{@code toolCount}、接口全名、提供者模型。
+     */
     private static class RegisteredServiceInfo {
         final int toolCount;
+
+        /** 接口全名。 */
         final String interfaceName;
+
+        /** 提供者模型。 */
         final ProviderModel providerModel;
 
+        /**
+         * 构造时保存{@code toolCount}、接口全名、提供者模型。
+         *
+         * @param interfaceName 接口全名
+         * @param providerModel 提供者模型
+         */
         RegisteredServiceInfo(int toolCount, String interfaceName, ProviderModel providerModel) {
             this.toolCount = toolCount;
             this.interfaceName = interfaceName;
@@ -47,6 +66,11 @@ public class McpServiceExportListener implements ServiceListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #getToolRegistry}。
+     *
+     * @see org.apache.dubbo.config.ServiceListener#exported
+     */
     @Override
     public void exported(ServiceConfig sc) {
         try {
@@ -94,6 +118,11 @@ public class McpServiceExportListener implements ServiceListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #getToolRegistry}。
+     *
+     * @see org.apache.dubbo.config.ServiceListener#unexported
+     */
     @Override
     public void unexported(ServiceConfig sc) {
         try {
@@ -127,6 +156,9 @@ public class McpServiceExportListener implements ServiceListener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code sc.getScopeModel}。
+     */
     private DubboServiceToolRegistry getToolRegistry(ServiceConfig sc) {
         try {
             ApplicationModel applicationModel = sc.getScopeModel().getApplicationModel();

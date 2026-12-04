@@ -29,6 +29,9 @@ import org.springframework.util.ClassUtils;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_CLASS_NOT_FOUND;
 
 /**
+ * Spring Boot 集成中的 {@code CompatibleOnEnabledEndpointCondition}。
+ * 承接 {@code Condition} 的约定。
+ *
  * {@link Conditional} that checks whether or not an endpoint is enabled, which is compatible with
  * org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnEnabledEndpointCondition
  * and org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition
@@ -38,6 +41,7 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_CLASS
  */
 class CompatibleOnEnabledEndpointCondition implements Condition {
 
+    /** 记录 CompatibleOnEnabledEndpointCondition 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(CompatibleOnEnabledEndpointCondition.class);
 
@@ -49,6 +53,14 @@ class CompatibleOnEnabledEndpointCondition implements Condition {
     static String CONDITION_CLASS_NAME_NEW =
             "org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition";
 
+    /**
+     * {@code ClassUtils.isPresent(CONDITION_CLASS_NAME_NEW, classLoader)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code context.getClassLoader}。
+     *
+     * @param context 上下文
+     * @param metadata 元数据
+     * @return 条件是否成立
+     */
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         ClassLoader classLoader = context.getClassLoader();

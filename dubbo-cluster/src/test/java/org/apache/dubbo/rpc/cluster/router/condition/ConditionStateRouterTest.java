@@ -36,20 +36,39 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.rpc.cluster.Constants.FORCE_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.condition.ConditionStateRouter} 的测试。
+ * 可从 {@code testRoute_matchWhen} 查看测试输入和断言。
+ */
 class ConditionStateRouterTest {
     private static final String LOCAL_HOST = "127.0.0.1";
     private URL SCRIPT_URL = URL.valueOf("condition://0.0.0.0/com.foo.BarService");
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeEach
     public void setUp() throws Exception {}
 
+    /**
+     * 读取路由URL。结果取自 {@code SCRIPT_URL.addParameterAndEncoded(RULE_KEY, rule)}。
+     *
+     * @param rule 规则
+     * @return 路由URL
+     */
     private URL getRouteUrl(String rule) {
         return SCRIPT_URL.addParameterAndEncoded(RULE_KEY, rule);
     }
 
+    /**
+     * 验证 {@code matchWhen} 为真。
+     */
     @Test
     void testRoute_matchWhen() {
         Invocation invocation = new RpcInvocation();
@@ -104,6 +123,9 @@ class ConditionStateRouterTest {
         Assertions.assertTrue(matchWhen);
     }
 
+    /**
+     * 核对 {@code filteredInvokers6.size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRoute_matchFilter() {
         List<Invoker<String>> originInvokers = new ArrayList<Invoker<String>>();
@@ -196,6 +218,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(1, filteredInvokers6.size());
     }
 
+    /**
+     * 验证 {@code filteredInvokers.contains(tailInvoker)} 为假。
+     */
     @Test
     void testRoute_shouldFilterTailInvokers() {
         List<Invoker<String>> originInvokers = new ArrayList<Invoker<String>>();
@@ -223,6 +248,9 @@ class ConditionStateRouterTest {
         Assertions.assertFalse(filteredInvokers.contains(tailInvoker));
     }
 
+    /**
+     * 核对 {@code filteredInvokers2.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRoute_methodRoute() {
         Invocation invocation = new RpcInvocation("getFoo", "com.foo.BarService", "", new Class<?>[0], new Object[0]);
@@ -289,6 +317,9 @@ class ConditionStateRouterTest {
         // Request a non-exists method
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRoute_ReturnFalse() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -308,6 +339,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(0, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRoute_ReturnEmpty() {
         StateRouter router =
@@ -327,6 +361,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(0, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers} 的结果，预期为 {@code invokers}。
+     */
     @Test
     void testRoute_ReturnAll() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -346,6 +383,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(invokers, filteredInvokers);
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(1)} 的结果，预期为 {@code invoker3}。
+     */
     @Test
     void testRoute_HostFilter() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -372,6 +412,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(invoker3, filteredInvokers.get(1));
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(1)} 的结果，预期为 {@code invoker3}。
+     */
     @Test
     void testRoute_Empty_HostFilter() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -398,6 +441,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(invoker3, filteredInvokers.get(1));
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(1)} 的结果，预期为 {@code invoker3}。
+     */
     @Test
     void testRoute_False_HostFilter() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -424,6 +470,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(invoker3, filteredInvokers.get(1));
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(1)} 的结果，预期为 {@code invoker3}。
+     */
     @Test
     void testRoute_Placeholder() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -450,6 +499,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(invoker3, filteredInvokers.get(1));
     }
 
+    /**
+     * 核对 {@code filteredInvokers} 的结果，预期为 {@code invokers}。
+     */
     @Test
     void testRoute_NoForce() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -474,6 +526,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(invokers, filteredInvokers);
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRoute_Force() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -501,6 +556,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(0, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRoute_Arguments() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -581,6 +639,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(0, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRoute_Attachments() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -645,6 +706,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(1, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRoute_Range_Pattern() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -733,6 +797,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(3, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRoute_Key_Not_Exist() {
         StateRouter router = new ConditionStateRouterFactory()
@@ -766,6 +833,9 @@ class ConditionStateRouterTest {
         Assertions.assertEquals(3, filteredInvokers.size());
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRoute_Multiple_Conditions() {
         List<Invoker<String>> originInvokers = new ArrayList<>();

@@ -17,11 +17,16 @@
 package org.apache.dubbo.common.logger;
 
 /**
+ * 框架日志的接口。
+ * 承接 {@link org.apache.dubbo.common.logger.ErrorTypeAwareLogger} 的约定。
+ *
  *  Loggers that can register to listen to log messages.
  */
 public interface ListenableLogger extends ErrorTypeAwareLogger {
 
     /**
+     * 实现 {@code registerListen} 时以监听器为输入。
+     *
      * Register a listener to this logger，and get notified when a log happens.
      *
      * @param listener log listener

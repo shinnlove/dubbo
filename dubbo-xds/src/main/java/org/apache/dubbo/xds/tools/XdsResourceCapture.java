@@ -43,16 +43,30 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.http.router.v3.
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext;
 
-/** Captures test traffic resources through the native ADS transport without asserting policy execution. */
+/**
+ * 保存xDS 配置与流量管理所需的客户端、输出、{@code watches}。
+ *
+ * Captures test traffic resources through the native ADS transport without asserting policy execution.
+ */
 public final class XdsResourceCapture {
+    /** 客户端。 */
     private final XdsClient client;
+
+    /** 输出。 */
     private final Path output;
+
+    /** 由 {@link #watch} 添加元素的{@code List<AutoCloseable>}。 */
     private final List<AutoCloseable> watches = new ArrayList<>();
+
+    /** 关闭标志。 */
     private boolean closed;
+
     private final CompletableFuture<Void> lds = new CompletableFuture<>();
     private final CompletableFuture<Void> rds = new CompletableFuture<>();
     private final CompletableFuture<Void> cds = new CompletableFuture<>();
     private final CompletableFuture<Void> eds = new CompletableFuture<>();
+
+    /** 在 {@link #save} 中通过 {@code print} 访问的 {@code JsonFormat.Printer}。 */
     private final JsonFormat.Printer printer = JsonFormat.printer()
             .usingTypeRegistry(TypeRegistry.newBuilder()
                     .add(HttpConnectionManager.getDescriptor())
@@ -62,11 +76,23 @@ public final class XdsResourceCapture {
                     .build())
             .preservingProtoFieldNames();
 
+    /**
+     * 构造时保存客户端、输出。
+     *
+     * @param client 客户端
+     * @param output 输出
+     */
     private XdsResourceCapture(XdsClient client, Path output) {
         this.client = client;
         this.output = output;
     }
 
+    /**
+     * {@code args.length != 3 && args.length != 4} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code capture.closeWatches}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         if (args.length != 3 && args.length != 4)
             throw new IllegalArgumentException(
@@ -128,6 +154,13 @@ public final class XdsResourceCapture {
         }
     }
 
+    /**
+     * {@code closed || ready.isDone()} 成立时直接结束处理。通过 {@code watches} 追加条目。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @param file 文件
+     */
     private synchronized <T extends Message> void watch(
             XdsResourceType<T> type, String name, String file, CompletableFuture<Void> ready, Consumer<T> received) {
         if (closed || ready.isDone()) return;
@@ -147,6 +180,12 @@ public final class XdsResourceCapture {
         }));
     }
 
+    /**
+     * {@code closed || ready.isDone()} 成立时直接结束处理。相关处理委托给 {@code Files.write}。
+     *
+     * @param file 文件
+     * @param resource 资源
+     */
     private synchronized void save(String file, Message resource, CompletableFuture<Void> ready) {
         if (closed || ready.isDone()) return;
         try {
@@ -166,6 +205,9 @@ public final class XdsResourceCapture {
         }
     }
 
+    /**
+     * 执行期间清空 {@code watches}。
+     */
     private void closeWatches() throws Exception {
         List<AutoCloseable> copy;
         synchronized (this) {

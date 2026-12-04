@@ -22,14 +22,30 @@ import org.apache.dubbo.common.utils.ConcurrentHashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 保存Dubbo 公共组件所需的类缓存。相关操作从 {@code loadClass} 进入。
+ */
 public class ClassHolder {
+    /** 类缓存的索引，映射类型为 {@code ConcurrentHashMap<String, Set<Class<?>>>}。 */
     private final ConcurrentHashMap<String, Set<Class<?>>> classCache = new ConcurrentHashMap<>();
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param clazz Java类型
+     */
     public void storeClass(Class<?> clazz) {
         ConcurrentHashMapUtils.computeIfAbsent(classCache, clazz.getName(), k -> new ConcurrentHashSet<>())
                 .add(clazz);
     }
 
+    /**
+     * 加载类。类列表为空时返回 {@code null}。
+     *
+     * @param className 类名
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
+     */
     public Class<?> loadClass(String className, ClassLoader classLoader) {
         Set<Class<?>> classList = classCache.get(className);
         if (classList == null) {

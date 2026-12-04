@@ -21,12 +21,26 @@ import org.apache.dubbo.metrics.model.key.MetricsKeyWrapper;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 
+/**
+ * 运行指标采集中的 {@code AtomicLongContainer}。
+ * 承接 {@link org.apache.dubbo.metrics.model.container.LongContainer} 的约定。
+ */
 public class AtomicLongContainer extends LongContainer<AtomicLong> {
 
+    /**
+     * 使用指标键包装器 创建 {@code AtomicLongContainer}。
+     *
+     * @param metricsKeyWrapper 指标键包装器
+     */
     public AtomicLongContainer(MetricsKeyWrapper metricsKeyWrapper) {
         super(metricsKeyWrapper, AtomicLong::new, (responseTime, longAccumulator) -> longAccumulator.set(responseTime));
     }
 
+    /**
+     * 将 {@code metricsKeyWrapper, AtomicLong::new, consumerFunc} 传给父类构造器。
+     *
+     * @param metricsKeyWrapper 指标键包装器
+     */
     public AtomicLongContainer(MetricsKeyWrapper metricsKeyWrapper, BiConsumer<Long, AtomicLong> consumerFunc) {
         super(metricsKeyWrapper, AtomicLong::new, consumerFunc);
     }

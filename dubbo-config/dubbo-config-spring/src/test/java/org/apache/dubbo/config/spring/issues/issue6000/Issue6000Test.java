@@ -33,6 +33,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 
 /**
+ * {@code Issue6000} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * The test-case for https://github.com/apache/dubbo/issues/6000
  * Autowired a ReferenceBean failed in some situation in Spring environment
  */
@@ -41,8 +43,12 @@ import org.springframework.context.annotation.PropertySource;
 @ComponentScan
 @PropertySource("classpath:/META-INF/issues/issue6000/config.properties")
 class Issue6000Test {
+    /** 记录 Issue6000Test 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(Issue6000Test.class);
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
@@ -51,12 +57,18 @@ class Issue6000Test {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBean}。
+     */
     @Test
     void test() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(Issue6000Test.class);

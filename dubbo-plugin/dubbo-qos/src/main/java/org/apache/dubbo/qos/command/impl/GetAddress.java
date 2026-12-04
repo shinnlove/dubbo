@@ -40,18 +40,36 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code getAddress} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "getAddress",
         summary = "Get service available address ",
         example = {"getAddress com.example.DemoService", "getAddress group/com.example.DemoService"},
         requiredPermissionLevel = PermissionLevel.PRIVATE)
 public class GetAddress implements BaseCommand {
+    /** 服务仓库。 */
     public final FrameworkServiceRepository serviceRepository;
 
+    /**
+     * 使用框架作用域模型 创建 {@code GetAddress}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GetAddress(FrameworkModel frameworkModel) {
         this.serviceRepository = frameworkModel.getServiceRepository();
     }
 
+    /**
+     * {@code commandContext.isHttp()} 成立时返回 {@code JsonUtils.toJson(jsonOutput)}。
+     * 其中追加消费者的步骤交给 {@link #appendConsumer}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     @SuppressWarnings("unchecked")
     public String execute(CommandContext commandContext, String[] args) {
@@ -77,6 +95,12 @@ public class GetAddress implements BaseCommand {
         }
     }
 
+    /**
+     * 追加消费者。其中追加候选调用器集合的步骤交给 {@link #appendInvokers}。
+     *
+     * @param jsonOutput JSON输出
+     * @param consumerModel 消费者模型
+     */
     private static void appendConsumer(
             StringBuilder plainOutput, Map<String, Object> jsonOutput, ConsumerModel consumerModel) {
         plainOutput
@@ -100,6 +124,12 @@ public class GetAddress implements BaseCommand {
         }
     }
 
+    /**
+     * 追加候选调用器集合。其中追加接口级别的步骤交给 {@link #appendInterfaceLevel}。
+     *
+     * @param consumerMap 消费者映射表
+     * @param entry 条目
+     */
     private static void appendInvokers(
             StringBuilder plainOutput,
             Map<String, Object> consumerMap,
@@ -128,6 +158,11 @@ public class GetAddress implements BaseCommand {
         RpcContext.getServiceContext().setConsumerUrl(originConsumerUrl);
     }
 
+    /**
+     * 追加应用级别。通过 {@code invokersMap} 记录键值映射。
+     *
+     * @param invokersMap 候选调用器集合映射表
+     */
     private static void appendAppLevel(
             StringBuilder plainOutput, MigrationInvoker<?> migrationInvoker, Map<String, Object> invokersMap) {
         Map<String, Object> appMap = new HashMap<>();
@@ -177,6 +212,11 @@ public class GetAddress implements BaseCommand {
                 });
     }
 
+    /**
+     * 追加接口级别。通过 {@code invokersMap} 记录键值映射。
+     *
+     * @param invokersMap 候选调用器集合映射表
+     */
     private static void appendInterfaceLevel(
             StringBuilder plainOutput, MigrationInvoker<?> migrationInvoker, Map<String, Object> invokersMap) {
         Map<String, Object> interfaceMap = new HashMap<>();

@@ -32,26 +32,51 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_DELAY_EX
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_FAILED_NOTIFY_EVENT;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAILED_NOTIFY_EVENT;
 
+/**
+ * 保存服务注册与发现所需的{@code lastExecuteTime}、URL、{@code pending}。
+ */
 public abstract class RegistryNotifier {
 
+    /** 记录 RegistryNotifier 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(RegistryNotifier.class);
+
     private volatile long lastExecuteTime;
     private final URL url;
+
+    /** 由 {@link #notify} 更新的状态。 */
     private volatile PendingNotification pending;
+
     private long notificationId;
+
+    /** 延迟时间。保存 {@link #getDelayTime} 返回的值。 */
     private long delayTime;
 
     // should delay notify or not
+    /** 由 {@link #notify} 查询的{@code AtomicBoolean}。 */
     private final AtomicBoolean shouldDelay = new AtomicBoolean(false);
     // for the first 10 notification will be notified immediately
+    /** 在 {@link #notify} 中通过 {@code incrementAndGet} 访问的 {@code AtomicInteger}。 */
     private final AtomicInteger executeTime = new AtomicInteger(0);
 
+    /** 在 {@link #notify} 中通过 {@code isShutdown} 访问的 {@code ScheduledExecutorService}。 */
     private ScheduledExecutorService scheduler;
 
+    /**
+     * 沿用本类的构造流程，以 {@code registryUrl, delayTime, null} 作为委托参数。
+     *
+     * @param registryUrl 注册中心URL
+     * @param delayTime 延迟时间
+     */
     public RegistryNotifier(URL registryUrl, long delayTime) {
         this(registryUrl, delayTime, null);
     }
 
+    /**
+     * 构造时保存URL、延迟时间。
+     *
+     * @param registryUrl 注册中心URL
+     * @param delayTime 延迟时间
+     */
     public RegistryNotifier(URL registryUrl, long delayTime, ScheduledExecutorService scheduler) {
         this.url = registryUrl;
         this.delayTime = delayTime;
@@ -66,6 +91,11 @@ public abstract class RegistryNotifier {
         }
     }
 
+    /**
+     * 内部调用 {@link #clear}。
+     *
+     * @param rawAddresses 原始内容地址集合
+     */
     public synchronized void notify(Object rawAddresses) {
         long notifyTime = System.currentTimeMillis();
         long delta = (notifyTime - lastExecuteTime) - delayTime;
@@ -111,24 +141,46 @@ public abstract class RegistryNotifier {
         }
     }
 
+    /**
+     * 读取延迟时间。
+     *
+     * @return 延迟时间
+     */
     public long getDelayTime() {
         return delayTime;
     }
 
     /**
+     * 实现 {@code doNotify} 时以原始内容地址集合为输入。
+     *
      * notification of instance addresses (aka providers).
      *
      * @param rawAddresses data.
      */
     protected abstract void doNotify(Object rawAddresses);
 
+    /**
+     * 保存服务注册与发现所需的标识、地址集合、{@code queuedAtNanos}。
+     */
     private static final class PendingNotification {
+        /** 标识。 */
         private final long id;
+
+        /** 地址集合。 */
         private final Object addresses;
+
         private final long queuedAtNanos;
         private final long requestedDelayMillis;
+
+        /** 跟踪。 */
         private final RegistryPushTrace trace;
 
+        /**
+         * 构造时保存标识、地址集合、{@code queuedAtNanos}。
+         *
+         * @param id 标识
+         * @param addresses 地址集合
+         */
         private PendingNotification(long id, Object addresses, long queuedAtNanos, long requestedDelayMillis) {
             this.id = id;
             this.addresses = addresses;
@@ -138,15 +190,28 @@ public abstract class RegistryNotifier {
         }
     }
 
+    /**
+     * 服务注册与发现中的任务。内部持有 {@code listener}。
+     */
     public static class NotificationTask implements Runnable {
+        /** 监听器。 */
         private final RegistryNotifier listener;
+
         private final long notificationId;
 
+        /**
+         * 构造时保存监听器、{@code notificationId}。
+         *
+         * @param listener 监听器
+         */
         public NotificationTask(RegistryNotifier listener, long notificationId) {
             this.listener = listener;
             this.notificationId = notificationId;
         }
 
+        /**
+         * 执行期间清空 {@code listener}。
+         */
         @Override
         public void run() {
             PendingNotification notification = listener.pending;

@@ -31,6 +31,9 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerAdapter;
 import io.netty.channel.ChannelHandlerContext;
 
+/**
+ * QoS 管理命令中的处理器。承接 {@code ChannelHandlerAdapter} 的约定。
+ */
 public class ForeignHostPermitHandler extends ChannelHandlerAdapter {
 
     // true means to accept foreign IP
@@ -39,10 +42,16 @@ public class ForeignHostPermitHandler extends ChannelHandlerAdapter {
     // the whitelist of foreign IP when acceptForeignIp = false, the delimiter is colon(,)
     // support specific ip and an ip range from CIDR specification
     private final String acceptForeignIpWhitelist;
+
+    /** 在 {@link #checkForeignIpInWhiteList} 中通过 {@code test} 访问的 {@code Predicate}。 */
     private final Predicate<String> whitelistPredicate;
 
+    /** 在 构造函数 中通过 {@code isAcceptForeignIp} 访问的 {@code QosConfiguration}。 */
     private final QosConfiguration qosConfiguration;
 
+    /**
+     * 构造时保存{@code qosConfiguration}。
+     */
     public ForeignHostPermitHandler(QosConfiguration qosConfiguration) {
         this.qosConfiguration = qosConfiguration;
         this.acceptForeignIp = qosConfiguration.isAcceptForeignIp();
@@ -50,6 +59,11 @@ public class ForeignHostPermitHandler extends ChannelHandlerAdapter {
         this.whitelistPredicate = qosConfiguration.getAcceptForeignIpWhitelistPredicate();
     }
 
+    /**
+     * {@code acceptForeignIp} 成立时直接结束处理。内部调用 {@link #checkForeignIpInWhiteList}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void handlerAdded(ChannelHandlerContext ctx) throws Exception {
         if (acceptForeignIp) {
@@ -79,6 +93,12 @@ public class ForeignHostPermitHandler extends ChannelHandlerAdapter {
         ctx.writeAndFlush(cb).addListener(ChannelFutureListener.CLOSE);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(acceptForeignIpWhitelist)} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code inetAddress.getHostAddress}。
+     *
+     * @return 条件是否成立
+     */
     private boolean checkForeignIpInWhiteList(InetAddress inetAddress) {
         if (StringUtils.isEmpty(acceptForeignIpWhitelist)) {
             return false;

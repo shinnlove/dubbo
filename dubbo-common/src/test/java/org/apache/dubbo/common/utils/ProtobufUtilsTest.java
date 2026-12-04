@@ -25,8 +25,15 @@ import org.apache.dubbo.rpc.model.SerializablePerson;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.utils.ProtobufUtils} 的测试。
+ * 可从 {@code testIsProtobufClass} 查看测试输入和断言。
+ */
 class ProtobufUtilsTest {
 
+    /**
+     * 验证 {@code ProtobufUtils.isProtobufClass(UserVo.class)} 为假。
+     */
     @Test
     void testIsProtobufClass() {
         Assertions.assertTrue(ProtobufUtils.isProtobufClass(HelloRequest.class));

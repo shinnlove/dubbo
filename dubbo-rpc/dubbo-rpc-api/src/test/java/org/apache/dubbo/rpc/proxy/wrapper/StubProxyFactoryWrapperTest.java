@@ -31,10 +31,16 @@ import static org.apache.dubbo.common.constants.CommonConstants.STUB_EVENT_KEY;
 import static org.apache.dubbo.rpc.Constants.STUB_KEY;
 
 /**
+ * {@link org.apache.dubbo.rpc.proxy.wrapper.StubProxyFactoryWrapper} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link StubProxyFactoryWrapper }
  */
 class StubProxyFactoryWrapperTest {
 
+    /**
+     * 验证 {@code proxy instanceof DemoServiceStub} 为真。
+     */
     @Test
     void test() {
         ProxyFactory proxyFactory = Mockito.mock(ProxyFactory.class);

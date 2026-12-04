@@ -38,10 +38,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.Startup} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ */
 class StartupTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ModuleDeployer moduleDeployer;
 
+    /**
+     * 执行用例前调用 {@code manager.getApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = Mockito.mock(FrameworkModel.class);
@@ -65,6 +75,9 @@ class StartupTest {
                 .thenReturn(readinessProbes);
     }
 
+    /**
+     * 核对 {@code 503} 的结果，预期为 {@code commandContext.getHttpCode()}。
+     */
     @Test
     void testExecute() {
         Startup startup = new Startup(frameworkModel);

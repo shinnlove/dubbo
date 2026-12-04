@@ -21,10 +21,15 @@ import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code Compiler} 的测试。可从 {@code testCompile} 查看测试输入和断言。
+ *
  * The Compiler test case
  */
 class CompilerTest {
 
+    /**
+     * 本用例执行 {@code compiler.compile}。
+     */
     @Test
     void testCompile() throws IOException {
         Compiler compiler = new Compiler();

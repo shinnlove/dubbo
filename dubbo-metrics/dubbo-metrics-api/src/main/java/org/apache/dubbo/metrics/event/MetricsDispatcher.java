@@ -24,10 +24,18 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import java.util.List;
 
 /**
+ * 运行指标采集中的 {@code MetricsDispatcher}。
+ * 承接 {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的约定。
+ *
  * Global spi event publisher
  */
 public class MetricsDispatcher extends SimpleMetricsEventMulticaster {
 
+    /**
+     * 使用应用作用域模型 创建 {@code MetricsDispatcher}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     @SuppressWarnings({"rawtypes"})
     public MetricsDispatcher(ApplicationModel applicationModel) {
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();

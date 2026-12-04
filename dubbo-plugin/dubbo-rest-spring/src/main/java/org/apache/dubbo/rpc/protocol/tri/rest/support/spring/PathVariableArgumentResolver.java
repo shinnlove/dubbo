@@ -33,19 +33,44 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.RequestUtils;
 import java.lang.annotation.Annotation;
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-path-variable} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.PathVariable")
 public class PathVariableArgumentResolver implements AnnotationBaseArgumentResolver<Annotation> {
 
+    /**
+     * 结果取自 {@code Annotations.PathVariable.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.PathVariable.type();
     }
 
+    /**
+     * 相关处理委托给 {@code annotation.getValue}。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#getNamedValueMeta
+     */
     @Override
     public NamedValueMeta getNamedValueMeta(ParameterMeta parameter, AnnotationMeta<Annotation> annotation) {
         return new NamedValueMeta(annotation.getValue(), true).setParamType(ParamType.PathVariable);
     }
 
+    /**
+     * 值为空时返回 {@code null}。相关处理委托给 {@code RequestUtils.decodePath}。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta,org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationMeta,org.apache.dubbo.remoting.http12.HttpRequest,org.apache.dubbo.remoting.http12.HttpResponse)
+     */
     @Override
     public Object resolve(
             ParameterMeta parameter,

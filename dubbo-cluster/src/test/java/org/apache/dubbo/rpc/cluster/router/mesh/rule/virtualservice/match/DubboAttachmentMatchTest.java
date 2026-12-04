@@ -30,8 +30,15 @@ import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.DubboAttachmentMatch} 的测试。
+ * 可从 {@code dubboContextMatch} 查看测试输入和断言。
+ */
 class DubboAttachmentMatchTest {
 
+    /**
+     * 验证 {@code dubboAttachmentMatch.isMatch(rpcInvocation3, Collections.emptySet())} 为假。
+     */
     @Test
     void dubboContextMatch() {
         DubboAttachmentMatch dubboAttachmentMatch = new DubboAttachmentMatch();
@@ -79,6 +86,10 @@ class DubboAttachmentMatchTest {
         assertFalse(dubboAttachmentMatch.isMatch(rpcInvocation3, Collections.emptySet()));
     }
 
+    /**
+     * 本用例执行 {@code invokeEagleEyeContextMap3.put}。
+     * 同时涉及 {@code nameMatch.setExact}。
+     */
     @Test
     void tracingContextMatch() {
         DubboAttachmentMatch dubboAttachmentMatch = new DubboAttachmentMatch();
@@ -123,6 +134,10 @@ class DubboAttachmentMatchTest {
                 Mockito.mock(Invocation.class), Collections.singleton(tracingContextProvider3)));
     }
 
+    /**
+     * 本用例执行 {@code rpcInvocation5.setAttachments}。
+     * 同时涉及 {@code nameMatch.setExact}。
+     */
     @Test
     void contextMatch() {
         DubboAttachmentMatch dubboAttachmentMatch = new DubboAttachmentMatch();

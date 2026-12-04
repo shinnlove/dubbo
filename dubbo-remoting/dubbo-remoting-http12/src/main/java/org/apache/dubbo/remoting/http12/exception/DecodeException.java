@@ -16,22 +16,46 @@
  */
 package org.apache.dubbo.remoting.http12.exception;
 
+/**
+ * HTTP 消息与传输中传递的异常类型。
+ * 承接 {@link org.apache.dubbo.remoting.http12.exception.HttpStatusException} 的约定。
+ */
 public class DecodeException extends HttpStatusException {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 将 {@code 500} 传给父类构造器。
+     */
     public DecodeException() {
         super(500);
     }
 
+    /**
+     * 将 {@code 500, message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public DecodeException(String message) {
         super(500, message);
     }
 
+    /**
+     * 将 {@code 500, cause} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     */
     public DecodeException(Throwable cause) {
         super(500, cause);
     }
 
+    /**
+     * 将 {@code 500, message, cause} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public DecodeException(String message, Throwable cause) {
         super(500, message, cause);
     }

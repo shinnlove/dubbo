@@ -59,15 +59,26 @@ import org.slf4j.LoggerFactory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.DubboProtocol} 的测试。
+ * 可从 {@code testDemoProtocol} 查看测试输入和断言。
+ *
  * <code>ProxiesTest</code>
  */
 class DubboProtocolTest {
+    /** 记录 DubboProtocolTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DubboProtocolTest.class);
+
+    /** 测试使用的协议。 */
     private Protocol protocol =
             ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
+
+    /** 测试使用的代理对象。 */
     private ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
 
+    /**
+     * 用例结束后调用 {@code ProtocolUtils.closeAll}，完成测试清理。
+     */
     @AfterAll
     public static void after() {
         ProtocolUtils.closeAll();
@@ -77,6 +88,9 @@ class DubboProtocolTest {
                 .destroy();
     }
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeAll
     public static void setup() {
         ApplicationModel.defaultModel()
@@ -85,6 +99,9 @@ class DubboProtocolTest {
                 .registerService(DemoService.class);
     }
 
+    /**
+     * 本用例执行 {@code protocol.export}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testDemoProtocol() {
         DemoService service = new DemoServiceImpl();
@@ -100,6 +117,9 @@ class DubboProtocolTest {
         assertEquals(service.getSize(new String[] {"", "", ""}), 3);
     }
 
+    /**
+     * 核对 {@code 1234} 的结果，预期为 {@code echo.$echo(1234)}。
+     */
     @Test
     void testDubboProtocol() throws Exception {
         DemoService service = new DemoServiceImpl();
@@ -185,6 +205,9 @@ class DubboProtocolTest {
     //        }
     //    }
 
+    /**
+     * 核对 {@code "ok"} 的结果，预期为 {@code remoteEcho.$echo("ok")}。
+     */
     @Test
     void testDubboProtocolMultiService() throws Exception {
         //        DemoService service = new DemoServiceImpl();
@@ -219,6 +242,9 @@ class DubboProtocolTest {
         assertEquals(remoteEcho.$echo("ok"), "ok");
     }
 
+    /**
+     * 本用例执行 {@code protocol.export}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testPerm() {
         DemoService service = new DemoServiceImpl();
@@ -236,6 +262,9 @@ class DubboProtocolTest {
         logger.info("take:{}", System.currentTimeMillis() - start);
     }
 
+    /**
+     * 本用例执行 {@code protocol.export}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     @Disabled
     public void testNonSerializedParameter() {
@@ -260,6 +289,9 @@ class DubboProtocolTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocol.export}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     @Disabled
     public void testReturnNonSerialized() {
@@ -284,6 +316,9 @@ class DubboProtocolTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code RemotingException.class} 对应的异常。
+     */
     @Test
     void testGetInvokerThrowsOnNullPath() {
         DubboProtocol dubboProtocol = DubboProtocol.getDubboProtocol();
@@ -299,6 +334,9 @@ class DubboProtocolTest {
         Assertions.assertThrows(RemotingException.class, () -> dubboProtocol.getInvoker(channel, inv));
     }
 
+    /**
+     * 核对 {@code "consumer"} 的结果，预期为 {@code result.getValue()}。
+     */
     @Disabled
     @Test
     void testRemoteApplicationName() throws Exception {
@@ -326,6 +364,9 @@ class DubboProtocolTest {
         assertEquals(result.getValue(), "consumer");
     }
 
+    /**
+     * 本用例执行 {@code protocol.export}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testPayloadOverException() {
         DemoService service = new DemoServiceImpl();

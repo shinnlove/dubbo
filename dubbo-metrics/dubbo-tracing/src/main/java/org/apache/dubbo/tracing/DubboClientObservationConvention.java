@@ -22,9 +22,17 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationConvention;
 
 /**
+ * 分布式追踪的接口。承接 {@code ObservationConvention} 的约定。
+ *
  * {@link ObservationConvention} for a {@link DubboClientContext}.
  */
 public interface DubboClientObservationConvention extends ObservationConvention<DubboClientContext> {
+    /**
+     * 判断是否支持上下文。判定条件为 {@code context instanceof DubboClientContext}。
+     *
+     * @param context 上下文
+     * @return 条件是否成立
+     */
     @Override
     default boolean supportsContext(Observation.Context context) {
         return context instanceof DubboClientContext;

@@ -31,7 +31,14 @@ import org.mockito.Mockito;
 
 import static org.apache.dubbo.rpc.cluster.Constants.INVOCATION_NEED_MOCK;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mock.MockInvokersSelector} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MockInvokersSelectorTest {
+    /**
+     * 验证 {@code invokers.contains(invoker2)} 为真。
+     */
     @Test
     void test() {
 
@@ -68,5 +75,8 @@ class MockInvokersSelectorTest {
         Assertions.assertTrue(invokers.contains(invoker2));
     }
 
+    /**
+     * 供消费者的候选地址路由测试使用的 {@code DemoService}。
+     */
     class DemoService {}
 }

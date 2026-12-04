@@ -45,6 +45,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.validation.DataBinder;
 
 /**
+ * 保存Spring 容器中的服务配置所需的属性集合、Spring应用上下文、类加载器。相关操作从 {@code build} 进入。
+ *
  * {@link ReferenceConfig} Creator for @{@link DubboReference}
  *
  * @since 3.0
@@ -55,27 +57,45 @@ public class ReferenceCreator {
     static final String[] IGNORE_FIELD_NAMES =
             ObjectUtils.of("application", "module", "consumer", "monitor", "registry", "interfaceClass");
 
+    /** 字符串常量，取值为 {@code "onreturn"}。 */
     private static final String ONRETURN = "onreturn";
 
+    /** 字符串常量，取值为 {@code "onthrow"}。 */
     private static final String ONTHROW = "onthrow";
 
+    /** 字符串常量，取值为 {@code "oninvoke"}。 */
     private static final String ONINVOKE = "oninvoke";
 
+    /** 字符串常量，取值为 {@code "isReturn"}。 */
     private static final String ISRETURN = "isReturn";
 
+    /** 字符串常量，取值为 {@code "Method"}。 */
     private static final String METHOD = "Method";
 
+    /** 记录 ReferenceCreator 的运行日志。 */
     protected final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /** 属性集合的索引，映射类型为 {@code Map<String, Object>}。 */
     protected final Map<String, Object> attributes;
 
+    /** Spring应用上下文。 */
     protected final ApplicationContext applicationContext;
 
+    /** 类加载器。 */
     protected final ClassLoader classLoader;
 
+    /** 默认接口类。由 {@link #defaultInterfaceClass} 更新的状态。 */
     protected Class<?> defaultInterfaceClass;
+
+    /** 模块作用域模型。 */
     private final ModuleModel moduleModel;
 
+    /**
+     * 构造时保存属性集合、Spring应用上下文。
+     *
+     * @param attributes 属性集合
+     * @param applicationContext Spring应用上下文
+     */
     private ReferenceCreator(Map<String, Object> attributes, ApplicationContext applicationContext) {
         Assert.notNull(attributes, "The Annotation attributes must not be null!");
         Assert.notNull(applicationContext, "The ApplicationContext must not be null!");
@@ -88,6 +108,9 @@ public class ReferenceCreator {
         Assert.notNull(moduleModel, "ModuleModel not found in Spring ApplicationContext");
     }
 
+    /**
+     * 内部调用 {@link #configureBean}。
+     */
     public final ReferenceConfig build() throws Exception {
 
         ReferenceConfig configBean = new ReferenceConfig();
@@ -102,6 +125,11 @@ public class ReferenceCreator {
         return configBean;
     }
 
+    /**
+     * 内部调用 {@link #populateBean}。
+     *
+     * @param referenceConfig 消费者引用配置
+     */
     protected void configureBean(ReferenceConfig referenceConfig) throws Exception {
 
         populateBean(referenceConfig);
@@ -113,6 +141,11 @@ public class ReferenceCreator {
         configureConsumerConfig(referenceConfig);
     }
 
+    /**
+     * 其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param configBean 配置Bean对象
+     */
     private void configureMonitorConfig(ReferenceConfig configBean) {
         String monitorConfigId = AnnotationUtils.getAttribute(attributes, "monitor");
         if (StringUtils.hasText(monitorConfigId)) {
@@ -121,6 +154,11 @@ public class ReferenceCreator {
         }
     }
 
+    /**
+     * 其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param configBean 配置Bean对象
+     */
     private void configureModuleConfig(ReferenceConfig configBean) {
         String moduleConfigId = AnnotationUtils.getAttribute(attributes, "module");
         if (StringUtils.hasText(moduleConfigId)) {
@@ -129,6 +167,11 @@ public class ReferenceCreator {
         }
     }
 
+    /**
+     * 其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param referenceBean 服务引用Bean对象
+     */
     private void configureConsumerConfig(ReferenceConfig<?> referenceBean) {
         ConsumerConfig consumerConfig = null;
         Object consumer = AnnotationUtils.getAttribute(attributes, "consumer");
@@ -144,6 +187,12 @@ public class ReferenceCreator {
         }
     }
 
+    /**
+     * 读取配置。配置为空时抛出 {@code IllegalArgumentException}。
+     *
+     * @param configType 配置类型
+     * @return 配置
+     */
     private <T extends AbstractConfig> T getConfig(String configIdOrName, Class<T> configType) {
         // 1. find in ModuleConfigManager
         T config = moduleModel
@@ -162,6 +211,11 @@ public class ReferenceCreator {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code dataBinder.registerCustomEditor}。
+     *
+     * @param referenceConfig 消费者引用配置
+     */
     protected void populateBean(ReferenceConfig referenceConfig) {
         Assert.notNull(defaultInterfaceClass, "The default interface class cannot be empty!");
         // convert attributes, e.g. interface, registry
@@ -211,6 +265,11 @@ public class ReferenceCreator {
                 attributes, applicationContext.getEnvironment(), IGNORE_FIELD_NAMES));
     }
 
+    /**
+     * 创建方法配置。通过 {@code methodAttributes} 记录键值映射。
+     *
+     * @param methodAttributes 方法属性集合
+     */
     private MethodConfig createMethodConfig(
             Map<String, Object> methodAttributes, DefaultConversionService conversionService) {
         String[] callbacks = new String[] {ONINVOKE, ONRETURN, ONTHROW};
@@ -241,10 +300,21 @@ public class ReferenceCreator {
         return methodConfig;
     }
 
+    /**
+     * 新建并返回 {@code ReferenceCreator}。
+     *
+     * @param attributes 属性集合
+     * @param applicationContext Spring应用上下文
+     */
     public static ReferenceCreator create(Map<String, Object> attributes, ApplicationContext applicationContext) {
         return new ReferenceCreator(attributes, applicationContext);
     }
 
+    /**
+     * 将 {@code interfaceClass} 保存到字段 {@code defaultInterfaceClass}。返回当前对象以便连续配置。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public ReferenceCreator defaultInterfaceClass(Class<?> interfaceClass) {
         this.defaultInterfaceClass = interfaceClass;
         return this;

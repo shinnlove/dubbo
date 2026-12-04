@@ -40,7 +40,14 @@ import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.support.eager.EagerThreadPool} 的测试。
+ * 可从 {@code getExecutor1} 查看测试输入和断言。
+ */
 class EagerThreadPoolTest {
+    /**
+     * 本用例执行 {@code latch.getCount}。同时涉及 {@code threadPool.getExecutor}。
+     */
     @Test
     void getExecutor1() throws Exception {
         URL url = URL.valueOf("dubbo://10.20.130.230:20880/context/path?" + THREAD_NAME_KEY
@@ -73,6 +80,9 @@ class EagerThreadPoolTest {
         assertThat(latch.getCount(), is(0L));
     }
 
+    /**
+     * 本用例执行 {@code executor.getQueue}。同时涉及 {@code threadPool.getExecutor}。
+     */
     @Test
     void getExecutor2() {
         URL url = URL.valueOf("dubbo://10.20.130.230:20880/context/path?" + QUEUES_KEY + "=2");

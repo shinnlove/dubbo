@@ -32,18 +32,31 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.utils.DefaultSerializeClassChecker} 的测试。
+ * 可从 {@code observersSeeApprovedTypesWithoutChangingValidation} 查看测试输入和断言。
+ */
 class DefaultSerializeClassCheckerTest {
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 核对 {@code observed} 的结果，预期为 {@code Collections.singletonList(String.class)}。
+     */
     @Test
     void observersSeeApprovedTypesWithoutChangingValidation() throws ClassNotFoundException {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -70,6 +83,9 @@ class DefaultSerializeClassCheckerTest {
         Assertions.assertEquals(Collections.singletonList(String.class), observed);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testCommon() throws ClassNotFoundException {
         FrameworkModel.defaultModel()
@@ -99,6 +115,10 @@ class DefaultSerializeClassCheckerTest {
                 .contains(Socket.class.getName()));
     }
 
+    /**
+     * 本用例执行 {@code SystemPropertyConfigUtils.clearSystemProperty}。
+     * 同时涉及 {@code SystemPropertyConfigUtils.setSystemProperty}。
+     */
     @Test
     void testAddAllow() throws ClassNotFoundException {
         SystemPropertyConfigUtils.setSystemProperty(
@@ -118,6 +138,9 @@ class DefaultSerializeClassCheckerTest {
                 CommonConstants.DubboProperty.DUBBO_CLASS_DESERIALIZE_ALLOWED_LIST);
     }
 
+    /**
+     * 本例涉及 {@code SystemPropertyConfigUtils.clearSystemProperty}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testAddBlock() {
         SystemPropertyConfigUtils.setSystemProperty(
@@ -150,6 +173,9 @@ class DefaultSerializeClassCheckerTest {
                 CommonConstants.DubboProperty.DUBBO_CLASS_DESERIALIZE_BLOCKED_LIST);
     }
 
+    /**
+     * 本例涉及 {@code SystemPropertyConfigUtils.clearSystemProperty}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testBlockAll() throws ClassNotFoundException {
         SystemPropertyConfigUtils.setSystemProperty(
@@ -179,6 +205,9 @@ class DefaultSerializeClassCheckerTest {
                 CommonConstants.DubboProperty.DUBBO_CLASS_DESERIALIZE_ALLOWED_LIST);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testStatus() throws ClassNotFoundException {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();

@@ -44,34 +44,50 @@ import org.mockito.quality.Strictness;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.transport.DubboMcpStreamableTransportProvider} 的测试。
+ * 可从 {@code handleRequestHandlesGetRequest} 查看测试输入和断言。
+ */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class DubboMcpStreamableTransportProviderTest {
 
+    /** 测试替身，用于控制 {@code StreamObserver} 的返回行为或验证调用。 */
     @Mock
     private StreamObserver<ServerSentEvent<byte[]>> responseObserver;
 
+    /** 测试替身，用于控制 {@code HttpRequest} 的返回行为或验证调用。 */
     @Mock
     private HttpRequest httpRequest;
 
+    /** 测试替身，用于控制 {@code HttpResponse} 的返回行为或验证调用。 */
     @Mock
     private HttpResponse httpResponse;
 
+    /** 测试替身，用于控制 {@code McpStreamableServerSession.Factory} 的返回行为或验证调用。 */
     @Mock
     private McpStreamableServerSession.Factory sessionFactory;
 
+    /** 测试替身，用于控制 {@code RpcServiceContext} 的返回行为或验证调用。 */
     @Mock
     private RpcServiceContext rpcServiceContext;
 
+    /** 测试替身，用于控制 {@code McpStreamableServerSession} 的返回行为或验证调用。 */
     @Mock
     private McpStreamableServerSession mockSession;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockedStatic<RpcContext> rpcContextMockedStatic;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private DubboMcpStreamableTransportProvider transportProvider;
 
+    /** 测试中创建并持有的 {@code ObjectMapper} 实例。 */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /**
+     * 执行用例前调用 {@code mockStatic}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         rpcContextMockedStatic = mockStatic(RpcContext.class);
@@ -82,6 +98,10 @@ class DubboMcpStreamableTransportProviderTest {
         transportProvider.setSessionFactory(sessionFactory);
     }
 
+    /**
+     * 本用例执行 {@code transportProvider.handleRequest}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleRequestHandlesGetRequest() {
         when(httpRequest.method()).thenReturn(HttpMethods.GET.name());
@@ -96,6 +116,10 @@ class DubboMcpStreamableTransportProviderTest {
         // session.sendNotification().subscribe() directly
     }
 
+    /**
+     * 本用例执行 {@code transportProvider.handleRequest}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleRequestHandlesPostRequest() {
         when(httpRequest.method()).thenReturn(HttpMethods.POST.name());
@@ -112,6 +136,10 @@ class DubboMcpStreamableTransportProviderTest {
         verify(httpResponse).setStatus(anyInt());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NOT_FOUND.getCode}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleRequestHandlesDeleteRequest() {
         when(httpRequest.method()).thenReturn(HttpMethods.DELETE.name());
@@ -125,6 +153,10 @@ class DubboMcpStreamableTransportProviderTest {
         verify(responseObserver).onCompleted();
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.METHOD_NOT_ALLOWED.getCode}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleRequestIgnoresUnsupportedMethods() {
         when(httpRequest.method()).thenReturn(HttpMethods.PUT.name());
@@ -137,6 +169,10 @@ class DubboMcpStreamableTransportProviderTest {
         verify(responseObserver).onCompleted();
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.BAD_REQUEST.getCode}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleGetReturnsBadRequestWhenSessionIdIsMissing() {
         when(httpRequest.method()).thenReturn(HttpMethods.GET.name());
@@ -152,6 +188,10 @@ class DubboMcpStreamableTransportProviderTest {
         verify(responseObserver).onCompleted();
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NOT_FOUND.getCode}。
+     * 同时涉及 {@code httpRequest.method}。
+     */
     @Test
     void handleGetReturnsNotFoundForUnknownSessionId() {
         when(httpRequest.method()).thenReturn(HttpMethods.GET.name());
@@ -167,6 +207,10 @@ class DubboMcpStreamableTransportProviderTest {
         verify(responseObserver).onCompleted();
     }
 
+    /**
+     * 本用例执行 {@code putMethod.invoke}。
+     * 同时涉及 {@code transportProviderUnderTest.setSessionFactory}。
+     */
     @Test
     void handleGetWithReplayRequestCallsSessionReplay() throws Exception {
         // Create a transport provider subclass for testing to access private methods and fields
@@ -205,6 +249,9 @@ class DubboMcpStreamableTransportProviderTest {
         verify(responseObserver).onCompleted();
     }
 
+    /**
+     * 用例结束后调用 {@code rpcContextMockedStatic.close}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         if (rpcContextMockedStatic != null) {

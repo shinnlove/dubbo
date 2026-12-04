@@ -20,14 +20,30 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+/**
+ * Spring 容器中的服务配置中的处理器。承接 {@code InvocationHandler} 的约定。
+ */
 public class LazyTargetInvocationHandler implements InvocationHandler {
+    /** 在 {@link #invoke} 中通过 {@code getTarget} 访问的 {@code LazyTargetSource}。 */
     private final LazyTargetSource lazyTargetSource;
+
+    /** 目标。 */
     private volatile Object target;
 
+    /**
+     * 构造时保存{@code lazyTargetSource}。
+     */
     public LazyTargetInvocationHandler(LazyTargetSource lazyTargetSource) {
         this.lazyTargetSource = lazyTargetSource;
     }
 
+    /**
+     * 通过 {@code method} 委托执行调用。
+     *
+     * @param proxy 代理对象
+     * @param method 方法
+     * @param args 实参数组
+     */
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         String methodName = method.getName();

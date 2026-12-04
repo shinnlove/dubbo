@@ -26,8 +26,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.DubboMethodMatch} 的测试。
+ * 可从 {@code nameMatch} 查看测试输入和断言。
+ */
 class DubboMethodMatchTest {
 
+    /**
+     * 本用例执行 {@code dubboMethodMatch.isMatch}。
+     * 同时涉及 {@code nameStringMatch.setExact}。
+     */
     @Test
     void nameMatch() {
         DubboMethodMatch dubboMethodMatch = new DubboMethodMatch();
@@ -41,6 +49,10 @@ class DubboMethodMatchTest {
                 dubboMethodMatch.isMatch(new RpcInvocation(null, "sayHello", "", "", new Class[] {}, new Object[] {})));
     }
 
+    /**
+     * 本用例执行 {@code dubboMethodMatch.isMatch}。
+     * 同时涉及 {@code dubboMethodMatch.setArgc}。
+     */
     @Test
     void argcMatch() {
         DubboMethodMatch dubboMethodMatch = new DubboMethodMatch();
@@ -52,6 +64,9 @@ class DubboMethodMatchTest {
                 new RpcInvocation(null, "sayHello", "", "", new Class[] {}, new Object[] {"1"})));
     }
 
+    /**
+     * 本用例执行 {@code dubboMethodMatch.isMatch}。同时涉及 {@code first.setExact}。
+     */
     @Test
     void argpMatch() {
         DubboMethodMatch dubboMethodMatch = new DubboMethodMatch();
@@ -77,6 +92,10 @@ class DubboMethodMatchTest {
                 dubboMethodMatch.isMatch(new RpcInvocation(null, "sayHello", "", "", new Class[] {}, new Object[] {})));
     }
 
+    /**
+     * 本用例执行 {@code dubboMethodArg2.setBool_value}。
+     * 同时涉及 {@code dubboMethodArg0.setIndex}。
+     */
     @Test
     void parametersMatch() {
 

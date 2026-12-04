@@ -27,13 +27,23 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.common.utils.AtomicPositiveInteger} 的测试。
+ * 可从 {@code testGet} 查看测试输入和断言。
+ */
 class AtomicPositiveIntegerTest {
+    /** 测试中创建并持有的 {@code AtomicPositiveInteger} 实例。 */
     private AtomicPositiveInteger i1 = new AtomicPositiveInteger();
 
+    /** 测试中创建并持有的 {@code AtomicPositiveInteger} 实例。 */
     private AtomicPositiveInteger i2 = new AtomicPositiveInteger(127);
 
+    /** 测试中创建并持有的 {@code AtomicPositiveInteger} 实例。 */
     private AtomicPositiveInteger i3 = new AtomicPositiveInteger(Integer.MAX_VALUE);
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code Integer.MAX_VALUE}。
+     */
     @Test
     void testGet() {
         assertEquals(0, i1.get());
@@ -41,6 +51,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(Integer.MAX_VALUE, i3.get());
     }
 
+    /**
+     * 核对 {@code i1.get()} 的结果，预期为 {@code 100}。
+     */
     @Test
     void testSet() {
         i1.set(100);
@@ -54,6 +67,9 @@ class AtomicPositiveIntegerTest {
         }
     }
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testGetAndIncrement() {
         int get = i1.getAndIncrement();
@@ -69,6 +85,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(0, i3.get());
     }
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code Integer.MAX_VALUE - 1}。
+     */
     @Test
     void testGetAndDecrement() {
         int get = i1.getAndDecrement();
@@ -84,6 +103,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(Integer.MAX_VALUE - 1, i3.get());
     }
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testIncrementAndGet() {
         int get = i1.incrementAndGet();
@@ -99,6 +121,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(0, i3.get());
     }
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code Integer.MAX_VALUE - 1}。
+     */
     @Test
     void testDecrementAndGet() {
         int get = i1.decrementAndGet();
@@ -114,6 +139,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(Integer.MAX_VALUE - 1, i3.get());
     }
 
+    /**
+     * 核对 {@code i1.get()} 的结果，预期为 {@code 100}。
+     */
     @Test
     void testGetAndSet() {
         int get = i1.getAndSet(100);
@@ -127,6 +155,9 @@ class AtomicPositiveIntegerTest {
         }
     }
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testGetAndAnd() {
         int get = i1.getAndAdd(3);
@@ -142,6 +173,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(2, i3.get());
     }
 
+    /**
+     * 核对 {@code i3.get()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testAddAndGet() {
         int get = i1.addAndGet(3);
@@ -157,6 +191,9 @@ class AtomicPositiveIntegerTest {
         assertEquals(2, i3.get());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testCompareAndSet1() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -164,12 +201,18 @@ class AtomicPositiveIntegerTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code i1.get}。同时涉及 {@code i1.compareAndSet}。
+     */
     @Test
     void testCompareAndSet2() {
         assertThat(i1.compareAndSet(i1.get(), 2), is(true));
         assertThat(i1.get(), is(2));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testWeakCompareAndSet1() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -177,12 +220,18 @@ class AtomicPositiveIntegerTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code i1.get}。同时涉及 {@code i1.weakCompareAndSet}。
+     */
     @Test
     void testWeakCompareAndSet2() {
         assertThat(i1.weakCompareAndSet(i1.get(), 2), is(true));
         assertThat(i1.get(), is(2));
     }
 
+    /**
+     * 本用例执行 {@code i.toString}。同时涉及 {@code i1.get}。
+     */
     @Test
     void testValues() {
         Integer i = i1.get();
@@ -195,6 +244,9 @@ class AtomicPositiveIntegerTest {
         assertThat(i1.toString(), equalTo(i.toString()));
     }
 
+    /**
+     * 核对 {@code new AtomicPositiveInteger(1)} 的结果，预期为 {@code new AtomicPositiveInteger(1)}。
+     */
     @Test
     void testEquals() {
         assertEquals(new AtomicPositiveInteger(), new AtomicPositiveInteger());

@@ -18,9 +18,14 @@ package com.alibaba.dubbo.rpc.cluster;
 
 import org.apache.dubbo.common.URL;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.Configurator}。
+ */
 @Deprecated
 public interface Configurator extends org.apache.dubbo.rpc.cluster.Configurator {
     /**
+     * 读取URL。
+     *
      * Get the configurator url.
      *
      * @return configurator url.
@@ -28,6 +33,8 @@ public interface Configurator extends org.apache.dubbo.rpc.cluster.Configurator 
     com.alibaba.dubbo.common.URL getUrl();
 
     /**
+     * 实现 {@code configure} 时以URL为输入，返回 {@code com.alibaba.dubbo.common.URL} 类型的结果。
+     *
      * Configure the provider url.
      *
      * @param url - old provider url.
@@ -35,6 +42,12 @@ public interface Configurator extends org.apache.dubbo.rpc.cluster.Configurator 
      */
     com.alibaba.dubbo.common.URL configure(com.alibaba.dubbo.common.URL url);
 
+    /**
+     * 结果取自 {@code this.configure(new com.alibaba.dubbo.common.DelegateURL(url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.Configurator#configure
+     */
     @Override
     default URL configure(URL url) {
         return this.configure(new com.alibaba.dubbo.common.DelegateURL(url));

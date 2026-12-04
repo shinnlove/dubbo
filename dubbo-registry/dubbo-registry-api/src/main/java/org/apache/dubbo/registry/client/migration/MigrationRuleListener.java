@@ -58,6 +58,9 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_EMP
 import static org.apache.dubbo.common.constants.RegistryConstants.INIT;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code migration} 登记到 {@link org.apache.dubbo.registry.integration.RegistryProtocolListener}。
+ * 所在模块负责服务发现模式迁移。
+ *
  * Listens to {@MigrationRule} from Config Center.
  * <p>
  * - Migration rule is of consumer application scope.
@@ -69,34 +72,65 @@ import static org.apache.dubbo.common.constants.RegistryConstants.INIT;
  */
 @Activate
 public class MigrationRuleListener implements RegistryProtocolListener, ConfigurationListener {
+    /** 记录 MigrationRuleListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(MigrationRuleListener.class);
+
+    /** 字符串常量，取值为 {@code "DUBBO_SERVICEDISCOVERY_MIGRATION"}。 */
     private static final String DUBBO_SERVICEDISCOVERY_MIGRATION = "DUBBO_SERVICEDISCOVERY_MIGRATION";
+
+    /** 参数键，取值为 {@code "dubbo.application.migration.delay"}。 */
     private static final String MIGRATION_DELAY_KEY = "dubbo.application.migration.delay";
+
     private static final int MIGRATION_DEFAULT_DELAY_TIME = 60000;
+
+    /** 规则键。 */
     private String ruleKey;
 
+    /** {@code handlers}的索引，映射类型为 {@code ConcurrentMap<MigrationInvoker<?>, MigrationRuleHandler<?>>}。 */
     protected final ConcurrentMap<MigrationInvoker<?>, MigrationRuleHandler<?>> handlers = new ConcurrentHashMap<>();
+
+    /** 规则队列。 */
     protected final LinkedBlockingQueue<String> ruleQueue = new LinkedBlockingQueue<>();
 
+    /** 由 {@link #process} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean executorSubmit = new AtomicBoolean(false);
+
+    /** 在 {@link #process} 中通过 {@code submit} 访问的 {@code ExecutorService}。 */
     private final ExecutorService ruleManageExecutor =
             Executors.newFixedThreadPool(1, new NamedThreadFactory("Dubbo-Migration-Listener"));
 
+    /** 由 {@link #onDestroy} 取消任务的定时调度异步结果。 */
     protected ScheduledFuture<?> localRuleMigrationFuture;
+
+    /** 由 {@link #onDestroy} 取消任务的异步结果。 */
     protected Future<?> ruleMigrationFuture;
 
+    /** 配置。 */
     private DynamicConfiguration configuration;
 
+    /** 原始内容规则。由 {@link #setRawRule} 更新的状态。 */
     private volatile String rawRule;
+
+    /** 规则。由 {@link #setRawRule} 更新，{@link #getRule} 读取。 */
     private volatile MigrationRule rule;
+
+    /** 模块作用域模型。 */
     private final ModuleModel moduleModel;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public MigrationRuleListener(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;
         init();
     }
 
+    /**
+     * 其中设置原始内容规则的步骤交给 {@link #setRawRule}。
+     */
     private void init() {
         this.ruleKey = moduleModel.getApplicationModel().getApplicationName() + ".migration";
         this.configuration =
@@ -142,6 +176,11 @@ public class MigrationRuleListener implements RegistryProtocolListener, Configur
         }
     }
 
+    /**
+     * 读取延迟。{@code StringUtils.isEmpty(delayStr)} 成立时返回 {@code delay}。
+     *
+     * @return 延迟
+     */
     private int getDelay() {
         int delay = MIGRATION_DEFAULT_DELAY_TIME;
         String delayStr = ConfigurationUtils.getProperty(moduleModel, MIGRATION_DELAY_KEY);
@@ -157,6 +196,12 @@ public class MigrationRuleListener implements RegistryProtocolListener, Configur
         return delay;
     }
 
+    /**
+     * 通过 {@code ruleQueue} 记录键值映射。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.config.configcenter.ConfigurationListener#process
+     */
     @Override
     public synchronized void process(ConfigChangedEvent event) {
         String rawRule = event.getContent();
@@ -251,11 +296,21 @@ public class MigrationRuleListener implements RegistryProtocolListener, Configur
         }
     }
 
+    /**
+     * 设置原始内容规则。其中解析规则的步骤交给 {@link #parseRule}。
+     *
+     * @param rawRule 原始内容规则
+     */
     public void setRawRule(String rawRule) {
         this.rawRule = rawRule;
         this.rule = parseRule(this.rawRule);
     }
 
+    /**
+     * 解析规则。相关处理委托给 {@code MigrationRule.getInitRule}。
+     *
+     * @param rawRule 原始内容规则
+     */
     private MigrationRule parseRule(String rawRule) {
         MigrationRule tmpRule = rule == null ? MigrationRule.getInitRule() : rule;
         if (INIT.equals(rawRule)) {
@@ -270,9 +325,25 @@ public class MigrationRuleListener implements RegistryProtocolListener, Configur
         return tmpRule;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param registryProtocol 注册中心协议
+     * @param exporter 导出句柄
+     * @see org.apache.dubbo.registry.integration.RegistryProtocolListener#onExport
+     */
     @Override
     public void onExport(RegistryProtocol registryProtocol, Exporter<?> exporter) {}
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param registryProtocol 注册中心协议
+     * @param invoker 调用器
+     * @param consumerUrl 消费者URL
+     * @param registryURL 注册中心URL
+     * @see org.apache.dubbo.registry.integration.RegistryProtocolListener#onRefer
+     */
     @Override
     public void onRefer(
             RegistryProtocol registryProtocol, ClusterInvoker<?> invoker, URL consumerUrl, URL registryURL) {
@@ -285,6 +356,11 @@ public class MigrationRuleListener implements RegistryProtocolListener, Configur
         migrationRuleHandler.doMigrate(rule);
     }
 
+    /**
+     * 相关处理委托给 {@code configuration.removeListener}。
+     *
+     * @see org.apache.dubbo.registry.integration.RegistryProtocolListener#onDestroy
+     */
     @Override
     public void onDestroy() {
         if (configuration != null) {
@@ -300,14 +376,25 @@ public class MigrationRuleListener implements RegistryProtocolListener, Configur
         ruleQueue.clear();
     }
 
+    /**
+     * 返回字段 {@code handlers}。
+     */
     public Map<MigrationInvoker<?>, MigrationRuleHandler<?>> getHandlers() {
         return handlers;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code handlers.remove(migrationInvoker)}。
+     */
     protected void removeMigrationInvoker(MigrationInvoker<?> migrationInvoker) {
         handlers.remove(migrationInvoker);
     }
 
+    /**
+     * 读取规则。
+     *
+     * @return 规则
+     */
     public MigrationRule getRule() {
         return rule;
     }

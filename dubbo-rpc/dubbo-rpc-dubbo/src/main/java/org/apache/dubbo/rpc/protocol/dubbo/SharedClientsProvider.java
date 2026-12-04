@@ -26,13 +26,30 @@ import java.util.Objects;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_ERROR_CLOSE_CLIENT;
 
+/**
+ * 经典 Dubbo 协议调用中的 {@code SharedClientsProvider}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.dubbo.ClientsProvider} 的约定。
+ */
 public class SharedClientsProvider implements ClientsProvider {
+    /** 记录 SharedClientsProvider 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(SharedClientsProvider.class);
+
+    /** Dubbo协议。 */
     private final DubboProtocol dubboProtocol;
+
+    /** 地址键。 */
     private final String addressKey;
+
+    /** 保存 {@link #getClients} 返回的值。 */
     private final List<ReferenceCountExchangeClient> clients;
 
+    /**
+     * 构造时保存Dubbo协议、地址键、{@code clients}。
+     *
+     * @param dubboProtocol Dubbo协议
+     * @param addressKey 地址键
+     */
     public SharedClientsProvider(
             DubboProtocol dubboProtocol, String addressKey, List<ReferenceCountExchangeClient> clients) {
         this.dubboProtocol = dubboProtocol;
@@ -40,11 +57,21 @@ public class SharedClientsProvider implements ClientsProvider {
         this.clients = clients;
     }
 
+    /**
+     * 返回字段 {@code clients}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.dubbo.ClientsProvider#getClients
+     */
     @Override
     public List<ReferenceCountExchangeClient> getClients() {
         return clients;
     }
 
+    /**
+     * 内部调用 {@link #checkClientCanUse}。
+     *
+     * @return 条件是否成立
+     */
     public synchronized boolean increaseCount() {
         if (checkClientCanUse(clients)) {
             batchClientRefIncr(clients);
@@ -53,6 +80,12 @@ public class SharedClientsProvider implements ClientsProvider {
         return false;
     }
 
+    /**
+     * 内部调用 {@link #checkClientCanUse}。
+     *
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.rpc.protocol.dubbo.ClientsProvider#close
+     */
     @Override
     public synchronized void close(int timeout) {
         for (ReferenceCountExchangeClient client : clients) {
@@ -67,6 +100,9 @@ public class SharedClientsProvider implements ClientsProvider {
         }
     }
 
+    /**
+     * 其中关闭服务引用数量交换客户端的步骤交给 {@link #closeReferenceCountExchangeClient}。
+     */
     public synchronized void forceClose() {
         for (ReferenceCountExchangeClient client : clients) {
             closeReferenceCountExchangeClient(client);
@@ -74,6 +110,9 @@ public class SharedClientsProvider implements ClientsProvider {
     }
 
     /**
+     * {@code CollectionUtils.isEmpty(referenceCountExchangeClients)} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code referenceCountExchangeClients.stream}。
+     *
      * Check if the client list is all available
      *
      * @param referenceCountExchangeClients
@@ -92,6 +131,9 @@ public class SharedClientsProvider implements ClientsProvider {
     }
 
     /**
+     * {@code CollectionUtils.isEmpty(referenceCountExchangeClients)} 成立时直接结束处理。
+     * 相关处理委托给 {@code referenceCountExchangeClients.stream}。
+     *
      * Increase the reference Count if we create new invoker shares same connection, the connection will be closed without any reference.
      *
      * @param referenceCountExchangeClients
@@ -106,6 +148,8 @@ public class SharedClientsProvider implements ClientsProvider {
     }
 
     /**
+     * 关闭服务引用数量交换客户端。客户端为空时直接结束处理。
+     *
      * close ReferenceCountExchangeClient
      *
      * @param client

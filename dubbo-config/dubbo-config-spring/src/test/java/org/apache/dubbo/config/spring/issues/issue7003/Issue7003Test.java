@@ -39,6 +39,8 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Component;
 
 /**
+ * {@code Issue7003} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  *
  * Multiple duplicate Dubbo Reference annotations with the same attribute generate only one instance.
  * The test-case for https://github.com/apache/dubbo/issues/7003
@@ -49,6 +51,9 @@ import org.springframework.stereotype.Component;
 @PropertySource("classpath:/META-INF/issues/issue7003/config.properties")
 class Issue7003Test {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
@@ -57,12 +62,18 @@ class Issue7003Test {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBeansOfType}。
+     */
     @Test
     void test() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(Issue7003Test.class);

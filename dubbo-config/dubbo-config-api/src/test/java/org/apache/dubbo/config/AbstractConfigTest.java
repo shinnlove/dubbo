@@ -49,18 +49,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.config.AbstractConfig} 的测试。
+ * 可从 {@code testValidateProtocolConfig} 查看测试输入和断言。
+ */
 class AbstractConfigTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void beforeEach() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.validateProtocolConfig}。
+     * 同时涉及 {@code protocolConfig.setCodec}。
+     */
     @Test
     void testValidateProtocolConfig() {
         ProtocolConfig protocolConfig = new ProtocolConfig();
@@ -70,6 +84,10 @@ class AbstractConfigTest {
         ConfigValidationUtils.validateProtocolConfig(protocolConfig);
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.validateProtocolConfig}。
+     * 同时涉及 {@code protocolConfig.setCodec}。
+     */
     @Test
     void testValidateProtocolConfigSerialization() {
         ProtocolConfig protocolConfig = new ProtocolConfig();
@@ -95,6 +113,9 @@ class AbstractConfigTest {
         });
     }
 
+    /**
+     * 验证 {@code parameters.containsKey("prefix.secret")} 为假。
+     */
     @Test
     void testAppendParameters1() {
         Map<String, String> parameters = new HashMap<String, String>();
@@ -108,6 +129,9 @@ class AbstractConfigTest {
         Assertions.assertFalse(parameters.containsKey("prefix.secret"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testAppendParameters2() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -116,6 +140,9 @@ class AbstractConfigTest {
         });
     }
 
+    /**
+     * 验证 {@code parameters.isEmpty()} 为真。
+     */
     @Test
     void testAppendParameters3() {
         Map<String, String> parameters = new HashMap<String, String>();
@@ -123,6 +150,9 @@ class AbstractConfigTest {
         assertTrue(parameters.isEmpty());
     }
 
+    /**
+     * 核对 {@code parameters.get("age")} 的结果，预期为 {@code "30"}。
+     */
     @Test
     void testAppendParameters4() {
         Map<String, String> parameters = new HashMap<String, String>();
@@ -134,6 +164,9 @@ class AbstractConfigTest {
         Assertions.assertEquals("30", parameters.get("age"));
     }
 
+    /**
+     * 验证 {@code attributes.containsKey("detail-address")} 为真。
+     */
     @Test
     void testAppendAttributes1() {
         ParameterConfig config = new ParameterConfig(1, "hello/world", 30, "password", "BEIJING");
@@ -155,6 +188,9 @@ class AbstractConfigTest {
         Assertions.assertTrue(attributes.containsKey("detail-address")); // detailAddress -> detail-address
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void checkExtension() {
         Assertions.assertThrows(
@@ -163,6 +199,9 @@ class AbstractConfigTest {
                         ApplicationModel.defaultModel(), Greeting.class, "hello", "world"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void checkMultiExtension1() {
         Assertions.assertThrows(
@@ -171,6 +210,10 @@ class AbstractConfigTest {
                         ApplicationModel.defaultModel(), Greeting.class, "hello", "default,world"));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationModel.defaultModel}。
+     * 同时涉及 {@code ConfigValidationUtils.checkMultiExtension}。
+     */
     @Test
     void checkMultiExtension2() {
         try {
@@ -181,6 +224,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void checkMultiExtension3() {
         Assertions.assertThrows(
@@ -189,6 +235,10 @@ class AbstractConfigTest {
                         ApplicationModel.defaultModel(), Greeting.class, "hello", "default ,     world"));
     }
 
+    /**
+     * 本用例执行 {@code ApplicationModel.defaultModel}。
+     * 同时涉及 {@code ConfigValidationUtils.checkMultiExtension}。
+     */
     @Test
     void checkMultiExtension4() {
         try {
@@ -226,6 +276,9 @@ class AbstractConfigTest {
         Assertions.assertDoesNotThrow(() -> ConfigValidationUtils.checkName("hello", "world%"));
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.checkNameHasSymbol}。
+     */
     @Test
     void checkNameHasSymbol() {
         try {
@@ -236,6 +289,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.checkKey}。
+     */
     @Test
     void checkKey() {
         try {
@@ -245,6 +301,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.checkMultiName}。
+     */
     @Test
     void checkMultiName() {
         try {
@@ -254,6 +313,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.checkPathName}。
+     */
     @Test
     void checkPathName() {
         try {
@@ -263,6 +325,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.checkMethodName}。
+     */
     @Test
     void checkMethodName() {
         try {
@@ -279,6 +344,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.checkParameterName}。
+     */
     @Test
     void checkParameterName() {
         Map<String, String> parameters = Collections.singletonMap("hello", ":*,/-._0123abcdABCD");
@@ -289,6 +357,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 核对 {@code annotationConfig.getParameters().get("k2")} 的结果，预期为 {@code "v2"}。
+     */
     @Test
     @Config(
             interfaceClass = Greeting.class,
@@ -309,6 +380,10 @@ class AbstractConfigTest {
         assertThat(annotationConfig.toString(), Matchers.containsString("listener=\"l1, l2\" "));
     }
 
+    /**
+     * 本用例执行 {@code overrideConfig.getKey2}。
+     * 同时涉及 {@code overrideConfig.setAddress}。
+     */
     @Test
     void testRefreshAll() {
         try {
@@ -348,6 +423,10 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ApplicationModel.defaultModel}。
+     * 同时涉及 {@code overrideConfig.setAddress}。
+     */
     @Test
     void testRefreshSystem() {
         try {
@@ -372,6 +451,10 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code overrideConfig.getKey2}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testRefreshProperties() throws Exception {
         try {
@@ -400,6 +483,10 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code overrideConfig.getKey2}。
+     * 同时涉及 {@code overrideConfig.setAddress}。
+     */
     @Test
     void testRefreshExternal() {
         try {
@@ -435,6 +522,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code overrideConfig.getKey2}。同时涉及 {@code overrideConfig.setId}。
+     */
     @Test
     void testRefreshById() {
         try {
@@ -467,6 +557,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code SysProps.setProperty}。同时涉及 {@code parameters.put}。
+     */
     @Test
     void testRefreshParameters() {
         try {
@@ -499,6 +592,10 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ApplicationModel.defaultModel}。
+     * 同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testRefreshParametersWithAttribute() {
         try {
@@ -511,6 +608,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testRefreshParametersWithOverrideConfigMode() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -572,6 +672,10 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code overrideConfig.getNotConflictKey2}。
+     * 同时涉及 {@code overrideConfig.setNotConflictKey}。
+     */
     @Test
     void testOnlyPrefixedKeyTakeEffect() {
         try {
@@ -593,6 +697,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 核对 {@code prefixMetadata.get("dubbo.override.exclude")} 的结果，预期为 {@code "override-config"}。
+     */
     @Test
     void tetMetaData() {
         OverrideConfig overrideConfig = new OverrideConfig();
@@ -619,6 +726,9 @@ class AbstractConfigTest {
         Assertions.assertEquals("override-config", prefixMetadata.get("dubbo.override.exclude"));
     }
 
+    /**
+     * 验证{@code protocol2} 与 {@code protocol1} 取值不同。
+     */
     @Test
     void testEquals() {
         ApplicationConfig application1 = new ApplicationConfig();
@@ -639,6 +749,9 @@ class AbstractConfigTest {
         Assertions.assertNotEquals(protocol1, protocol2);
     }
 
+    /**
+     * 验证{@code shanghai} 与 {@code hangzhou} 取值不同。
+     */
     @Test
     void testRegistryConfigEquals() {
         RegistryConfig hangzhou = new RegistryConfig();
@@ -660,134 +773,282 @@ class AbstractConfigTest {
     @Retention(RetentionPolicy.RUNTIME)
     @Target({ElementType.ANNOTATION_TYPE})
     public @interface ConfigField {
+        /**
+         * 测试服务的 {@code value} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String value() default "";
     }
 
+    /**
+     * 供Dubbo 配置测试使用的 {@code Config}。可从 {@code interfaceClass} 访问这个对象。
+     */
     @Retention(RetentionPolicy.RUNTIME)
     @Target({ElementType.FIELD, ElementType.METHOD, ElementType.ANNOTATION_TYPE})
     public @interface Config {
+        /**
+         * 测试服务的 {@code interfaceClass} 契约。调用方接收 {@code Class<?>} 类型的结果。
+         *
+         * @return 对应的 Java 类型
+         */
         Class<?> interfaceClass() default void.class;
 
+        /**
+         * 测试服务的 {@code interfaceName} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String interfaceName() default "";
 
+        /**
+         * 测试服务的 {@code filter} 契约。调用方接收 {@code String[]} 类型的结果。
+         */
         String[] filter() default {};
 
+        /**
+         * 测试服务的 {@code listener} 契约。调用方接收 {@code String[]} 类型的结果。
+         */
         String[] listener() default {};
 
+        /**
+         * 测试服务的 {@code parameters} 契约。调用方接收 {@code String[]} 类型的结果。
+         */
         String[] parameters() default {};
 
+        /**
+         * 测试服务的 {@code configFields} 契约。调用方接收 {@code ConfigField[]} 类型的结果。
+         */
         ConfigField[] configFields() default {};
 
+        /**
+         * 测试服务的 {@code configField} 契约。调用方接收 {@code ConfigField} 类型的结果。
+         */
         ConfigField configField() default @ConfigField;
     }
 
+    /**
+     * 测试使用的 {@code OverrideConfig}，以 {@link org.apache.dubbo.config.AbstractConfig} 作为协作契约。
+     */
     private static class OverrideConfig extends AbstractConfig {
+        /** 由 {@link #setAddress} 更新，{@link #getAddress} 读取。 */
         public String address;
+
+        /** 由 {@link #setProtocol} 更新，{@link #getProtocol} 读取。 */
         public String protocol;
+
+        /** 由 {@link #setExclude} 更新，{@link #getExclude} 读取。 */
         public String exclude;
+
+        /** 由 {@link #setKey} 更新，{@link #getKey} 读取。 */
         public String key;
+
+        /** 由 {@link #setKey2} 更新，{@link #getKey2} 读取。 */
         public String key2;
+
+        /** 由 {@link #setEscape} 更新，{@link #getEscape} 读取。 */
         public String escape;
+
+        /** 由 {@link #setNotConflictKey} 更新，{@link #getNotConflictKey} 读取。 */
         public String notConflictKey;
+
+        /** 由 {@link #setNotConflictKey2} 更新，{@link #getNotConflictKey2} 读取。 */
         public String notConflictKey2;
+
+        /** 由 {@link #setParameters} 更新，{@link #getParameters} 读取。 */
         protected Map<String, String> parameters;
 
         public OverrideConfig() {}
 
+        /**
+         * 将 {@code scopeModel} 传给父类构造器。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         public OverrideConfig(ScopeModel scopeModel) {
             super(scopeModel);
         }
 
+        /**
+         * 读取地址。
+         *
+         * @return 地址
+         */
         public String getAddress() {
             return address;
         }
 
+        /**
+         * 设置地址。
+         *
+         * @param address 地址
+         */
         public void setAddress(String address) {
             this.address = address;
         }
 
+        /**
+         * 读取协议。
+         *
+         * @return 协议
+         */
         public String getProtocol() {
             return protocol;
         }
 
+        /**
+         * 设置协议。
+         *
+         * @param protocol 协议
+         */
         public void setProtocol(String protocol) {
             this.protocol = protocol;
         }
 
+        /**
+         * 返回字段 {@code exclude}。
+         */
         @Parameter(excluded = true)
         public String getExclude() {
             return exclude;
         }
 
+        /**
+         * 将 {@code exclude} 保存到字段 {@code exclude}。
+         */
         public void setExclude(String exclude) {
             this.exclude = exclude;
         }
 
+        /**
+         * 读取键。
+         *
+         * @return 键
+         */
         @Parameter(key = "key1")
         public String getKey() {
             return key;
         }
 
+        /**
+         * 设置键。
+         *
+         * @param key 键
+         */
         public void setKey(String key) {
             this.key = key;
         }
 
+        /**
+         * 返回字段 {@code key2}。
+         */
         @Parameter(key = "mykey")
         public String getKey2() {
             return key2;
         }
 
+        /**
+         * 将 {@code key2} 保存到字段 {@code key2}。
+         */
         public void setKey2(String key2) {
             this.key2 = key2;
         }
 
+        /**
+         * 返回字段 {@code escape}。
+         */
         @Parameter(escaped = true)
         public String getEscape() {
             return escape;
         }
 
+        /**
+         * 将 {@code escape} 保存到字段 {@code escape}。
+         */
         public void setEscape(String escape) {
             this.escape = escape;
         }
 
+        /**
+         * 返回字段 {@code notConflictKey}。
+         */
         public String getNotConflictKey() {
             return notConflictKey;
         }
 
+        /**
+         * 将 {@code notConflictKey} 保存到字段 {@code notConflictKey}。
+         */
         public void setNotConflictKey(String notConflictKey) {
             this.notConflictKey = notConflictKey;
         }
 
+        /**
+         * 返回字段 {@code notConflictKey2}。
+         */
         public String getNotConflictKey2() {
             return notConflictKey2;
         }
 
+        /**
+         * 将 {@code notConflictKey2} 保存到字段 {@code notConflictKey2}。
+         */
         public void setNotConflictKey2(String notConflictKey2) {
             this.notConflictKey2 = notConflictKey2;
         }
 
+        /**
+         * 读取参数集合。
+         *
+         * @return 参数集合
+         */
         public Map<String, String> getParameters() {
             return parameters;
         }
 
+        /**
+         * 设置参数集合。
+         *
+         * @param parameters 参数集合
+         */
         public void setParameters(Map<String, String> parameters) {
             this.parameters = parameters;
         }
     }
 
+    /**
+     * 供Dubbo 配置测试使用的 {@code ParameterConfig}。可从 {@code getDetailAddress} 访问这个对象。
+     */
     private static class ParameterConfig {
+        /** 由 {@link #setNumber} 更新，{@link #getNumber} 读取。 */
         private int number;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
+
+        /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
         private int age;
+
+        /** 由 {@link #setSecret} 更新，{@link #getSecret} 读取。 */
         private String secret;
+
+        /** 由 {@link #setDetailAddress} 更新，{@link #getDetailAddress} 读取。 */
         private String detailAddress;
 
         ParameterConfig() {}
 
+        /**
+         * 沿用本类的构造流程，以 {@code number, name, age, secret, ""} 作为委托参数。
+         *
+         * @param number 数值
+         * @param name 名称
+         */
         ParameterConfig(int number, String name, int age, String secret) {
             this(number, name, age, secret, "");
         }
 
+        /**
+         * 构造时保存数值、名称、{@code age}。
+         *
+         * @param number 数值
+         * @param name 名称
+         */
         ParameterConfig(int number, String name, int age, String secret, String detailAddress) {
             this.number = number;
             this.name = name;
@@ -796,49 +1057,92 @@ class AbstractConfigTest {
             this.detailAddress = detailAddress;
         }
 
+        /**
+         * 返回字段 {@code detailAddress}。
+         */
         public String getDetailAddress() {
             return detailAddress;
         }
 
+        /**
+         * 将 {@code detailAddress} 保存到字段 {@code detailAddress}。
+         */
         public void setDetailAddress(String detailAddress) {
             this.detailAddress = detailAddress;
         }
 
+        /**
+         * 读取数值。
+         *
+         * @return 数值
+         */
         @Parameter(key = "num", append = true)
         public int getNumber() {
             return number;
         }
 
+        /**
+         * 设置数值。
+         *
+         * @param number 数值
+         */
         public void setNumber(int number) {
             this.number = number;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         @Parameter(key = "naming", append = true, escaped = true, required = true)
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 返回字段 {@code age}。
+         */
         public int getAge() {
             return age;
         }
 
+        /**
+         * 将 {@code age} 保存到字段 {@code age}。
+         */
         public void setAge(int age) {
             this.age = age;
         }
 
+        /**
+         * 返回字段 {@code secret}。
+         */
         @Parameter(excluded = true)
         public String getSecret() {
             return secret;
         }
 
+        /**
+         * 将 {@code secret} 保存到字段 {@code secret}。
+         */
         public void setSecret(String secret) {
             this.secret = secret;
         }
 
+        /**
+         * 读取参数集合。通过 {@code map} 记录键值映射。
+         *
+         * @return 参数集合
+         */
         public Map getParameters() {
             Map<String, String> map = new HashMap<String, String>();
             map.put("key.1", "one");
@@ -847,54 +1151,120 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code AnnotationConfig}，以 {@link org.apache.dubbo.config.AbstractConfig} 作为协作契约。
+     */
     private static class AnnotationConfig extends AbstractConfig {
+        /** 由 {@link #setInterface} 更新，{@link #getInterface} 读取。 */
         private Class interfaceClass;
+
+        /** 由 {@link #setFilter} 更新，{@link #getFilter} 读取。 */
         private String filter;
+
+        /** 由 {@link #setListener} 更新，{@link #getListener} 读取。 */
         private String listener;
+
+        /** 由 {@link #setParameters} 更新，{@link #getParameters} 读取。 */
         private Map<String, String> parameters;
+
+        /** 由 {@link #setConfigFields} 更新，{@link #getConfigFields} 读取。 */
         private String[] configFields;
 
+        /**
+         * 读取服务接口类型。
+         *
+         * @return 接口
+         */
         public Class getInterface() {
             return interfaceClass;
         }
 
+        /**
+         * 将 {@code interfaceName} 保存到字段 {@code interfaceClass}。
+         *
+         * @param interfaceName 接口全名
+         */
         public void setInterface(Class interfaceName) {
             this.interfaceClass = interfaceName;
         }
 
+        /**
+         * 读取过滤器。
+         *
+         * @return 过滤器
+         */
         public String getFilter() {
             return filter;
         }
 
+        /**
+         * 设置过滤器。
+         *
+         * @param filter 过滤器
+         */
         public void setFilter(String filter) {
             this.filter = filter;
         }
 
+        /**
+         * 读取监听器。
+         *
+         * @return 监听器
+         */
         public String getListener() {
             return listener;
         }
 
+        /**
+         * 设置监听器。
+         *
+         * @param listener 监听器
+         */
         public void setListener(String listener) {
             this.listener = listener;
         }
 
+        /**
+         * 读取参数集合。
+         *
+         * @return 参数集合
+         */
         public Map<String, String> getParameters() {
             return parameters;
         }
 
+        /**
+         * 设置参数集合。
+         *
+         * @param parameters 参数集合
+         */
         public void setParameters(Map<String, String> parameters) {
             this.parameters = parameters;
         }
 
+        /**
+         * 读取配置字段集合。
+         *
+         * @return 配置字段集合
+         */
         public String[] getConfigFields() {
             return configFields;
         }
 
+        /**
+         * 设置配置字段集合。
+         *
+         * @param configFields 配置字段集合
+         */
         public void setConfigFields(String[] configFields) {
             this.configFields = configFields;
         }
     }
 
+    /**
+     * 本用例执行 {@code configClass.getSimpleName}。
+     * 同时涉及 {@code configClass.getDeclaredConstructor}。
+     */
     @Test
     void testMetaData() throws Exception {
 
@@ -928,6 +1298,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code outerConfig.getB}。同时涉及 {@code external.put}。
+     */
     @Test
     void testRefreshNested() {
         try {
@@ -951,6 +1324,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code outerConfig.getB}。同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testRefreshNestedWithId() {
         try {
@@ -974,6 +1350,9 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code outerConfig.getB}。同时涉及 {@code p.put}。
+     */
     @Test
     void testRefreshNestedBySystemProperties() {
         try {
@@ -998,52 +1377,91 @@ class AbstractConfigTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code OuterConfig}，以 {@link org.apache.dubbo.config.AbstractConfig} 作为协作契约。
+     */
     private static class OuterConfig extends AbstractConfig {
+        /** 由 {@link #setA1} 更新，{@link #getA1} 读取。 */
         private Integer a1;
 
+        /** 由 {@link #setB} 更新，{@link #getB} 读取。 */
         @Nested
         private InnerConfig b;
 
         OuterConfig() {}
 
+        /**
+         * 使用标识 创建 {@code OuterConfig}。
+         *
+         * @param id 标识
+         */
         OuterConfig(String id) {
             this.setId(id);
         }
 
+        /**
+         * 返回字段 {@code a1}。
+         */
         public Integer getA1() {
             return a1;
         }
 
+        /**
+         * 将 {@code a1} 保存到字段 {@code a1}。
+         */
         public void setA1(Integer a1) {
             this.a1 = a1;
         }
 
+        /**
+         * 返回字段 {@code b}。
+         */
         public InnerConfig getB() {
             return b;
         }
 
+        /**
+         * 将 {@code b} 保存到字段 {@code b}。
+         */
         public void setB(InnerConfig b) {
             this.b = b;
         }
     }
 
+    /**
+     * 供Dubbo 配置测试使用的 {@code InnerConfig}。可从 {@code getB1} 访问这个对象。
+     */
     public static class InnerConfig {
+        /** 由 {@link #setB1} 更新，{@link #getB1} 读取。 */
         private Integer b1;
 
+        /** 由 {@link #setB2} 更新，{@link #getB2} 读取。 */
         private Integer b2;
 
+        /**
+         * 返回字段 {@code b1}。
+         */
         public Integer getB1() {
             return b1;
         }
 
+        /**
+         * 将 {@code b1} 保存到字段 {@code b1}。
+         */
         public void setB1(Integer b1) {
             this.b1 = b1;
         }
 
+        /**
+         * 返回字段 {@code b2}。
+         */
         public Integer getB2() {
             return b2;
         }
 
+        /**
+         * 将 {@code b2} 保存到字段 {@code b2}。
+         */
         public void setB2(Integer b2) {
             this.b2 = b2;
         }

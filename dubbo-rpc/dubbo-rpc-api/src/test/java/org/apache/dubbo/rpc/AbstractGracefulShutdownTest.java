@@ -39,16 +39,31 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.rpc.AbstractGracefulShutdown} 的测试。
+ * 可从 {@code testFireChannelEventSingleServer} 查看测试输入和断言。
+ *
  * Unit tests for {@link AbstractGracefulShutdown}.
  */
 class AbstractGracefulShutdownTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private ProtocolServer mockServer1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ProtocolServer mockServer2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockRemotingServer1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockRemotingServer2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private List<ChannelEvent> capturedEvents;
 
+    /**
+     * 执行用例前调用 {@code when}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         mockServer1 = Mockito.mock(ProtocolServer.class);
@@ -63,6 +78,8 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。
+     *
      * Test fireChannelEvent fires event to single server.
      */
     @Test
@@ -75,6 +92,8 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。
+     *
      * Test fireChannelEvent fires event to multiple servers.
      */
     @Test
@@ -88,6 +107,8 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 验证{@code capturedEvent} 与 {@code ReadOnlyEvent.INSTANCE} 引用同一对象。
+     *
      * Test readonly sends ReadOnlyEvent.
      */
     @Test
@@ -105,6 +126,8 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 验证{@code capturedEvent} 与 {@code WriteableEvent.INSTANCE} 引用同一对象。
+     *
      * Test writeable sends WriteableEvent.
      */
     @Test
@@ -122,6 +145,8 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。
+     *
      * Test that exceptions are caught and don't propagate.
      */
     @Test
@@ -137,6 +162,8 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.writeable}。同时涉及 {@code shutdown.readonly}。
+     *
      * Test with empty server list.
      */
     @Test
@@ -149,25 +176,40 @@ class AbstractGracefulShutdownTest {
     }
 
     /**
+     * 测试使用的 {@code TestGracefulShutdown}，以 {@link org.apache.dubbo.rpc.AbstractGracefulShutdown} 作为协作契约。
+     *
      * Test implementation of AbstractGracefulShutdown for testing purposes.
      */
     private static class TestGracefulShutdown extends AbstractGracefulShutdown {
+        /** 保存 {@link #getServers} 返回的值。 */
         private final Collection<ProtocolServer> servers;
 
+        /**
+         * 构造时保存{@code servers}。
+         */
         TestGracefulShutdown(Collection<ProtocolServer> servers) {
             this.servers = servers;
         }
 
+        /**
+         * 返回字段 {@code servers}。
+         */
         @Override
         protected Collection<ProtocolServer> getServers() {
             return servers;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code fireChannelEvent(ReadOnlyEvent.INSTANCE)}。
+         */
         @Override
         public void readonly() {
             fireChannelEvent(ReadOnlyEvent.INSTANCE);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code fireChannelEvent(WriteableEvent.INSTANCE)}。
+         */
         @Override
         public void writeable() {
             fireChannelEvent(WriteableEvent.INSTANCE);

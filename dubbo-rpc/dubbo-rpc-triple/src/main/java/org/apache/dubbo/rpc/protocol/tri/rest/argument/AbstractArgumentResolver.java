@@ -21,16 +21,38 @@ import org.apache.dubbo.remoting.http12.HttpResponse;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.NamedValueMeta;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 
+/**
+ * REST 方法参数解析中的解析器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport} 的约定。
+ */
 public abstract class AbstractArgumentResolver extends NamedValueArgumentResolverSupport implements ArgumentResolver {
 
+    /**
+     * 结果取自 {@code resolve(getNamedValueMeta(parameter), request, response)}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#resolve
+     */
     @Override
     public Object resolve(ParameterMeta parameter, HttpRequest request, HttpResponse response) {
         return resolve(getNamedValueMeta(parameter), request, response);
     }
 
+    /**
+     * 相关处理委托给 {@code cache.computeIfAbsent}。
+     *
+     * @param parameter 参数
+     */
     public final NamedValueMeta getNamedValueMeta(ParameterMeta parameter) {
         return cache.computeIfAbsent(parameter, k -> updateNamedValueMeta(k, createNamedValueMeta(k)));
     }
 
+    /**
+     * 实现 {@code createNamedValueMeta} 时以参数为输入，返回 {@code NamedValueMeta} 类型的结果。
+     *
+     * @param parameter 参数
+     */
     protected abstract NamedValueMeta createNamedValueMeta(ParameterMeta parameter);
 }

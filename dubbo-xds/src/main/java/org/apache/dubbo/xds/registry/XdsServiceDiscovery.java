@@ -65,28 +65,72 @@ import static org.apache.dubbo.common.constants.CommonConstants.REGISTRY_LOCAL_F
 import static org.apache.dubbo.common.constants.RegistryConstants.PROVIDED_BY;
 import static org.apache.dubbo.common.constants.RegistryConstants.PROVIDER_PORT;
 
-/** Workload addresses come from xDS; each instance supplies its own revision-free metadata. */
+/**
+ * 服务注册与发现中的 {@code XdsServiceDiscovery}。
+ * 承接 {@link org.apache.dubbo.registry.client.AbstractServiceDiscovery} 的约定。
+ * 主要处理入口为 {@code loadBootstrap}。
+ *
+ * Workload addresses come from xDS; each instance supplies its own revision-free metadata.
+ */
 public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
+    /** 启动。 */
     private final BootstrapInfo bootstrap;
+
+    /** 运行时。 */
     private final XdsRuntimePool.Lease runtime;
+
+    /** 由 {@link #doDestroy} 关闭的{@code AutoCloseable}。 */
     private final AutoCloseable certificateWatch;
+
+    /** 状态。 */
     private final ScheduledExecutorService state;
+
+    /** 在 {@link #fetch} 中通过 {@code submit} 访问的 {@code ThreadPoolExecutor}。 */
     private final ThreadPoolExecutor workers;
+
     private final MetadataFetcher metadataFetcher;
+
+    /** {@code bindings}的索引，映射类型为 {@code Map<String, Binding>}。 */
     private final Map<String, Binding> bindings = new ConcurrentHashMap<>();
+
     private final long ttlMillis;
+
+    /** 刷新毫秒。 */
     private final long refreshMillis;
+
+    /** 最大值端点集合。 */
     private final int maxEndpoints;
+
+    /** 由 {@link #getDiscardedMetadataResults} 查询的{@code AtomicLong}。 */
     private final AtomicLong discardedMetadataResults = new AtomicLong();
 
+    /**
+     * 沿用本类的构造流程，以 {@code applicationModel, registryURL, null} 作为委托参数。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public XdsServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         this(applicationModel, registryURL, null);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code applicationModel, registryURL, metadataFetcher, loadBootstrap(registryURL)} 作为委托参数。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     XdsServiceDiscovery(ApplicationModel applicationModel, URL registryURL, MetadataFetcher metadataFetcher) {
         this(applicationModel, registryURL, metadataFetcher, loadBootstrap(registryURL));
     }
 
+    /**
+     * 构造时保存启动。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     * @param bootstrap 启动
+     */
     private XdsServiceDiscovery(
             ApplicationModel applicationModel,
             URL registryURL,
@@ -126,6 +170,12 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
                 }));
     }
 
+    /**
+     * 相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private static URL checkedRegistryURL(URL url) {
         long ttl = url.getParameter("xds.metadata.ttl", 60_000L);
         long refresh = url.getParameter("xds.metadata.refresh", 30_000L);
@@ -137,6 +187,11 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return url.addParameter(REGISTRY_LOCAL_FILE_CACHE_ENABLED, "false");
     }
 
+    /**
+     * 加载启动。内部调用 {@link #checkedRegistryURL}。
+     *
+     * @param registryURL 注册中心URL
+     */
     private static BootstrapInfo loadBootstrap(URL registryURL) {
         checkedRegistryURL(registryURL);
         try {
@@ -153,12 +208,25 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code thread.setDaemon}。
+     *
+     * @param task 任务
+     * @param name 名称
+     */
     private static Thread daemon(Runnable task, String name) {
         Thread thread = new Thread(task, name);
         thread.setDaemon(true);
         return thread;
     }
 
+    /**
+     * {@code services == null || services.trim().isEmpty()} 成立时抛出 {@code IllegalArgumentException}。
+     * 通过 {@code targets} 追加条目。
+     *
+     * @param reference 服务引用
+     * @return 本次操作得到的 URL
+     */
     URL referenceTargets(URL reference) {
         String services = reference.getParameter(PROVIDED_BY);
         if (services == null || services.trim().isEmpty()) {
@@ -189,10 +257,22 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return reference.addParameter(PROVIDED_BY, String.join(",", targets)).addParameter("protocol", protocol);
     }
 
+    /**
+     * 绑定服务引用。结果取自 {@code bindReference(reference, null)}。
+     *
+     * @param reference 服务引用
+     * @return 本次操作得到的 URL
+     */
     URL bindReference(URL reference) {
         return bindReference(reference, null);
     }
 
+    /**
+     * 绑定服务引用。内部调用 {@link #referenceTargets}。
+     *
+     * @param reference 服务引用
+     * @return 本次操作得到的 URL
+     */
     synchronized URL bindReference(URL reference, NotifyListener owner) {
         URL transformed = referenceTargets(reference);
         MetadataEntryConfig config = new MetadataEntryConfig(reference, registryURL);
@@ -215,6 +295,9 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return transformed;
     }
 
+    /**
+     * 内部调用 {@link #execute}。
+     */
     void releaseReference(URL targets, NotifyListener owner) {
         for (String key : targets.getParameter(PROVIDED_BY).split(",")) {
             Binding binding = bindings.get(key);
@@ -225,6 +308,9 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         execute(this::removeUnusedBindings);
     }
 
+    /**
+     * 内部调用 {@link #close}。
+     */
     private void removeUnusedBindings() {
         for (Map.Entry<String, Binding> item : bindings.entrySet()) {
             String key = item.getKey();
@@ -236,6 +322,9 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code runtime.getClient}。
+     */
     private void start(Binding binding) {
         if (binding.graph != null || bindings.get(binding.target.toString()) != binding || isDestroy()) {
             return;
@@ -248,6 +337,12 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
                 error -> binding.lastError = error.getClass().getSimpleName());
     }
 
+    /**
+     * {@code existing}有值时返回 {@code existing}。
+     * 通过 {@code binding.metadataContexts} 记录键值映射。
+     *
+     * @param target 目标
+     */
     private MetadataContext metadataContext(Binding binding, DiscoveryTarget target) {
         MetadataContext existing = binding.metadataContexts.get(target);
         if (existing != null) return existing;
@@ -268,6 +363,13 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return context;
     }
 
+    /**
+     * {@code !cluster.startsWith("outbound|")} 成立时返回 {@code source}。
+     * 相关处理委托给 {@code cluster.startsWith}。
+     *
+     * @param source 来源
+     * @param cluster 集群
+     */
     private static DiscoveryTarget destination(DiscoveryTarget source, String cluster) {
         if (!cluster.startsWith("outbound|")) return source;
         String[] parts = cluster.split("\\|", -1);
@@ -275,6 +377,10 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return new DiscoveryTarget(parts[3], Integer.parseInt(parts[1]), source.getProtocol());
     }
 
+    /**
+     * {@code bindings.get(binding.target.toString()) != binding || isDestroy()} 成立时直接结束处理。
+     * 内部调用 {@link #addresses}。
+     */
     private void update(Binding binding, Snapshot snapshot) {
         if (bindings.get(binding.target.toString()) != binding || isDestroy()) {
             return;
@@ -351,6 +457,11 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         publish(binding);
     }
 
+    /**
+     * 通过 {@code desired} 记录键值映射。
+     *
+     * @param current 当前
+     */
     private Map<String, XdsEndpoint> addresses(Snapshot snapshot, Supplier<Snapshot> current) {
         Map<String, XdsEndpoint> desired = new LinkedHashMap<>();
         for (Cluster cluster : snapshot.getClusters().values()) {
@@ -382,6 +493,12 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return desired;
     }
 
+    /**
+     * {@code entry.task != null || entry.metadataEndpoint == null || isDestroy()} 成立时直接结束处理。
+     * 相关处理委托给 {@code workers.submit}。
+     *
+     * @param entry 条目
+     */
     private void fetch(Binding binding, Entry entry) {
         if (entry.task != null || entry.metadataEndpoint == null || isDestroy()) {
             return;
@@ -407,6 +524,13 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 内部调用 {@link #failureCauses}。
+     *
+     * @param entry 条目
+     * @param metadata 元数据
+     * @param failure 失败
+     */
     private void complete(Binding binding, Entry entry, MetadataInfo metadata, Throwable failure) {
         if (isDestroy()
                 || bindings.get(binding.target.toString()) != binding
@@ -441,6 +565,9 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         publish(binding);
     }
 
+    /**
+     * {@code isDestroy()} 成立时直接结束处理。内部调用 {@link #fetch}。
+     */
     private void refresh() {
         if (isDestroy()) {
             return;
@@ -463,6 +590,9 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 通过 {@code instances} 追加条目。
+     */
     private void publish(Binding binding) {
         List<ServiceInstance> instances = new ArrayList<>();
         for (Entry entry : binding.entries.values()) {
@@ -483,6 +613,11 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code state.execute}。
+     *
+     * @param task 任务
+     */
     private void execute(Runnable task) {
         if (!isDestroy()) {
             try {
@@ -495,29 +630,54 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 读取服务集合。
+     * 结果取自 {@code Collections.unmodifiableSet(new LinkedHashSet<>(bindings.keySet()))}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getServices
+     */
     @Override
     public Set<String> getServices() {
         return Collections.unmodifiableSet(new LinkedHashSet<>(bindings.keySet()));
     }
 
-    /** LRS states use bootstrap server indexes and never expose channel credentials or addresses. */
+    /**
+     * 相关处理委托给 {@code runtime.getClient}。
+     *
+     * LRS states use bootstrap server indexes and never expose channel credentials or addresses.
+     */
     public Map<String, String> inspectLoadReporting() {
         return isDestroy() ? Collections.emptyMap() : runtime.getClient().getLoadReportingStates();
     }
 
-    /** Shared certificate state excludes bootstrap configuration and never initiates file loading. */
+    /**
+     * 相关处理委托给 {@code runtime.getSecurity}。
+     *
+     * Shared certificate state excludes bootstrap configuration and never initiates file loading.
+     */
     public Map<String, CertificateFiles.Status> inspectCertificateProviders() {
         return isDestroy() ? Collections.emptyMap() : runtime.getSecurity().inspectCertificateProviders();
     }
 
-    /** Shared workload totals include business and metadata attempts across all references and registries. */
+    /**
+     * 相关处理委托给 {@code runtime.getClient}。
+     *
+     * Shared workload totals include business and metadata attempts across all references and registries.
+     */
     public List<XdsLoadStats.Snapshot> inspectLoadStats() {
         return isDestroy()
                 ? Collections.emptyList()
                 : runtime.getClient().getLoadStats().snapshot();
     }
 
-    /** A serialized diagnostic snapshot; it excludes bootstrap contents, credentials and metadata payloads. */
+    /**
+     * {@code isDestroy()} 成立时返回 {@code CompletableFuture.completedFuture(Collections.emptyMap())}。
+     * 相关处理委托给 {@code CompletableFuture.completedFuture}。
+     *
+     * A serialized diagnostic snapshot; it excludes bootstrap contents, credentials and metadata payloads.
+     *
+     * @return 表示后续完成结果的 Future
+     */
     public CompletableFuture<Map<String, TargetStatus>> inspectTargets() {
         if (isDestroy()) {
             return CompletableFuture.completedFuture(Collections.emptyMap());
@@ -549,47 +709,94 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return result;
     }
 
+    /**
+     * 结果取自 {@code discardedMetadataResults.get()}。
+     */
     public long getDiscardedMetadataResults() {
         return discardedMetadataResults.get();
     }
 
+    /**
+     * 读取实例集合。
+     *
+     * @param serviceName 服务名
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getInstances
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) {
         Binding binding = bindings.get(serviceName);
         return binding == null ? Collections.emptyList() : binding.instances;
     }
 
+    /**
+     * 新建并返回 {@code XdsServiceInstancesChangedListener}。
+     *
+     * @param serviceNames 应用服务名集合
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#createListener
+     */
     @Override
     public ServiceInstancesChangedListener createListener(Set<String> serviceNames) {
         return new XdsServiceInstancesChangedListener(serviceNames, this);
     }
 
+    /**
+     * 添加服务实例集合变化监听器。具体调用 {@code instanceListeners.add(listener)}。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#addServiceInstancesChangedListener
+     */
     @Override
     public void addServiceInstancesChangedListener(ServiceInstancesChangedListener listener) {
         instanceListeners.add(listener);
     }
 
+    /**
+     * 移除服务实例集合变化监听器。内部调用 {@link #execute}。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#removeServiceInstancesChangedListener
+     */
     @Override
     public void removeServiceInstancesChangedListener(ServiceInstancesChangedListener listener) {
         instanceListeners.remove(listener);
         execute(this::removeUnusedBindings);
     }
 
+    /**
+     * 读取延迟。该实现固定返回 {@code 0}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getDelay
+     */
     @Override
     public long getDelay() {
         return 0;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param instance 实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doRegister
+     */
     @Override
     protected void doRegister(ServiceInstance instance) {
         /* Kubernetes owns remote workload registration. */
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param instance 实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUnregister
+     */
     @Override
     protected void doUnregister(ServiceInstance instance) {
         /* Preserve the local metadata lifecycle in the superclass. */
     }
 
+    /**
+     * {@code binding}为空时直接结束处理。执行期间关闭 {@code binding.graph}。
+     */
     private static void close(Binding binding) {
         if (binding == null) {
             return;
@@ -608,6 +815,11 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         binding.entries.clear();
     }
 
+    /**
+     * 执行期间关闭 {@code certificateWatch}。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doDestroy
+     */
     @Override
     protected void doDestroy() throws Exception {
         certificateWatch.close();
@@ -623,11 +835,19 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 转换为字符串。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#toString
+     */
     @Override
     public String toString() {
         return "Istio xDS ServiceDiscovery[targets=" + bindings.size() + "]";
     }
 
+    /**
+     * 相关处理委托给 {@code binding.entries.forEach}。
+     */
     private static Map<String, String> metadataFailures(Binding binding) {
         Map<String, String> failures = new LinkedHashMap<>();
         binding.entries.forEach((identity, entry) -> {
@@ -636,6 +856,9 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return Collections.unmodifiableMap(failures);
     }
 
+    /**
+     * 相关处理委托给 {@code binding.entries.forEach}。
+     */
     private static Map<String, List<String>> metadataFailureCauses(Binding binding) {
         Map<String, List<String>> causes = new LinkedHashMap<>();
         binding.entries.forEach((identity, entry) -> {
@@ -644,7 +867,13 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return Collections.unmodifiableMap(causes);
     }
 
-    /** Type names only: messages and stack traces may contain credentials or metadata payloads. */
+    /**
+     * 通过 {@code seen} 追加条目。
+     *
+     * Type names only: messages and stack traces may contain credentials or metadata payloads.
+     *
+     * @param failure 失败
+     */
     static List<String> failureCauses(Throwable failure) {
         List<String> causes = new ArrayList<>();
         Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -655,42 +884,90 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         return Collections.unmodifiableList(causes);
     }
 
+    /**
+     * 保存服务注册与发现所需的目标、配置、{@code metadataContexts}。
+     */
     private static final class Binding {
+        /** 目标。 */
         final DiscoveryTarget target;
+
+        /** 配置。 */
         final MetadataEntryConfig config;
+
+        /** {@code metadataContexts}的索引，映射类型为 {@code Map<DiscoveryTarget, MetadataContext>}。 */
         final Map<DiscoveryTarget, MetadataContext> metadataContexts = new LinkedHashMap<>();
+
+        /** {@code entries}的索引，映射类型为 {@code Map<String, Entry>}。 */
         final Map<String, Entry> entries = new LinkedHashMap<>();
+
         final Set<NotifyListener> owners = ConcurrentHashMap.newKeySet();
         XdsResourceGraph graph;
         volatile Snapshot snapshot;
+
+        /** 末项错误。 */
         volatile String lastError;
+
         long metadataSuccesses;
         long metadataFailures;
+
+        /** 实例集合。 */
         volatile List<ServiceInstance> instances = Collections.emptyList();
 
+        /**
+         * 构造时保存目标、配置。
+         *
+         * @param target 目标
+         * @param config 配置
+         */
         Binding(DiscoveryTarget target, MetadataEntryConfig config) {
             this.target = target;
             this.config = config;
         }
     }
 
+    /**
+     * 保存服务注册与发现所需的{@code graph}、{@code snapshot}。
+     */
     private static final class MetadataContext {
         XdsResourceGraph graph;
         volatile Snapshot snapshot;
     }
 
+    /**
+     * 保存服务注册与发现所需的选项、端点、元数据端点。
+     */
     private static final class Entry {
+        /** 选项。 */
         final MetadataEntryOptions options;
+
+        /** 端点。 */
         XdsEndpoint endpoint;
+
+        /** 元数据端点。 */
         XdsEndpoint metadataEndpoint;
+
+        /** 元数据。 */
         MetadataInfo metadata;
+
+        /** 任务。 */
         Future<?> task;
+
         long expires;
         long nextAttempt;
         int failures;
+
+        /** 末项失败。 */
         String lastFailure;
+
         List<String> failureCauses = Collections.emptyList();
 
+        /**
+         * 构造时保存端点、元数据端点、选项。
+         *
+         * @param endpoint 端点
+         * @param metadataEndpoint 元数据端点
+         * @param options 选项
+         */
         Entry(XdsEndpoint endpoint, XdsEndpoint metadataEndpoint, MetadataEntryOptions options) {
             this.endpoint = endpoint;
             this.metadataEndpoint = metadataEndpoint;
@@ -698,16 +975,37 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 保存服务注册与发现所需的{@code discoveredEndpoints}、可用状态实例集合、{@code graphReady}。
+     */
     public static final class TargetStatus {
+        /** 保存 {@link #getDiscoveredEndpoints} 返回的值。 */
         private final int discoveredEndpoints;
+
+        /** 可用状态实例集合。保存 {@link #getAvailableInstances} 返回的值。 */
         private final int availableInstances;
+
+        /** 保存 {@link #isGraphReady} 返回的值。 */
         private final boolean graphReady;
+
+        /** 末项错误。保存 {@link #getLastError} 返回的值。 */
         private final String lastError;
+
+        /** 保存 {@link #getMetadataSuccesses} 返回的值。 */
         private final long metadataSuccesses;
+
+        /** 保存 {@link #getMetadataFailures} 返回的值。 */
         private final long metadataFailures;
+
+        /** {@code metadataFailureStatuses}的索引，映射类型为 {@code Map<String, String>}。 */
         private final Map<String, String> metadataFailureStatuses;
+
+        /** {@code metadataFailureCauses}的索引，映射类型为 {@code Map<String, List<String>>}。 */
         private final Map<String, List<String>> metadataFailureCauses;
 
+        /**
+         * 构造时保存{@code discoveredEndpoints}、可用状态实例集合、{@code graphReady}。
+         */
         TargetStatus(
                 int discoveredEndpoints,
                 int availableInstances,
@@ -727,34 +1025,64 @@ public final class XdsServiceDiscovery extends AbstractServiceDiscovery {
             this.metadataFailureCauses = metadataFailureCauses;
         }
 
+        /**
+         * 返回字段 {@code metadataSuccesses}。
+         */
         public long getMetadataSuccesses() {
             return metadataSuccesses;
         }
 
+        /**
+         * 返回字段 {@code metadataFailures}。
+         */
         public long getMetadataFailures() {
             return metadataFailures;
         }
 
+        /**
+         * 返回字段 {@code metadataFailureStatuses}。
+         */
         public Map<String, String> getMetadataFailureStatuses() {
             return metadataFailureStatuses;
         }
 
+        /**
+         * 返回字段 {@code metadataFailureCauses}。
+         */
         public Map<String, List<String>> getMetadataFailureCauses() {
             return metadataFailureCauses;
         }
 
+        /**
+         * 返回字段 {@code discoveredEndpoints}。
+         */
         public int getDiscoveredEndpoints() {
             return discoveredEndpoints;
         }
 
+        /**
+         * 读取可用状态实例集合。
+         *
+         * @return 可用状态实例集合
+         */
         public int getAvailableInstances() {
             return availableInstances;
         }
 
+        /**
+         * 返回字段 {@code graphReady}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isGraphReady() {
             return graphReady;
         }
 
+        /**
+         * 读取末项错误。
+         *
+         * @return 末项错误
+         */
         public String getLastError() {
             return lastError;
         }

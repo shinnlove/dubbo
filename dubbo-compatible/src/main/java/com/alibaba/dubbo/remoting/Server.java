@@ -18,5 +18,8 @@ package com.alibaba.dubbo.remoting;
 
 import org.apache.dubbo.remoting.RemotingServer;
 
+/**
+ * 远程通信的接口。承接 {@link org.apache.dubbo.remoting.RemotingServer} 的约定。
+ */
 @Deprecated
 public interface Server extends RemotingServer {}

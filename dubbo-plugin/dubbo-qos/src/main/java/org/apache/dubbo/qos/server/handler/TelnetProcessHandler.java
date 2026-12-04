@@ -38,20 +38,36 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_PERMISSI
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_UNEXPECTED_EXCEPTION;
 
 /**
+ * QoS 管理命令中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ *
  * Telnet process handler
  */
 public class TelnetProcessHandler extends SimpleChannelInboundHandler<String> {
 
+    /** 记录 TelnetProcessHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger log = LoggerFactory.getErrorTypeAwareLogger(TelnetProcessHandler.class);
+
+    /** 命令执行器。 */
     private final CommandExecutor commandExecutor;
 
     private final QosConfiguration qosConfiguration;
 
+    /**
+     * 构造时保存{@code qosConfiguration}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public TelnetProcessHandler(FrameworkModel frameworkModel, QosConfiguration qosConfiguration) {
         this.commandExecutor = new DefaultCommandExecutor(frameworkModel);
         this.qosConfiguration = qosConfiguration;
     }
 
+    /**
+     * 内部调用 {@link #getByeLabel}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) throws Exception {
 
@@ -91,6 +107,9 @@ public class TelnetProcessHandler extends SimpleChannelInboundHandler<String> {
         }
     }
 
+    /**
+     * 该实现固定返回 {@code "BYE!\n"}。
+     */
     private String getByeLabel() {
         return "BYE!\n";
     }

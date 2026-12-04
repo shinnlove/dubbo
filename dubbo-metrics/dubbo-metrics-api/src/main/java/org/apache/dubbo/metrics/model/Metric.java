@@ -18,6 +18,14 @@ package org.apache.dubbo.metrics.model;
 
 import java.util.Map;
 
+/**
+ * 运行指标采集的接口。调用方可通过 {@code getTags} 使用这一契约。
+ */
 public interface Metric {
+    /**
+     * 读取标签集合。
+     *
+     * @return 标签集合
+     */
     Map<String, String> getTags();
 }

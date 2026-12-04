@@ -25,22 +25,47 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.AbstractRestToolKit;
 
 import javax.ws.rs.ext.ParamConverter;
 
+/**
+ * JAX-RS 注解适配中的 {@code JaxrsRestToolKit}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.util.AbstractRestToolKit} 的约定。
+ * 主要处理入口为 {@code convert}。
+ */
 final class JaxrsRestToolKit extends AbstractRestToolKit {
 
+    /** 在 {@link #bind} 中通过 {@code bind} 访问的 {@code BeanArgumentBinder}。 */
     private final BeanArgumentBinder binder;
+
+    /** 参数转换器工厂。 */
     private final ParamConverterFactory paramConverterFactory;
 
+    /**
+     * 使用框架作用域模型 创建 {@code JaxrsRestToolKit}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public JaxrsRestToolKit(FrameworkModel frameworkModel) {
         super(frameworkModel);
         binder = new BeanArgumentBinder(argumentResolver);
         paramConverterFactory = new ParamConverterFactory();
     }
 
+    /**
+     * 返回路径中使用 {@code RestConstants.DIALECT_JAXRS} 作为结果。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getDialect
+     */
     @Override
     public int getDialect() {
         return RestConstants.DIALECT_JAXRS;
     }
 
+    /**
+     * 相关处理委托给 {@code paramConverterFactory.getParamConverter}。
+     *
+     * @param value 值
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.AbstractRestToolKit#convert
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Object convert(Object value, ParameterMeta parameter) {
@@ -52,6 +77,14 @@ final class JaxrsRestToolKit extends AbstractRestToolKit {
         return super.convert(value, parameter);
     }
 
+    /**
+     * 结果取自 {@code binder.bind(parameter, request, response)}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#bind
+     */
     @Override
     public Object bind(ParameterMeta parameter, HttpRequest request, HttpResponse response) {
         return binder.bind(parameter, request, response);

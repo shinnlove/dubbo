@@ -27,10 +27,17 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.ClusterLoadAssi
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.endpoint.v3.ClusterLoadAssignment.Policy.DropOverload;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.v3.FractionalPercent;
 
-/** A27 ordered independent EDS drops; sampled once per attempt before connection waiting. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsDropPolicy}。可从 {@code validate} 查看具体处理。
+ *
+ * A27 ordered independent EDS drops; sampled once per attempt before connection waiting.
+ */
 public final class XdsDropPolicy {
     private XdsDropPolicy() {}
 
+    /**
+     * 内部调用 {@link #denominator}。
+     */
     public static void validate(ClusterLoadAssignment assignment) {
         for (DropOverload drop : assignment.getPolicy().getDropOverloadsList()) {
             if (drop.getCategory().isEmpty()) throw new IllegalArgumentException("EDS drop category is empty");
@@ -38,6 +45,9 @@ public final class XdsDropPolicy {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code fraction.getDenominator}。
+     */
     private static int denominator(FractionalPercent fraction) {
         switch (fraction.getDenominator()) {
             case HUNDRED:
@@ -51,6 +61,9 @@ public final class XdsDropPolicy {
         }
     }
 
+    /**
+     * 内部调用 {@link #denominator}。
+     */
     static String category(ClusterLoadAssignment assignment, IntUnaryOperator random) {
         for (DropOverload drop : assignment.getPolicy().getDropOverloadsList()) {
             FractionalPercent fraction = drop.getDropPercentage();
@@ -63,6 +76,11 @@ public final class XdsDropPolicy {
         return null;
     }
 
+    /**
+     * {@code assignment}为空时直接结束处理。内部调用 {@link #category}。
+     *
+     * @param clusterName 集群名称
+     */
     public static void apply(Snapshot snapshot, String clusterName) {
         Cluster cluster = snapshot == null ? null : snapshot.getClusters().get(clusterName);
         ClusterLoadAssignment assignment =

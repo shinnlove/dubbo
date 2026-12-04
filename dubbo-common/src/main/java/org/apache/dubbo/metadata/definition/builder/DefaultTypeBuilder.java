@@ -27,10 +27,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 服务元数据中的构建器。处理入口为 {@code build}。
+ *
  * 2015/1/27.
  */
 public final class DefaultTypeBuilder {
 
+    /**
+     * {@code td}有值时返回 {@code td}。通过 {@code typeCache} 记录键值映射。
+     *
+     * @param clazz Java类型
+     * @param typeCache 类型缓存
+     */
     public static TypeDefinition build(Class<?> clazz, Map<String, TypeDefinition> typeCache) {
         String className = clazz.getCanonicalName();
         if (className == null) {

@@ -23,20 +23,40 @@ import org.apache.dubbo.rpc.Invocation;
 import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 测试使用的 {@code BlockMyInvoker}，以 {@link org.apache.dubbo.rpc.support.MyInvoker} 作为协作契约。
+ */
 public class BlockMyInvoker<T> extends MyInvoker<T> {
 
+    /** 由 {@link #setBlockTime} 更新，{@link #getBlockTime} 读取。 */
     private long blockTime = 100;
 
+    /**
+     * 构造时保存{@code blockTime}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public BlockMyInvoker(URL url, long blockTime) {
         super(url);
         this.blockTime = blockTime;
     }
 
+    /**
+     * 构造时保存{@code blockTime}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public BlockMyInvoker(URL url, boolean hasException, long blockTime) {
         super(url, hasException);
         this.blockTime = blockTime;
     }
 
+    /**
+     * 相关处理委托给 {@code result.setValue}。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         AppResponse result = new AppResponse();
@@ -53,10 +73,16 @@ public class BlockMyInvoker<T> extends MyInvoker<T> {
         return AsyncRpcResult.newDefaultAsyncResult(result, invocation);
     }
 
+    /**
+     * 返回字段 {@code blockTime}。
+     */
     public long getBlockTime() {
         return blockTime;
     }
 
+    /**
+     * 将 {@code blockTime} 保存到字段 {@code blockTime}。
+     */
     public void setBlockTime(long blockTime) {
         this.blockTime = blockTime;
     }

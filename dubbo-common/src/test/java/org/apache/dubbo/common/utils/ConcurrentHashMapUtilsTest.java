@@ -24,8 +24,15 @@ import org.junit.jupiter.api.condition.EnabledForJreRange;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * {@link org.apache.dubbo.common.utils.ConcurrentHashMapUtils} 的测试。
+ * 可从 {@code testComputeIfAbsent} 查看测试输入和断言。
+ */
 class ConcurrentHashMapUtilsTest {
 
+    /**
+     * 核对 {@code ifAbsent} 的结果，预期为 {@code "mxsm1"}。
+     */
     @Test
     public void testComputeIfAbsent() {
         ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
@@ -38,6 +45,9 @@ class ConcurrentHashMapUtilsTest {
         assertEquals("mxsm1", ifAbsent);
     }
 
+    /**
+     * 核对 {@code map.get("BBBB")} 的结果，预期为 {@code Integer.valueOf(42)}。
+     */
     @Test
     @EnabledForJreRange(max = org.junit.jupiter.api.condition.JRE.JAVA_8)
     public void issue11986ForJava8Test() {
@@ -53,6 +63,9 @@ class ConcurrentHashMapUtilsTest {
         assertEquals(Integer.valueOf(42), map.get("BBBB"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     @EnabledForJreRange(min = org.junit.jupiter.api.condition.JRE.JAVA_9)
     public void issue11986ForJava17Test() {

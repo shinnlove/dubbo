@@ -24,8 +24,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.SYSTEM_JAVA_VERSION;
 
+/**
+ * {@link org.apache.dubbo.common.utils.JRE} 的测试。
+ * 可从 {@code blankSystemVersion} 查看测试输入和断言。
+ */
 class JRETest {
 
+    /**
+     * 核对 {@code jre} 的结果，预期为 {@code JRE.JAVA_8}。
+     */
     @Test
     @Disabled
     void blankSystemVersion() {
@@ -34,6 +41,9 @@ class JRETest {
         Assertions.assertEquals(JRE.JAVA_8, jre);
     }
 
+    /**
+     * 核对 {@code actualVersion} 的结果，预期为 {@code expectedVersion}。
+     */
     @Test
     void testCurrentVersion() {
         // SourceVersion is an enum, which member name is RELEASE_XX.

@@ -24,21 +24,29 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
+ * 保存预编译元数据所需的{@code workingDirectory}、命令、{@code process}。
+ * 相关操作从 {@code handleSigInt} 进入。
+ *
  * Utility used to run a process.
  */
 public class RunProcess {
 
+	/** {@code JUST_ENDED_LIMIT}的取值为 {@code 500}。 */
 	private static final long JUST_ENDED_LIMIT = 500;
 
 	private final File workingDirectory;
 
+	/** 命令。 */
 	private final String[] command;
 
+	/** 保存 {@link #getRunningProcess} 返回的值。 */
 	private volatile Process process;
 
 	private volatile long endTime;
 
 	/**
+	 * 沿用本类的构造流程，以 {@code null, command} 作为委托参数。
+	 *
 	 * Creates new {@link RunProcess} instance for the specified command.
 	 * @param command the program to execute and its arguments
 	 */
@@ -47,6 +55,8 @@ public class RunProcess {
 	}
 
 	/**
+	 * 构造时保存{@code workingDirectory}、命令。
+	 *
 	 * Creates new {@link RunProcess} instance for the specified working directory and
 	 * command.
 	 * @param workingDirectory the working directory of the child process or {@code null}
@@ -58,10 +68,20 @@ public class RunProcess {
 		this.command = command;
 	}
 
+	/**
+	 * 结果取自 {@code run(waitForProcess, Arrays.asList(args), Collections.emptyMap())}。
+	 *
+	 * @param args 实参数组
+	 */
 	public int run(boolean waitForProcess, String... args) throws IOException {
 		return run(waitForProcess, Arrays.asList(args), Collections.emptyMap());
 	}
 
+	/**
+	 * 相关处理委托给 {@code builder.directory}。
+	 *
+	 * @param args 实参数组
+	 */
 	public int run(boolean waitForProcess, Collection<String> args, Map<String, String> environmentVariables)
 			throws IOException {
 		ProcessBuilder builder = new ProcessBuilder(this.command);
@@ -93,6 +113,8 @@ public class RunProcess {
 	}
 
 	/**
+	 * 返回字段 {@code process}。
+	 *
 	 * Return the running process.
 	 * @return the process or {@code null}
 	 */
@@ -101,6 +123,9 @@ public class RunProcess {
 	}
 
 	/**
+	 * {@code allowChildToHandleSigInt()} 成立时返回 {@code true}。
+	 * 内部调用 {@link #allowChildToHandleSigInt}。
+	 *
 	 * Return if the process was stopped.
 	 * @return {@code true} if stopped
 	 */
@@ -111,6 +136,11 @@ public class RunProcess {
 		return doKill();
 	}
 
+	/**
+	 * {@code process}为空时返回 {@code true}。相关处理委托给 {@code process.isAlive}。
+	 *
+	 * @return 条件是否成立
+	 */
 	private boolean allowChildToHandleSigInt() {
 		Process process = this.process;
 		if (process == null) {
@@ -133,12 +163,19 @@ public class RunProcess {
 	}
 
 	/**
+	 * 将处理委托给下层对象。具体调用 {@code doKill()}。
+	 *
 	 * Kill this process.
 	 */
 	public void kill() {
 		doKill();
 	}
 
+	/**
+	 * 执行期间释放 {@code process}。
+	 *
+	 * @return 条件是否成立
+	 */
 	private boolean doKill() {
 		// destroy the running process
 		Process process = this.process;
@@ -156,6 +193,12 @@ public class RunProcess {
 		return false;
 	}
 
+	/**
+	 * 检查当前状态。
+	 * 判定条件为 {@code System.currentTimeMillis() < (this.endTime + JUST_ENDED_LIMIT)}。
+	 *
+	 * @return 条件是否成立
+	 */
 	public boolean hasJustEnded() {
 		return System.currentTimeMillis() < (this.endTime + JUST_ENDED_LIMIT);
 	}

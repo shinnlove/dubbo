@@ -25,6 +25,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * Dubbo SPI 扩展加载使用的注解。可通过 {@code group、value、before} 指定相应的元数据。
+ *
  * Activate. This annotation is useful for automatically activate certain extensions with the given criteria,
  * for examples: <code>@Activate</code> can be used to load certain <code>Filter</code> extension when there are
  * multiple implementations.
@@ -44,6 +46,8 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface Activate {
     /**
+     * 声明注解属性 {@code group}。缺省值为 {}。
+     *
      * Activate the current extension when one of the groups matches. The group passed into
      * {@link ExtensionLoader#getActivateExtension(URL, String, String)} will be used for matching.
      *
@@ -53,6 +57,8 @@ public @interface Activate {
     String[] group() default {};
 
     /**
+     * 声明注解属性 {@code value}。缺省值为 {}。
+     *
      * Activate the current extension when the specified keys appear in the URL's parameters.
      * <p>
      * For example, given <code>@Activate("cache, validation")</code>, the current extension will be return only when
@@ -66,6 +72,8 @@ public @interface Activate {
     String[] value() default {};
 
     /**
+     * 声明注解属性 {@code before}。缺省值为 {}。
+     *
      * Relative ordering info, optional
      * Deprecated since 2.7.0
      *
@@ -75,6 +83,8 @@ public @interface Activate {
     String[] before() default {};
 
     /**
+     * 声明注解属性 {@code after}。缺省值为 {}。
+     *
      * Relative ordering info, optional
      * Deprecated since 2.7.0
      *
@@ -84,6 +94,8 @@ public @interface Activate {
     String[] after() default {};
 
     /**
+     * 声明注解属性 {@code order}。缺省值为 {@code 0}。
+     *
      * Absolute ordering info, optional
      *
      * Ascending order, smaller values will be in the front of the list.
@@ -93,6 +105,8 @@ public @interface Activate {
     int order() default 0;
 
     /**
+     * 处理类。缺省值为 {}。
+     *
      * Activate loadClass when the current extension when the specified className all match
      * @return className names to all match
      */

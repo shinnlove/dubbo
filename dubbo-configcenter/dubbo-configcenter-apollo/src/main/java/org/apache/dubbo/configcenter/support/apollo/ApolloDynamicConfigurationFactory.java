@@ -21,14 +21,30 @@ import org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationF
 import org.apache.dubbo.common.config.configcenter.DynamicConfiguration;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code apollo} 登记到 {@link org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory}。
+ * 所在模块负责Dubbo 配置。
+ */
 public class ApolloDynamicConfigurationFactory extends AbstractDynamicConfigurationFactory {
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ApolloDynamicConfigurationFactory(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 新建并返回 {@code ApolloDynamicConfiguration}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationFactory#createDynamicConfiguration
+     */
     @Override
     protected DynamicConfiguration createDynamicConfiguration(URL url) {
         return new ApolloDynamicConfiguration(url, applicationModel);

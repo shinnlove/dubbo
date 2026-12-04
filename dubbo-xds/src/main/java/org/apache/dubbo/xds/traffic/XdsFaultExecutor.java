@@ -57,11 +57,20 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
-/** Bounded fault and endpoint-readiness gate. No timer thread runs application callbacks. */
+/**
+ * 保存xDS 配置与流量管理所需的定时器、{@code workers}、{@code slots}。相关操作从 {@code invoke} 进入。
+ *
+ * Bounded fault and endpoint-readiness gate. No timer thread runs application callbacks.
+ */
 public final class XdsFaultExecutor implements AutoCloseable {
+    /** 字符串常量，取值为 {@code "dubbo.xds.fault-resume"}。 */
     static final String RESUME_ATTRIBUTE = "dubbo.xds.fault-resume";
+
+    /** 定时器。 */
     private final ScheduledThreadPoolExecutor timer =
             new ScheduledThreadPoolExecutor(1, new NamedThreadFactory("dubbo-xds-fault-timer", true));
+
+    /** 在 {@link #shutdownIfIdle} 中通过 {@code shutdown} 访问的 {@code ThreadPoolExecutor}。 */
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(
             2,
             4,
@@ -69,14 +78,33 @@ public final class XdsFaultExecutor implements AutoCloseable {
             TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(1024),
             new NamedThreadFactory("dubbo-xds-fault", true));
+
+    /** 在 {@link #invoke} 中通过 {@code tryAcquire} 访问的 {@code Semaphore}。 */
     private final Semaphore slots = new Semaphore(1024);
+
+    /** 由 {@link #invoke} 添加元素的{@code Set<Call>}。 */
     private final Set<Call> calls = ConcurrentHashMap.newKeySet();
+
+    /** 关闭标志。 */
     private volatile boolean closed;
 
+    /**
+     * 初始化 {@code XdsFaultExecutor}。
+     * 相关处理委托给 {@code timer.setRemoveOnCancelPolicy}。
+     */
     public XdsFaultExecutor() {
         timer.setRemoveOnCancelPolicy(true);
     }
 
+    /**
+     * 相关处理委托给 {@code slots.release}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @param headers 首部集合
+     * @param action 操作
+     * @return 此次调用的 Dubbo 结果
+     */
     public Result invoke(
             URL url,
             Invocation invocation,
@@ -139,6 +167,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
         return result;
     }
 
+    /**
+     * 内部调用 {@link #shutdownIfIdle}。
+     */
     @Override
     public void close() {
         synchronized (this) {
@@ -149,31 +180,76 @@ public final class XdsFaultExecutor implements AutoCloseable {
         shutdownIfIdle();
     }
 
+    /**
+     * 相关处理委托给 {@code workers.shutdown}。
+     */
     private synchronized void shutdownIfIdle() {
         // A call may still be inside beforeStart or delivering its terminal callback.
         // Keep the bounded workers alive until every registered call has released its slot.
         if (closed && calls.isEmpty()) workers.shutdown();
     }
 
+    /**
+     * xDS 配置与流量管理中的 {@code Call}。承接 {@code CompletableFuture} 的约定。
+     * 主要处理入口为 {@code start}。
+     */
     private final class Call extends CompletableFuture<AppResponse> {
+        /** 由 {@link #start} 查询的{@code AtomicBoolean}。 */
         private final AtomicBoolean finished = new AtomicBoolean();
+
+        /** 由 {@link #release} 原子更新的{@code AtomicBoolean}。 */
         private final AtomicBoolean released = new AtomicBoolean();
+
+        /** 本次调用描述。 */
         private final RpcInvocation invocation;
+
+        /** 类型。 */
         private final RpcType type;
+
+        /** 在 {@link #start} 中通过 {@code timeRemaining} 访问的 {@code TimeoutCountDown}。 */
         private final TimeoutCountDown deadline;
+
+        /** 在 构造函数 中通过 {@code iterator} 访问的 {@code Iterator}。 */
         private final Iterator<XdsFaultPolicy> policies;
+
+        /** 首部集合的索引，映射类型为 {@code Map<String, String>}。 */
         private final Map<String, String> headers;
+
+        /** 操作。 */
         private final Function<RpcInvocation, Result> action;
+
+        /** 由 {@code fail} 取消任务的取消信号上下文。 */
         private final CancellationContext lifecycle;
+
+        /** 流。 */
         private final XdsDeferredStream stream;
+
+        /** 由 {@link #step} 关闭的{@code Decision}。 */
         private Decision decision;
+
+        /** 由 {@link #cleanup} 取消任务的定时调度异步结果。 */
         private ScheduledFuture<?> expiry;
+
+        /** 由 {@link #cleanup} 取消任务的定时调度异步结果。 */
         private ScheduledFuture<?> delayed;
+
+        /** 由 {@link #enqueue} 更新的状态。 */
         private FutureTask<Void> queued;
+
+        /** 活跃状态。 */
         private CompletableFuture<AppResponse> active;
+
         private boolean prepared;
         private TriRpcStatus pendingFailure;
 
+        /**
+         * 构造时保存首部集合、操作。
+         *
+         * @param url 本次操作使用的 URL
+         * @param original 原始
+         * @param headers 首部集合
+         * @param action 操作
+         */
         Call(
                 URL url,
                 Invocation original,
@@ -212,6 +288,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             prepared = stream == null;
         }
 
+        /**
+         * 流为空时直接结束处理。内部调用 {@code fail}。
+         */
         void prepare() {
             if (stream == null) return;
             try {
@@ -227,6 +306,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code lifecycle.addListener}。
+         */
         void attachLifecycle() {
             if (lifecycle != null)
                 lifecycle.addListener(ignored -> {
@@ -238,6 +320,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
                 });
         }
 
+        /**
+         * {@code finished.get()} 成立时直接结束处理。内部调用 {@link #enqueue}。
+         */
         synchronized void start() {
             if (finished.get()) return;
             expiry = timer.schedule(
@@ -248,6 +333,11 @@ public final class XdsFaultExecutor implements AutoCloseable {
             enqueue(this::step);
         }
 
+        /**
+         * {@code finished.get()} 成立时直接结束处理。内部调用 {@code fail}。
+         *
+         * @param task 任务
+         */
         private synchronized void enqueue(Runnable task) {
             if (finished.get()) return;
             queued = new FutureTask<>(() -> {
@@ -261,6 +351,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 内部调用 {@code fail}。
+         */
         private void step() {
             try {
                 synchronized (this) {
@@ -294,6 +387,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 在完成后处理延迟。内部调用 {@code fail}。
+         */
         private void afterDelay() {
             synchronized (this) {
                 if (finished.get()) return;
@@ -311,6 +407,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             step();
         }
 
+        /**
+         * 内部调用 {@code fail}。
+         */
         private void dispatch() {
             try {
                 synchronized (this) {
@@ -353,6 +452,12 @@ public final class XdsFaultExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * {@code !finished.compareAndSet(false, true)} 成立时直接结束处理。
+         * 内部调用 {@link #cleanup}。
+         *
+         * @param response 响应
+         */
         private synchronized void success(AppResponse response) {
             if (!finished.compareAndSet(false, true)) return;
             cleanup(false);
@@ -360,15 +465,31 @@ public final class XdsFaultExecutor implements AutoCloseable {
             complete(response);
         }
 
+        /**
+         * 相关处理委托给 {@code TriRpcStatus.getStatus}。
+         *
+         * @param error 错误
+         */
         private void fail(Throwable error) {
             Throwable cause = unwrap(error);
             fail(TriRpcStatus.getStatus(cause), cause);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code fail(status, null)}。
+         *
+         * @param status 状态
+         */
         private void fail(TriRpcStatus status) {
             fail(status, null);
         }
 
+        /**
+         * 内部调用 {@link #cleanup}。
+         *
+         * @param status 状态
+         * @param cause 异常原因
+         */
         private void fail(TriRpcStatus status, Throwable cause) {
             Decision faultPermit;
             synchronized (this) {
@@ -413,6 +534,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             workers.execute(notification);
         }
 
+        /**
+         * 相关处理委托给 {@code expiry.cancel}。
+         */
         private void cleanup(boolean cancelActive) {
             if (expiry != null) expiry.cancel(false);
             if (delayed != null) delayed.cancel(false);
@@ -427,6 +551,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 通过 {@code calls} 移除相应条目。
+         */
         private void release() {
             if (released.compareAndSet(false, true)) {
                 calls.remove(this);
@@ -435,6 +562,11 @@ public final class XdsFaultExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 内部调用 {@code fail}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean cancel(boolean interrupt) {
             if (stream != null) {
@@ -451,6 +583,9 @@ public final class XdsFaultExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.removeCancellationContext}。
+     */
     private static void clearContexts() {
         RpcContext.removeCancellationContext();
         RpcContext.removeContext();
@@ -458,6 +593,11 @@ public final class XdsFaultExecutor implements AutoCloseable {
         FutureContext.getContext().setFuture(null);
     }
 
+    /**
+     * 相关处理委托给 {@code response.setException}。
+     *
+     * @param result 结果
+     */
     private static AppResponse asResponse(Result result) {
         AppResponse response = new AppResponse(result.getValue());
         response.setException(result.getException());
@@ -465,6 +605,11 @@ public final class XdsFaultExecutor implements AutoCloseable {
         return response;
     }
 
+    /**
+     * 相关处理委托给 {@code error.getCause}。
+     *
+     * @param error 错误
+     */
     private static Throwable unwrap(Throwable error) {
         while ((error instanceof CompletionException || error instanceof ExecutionException)
                 && error.getCause() != null) error = error.getCause();

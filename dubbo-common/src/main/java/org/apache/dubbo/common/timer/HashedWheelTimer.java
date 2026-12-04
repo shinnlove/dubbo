@@ -43,6 +43,10 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_ERROR
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_ERROR_TOO_MANY_INSTANCES;
 
 /**
+ * Dubbo 公共组件中的 {@code HashedWheelTimer}。
+ * 承接 {@link org.apache.dubbo.common.timer.Timer} 的约定。
+ * 主要处理入口为 {@code createWheel}。
+ *
  * A {@link Timer} optimized for approximated I/O timeout scheduling.
  *
  * <h3>Tick Duration</h3>
@@ -86,19 +90,27 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_ERROR
 public class HashedWheelTimer implements Timer {
 
     /**
+     * 字符串常量，取值为 {@code "hashed"}。
+     *
      * may be in spi?
      */
     public static final String NAME = "hashed";
 
+    /** 记录 HashedWheelTimer 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(HashedWheelTimer.class);
 
     private static final AtomicInteger INSTANCE_COUNTER = new AtomicInteger();
     private static final AtomicBoolean WARNED_TOO_MANY_INSTANCES = new AtomicBoolean();
+
+    /** 实例数量上限的取值为 {@code 64}。 */
     private static final int INSTANCE_COUNT_LIMIT = 64;
     private static final AtomicIntegerFieldUpdater<HashedWheelTimer> WORKER_STATE_UPDATER =
         AtomicIntegerFieldUpdater.newUpdater(HashedWheelTimer.class, "workerState");
 
+    /** 在 {@link #stop} 中通过 {@code unprocessedTimeouts} 访问的 {@code Worker}。 */
     private final Worker worker = new Worker();
+
+    /** 在 {@link #start} 中通过 {@code start} 访问的 {@code Thread}。 */
     private final Thread workerThread;
 
     private static final int WORKER_STATE_INIT = 0;
@@ -112,17 +124,28 @@ public class HashedWheelTimer implements Timer {
     private volatile int workerState;
 
     private final long tickDuration;
+
+    /** 保存 {@link #createWheel} 返回的值。 */
     private final HashedWheelBucket[] wheel;
     private final int mask;
+
+    /** 启动时间初始化标志。 */
     private final CountDownLatch startTimeInitialized = new CountDownLatch(1);
+
+    /** 由 {@link #newTimeout} 添加元素的{@code Queue<HashedWheelTimeout>}。 */
     private final Queue<HashedWheelTimeout> timeouts = new LinkedBlockingQueue<>();
     private final Queue<HashedWheelTimeout> cancelledTimeouts = new LinkedBlockingQueue<>();
+
+    /** 由 {@link #pendingTimeouts} 查询的{@code AtomicLong}。 */
     private final AtomicLong pendingTimeouts = new AtomicLong(0);
     private final long maxPendingTimeouts;
 
+    /** 启动时间。 */
     private volatile long startTime;
 
     /**
+     * 沿用本类的构造流程，以 {@code Executors.defaultThreadFactory()} 作为委托参数。
+     *
      * Creates a new timer with the default thread factory
      * ({@link Executors#defaultThreadFactory()}), default tick duration, and
      * default number of ticks per wheel.
@@ -132,6 +155,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code Executors.defaultThreadFactory(), tickDuration, unit} 作为委托参数。
+     *
      * Creates a new timer with the default thread factory
      * ({@link Executors#defaultThreadFactory()}) and default number of ticks
      * per wheel.
@@ -146,6 +171,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code Executors.defaultThreadFactory(), tickDuration, unit, ticksPerWheel} 作为委托参数。
+     *
      * Creates a new timer with the default thread factory
      * ({@link Executors#defaultThreadFactory()}).
      *
@@ -160,6 +187,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code threadFactory, 100, TimeUnit.MILLISECONDS} 作为委托参数。
+     *
      * Creates a new timer with the default tick duration and default number of
      * ticks per wheel.
      *
@@ -173,6 +202,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code threadFactory, tickDuration, unit, 512} 作为委托参数。
+     *
      * Creates a new timer with the default number of ticks per wheel.
      *
      * @param threadFactory a {@link ThreadFactory} that creates a
@@ -189,6 +220,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code threadFactory, tickDuration, unit, ticksPerWheel, -1} 作为委托参数。
+     *
      * Creates a new timer.
      *
      * @param threadFactory a {@link ThreadFactory} that creates a
@@ -207,6 +240,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 构造时保存{@code maxPendingTimeouts}。
+     *
      * Creates a new timer.
      *
      * @param threadFactory      a {@link ThreadFactory} that creates a
@@ -264,6 +299,9 @@ public class HashedWheelTimer implements Timer {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code super.finalize}。
+     */
     @Override
     protected void finalize() throws Throwable {
         try {
@@ -277,6 +315,10 @@ public class HashedWheelTimer implements Timer {
         }
     }
 
+    /**
+     * {@code ticksPerWheel <= 0} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #normalizeTicksPerWheel}。
+     */
     private static HashedWheelBucket[] createWheel(int ticksPerWheel) {
         if (ticksPerWheel <= 0) {
             throw new IllegalArgumentException(
@@ -295,6 +337,9 @@ public class HashedWheelTimer implements Timer {
         return wheel;
     }
 
+    /**
+     * 返回路径中使用 {@code normalizedTicksPerWheel + 1} 作为结果。
+     */
     private static int normalizeTicksPerWheel(int ticksPerWheel) {
         int normalizedTicksPerWheel = ticksPerWheel - 1;
         normalizedTicksPerWheel |= normalizedTicksPerWheel >>> 1;
@@ -306,6 +351,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 相关处理委托给 {@code WORKER_STATE_UPDATER.compareAndSet}。
+     *
      * Starts the background thread explicitly. The background thread will
      * start automatically on demand even if you did not call this method.
      *
@@ -337,6 +384,12 @@ public class HashedWheelTimer implements Timer {
         }
     }
 
+    /**
+     * {@code Thread.currentThread() == workerThread} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code Thread.currentThread}。
+     *
+     * @see org.apache.dubbo.common.timer.Timer#stop
+     */
     @Override
     public Set<Timeout> stop() {
         if (Thread.currentThread() == workerThread) {
@@ -375,11 +428,24 @@ public class HashedWheelTimer implements Timer {
         return worker.unprocessedTimeouts();
     }
 
+    /**
+     * 判断停止条件是否成立。
+     * 判定条件为 {@code WORKER_STATE_SHUTDOWN == WORKER_STATE_UPDATER.get(this)}。
+     *
+     * @see org.apache.dubbo.common.timer.Timer#isStop
+     */
     @Override
     public boolean isStop() {
         return WORKER_STATE_SHUTDOWN == WORKER_STATE_UPDATER.get(this);
     }
 
+    /**
+     * 新建超时时间。任务为空时抛出 {@code NullPointerException}。
+     *
+     * @param task 任务
+     * @param delay 延迟
+     * @see org.apache.dubbo.common.timer.Timer#newTimeout
+     */
     @Override
     public Timeout newTimeout(TimerTask task, long delay, TimeUnit unit) {
         if (task == null) {
@@ -414,12 +480,17 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 结果取自 {@code pendingTimeouts.get()}。
+     *
      * Returns the number of pending timeouts of this {@link Timer}.
      */
     public long pendingTimeouts() {
         return pendingTimeouts.get();
     }
 
+    /**
+     * 相关处理委托给 {@code ClassUtils.simpleClassName}。
+     */
     private static void reportTooManyInstances() {
         String resourceType = ClassUtils.simpleClassName(HashedWheelTimer.class);
         logger.error(COMMON_ERROR_TOO_MANY_INSTANCES, "", "", "You are creating too many " + resourceType + " instances. " +
@@ -427,11 +498,19 @@ public class HashedWheelTimer implements Timer {
             "so that only a few instances are created.");
     }
 
+    /**
+     * 保存Dubbo 公共组件所需的{@code unprocessedTimeouts}、{@code tick}。
+     * 相关操作从 {@code processCancelledTasks} 进入。
+     */
     private final class Worker implements Runnable {
+        /** 由 {@link #run} 添加元素的集合超时时间。 */
         private final Set<Timeout> unprocessedTimeouts = new HashSet<>();
 
         private long tick;
 
+        /**
+         * 内部调用 {@link #waitForNextTick}。
+         */
         @Override
         public void run() {
             // Initialize the startTime.
@@ -473,6 +552,9 @@ public class HashedWheelTimer implements Timer {
             processCancelledTasks();
         }
 
+        /**
+         * 相关处理委托给 {@code bucket.addTimeout}。
+         */
         private void transferTimeoutsToBuckets() {
             // transfer only max. 100000 timeouts per tick to prevent a thread to stale the workerThread when it just
             // adds new timeouts in a loop.
@@ -499,6 +581,9 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
+        /**
+         * 通过 {@code timeout} 移除相应条目。
+         */
         private void processCancelledTasks() {
             for (; ; ) {
                 HashedWheelTimeout timeout = cancelledTimeouts.poll();
@@ -517,6 +602,8 @@ public class HashedWheelTimer implements Timer {
         }
 
         /**
+         * 相关处理委托给 {@code Thread.sleep}。
+         *
          * calculate goal nanoTime from startTime and current tick number,
          * then wait until that goal has been reached.
          *
@@ -551,11 +638,18 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
+        /**
+         * 结果取自 {@code Collections.unmodifiableSet(unprocessedTimeouts)}。
+         */
         Set<Timeout> unprocessedTimeouts() {
             return Collections.unmodifiableSet(unprocessedTimeouts);
         }
     }
 
+    /**
+     * Dubbo 公共组件中的 {@code HashedWheelTimeout}。
+     * 承接 {@link org.apache.dubbo.common.timer.Timeout} 的约定。
+     */
     private static final class HashedWheelTimeout implements Timeout {
 
         private static final int ST_INIT = 0;
@@ -564,10 +658,14 @@ public class HashedWheelTimer implements Timer {
         private static final AtomicIntegerFieldUpdater<HashedWheelTimeout> STATE_UPDATER =
             AtomicIntegerFieldUpdater.newUpdater(HashedWheelTimeout.class, "state");
 
+        /** 定时器。保存 {@link #timer} 返回的值。 */
         private final HashedWheelTimer timer;
+
+        /** 任务。保存 {@link #task} 返回的值。 */
         private final TimerTask task;
         private final long deadline;
 
+        /** 状态。保存 {@link #state} 返回的值。 */
         @SuppressWarnings({"unused", "FieldMayBeFinal", "RedundantFieldInitialization"})
         private volatile int state = ST_INIT;
 
@@ -578,6 +676,8 @@ public class HashedWheelTimer implements Timer {
         long remainingRounds;
 
         /**
+         * 下一项。
+         *
          * This will be used to chain timeouts in HashedWheelTimerBucket via a double-linked-list.
          * As only the workerThread will act on it there is no need for synchronization / volatile.
          */
@@ -585,26 +685,50 @@ public class HashedWheelTimer implements Timer {
         HashedWheelTimeout prev;
 
         /**
+         * 由 {@link #remove} 移除条目的{@code HashedWheelBucket}。
+         *
          * The bucket to which the timeout was added
          */
         HashedWheelBucket bucket;
 
+        /**
+         * 构造时保存定时器、任务、{@code deadline}。
+         *
+         * @param timer 定时器
+         * @param task 任务
+         */
         HashedWheelTimeout(HashedWheelTimer timer, TimerTask task, long deadline) {
             this.timer = timer;
             this.task = task;
             this.deadline = deadline;
         }
 
+        /**
+         * 读取定时器。
+         *
+         * @see org.apache.dubbo.common.timer.Timeout#timer
+         */
         @Override
         public Timer timer() {
             return timer;
         }
 
+        /**
+         * 读取任务。
+         *
+         * @see org.apache.dubbo.common.timer.Timeout#task
+         */
         @Override
         public TimerTask task() {
             return task;
         }
 
+        /**
+         * {@code !compareAndSetState(ST_INIT, ST_CANCELLED)} 成立时返回 {@code false}。
+         * 内部调用 {@link #compareAndSetState}。
+         *
+         * @see org.apache.dubbo.common.timer.Timeout#cancel
+         */
         @Override
         public boolean cancel() {
             // only update the state it will be removed from HashedWheelBucket on next tick.
@@ -618,6 +742,9 @@ public class HashedWheelTimer implements Timer {
             return true;
         }
 
+        /**
+         * 通过 {@code bucket} 移除相应条目。
+         */
         void remove() {
             HashedWheelBucket bucket = this.bucket;
             if (bucket != null) {
@@ -627,24 +754,48 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code STATE_UPDATER.compareAndSet(this, expected, state)}。
+         *
+         * @param expected 期望值
+         * @param state 状态
+         * @return 条件是否成立
+         */
         public boolean compareAndSetState(int expected, int state) {
             return STATE_UPDATER.compareAndSet(this, expected, state);
         }
 
+        /**
+         * 读取状态。
+         */
         public int state() {
             return state;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code state() == ST_CANCELLED}。
+         *
+         * @see org.apache.dubbo.common.timer.Timeout#isCancelled
+         */
         @Override
         public boolean isCancelled() {
             return state() == ST_CANCELLED;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code state() == ST_EXPIRED}。
+         *
+         * @see org.apache.dubbo.common.timer.Timeout#isExpired
+         */
         @Override
         public boolean isExpired() {
             return state() == ST_EXPIRED;
         }
 
+        /**
+         * {@code !compareAndSetState(ST_INIT, ST_EXPIRED)} 成立时直接结束处理。
+         * 内部调用 {@link #compareAndSetState}。
+         */
         public void expire() {
             if (!compareAndSetState(ST_INIT, ST_EXPIRED)) {
                 return;
@@ -659,6 +810,9 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
+        /**
+         * 转换为字符串。内部调用 {@link #isCancelled}。
+         */
         @Override
         public String toString() {
             final long currentTime = System.nanoTime();
@@ -691,6 +845,8 @@ public class HashedWheelTimer implements Timer {
     }
 
     /**
+     * 保存Dubbo 公共组件所需的{@code head}、{@code tail}。
+     *
      * Bucket that stores HashedWheelTimeouts. These are stored in a linked-list like datastructure to allow easy
      * removal of HashedWheelTimeouts in the middle. Also the HashedWheelTimeout act as nodes themself and so no
      * extra object creation is needed.
@@ -698,13 +854,19 @@ public class HashedWheelTimer implements Timer {
     private static final class HashedWheelBucket {
 
         /**
+         * 保存 {@link #pollTimeout} 返回的值。
+         *
          * Used for the linked-list data structure
          */
         private HashedWheelTimeout head;
         private HashedWheelTimeout tail;
 
         /**
+         * 添加超时时间。
+         *
          * Add {@link HashedWheelTimeout} to this bucket.
+         *
+         * @param timeout 超时时间
          */
         void addTimeout(HashedWheelTimeout timeout) {
             assert timeout.bucket == null;
@@ -719,6 +881,8 @@ public class HashedWheelTimer implements Timer {
         }
 
         /**
+         * 内部调用 {@link #remove}。
+         *
          * Expire all {@link HashedWheelTimeout}s for the given {@code deadline}.
          */
         void expireTimeouts(long deadline) {
@@ -745,6 +909,11 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code timeout.timer.pendingTimeouts.decrementAndGet}。
+         *
+         * @param timeout 超时时间
+         */
         public HashedWheelTimeout remove(HashedWheelTimeout timeout) {
             HashedWheelTimeout next = timeout.next;
             // remove timeout that was either processed or cancelled by updating the linked-list
@@ -776,7 +945,11 @@ public class HashedWheelTimer implements Timer {
         }
 
         /**
+         * 内部调用 {@link #pollTimeout}。
+         *
          * Clear this bucket and return all not expired / cancelled {@link Timeout}s.
+         *
+         * @param set 集合
          */
         void clearTimeouts(Set<Timeout> set) {
             for (; ; ) {
@@ -791,6 +964,9 @@ public class HashedWheelTimer implements Timer {
             }
         }
 
+        /**
+         * {@code head}为空时返回 {@code null}。
+         */
         private HashedWheelTimeout pollTimeout() {
             HashedWheelTimeout head = this.head;
             if (head == null) {
@@ -814,6 +990,11 @@ public class HashedWheelTimer implements Timer {
 
     private static final boolean IS_OS_WINDOWS = SystemPropertyConfigUtils.getSystemProperty(SYSTEM_OS_NAME, "").toLowerCase(Locale.US).contains(OS_WIN_PREFIX);
 
+    /**
+     * 返回字段 {@code IS_OS_WINDOWS}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isWindows() {
         return IS_OS_WINDOWS;
     }

@@ -38,8 +38,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.registry.client.metadata.store.MetaCacheManager} 的测试。
+ * 可从 {@code testCache} 查看测试输入和断言。
+ */
 class MetaCacheManagerTest {
 
+    /**
+     * 执行用例前调用 {@code getDirectoryOfClassPath}，准备测试环境。
+     */
     @BeforeEach
     public void setup() throws URISyntaxException {
         String directory = getDirectoryOfClassPath();
@@ -48,12 +55,18 @@ class MetaCacheManagerTest {
                 CommonConstants.DubboProperty.DUBBO_META_CACHE_FILENAME, "test-metadata.dubbo.cache");
     }
 
+    /**
+     * 用例结束后调用 {@code SystemPropertyConfigUtils.clearSystemProperty}，完成测试清理。
+     */
     @AfterEach
     public void clear() throws URISyntaxException {
         SystemPropertyConfigUtils.clearSystemProperty(CommonConstants.DubboProperty.DUBBO_META_CACHE_FILEPATH);
         SystemPropertyConfigUtils.clearSystemProperty(CommonConstants.DubboProperty.DUBBO_META_CACHE_FILENAME);
     }
 
+    /**
+     * 本用例执行 {@code cacheManager.destroy}。同时涉及 {@code cacheManager.get}。
+     */
     @Test
     void testCache() {
         //        ScheduledExecutorService cacheRefreshExecutor = Executors.newSingleThreadScheduledExecutor(new
@@ -111,6 +124,9 @@ class MetaCacheManagerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code cacheManager.destroy}。同时涉及 {@code JsonUtils.toJavaObject}。
+     */
     @Test
     void testCacheDump() {
         System.setProperty("dubbo.meta.cache.fileName", "not-exist.dubbo.cache");
@@ -146,6 +162,9 @@ class MetaCacheManagerTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code resource.toURI}。
+     */
     private String getDirectoryOfClassPath() throws URISyntaxException {
         URL resource = this.getClass().getResource("/log4j2-test.xml");
         String path = Paths.get(resource.toURI()).toFile().getAbsolutePath();

@@ -19,8 +19,16 @@ package org.apache.dubbo.common.threadlocal;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.threadlocal.NamedInternalThreadFactory} 的测试。
+ * 可从 {@code newThread} 查看测试输入和断言。
+ */
 class NamedInternalThreadFactoryTest {
 
+    /**
+     * 本用例执行 {@code t.getClass}。
+     * 同时涉及 {@code namedInternalThreadFactory.newThread}。
+     */
     @Test
     void newThread() throws Exception {
         NamedInternalThreadFactory namedInternalThreadFactory = new NamedInternalThreadFactory();

@@ -33,11 +33,17 @@ import org.springframework.context.annotation.PropertySource;
 @EnableDubboConfig
 @PropertySource("classpath:/META-INF/service-introspection/zookeeper-dubbb-consumer.properties")
 public class ZookeeperDubboSpringConsumerBootstrap {
+    /** 记录 ZookeeperDubboSpringConsumerBootstrap 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ZookeeperDubboSpringConsumerBootstrap.class);
 
     @DubboReference(services = "${dubbo.provider.name},${dubbo.provider.name1},${dubbo.provider.name2}")
     private DemoService demoService;
 
+    /**
+     * 执行期间关闭 {@code context}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         Class<?> beanType = ZookeeperDubboSpringConsumerBootstrap.class;
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(beanType);

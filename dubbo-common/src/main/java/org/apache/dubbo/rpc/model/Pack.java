@@ -18,14 +18,25 @@ package org.apache.dubbo.rpc.model;
 
 import java.io.OutputStream;
 
+/**
+ * 服务运行时模型的接口。调用方可通过 {@code pack} 使用这一契约。
+ */
 public interface Pack {
 
     /**
+     * 实现 {@code pack} 时以对象为输入，返回 {@code byte[]} 类型的结果。
+     *
      * @deprecated use {@link #pack(Object, OutputStream)} instead
+     * @param obj 对象
      */
     @Deprecated
     byte[] pack(Object obj) throws Exception;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code out.write(pack(obj))}。
+     *
+     * @param obj 对象
+     */
     default void pack(Object obj, OutputStream out) throws Exception {
         out.write(pack(obj));
     }

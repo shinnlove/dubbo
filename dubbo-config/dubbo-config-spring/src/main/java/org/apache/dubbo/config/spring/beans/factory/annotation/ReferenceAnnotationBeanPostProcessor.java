@@ -74,6 +74,9 @@ import static org.apache.dubbo.common.utils.AnnotationUtils.filterDefaultValues;
 import static org.springframework.util.StringUtils.hasText;
 
 /**
+ * 消费端的注入处理器。
+ * 解析带 Dubbo 引用注解的字段或方法，将注入位置和 {@link org.apache.dubbo.config.spring.ReferenceBean} 的名字关联，再向容器取得对应代理。
+ *
  * <p>
  * Step 1:
  * The purpose of implementing {@link BeanFactoryPostProcessor} is to scan the registration reference bean definition earlier,
@@ -100,24 +103,35 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     public static final String BEAN_NAME = ReferenceAnnotationBeanPostProcessor.class.getName();
 
     /**
+     * 缓存大小的取值为 {@code Integer.getInteger(BEAN_NAME + ".cache.size", 32)}。
+     *
      * Cache size
      */
     private static final int CACHE_SIZE = Integer.getInteger(BEAN_NAME + ".cache.size", 32);
 
+    /** 记录 ReferenceAnnotationBeanPostProcessor 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** {@code injectedFieldReferenceBeanCache}的索引，映射类型为 {@code ConcurrentMap<InjectionMetadata.InjectedElement, String>}。 */
     private final ConcurrentMap<InjectionMetadata.InjectedElement, String> injectedFieldReferenceBeanCache =
             new ConcurrentHashMap<>(CACHE_SIZE);
 
+    /** {@code injectedMethodReferenceBeanCache}的索引，映射类型为 {@code ConcurrentMap<InjectionMetadata.InjectedElement, String>}。 */
     private final ConcurrentMap<InjectionMetadata.InjectedElement, String> injectedMethodReferenceBeanCache =
             new ConcurrentHashMap<>(CACHE_SIZE);
 
+    /** Spring应用上下文。由 {@link #setApplicationContext} 更新的状态。 */
     protected ApplicationContext applicationContext;
 
+    /** 服务引用Bean对象管理器。 */
     protected ReferenceBeanManager referenceBeanManager;
+
+    /** Spring的Bean定义注册表。 */
     protected BeanDefinitionRegistry beanDefinitionRegistry;
 
     /**
+     * 将 {@code loadAnnotationTypes()} 传给父类构造器。
+     *
      * {@link com.alibaba.dubbo.config.annotation.Reference @com.alibaba.dubbo.config.annotation.Reference} has been supported since 2.7.3
      * <p>
      * {@link DubboReference @DubboReference} has been supported since 2.7.7
@@ -126,6 +140,11 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         super(loadAnnotationTypes());
     }
 
+    /**
+     * 加载注解类型集合。相关处理委托给 {@code Dubbo2CompactUtils.isEnabled}。
+     *
+     * @return 对应的 Java 类型
+     */
     @SuppressWarnings("unchecked")
     private static Class<? extends Annotation>[] loadAnnotationTypes() {
         if (Dubbo2CompactUtils.isEnabled() && Dubbo2CompactUtils.isReferenceClassLoaded()) {
@@ -136,6 +155,12 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         }
     }
 
+    /**
+     * 其中判断服务引用Bean对象条件是否成立的步骤交给 {@link #isReferenceBean}。
+     *
+     * @param beanFactory Spring容器
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
 
@@ -199,7 +224,13 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 判断带注解的服务引用Bean对象条件是否成立。
+     * 相关处理委托给 {@code SpringCompatUtils.getFactoryMethodReturnType}。
+     *
      * check whether is @DubboReference at java-config @bean method
+     *
+     * @param beanDefinition Bean定义
+     * @return 条件是否成立
      */
     private boolean isAnnotatedReferenceBean(BeanDefinition beanDefinition) {
         if (beanDefinition instanceof AnnotatedBeanDefinition) {
@@ -213,6 +244,8 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 处理服务引用带注解的Bean对象定义。{@code beanClass == Object.class} 成立时直接结束处理。
+     *
      * process @DubboReference at java-config @bean method
      * <pre class="code">
      * &#064;Configuration
@@ -314,6 +347,13 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         beanDefinition.getPropertyValues().add(ReferenceAttributes.ID, beanName);
     }
 
+    /**
+     * 其中判断服务引用Bean对象条件是否成立的步骤交给 {@link #isReferenceBean}。
+     *
+     * @param beanDefinition Bean定义
+     * @param beanType Bean类型
+     * @param beanName Bean名称
+     */
     @Override
     public void postProcessMergedBeanDefinition(RootBeanDefinition beanDefinition, Class<?> beanType, String beanName) {
         if (beanType != null) {
@@ -340,11 +380,16 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 结果取自 {@code postProcessProperties(pvs, bean, beanName)}。
+     *
      * Alternatives to the {@link #postProcessProperties(PropertyValues, Object, String)}, that removed as of Spring
      * Framework 6.0.0, and in favor of {@link #postProcessProperties(PropertyValues, Object, String)}.
      * <p>In order to be compatible with the lower version of Spring, it is still retained.
      *
      * @see #postProcessProperties
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
      */
     public PropertyValues postProcessPropertyValues(
             PropertyValues pvs, PropertyDescriptor[] pds, Object bean, String beanName) throws BeansException {
@@ -352,9 +397,14 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 内部调用 {@link #prepareInjection}。
+     *
      * Alternatives to the {@link #postProcessPropertyValues(PropertyValues, PropertyDescriptor[], Object, String)}.
      *
      * @see #postProcessPropertyValues
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
      */
     @Override
     public PropertyValues postProcessProperties(PropertyValues pvs, Object bean, String beanName)
@@ -372,10 +422,23 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         return pvs;
     }
 
+    /**
+     * 判断服务引用Bean对象条件是否成立。
+     * 判定条件为 {@code ReferenceBean.class.getName().equals(beanDefinition.getBeanClassName())}。
+     *
+     * @param beanDefinition Bean定义
+     * @return 条件是否成立
+     */
     private boolean isReferenceBean(BeanDefinition beanDefinition) {
         return ReferenceBean.class.getName().equals(beanDefinition.getBeanClassName());
     }
 
+    /**
+     * 分别遍历字段和方法注入点，登记引用定义，并让被注入的成员记住要从容器取得的 Bean 名。
+     *
+     * @param metadata 元数据
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     protected void prepareInjection(AnnotatedInjectionMetadata metadata) throws BeansException {
         try {
             // find and register bean definition for @DubboReference/@Reference
@@ -411,6 +474,13 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         }
     }
 
+    /**
+     * 由注解、接口和注入点推导引用的名字与配置键。先处理已有定义及别名，再为需要创建的引用登记 FactoryBean 定义。
+     *
+     * @param propertyName 属性名称
+     * @param attributes 属性集合
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     public String registerReferenceBean(
             String propertyName, Class<?> injectedType, Map<String, Object> attributes, Member member)
             throws BeansException {
@@ -567,6 +637,14 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         return referenceBeanName;
     }
 
+    /**
+     * 通过注入点保存的名称从 Spring 上下文取出引用对象。这是 FactoryBean 暴露给业务代码的代理。
+     *
+     * @param attributes 属性集合
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     * @see org.apache.dubbo.config.spring.beans.factory.annotation.AbstractAnnotationBeanPostProcessor#doGetInjectedBean
+     */
     @Override
     protected Object doGetInjectedBean(
             AnnotationAttributes attributes,
@@ -584,6 +662,12 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         return getBeanFactory().getBean((String) injectedElement.injectedObject);
     }
 
+    /**
+     * 设置Spring应用上下文。相关处理委托给 {@code applicationContext.getBean}。
+     *
+     * @param applicationContext Spring应用上下文
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
@@ -592,6 +676,11 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
         this.beanDefinitionRegistry = (BeanDefinitionRegistry) applicationContext.getAutowireCapableBeanFactory();
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.config.spring.beans.factory.annotation.AbstractAnnotationBeanPostProcessor#destroy
+     */
     @Override
     public void destroy() throws Exception {
         super.destroy();
@@ -600,6 +689,8 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 结果取自 {@code Collections.emptyList()}。
+     *
      * Gets all beans of {@link ReferenceBean}
      *
      * @deprecated use {@link ReferenceBeanManager#getReferences()} instead
@@ -610,6 +701,8 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 通过 {@code map} 记录键值映射。
+     *
      * Get {@link ReferenceBean} {@link Map} in injected field.
      *
      * @return non-null {@link Map}
@@ -624,6 +717,8 @@ public class ReferenceAnnotationBeanPostProcessor extends AbstractAnnotationBean
     }
 
     /**
+     * 通过 {@code map} 记录键值映射。
+     *
      * Get {@link ReferenceBean} {@link Map} in injected method.
      *
      * @return non-null {@link Map}

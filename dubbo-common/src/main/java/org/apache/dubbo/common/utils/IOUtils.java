@@ -40,18 +40,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 框架公共工具中的 {@code IOUtils}。可从 {@code write} 查看具体处理。
+ *
  * Miscellaneous io utility methods.
  * Mainly for internal use within the framework.
  *
  * @since 2.0.7
  */
 public class IOUtils {
+    /** 缓冲区大小的取值为 {@code 1024 * 8}。 */
     private static final int BUFFER_SIZE = 1024 * 8;
+
     public static final int EOF = -1;
 
     private IOUtils() {}
 
     /**
+     * 结果取自 {@code write(is, os, BUFFER_SIZE)}。
+     *
      * write.
      *
      * @param is InputStream instance.
@@ -64,6 +70,8 @@ public class IOUtils {
     }
 
     /**
+     * 返回路径中使用 {@code write(is, os, buff)} 作为结果。
+     *
      * write.
      *
      * @param is         InputStream instance.
@@ -78,6 +86,8 @@ public class IOUtils {
     }
 
     /**
+     * 相关处理委托给 {@code output.write}。
+     *
      * write.
      *
      * @param input  InputStream instance.
@@ -98,6 +108,8 @@ public class IOUtils {
     }
 
     /**
+     * 内部调用 {@code write}。
+     *
      * read string.
      *
      * @param reader Reader instance.
@@ -112,6 +124,8 @@ public class IOUtils {
     }
 
     /**
+     * 返回路径中使用 {@code write(reader, writer)} 作为结果。
+     *
      * write string.
      *
      * @param writer Writer instance.
@@ -125,6 +139,8 @@ public class IOUtils {
     }
 
     /**
+     * 结果取自 {@code write(reader, writer, BUFFER_SIZE)}。
+     *
      * write.
      *
      * @param reader Reader.
@@ -137,6 +153,8 @@ public class IOUtils {
     }
 
     /**
+     * 相关处理委托给 {@code writer.write}。
+     *
      * write.
      *
      * @param reader     Reader.
@@ -157,6 +175,9 @@ public class IOUtils {
     }
 
     /**
+     * {@code file == null || !file.exists() || !file.canRead()} 成立时返回 {@code new String[0]}。
+     * 相关处理委托给 {@code file.exists}。
+     *
      * read lines.
      *
      * @param file file.
@@ -172,6 +193,8 @@ public class IOUtils {
     }
 
     /**
+     * 通过 {@code lines} 追加条目。
+     *
      * read lines.
      *
      * @param is input stream.
@@ -189,6 +212,11 @@ public class IOUtils {
         }
     }
 
+    /**
+     * 执行期间关闭 {@code inputStreamReader}。
+     *
+     * @param encoding 编码方式
+     */
     public static String read(InputStream is, String encoding) throws IOException {
         StringBuilder stringBuilder = new StringBuilder();
         InputStreamReader inputStreamReader = new InputStreamReader(is, encoding);
@@ -202,6 +230,8 @@ public class IOUtils {
     }
 
     /**
+     * 相关处理委托给 {@code writer.println}。
+     *
      * write lines.
      *
      * @param os    output stream.
@@ -218,6 +248,8 @@ public class IOUtils {
     }
 
     /**
+     * 文件为空时抛出 {@code IOException}。
+     *
      * write lines.
      *
      * @param file  file.
@@ -232,6 +264,8 @@ public class IOUtils {
     }
 
     /**
+     * 文件为空时抛出 {@code IOException}。内部调用 {@code writeLines}。
+     *
      * append lines.
      *
      * @param file  file.
@@ -246,6 +280,8 @@ public class IOUtils {
     }
 
     /**
+     * 读取URL。相关处理委托给 {@code resourceLocation.startsWith}。
+     *
      * use like spring code
      *
      * @param resourceLocation
@@ -277,6 +313,11 @@ public class IOUtils {
         }
     }
 
+    /**
+     * 转换为字节数组。相关处理委托给 {@code byteArrayOutputStream.write}。
+     *
+     * @param inputStream 输入流
+     */
     public static byte[] toByteArray(final InputStream inputStream) throws IOException {
         try (final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[1024];

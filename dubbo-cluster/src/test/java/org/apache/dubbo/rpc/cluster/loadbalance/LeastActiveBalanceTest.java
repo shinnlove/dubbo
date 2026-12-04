@@ -25,7 +25,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code LeastActiveBalance} 的测试。
+ * 可从 {@code testLeastActiveLoadBalance_select} 查看测试输入和断言。
+ */
 class LeastActiveBalanceTest extends LoadBalanceBaseTest {
+    /**
+     * 本用例执行 {@code invokers.size}。同时涉及 {@code counter.entrySet}。
+     */
     @Disabled
     @Test
     void testLeastActiveLoadBalance_select() {
@@ -39,6 +46,9 @@ class LeastActiveBalanceTest extends LoadBalanceBaseTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code selected.getUrl}。同时涉及 {@code lb.select}。
+     */
     @Test
     void testSelectByWeight() {
         int sumInvoker1 = 0;

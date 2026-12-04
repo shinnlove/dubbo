@@ -17,6 +17,9 @@
 package org.apache.dubbo.metadata;
 
 /**
+ * 服务元数据使用的枚举。
+ * 可选值包括 {@code JSON}、{@code YAML}、{@code PROTO}、{@code UNRECOGNIZED}。
+ *
  * <pre>
  * Response format enumeration.
  * </pre>
@@ -76,6 +79,11 @@ public enum OpenAPIFormat implements com.google.protobuf.ProtocolMessageEnum {
      */
     public static final int PROTO_VALUE = 2;
 
+    /**
+     * 读取数值。{@code this == UNRECOGNIZED} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @return 数值
+     */
     public final int getNumber() {
         if (this == UNRECOGNIZED) {
             throw new IllegalArgumentException("Can't get the number of an unknown enum value.");
@@ -84,6 +92,8 @@ public enum OpenAPIFormat implements com.google.protobuf.ProtocolMessageEnum {
     }
 
     /**
+     * 结果取自 {@code forNumber(value)}。
+     *
      * @param value The numeric wire value of the corresponding enum entry.
      * @return The enum associated with the given numeric wire value.
      * @deprecated Use {@link #forNumber(int)} instead.
@@ -110,10 +120,14 @@ public enum OpenAPIFormat implements com.google.protobuf.ProtocolMessageEnum {
         }
     }
 
+    /**
+     * 读取内部值映射表。
+     */
     public static com.google.protobuf.Internal.EnumLiteMap<OpenAPIFormat> internalGetValueMap() {
         return internalValueMap;
     }
 
+    /** 内部值映射表。保存 {@link #internalGetValueMap} 返回的值。 */
     private static final com.google.protobuf.Internal.EnumLiteMap<OpenAPIFormat> internalValueMap =
             new com.google.protobuf.Internal.EnumLiteMap<OpenAPIFormat>() {
                 public OpenAPIFormat findValueByNumber(int number) {
@@ -121,6 +135,11 @@ public enum OpenAPIFormat implements com.google.protobuf.ProtocolMessageEnum {
                 }
             };
 
+    /**
+     * 读取值描述符。{@code this == UNRECOGNIZED} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @return 值描述符
+     */
     public final com.google.protobuf.Descriptors.EnumValueDescriptor getValueDescriptor() {
         if (this == UNRECOGNIZED) {
             throw new IllegalStateException("Can't get the descriptor of an unrecognized enum value.");
@@ -128,16 +147,29 @@ public enum OpenAPIFormat implements com.google.protobuf.ProtocolMessageEnum {
         return getDescriptor().getValues().get(ordinal());
     }
 
+    /**
+     * 结果取自 {@code getDescriptor()}。
+     */
     public final com.google.protobuf.Descriptors.EnumDescriptor getDescriptorForType() {
         return getDescriptor();
     }
 
+    /**
+     * 读取描述符。
+     * 结果取自 {@code MetadataServiceV2OuterClass.getDescriptor().getEnumTypes().get(0)}。
+     *
+     * @return 描述符
+     */
     public static final com.google.protobuf.Descriptors.EnumDescriptor getDescriptor() {
         return MetadataServiceV2OuterClass.getDescriptor().getEnumTypes().get(0);
     }
 
     private static final OpenAPIFormat[] VALUES = values();
 
+    /**
+     * {@code desc.getType() != getDescriptor()} 成立时抛出 {@code IllegalArgumentException}。
+     * 其中读取描述符的步骤交给 {@link #getDescriptor}。
+     */
     public static OpenAPIFormat valueOf(com.google.protobuf.Descriptors.EnumValueDescriptor desc) {
         if (desc.getType() != getDescriptor()) {
             throw new IllegalArgumentException("EnumValueDescriptor is not for this type.");
@@ -148,8 +180,14 @@ public enum OpenAPIFormat implements com.google.protobuf.ProtocolMessageEnum {
         return VALUES[desc.getIndex()];
     }
 
+    /** 值。保存 {@link #getNumber} 返回的值。 */
     private final int value;
 
+    /**
+     * 构造时保存值。
+     *
+     * @param value 值
+     */
     private OpenAPIFormat(int value) {
         this.value = value;
     }

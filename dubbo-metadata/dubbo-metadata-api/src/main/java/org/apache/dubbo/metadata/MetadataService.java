@@ -35,6 +35,8 @@ import static org.apache.dubbo.common.URL.buildKey;
 import static org.apache.dubbo.rpc.Constants.H2_SETTINGS_OPENAPI_PREFIX;
 
 /**
+ * 服务元数据的接口。实现者通过 {@code exportInstanceMetadata} 参与处理。
+ *
  * This service is used to expose the metadata information inside a Dubbo process.
  * Typical uses include:
  * 1. The Consumer queries the metadata information of the Provider to list the interfaces and each interface's configuration
@@ -54,6 +56,8 @@ public interface MetadataService {
     String VERSION = "1.0.0";
 
     /**
+     * 实现 {@code serviceName} 时返回 {@code String} 类型的结果。
+     *
      * Gets the current Dubbo Service name
      *
      * @return non-null
@@ -61,6 +65,8 @@ public interface MetadataService {
     String serviceName();
 
     /**
+     * 读取版本。
+     *
      * Gets the version of {@link MetadataService} that always equals {@link #VERSION}
      *
      * @return non-null
@@ -70,6 +76,11 @@ public interface MetadataService {
         return VERSION;
     }
 
+    /**
+     * 读取元数据URL。
+     *
+     * @return 元数据URL
+     */
     URL getMetadataURL();
 
     /**
@@ -84,6 +95,8 @@ public interface MetadataService {
     }
 
     /**
+     * 结果取自 {@code getExportedURLs(ALL_SERVICE_INTERFACES)}。
+     *
      * Get the {@link SortedSet sorted set} of String that presents all Dubbo exported {@link URL urls}
      *
      * @return the non-null read-only {@link SortedSet sorted set} of {@link URL#toFullString() strings} presenting the {@link URL URLs}
@@ -95,6 +108,8 @@ public interface MetadataService {
     }
 
     /**
+     * 结果取自 {@code getExportedURLs(serviceInterface, null)}。
+     *
      * Get the {@link SortedSet sorted set} of String that presents the specified Dubbo exported {@link URL urls} by the <code>serviceInterface</code>
      *
      * @param serviceInterface The class name of Dubbo service interface
@@ -107,6 +122,8 @@ public interface MetadataService {
     }
 
     /**
+     * 结果取自 {@code getExportedURLs(serviceInterface, group, null)}。
+     *
      * Get the {@link SortedSet sorted set} of String that presents the specified Dubbo exported {@link URL urls} by the
      * <code>serviceInterface</code> and <code>group</code>
      *
@@ -121,6 +138,8 @@ public interface MetadataService {
     }
 
     /**
+     * 结果取自 {@code getExportedURLs(serviceInterface, group, version, null)}。
+     *
      * Get the {@link SortedSet sorted set} of String that presents the specified Dubbo exported {@link URL urls} by the
      * <code>serviceInterface</code>, <code>group</code> and <code>version</code>
      *
@@ -136,6 +155,8 @@ public interface MetadataService {
     }
 
     /**
+     * 实现 {@code getExportedURLs} 时以服务接口、分组为输入，返回 {@code SortedSet<String>} 类型的结果。
+     *
      * Get the sorted set of String that presents the specified Dubbo exported {@link URL urls} by the
      * <code>serviceInterface</code>, <code>group</code>, <code>version</code> and <code>protocol</code>
      *
@@ -149,26 +170,52 @@ public interface MetadataService {
      */
     SortedSet<String> getExportedURLs(String serviceInterface, String group, String version, String protocol);
 
+    /**
+     * 结果取自 {@code Collections.emptySet()}。
+     */
     default Set<URL> getExportedServiceURLs() {
         return Collections.emptySet();
     }
 
     /**
+     * 读取服务定义。
+     * 结果取自 {@code getServiceDefinition(buildKey(interfaceName, group, version))}。
+     *
      * Interface definition.
      *
      * @return
+     * @param interfaceName 接口全名
+     * @param version 版本
+     * @param group 分组
      */
     default String getServiceDefinition(String interfaceName, String version, String group) {
         return getServiceDefinition(buildKey(interfaceName, group, version));
     }
 
+    /**
+     * 读取服务定义。
+     *
+     * @param serviceKey 服务键
+     * @return 服务定义
+     */
     String getServiceDefinition(String serviceKey);
 
+    /**
+     * 读取服务元数据。
+     *
+     * @param revision 元数据版本标识
+     * @return 服务元数据
+     */
     MetadataInfo getMetadataInfo(String revision);
 
+    /**
+     * 实现 {@code getMetadataInfos} 时返回 {@code List<MetadataInfo>} 类型的结果。
+     */
     List<MetadataInfo> getMetadataInfos();
 
     /**
+     * 结果取自 {@code toSortedStrings(StreamSupport.stream(iterable.spliterator(), false))}。
+     *
      * Convert the specified {@link Iterable} of {@link URL URLs} to be the {@link URL#toFullString() strings} presenting
      * the {@link URL URLs}
      *
@@ -181,6 +228,8 @@ public interface MetadataService {
     }
 
     /**
+     * 相关处理委托给 {@code stream.map}。
+     *
      * Convert the specified {@link Stream} of {@link URL URLs} to be the {@link URL#toFullString() strings} presenting
      * the {@link URL URLs}
      *
@@ -192,11 +241,20 @@ public interface MetadataService {
         return unmodifiableSortedSet(stream.map(URL::toFullString).collect(TreeSet::new, Set::add, Set::addAll));
     }
 
+    /**
+     * 判断元数据服务条件是否成立。
+     * 判定条件为 {@code interfaceName != null && interfaceName.equals(MetadataService.class.getName())}。
+     *
+     * @param interfaceName 接口全名
+     * @return 条件是否成立
+     */
     static boolean isMetadataService(String interfaceName) {
         return interfaceName != null && interfaceName.equals(MetadataService.class.getName());
     }
 
     /**
+     * 导出实例元数据。
+     *
      * Export Metadata in Service Instance of Service Discovery
      * <p>
      * Used for consumer to get Service Instance Metadata
@@ -209,6 +267,8 @@ public interface MetadataService {
     void exportInstanceMetadata(String instanceMetadata);
 
     /**
+     * 读取实例元数据变化监听器映射表。
+     *
      * Get all Metadata listener from local
      * <p>
      * Used for consumer to get Service Instance Metadata
@@ -221,6 +281,8 @@ public interface MetadataService {
     Map<String, InstanceMetadataChangedListener> getInstanceMetadataChangedListenerMap();
 
     /**
+     * 实现 {@code getAndListenInstanceMetadata} 时以消费者标识、监听器为输入，返回 {@code String} 类型的结果。
+     *
      * 1. Fetch Metadata in Service Instance of Service Discovery
      * 2. Add a metadata change listener
      * <p>
@@ -236,7 +298,12 @@ public interface MetadataService {
     String getAndListenInstanceMetadata(String consumerId, InstanceMetadataChangedListener listener);
 
     /**
+     * 读取打开API。
+     *
      * 1. Get the openAPI definition
+     *
+     * @param request 请求
+     * @return 打开API
      */
     @Mapping("//${" + H2_SETTINGS_OPENAPI_PREFIX + ".path:dubbo/openapi}/{*path}")
     String getOpenAPI(OpenAPIRequest request);

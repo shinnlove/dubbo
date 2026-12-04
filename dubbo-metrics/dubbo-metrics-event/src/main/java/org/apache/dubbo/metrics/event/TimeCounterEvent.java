@@ -21,17 +21,35 @@ import org.apache.dubbo.metrics.model.key.TypeWrapper;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
 /**
+ * 运行指标采集中的 {@code TimeCounterEvent}。
+ * 承接 {@link org.apache.dubbo.metrics.event.MetricsEvent} 的约定。
+ *
  * Mark certain types of events, allow automatic recording of start and end times, and provide time pairs
  */
 public abstract class TimeCounterEvent extends MetricsEvent {
 
+    /** 保存 {@link #getTimePair} 返回的值。 */
     private final TimePair timePair;
 
+    /**
+     * 使用来源、类型包装器 创建 {@code TimeCounterEvent}。
+     *
+     * @param source 来源
+     * @param typeWrapper 类型包装器
+     */
     public TimeCounterEvent(ApplicationModel source, TypeWrapper typeWrapper) {
         super(source, typeWrapper);
         this.timePair = TimePair.start();
     }
 
+    /**
+     * 使用来源、应用名称、指标分派器 创建 {@code TimeCounterEvent}。
+     *
+     * @param source 来源
+     * @param appName 应用名称
+     * @param metricsDispatcher 指标分派器
+     * @param typeWrapper 类型包装器
+     */
     public TimeCounterEvent(
             ApplicationModel source,
             String appName,
@@ -41,6 +59,9 @@ public abstract class TimeCounterEvent extends MetricsEvent {
         this.timePair = TimePair.start();
     }
 
+    /**
+     * 返回字段 {@code timePair}。
+     */
     public TimePair getTimePair() {
         return timePair;
     }

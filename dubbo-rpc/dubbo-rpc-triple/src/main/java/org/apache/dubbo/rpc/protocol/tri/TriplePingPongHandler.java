@@ -25,16 +25,29 @@ import io.netty.handler.codec.http2.DefaultHttp2PingFrame;
 import io.netty.handler.codec.http2.Http2PingFrame;
 import io.netty.handler.timeout.IdleStateEvent;
 
+/**
+ * Triple 协议调用中的处理器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class TriplePingPongHandler extends ChannelDuplexHandler {
 
     private final long pingAckTimeout;
 
+    /** 由 {@link #channelRead} 更新的状态。 */
     private ScheduledFuture<?> pingAckTimeoutFuture;
 
+    /**
+     * 构造时保存{@code pingAckTimeout}。
+     */
     public TriplePingPongHandler(long pingAckTimeout) {
         this.pingAckTimeout = pingAckTimeout;
     }
 
+    /**
+     * 相关处理委托给 {@code pingAckTimeoutFuture.cancel}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (!(msg instanceof Http2PingFrame) || pingAckTimeoutFuture == null) {
@@ -46,6 +59,11 @@ public class TriplePingPongHandler extends ChannelDuplexHandler {
         pingAckTimeoutFuture = null;
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.writeAndFlush}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if (!(evt instanceof IdleStateEvent)) {
@@ -60,14 +78,26 @@ public class TriplePingPongHandler extends ChannelDuplexHandler {
         // not null means last ping ack not received
     }
 
+    /**
+     * Triple 协议调用中的任务。内部持有 {@code ctx}。
+     */
     private static class CloseChannelTask implements Runnable {
 
+        /** 当前上下文。 */
         private final ChannelHandlerContext ctx;
 
+        /**
+         * 构造时保存当前上下文。
+         *
+         * @param ctx 当前上下文
+         */
         public CloseChannelTask(ChannelHandlerContext ctx) {
             this.ctx = ctx;
         }
 
+        /**
+         * 执行期间关闭 {@code ctx}。
+         */
         @Override
         public void run() {
             if (ctx.channel().isActive()) {

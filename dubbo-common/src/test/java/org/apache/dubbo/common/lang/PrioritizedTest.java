@@ -27,12 +27,18 @@ import static java.util.Collections.sort;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.lang.Prioritized} 的测试。
+ * 可从 {@code testConstants} 查看测试输入和断言。
+ *
  * {@link Prioritized} Test
  *
  * @since 2.7.5
  */
 class PrioritizedTest {
 
+    /**
+     * 核对 {@code Prioritized.MAX_PRIORITY} 的结果，预期为 {@code Integer.MIN_VALUE}。
+     */
     @Test
     void testConstants() {
         assertEquals(Integer.MAX_VALUE, Prioritized.MIN_PRIORITY);
@@ -44,6 +50,9 @@ class PrioritizedTest {
         assertEquals(Prioritized.NORMAL_PRIORITY, new Prioritized() {}.getPriority());
     }
 
+    /**
+     * 核对 {@code list} 的结果，预期为 {@code copy}。
+     */
     @Test
     void testComparator() {
 
@@ -86,28 +95,55 @@ class PrioritizedTest {
         assertEquals(copy, list);
     }
 
+    /**
+     * 新建并返回 {@code PrioritizedValue}。
+     *
+     * @param value 值
+     */
     public static PrioritizedValue of(int value) {
         return new PrioritizedValue(value);
     }
 
+    /**
+     * 测试使用的 {@code PrioritizedValue}，以 {@link org.apache.dubbo.common.lang.Prioritized} 作为协作契约。
+     */
     static class PrioritizedValue implements Prioritized {
 
+        /** 保存 {@link #getPriority} 返回的值。 */
         private final int value;
 
+        /**
+         * 构造时保存值。
+         *
+         * @param value 值
+         */
         private PrioritizedValue(int value) {
             this.value = value;
         }
 
+        /**
+         * 读取值。
+         *
+         * @return 优先级
+         */
         @Override
         public int getPriority() {
             return value;
         }
 
+        /**
+         * 转换为字符串。结果取自 {@code String.valueOf(value)}。
+         */
         @Override
         public String toString() {
             return String.valueOf(value);
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -116,6 +152,9 @@ class PrioritizedTest {
             return value == that.value;
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(value)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(value);

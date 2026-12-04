@@ -38,18 +38,40 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.ForkingClusterInvoker} 的测试。
+ * 可从 {@code testInvokeException} 查看测试输入和断言。
+ */
 @SuppressWarnings("unchecked")
 class ForkingClusterInvokerTest {
 
+    /** 测试使用的候选调用器集合。 */
     private List<Invoker<ForkingClusterInvokerTest>> invokers = new ArrayList<>();
+
+    /** 测试场景使用的端点及参数。 */
     private URL url = URL.valueOf("test://test:11/test?forks=2");
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<ForkingClusterInvokerTest> invoker1 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<ForkingClusterInvokerTest> invoker2 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<ForkingClusterInvokerTest> invoker3 = mock(Invoker.class);
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     private RpcInvocation invocation = new RpcInvocation();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Directory<ForkingClusterInvokerTest> dic;
+
+    /** 测试中创建并持有的 {@code Result} 实例。 */
     private Result result = new AppResponse();
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
 
@@ -67,6 +89,9 @@ class ForkingClusterInvokerTest {
         invokers.add(invoker3);
     }
 
+    /**
+     * 通过 {@code invoker1} 委托执行调用。
+     */
     private void resetInvokerToException() {
         given(invoker1.invoke(any())).willThrow(new RuntimeException());
         given(invoker1.getUrl()).willReturn(url);
@@ -84,6 +109,9 @@ class ForkingClusterInvokerTest {
         given(invoker3.getInterface()).willReturn(ForkingClusterInvokerTest.class);
     }
 
+    /**
+     * 通过 {@code invoker1} 委托执行调用。
+     */
     private void resetInvokerToNoException() {
         given(invoker1.invoke(any())).willReturn(result);
         given(invoker1.getUrl()).willReturn(url);
@@ -101,6 +129,9 @@ class ForkingClusterInvokerTest {
         given(invoker3.getInterface()).willReturn(ForkingClusterInvokerTest.class);
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。
+     */
     @Test
     void testInvokeException() {
         resetInvokerToException();
@@ -115,6 +146,9 @@ class ForkingClusterInvokerTest {
         }
     }
 
+    /**
+     * 验证 {@code afterInvoke != null && afterInvoke.size() == 0} 为真。
+     */
     @Test
     void testClearRpcContext() {
         resetInvokerToException();
@@ -140,6 +174,9 @@ class ForkingClusterInvokerTest {
         Assertions.assertTrue(afterInvoke != null && afterInvoke.size() == 0, "clear attachment failed!");
     }
 
+    /**
+     * 验证{@code ret} 与 {@code result} 引用同一对象。
+     */
     @Test
     void testInvokeNoException() {
 
@@ -150,6 +187,9 @@ class ForkingClusterInvokerTest {
         Assertions.assertSame(result, ret);
     }
 
+    /**
+     * 验证{@code ret} 与 {@code result} 引用同一对象。
+     */
     @Test
     void testInvokeWithIllegalForksParam() {
         URL url = URL.valueOf("test://test:11/test?forks=-1");

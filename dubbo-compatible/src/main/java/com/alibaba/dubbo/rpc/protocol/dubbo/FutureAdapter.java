@@ -33,17 +33,31 @@ import com.alibaba.dubbo.remoting.exchange.ResponseFuture;
 import com.alibaba.dubbo.rpc.RpcException;
 
 /**
+ * 旧包名下的兼容入口。
+ * 对应的新包类型为 {@link org.apache.dubbo.rpc.protocol.dubbo.FutureAdapter}。
+ *
  * 2019-06-20
  */
 @Deprecated
 public class FutureAdapter<V> implements Future<V> {
 
+    /** 异步结果。 */
     private CompletableFuture<Object> future;
 
+    /**
+     * 构造时保存异步结果。
+     *
+     * @param future 异步结果
+     */
     public FutureAdapter(CompletableFuture<Object> future) {
         this.future = future;
     }
 
+    /**
+     * 使用响应异步结果 创建 {@code FutureAdapter}。
+     *
+     * @param responseFuture 响应异步结果
+     */
     public FutureAdapter(ResponseFuture responseFuture) {
         this.future = new CompletableFuture<>();
         responseFuture.setCallback(new ResponseCallback() {
@@ -59,6 +73,11 @@ public class FutureAdapter<V> implements Future<V> {
         });
     }
 
+    /**
+     * 读取异步结果。
+     *
+     * @return 异步结果
+     */
     public ResponseFuture getFuture() {
         return new ResponseFuture() {
             @Override
@@ -91,6 +110,11 @@ public class FutureAdapter<V> implements Future<V> {
         };
     }
 
+    /**
+     * 设置回调。相关处理委托给 {@code future.whenComplete}。
+     *
+     * @param callback 回调
+     */
     void setCallback(ResponseCallback callback) {
         BiConsumer<Object, ? super Throwable> biConsumer = new BiConsumer<Object, Throwable>() {
 
@@ -114,21 +138,39 @@ public class FutureAdapter<V> implements Future<V> {
         future.whenComplete(biConsumer);
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean cancel(boolean mayInterruptIfRunning) {
         return false;
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isCancelled() {
         return false;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code future.isDone()}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isDone() {
         return future.isDone();
     }
 
+    /**
+     * 返回路径中使用 {@code (V) (((Result) future.get()).recreate())} 作为结果。
+     */
     @Override
     @SuppressWarnings("unchecked")
     public V get() throws InterruptedException, ExecutionException {
@@ -141,6 +183,11 @@ public class FutureAdapter<V> implements Future<V> {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code (V) (((Result) future.get(timeout, unit)).recreate())} 作为结果。
+     *
+     * @param timeout 超时时间
+     */
     @Override
     @SuppressWarnings("unchecked")
     public V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {

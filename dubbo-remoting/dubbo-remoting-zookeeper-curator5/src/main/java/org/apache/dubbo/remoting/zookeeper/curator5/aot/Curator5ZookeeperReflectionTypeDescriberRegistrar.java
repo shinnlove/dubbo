@@ -27,8 +27,17 @@ import java.util.Set;
 
 import org.apache.zookeeper.ClientCnxnSocketNIO;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code curator5Zookeeper} 登记到 {@link org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar}。
+ * 所在模块负责ZooKeeper 客户端适配。
+ */
 public class Curator5ZookeeperReflectionTypeDescriberRegistrar implements ReflectionTypeDescriberRegistrar {
 
+    /**
+     * 内部调用 {@link #buildTypeDescriberWithDeclaredConstructors}。
+     *
+     * @see org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar#getTypeDescribers
+     */
     @Override
     public List<TypeDescriber> getTypeDescribers() {
         List<TypeDescriber> typeDescribers = new ArrayList<>();
@@ -38,6 +47,11 @@ public class Curator5ZookeeperReflectionTypeDescriberRegistrar implements Reflec
         return typeDescribers;
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     *
+     * @param className 类名
+     */
     private TypeDescriber buildTypeDescriberWithDeclared(String className) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_METHODS);
@@ -46,6 +60,9 @@ public class Curator5ZookeeperReflectionTypeDescriberRegistrar implements Reflec
         return new TypeDescriber(className, null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithDeclaredConstructors(Class<?> c) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_CONSTRUCTORS);

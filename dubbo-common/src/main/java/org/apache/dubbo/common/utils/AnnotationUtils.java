@@ -47,6 +47,8 @@ import static org.apache.dubbo.common.utils.MethodUtils.findMethod;
 import static org.apache.dubbo.common.utils.MethodUtils.invokeMethod;
 
 /**
+ * 框架公共工具的接口。实现者通过 {@code resolveAnnotationType} 参与处理。
+ *
  * Commons Annotation Utilities class
  *
  * @since 2.7.6
@@ -54,6 +56,9 @@ import static org.apache.dubbo.common.utils.MethodUtils.invokeMethod;
 public interface AnnotationUtils {
 
     /**
+     * 解析注解类型。
+     * {@code annotationType == null || !Annotation.class.isAssignableFrom(annotationType)} 成立时返回 {@code null}。
+     *
      * Resolve the annotation type by the annotated element and resolved class name
      *
      * @param annotatedElement    the annotated element
@@ -73,6 +78,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 判断类型条件是否成立。判定条件为 {@code annotatedElement instanceof Class}。
+     *
      * Is the specified type a generic {@link Class type}
      *
      * @param annotatedElement the annotated element
@@ -84,6 +91,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * {@code annotation == null || annotationType == null} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code annotation.annotationType}。
+     *
      * Is the type of specified annotation same to the expected type?
      *
      * @param annotation     the specified {@link Annotation}
@@ -98,6 +108,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 返回路径中使用 {@code annotation -> !isSameType(annotation, excludedAnnotationType)} 作为结果。
+     *
      * Build an instance of {@link Predicate} to excluded annotation type
      *
      * @param excludedAnnotationType excluded annotation type
@@ -108,6 +120,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取属性。
+     *
      * Get the attribute from the specified {@link Annotation annotation}
      *
      * @param annotation    the specified {@link Annotation annotation}
@@ -121,6 +135,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取值。结果取自 {@code getAttribute(annotation, "value")}。
+     *
      * Get the "value" attribute from the specified {@link Annotation annotation}
      *
      * @param annotation the specified {@link Annotation annotation}
@@ -133,6 +149,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取属性。
+     * {@code attributeNames == null || attributeNames.length == 0} 成立时返回 {@code null}。
+     *
      * Get the attribute from the specified {@link Annotation annotation}
      *
      * @param annotation     the specified {@link Annotation annotation}
@@ -165,6 +184,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取注解。注解类型为空时返回 {@code null}。
+     *
      * Get the {@link Annotation} from the specified {@link AnnotatedElement the annotated element} and
      * {@link Annotation annotation} class name
      *
@@ -184,6 +205,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取声明的注解集合。{@code annotatedElement}为空时返回 {@code emptyList()}。
+     *
      * Get annotations that are <em>directly present</em> on this element.
      * This method ignores inherited annotations.
      *
@@ -201,6 +224,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 其中判断类型条件是否成立的步骤交给 {@link #isType}。
+     *
      * Get all directly declared annotations of the the annotated element, not including
      * meta annotations.
      *
@@ -218,6 +243,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 类型为空时返回 {@code emptyList()}。
+     * 其中读取声明的注解集合的步骤交给 {@link #getDeclaredAnnotations}。
+     *
      * Get all directly declared annotations of the specified type and its' all hierarchical types, not including
      * meta annotations.
      *
@@ -249,6 +277,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 其中读取声明的注解集合的步骤交给 {@link #getDeclaredAnnotations}。
+     *
      * Get the meta-annotated {@link Annotation annotations} directly, excluding {@link Target}, {@link Retention}
      * and {@link Documented}
      *
@@ -271,6 +301,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 内部调用 {@link #getMetaAnnotations}。
+     *
      * Get all meta annotations from the specified {@link Annotation annotation} type
      *
      * @param annotationType      the {@link Annotation annotation} type
@@ -296,6 +328,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 查找注解。其中解析注解类型的步骤交给 {@link #resolveAnnotationType}。
+     *
      * Find the annotation that is annotated on the specified element may be a meta-annotation
      *
      * @param annotatedElement    the annotated element
@@ -308,6 +342,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 查找注解。内部调用 {@code getAllDeclaredAnnotations}。
+     *
      * Find the annotation that is annotated on the specified element may be a meta-annotation
      *
      * @param annotatedElement the annotated element
@@ -321,6 +357,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 内部调用 {@link #getAllMetaAnnotations}。
+     *
      * Find the meta annotations from the the {@link Annotation annotation} type by meta annotation type
      *
      * @param annotationType     the {@link Annotation annotation} type
@@ -335,6 +373,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 内部调用 {@code getAllDeclaredAnnotations}。
+     *
      * Find the meta annotations from the the the annotated element by meta annotation type
      *
      * @param annotatedElement   the annotated element
@@ -355,6 +395,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 其中解析注解类型的步骤交给 {@link #resolveAnnotationType}。
+     *
      * Find the meta annotation from the annotated element by meta annotation type
      *
      * @param annotatedElement        the annotated element
@@ -368,6 +410,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 结果取自 {@code first(findMetaAnnotations(annotationType, metaAnnotationType))}。
+     *
      * Find the meta annotation from the annotation type by meta annotation type
      *
      * @param annotationType     the {@link Annotation annotation} type
@@ -383,6 +427,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 结果取自 {@code first(findMetaAnnotations(annotatedElement, metaAnnotationType))}。
+     *
      * Find the meta annotation from the annotated element by meta annotation type
      *
      * @param annotatedElement   the annotated element
@@ -397,6 +443,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 判断注解存在条件是否成立。{@code size < 1} 成立时返回 {@code false}。
+     *
      * Tests the annotated element is annotated the specified annotations or not
      *
      * @param type            the annotated type
@@ -426,6 +474,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 判断注解存在条件是否成立。
+     * 判定条件为 {@code isAnnotationPresent(type, true, annotationType)}。
+     *
      * Tests the annotated element is annotated the specified annotation or not
      *
      * @param type           the annotated type
@@ -438,6 +489,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 判断注解存在条件是否成立。
+     * {@code resolvedType == null || !Annotation.class.isAssignableFrom(resolvedType)} 成立时返回 {@code false}。
+     *
      * Tests the annotated element is present any specified annotation types
      *
      * @param annotatedElement    the annotated element
@@ -455,6 +509,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 判断注解存在条件是否成立。
+     * {@code isType(annotatedElement)} 成立时返回 {@code isAnnotationPresent((Class) annotatedElement, annotationType)}。
+     *
      * Tests the annotated element is present any specified annotation types
      *
      * @param annotatedElement the annotated element
@@ -471,6 +528,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code isAnnotationPresent(type, true, annotationTypes)}。
+     *
      * Tests the annotated element is annotated all specified annotations or not
      *
      * @param type            the annotated type
@@ -482,6 +541,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code isAnnotationPresent(type, false, annotationTypes)}。
+     *
      * Tests the annotated element is present any specified annotation types
      *
      * @param type            the annotated type
@@ -493,6 +554,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取缺省值。
+     * 结果取自 {@code getDefaultValue(annotation.annotationType(), attributeName)}。
+     *
      * Get the default value of attribute on the specified annotation
      *
      * @param annotation    {@link Annotation} object
@@ -506,6 +570,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取缺省值。相关处理委托给 {@code method.getDefaultValue}。
+     *
      * Get the default value of attribute on the specified annotation
      *
      * @param annotationType the type of {@link Annotation}
@@ -521,6 +587,8 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 筛选默认多个值。通过 {@code filteredAttributes} 移除相应条目。
+     *
      * Filter default value of Annotation type
      * @param annotationType annotation type from {@link Annotation#annotationType()}
      * @param attributes
@@ -543,6 +611,9 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 筛选默认多个值。
+     * 结果取自 {@code filterDefaultValues(annotation.annotationType(), attributes)}。
+     *
      * Filter default value of Annotation type
      * @param annotation
      * @param attributes
@@ -553,9 +624,12 @@ public interface AnnotationUtils {
     }
 
     /**
+     * 读取属性集合。通过 {@code method} 委托执行调用。
+     *
      * Get attributes of annotation
      * @param annotation
      * @return
+     * @param filterDefaultValue 过滤器默认值
      */
     static Map<String, Object> getAttributes(Annotation annotation, boolean filterDefaultValue) {
         Class<?> annotationType = annotation.annotationType();

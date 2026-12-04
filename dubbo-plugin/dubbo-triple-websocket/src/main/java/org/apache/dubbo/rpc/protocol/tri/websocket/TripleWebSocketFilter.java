@@ -44,19 +44,37 @@ import static org.apache.dubbo.rpc.protocol.tri.TripleConstants.UPGRADE_HEADER_K
 import static org.apache.dubbo.rpc.protocol.tri.websocket.WebSocketConstants.TRIPLE_WEBSOCKET_REMOTE_ADDRESS;
 import static org.apache.dubbo.rpc.protocol.tri.websocket.WebSocketConstants.TRIPLE_WEBSOCKET_UPGRADE_HEADER_VALUE;
 
+/**
+ * Triple 协议调用中的过滤器。承接 {@code Filter} 的约定。
+ */
 public class TripleWebSocketFilter implements Filter {
 
+    /** 记录 TripleWebSocketFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger LOG = LoggerFactory.getErrorTypeAwareLogger(TripleWebSocketFilter.class);
 
+    /** 在 {@link #doFilter} 中通过 {@code addEndpoint} 访问的 {@code ServerContainer}。 */
     private transient ServerContainer sc;
 
+    /** 由 {@link #doFilter} 添加元素的集合字符串。 */
     private final Set<String> existed = new ConcurrentHashSet<>();
 
+    /**
+     * 相关处理委托给 {@code filterConfig.getServletContext}。
+     *
+     * @param filterConfig 过滤器配置
+     */
     @Override
     public void init(FilterConfig filterConfig) {
         sc = (ServerContainer) filterConfig.getServletContext().getAttribute(ServerContainer.class.getName());
     }
 
+    /**
+     * 内部调用 {@link #isWebSocketUpgradeRequest}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @param chain 链
+     */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -100,9 +118,19 @@ public class TripleWebSocketFilter implements Filter {
         chain.doFilter(wrappedRequest, hResponse);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void destroy() {}
 
+    /**
+     * 内部调用 {@link #headerContainsToken}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @return 条件是否成立
+     */
     public boolean isWebSocketUpgradeRequest(ServletRequest request, ServletResponse response) {
         return ((request instanceof HttpServletRequest)
                 && (response instanceof HttpServletResponse)
@@ -111,6 +139,14 @@ public class TripleWebSocketFilter implements Filter {
                 && HttpMethods.GET.name().equals(((HttpServletRequest) request).getMethod()));
     }
 
+    /**
+     * 相关处理委托给 {@code req.getHeaders}。
+     *
+     * @param req 请求
+     * @param headerName 首部名称
+     * @param target 目标
+     * @return 条件是否成立
+     */
     private boolean headerContainsToken(HttpServletRequest req, String headerName, String target) {
         Enumeration<String> headers = req.getHeaders(headerName);
         while (headers.hasMoreElements()) {

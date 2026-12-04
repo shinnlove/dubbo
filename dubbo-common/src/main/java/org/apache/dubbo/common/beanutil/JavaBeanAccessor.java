@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.common.beanutil;
 
+/**
+ * Dubbo 公共组件使用的枚举。可选值包括 {@code FIELD}、{@code METHOD}、{@code ALL}。
+ */
 public enum JavaBeanAccessor {
 
     /**
@@ -31,10 +34,20 @@ public enum JavaBeanAccessor {
      */
     ALL;
 
+    /**
+     * 检查当前状态。判定条件为 {@code METHOD.equals(accessor) || ALL.equals(accessor)}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isAccessByMethod(JavaBeanAccessor accessor) {
         return METHOD.equals(accessor) || ALL.equals(accessor);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code FIELD.equals(accessor) || ALL.equals(accessor)}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isAccessByField(JavaBeanAccessor accessor) {
         return FIELD.equals(accessor) || ALL.equals(accessor);
     }

@@ -27,10 +27,19 @@ import java.util.Set;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.TypeReference;
 
+/**
+ * Spring 容器中的服务配置中的 {@code AotUtils}。
+ * 可从 {@code registerSerializationForService} 查看具体处理。
+ */
 public class AotUtils {
 
     private AotUtils() {}
 
+    /**
+     * 相关处理委托给 {@code serviceType.getMethods}。
+     *
+     * @param serviceType 服务接口类型
+     */
     public static void registerSerializationForService(Class<?> serviceType, RuntimeHints hints) {
         Set<Class<?>> serializationTypeCache = new LinkedHashSet<>();
         Arrays.stream(serviceType.getMethods()).forEach((method) -> {
@@ -42,6 +51,12 @@ public class AotUtils {
         });
     }
 
+    /**
+     * 注册序列化方式类型。其中判断基本类型条件是否成立的步骤交给 {@link #isPrimitive}。
+     *
+     * @param registerType 注册时机
+     * @param serializationTypeCache 序列化方式类型缓存
+     */
     private static void registerSerializationType(
             Class<?> registerType, RuntimeHints hints, Set<Class<?>> serializationTypeCache) {
         if (isPrimitive(registerType)) {
@@ -66,6 +81,11 @@ public class AotUtils {
         }
     }
 
+    /**
+     * 判断基本类型条件是否成立。相关处理委托给 {@code cls.isPrimitive}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isPrimitive(Class<?> cls) {
         return cls.isPrimitive()
                 || cls == Boolean.class

@@ -21,6 +21,8 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 线程池与任务调度中的 {@code TaskQueue}。承接 {@code LinkedBlockingQueue} 的约定。
+ *
  * TaskQueue in the EagerThreadPoolExecutor
  * It offer a task if the executor's submittedTaskCount less than currentPoolThreadSize
  * or the currentPoolThreadSize more than executor's maximumPoolSize.
@@ -29,18 +31,34 @@ import java.util.concurrent.TimeUnit;
  */
 public class TaskQueue<R extends Runnable> extends LinkedBlockingQueue<Runnable> {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -2635853580887179627L;
 
+    /** 执行器。由 {@link #setExecutor} 更新的状态。 */
     private EagerThreadPoolExecutor executor;
 
+    /**
+     * 将 {@code capacity} 传给父类构造器。
+     *
+     * @param capacity 容量
+     */
     public TaskQueue(int capacity) {
         super(capacity);
     }
 
+    /**
+     * 将 {@code exec} 保存到字段 {@code executor}。
+     */
     public void setExecutor(EagerThreadPoolExecutor exec) {
         executor = exec;
     }
 
+    /**
+     * 执行器为空时抛出 {@code RejectedExecutionException}。
+     * 相关处理委托给 {@code executor.getPoolSize}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean offer(Runnable runnable) {
         if (executor == null) {
@@ -63,11 +81,15 @@ public class TaskQueue<R extends Runnable> extends LinkedBlockingQueue<Runnable>
     }
 
     /**
+     * {@code executor.isShutdown()} 成立时抛出 {@code RejectedExecutionException}。
+     * 相关处理委托给 {@code executor.isShutdown}。
+     *
      * retry offer task
      *
      * @param o task
      * @return offer success or not
      * @throws RejectedExecutionException if executor is terminated.
+     * @param timeout 超时时间
      */
     public boolean retryOffer(Runnable o, long timeout, TimeUnit unit) throws InterruptedException {
         if (executor.isShutdown()) {

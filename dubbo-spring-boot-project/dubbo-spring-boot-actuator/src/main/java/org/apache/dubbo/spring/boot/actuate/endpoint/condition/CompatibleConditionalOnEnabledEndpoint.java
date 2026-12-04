@@ -27,6 +27,8 @@ import org.springframework.boot.actuate.endpoint.annotation.EndpointExtension;
 import org.springframework.context.annotation.Conditional;
 
 /**
+ * Spring Boot 集成使用的注解。可通过 {@code endpoint} 指定相应的元数据。
+ *
  * {@link Conditional} that checks whether or not an endpoint is enabled, which is compatible with
  * org.springframework.boot.actuate.autoconfigure.endpoint.condition.ConditionalOnEnabledEndpoint ([2.0.x, 2.2.x])
  * org.springframework.boot.actuate.autoconfigure.endpoint.condition.ConditionalOnAvailableEndpoint
@@ -41,6 +43,8 @@ import org.springframework.context.annotation.Conditional;
 public @interface CompatibleConditionalOnEnabledEndpoint {
 
     /**
+     * 声明注解属性 {@code endpoint}。缺省值为 {@code Void.class}。
+     *
      * The endpoint type that should be checked. Inferred when the return type of the
      * {@code @Bean} method is either an {@link Endpoint @Endpoint} or an
      * {@link EndpointExtension @EndpointExtension}.

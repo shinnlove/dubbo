@@ -23,7 +23,16 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ModuleModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code cert} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责org.apache.dubbo.security.cert。
+ */
 public class CertScopeModelInitializer implements ScopeModelInitializer {
+    /**
+     * 判断支持的条件是否成立。相关处理委托给 {@code ClassUtils.forName}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isSupported() {
         try {
             ClassUtils.forName("io.grpc.Channel");
@@ -34,6 +43,12 @@ public class CertScopeModelInitializer implements ScopeModelInitializer {
         }
     }
 
+    /**
+     * 初始化框架作用域模型。其中判断支持的条件是否成立的步骤交给 {@link #isSupported}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         ScopeBeanFactory beanFactory = frameworkModel.getBeanFactory();
@@ -42,9 +57,21 @@ public class CertScopeModelInitializer implements ScopeModelInitializer {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeApplicationModel
+     */
     @Override
     public void initializeApplicationModel(ApplicationModel applicationModel) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param moduleModel 模块作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeModuleModel
+     */
     @Override
     public void initializeModuleModel(ModuleModel moduleModel) {}
 }

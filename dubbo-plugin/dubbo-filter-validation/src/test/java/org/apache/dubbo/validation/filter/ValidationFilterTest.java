@@ -34,19 +34,37 @@ import static org.hamcrest.core.Is.is;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.validation.filter.ValidationFilter} 的测试。
+ * 可从 {@code testItWithNotExistClass} 查看测试输入和断言。
+ */
 class ValidationFilterTest {
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<?> invoker = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Validation} 的返回行为或验证调用。 */
     private Validation validation = mock(Validation.class);
+
+    /** 测试替身，用于控制 {@code Validator} 的返回行为或验证调用。 */
     private Validator validator = mock(Validator.class);
+
+    /** 测试替身，用于控制 {@code RpcInvocation} 的返回行为或验证调用。 */
     private RpcInvocation invocation = mock(RpcInvocation.class);
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private ValidationFilter validationFilter;
 
+    /**
+     * 将 {@code new ValidationFilter()} 保存到字段 {@code validationFilter}。
+     */
     @BeforeEach
     public void setUp() {
         this.validationFilter = new ValidationFilter();
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code validation.getValidator}。
+     */
     @Test
     void testItWithNotExistClass() {
         URL url = URL.valueOf("test://test:11/test?validation=true");
@@ -64,6 +82,9 @@ class ValidationFilterTest {
         assertThat(result.getException().getMessage(), is("Not found class test, cause: test"));
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code validation.getValidator}。
+     */
     @Test
     void testItWithExistClass() {
         URL url = URL.valueOf("test://test:11/test?validation=true");
@@ -81,6 +102,9 @@ class ValidationFilterTest {
         assertThat(String.valueOf(result.getValue()), is("success"));
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code validation.getValidator}。
+     */
     @Test
     void testItWithoutUrlParameters() {
         URL url = URL.valueOf("test://test:11/test");
@@ -98,6 +122,9 @@ class ValidationFilterTest {
         assertThat(String.valueOf(result.getValue()), is("success"));
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code validation.getValidator}。
+     */
     @Test
     void testItWhileMethodNameStartWithDollar() {
         URL url = URL.valueOf("test://test:11/test");
@@ -115,6 +142,9 @@ class ValidationFilterTest {
         assertThat(String.valueOf(result.getValue()), is("success"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void testItWhileThrowoutRpcException() {
         Assertions.assertThrows(RpcException.class, () -> {

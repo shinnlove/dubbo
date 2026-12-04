@@ -52,24 +52,59 @@ import io.netty.handler.codec.http.multipart.InterfaceHttpData;
 import io.netty.handler.codec.http.multipart.InterfaceHttpData.HttpDataType;
 import io.netty.handler.codec.http2.Http2Headers.PseudoHeaderName;
 
+/**
+ * HTTP 消息与传输中的 {@code DefaultHttpRequest}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpRequest} 的约定。
+ */
 public class DefaultHttpRequest implements HttpRequest {
 
+    /** 元数据。保存 {@link #getMetadata} 返回的值。 */
     private final HttpMetadata metadata;
+
+    /** 通道。 */
     private final HttpChannel channel;
+
+    /** 首部集合。保存 {@link #headers} 返回的值。 */
     private final HttpHeaders headers;
 
+    /** 方法。由 {@link #setMethod} 更新，{@link #method} 读取。 */
     private String method;
+
+    /** 由 {@link #setUri} 更新，{@link #uri} 读取。 */
     private String uri;
+
+    /** 内容类型。由 {@link #setContentType0} 更新的状态。 */
     private String contentType;
+
+    /** 字符集。由 {@link #setContentType} 更新的状态。 */
     private String charset;
+
+    /** 保存 {@link #cookies} 返回的值。 */
     private List<HttpCookie> cookies;
+
+    /** 保存 {@link #locales} 返回的值。 */
     private List<Locale> locales;
+
+    /** 解码器。由 {@link #setUri} 更新，{@link #getDecoder} 读取。 */
     private QueryStringDecoder decoder;
+
+    /** 保存 {@link #getPostDecoder} 返回的值。 */
     private HttpPostRequestDecoder postDecoder;
+
     private boolean postParsed;
+
+    /** 属性集合的索引，映射类型为 {@code Map<String, Object>}。 */
     private Map<String, Object> attributes;
+
+    /** 输入流。由 {@link #setInputStream} 更新，{@link #inputStream} 读取。 */
     private InputStream inputStream;
 
+    /**
+     * 构造时保存元数据、通道。
+     *
+     * @param metadata 元数据
+     * @param channel 通道
+     */
     public DefaultHttpRequest(HttpMetadata metadata, HttpChannel channel) {
         this.metadata = metadata;
         this.channel = channel;
@@ -83,25 +118,51 @@ public class DefaultHttpRequest implements HttpRequest {
         }
     }
 
+    /**
+     * 读取元数据。
+     *
+     * @return 元数据
+     */
     public HttpMetadata getMetadata() {
         return metadata;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code metadata instanceof Http2Header}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#isHttp2
+     */
     @Override
     public boolean isHttp2() {
         return metadata instanceof Http2Header;
     }
 
+    /**
+     * 读取方法。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#method
+     */
     @Override
     public String method() {
         return method;
     }
 
+    /**
+     * 设置方法。
+     *
+     * @param method 方法
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#setMethod
+     */
     @Override
     public void setMethod(String method) {
         this.method = method;
     }
 
+    /**
+     * 返回字段 {@code uri}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#uri
+     */
     @Override
     public String uri() {
         return uri;
@@ -113,67 +174,142 @@ public class DefaultHttpRequest implements HttpRequest {
         decoder = null;
     }
 
+    /**
+     * 结果取自 {@code getDecoder().path()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#path
+     */
     @Override
     public String path() {
         return getDecoder().path();
     }
 
+    /**
+     * 结果取自 {@code getDecoder().rawPath()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#rawPath
+     */
     @Override
     public String rawPath() {
         return getDecoder().rawPath();
     }
 
+    /**
+     * 结果取自 {@code getDecoder().rawQuery()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#query
+     */
     @Override
     public String query() {
         return getDecoder().rawQuery();
     }
 
+    /**
+     * 结果取自 {@code headers.getFirst(name)}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#header
+     */
     @Override
     public String header(CharSequence name) {
         return headers.getFirst(name);
     }
 
+    /**
+     * 结果取自 {@code headers.get(name)}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#headerValues
+     */
     @Override
     public List<String> headerValues(CharSequence name) {
         return headers.get(name);
     }
 
+    /**
+     * 相关处理委托给 {@code headers.getFirst}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#dateHeader
+     */
     @Override
     public Date dateHeader(CharSequence name) {
         String value = headers.getFirst(name);
         return StringUtils.isEmpty(value) ? null : DateFormatter.parseHttpDate(value);
     }
 
+    /**
+     * 检查当前对象是否包含首部。判定条件为 {@code headers.containsKey(name)}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#hasHeader
+     */
     @Override
     public boolean hasHeader(CharSequence name) {
         return headers.containsKey(name);
     }
 
+    /**
+     * 结果取自 {@code headers.names()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#headerNames
+     */
     @Override
     public Collection<String> headerNames() {
         return headers.names();
     }
 
+    /**
+     * 读取首部集合。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#headers
+     */
     @Override
     public HttpHeaders headers() {
         return headers;
     }
 
+    /**
+     * 设置首部。具体调用 {@code headers.set(name, value)}。
+     *
+     * @param name 名称
+     * @param value 值
+     * @see org.apache.dubbo.remoting.http12.HttpRequest
+     */
     @Override
     public void setHeader(CharSequence name, String value) {
         headers.set(name, value);
     }
 
+    /**
+     * 设置首部。具体调用 {@code headers.set(name, DateFormatter.format(value))}。
+     *
+     * @param name 名称
+     * @param value 值
+     * @see org.apache.dubbo.remoting.http12.HttpRequest
+     */
     @Override
     public void setHeader(CharSequence name, Date value) {
         headers.set(name, DateFormatter.format(value));
     }
 
+    /**
+     * 设置首部。具体调用 {@code headers.set(name, values)}。
+     *
+     * @param name 名称
+     * @param values 多个值
+     * @see org.apache.dubbo.remoting.http12.HttpRequest
+     */
     @Override
     public void setHeader(CharSequence name, List<String> values) {
         headers.set(name, values);
     }
 
+    /**
+     * 内部调用 {@link #header}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#cookies
+     */
     @Override
     public Collection<HttpCookie> cookies() {
         List<HttpCookie> cookies = this.cookies;
@@ -184,6 +320,12 @@ public class DefaultHttpRequest implements HttpRequest {
         return cookies;
     }
 
+    /**
+     * 内部调用 {@link #header}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#cookie
+     */
     @Override
     public HttpCookie cookie(String name) {
         List<HttpCookie> cookies = this.cookies;
@@ -200,12 +342,22 @@ public class DefaultHttpRequest implements HttpRequest {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code headers.getFirst}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#contentLength
+     */
     @Override
     public int contentLength() {
         String value = headers.getFirst(HttpHeaderNames.CONTENT_LENGTH.getKey());
         return value == null ? 0 : Integer.parseInt(value);
     }
 
+    /**
+     * 相关处理委托给 {@code headers.getFirst}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#contentType
+     */
     @Override
     public String contentType() {
         String contentType = this.contentType;
@@ -217,17 +369,33 @@ public class DefaultHttpRequest implements HttpRequest {
         return contentType.isEmpty() ? null : contentType;
     }
 
+    /**
+     * 将 {@code null} 保存到字段 {@code charset}。
+     *
+     * @param contentType 内容类型
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#setContentType
+     */
     @Override
     public void setContentType(String contentType) {
         setContentType0(contentType == null ? StringUtils.EMPTY_STRING : contentType.trim());
         charset = null;
     }
 
+    /**
+     * 设置内容类型。
+     *
+     * @param contentType 内容类型
+     */
     private void setContentType0(String contentType) {
         this.contentType = contentType;
         headers.set(HttpHeaderNames.CONTENT_TYPE.getKey(), contentType());
     }
 
+    /**
+     * 内容类型为空时返回 {@code null}。内部调用 {@link #contentType}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#mediaType
+     */
     @Override
     public String mediaType() {
         String contentType = contentType();
@@ -238,6 +406,11 @@ public class DefaultHttpRequest implements HttpRequest {
         return index == -1 ? contentType : contentType.substring(0, index);
     }
 
+    /**
+     * 内部调用 {@link #contentType}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#charset
+     */
     @Override
     public String charset() {
         String charset = this.charset;
@@ -249,12 +422,23 @@ public class DefaultHttpRequest implements HttpRequest {
         return charset.isEmpty() ? null : charset;
     }
 
+    /**
+     * 内部调用 {@link #charset}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#charsetOrDefault
+     */
     @Override
     public Charset charsetOrDefault() {
         String charset = charset();
         return charset == null ? StandardCharsets.UTF_8 : Charset.forName(charset);
     }
 
+    /**
+     * 设置字符集。内部调用 {@link #contentType}。
+     *
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#setCharset
+     */
     @Override
     public void setCharset(String charset) {
         String contentType = contentType();
@@ -264,16 +448,31 @@ public class DefaultHttpRequest implements HttpRequest {
         this.charset = charset;
     }
 
+    /**
+     * 结果取自 {@code headers.getFirst(HttpHeaderNames.ACCEPT.getKey())}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#accept
+     */
     @Override
     public String accept() {
         return headers.getFirst(HttpHeaderNames.ACCEPT.getKey());
     }
 
+    /**
+     * 结果取自 {@code locales().get(0)}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#locale
+     */
     @Override
     public Locale locale() {
         return locales().get(0);
     }
 
+    /**
+     * 相关处理委托给 {@code HttpUtils.parseAcceptLanguage}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#locales
+     */
     @Override
     public List<Locale> locales() {
         List<Locale> locales = this.locales;
@@ -287,6 +486,11 @@ public class DefaultHttpRequest implements HttpRequest {
         return locales;
     }
 
+    /**
+     * 内部调用 {@link #isHttp2}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#scheme
+     */
     @Override
     public String scheme() {
         String scheme = headers.getFirst(HttpConstants.X_FORWARDED_PROTO);
@@ -296,12 +500,22 @@ public class DefaultHttpRequest implements HttpRequest {
         return scheme == null ? HttpConstants.HTTP : scheme;
     }
 
+    /**
+     * 内部调用 {@link #getHost0}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#serverHost
+     */
     @Override
     public String serverHost() {
         String host = getHost0();
         return host == null ? localHost() + ':' + localPort() : host;
     }
 
+    /**
+     * 主机名有值时返回 {@code host}。内部调用 {@link #getHost0}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#serverName
+     */
     @Override
     public String serverName() {
         String host = headers.getFirst(HttpConstants.X_FORWARDED_HOST);
@@ -316,6 +530,11 @@ public class DefaultHttpRequest implements HttpRequest {
         return localHost();
     }
 
+    /**
+     * 端口有值时返回 {@code Integer.parseInt(port)}。内部调用 {@link #getHost0}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#serverPort
+     */
     @Override
     public int serverPort() {
         String port = headers.getFirst(HttpConstants.X_FORWARDED_PORT);
@@ -330,54 +549,110 @@ public class DefaultHttpRequest implements HttpRequest {
         return localPort();
     }
 
+    /**
+     * 读取主机名端口分隔符。相关处理委托给 {@code host.lastIndexOf}。
+     *
+     * @param host 主机名
+     * @return 主机名端口分隔符
+     */
     private static int getHostPortSeparator(String host) {
         int index = host.lastIndexOf(':');
         // IPv6 地址内部的冒号不能作为端口分隔符。
         return index > host.lastIndexOf(']') ? index : -1;
     }
 
+    /**
+     * 内部调用 {@link #isHttp2}。
+     */
     private String getHost0() {
         return headers.getFirst(isHttp2() ? PseudoHeaderName.AUTHORITY.value() : HttpHeaderNames.HOST.getKey());
     }
 
+    /**
+     * 结果取自 {@code getRemoteAddress().getHostString()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#remoteHost
+     */
     @Override
     public String remoteHost() {
         return getRemoteAddress().getHostString();
     }
 
+    /**
+     * 结果取自 {@code getRemoteAddress().getAddress().getHostAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#remoteAddr
+     */
     @Override
     public String remoteAddr() {
         return getRemoteAddress().getAddress().getHostAddress();
     }
 
+    /**
+     * 结果取自 {@code getRemoteAddress().getPort()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#remotePort
+     */
     @Override
     public int remotePort() {
         return getRemoteAddress().getPort();
     }
 
+    /**
+     * 读取对端地址。相关处理委托给 {@code channel.remoteAddress}。
+     *
+     * @return 对端地址
+     */
     private InetSocketAddress getRemoteAddress() {
         return (InetSocketAddress) channel.remoteAddress();
     }
 
+    /**
+     * 结果取自 {@code getLocalAddress().getHostString()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#localHost
+     */
     @Override
     public String localHost() {
         return getLocalAddress().getHostString();
     }
 
+    /**
+     * 结果取自 {@code getLocalAddress().getAddress().getHostAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#localAddr
+     */
     @Override
     public String localAddr() {
         return getLocalAddress().getAddress().getHostAddress();
     }
 
+    /**
+     * 结果取自 {@code getLocalAddress().getPort()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#localPort
+     */
     @Override
     public int localPort() {
         return getLocalAddress().getPort();
     }
 
+    /**
+     * 读取本地地址。相关处理委托给 {@code channel.localAddress}。
+     *
+     * @return 本地地址
+     */
     private InetSocketAddress getLocalAddress() {
         return (InetSocketAddress) channel.localAddress();
     }
 
+    /**
+     * {@code CollectionUtils.isNotEmpty(values)} 成立时返回 {@code values.get(0)}。
+     * 其中读取解码器的步骤交给 {@link #getDecoder}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#parameter(String)
+     */
     @Override
     public String parameter(String name) {
         List<String> values = getDecoder().parameters().get(name);
@@ -401,12 +676,25 @@ public class DefaultHttpRequest implements HttpRequest {
         return formParameter(name);
     }
 
+    /**
+     * 返回路径中使用 {@code value == null ? defaultValue : value} 作为结果。
+     *
+     * @param name 名称
+     * @param defaultValue 缺省值
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#parameter(String,String)
+     */
     @Override
     public String parameter(String name, String defaultValue) {
         String value = parameter(name);
         return value == null ? defaultValue : value;
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code values}。其中读取解码器的步骤交给 {@link #getDecoder}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#parameterValues
+     */
     @Override
     public List<String> parameterValues(String name) {
         List<String> values = getDecoder().parameters().get(name);
@@ -430,26 +718,54 @@ public class DefaultHttpRequest implements HttpRequest {
         return values;
     }
 
+    /**
+     * 结果取自 {@code CollectionUtils.first(queryParameterValues(name))}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#queryParameter
+     */
     @Override
     public String queryParameter(String name) {
         return CollectionUtils.first(queryParameterValues(name));
     }
 
+    /**
+     * 结果取自 {@code getDecoder().parameters().get(name)}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#queryParameterValues
+     */
     @Override
     public List<String> queryParameterValues(String name) {
         return getDecoder().parameters().get(name);
     }
 
+    /**
+     * 结果取自 {@code getDecoder().parameters().keySet()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#queryParameterNames
+     */
     @Override
     public Collection<String> queryParameterNames() {
         return getDecoder().parameters().keySet();
     }
 
+    /**
+     * 结果取自 {@code getDecoder().parameters()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#queryParameters
+     */
     @Override
     public Map<String, List<String>> queryParameters() {
         return getDecoder().parameters();
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code null}。内部调用 {@link #getPostDecoder}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#formParameter
+     */
     @Override
     public String formParameter(String name) {
         HttpPostRequestDecoder postDecoder = getPostDecoder();
@@ -469,6 +785,12 @@ public class DefaultHttpRequest implements HttpRequest {
         return null;
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code null}。内部调用 {@link #getPostDecoder}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#formParameterValues
+     */
     @Override
     public List<String> formParameterValues(String name) {
         HttpPostRequestDecoder postDecoder = getPostDecoder();
@@ -492,6 +814,12 @@ public class DefaultHttpRequest implements HttpRequest {
         return values == null ? Collections.emptyList() : values;
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code Collections.emptyList()}。
+     * 内部调用 {@link #getPostDecoder}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#formParameterNames
+     */
     @Override
     public Collection<String> formParameterNames() {
         HttpPostRequestDecoder postDecoder = getPostDecoder();
@@ -515,6 +843,13 @@ public class DefaultHttpRequest implements HttpRequest {
         return names == null ? Collections.emptyList() : names;
     }
 
+    /**
+     * 检查当前对象是否包含参数。
+     * {@code getDecoder().parameters().containsKey(name)} 成立时返回 {@code true}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#hasParameter
+     */
     @Override
     public boolean hasParameter(String name) {
         if (getDecoder().parameters().containsKey(name)) {
@@ -537,6 +872,11 @@ public class DefaultHttpRequest implements HttpRequest {
         return false;
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code names}。其中读取解码器的步骤交给 {@link #getDecoder}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#parameterNames
+     */
     @Override
     public Collection<String> parameterNames() {
         Set<String> names = getDecoder().parameters().keySet();
@@ -561,6 +901,12 @@ public class DefaultHttpRequest implements HttpRequest {
         return allNames == null ? Collections.emptyList() : allNames;
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code Collections.emptyList()}。
+     * 内部调用 {@link #getPostDecoder}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#parts
+     */
     @Override
     public Collection<FileUpload> parts() {
         HttpPostRequestDecoder postDecoder = getPostDecoder();
@@ -581,6 +927,12 @@ public class DefaultHttpRequest implements HttpRequest {
         return fileUploads;
     }
 
+    /**
+     * {@code postDecoder}为空时返回 {@code null}。内部调用 {@link #getPostDecoder}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#part
+     */
     @Override
     public FileUpload part(String name) {
         HttpPostRequestDecoder postDecoder = getPostDecoder();
@@ -601,6 +953,11 @@ public class DefaultHttpRequest implements HttpRequest {
         return null;
     }
 
+    /**
+     * 读取解码器。内部调用 {@link #charset}。
+     *
+     * @return 解码器
+     */
     private QueryStringDecoder getDecoder() {
         if (decoder == null) {
             String charset = charset();
@@ -613,6 +970,9 @@ public class DefaultHttpRequest implements HttpRequest {
         return decoder;
     }
 
+    /**
+     * 内部调用 {@link #charset}。
+     */
     private HttpPostRequestDecoder getPostDecoder() {
         HttpPostRequestDecoder postDecoder = this.postDecoder;
         if (postDecoder == null) {
@@ -628,37 +988,78 @@ public class DefaultHttpRequest implements HttpRequest {
         return postDecoder;
     }
 
+    /**
+     * 其中读取属性集合的步骤交给 {@link #getAttributes}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#attribute
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <T> T attribute(String name) {
         return (T) getAttributes().get(name);
     }
 
+    /**
+     * 移除属性。具体调用 {@code getAttributes().remove(name)}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#removeAttribute
+     */
     @Override
     public void removeAttribute(String name) {
         getAttributes().remove(name);
     }
 
+    /**
+     * 设置属性。具体调用 {@code getAttributes().put(name, value)}。
+     *
+     * @param name 名称
+     * @param value 值
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#setAttribute
+     */
     @Override
     public void setAttribute(String name, Object value) {
         getAttributes().put(name, value);
     }
 
+    /**
+     * 检查当前对象是否包含属性。
+     * 判定条件为 {@code attributes != null && attributes.containsKey(name)}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#hasAttribute
+     */
     @Override
     public boolean hasAttribute(String name) {
         return attributes != null && attributes.containsKey(name);
     }
 
+    /**
+     * 结果取自 {@code getAttributes().keySet()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#attributeNames
+     */
     @Override
     public Collection<String> attributeNames() {
         return getAttributes().keySet();
     }
 
+    /**
+     * 结果取自 {@code getAttributes()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#attributes
+     */
     @Override
     public Map<String, Object> attributes() {
         return getAttributes();
     }
 
+    /**
+     * 读取属性集合。
+     *
+     * @return 属性集合
+     */
     private Map<String, Object> getAttributes() {
         Map<String, Object> attributes = this.attributes;
         if (attributes == null) {
@@ -668,11 +1069,21 @@ public class DefaultHttpRequest implements HttpRequest {
         return attributes;
     }
 
+    /**
+     * 读取输入流。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#inputStream
+     */
     @Override
     public InputStream inputStream() {
         return inputStream;
     }
 
+    /**
+     * 将 {@code is} 保存到字段 {@code inputStream}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpRequest#setInputStream
+     */
     @Override
     public void setInputStream(InputStream is) {
         inputStream = is;
@@ -682,11 +1093,17 @@ public class DefaultHttpRequest implements HttpRequest {
         }
     }
 
+    /**
+     * 转换为字符串。内部调用 {@link #fieldToString}。
+     */
     @Override
     public String toString() {
         return "DefaultHttpRequest{" + fieldToString() + '}';
     }
 
+    /**
+     * 内部调用 {@link #contentType}。
+     */
     protected final String fieldToString() {
         return "method='" + method + '\'' + ", uri='" + uri + '\'' + ", contentType='" + contentType() + '\'';
     }

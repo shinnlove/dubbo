@@ -25,9 +25,15 @@ import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.telnet.support.TelnetUtils} 的测试。
+ * 可从 {@code testToList} 查看测试输入和断言。
+ */
 class TelnetUtilsTest {
 
     /**
+     * 验证 {@code toList.contains("x - y - z")} 为真。
+     *
      * abc - abc - abc
      * 1   - 2   - 3
      * x   - y   - z
@@ -47,6 +53,8 @@ class TelnetUtilsTest {
     }
 
     /**
+     * 验证 {@code toTable.contains("| x | y | z |")} 为真。
+     *
      * +-----+-----+-----+
      * | A   | B   | C   |
      * +-----+-----+-----+

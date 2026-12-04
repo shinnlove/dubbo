@@ -29,20 +29,40 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 
+/**
+ * HTTP 消息与传输中的编解码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageCodec} 的约定。
+ */
 public final class PlainTextCodec implements HttpMessageCodec {
 
     public static final PlainTextCodec INSTANCE = new PlainTextCodec();
 
+    /** HTTPJSON工具。 */
     private final HttpJsonUtils httpJsonUtils;
 
+    /**
+     * 沿用本类的构造流程，以 {@code FrameworkModel.defaultModel()} 作为委托参数。
+     */
     private PlainTextCodec() {
         this(FrameworkModel.defaultModel());
     }
 
+    /**
+     * 使用框架作用域模型 创建 {@code PlainTextCodec}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public PlainTextCodec(FrameworkModel frameworkModel) {
         httpJsonUtils = frameworkModel.getBeanFactory().getOrRegisterBean(HttpJsonUtils.class);
     }
 
+    /**
+     * 数据为空时直接结束处理。相关处理委托给 {@code os.write}。
+     *
+     * @param data 数据
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#encode(java.io.OutputStream,Object,java.nio.charset.Charset)
+     */
     @Override
     public void encode(OutputStream os, Object data, Charset charset) throws EncodeException {
         if (data == null) {
@@ -61,6 +81,13 @@ public final class PlainTextCodec implements HttpMessageCodec {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code StreamUtils.toString(is, charset)} 作为结果。
+     *
+     * @param targetType 目标类型
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageDecoder#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object decode(InputStream is, Class<?> targetType, Charset charset) throws DecodeException {
         try {
@@ -75,6 +102,11 @@ public final class PlainTextCodec implements HttpMessageCodec {
         throw new DecodeException("'text/plain' media-type only supports String as method param.");
     }
 
+    /**
+     * 返回路径中使用 {@code MediaType.TEXT_PLAIN} 作为结果。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return MediaType.TEXT_PLAIN;

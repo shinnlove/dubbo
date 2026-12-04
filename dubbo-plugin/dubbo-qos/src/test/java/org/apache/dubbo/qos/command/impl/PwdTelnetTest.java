@@ -32,13 +32,26 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.PwdTelnet} 的测试。
+ * 可从 {@code testService} 查看测试输入和断言。
+ */
 class PwdTelnetTest {
+    /** 测试中创建并持有的 {@code BaseCommand} 实例。 */
     private static final BaseCommand pwdTelnet = new PwdTelnet();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private CommandContext mockCommandContext;
 
+    /** 测试中创建并持有的 {@code DefaultAttributeMap} 实例。 */
     private final DefaultAttributeMap defaultAttributeMap = new DefaultAttributeMap();
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         mockChannel = mock(Channel.class);
@@ -48,6 +61,9 @@ class PwdTelnetTest {
                 .willReturn(defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY));
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         FrameworkModel.destroyAll();
@@ -55,6 +71,9 @@ class PwdTelnetTest {
         reset(mockChannel, mockCommandContext);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "org.apache.dubbo.rpc.protocol.dubbo.support.DemoService"}。
+     */
     @Test
     void testService() throws RemotingException {
         defaultAttributeMap
@@ -64,6 +83,9 @@ class PwdTelnetTest {
         assertEquals("org.apache.dubbo.rpc.protocol.dubbo.support.DemoService", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "/"}。
+     */
     @Test
     void testSlash() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(null);
@@ -71,6 +93,9 @@ class PwdTelnetTest {
         assertEquals("/", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Unsupported parameter [test] for pwd."}。
+     */
     @Test
     void testMessageError() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(null);

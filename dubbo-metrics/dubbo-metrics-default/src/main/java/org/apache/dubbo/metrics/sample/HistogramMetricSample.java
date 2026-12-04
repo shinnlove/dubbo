@@ -21,12 +21,26 @@ import org.apache.dubbo.metrics.model.sample.MetricSample;
 
 import java.util.Map;
 
+/**
+ * 运行指标采集中的 {@code HistogramMetricSample}。
+ * 承接 {@link org.apache.dubbo.metrics.model.sample.MetricSample} 的约定。
+ */
 public class HistogramMetricSample extends MetricSample {
 
+    /**
+     * 将 {@code name, description, tags, Type.TIMER, category} 传给父类构造器。
+     *
+     * @param name 名称
+     * @param description 描述
+     * @param tags 标签集合
+     */
     public HistogramMetricSample(String name, String description, Map<String, String> tags, MetricsCategory category) {
         super(name, description, tags, Type.TIMER, category);
     }
 
+    /**
+     * 将 {@code name, description, tags, type, category, baseUnit} 传给父类构造器。
+     */
     public HistogramMetricSample(
             String name,
             String description,

@@ -42,6 +42,8 @@ import org.springframework.context.annotation.AnnotationConfigUtils;
 import org.w3c.dom.Element;
 
 /**
+ * Spring 容器中的服务配置中的处理器。承接 {@code NamespaceHandlerSupport} 的约定。
+ *
  * DubboNamespaceHandler
  *
  * @export
@@ -67,6 +69,8 @@ public class DubboNamespaceHandler extends NamespaceHandlerSupport implements Co
     }
 
     /**
+     * 内部调用 {@link #registerAnnotationConfigProcessors}。
+     *
      * Override {@link NamespaceHandlerSupport#parse(Element, ParserContext)} method
      *
      * @param element       {@link Element}
@@ -88,6 +92,8 @@ public class DubboNamespaceHandler extends NamespaceHandlerSupport implements Co
     }
 
     /**
+     * 相关处理委托给 {@code AnnotationConfigUtils.registerAnnotationConfigProcessors}。
+     *
      * Register the processors for the Spring Annotation-Driven features
      *
      * @param registry {@link BeanDefinitionRegistry}

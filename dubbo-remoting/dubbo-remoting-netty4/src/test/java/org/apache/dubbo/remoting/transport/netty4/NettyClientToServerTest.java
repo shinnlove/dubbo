@@ -32,10 +32,17 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
 /**
+ * {@code NettyClientToServer} 的测试。
+ *
  * Netty4ClientToServerTest
  */
 class NettyClientToServerTest extends ClientToServerTest {
 
+    /**
+     * 新建服务端。相关处理委托给 {@code applicationConfig.setExecutorManagementMode}。
+     *
+     * @param port 端口
+     */
     protected ExchangeServer newServer(int port, Replier<?> receiver) throws RemotingException {
         // add heartbeat cycle to avoid unstable ut.
         URL url = URL.valueOf("exchange://localhost:" + port + "?server=netty4");
@@ -57,6 +64,11 @@ class NettyClientToServerTest extends ClientToServerTest {
         return Exchangers.bind(url, receiver);
     }
 
+    /**
+     * 新建客户端。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param port 端口
+     */
     protected ExchangeChannel newClient(int port) throws RemotingException {
         // add heartbeat cycle to avoid unstable ut.
         URL url = URL.valueOf("exchange://localhost:" + port + "?client=netty4&timeout=300000");

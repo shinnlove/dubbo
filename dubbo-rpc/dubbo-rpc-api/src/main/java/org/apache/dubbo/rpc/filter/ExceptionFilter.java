@@ -37,6 +37,9 @@ import java.lang.reflect.Method;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTER_VALIDATION_EXCEPTION;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code exception} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * ExceptionInvokerFilter
  * <p>
  * Functions:
@@ -48,13 +51,28 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTE
  */
 @Activate(group = CommonConstants.PROVIDER)
 public class ExceptionFilter implements Filter, Filter.Listener {
+    /** 记录 ExceptionFilter 的运行日志。 */
     private ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ExceptionFilter.class);
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code appResponse.setException}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         if (appResponse.hasException() && GenericService.class != invoker.getInterface()) {
@@ -126,6 +144,12 @@ public class ExceptionFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 处理错误。相关处理委托给 {@code RpcContext.getServiceContext}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable e, Invoker<?> invoker, Invocation invocation) {
         logger.error(
@@ -141,6 +165,11 @@ public class ExceptionFilter implements Filter, Filter.Listener {
     }
 
     // For test purpose
+    /**
+     * 设置日志记录器。
+     *
+     * @param logger 日志记录器
+     */
     @DisableInject
     public void mockLogger(ErrorTypeAwareLogger logger) {
         this.logger = logger;

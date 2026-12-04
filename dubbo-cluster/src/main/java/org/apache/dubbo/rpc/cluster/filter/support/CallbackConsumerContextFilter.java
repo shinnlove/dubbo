@@ -23,6 +23,9 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import static org.apache.dubbo.common.constants.CommonConstants.CALLBACK;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code callback-consumer-context} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责过滤器链组装。
+ *
  * CallbackConsumerContextFilter set current RpcContext with invoker,invocation, local host, remote host and port
  * for consumer callback invoker.It does it to make the requires info available to execution thread's RpcContext.
  * @see ConsumerContextFilter
@@ -30,6 +33,11 @@ import static org.apache.dubbo.common.constants.CommonConstants.CALLBACK;
 @Activate(group = CALLBACK, order = Integer.MIN_VALUE)
 public class CallbackConsumerContextFilter extends ConsumerContextFilter implements Filter {
 
+    /**
+     * 将 {@code applicationModel} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public CallbackConsumerContextFilter(ApplicationModel applicationModel) {
         super(applicationModel);
     }

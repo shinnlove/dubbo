@@ -33,19 +33,39 @@ import java.util.concurrent.ThreadLocalRandom;
 import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_TIMEOUT;
 import static org.apache.dubbo.common.constants.CommonConstants.LOADBALANCE_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code adaptive} 登记到 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ * 所在模块负责提供者节点选择。
+ */
 public class AdaptiveLoadBalance extends AbstractLoadBalance {
 
+    /** 字符串常量，取值为 {@code "adaptive"}。 */
     public static final String NAME = "adaptive";
 
     // default key
+    /** 调用附加项键。 */
     private String attachmentKey = "mem,load";
 
+    /** 在 {@link #doSelect} 中通过 {@code addConsumerReq} 访问的 {@code AdaptiveMetrics}。 */
     private final AdaptiveMetrics adaptiveMetrics;
 
+    /**
+     * 使用当前作用域模型 创建 {@code AdaptiveLoadBalance}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public AdaptiveLoadBalance(ApplicationModel scopeModel) {
         adaptiveMetrics = scopeModel.getBeanFactory().getBean(AdaptiveMetrics.class);
     }
 
+    /**
+     * 内部调用 {@link #selectByP2C}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance#doSelect
+     */
     @Override
     protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         Invoker<T> invoker = selectByP2C(invokers, invocation);
@@ -59,6 +79,14 @@ public class AdaptiveLoadBalance extends AbstractLoadBalance {
         return invoker;
     }
 
+    /**
+     * {@code length == 1} 成立时返回 {@code invokers.get(0)}。
+     * 内部调用 {@link #chooseLowLoadInvoker}。
+     *
+     * @param invokers 候选调用器集合
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     private <T> Invoker<T> selectByP2C(List<Invoker<T>> invokers, Invocation invocation) {
         int length = invokers.size();
         if (length == 1) {
@@ -78,6 +106,13 @@ public class AdaptiveLoadBalance extends AbstractLoadBalance {
         return chooseLowLoadInvoker(invokers.get(pos1), invokers.get(pos2), invocation);
     }
 
+    /**
+     * 读取服务键。{@code StringUtils.isNotEmpty(key)} 成立时返回 {@code key}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 服务键
+     */
     private String getServiceKey(Invoker<?> invoker, Invocation invocation) {
 
         String key = (String) invocation.getAttributes().get(invoker);
@@ -90,6 +125,12 @@ public class AdaptiveLoadBalance extends AbstractLoadBalance {
         return key;
     }
 
+    /**
+     * 构造服务键。相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     private String buildServiceKey(Invoker<?> invoker, Invocation invocation) {
         URL url = invoker.getUrl();
         StringBuilder sb = new StringBuilder(128);
@@ -97,6 +138,13 @@ public class AdaptiveLoadBalance extends AbstractLoadBalance {
         return sb.toString();
     }
 
+    /**
+     * 读取超时时间。相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 超时时间
+     */
     private int getTimeout(Invoker<?> invoker, Invocation invocation) {
         URL url = invoker.getUrl();
         String methodName = RpcUtils.getMethodName(invocation);
@@ -104,6 +152,12 @@ public class AdaptiveLoadBalance extends AbstractLoadBalance {
                 RpcUtils.getTimeout(url, methodName, RpcContext.getClientAttachment(), invocation, DEFAULT_TIMEOUT);
     }
 
+    /**
+     * 其中读取超时时间的步骤交给 {@link #getTimeout}。
+     *
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     private <T> Invoker<T> chooseLowLoadInvoker(Invoker<T> invoker1, Invoker<T> invoker2, Invocation invocation) {
         int weight1 = getWeight(invoker1, invocation);
         int weight2 = getWeight(invoker2, invocation);

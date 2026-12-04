@@ -21,6 +21,10 @@ import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * MCP 服务适配使用的枚举。
+ * 可选值包括 {@code BOOLEAN}、{@code BOOLEAN_OBJ}、{@code BYTE}、{@code BYTE_OBJ}。
+ */
 public enum JsonSchemaType {
     BOOLEAN(boolean.class, "boolean", null),
     BOOLEAN_OBJ(Boolean.class, "boolean", null),
@@ -62,10 +66,16 @@ public enum JsonSchemaType {
     TIME_FORMAT(null, null, "time"),
     DATE_TIME_FORMAT(null, null, "date-time");
 
+    /** 保存 {@link #getJavaType} 返回的值。 */
     private final Class<?> javaType;
+
+    /** JSON模式定义类型。保存 {@link #getJsonSchemaType} 返回的值。 */
     private final String jsonSchemaType;
+
+    /** 保存 {@link #getJsonSchemaFormat} 返回的值。 */
     private final String jsonSchemaFormat;
 
+    /** {@code javaTypeLookup}的索引，映射类型为 {@code Map<Class<?>, JsonSchemaType>}。 */
     private static final Map<Class<?>, JsonSchemaType> javaTypeLookup = new HashMap<>();
 
     static {
@@ -74,24 +84,47 @@ public enum JsonSchemaType {
         }
     }
 
+    /**
+     * 构造时保存{@code javaType}、JSON模式定义类型、{@code jsonSchemaFormat}。
+     *
+     * @param jsonSchemaType JSON模式定义类型
+     */
     JsonSchemaType(Class<?> javaType, String jsonSchemaType, String jsonSchemaFormat) {
         this.javaType = javaType;
         this.jsonSchemaType = jsonSchemaType;
         this.jsonSchemaFormat = jsonSchemaFormat;
     }
 
+    /**
+     * 返回字段 {@code javaType}。
+     *
+     * @return 对应的 Java 类型
+     */
     public Class<?> getJavaType() {
         return javaType;
     }
 
+    /**
+     * 读取JSON模式定义类型。
+     *
+     * @return JSON模式定义类型
+     */
     public String getJsonSchemaType() {
         return jsonSchemaType;
     }
 
+    /**
+     * 返回字段 {@code jsonSchemaFormat}。
+     */
     public String getJsonSchemaFormat() {
         return jsonSchemaFormat;
     }
 
+    /**
+     * 结果取自 {@code javaTypeLookup.get(type)}。
+     *
+     * @param type 类型
+     */
     public static JsonSchemaType fromJavaType(Class<?> type) {
         return javaTypeLookup.get(type);
     }

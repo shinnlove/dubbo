@@ -28,6 +28,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
+ * 保存预编译元数据所需的{@code mavenSession}、{@code toolchainManager}、{@code runProcessCustomizer}。
+ *
  * Ease the execution of a Java process using Maven's toolchain support.
  */
 class JavaProcessExecutor {
@@ -36,14 +38,22 @@ class JavaProcessExecutor {
 
 	private final MavenSession mavenSession;
 
+	/** 在 {@link #getJavaExecutable} 中通过 {@code getToolchainFromBuildContext} 访问的 {@code ToolchainManager}。 */
 	private final ToolchainManager toolchainManager;
 
+	/** 在 {@link #withRunProcessCustomizer} 中通过 {@code andThen} 访问的 {@code Consumer}。 */
 	private final Consumer<RunProcess> runProcessCustomizer;
 
+	/**
+	 * 沿用本类的构造流程，以 {@code mavenSession, toolchainManager, null} 作为委托参数。
+	 */
 	JavaProcessExecutor(MavenSession mavenSession, ToolchainManager toolchainManager) {
 		this(mavenSession, toolchainManager, null);
 	}
 
+	/**
+	 * 构造时保存{@code mavenSession}、{@code toolchainManager}、{@code runProcessCustomizer}。
+	 */
 	private JavaProcessExecutor(MavenSession mavenSession, ToolchainManager toolchainManager,
                                 Consumer<RunProcess> runProcessCustomizer) {
 		this.mavenSession = mavenSession;
@@ -51,12 +61,20 @@ class JavaProcessExecutor {
 		this.runProcessCustomizer = runProcessCustomizer;
 	}
 
+	/**
+	 * 相关处理委托给 {@code this.runProcessCustomizer.andThen}。
+	 */
 	JavaProcessExecutor withRunProcessCustomizer(Consumer<RunProcess> customizer) {
 		Consumer<RunProcess> combinedCustomizer = (this.runProcessCustomizer != null)
 				? this.runProcessCustomizer.andThen(customizer) : customizer;
 		return new JavaProcessExecutor(this.mavenSession, this.toolchainManager, combinedCustomizer);
 	}
 
+	/**
+	 * 内部调用 {@link #getJavaExecutable}。
+	 *
+	 * @param args 实参数组
+	 */
 	int run(File workingDirectory, List<String> args, Map<String, String> environmentVariables)
 			throws MojoExecutionException {
 		RunProcess runProcess = new RunProcess(workingDirectory, getJavaExecutable());
@@ -75,6 +93,11 @@ class JavaProcessExecutor {
 		}
 	}
 
+	/**
+	 * 内部调用 {@link #getJavaExecutable}。
+	 *
+	 * @param args 实参数组
+	 */
 	RunProcess runAsync(File workingDirectory, List<String> args, Map<String, String> environmentVariables)
 			throws MojoExecutionException {
 		try {
@@ -87,10 +110,18 @@ class JavaProcessExecutor {
 		}
 	}
 
+	/**
+	 * 检查当前状态。判定条件为 {@code (exitCode == 0 || exitCode == EXIT_CODE_SIGINT)}。
+	 *
+	 * @return 条件是否成立
+	 */
 	private boolean hasTerminatedSuccessfully(int exitCode) {
 		return (exitCode == 0 || exitCode == EXIT_CODE_SIGINT);
 	}
 
+	/**
+	 * 相关处理委托给 {@code this.toolchainManager.getToolchainFromBuildContext}。
+	 */
 	private String getJavaExecutable() {
 		Toolchain toolchain = this.toolchainManager.getToolchainFromBuildContext("jdk", this.mavenSession);
 		String javaExecutable = (toolchain != null) ? toolchain.findTool("java") : null;

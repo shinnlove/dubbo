@@ -24,8 +24,14 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+/**
+ * {@code XmlIsolation} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 public class XmlIsolationTest extends BaseTest {
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     public void test() throws Exception {
         // start provider app
@@ -49,6 +55,11 @@ public class XmlIsolationTest extends BaseTest {
         consumerContext.close();
     }
 
+    /**
+     * 设置服务发布配置。相关处理委托给 {@code providerContext.getBeansOfType}。
+     *
+     * @param providerContext 提供者上下文
+     */
     private void setServiceConfig(ClassPathXmlApplicationContext providerContext) {
         Map<String, ServiceConfig> serviceConfigMap = providerContext.getBeansOfType(ServiceConfig.class);
         serviceConfig1 = serviceConfigMap.get("org.apache.dubbo.config.spring.ServiceBean#0");

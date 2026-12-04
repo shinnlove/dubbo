@@ -27,8 +27,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.rpc.stub.BiStreamMethodHandler} 的测试。
+ * 可从 {@code invoke} 查看测试输入和断言。
+ */
 class BiStreamMethodHandlerTest {
 
+    /**
+     * 核对 {@code future.get(1, TimeUnit.SECONDS)} 的结果，预期为 {@code responseObserver}。
+     */
     @Test
     void invoke() throws ExecutionException, InterruptedException, TimeoutException {
         StreamObserver<String> responseObserver = Mockito.mock(StreamObserver.class);

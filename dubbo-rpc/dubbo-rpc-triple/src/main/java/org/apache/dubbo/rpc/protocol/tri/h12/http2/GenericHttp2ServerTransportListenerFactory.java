@@ -22,15 +22,33 @@ import org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory;
 import org.apache.dubbo.remoting.http12.h2.Http2TransportListener;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * Triple 协议调用中的工厂。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory} 的约定。
+ */
 public class GenericHttp2ServerTransportListenerFactory implements Http2ServerTransportListenerFactory {
 
     public static final Http2ServerTransportListenerFactory INSTANCE = new GenericHttp2ServerTransportListenerFactory();
 
+    /**
+     * 新建并返回 {@code GenericHttp2ServerTransportListener}。
+     *
+     * @param streamChannel 流通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory#newInstance
+     */
     @Override
     public Http2TransportListener newInstance(H2StreamChannel streamChannel, URL url, FrameworkModel frameworkModel) {
         return new GenericHttp2ServerTransportListener(streamChannel, url, frameworkModel);
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @param contentType 内容类型
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory#supportContentType
+     */
     @Override
     public boolean supportContentType(String contentType) {
         return true;

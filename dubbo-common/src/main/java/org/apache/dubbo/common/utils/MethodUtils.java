@@ -41,6 +41,8 @@ import static org.apache.dubbo.common.utils.ReflectUtils.resolveTypes;
 import static org.apache.dubbo.common.utils.StringUtils.isNotEmpty;
 
 /**
+ * 框架公共工具的接口。实现者通过 {@code invokeMethod} 参与处理。
+ *
  * Miscellaneous method utility methods.
  * Mainly for internal use within the framework.
  *
@@ -49,6 +51,8 @@ import static org.apache.dubbo.common.utils.StringUtils.isNotEmpty;
 public interface MethodUtils {
 
     /**
+     * 相关处理委托给 {@code Modifier.isPublic}。
+     *
      * Return {@code true} if the provided method is a set method.
      * Otherwise, return {@code false}.
      *
@@ -64,6 +68,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 相关处理委托给 {@code name.startsWith}。
+     *
      * Return {@code true} if the provided method is a get method.
      * Otherwise, return {@code false}.
      *
@@ -83,6 +89,9 @@ public interface MethodUtils {
     }
 
     /**
+     * {@code "get".equals(name)} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code name.startsWith}。
+     *
      * Return {@code true} If this method is a meta method.
      * Otherwise, return {@code false}.
      *
@@ -113,6 +122,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code method.getAnnotation(Deprecated.class) != null}。
+     *
      * Check if the method is a deprecated method. The standard is whether the {@link java.lang.Deprecated} annotation is declared on the class.
      * Return {@code true} if this annotation is present.
      * Otherwise, return {@code false}.
@@ -125,6 +136,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 返回路径中使用 {@code method -> !Objects.equals(declaredClass, method.getDeclaringClass())} 作为结果。
+     *
      * Create an instance of {@link Predicate} for {@link Method} to exclude the specified declared class
      *
      * @param declaredClass the declared class to exclude
@@ -136,6 +149,9 @@ public interface MethodUtils {
     }
 
     /**
+     * 读取方法集合。
+     * {@code declaringClass == null || declaringClass.isPrimitive()} 成立时返回 {@code emptyList()}。
+     *
      * Get all {@link Method methods} of the declared class
      *
      * @param declaringClass        the declared class
@@ -179,6 +195,9 @@ public interface MethodUtils {
     }
 
     /**
+     * 读取声明的方法集合。
+     * 结果取自 {@code getMethods(declaringClass, false, false, methodsToFilter)}。
+     *
      * Get all declared {@link Method methods} of the declared class, excluding the inherited methods
      *
      * @param declaringClass  the declared class
@@ -192,6 +211,9 @@ public interface MethodUtils {
     }
 
     /**
+     * 读取方法集合。
+     * 结果取自 {@code getMethods(declaringClass, false, true, methodsToFilter)}。
+     *
      * Get all public {@link Method methods} of the declared class, including the inherited methods.
      *
      * @param declaringClass  the declared class
@@ -205,6 +227,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 结果取自 {@code getMethods(declaringClass, true, false, methodsToFilter)}。
+     *
      * Get all declared {@link Method methods} of the declared class, including the inherited methods.
      *
      * @param declaringClass  the declared class
@@ -218,6 +242,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 结果取自 {@code getMethods(declaringClass, true, true, methodsToFilter)}。
+     *
      * Get all public {@link Method methods} of the declared class, including the inherited methods.
      *
      * @param declaringClass  the declared class
@@ -237,6 +263,8 @@ public interface MethodUtils {
     //    }
 
     /**
+     * 查找方法。结果取自 {@code findMethod(type, methodName, EMPTY_CLASS_ARRAY)}。
+     *
      * Find the {@link Method} by the the specified type and method name without the parameter types
      *
      * @param type       the target type
@@ -249,6 +277,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 查找方法。相关处理委托给 {@code type.getDeclaredMethod}。
+     *
      * Find the {@link Method} by the the specified type, method name and parameter types
      *
      * @param type           the target type
@@ -269,6 +299,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 方法为空时抛出 {@code IllegalStateException}。其中查找方法的步骤交给 {@code findMethod}。
+     *
      * Invoke the target object and method
      *
      * @param object           the target object
@@ -305,6 +337,9 @@ public interface MethodUtils {
     }
 
     /**
+     * {@code overrider == null || overridden == null} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code overridden.getDeclaringClass}。
+     *
      * Tests whether one method, as a member of a given type,
      * overrides another method.
      *
@@ -375,6 +410,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 内部调用 {@link #findOverriddenMethod}。
+     *
      * Find the nearest overridden {@link Method method} from the inherited class
      *
      * @param overrider the overrider {@link Method method}
@@ -393,6 +430,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 内部调用 {@link #getAllMethods}。
+     *
      * Find the overridden {@link Method method} from the declaring class
      *
      * @param overrider      the overrider {@link Method method}
@@ -405,6 +444,9 @@ public interface MethodUtils {
     }
 
     /**
+     * 提取字段名称。
+     * {@code emptyFieldMethod.contains(methodName)} 成立时返回 {@code fieldName}。
+     *
      * Extract fieldName from set/get/is method. if it's not a set/get/is method, return empty string.
      * If method equals get/is/getClass/getObject, also return empty string.
      *
@@ -436,6 +478,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 通过 {@code method} 委托执行调用。
+     *
      * Invoke and return double value.
      *
      * @param method method
@@ -451,6 +495,8 @@ public interface MethodUtils {
     }
 
     /**
+     * 通过 {@code method} 委托执行调用。
+     *
      * Invoke and return long value.
      *
      * @param method method
@@ -465,6 +511,11 @@ public interface MethodUtils {
         }
     }
 
+    /**
+     * 转换为短整型字符串。相关处理委托给 {@code sb.append}。
+     *
+     * @param method 方法
+     */
     static String toShortString(Method method) {
         StringBuilder sb = new StringBuilder(64);
         sb.append(method.getDeclaringClass().getName());
@@ -480,6 +531,9 @@ public interface MethodUtils {
         return sb.toString();
     }
 
+    /**
+     * 转换为短整型字符串。相关处理委托给 {@code md.getMethod}。
+     */
     static String toShortString(MethodDescriptor md) {
         Method method = md.getMethod();
         if (method == null) {

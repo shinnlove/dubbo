@@ -27,8 +27,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+/**
+ * {@code DubboXmlProvider} 的测试。可从 {@code testProvider} 查看测试输入和断言。
+ */
 public class DubboXmlProviderTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         DubboBootstrap.reset();
@@ -37,12 +43,18 @@ public class DubboXmlProviderTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 验证 {@code bean} 有值。
+     */
     @Test
     void testProvider() {
         ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(
@@ -52,6 +64,9 @@ public class DubboXmlProviderTest {
         Assertions.assertNotNull(bean);
     }
 
+    /**
+     * 验证 {@code helloService} 有值。
+     */
     @Test
     void testProvider2() {
         ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(

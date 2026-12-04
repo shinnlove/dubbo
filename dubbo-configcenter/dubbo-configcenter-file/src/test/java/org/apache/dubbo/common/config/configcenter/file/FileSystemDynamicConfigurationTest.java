@@ -44,17 +44,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 // Test often failed on GitHub Actions Platform because of file system on Azure
 // Change to Disabled because DisabledIfEnvironmentVariable does not work on GitHub.
+/**
+ * {@link org.apache.dubbo.common.config.configcenter.file.FileSystemDynamicConfiguration} 的测试。
+ * 可从 {@code testInit} 查看测试输入和断言。
+ */
 @Disabled
 class FileSystemDynamicConfigurationTest {
 
+    /** 记录 FileSystemDynamicConfigurationTest 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /** 由 {@link #init} 更新的状态。 */
     private FileSystemDynamicConfiguration configuration;
 
     private static final String KEY = "abc-def-ghi";
 
     private static final String CONTENT = "Hello,World";
 
+    /**
+     * 执行用例前调用 {@code getClassPath}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         File rootDirectory = new File(getClassPath(), "config-center");
@@ -69,16 +78,28 @@ class FileSystemDynamicConfigurationTest {
         configuration = new FileSystemDynamicConfiguration(url);
     }
 
+    /**
+     * 用例结束后调用 {@code FileUtils.deleteQuietly}，完成测试清理。
+     */
     @AfterEach
     public void destroy() throws Exception {
         FileUtils.deleteQuietly(configuration.getRootDirectory());
         configuration.close();
     }
 
+    /**
+     * 读取类路径。
+     * 结果取自 {@code getClass().getProtectionDomain().getCodeSource().getLocation().getPath()}。
+     *
+     * @return 类路径
+     */
     private String getClassPath() {
         return getClass().getProtectionDomain().getCodeSource().getLocation().getPath();
     }
 
+    /**
+     * 核对 {@code (configuration.getWorkersThreadPool()).getMaximumPoolSize()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testInit() {
 
@@ -96,6 +117,9 @@ class FileSystemDynamicConfigurationTest {
         }
     }
 
+    /**
+     * 核对 {@code configuration.getConfig(KEY, DEFAULT_GROUP)} 的结果，预期为 {@code CONTENT}。
+     */
     @Test
     void testPublishAndGetConfig() {
         assertTrue(configuration.publishConfig(KEY, CONTENT));
@@ -104,6 +128,10 @@ class FileSystemDynamicConfigurationTest {
         assertEquals(CONTENT, configuration.getConfig(KEY, DEFAULT_GROUP));
     }
 
+    /**
+     * 本用例执行 {@code FileUtils.deleteQuietly}。
+     * 同时涉及 {@code configuration.publishConfig}。
+     */
     @Test
     void testAddAndRemoveListener() throws InterruptedException {
 
@@ -160,6 +188,9 @@ class FileSystemDynamicConfigurationTest {
         }
     }
 
+    /**
+     * 验证 {@code configuration.configFile(KEY, DEFAULT_GROUP).exists()} 为假。
+     */
     @Test
     void testRemoveConfig() throws Exception {
 

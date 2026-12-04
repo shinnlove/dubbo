@@ -25,16 +25,31 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import com.alibaba.nacos.api.PropertyKeyConst;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code nacos} 登记到 {@link org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory}。
+ * 所在模块负责Dubbo 配置。
+ *
  * The nacos implementation of {@link AbstractDynamicConfigurationFactory}
  */
 public class NacosDynamicConfigurationFactory extends AbstractDynamicConfigurationFactory {
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public NacosDynamicConfigurationFactory(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 创建动态配置。相关处理委托给 {@code url.removeParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationFactory#createDynamicConfiguration
+     */
     @Override
     protected DynamicConfiguration createDynamicConfiguration(URL url) {
         URL nacosURL = url;

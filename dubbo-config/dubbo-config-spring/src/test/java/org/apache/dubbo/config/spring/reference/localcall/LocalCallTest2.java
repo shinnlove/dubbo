@@ -35,17 +35,26 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@code LocalCallTest2} 的测试。可从 {@code testLocalCall} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(
         locations = {"classpath:/org/apache/dubbo/config/spring/reference/localcall/local-call-provider.xml"})
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 public class LocalCallTest2 {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() {
         DubboBootstrap.reset();
@@ -54,9 +63,14 @@ public class LocalCallTest2 {
     @DubboReference
     private HelloService helloService;
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
     @Autowired
     private ApplicationContext applicationContext;
 
+    /**
+     * 本用例执行 {@code InetSocketAddress.createUnresolved}。
+     * 同时涉及 {@code helloService.sayHello}。
+     */
     @Test
     public void testLocalCall() {
         // see also: org.apache.dubbo.rpc.protocol.injvm.InjvmInvoker.doInvoke

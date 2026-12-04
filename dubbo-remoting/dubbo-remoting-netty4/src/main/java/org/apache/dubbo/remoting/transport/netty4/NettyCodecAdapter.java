@@ -32,36 +32,68 @@ import io.netty.handler.codec.ByteToMessageDecoder;
 import io.netty.handler.codec.MessageToByteEncoder;
 
 /**
+ * Netty 4 传输中的适配器。内部持有 {@code encoder}。
+ *
  * NettyCodecAdapter.
  */
 public final class NettyCodecAdapter {
 
+    /** 编码器。保存 {@link #getEncoder} 返回的值。 */
     private final ChannelHandler encoder = new InternalEncoder();
 
+    /** 解码器。保存 {@link #getDecoder} 返回的值。 */
     private final ChannelHandler decoder = new InternalDecoder();
 
+    /** 编解码器。 */
     private final Codec2 codec;
 
     private final URL url;
 
+    /** 处理器。 */
     private final org.apache.dubbo.remoting.ChannelHandler handler;
 
+    /**
+     * 构造时保存编解码器、URL、处理器。
+     *
+     * @param codec 编解码器
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyCodecAdapter(Codec2 codec, URL url, org.apache.dubbo.remoting.ChannelHandler handler) {
         this.codec = codec;
         this.url = url;
         this.handler = handler;
     }
 
+    /**
+     * 读取编码器。
+     *
+     * @return 编码器
+     */
     public ChannelHandler getEncoder() {
         return encoder;
     }
 
+    /**
+     * 读取解码器。
+     *
+     * @return 解码器
+     */
     public ChannelHandler getDecoder() {
         return decoder;
     }
 
+    /**
+     * Netty 4 传输中的编码器。承接 {@code MessageToByteEncoder} 的约定。
+     */
     private class InternalEncoder extends MessageToByteEncoder {
 
+        /**
+         * 相关处理委托给 {@code out.writeBytes}。
+         *
+         * @param ctx 当前上下文
+         * @param msg 消息
+         */
         @Override
         protected void encode(ChannelHandlerContext ctx, Object msg, ByteBuf out) throws Exception {
             boolean encoded = false;
@@ -88,8 +120,17 @@ public final class NettyCodecAdapter {
         }
     }
 
+    /**
+     * Netty 4 传输中的解码器。承接 {@code ByteToMessageDecoder} 的约定。
+     */
     private class InternalDecoder extends ByteToMessageDecoder {
 
+        /**
+         * 相关处理委托给 {@code codec.decode}。
+         *
+         * @param ctx 当前上下文
+         * @param input 输入
+         */
         @Override
         protected void decode(ChannelHandlerContext ctx, ByteBuf input, List<Object> out) throws Exception {
 

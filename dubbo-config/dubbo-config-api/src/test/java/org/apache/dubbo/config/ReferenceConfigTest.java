@@ -124,10 +124,20 @@ import static org.apache.dubbo.rpc.Constants.LOCAL_PROTOCOL;
 import static org.apache.dubbo.rpc.Constants.SCOPE_REMOTE;
 import static org.apache.dubbo.rpc.cluster.Constants.PEER_KEY;
 
+/**
+ * {@code ReferenceConfig} 的测试。可从 {@code testInjvm} 查看测试输入和断言。
+ */
 class ReferenceConfigTest {
+    /** 记录 ReferenceConfigTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ReferenceConfigTest.class);
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static String zkUrl1;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static String zkUrl2;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static String registryUrl1;
 
     @BeforeAll
@@ -139,6 +149,9 @@ class ReferenceConfigTest {
         registryUrl1 = "registry://localhost:" + zkServerPort1 + "?registry=zookeeper";
     }
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         DubboBootstrap.reset();
@@ -150,6 +163,9 @@ class ReferenceConfigTest {
         DubboBootstrap.getInstance();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();
@@ -159,6 +175,8 @@ class ReferenceConfigTest {
     }
 
     /**
+     * 验证 {@code serviceMetadata.getAttachments().containsKey(METHODS_KEY)} 为真。
+     *
      * Test whether the configuration required for the aggregation service reference meets expectations
      */
     @Test
@@ -468,6 +486,9 @@ class ReferenceConfigTest {
         dubboBootstrap.stop();
     }
 
+    /**
+     * 核对 {@code url.getParameter("key2")} 的结果，预期为 {@code "value2"}。
+     */
     @Test
     void testCreateInvokerForLocalRefer() {
 
@@ -528,6 +549,8 @@ class ReferenceConfigTest {
     }
 
     /**
+     * 验证 {@code referenceConfig.getInvoker() instanceof MigrationInvoker} 为真。
+     *
      * Verify the configuration of the registry protocol for remote reference
      */
     @Test
@@ -569,6 +592,8 @@ class ReferenceConfigTest {
     }
 
     /**
+     * 验证 {@code referenceConfig.getInvoker() instanceof ScopeClusterInvoker} 为真。
+     *
      * Verify that the remote url is directly configured for remote reference
      */
     @Test
@@ -614,6 +639,8 @@ class ReferenceConfigTest {
     }
 
     /**
+     * 验证 {@code referenceConfig.getInvoker() instanceof MigrationInvoker} 为真。
+     *
      * Verify that the registry url is directly configured for remote reference
      */
     @Test
@@ -650,6 +677,8 @@ class ReferenceConfigTest {
     }
 
     /**
+     * 验证 {@code referenceConfig.getInvoker() instanceof ZoneAwareClusterInvoker} 为真。
+     *
      * Verify the service reference of multiple registries
      */
     @Test
@@ -698,6 +727,9 @@ class ReferenceConfigTest {
         dubboBootstrap.destroy();
     }
 
+    /**
+     * 本用例执行 {@code demoService.export}。同时涉及 {@code application.setName}。
+     */
     @Test
     @Disabled("Disabled due to Github Actions environment")
     public void testInjvm() throws Exception {
@@ -741,6 +773,8 @@ class ReferenceConfigTest {
     }
 
     /**
+     * 验证 {@code demoService} 有值。
+     *
      * unit test for dubbo-1765
      */
     @Test
@@ -794,6 +828,9 @@ class ReferenceConfigTest {
         Assertions.assertNotNull(demoService);
     }
 
+    /**
+     * 验证 {@code demoService} 有值。
+     */
     @Test
     void test2ReferenceRetry() {
         ApplicationConfig application = new ApplicationConfig();
@@ -843,6 +880,9 @@ class ReferenceConfigTest {
         Assertions.assertNotNull(demoService);
     }
 
+    /**
+     * 核对 {@code metaData.get("async")} 的结果，预期为 {@code String.valueOf(config.isAsync())}。
+     */
     @Test
     void testMetaData() {
         ReferenceConfig config = new ReferenceConfig();
@@ -862,6 +902,9 @@ class ReferenceConfigTest {
         Assertions.assertEquals(String.valueOf(config.isAsync()), metaData.get("async"));
     }
 
+    /**
+     * 验证 {@code prefixes.contains("dubbo.reference." + referenceConfig.getInterface())} 为真。
+     */
     @Test
     void testGetPrefixes() {
 
@@ -879,6 +922,9 @@ class ReferenceConfigTest {
         logger.info("ReferenceConfig get prefixes cost: {}", end - start);
     }
 
+    /**
+     * 核对 {@code referenceConfig.getInterfaceClass()} 的结果，预期为 {@code GenericService.class}。
+     */
     @Test
     void testGenericAndInterfaceConflicts() {
 
@@ -894,6 +940,9 @@ class ReferenceConfigTest {
         Assertions.assertEquals(GenericService.class, referenceConfig.getInterfaceClass());
     }
 
+    /**
+     * 验证 {@code cost < 1000} 为真。
+     */
     @Test
     void testLargeReferences() throws InterruptedException {
         int amount = 10000;
@@ -943,6 +992,9 @@ class ReferenceConfigTest {
         testSearchReferences();
     }
 
+    /**
+     * 相关处理委托给 {@code DubboBootstrap.getInstance}。
+     */
     private void testSearchReferences() {
         long t1 = System.currentTimeMillis();
         Collection<ReferenceConfigBase<?>> references = DubboBootstrap.getInstance()
@@ -961,6 +1013,12 @@ class ReferenceConfigTest {
         Assertions.assertTrue(cost < 1000, "Search large references too slowly: " + cost);
     }
 
+    /**
+     * 相关处理委托给 {@code referenceConfig.setInterface}。
+     *
+     * @param start 启动
+     * @param applicationConfig 应用配置
+     */
     private long testInitReferences(
             int start,
             int end,
@@ -987,6 +1045,9 @@ class ReferenceConfigTest {
         return t2 - t1;
     }
 
+    /**
+     * 核对 {@code "c"} 的结果，预期为 {@code (referenceConfig.getMethods().get(0)).getCache()}。
+     */
     @Test
     void testConstructWithReferenceAnnotation() throws NoSuchFieldException {
         Reference reference = getClass().getDeclaredField("innerTest").getAnnotation(Reference.class);
@@ -1005,6 +1066,10 @@ class ReferenceConfigTest {
         Assertions.assertEquals((referenceConfig.getMethods().get(0)).getCache(), "c");
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.export}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testDifferentClassLoader() throws Exception {
         ApplicationConfig applicationConfig = new ApplicationConfig("TestApp");
@@ -1087,6 +1152,10 @@ class ReferenceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code java.net.URLDecoder.decode}。
+     * 同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     @DisabledForJreRange(min = JRE.JAVA_16)
     public void testDifferentClassLoaderRequest() throws Exception {
@@ -1168,6 +1237,10 @@ class ReferenceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.export}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testClassLoader() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -1205,6 +1278,12 @@ class ReferenceConfigTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code builder.setClassName}。
+     *
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
+     */
     private Class<?> compileCustomRequest(ClassLoader classLoader) throws NotFoundException, CannotCompileException {
         CtClassBuilder builder = new CtClassBuilder();
         builder.setClassName(MultiClassLoaderServiceRequest.class.getName() + "A");
@@ -1214,6 +1293,12 @@ class ReferenceConfigTest {
         return cls.toClass(classLoader, JavassistCompiler.class.getProtectionDomain());
     }
 
+    /**
+     * 相关处理委托给 {@code builder.setClassName}。
+     *
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
+     */
     private Class<?> compileCustomResult(ClassLoader classLoader) throws NotFoundException, CannotCompileException {
         CtClassBuilder builder = new CtClassBuilder();
         builder.setClassName(MultiClassLoaderServiceResult.class.getName() + "A");
@@ -1245,14 +1330,30 @@ class ReferenceConfigTest {
 
     private class InnerTest {}
 
+    /**
+     * 测试使用的 {@code TestClassLoader}，以 {@code ClassLoader} 作为协作契约。
+     */
     private static class TestClassLoader extends ClassLoader {
+        /** 测试使用的基础路径。 */
         private String basePath;
 
+        /**
+         * 构造时保存基础路径。
+         *
+         * @param parent 父级
+         * @param basePath 基础路径
+         */
         public TestClassLoader(ClassLoader parent, String basePath) {
             super(parent);
             this.basePath = basePath;
         }
 
+        /**
+         * 查找类。其中加载类数据的步骤交给 {@link #loadClassData}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         protected Class<?> findClass(String name) throws ClassNotFoundException {
             try {
@@ -1263,6 +1364,12 @@ class ReferenceConfigTest {
             }
         }
 
+        /**
+         * 加载类。{@code loadedClass}有值时返回 {@code loadedClass}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         public Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
             Class<?> loadedClass = this.findLoadedClass(name);
@@ -1286,6 +1393,11 @@ class ReferenceConfigTest {
             }
         }
 
+        /**
+         * 加载类数据。执行期间关闭 {@code fileInputStream}。
+         *
+         * @param className 类名
+         */
         public byte[] loadClassData(String className) throws IOException {
             className = className.replaceAll("\\.", "/");
             String path = basePath + File.separator + className + ".class";
@@ -1300,15 +1412,31 @@ class ReferenceConfigTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code TestClassLoader1}，以 {@code ClassLoader} 作为协作契约。
+     */
     private static class TestClassLoader1 extends ClassLoader {
+        /** 测试使用的基础路径。 */
         private String basePath;
 
+        /**
+         * 构造时保存基础路径。
+         *
+         * @param basePath 基础路径
+         */
         public TestClassLoader1(String basePath) {
             this.basePath = basePath;
         }
 
+        /** 保存 {@link #loadClass} 返回的值。 */
         Map<String, Class<?>> loadedClass = new ConcurrentHashMap<>();
 
+        /**
+         * 查找类。其中加载类数据的步骤交给 {@link #loadClassData}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         protected Class<?> findClass(String name) throws ClassNotFoundException {
             try {
@@ -1319,6 +1447,13 @@ class ReferenceConfigTest {
             }
         }
 
+        /**
+         * 加载类。
+         * {@code loadedClass.containsKey(name)} 成立时返回 {@code loadedClass.get(name)}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         public Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
             if (loadedClass.containsKey(name)) {
@@ -1341,6 +1476,11 @@ class ReferenceConfigTest {
             }
         }
 
+        /**
+         * 加载类数据。执行期间关闭 {@code fileInputStream}。
+         *
+         * @param className 类名
+         */
         public byte[] loadClassData(String className) throws IOException {
             className = className.replaceAll("\\.", "/");
             String path = basePath + File.separator + className + ".class";
@@ -1355,17 +1495,33 @@ class ReferenceConfigTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code TestClassLoader2}，以 {@code ClassLoader} 作为协作契约。
+     */
     private static class TestClassLoader2 extends ClassLoader {
+        /** 测试使用的基础路径。 */
         private String basePath;
+
         private TestClassLoader1 testClassLoader;
 
         Map<String, Class<?>> loadedClass = new ConcurrentHashMap<>();
 
+        /**
+         * 构造时保存{@code testClassLoader}、基础路径。
+         *
+         * @param basePath 基础路径
+         */
         public TestClassLoader2(TestClassLoader1 testClassLoader, String basePath) {
             this.testClassLoader = testClassLoader;
             this.basePath = basePath;
         }
 
+        /**
+         * 查找类。其中加载类数据的步骤交给 {@link #loadClassData}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         protected Class<?> findClass(String name) throws ClassNotFoundException {
             try {
@@ -1376,6 +1532,13 @@ class ReferenceConfigTest {
             }
         }
 
+        /**
+         * 加载类。
+         * {@code loadedClass.containsKey(name)} 成立时返回 {@code loadedClass.get(name)}。
+         *
+         * @param name 名称
+         * @return 对应的 Java 类型
+         */
         @Override
         public Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
             if (loadedClass.containsKey(name)) {
@@ -1393,6 +1556,11 @@ class ReferenceConfigTest {
             }
         }
 
+        /**
+         * 加载类数据。执行期间关闭 {@code fileInputStream}。
+         *
+         * @param className 类名
+         */
         public byte[] loadClassData(String className) throws IOException {
             className = className.replaceAll("\\.", "/");
             String path = basePath + File.separator + className + ".class";

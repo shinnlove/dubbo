@@ -35,8 +35,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.ReflectionPackableMethod} 的测试。
+ * 可从 {@code testUnaryFuture} 查看测试输入和断言。
+ */
 class ReflectionPackableMethodTest {
 
+    /**
+     * 核对 {@code descriptor.getReturnTypes()[0]} 的结果，预期为 {@code String.class}。
+     */
     @Test
     void testUnaryFuture() throws Exception {
         Method method = DescriptorService.class.getMethod("unaryFuture");
@@ -45,6 +52,9 @@ class ReflectionPackableMethodTest {
         assertEquals(String.class, descriptor.getReturnTypes()[0]);
     }
 
+    /**
+     * 核对 {@code descriptor.getParameterClasses().length} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testMethodWithNoParameters() throws Exception {
         Method method = DescriptorService.class.getMethod("noParameterMethod");
@@ -53,6 +63,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertEquals(0, descriptor.getParameterClasses().length);
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor)} 为假。
+     */
     @Test
     void testMethodWithNoParametersAndReturnProtobuf() throws Exception {
         Method method = DescriptorService.class.getMethod("noParameterAndReturnProtobufMethod");
@@ -62,6 +75,9 @@ class ReflectionPackableMethodTest {
         assertFalse(needWrap(descriptor));
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor)} 为真。
+     */
     @Test
     void testMethodWithNoParametersAndReturnJava() throws Exception {
         Method method = DescriptorService.class.getMethod("noParameterAndReturnJavaClassMethod");
@@ -71,6 +87,9 @@ class ReflectionPackableMethodTest {
         assertTrue(needWrap(descriptor));
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor)} 为真。
+     */
     @Test
     void testWrapperBiStream() throws Exception {
         Method method = DescriptorService.class.getMethod("wrapBidirectionalStream", StreamObserver.class);
@@ -80,6 +99,9 @@ class ReflectionPackableMethodTest {
         assertTrue(needWrap(descriptor));
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor)} 为假。
+     */
     @Test
     void testBiStream() throws Exception {
         Method method = DescriptorService.class.getMethod("bidirectionalStream", StreamObserver.class);
@@ -89,6 +111,9 @@ class ReflectionPackableMethodTest {
         assertFalse(needWrap(descriptor));
     }
 
+    /**
+     * 核对 {@code md2.getRpcType()} 的结果，预期为 {@code MethodDescriptor.RpcType.UNARY}。
+     */
     @Test
     void testIsStream() throws NoSuchMethodException {
         Method method = DescriptorService.class.getMethod("noParameterMethod");
@@ -101,6 +126,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertEquals(MethodDescriptor.RpcType.UNARY, md2.getRpcType());
     }
 
+    /**
+     * 核对 {@code md2.getRpcType()} 的结果，预期为 {@code MethodDescriptor.RpcType.UNARY}。
+     */
     @Test
     void testIsUnary() throws NoSuchMethodException {
         Method method = DescriptorService.class.getMethod("noParameterMethod");
@@ -112,6 +140,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertEquals(MethodDescriptor.RpcType.UNARY, md2.getRpcType());
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor2)} 为真。
+     */
     @Test
     void testIsServerStream() throws NoSuchMethodException {
         Method method =
@@ -124,6 +155,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertTrue(needWrap(descriptor2));
     }
 
+    /**
+     * 核对 {@code DataWrapper.class.getName()} 的结果，预期为 {@code clazz42.getName()}。
+     */
     @Test
     void testObtainActualType() throws NoSuchMethodException {
 
@@ -156,6 +190,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertEquals(clazz42.getName(), DataWrapper.class.getName());
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor)} 为假。
+     */
     @Test
     void testIsNeedWrap() throws NoSuchMethodException {
         Method method = DescriptorService.class.getMethod("noParameterMethod");
@@ -167,6 +204,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertFalse(needWrap(descriptor));
     }
 
+    /**
+     * 验证 {@code needWrap(descriptor4)} 为假。
+     */
     @Test
     void testIgnoreMethod() throws NoSuchMethodException {
         Method method = DescriptorService.class.getMethod("iteratorServerStream", HelloReply.class);
@@ -186,6 +226,9 @@ class ReflectionPackableMethodTest {
         Assertions.assertFalse(needWrap(descriptor4));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testMultiProtoParameter() throws Exception {
         Method method =
@@ -196,6 +239,9 @@ class ReflectionPackableMethodTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testDiffParametersAndReturn() throws Exception {
         Method method = DescriptorService.class.getMethod("testDiffParametersAndReturn", HelloReply.class);
@@ -211,6 +257,9 @@ class ReflectionPackableMethodTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testErrorServerStream() throws Exception {
         Method method =
@@ -242,6 +291,9 @@ class ReflectionPackableMethodTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testErrorBiStream() throws Exception {
         Method method = DescriptorService.class.getMethod("testErrorBiStream", HelloReply.class, StreamObserver.class);
@@ -269,6 +321,12 @@ class ReflectionPackableMethodTest {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code method.getRpcType}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     public boolean needWrap(MethodDescriptor method) {
         Class<?>[] actualRequestTypes;
         Class<?> actualResponseType;

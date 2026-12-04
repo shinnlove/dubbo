@@ -35,6 +35,9 @@ import org.springframework.context.annotation.PropertySource;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboEndpointAnnotationAutoConfiguration}。
+ * 可从 {@code dubboQosEndpoints} 查看具体处理。
+ *
  * Dubbo {@link Endpoint @Endpoint} Auto-{@link Configuration} for Spring Boot Actuator 2.0
  *
  * @see Endpoint
@@ -48,6 +51,9 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
         value = "classpath:/META-INF/dubbo-endpoints-default.properties")
 public class DubboEndpointAnnotationAutoConfiguration {
 
+    /**
+     * 新建并返回 {@code DubboQosEndpoints}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint
@@ -56,6 +62,9 @@ public class DubboEndpointAnnotationAutoConfiguration {
         return new DubboQosEndpoints();
     }
 
+    /**
+     * 新建并返回 {@code DubboConfigsMetadataEndpoint}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint
@@ -64,6 +73,9 @@ public class DubboEndpointAnnotationAutoConfiguration {
         return new DubboConfigsMetadataEndpoint();
     }
 
+    /**
+     * 新建并返回 {@code DubboPropertiesMetadataEndpoint}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint
@@ -72,6 +84,9 @@ public class DubboEndpointAnnotationAutoConfiguration {
         return new DubboPropertiesMetadataEndpoint();
     }
 
+    /**
+     * 新建并返回 {@code DubboReferencesMetadataEndpoint}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint
@@ -80,6 +95,9 @@ public class DubboEndpointAnnotationAutoConfiguration {
         return new DubboReferencesMetadataEndpoint();
     }
 
+    /**
+     * 新建并返回 {@code DubboServicesMetadataEndpoint}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint
@@ -88,6 +106,9 @@ public class DubboEndpointAnnotationAutoConfiguration {
         return new DubboServicesMetadataEndpoint();
     }
 
+    /**
+     * 新建并返回 {@code DubboShutdownEndpoint}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint

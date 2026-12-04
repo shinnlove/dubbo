@@ -20,25 +20,52 @@ import org.apache.dubbo.rpc.model.MethodDescriptor;
 import org.apache.dubbo.rpc.model.ReflectionMethodDescriptor;
 import org.apache.dubbo.rpc.model.StubMethodDescriptor;
 
+/**
+ * 保存HTTP 消息与传输所需的实际值请求类型集合、实际值响应类型。
+ */
 public class MethodMetadata {
 
+    /** 实际值请求类型集合。保存 {@link #getActualRequestTypes} 返回的值。 */
     private final Class<?>[] actualRequestTypes;
 
+    /** 实际值响应类型。保存 {@link #getActualResponseType} 返回的值。 */
     private final Class<?> actualResponseType;
 
+    /**
+     * 构造时保存实际值请求类型集合、实际值响应类型。
+     *
+     * @param actualRequestTypes 实际值请求类型集合
+     * @param actualResponseType 实际值响应类型
+     */
     private MethodMetadata(Class<?>[] actualRequestTypes, Class<?> actualResponseType) {
         this.actualRequestTypes = actualRequestTypes;
         this.actualResponseType = actualResponseType;
     }
 
+    /**
+     * 读取实际值请求类型集合。
+     *
+     * @return 实际值请求类型集合
+     */
     public Class<?>[] getActualRequestTypes() {
         return actualRequestTypes;
     }
 
+    /**
+     * 读取实际值响应类型。
+     *
+     * @return 实际值响应类型
+     */
     public Class<?> getActualResponseType() {
         return actualResponseType;
     }
 
+    /**
+     * {@code method instanceof ReflectionMethodDescriptor} 成立时返回 {@code doResolveReflection((ReflectionMethodDescriptor) method)}。
+     * 内部调用 {@link #doResolveReflection}。
+     *
+     * @param method 方法
+     */
     public static MethodMetadata fromMethodDescriptor(MethodDescriptor method) {
         if (method instanceof ReflectionMethodDescriptor) {
             return doResolveReflection((ReflectionMethodDescriptor) method);
@@ -49,12 +76,22 @@ public class MethodMetadata {
         throw new IllegalStateException("Can not reach here");
     }
 
+    /**
+     * 相关处理委托给 {@code method.getParameterClasses}。
+     *
+     * @param method 方法
+     */
     private static MethodMetadata doResolveStub(StubMethodDescriptor method) {
         Class<?>[] actualRequestTypes = method.getParameterClasses();
         Class<?> actualResponseType = method.getReturnClass();
         return new MethodMetadata(actualRequestTypes, actualResponseType);
     }
 
+    /**
+     * 相关处理委托给 {@code method.getRpcType}。
+     *
+     * @param method 方法
+     */
     private static MethodMetadata doResolveReflection(ReflectionMethodDescriptor method) {
         Class<?>[] actualRequestTypes;
         Class<?> actualResponseType;

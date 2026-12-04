@@ -27,39 +27,76 @@ import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.QueryParam;
 
+/**
+ * 供JAX-RS 注解适配测试使用的 {@code HttpMethodService}。
+ * 可从 {@code sayHelloPost} 访问这个对象。
+ */
 @Path("/demoService")
 public interface HttpMethodService {
 
+    /**
+     * 测试服务的 {@code sayHelloPost} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @POST
     @Path("/sayPost")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})
     String sayHelloPost(@QueryParam("name") String name);
 
+    /**
+     * 测试服务的 {@code sayHelloDelete} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @DELETE
     @Path("/sayDelete")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})
     String sayHelloDelete(@QueryParam("name") String name);
 
+    /**
+     * 测试服务的 {@code sayHelloHead} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @HEAD
     @Path("/sayHead")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})
     String sayHelloHead();
 
+    /**
+     * 测试服务的 {@code sayHelloGet} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @GET
     @Path("/sayGet")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})
     String sayHelloGet(@QueryParam("name") String name);
 
+    /**
+     * 测试服务的 {@code sayHelloPut} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @PUT
     @Path("/sayPut")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})
     String sayHelloPut(@QueryParam("name") String name);
 
+    /**
+     * 测试服务的 {@code sayHelloPatch} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @PATCH
     @Path("/sayPatch")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})
     String sayHelloPatch(@QueryParam("name") String name);
 
+    /**
+     * 测试服务的 {@code sayHelloOptions} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     @OPTIONS
     @Path("/sayOptions")
     @Consumes({javax.ws.rs.core.MediaType.TEXT_PLAIN})

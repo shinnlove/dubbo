@@ -34,25 +34,53 @@ import static org.apache.dubbo.common.constants.CommonConstants.METHOD_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_EXEC_CONDITION_ROUTER;
 
 /**
+ * 消费者的候选地址路由中的 {@code AbstractConditionMatcher}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcher} 的约定。
+ *
  * The abstract implementation of ConditionMatcher, records the match and mismatch patterns of this matcher while at the same time
  * provides the common match logics.
  */
 public abstract class AbstractConditionMatcher implements ConditionMatcher {
+    /** 记录 AbstractConditionMatcher 的运行日志。 */
     public static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbstractConditionMatcher.class);
+
+    /** 字符串常量，取值为 {@code "dubbo_internal_not_found_argument_condition_value"}。 */
     public static final String DOES_NOT_FOUND_VALUE = "dubbo_internal_not_found_argument_condition_value";
+
+    /** 保存 {@link #getMatches} 返回的值。 */
     final Set<String> matches = new HashSet<>();
+
+    /** 保存 {@link #getMismatches} 返回的值。 */
     final Set<String> mismatches = new HashSet<>();
+
+    /** 模型。 */
     private final ModuleModel model;
+
     private final List<ValuePattern> valueMatchers;
+
+    /** 键。 */
     protected final String key;
 
+    /**
+     * 构造时保存键、模型。
+     *
+     * @param key 键
+     * @param model 模型
+     */
     public AbstractConditionMatcher(String key, ModuleModel model) {
         this.key = key;
         this.model = model;
         this.valueMatchers = model.getExtensionLoader(ValuePattern.class).getActivateExtensions();
     }
 
+    /**
+     * 相关处理委托给 {@code RpcUtils.getMethodName}。
+     *
+     * @param sample 采样样本
+     * @param param 参数
+     * @param invocation 本次调用描述
+     */
     public static String getSampleValueFromUrl(
             String conditionKey, Map<String, String> sample, URL param, Invocation invocation) {
         String sampleValue;
@@ -66,6 +94,14 @@ public abstract class AbstractConditionMatcher implements ConditionMatcher {
         return sampleValue;
     }
 
+    /**
+     * 判断匹配条件是否成立。值为空时返回 {@code false}。
+     *
+     * @param sample 采样样本
+     * @param param 参数
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     public boolean isMatch(Map<String, String> sample, URL param, Invocation invocation, boolean isWhenCondition) {
         String value = getValue(sample, param, invocation);
         if (value == null) {
@@ -109,17 +145,36 @@ public abstract class AbstractConditionMatcher implements ConditionMatcher {
         return false;
     }
 
+    /**
+     * 返回字段 {@code matches}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcher#getMatches
+     */
     @Override
     public Set<String> getMatches() {
         return matches;
     }
 
+    /**
+     * 返回字段 {@code mismatches}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcher#getMismatches
+     */
     @Override
     public Set<String> getMismatches() {
         return mismatches;
     }
 
     // range, equal or other methods
+    /**
+     * 相关处理委托给 {@code valueMatcher.shouldMatch}。
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     protected boolean doPatternMatch(
             String pattern, String value, URL url, Invocation invocation, boolean isWhenCondition) {
         for (ValuePattern valueMatcher : valueMatchers) {
@@ -141,8 +196,15 @@ public abstract class AbstractConditionMatcher implements ConditionMatcher {
     }
 
     /**
+     * 读取值。
+     *
      * Used to get value from different places of the request context, for example, url, attachment and invocation.
      * This makes condition rule possible to check values in any place of a request.
+     *
+     * @param sample 采样样本
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 值
      */
     protected abstract String getValue(Map<String, String> sample, URL url, Invocation invocation);
 }

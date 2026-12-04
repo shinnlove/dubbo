@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.metrics.model.key;
 
+/**
+ * 运行指标采集使用的枚举。
+ * 可选值包括 {@code APP}、{@code SERVICE}、{@code METHOD}、{@code CONFIG}。
+ */
 public enum MetricsLevel {
     APP,
     SERVICE,

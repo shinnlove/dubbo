@@ -29,10 +29,18 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * {@link org.apache.dubbo.common.utils.MD5Utils} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MD5UtilsTest {
 
+    /** 记录 MD5UtilsTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MD5UtilsTest.class);
 
+    /**
+     * 本用例执行 {@code executorService.shutdown}。同时涉及 {@code sharedMd5Utils.getMd5}。
+     */
     @Test
     void test() {
         MD5Utils sharedMd5Utils = new MD5Utils();
@@ -63,14 +71,30 @@ class MD5UtilsTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Md5Task}，以 {@code Runnable} 作为协作契约。
+     */
     static class Md5Task implements Runnable {
 
+        /** 测试使用的输入。 */
         private final String input;
+
+        /** 测试使用的期望值。 */
         private final String expected;
+
         private final MD5Utils md5Utils;
         private final CountDownLatch latch;
+
+        /** 测试使用的错误采集器。 */
         private final List<Throwable> errorCollector;
 
+        /**
+         * 构造时保存输入、期望值、{@code md5Utils}。
+         *
+         * @param input 输入
+         * @param expected 期望值
+         * @param errorCollector 错误采集器
+         */
         public Md5Task(
                 String input,
                 String expected,
@@ -84,6 +108,9 @@ class MD5UtilsTest {
             this.errorCollector = errorCollector;
         }
 
+        /**
+         * 通过 {@code errorCollector} 追加条目。
+         */
         @Override
         public void run() {
             int i = 0;

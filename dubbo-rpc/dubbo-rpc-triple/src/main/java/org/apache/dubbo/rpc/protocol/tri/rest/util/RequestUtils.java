@@ -40,21 +40,43 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringTokenizer;
 
+/**
+ * Triple 协议调用中的 {@code RequestUtils}。可从 {@code decodeURL} 查看具体处理。
+ */
 public final class RequestUtils {
 
     public static final String EMPTY_BODY = "";
 
     private RequestUtils() {}
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code request != null && request.hasAttribute(RestConstants.PATH_ATTRIBUTE)}。
+     *
+     * @param request 请求
+     * @return 条件是否成立
+     */
     public static boolean isRestRequest(HttpRequest request) {
         return request != null && request.hasAttribute(RestConstants.PATH_ATTRIBUTE);
     }
 
+    /**
+     * 相关处理委托给 {@code request.contentType}。
+     *
+     * @param request 请求
+     * @return 条件是否成立
+     */
     public static boolean isMultiPart(HttpRequest request) {
         String contentType = request.contentType();
         return contentType != null && contentType.startsWith(MediaType.MULTIPART_FORM_DATA.getName());
     }
 
+    /**
+     * 内容类型为空时返回 {@code false}。相关处理委托给 {@code request.contentType}。
+     *
+     * @param request 请求
+     * @return 条件是否成立
+     */
     public static boolean isFormOrMultiPart(HttpRequest request) {
         String contentType = request.contentType();
         if (contentType == null) {
@@ -64,6 +86,11 @@ public final class RequestUtils {
                 || contentType.startsWith(MediaType.MULTIPART_FORM_DATA.getName());
     }
 
+    /**
+     * 解码URL。相关处理委托给 {@code URLDecoder.decode}。
+     *
+     * @param value 值
+     */
     public static String decodeURL(String value) {
         try {
             return URLDecoder.decode(value, StandardCharsets.UTF_8.name());
@@ -73,13 +100,23 @@ public final class RequestUtils {
     }
 
     /**
+     * 解码路径。
+     * 结果取自 {@code decodeURL(value.indexOf('+') == -1 ? value : value.replace("+", "%2B"))}。
+     *
      * Decodes a value taken from the request path, such as a path or matrix variable.
      * Unlike {@link #decodeURL(String)}, a '+' is kept: only form data and query strings use it for a space.
+     *
+     * @param value 值
      */
     public static String decodePath(String value) {
         return decodeURL(value.indexOf('+') == -1 ? value : value.replace("+", "%2B"));
     }
 
+    /**
+     * 编码URL。相关处理委托给 {@code URLEncoder.encode}。
+     *
+     * @param value 值
+     */
     public static String encodeURL(String value) {
         try {
             return URLEncoder.encode(value, StandardCharsets.UTF_8.name());
@@ -88,6 +125,13 @@ public final class RequestUtils {
         }
     }
 
+    /**
+     * 读取参数集合映射表。
+     * {@code paramNames.isEmpty()} 成立时返回 {@code Collections.emptyMap()}。
+     *
+     * @param request 请求
+     * @return 参数集合映射表
+     */
     public static Map<String, List<String>> getParametersMap(HttpRequest request) {
         Collection<String> paramNames = request.parameterNames();
         if (paramNames.isEmpty()) {
@@ -100,6 +144,12 @@ public final class RequestUtils {
         return params;
     }
 
+    /**
+     * {@code paramNames.isEmpty()} 成立时返回 {@code Collections.emptyMap()}。
+     * 通过 {@code params} 记录键值映射。
+     *
+     * @param request 请求
+     */
     public static Map<String, List<String>> getFormParametersMap(HttpRequest request) {
         Collection<String> paramNames = request.formParameterNames();
         if (paramNames.isEmpty()) {
@@ -112,6 +162,13 @@ public final class RequestUtils {
         return params;
     }
 
+    /**
+     * {@code paramNames.isEmpty()} 成立时返回 {@code Collections.emptyMap()}。
+     * 通过 {@code params} 记录键值映射。
+     *
+     * @param request 请求
+     * @param prefix 前缀
+     */
     public static Map<String, Object> getParametersMapStartingWith(HttpRequest request, String prefix) {
         Collection<String> paramNames = request.parameterNames();
         if (paramNames.isEmpty()) {
@@ -134,6 +191,12 @@ public final class RequestUtils {
         return params;
     }
 
+    /**
+     * {@code variableMap}为空时返回 {@code null}。其中解码路径的步骤交给 {@link #decodePath}。
+     *
+     * @param request 请求
+     * @param name 名称
+     */
     public static String getPathVariable(HttpRequest request, String name) {
         Map<String, String> variableMap = request.attribute(RestConstants.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
         if (variableMap == null) {
@@ -147,6 +210,9 @@ public final class RequestUtils {
         return decodePath(index == -1 ? value : value.substring(0, index));
     }
 
+    /**
+     * 其中解码路径的步骤交给 {@link #decodePath}。
+     */
     public static Map<String, List<String>> parseMatrixVariables(String matrixVariables) {
         Map<String, List<String>> result = null;
         StringTokenizer pairs = new StringTokenizer(matrixVariables, ";");
@@ -174,6 +240,12 @@ public final class RequestUtils {
         return result;
     }
 
+    /**
+     * {@code variableMap}为空时返回 {@code Collections.emptyList()}。
+     * 内部调用 {@link #parseMatrixVariables}。
+     *
+     * @param name 名称
+     */
     public static List<String> parseMatrixVariableValues(Map<String, String> variableMap, String name) {
         if (variableMap == null) {
             return Collections.emptyList();
@@ -196,6 +268,12 @@ public final class RequestUtils {
         return result == null ? Collections.emptyList() : result;
     }
 
+    /**
+     * 解码消息体。解码器为空时返回 {@code null}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     public static Object decodeBody(HttpRequest request, Type type) {
         HttpMessageDecoder decoder = request.attribute(RestConstants.BODY_DECODER_ATTRIBUTE);
         if (decoder == null) {
@@ -242,6 +320,11 @@ public final class RequestUtils {
         }
     }
 
+    /**
+     * 其中解码消息体的步骤交给 {@link #decodeBody}。
+     *
+     * @param request 请求
+     */
     public static Object decodeBodyAsObject(HttpRequest request) {
         Object value = request.attribute(RestConstants.BODY_ATTRIBUTE);
         if (value == null) {

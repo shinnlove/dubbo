@@ -20,16 +20,34 @@ import org.apache.dubbo.common.Extension;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.compatible.CompatibleExt;
 
+/**
+ * 测试使用的 {@code CompatibleExtImpl1}，以 {@link org.apache.dubbo.common.extension.compatible.CompatibleExt} 作为协作契约。
+ */
 @Extension("impl1")
 public class CompatibleExtImpl1 implements CompatibleExt {
+    /**
+     * 该实现固定返回 {@code "Ext1Impl1-echo"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return "Ext1Impl1-echo";
     }
 
+    /**
+     * 该实现固定返回 {@code "Ext1Impl1-yell"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String yell(URL url, String s) {
         return "Ext1Impl1-yell";
     }
 
+    /**
+     * 该实现固定返回 {@code "bang1"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String bang(URL url, int i) {
         return "bang1";
     }

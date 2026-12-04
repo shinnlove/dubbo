@@ -19,8 +19,15 @@ package org.apache.dubbo.common.profiler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.profiler.Profiler} 的测试。
+ * 可从 {@code testProfiler} 查看测试输入和断言。
+ */
 class ProfilerTest {
 
+    /**
+     * 验证{@code Profiler.buildDetail(nine)} 与 {@code Profiler.buildDetail(one)} 取值不同。
+     */
     @Test
     void testProfiler() {
         ProfilerEntry one = Profiler.start("1");
@@ -78,6 +85,9 @@ class ProfilerTest {
         Assertions.assertNotEquals(Profiler.buildDetail(one), Profiler.buildDetail(nine));
     }
 
+    /**
+     * 验证 {@code Profiler.getBizProfiler()} 为空。
+     */
     @Test
     void testBizProfiler() {
         Assertions.assertNull(Profiler.getBizProfiler());

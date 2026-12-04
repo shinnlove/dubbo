@@ -22,9 +22,18 @@ import org.apache.dubbo.rpc.RpcContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 测试使用的 {@code HelloServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ */
 public class HelloServiceImpl implements HelloService {
+    /** 记录 HelloServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(HelloServiceImpl.class);
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getContext}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         logger.info("Hello " + name + ", request from consumer: "

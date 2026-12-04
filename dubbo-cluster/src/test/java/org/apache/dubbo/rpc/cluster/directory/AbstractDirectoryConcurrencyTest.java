@@ -42,12 +42,24 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@code AbstractDirectoryConcurrency} 的测试。
+ * 可从 {@code testMultipleReadLocks} 查看测试输入和断言。
+ */
 class AbstractDirectoryConcurrencyTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private TestDirectory directory;
+
+    /** 测试场景使用的端点及参数。 */
     private URL url;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ExecutorService executor;
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         url = URL.valueOf("dubbo://" + NetUtils.getLocalHost() + ":20880/com.foo.BarService");
@@ -55,6 +67,9 @@ class AbstractDirectoryConcurrencyTest {
         executor = Executors.newFixedThreadPool(10);
     }
 
+    /**
+     * 用例结束后调用 {@code directory.destroy}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         if (directory != null) {
@@ -65,6 +80,9 @@ class AbstractDirectoryConcurrencyTest {
         }
     }
 
+    /**
+     * 验证 {@code failed.get()} 为假。
+     */
     @Test
     void testMultipleReadLocks() throws InterruptedException {
         int threadCount = 5;
@@ -104,6 +122,9 @@ class AbstractDirectoryConcurrencyTest {
         Assertions.assertFalse(failed.get(), "No exceptions should occur during concurrent reads");
     }
 
+    /**
+     * 验证 {@code readBlocked.get()} 为真。
+     */
     @Test
     void testWriteBlocksRead() throws InterruptedException {
         CountDownLatch writeLockAcquiredLatch = new CountDownLatch(1);
@@ -142,6 +163,9 @@ class AbstractDirectoryConcurrencyTest {
         Assertions.assertTrue(readBlocked.get(), "Read operation should be blocked by write lock");
     }
 
+    /**
+     * 验证 {@code failed.get()} 为假。
+     */
     @Test
     void testConcurrentReadAndWrite() throws InterruptedException {
         int readThreads = 10;
@@ -197,34 +221,67 @@ class AbstractDirectoryConcurrencyTest {
     }
 
     // Helper class to expose protected methods and hook into list()
+    /**
+     * 测试使用的 {@code TestDirectory}，以 {@link org.apache.dubbo.rpc.cluster.directory.AbstractDirectory} 作为协作契约。
+     */
     static class TestDirectory extends AbstractDirectory<Object> {
+        /** 由 {@link #setListAction} 更新的状态。 */
         private Runnable listAction = () -> {};
 
+        /**
+         * 使用URL 创建 {@code TestDirectory}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         public TestDirectory(URL url) {
             super(url);
             // Initialize with empty router chain to avoid NPE
             setRouterChain(RouterChain.buildChain(Object.class, url));
         }
 
+        /**
+         * 设置列表操作。
+         *
+         * @param listAction 列表操作
+         */
         public void setListAction(Runnable listAction) {
             this.listAction = listAction;
         }
 
+        /**
+         * 读取接口。
+         *
+         * @return 接口
+         */
         @Override
         public Class<Object> getInterface() {
             return Object.class;
         }
 
+        /**
+         * 结果取自 {@code Collections.emptyList()}。
+         */
         @Override
         public List<Invoker<Object>> getAllInvokers() {
             return Collections.emptyList();
         }
 
+        /**
+         * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isAvailable() {
             return true;
         }
 
+        /**
+         * 相关处理委托给 {@code listAction.run}。
+         *
+         * @param invokers 候选调用器集合
+         * @param invocation 本次调用描述
+         */
         @Override
         protected List<Invoker<Object>> doList(
                 SingleRouterChain<Object> singleRouterChain, BitList<Invoker<Object>> invokers, Invocation invocation)
@@ -234,6 +291,9 @@ class AbstractDirectoryConcurrencyTest {
         }
 
         // Helper to simulate holding write lock
+        /**
+         * 相关处理委托给 {@code lockField.setAccessible}。
+         */
         public void simulateWriteLock(CountDownLatch acquired, CountDownLatch release) {
             // We use refreshInvoker to acquire write lock, but we need to inject our blocking logic
             // Since we can't easily inject into refreshInvoker without complex mocking,
@@ -268,6 +328,11 @@ class AbstractDirectoryConcurrencyTest {
         }
 
         // Expose setInvokers for test
+        /**
+         * 设置候选调用器集合。具体调用 {@code super.setInvokers(invokers)}。
+         *
+         * @param invokers 候选调用器集合
+         */
         @Override
         public void setInvokers(BitList<Invoker<Object>> invokers) {
             super.setInvokers(invokers);

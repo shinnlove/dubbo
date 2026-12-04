@@ -24,8 +24,18 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ScopeModelInitializer;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code qos} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责QoS 管理命令。
+ */
 public class QosScopeModelInitializer implements ScopeModelInitializer {
 
+    /**
+     * 初始化框架作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         ScopeBeanFactory beanFactory = frameworkModel.getBeanFactory();
@@ -33,6 +43,12 @@ public class QosScopeModelInitializer implements ScopeModelInitializer {
         beanFactory.registerBean(SerializeCheckUtils.class);
     }
 
+    /**
+     * 初始化应用作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeApplicationModel
+     */
     @Override
     public void initializeApplicationModel(ApplicationModel applicationModel) {
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();

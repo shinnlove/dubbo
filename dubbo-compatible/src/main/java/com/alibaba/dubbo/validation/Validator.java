@@ -16,5 +16,8 @@
  */
 package com.alibaba.dubbo.validation;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.validation.Validator}。
+ */
 @Deprecated
 public interface Validator extends org.apache.dubbo.validation.Validator {}

@@ -22,19 +22,54 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.net.SocketAddress;
 
+/**
+ * Dubbo 公共组件的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface CertProvider {
+    /**
+     * 判断支持工具条件是否成立。
+     *
+     * @param address 地址
+     * @return 条件是否成立
+     */
     boolean isSupport(URL address);
 
+    /**
+     * 判断支持工具条件是否成立。判定条件为 {@code isSupport(address)}。
+     *
+     * @param address 地址
+     * @param remoteAddress 对端地址
+     * @return 条件是否成立
+     */
     default boolean isSupport(URL address, SocketAddress remoteAddress) {
         return isSupport(address);
     }
 
+    /**
+     * 读取提供者连接配置。
+     *
+     * @param localAddress 本地地址
+     * @return 提供者连接配置
+     */
     ProviderCert getProviderConnectionConfig(URL localAddress);
 
+    /**
+     * 读取提供者连接配置。结果取自 {@code getProviderConnectionConfig(localAddress)}。
+     *
+     * @param localAddress 本地地址
+     * @param remoteAddress 对端地址
+     * @return 提供者连接配置
+     */
     default ProviderCert getProviderConnectionConfig(URL localAddress, SocketAddress remoteAddress) {
         return getProviderConnectionConfig(localAddress);
     }
 
+    /**
+     * 读取消费者连接配置。
+     *
+     * @param remoteAddress 对端地址
+     * @return 消费者连接配置
+     */
     Cert getConsumerConnectionConfig(URL remoteAddress);
 }

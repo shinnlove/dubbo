@@ -16,7 +16,13 @@
  */
 package demo;
 
+/**
+ * 供demo测试使用的 {@code MultiClassLoaderService}。可从 {@code call} 访问这个对象。
+ */
 public interface MultiClassLoaderService {
 
+    /**
+     * 测试服务的 {@code call} 契约。调用方接收 {@code Object} 类型的结果。
+     */
     Object call(MultiClassLoaderServiceRequest innerRequest);
 }

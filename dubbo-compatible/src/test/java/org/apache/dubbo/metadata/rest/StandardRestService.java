@@ -32,6 +32,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 测试使用的 {@code StandardRestService}，以 {@link org.apache.dubbo.metadata.rest.RestService} 作为协作契约。
+ *
  * JAX-RS {@link RestService}
  */
 @DubboService(
@@ -41,6 +43,11 @@ import java.util.Map;
 @Path("/")
 public class StandardRestService implements RestService {
 
+    /**
+     * 返回路径中使用 {@code param} 作为结果。
+     *
+     * @param param 参数
+     */
     @Override
     @Path("param")
     @GET
@@ -48,6 +55,9 @@ public class StandardRestService implements RestService {
         return param;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     @Override
     @Path("params")
     @POST
@@ -55,6 +65,12 @@ public class StandardRestService implements RestService {
         return a + b;
     }
 
+    /**
+     * 返回路径中使用 {@code result} 作为结果。
+     *
+     * @param header 首部
+     * @param param 参数
+     */
     @Override
     @Path("headers")
     @GET
@@ -64,6 +80,11 @@ public class StandardRestService implements RestService {
         return result;
     }
 
+    /**
+     * 返回路径中使用 {@code result} 作为结果。
+     *
+     * @param param 参数
+     */
     @Override
     @Path("path-variables/{p1}/{p2}")
     @GET
@@ -76,6 +97,9 @@ public class StandardRestService implements RestService {
     // @CookieParam does not support : https://github.com/OpenFeign/feign/issues/913
     // @CookieValue also does not support
 
+    /**
+     * 结果取自 {@code String.valueOf(form)}。
+     */
     @Override
     @Path("form")
     @POST
@@ -83,6 +107,12 @@ public class StandardRestService implements RestService {
         return String.valueOf(form);
     }
 
+    /**
+     * 相关处理委托给 {@code user.setId}。
+     *
+     * @param data 数据
+     * @param param 参数
+     */
     @Override
     @Path("request/body/map")
     @POST
@@ -95,6 +125,9 @@ public class StandardRestService implements RestService {
         return user;
     }
 
+    /**
+     * 通过 {@code map} 记录键值映射。
+     */
     @Path("request/body/user")
     @POST
     @Override

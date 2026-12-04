@@ -55,6 +55,10 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleRouter} 的测试。
+ * 可从 {@code testNotify} 查看测试输入和断言。
+ */
 class MeshRuleRouterTest {
     private static final String rule1 = "apiVersion: service.dubbo.apache.org/v1alpha1\n" + "kind: DestinationRule\n"
             + "metadata: { name: demo-route }\n"
@@ -162,12 +166,24 @@ class MeshRuleRouterTest {
             + "            - destination: {host: demo, subset: testing}\n"
             + "  hosts: [demo]\n";
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleModel originModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleModel moduleModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private MeshRuleManager meshRuleManager;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Set<TracingContextProvider> tracingContextProviders;
+
+    /** 测试场景使用的端点及参数。 */
     private URL url;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         originModel = ApplicationModel.defaultModel().getDefaultModule();
@@ -188,11 +204,20 @@ class MeshRuleRouterTest {
         url = URL.valueOf("test://localhost/DemoInterface").setScopeModel(moduleModel);
     }
 
+    /**
+     * 用例结束后调用 {@code originModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         originModel.destroy();
     }
 
+    /**
+     * 创建调用器。相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param app 应用
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<Object> createInvoker(String app) {
         URL url = URL.valueOf(
                 "dubbo://localhost/DemoInterface?" + (StringUtils.isEmpty(app) ? "" : "remote.application=" + app));
@@ -201,6 +226,12 @@ class MeshRuleRouterTest {
         return invoker;
     }
 
+    /**
+     * 创建调用器。相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param parameters 参数集合
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<Object> createInvoker(Map<String, String> parameters) {
         URL url = URL.valueOf("dubbo://localhost/DemoInterface?remote.application=app1")
                 .addParameters(parameters);
@@ -209,6 +240,9 @@ class MeshRuleRouterTest {
         return invoker;
     }
 
+    /**
+     * 核对 {@code meshRuleRouter.getInvokerList()} 的结果，预期为 {@code invokers}。
+     */
     @Test
     void testNotify() {
         StandardMeshRuleRouter<Object> meshRuleRouter = new StandardMeshRuleRouter<>(url);
@@ -236,6 +270,9 @@ class MeshRuleRouterTest {
         verify(meshRuleManager, times(1)).unregister("app2", meshRuleRouter);
     }
 
+    /**
+     * 验证 {@code meshRuleRouter.getMeshRuleCache().getAppToVDGroup().containsKey("app2")} 为真。
+     */
     @Test
     void testRuleChange() {
         StandardMeshRuleRouter<Object> meshRuleRouter = new StandardMeshRuleRouter<>(url);
@@ -262,6 +299,9 @@ class MeshRuleRouterTest {
         assertTrue(meshRuleRouter.getMeshRuleCache().getAppToVDGroup().containsKey("app2"));
     }
 
+    /**
+     * 核对 {@code message.get()} 的结果，预期为 {@code "MeshRuleCache has not been built. Skip route."}。
+     */
     @Test
     void testRoute1() {
         StandardMeshRuleRouter<Object> meshRuleRouter = new StandardMeshRuleRouter<>(url);
@@ -273,6 +313,9 @@ class MeshRuleRouterTest {
         assertEquals("MeshRuleCache has not been built. Skip route.", message.get());
     }
 
+    /**
+     * 核对 {@code meshRuleRouter.route(invokers.clone(), null, rpcInvocation, false, null)} 的结果，预期为 {@code invokers}。
+     */
     @Test
     void testRoute2() {
         StandardMeshRuleRouter<Object> meshRuleRouter = new StandardMeshRuleRouter<>(url);
@@ -457,6 +500,9 @@ class MeshRuleRouterTest {
         assertEquals(invokers, meshRuleRouter.route(invokers.clone(), null, rpcInvocation, false, null));
     }
 
+    /**
+     * 验证 {@code router.getDubboRouteDestination(dubboRoute, invocation)} 有值。
+     */
     @Test
     void routeDetailShouldMatchWhenAnyRequestMatches() throws ReflectiveOperationException {
         StandardMeshRuleRouter<Object> router = new StandardMeshRuleRouter<>(url.addParameter("trafficLabel", "gray"));
@@ -469,6 +515,9 @@ class MeshRuleRouterTest {
         assertNotNull(router.getDubboRouteDestination(dubboRoute, invocation));
     }
 
+    /**
+     * 验证 {@code router.getDubboRouteDestination(dubboRoute, invocation)} 为空。
+     */
     @Test
     void routeDetailShouldNotMatchWhenNoRequestMatches() throws ReflectiveOperationException {
         StandardMeshRuleRouter<Object> router = new StandardMeshRuleRouter<>(url.addParameter("trafficLabel", "green"));
@@ -481,6 +530,9 @@ class MeshRuleRouterTest {
         assertNull(router.getDubboRouteDestination(dubboRoute, invocation));
     }
 
+    /**
+     * 相关处理委托给 {@code yaml.load}。
+     */
     private DubboRoute createRouteWithAlternativeMatches() throws ReflectiveOperationException {
         Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
         Map<String, Object> rule = yaml.load("routedetail:\n"

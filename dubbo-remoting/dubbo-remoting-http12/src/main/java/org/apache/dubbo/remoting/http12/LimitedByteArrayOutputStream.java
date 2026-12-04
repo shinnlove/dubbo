@@ -21,38 +21,66 @@ import org.apache.dubbo.remoting.http12.exception.HttpOverPayloadException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
+/**
+ * HTTP 消息与传输中的 {@code LimitedByteArrayOutputStream}。
+ * 承接 {@code ByteArrayOutputStream} 的约定。主要处理入口为 {@code write}。
+ */
 public class LimitedByteArrayOutputStream extends ByteArrayOutputStream {
 
+    /** 容量。 */
     private final int capacity;
 
+    /**
+     * 使用容量 创建 {@code LimitedByteArrayOutputStream}。
+     *
+     * @param capacity 容量
+     */
     public LimitedByteArrayOutputStream(int capacity) {
         super();
         this.capacity = capacity == 0 ? Integer.MAX_VALUE : capacity;
     }
 
+    /**
+     * 使用大小、容量 创建 {@code LimitedByteArrayOutputStream}。
+     *
+     * @param size 大小
+     * @param capacity 容量
+     */
     public LimitedByteArrayOutputStream(int size, int capacity) {
         super(size);
         this.capacity = capacity == 0 ? Integer.MAX_VALUE : capacity;
     }
 
+    /**
+     * 内部调用 {@link #ensureCapacity}。
+     */
     @Override
     public void write(int b) {
         ensureCapacity(1);
         super.write(b);
     }
 
+    /**
+     * 内部调用 {@link #ensureCapacity}。
+     */
     @Override
     public void write(byte[] b) throws IOException {
         ensureCapacity(b.length);
         super.write(b);
     }
 
+    /**
+     * 内部调用 {@link #ensureCapacity}。
+     */
     @Override
     public void write(byte[] b, int off, int len) {
         ensureCapacity(len);
         super.write(b, off, len);
     }
 
+    /**
+     * {@code size() + len > capacity} 成立时抛出 {@code HttpOverPayloadException}。
+     */
     private void ensureCapacity(int len) {
         if (size() + len > capacity) {
             throw new HttpOverPayloadException("Response Entity Too Large");

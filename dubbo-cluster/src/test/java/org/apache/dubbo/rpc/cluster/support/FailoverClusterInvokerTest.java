@@ -48,18 +48,39 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.FailoverClusterInvoker} 的测试。
+ * 可从 {@code testInvokeWithRuntimeException} 查看测试输入和断言。
+ */
 @SuppressWarnings("unchecked")
 class FailoverClusterInvokerTest {
+    /** 测试使用的重试次数。 */
     private final int retries = 5;
+
+    /** 测试场景使用的端点及参数。 */
     private final URL url = URL.valueOf("test://test:11/test?retries=" + retries);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<FailoverClusterInvokerTest> invoker1 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<FailoverClusterInvokerTest> invoker2 = mock(Invoker.class);
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     private final RpcInvocation invocation = new RpcInvocation();
+
+    /** 测试中创建并持有的 {@code Result} 实例。 */
     private final Result expectedResult = new AppResponse();
+
+    /** 测试使用的候选调用器集合。 */
     private final List<Invoker<FailoverClusterInvokerTest>> invokers = new ArrayList<>();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Directory<FailoverClusterInvokerTest> dic;
 
     /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     *
      * @throws java.lang.Exception
      */
     @BeforeEach
@@ -77,6 +98,9 @@ class FailoverClusterInvokerTest {
         invokers.add(invoker2);
     }
 
+    /**
+     * 本用例执行 {@code invoker1.invoke}。
+     */
     @Test
     void testInvokeWithRuntimeException() {
         given(invoker1.invoke(invocation)).willThrow(new RuntimeException());
@@ -99,6 +123,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invoker1.invoke}。
+     */
     @Test
     void testInvokeWithRPCException() {
         given(invoker1.invoke(invocation)).willThrow(new RpcException());
@@ -118,6 +145,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invoker1.invoke}。
+     */
     @Test
     void testInvoke_retryTimes() {
         given(invoker1.invoke(invocation)).willThrow(new RpcException(RpcException.TIMEOUT_EXCEPTION));
@@ -141,6 +171,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invoker1.invoke}。
+     */
     @Test
     void testInvoke_retryTimes2() {
         int finalRetries = 1;
@@ -168,6 +201,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invoker1.invoke}。
+     */
     @Test
     void testInvoke_retryTimes_withBizException() {
         given(invoker1.invoke(invocation)).willThrow(new RpcException(RpcException.BIZ_EXCEPTION));
@@ -190,6 +226,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code clusterInvoker.invoke}。同时涉及 {@code Demo.class.getName}。
+     */
     @Test
     void testInvoke_without_retry() {
         int withoutRetry = 0;
@@ -218,6 +257,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code clusterInvoker.invoke}。同时涉及 {@code Demo.class.getName}。
+     */
     @Test
     void testInvoke_when_retry_illegal() {
         int illegalRetry = -1;
@@ -246,6 +288,9 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code dic.getUrl}。
+     */
     @Test
     void testNoInvoke() {
         dic = mock(Directory.class);
@@ -268,6 +313,8 @@ class FailoverClusterInvokerTest {
     }
 
     /**
+     * 本用例执行 {@code clusterInvoker.invoke}。同时涉及 {@code Demo.class.getName}。
+     *
      * When invokers in directory changes after a failed request but just before a retry effort,
      * then we should reselect from the latest invokers before retry.
      */
@@ -312,30 +359,69 @@ class FailoverClusterInvokerTest {
 
     public interface Demo {}
 
+    /**
+     * 测试使用的 {@code MockInvoker}，以 {@link org.apache.dubbo.rpc.protocol.AbstractInvoker} 作为协作契约。
+     */
     public static class MockInvoker<T> extends AbstractInvoker<T> {
+        /** 测试场景使用的端点及参数。 */
         URL url;
+
+        /** 测试使用的可用状态。 */
         boolean available = true;
+
+        /** 测试使用的销毁标志。 */
         boolean destroyed = false;
+
+        /** 由 {@link #setResult} 更新，{@link #doInvoke} 读取。 */
         Result result;
+
+        /** 由 {@link #setException} 更新的状态。 */
         RpcException exception;
+
+        /** 由 {@link #setCallable} 更新的状态。 */
         Callable<?> callable;
 
+        /**
+         * 将 {@code type, url} 传给父类构造器。
+         *
+         * @param type 类型
+         * @param url 本次操作使用的 URL
+         */
         public MockInvoker(Class<T> type, URL url) {
             super(type, url);
         }
 
+        /**
+         * 设置结果。
+         *
+         * @param result 结果
+         */
         public void setResult(Result result) {
             this.result = result;
         }
 
+        /**
+         * 设置异常。
+         *
+         * @param exception 异常
+         */
         public void setException(RpcException exception) {
             this.exception = exception;
         }
 
+        /**
+         * 将 {@code callable} 保存到字段 {@code callable}。
+         */
         public void setCallable(Callable<?> callable) {
             this.callable = callable;
         }
 
+        /**
+         * 相关处理委托给 {@code callable.call}。
+         *
+         * @param invocation 本次调用描述
+         * @return 此次调用的 Dubbo 结果
+         */
         @Override
         protected Result doInvoke(Invocation invocation) throws Throwable {
             if (callable != null) {
@@ -353,11 +439,26 @@ class FailoverClusterInvokerTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code MockDirectory}，以 {@link org.apache.dubbo.rpc.cluster.directory.StaticDirectory} 作为协作契约。
+     */
     public static class MockDirectory<T> extends StaticDirectory<T> {
+        /**
+         * 将 {@code url, invokers} 传给父类构造器。
+         *
+         * @param url 本次操作使用的 URL
+         * @param invokers 候选调用器集合
+         */
         public MockDirectory(URL url, List<Invoker<T>> invokers) {
             super(url, invokers);
         }
 
+        /**
+         * 结果取自 {@code super.doList(singleRouterChain, invokers, invocation)}。
+         *
+         * @param invokers 候选调用器集合
+         * @param invocation 本次调用描述
+         */
         @Override
         protected List<Invoker<T>> doList(
                 SingleRouterChain<T> singleRouterChain, BitList<Invoker<T>> invokers, Invocation invocation)

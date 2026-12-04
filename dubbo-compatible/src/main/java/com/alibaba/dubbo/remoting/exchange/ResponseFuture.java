@@ -19,11 +19,15 @@ package com.alibaba.dubbo.remoting.exchange;
 import com.alibaba.dubbo.remoting.RemotingException;
 
 /**
+ * 请求与应答的关联的接口。调用方可通过 {@code get} 使用这一契约。
+ *
  * 2019-06-20
  */
 @Deprecated
 public interface ResponseFuture {
     /**
+     * 实现 {@code get} 时返回 {@code Object} 类型的结果。
+     *
      * get result.
      *
      * @return result.
@@ -31,6 +35,8 @@ public interface ResponseFuture {
     Object get() throws RemotingException;
 
     /**
+     * 实现 {@code get} 时以{@code timeoutInMillis}为输入，返回 {@code Object} 类型的结果。
+     *
      * get result with the specified timeout.
      *
      * @param timeoutInMillis timeout.
@@ -39,6 +45,8 @@ public interface ResponseFuture {
     Object get(int timeoutInMillis) throws RemotingException;
 
     /**
+     * 设置回调。
+     *
      * set callback.
      *
      * @param callback
@@ -46,6 +54,8 @@ public interface ResponseFuture {
     void setCallback(ResponseCallback callback);
 
     /**
+     * 实现 {@code isDone} 时返回 {@code boolean} 类型的结果。
+     *
      * check is done.
      *
      * @return done or not.

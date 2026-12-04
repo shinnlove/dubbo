@@ -18,9 +18,14 @@ package org.apache.dubbo.tracing.tracer;
 
 import io.micrometer.tracing.Tracer;
 
+/**
+ * 分布式追踪的接口。调用方可通过 {@code getTracer} 使用这一契约。
+ */
 public interface TracerProvider {
 
     /**
+     * 实现 {@code getTracer} 时返回 {@code Tracer} 类型的结果。
+     *
      * Tracer of Micrometer. The real tracer will come from tracer implementation (OTel / Brave)
      *
      * @return Tracer

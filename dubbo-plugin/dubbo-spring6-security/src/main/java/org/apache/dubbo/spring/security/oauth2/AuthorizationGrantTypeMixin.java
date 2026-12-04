@@ -22,6 +22,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+/**
+ * Spring Security 集成中的 {@code AuthorizationGrantTypeMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -31,6 +34,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class AuthorizationGrantTypeMixin {
 
+    /**
+     * 使用值 创建 {@code AuthorizationGrantTypeMixin}。
+     *
+     * @param value 值
+     */
     @JsonCreator
     public AuthorizationGrantTypeMixin(@JsonProperty("value") String value) {}
 }

@@ -17,11 +17,15 @@
 package org.apache.dubbo.rpc;
 
 /**
+ * RPC 调用的接口。调用方可通过 {@code cancelled} 使用这一契约。
+ *
  * A listener notified on context cancellation.
  */
 public interface CancellationListener {
 
     /**
+     * 实现 {@code cancelled} 时以上下文为输入。
+     *
      * Notifies that a context was cancelled.
      *
      * @param context the newly cancelled context.

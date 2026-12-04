@@ -25,6 +25,9 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.util.CharsetUtil;
 import io.netty.util.ReferenceCountUtil;
 
+/**
+ * QoS 管理命令中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 public class CtrlCHandler extends SimpleChannelInboundHandler<ByteBuf> {
     /**
      * When type 'Ctrl+C', telnet client will send the following sequence:
@@ -42,10 +45,19 @@ public class CtrlCHandler extends SimpleChannelInboundHandler<ByteBuf> {
 
     private byte[] RESPONSE_SEQUENCE = new byte[] {(byte) 0xff, (byte) 0xfc, 0x06};
 
+    /**
+     * 将 {@code false} 传给父类构造器。
+     */
     public CtrlCHandler() {
         super(false);
     }
 
+    /**
+     * 相关处理委托给 {@code buffer.writerIndex}。
+     *
+     * @param ctx 当前上下文
+     * @param buffer 缓冲区
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
         // find ctrl+c

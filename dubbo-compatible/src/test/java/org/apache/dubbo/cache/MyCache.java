@@ -22,17 +22,37 @@ import java.util.Map;
 import com.alibaba.dubbo.cache.Cache;
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * 测试使用的 {@code MyCache}，以 {@link com.alibaba.dubbo.cache.Cache} 作为协作契约。
+ */
 public class MyCache implements Cache {
 
+    /** 测试使用的映射表。 */
     private Map<Object, Object> map = new HashMap<Object, Object>();
 
+    /**
+     * 使用URL 创建 {@code MyCache}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public MyCache(URL url) {}
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code map.put(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     */
     @Override
     public void put(Object key, Object value) {
         map.put(key, value);
     }
 
+    /**
+     * 结果取自 {@code map.get(key)}。
+     *
+     * @param key 键
+     */
     @Override
     public Object get(Object key) {
         return map.get(key);

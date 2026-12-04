@@ -47,12 +47,25 @@ import static org.apache.dubbo.rpc.protocol.tri.rest.openapi.Helper.setBoolValue
 import static org.apache.dubbo.rpc.protocol.tri.rest.openapi.Helper.setValue;
 import static org.apache.dubbo.rpc.protocol.tri.rest.openapi.Helper.trim;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code resolver-basic} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = 100)
 public final class BasicOpenAPIDefinitionResolver
         implements OpenAPIDefinitionResolver, OpenAPISchemaResolver, OpenAPISchemaPredicate {
 
+    /** 字符串常量，取值为 {@code "hidden"}。 */
     private static final String HIDDEN = "hidden";
 
+    /**
+     * {@code annoMeta}为空时返回 {@code chain.resolve(openAPI, serviceMeta)}。
+     * 相关处理委托给 {@code openAPI.setInfo}。
+     *
+     * @param openAPI 打开API
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public OpenAPI resolve(OpenAPI openAPI, ServiceMeta serviceMeta, OpenAPIChain chain) {
         AnnotationMeta<?> annoMeta = serviceMeta.findAnnotation(Annotations.OpenAPI);
@@ -104,6 +117,13 @@ public final class BasicOpenAPIDefinitionResolver
         return chain.resolve(openAPI, serviceMeta);
     }
 
+    /**
+     * {@code annoMeta}为空时返回 {@code null}。
+     * 相关处理委托给 {@code methodMeta.findAnnotation}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public Collection<HttpMethods> resolve(PathItem pathItem, MethodMeta methodMeta, OperationContext context) {
         AnnotationMeta<?> annoMeta = methodMeta.findAnnotation(Annotations.Operation);
@@ -117,6 +137,14 @@ public final class BasicOpenAPIDefinitionResolver
         return Collections.singletonList(HttpMethods.of(method.toUpperCase()));
     }
 
+    /**
+     * {@code annoMeta}为空时返回 {@code chain.resolve(operation, methodMeta, ctx)}。
+     * 相关处理委托给 {@code operation.setTags}。
+     *
+     * @param ctx 当前上下文
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIDefinitionResolver
+     */
     @Override
     public Operation resolve(Operation operation, MethodMeta methodMeta, OperationContext ctx, OperationChain chain) {
         AnnotationMeta<?> annoMeta = methodMeta.findAnnotation(Annotations.Operation);
@@ -148,6 +176,15 @@ public final class BasicOpenAPIDefinitionResolver
         return chain.resolve(operation, methodMeta, ctx);
     }
 
+    /**
+     * {@code annoMeta}为空时返回 {@code chain.resolve(parameter, context)}。
+     * 相关处理委托给 {@code schema.setTitle}。
+     *
+     * @param parameter 参数
+     * @param context 上下文
+     * @param chain 链
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaResolver#resolve
+     */
     @Override
     public Schema resolve(ParameterMeta parameter, SchemaContext context, SchemaChain chain) {
         AnnotationMeta<?> annoMeta = parameter.getAnnotation(Annotations.Schema);
@@ -188,6 +225,13 @@ public final class BasicOpenAPIDefinitionResolver
         return chain.resolve(parameter, context);
     }
 
+    /**
+     * 相关处理委托给 {@code property.getAnnotation}。
+     *
+     * @param bean Bean对象
+     * @param property 属性
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPISchemaPredicate#acceptProperty
+     */
     @Override
     public Boolean acceptProperty(BeanMeta bean, PropertyMeta property) {
         AnnotationMeta<?> annoMeta = property.getAnnotation(Annotations.Schema);

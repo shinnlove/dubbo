@@ -28,12 +28,22 @@ import java.util.Map;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code enum} 登记到 {@link org.apache.dubbo.metadata.definition.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ *
  * 2015/1/27.
  */
 public class EnumTypeBuilder implements TypeBuilder {
+    /** 记录 EnumTypeBuilder 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(TypeDefinitionBuilder.class);
 
+    /**
+     * Java类型为空时返回 {@code false}。相关处理委托给 {@code clazz.isEnum}。
+     *
+     * @param clazz Java类型
+     * @see org.apache.dubbo.metadata.definition.builder.TypeBuilder#accept
+     */
     @Override
     public boolean accept(Class<?> clazz) {
         if (clazz == null) {
@@ -42,6 +52,14 @@ public class EnumTypeBuilder implements TypeBuilder {
         return clazz.isEnum();
     }
 
+    /**
+     * {@code td}有值时返回 {@code td}。通过 {@code typeCache} 记录键值映射。
+     *
+     * @param type 类型
+     * @param clazz Java类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.definition.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(Type type, Class<?> clazz, Map<String, TypeDefinition> typeCache) {
         String canonicalName = clazz.getCanonicalName();

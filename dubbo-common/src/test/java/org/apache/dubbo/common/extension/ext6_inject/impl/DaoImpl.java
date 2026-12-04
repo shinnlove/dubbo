@@ -18,6 +18,12 @@ package org.apache.dubbo.common.extension.ext6_inject.impl;
 
 import org.apache.dubbo.common.extension.ext6_inject.Dao;
 
+/**
+ * 测试使用的 {@code DaoImpl}，以 {@link org.apache.dubbo.common.extension.ext6_inject.Dao} 作为协作契约。
+ */
 public class DaoImpl implements Dao {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void update() {}
 }

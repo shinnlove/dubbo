@@ -26,15 +26,32 @@ import org.apache.dubbo.remoting.buffer.ChannelBuffer;
 
 import java.io.IOException;
 
+/**
+ * 网络传输与通道事件中的适配器。承接 {@link org.apache.dubbo.remoting.Codec2} 的约定。
+ */
 public class CodecAdapter implements Codec2 {
 
+    /** 编解码器。保存 {@link #getCodec} 返回的值。 */
     private Codec codec;
 
+    /**
+     * 构造时保存编解码器。
+     *
+     * @param codec 编解码器
+     */
     public CodecAdapter(Codec codec) {
         Assert.notNull(codec, "codec == null");
         this.codec = codec;
     }
 
+    /**
+     * 相关处理委托给 {@code codec.encode}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Codec2#encode
+     */
     @Override
     public void encode(Channel channel, ChannelBuffer buffer, Object message) throws IOException {
         UnsafeByteArrayOutputStream os = new UnsafeByteArrayOutputStream(1024);
@@ -42,6 +59,13 @@ public class CodecAdapter implements Codec2 {
         buffer.writeBytes(os.toByteArray());
     }
 
+    /**
+     * 相关处理委托给 {@code codec.decode}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @see org.apache.dubbo.remoting.Codec2#decode
+     */
     @Override
     public Object decode(Channel channel, ChannelBuffer buffer) throws IOException {
         byte[] bytes = new byte[buffer.readableBytes()];
@@ -53,6 +77,11 @@ public class CodecAdapter implements Codec2 {
         return result == Codec.NEED_MORE_INPUT ? DecodeResult.NEED_MORE_INPUT : result;
     }
 
+    /**
+     * 读取编解码器。
+     *
+     * @return 编解码器
+     */
     public Codec getCodec() {
         return codec;
     }

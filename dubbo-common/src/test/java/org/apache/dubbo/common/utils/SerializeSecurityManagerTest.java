@@ -19,7 +19,14 @@ package org.apache.dubbo.common.utils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.utils.SerializeSecurityManager} 的测试。
+ * 可从 {@code testPrefix} 查看测试输入和断言。
+ */
 class SerializeSecurityManagerTest {
+    /**
+     * 核对 {@code TestAllowClassNotifyListener.getCount()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testPrefix() {
         TestAllowClassNotifyListener.setCount(0);
@@ -64,6 +71,9 @@ class SerializeSecurityManagerTest {
         Assertions.assertEquals(10, TestAllowClassNotifyListener.getCount());
     }
 
+    /**
+     * 核对 {@code TestAllowClassNotifyListener.getStatus()} 的结果，预期为 {@code SerializeCheckStatus.DISABLE}。
+     */
     @Test
     void testStatus1() {
         SerializeSecurityManager ssm = new SerializeSecurityManager();
@@ -97,6 +107,9 @@ class SerializeSecurityManagerTest {
         Assertions.assertEquals(SerializeCheckStatus.DISABLE, TestAllowClassNotifyListener.getStatus());
     }
 
+    /**
+     * 核对 {@code TestAllowClassNotifyListener.getStatus()} 的结果，预期为 {@code SerializeCheckStatus.STRICT}。
+     */
     @Test
     void testStatus2() {
         SerializeSecurityManager ssm = new SerializeSecurityManager();
@@ -107,6 +120,9 @@ class SerializeSecurityManagerTest {
         Assertions.assertEquals(SerializeCheckStatus.STRICT, TestAllowClassNotifyListener.getStatus());
     }
 
+    /**
+     * 验证 {@code TestAllowClassNotifyListener.isCheckSerializable()} 为假。
+     */
     @Test
     void testSerializable() {
         SerializeSecurityManager ssm = new SerializeSecurityManager();

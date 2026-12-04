@@ -38,8 +38,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.tracing.tracer.otel.OpenTelemetryProvider} 的测试。
+ * 可从 {@code testGetTracer} 查看测试输入和断言。
+ */
 class OpenTelemetryProviderTest {
 
+    /**
+     * 核对 {@code tracer2.getClass()} 的结果，预期为 {@code OtelTracer.class}。
+     */
     @Test
     void testGetTracer() {
         TracingConfig tracingConfig = new TracingConfig();
@@ -61,6 +68,9 @@ class OpenTelemetryProviderTest {
         assertEquals(OtelTracer.class, tracer2.getClass());
     }
 
+    /**
+     * 核对 {@code w3cPropagatorWithoutBaggage.getClass()} 的结果，预期为 {@code W3CTraceContextPropagator.class}。
+     */
     @Test
     void testGetPropagator() {
         PropagationConfig propagationConfig = mock(PropagationConfig.class);

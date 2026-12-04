@@ -27,11 +27,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
+ * {@code SslHandlerException} 的测试。
+ * 可从 {@code serverTlsHandler_exceptionCaught_shouldCloseChannel} 查看测试输入和断言。
+ *
  * Verify that TLS handlers properly close channels on exceptions,
  * preventing half-open connections that are TCP-alive but application-dead.
  */
 class SslHandlerExceptionTest {
 
+    /**
+     * 本用例执行 {@code handler.exceptionCaught}。
+     */
     @Test
     void serverTlsHandler_exceptionCaught_shouldCloseChannel() throws Exception {
         ChannelHandlerContext ctx = mock(ChannelHandlerContext.class);
@@ -45,6 +51,9 @@ class SslHandlerExceptionTest {
         verify(ctx).close();
     }
 
+    /**
+     * 本用例执行 {@code handler.userEventTriggered}。
+     */
     @Test
     void clientTlsHandler_handshakeFailure_shouldCloseChannel() throws Exception {
         ChannelHandlerContext ctx = mock(ChannelHandlerContext.class);

@@ -19,10 +19,19 @@ package org.apache.dubbo.registry.client;
 import org.apache.dubbo.common.URL;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.registry.client.ServiceDiscoveryFactory}。
+ * 所在模块负责应用级服务发现。
+ *
  * This class is designed for compatibility purpose. When a specific registry type does not have counterpart service discovery provided,
  * the nop instance will be returned.
  */
 public class DefaultServiceDiscoveryFactory extends AbstractServiceDiscoveryFactory {
+    /**
+     * 新建并返回 {@code NopServiceDiscovery}。
+     *
+     * @param registryURL 注册中心URL
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory#createDiscovery
+     */
     @Override
     protected ServiceDiscovery createDiscovery(URL registryURL) {
         return new NopServiceDiscovery(registryURL.getApplicationModel(), registryURL);

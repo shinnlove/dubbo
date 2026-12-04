@@ -16,14 +16,28 @@
  */
 package org.apache.dubbo.rpc;
 
+/**
+ * RPC 调用中传递的异常类型。承接 {@link org.apache.dubbo.rpc.RpcException} 的约定。
+ */
 public class StatusRpcException extends RpcException {
 
+    /**
+     * 读取状态。
+     *
+     * @return 状态
+     */
     public TriRpcStatus getStatus() {
         return status;
     }
 
+    /** 状态。保存 {@link #getStatus} 返回的值。 */
     private final TriRpcStatus status;
 
+    /**
+     * 构造时保存状态。
+     *
+     * @param status 状态
+     */
     public StatusRpcException(TriRpcStatus status) {
         super(TriRpcStatus.triCodeToDubboCode(status.code), status.toMessageWithoutCause(), status.cause);
         this.status = status;

@@ -27,6 +27,9 @@ import javassist.CtClass;
 import javassist.LoaderClassPath;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code javassist} 登记到 {@link org.apache.dubbo.common.compiler.Compiler}。
+ * 所在模块负责自适应扩展的运行时编译。
+ *
  * JavassistCompiler. (SPI, Singleton, ThreadSafe)
  */
 public class JavassistCompiler extends AbstractCompiler {
@@ -41,6 +44,14 @@ public class JavassistCompiler extends AbstractCompiler {
 
     private static final Pattern FIELD_PATTERN = Pattern.compile("[^\n]+=[^\n]+;");
 
+    /**
+     * 相关处理委托给 {@code builder.setClassName}。
+     *
+     * @param classLoader 类加载器
+     * @param name 名称
+     * @param source 来源
+     * @see org.apache.dubbo.common.compiler.support.AbstractCompiler
+     */
     @Override
     public Class<?> doCompile(Class<?> neighbor, ClassLoader classLoader, String name, String source) throws Throwable {
         CtClassBuilder builder = new CtClassBuilder();

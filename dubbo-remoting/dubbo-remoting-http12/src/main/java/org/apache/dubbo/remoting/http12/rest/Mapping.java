@@ -25,6 +25,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * HTTP 消息与传输使用的注解。可通过 {@code value、path、method} 指定相应的元数据。
+ *
  * Annotation for mapping Dubbo services to Rest endpoints.
  *
  * <p>
@@ -41,6 +43,8 @@ import java.lang.annotation.Target;
 public @interface Mapping {
 
     /**
+     * 声明注解属性 {@code value}。缺省值为 {}。
+     *
      * Alias for {@link #path()}.
      * The path patterns to be mapped.
      * If not specified, the method or class name is used as the default.
@@ -48,44 +52,60 @@ public @interface Mapping {
     String[] value() default {};
 
     /**
+     * 声明注解属性 {@code path}。缺省值为 {}。
+     *
      * Specifies the path patterns to be mapped.
      * If not specified, the method or class name is used as the default.
      */
     String[] path() default {};
 
     /**
+     * 声明注解属性 {@code method}。缺省值为 {}。
+     *
      * Defines the HTTP methods supported by the mapped handler.
      * Supports values like GET, POST, etc.
      */
     HttpMethods[] method() default {};
 
     /**
+     * 声明注解属性 {@code params}。缺省值为 {}。
+     *
      * Specifies the request parameters that must be present for this mapping to be invoked.
      * Example: "param1=value1", "param2".
      */
     String[] params() default {};
 
     /**
+     * 声明注解属性 {@code headers}。缺省值为 {}。
+     *
      * Specifies the request headers that must be present for this mapping to be invoked.
      * Example: "content-type=application/json".
      */
     String[] headers() default {};
 
     /**
+     * 声明注解属性 {@code consumes}。缺省值为 {}。
+     *
      * Specifies the media types that the mapped handler consumes.
      * Example: "application/json", "text/plain".
      */
     String[] consumes() default {};
 
     /**
+     * 声明注解属性 {@code produces}。缺省值为 {}。
+     *
      * Specifies the media types that the mapped handler produces.
      * Example: "application/json", "text/html".
      */
     String[] produces() default {};
 
     /**
+     * 声明注解属性 {@code enabled}。缺省值为 {@code true}。
+     *
      * Indicates whether the mapping is enabled.
      * Defaults to {@code true}. If set to {@code false}, the mapping will be ignored.
+     *
+     * @return 条件是否成立
      */
     boolean enabled() default true;
 }

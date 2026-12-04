@@ -20,4 +20,8 @@ import org.apache.dubbo.remoting.http12.HttpInputMessage;
 import org.apache.dubbo.remoting.http12.HttpTransportListener;
 import org.apache.dubbo.remoting.http12.RequestMetadata;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpTransportListener} 的约定。
+ */
 public interface Http1ServerTransportListener extends HttpTransportListener<RequestMetadata, HttpInputMessage> {}

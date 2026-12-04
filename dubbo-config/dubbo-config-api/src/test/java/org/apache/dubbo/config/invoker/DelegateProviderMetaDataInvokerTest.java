@@ -28,8 +28,15 @@ import org.mockito.Mockito;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.sameInstance;
 
+/**
+ * {@link org.apache.dubbo.config.invoker.DelegateProviderMetaDataInvoker} 的测试。
+ * 可从 {@code testDelegate} 查看测试输入和断言。
+ */
 class DelegateProviderMetaDataInvokerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private ServiceConfig service;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Invoker<Greeting> invoker;
 
     @BeforeEach
@@ -38,6 +45,9 @@ class DelegateProviderMetaDataInvokerTest {
         invoker = Mockito.mock(Invoker.class);
     }
 
+    /**
+     * 本用例执行 {@code delegate.invoke}。同时涉及 {@code delegate.getInterface}。
+     */
     @Test
     void testDelegate() {
         DelegateProviderMetaDataInvoker<Greeting> delegate =

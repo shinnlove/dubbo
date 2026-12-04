@@ -19,12 +19,24 @@ package org.apache.dubbo.xds.test.stream;
 import org.apache.dubbo.common.stream.StreamObserver;
 import org.apache.dubbo.rpc.model.DubboStub;
 
+/**
+ * xDS 配置与流量管理的接口。实现者通过 {@code collect} 参与处理。
+ */
 public interface NativeStreams extends DubboStub {
 
+    /** 字符串常量，取值为 {@code "org.apache.dubbo.xds.test.stream.NativeStreams"}。 */
     String JAVA_SERVICE_NAME = "org.apache.dubbo.xds.test.stream.NativeStreams";
+
+    /** 字符串常量，取值为 {@code "xds.native.testing.NativeStreams"}。 */
     String SERVICE_NAME = "xds.native.testing.NativeStreams";
 
+    /**
+     * 实现 {@code chat} 时以{@code responseObserver}为输入，返回 {@code StreamObserver<NativeStreamMessage>} 类型的结果。
+     */
     StreamObserver<NativeStreamMessage> chat(StreamObserver<NativeStreamMessage> responseObserver);
 
+    /**
+     * 实现 {@code collect} 时以{@code responseObserver}为输入，返回 {@code StreamObserver<NativeStreamMessage>} 类型的结果。
+     */
     StreamObserver<NativeStreamMessage> collect(StreamObserver<NativeStreamMessage> responseObserver);
 }

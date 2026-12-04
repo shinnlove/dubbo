@@ -18,6 +18,9 @@ package org.apache.dubbo.common.url.component.param;
 
 import java.util.HashSet;
 
+/**
+ * Dubbo URL 参数模型中的 {@code IgnoredParam}。可从 {@code ignore} 查看具体处理。
+ */
 public class IgnoredParam {
     private static final HashSet<String> IGNORED = new HashSet<>();
 
@@ -25,6 +28,12 @@ public class IgnoredParam {
         IGNORED.add("timestamp");
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code IGNORED.contains(key)}。
+     *
+     * @param key 键
+     * @return 条件是否成立
+     */
     static boolean ignore(String key) {
         return IGNORED.contains(key);
     }

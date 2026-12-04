@@ -49,26 +49,66 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Keeps xDS call policies outside Dubbo's default Failover loop. */
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds} 登记到 {@link org.apache.dubbo.rpc.cluster.Cluster}。
+ * 所在模块负责xDS 配置与流量管理。
+ *
+ * Keeps xDS call policies outside Dubbo's default Failover loop.
+ */
 public final class XdsCluster extends AbstractCluster {
+    /**
+     * 新建并返回 {@code NativeInvoker}。
+     *
+     * @param directory 调用目录
+     * @see org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster#doJoin
+     */
     @Override
     protected <T> AbstractClusterInvoker<T> doJoin(Directory<T> directory) {
         return new NativeInvoker<>(directory);
     }
 
+    /**
+     * xDS 配置与流量管理中的 {@code NativeInvoker}。
+     * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+     * 主要处理入口为 {@code invoke}。
+     */
     private static final class NativeInvoker<T> extends AbstractClusterInvoker<T> {
+        /** 负载均衡策略。保存 {@link #initLoadBalance} 返回的值。 */
         private final XdsLoadBalance loadBalance = new XdsLoadBalance();
+
+        /** 服务引用标识。 */
         private final long referenceId = ThreadLocalRandom.current().nextLong();
+
+        /** 重试次数。保存 {@link #retryExecutor} 返回的值。 */
         private XdsRetryExecutor retries;
+
+        /** 保存 {@link #faultExecutor} 返回的值。 */
         private XdsFaultExecutor faults;
+
+        /** 由 {@link #streamContext} 添加元素的集合取消信号上下文。 */
         private final Set<CancellationContext> streams = ConcurrentHashMap.newKeySet();
+
+        /** 由 {@link #ownUnary} 添加元素的{@code Set<CompletableFuture<AppResponse>>}。 */
         private final Set<CompletableFuture<AppResponse>> unaryCalls = ConcurrentHashMap.newKeySet();
+
+        /** 由 {@link #destroy} 更新的状态。 */
         private boolean closing;
 
+        /**
+         * 将 {@code directory} 传给父类构造器。
+         *
+         * @param directory 调用目录
+         */
         NativeInvoker(Directory<T> directory) {
             super(directory);
         }
 
+        /**
+         * 通过 {@code invocation} 记录键值映射。
+         *
+         * @param invocation 本次调用描述
+         * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#invoke
+         */
         @Override
         public Result invoke(Invocation invocation) {
             invocation.put(XdsHashPolicy.REFERENCE_ID_ATTRIBUTE, referenceId);
@@ -100,6 +140,12 @@ public final class XdsCluster extends AbstractCluster {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code super.list}。
+         *
+         * @param invocation 本次调用描述
+         * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#list
+         */
         @Override
         protected List<Invoker<T>> list(Invocation invocation) {
             try {
@@ -117,6 +163,13 @@ public final class XdsCluster extends AbstractCluster {
             }
         }
 
+        /**
+         * 检查候选调用器集合。相关处理委托给 {@code super.checkInvokers}。
+         *
+         * @param invokers 候选调用器集合
+         * @param invocation 本次调用描述
+         * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#checkInvokers
+         */
         @Override
         protected void checkInvokers(List<Invoker<T>> invokers, Invocation invocation) {
             // A matched cluster may temporarily have no endpoints; its retry policy still applies.
@@ -129,6 +182,9 @@ public final class XdsCluster extends AbstractCluster {
             }
         }
 
+        /**
+         * 返回路径中使用 {@code retries} 作为结果。
+         */
         private synchronized XdsRetryExecutor retryExecutor() {
             checkWhetherDestroyed();
             if (retries == null) {
@@ -137,6 +193,11 @@ public final class XdsCluster extends AbstractCluster {
             return retries;
         }
 
+        /**
+         * 执行期间关闭 {@code faults}。
+         *
+         * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#destroy
+         */
         @Override
         public synchronized void destroy() {
             closing = true;
@@ -152,6 +213,11 @@ public final class XdsCluster extends AbstractCluster {
             super.destroy();
         }
 
+        /**
+         * 通过 {@code streams} 追加条目。
+         *
+         * @param route 路由
+         */
         private synchronized CancellationContext streamContext(XdsRouteSelection route) {
             checkWhetherDestroyed();
             CancellationContext context = new CancellationContext();
@@ -163,11 +229,25 @@ public final class XdsCluster extends AbstractCluster {
             return context;
         }
 
+        /**
+         * 读取负载均衡策略。
+         *
+         * @param invokers 候选调用器集合
+         * @param invocation 本次调用描述
+         * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#initLoadBalance
+         */
         @Override
         protected LoadBalance initLoadBalance(List<Invoker<T>> invokers, Invocation invocation) {
             return loadBalance;
         }
 
+        /**
+         * 内部调用 {@link #streamContext}。
+         *
+         * @param invocation 本次调用描述
+         * @param invokers 候选调用器集合
+         * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+         */
         @Override
         protected Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance ignored) {
             XdsRouteSelection route = (XdsRouteSelection) invocation.get(XdsRouteSelection.ATTRIBUTE);
@@ -192,12 +272,24 @@ public final class XdsCluster extends AbstractCluster {
             return invokeReady(invocation, invokers, type);
         }
 
+        /**
+         * 返回路径中使用 {@code faults} 作为结果。
+         */
         private synchronized XdsFaultExecutor faultExecutor() {
             checkWhetherDestroyed();
             if (faults == null) faults = new XdsFaultExecutor();
             return faults;
         }
 
+        /**
+         * {@code policy == null || type != MethodDescriptor.RpcType.UNARY} 成立时返回 {@code selectAndInvoke(invocation, type)}。
+         * 内部调用 {@link #selectAndInvoke}。
+         *
+         * @param invocation 本次调用描述
+         * @param invokers 候选调用器集合
+         * @param type 类型
+         * @return 此次调用的 Dubbo 结果
+         */
         private Result invokeReady(Invocation invocation, List<Invoker<T>> invokers, MethodDescriptor.RpcType type) {
             XdsRouteSelection route = (XdsRouteSelection) invocation.get(XdsRouteSelection.ATTRIBUTE);
             XdsRetryPolicy policy = route.getRoute().getRetryPolicy();
@@ -217,6 +309,13 @@ public final class XdsCluster extends AbstractCluster {
             return waitForCompletion(rpc, result, call);
         }
 
+        /**
+         * 内部调用 {@link #faultExecutor}。
+         *
+         * @param invocation 本次调用描述
+         * @param type 类型
+         * @return 此次调用的 Dubbo 结果
+         */
         private Result selectAndInvoke(Invocation invocation, MethodDescriptor.RpcType type) {
             XdsRouteSelection route = (XdsRouteSelection) invocation.get(XdsRouteSelection.ATTRIBUTE);
             XdsDropPolicy.apply(route.getCurrentSnapshot(), route.getCluster());
@@ -230,6 +329,12 @@ public final class XdsCluster extends AbstractCluster {
                     });
         }
 
+        /**
+         * 相关处理委托给 {@code call.cancel}。
+         *
+         * @param result 结果
+         * @return 此次调用的 Dubbo 结果
+         */
         private Result waitForCompletion(
                 RpcInvocation rpc, AsyncRpcResult result, CompletableFuture<AppResponse> call) {
             if (rpc.getInvokeMode() == InvokeMode.SYNC) {
@@ -252,6 +357,13 @@ public final class XdsCluster extends AbstractCluster {
             return result;
         }
 
+        /**
+         * 内部调用 {@link #ownUnary}。
+         *
+         * @param invocation 本次调用描述
+         * @param type 类型
+         * @return 此次调用的 Dubbo 结果
+         */
         private Result invokeSelected(Invoker<T> selected, Invocation invocation, MethodDescriptor.RpcType type) {
             XdsLoadBalance.Permit permit = loadBalance.acquire(selected);
             CancellationContext stream = null;
@@ -279,6 +391,9 @@ public final class XdsCluster extends AbstractCluster {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code call.cancel}。
+         */
         private synchronized void ownUnary(CompletableFuture<AppResponse> call) {
             if (closing) {
                 call.cancel(false);

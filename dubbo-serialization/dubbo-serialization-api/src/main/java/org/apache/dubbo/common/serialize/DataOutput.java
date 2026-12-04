@@ -19,11 +19,15 @@ package org.apache.dubbo.common.serialize;
 import java.io.IOException;
 
 /**
+ * 对象序列化的接口。实现者通过 {@code writeBool} 参与处理。
+ *
  * Basic data type output interface.
  */
 public interface DataOutput {
 
     /**
+     * 写入布尔。
+     *
      * Write boolean.
      *
      * @param v value.
@@ -32,6 +36,8 @@ public interface DataOutput {
     void writeBool(boolean v) throws IOException;
 
     /**
+     * 写入字节。
+     *
      * Write byte.
      *
      * @param v value.
@@ -40,6 +46,8 @@ public interface DataOutput {
     void writeByte(byte v) throws IOException;
 
     /**
+     * 写入短整型。
+     *
      * Write short.
      *
      * @param v value.
@@ -48,6 +56,8 @@ public interface DataOutput {
     void writeShort(short v) throws IOException;
 
     /**
+     * 写入整数。
+     *
      * Write integer.
      *
      * @param v value.
@@ -56,6 +66,8 @@ public interface DataOutput {
     void writeInt(int v) throws IOException;
 
     /**
+     * 写入长整型。
+     *
      * Write long.
      *
      * @param v value.
@@ -64,6 +76,8 @@ public interface DataOutput {
     void writeLong(long v) throws IOException;
 
     /**
+     * 写入单精度浮点数。
+     *
      * Write float.
      *
      * @param v value.
@@ -72,6 +86,8 @@ public interface DataOutput {
     void writeFloat(float v) throws IOException;
 
     /**
+     * 写入双精度浮点数。
+     *
      * Write double.
      *
      * @param v value.
@@ -80,6 +96,8 @@ public interface DataOutput {
     void writeDouble(double v) throws IOException;
 
     /**
+     * 实现 {@code writeUTF} 时以{@code v}为输入。
+     *
      * Write string.
      *
      * @param v value.
@@ -88,6 +106,8 @@ public interface DataOutput {
     void writeUTF(String v) throws IOException;
 
     /**
+     * 写入字节数据。
+     *
      * Write byte array.
      *
      * @param v value.
@@ -96,6 +116,8 @@ public interface DataOutput {
     void writeBytes(byte[] v) throws IOException;
 
     /**
+     * 写入字节数据。
+     *
      * Write byte array.
      *
      * @param v value.

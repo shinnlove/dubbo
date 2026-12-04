@@ -33,21 +33,46 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_ERROR_CLOSE_CLIENT;
 
+/**
+ * Triple 协议调用中的 {@code AutoSwitchConnectionClient}。
+ * 承接 {@link org.apache.dubbo.remoting.api.connection.AbstractConnectionClient} 的约定。
+ */
 public class AutoSwitchConnectionClient extends AbstractConnectionClient {
 
+    /** 最大值重试次数的取值为 {@code 8}。 */
     private static final int MAX_RETRIES = 8;
 
     private final URL url;
+
+    /** 连接客户端。 */
     private final AbstractConnectionClient connectionClient;
 
+    /** 在 {@link #negotiateSuccess} 中通过 {@code addConnectedListener} 访问的 {@code AbstractConnectionClient}。 */
     private AbstractConnectionClient http3ConnectionClient;
+
+    /** 执行器。由 {@link #negotiateEnd} 更新的状态。 */
     private ScheduledExecutorService executor;
+
+    /** 由 {@link #negotiateEnd} 更新的状态。 */
     private NegotiateClientCall clientCall;
+
+    /** 由 {@link #negotiateSuccess} 更新的状态。 */
     private boolean negotiated = false;
+
+    /** 由 {@link #setHttp3Connected} 更新，{@link #isHttp3Connected} 读取。 */
     private boolean http3Connected = false;
+
+    /** 由 {@link #negotiate} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean scheduling = new AtomicBoolean();
+
     private int attempt = 0;
 
+    /**
+     * 构造时保存URL、连接客户端。
+     *
+     * @param url 本次操作使用的 URL
+     * @param connectionClient 连接客户端
+     */
     public AutoSwitchConnectionClient(URL url, AbstractConnectionClient connectionClient) {
         this.url = url;
         this.connectionClient = connectionClient;
@@ -63,12 +88,20 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         }
     }
 
+    /**
+     * 读取基础URL。相关处理委托给 {@code url.getParameter}。
+     *
+     * @return 基础URL
+     */
     private String getBaseUrl() {
         boolean ssl = url.getParameter(CommonConstants.SSL_ENABLED_KEY, false);
         CharSequence scheme = ssl ? TripleConstants.HTTPS_SCHEME : TripleConstants.HTTP_SCHEME;
         return scheme + "://" + url.getHost() + ':' + url.getPort() + '/';
     }
 
+    /**
+     * {@code negotiated} 成立时直接结束处理。其中读取基础URL的步骤交给 {@link #getBaseUrl}。
+     */
     private void negotiate() {
         if (negotiated) {
             return;
@@ -96,6 +129,9 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         });
     }
 
+    /**
+     * 其中读取基础URL的步骤交给 {@link #getBaseUrl}。
+     */
     private void negotiateSuccess() {
         negotiated = true;
         logger.info("HTTP/3 negotiation succeed for [{}], create http3 client", getBaseUrl());
@@ -105,6 +141,9 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         negotiateEnd();
     }
 
+    /**
+     * 其中读取基础URL的步骤交给 {@link #getBaseUrl}。
+     */
     private void reScheduleNegotiate(Throwable t) {
         if (attempt++ < MAX_RETRIES) {
             int delay = 1 << attempt + 2;
@@ -121,6 +160,9 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         negotiateEnd();
     }
 
+    /**
+     * 相关处理委托给 {@code scheduling.set}。
+     */
     private void negotiateEnd() {
         scheduling.set(false);
         executor.shutdown();
@@ -128,25 +170,48 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         clientCall = null;
     }
 
+    /**
+     * 将 {@code http3Connected} 保存到字段 {@code http3Connected}。
+     */
     private void setHttp3Connected(boolean http3Connected) {
         this.http3Connected = http3Connected;
         logger.info("Switch protocol to {} for [{}]", http3Connected ? "HTTP/3" : "HTTP/2", url.toString(""));
     }
 
+    /**
+     * 返回字段 {@code http3Connected}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isHttp3Connected() {
         return http3Connected;
     }
 
+    /**
+     * 判断已连接条件是否成立。相关处理委托给 {@code http3ConnectionClient.isConnected}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#isConnected
+     */
     @Override
     public boolean isConnected() {
         return http3Connected ? http3ConnectionClient.isConnected() : connectionClient.isConnected();
     }
 
+    /**
+     * 读取本地地址。相关处理委托给 {@code http3ConnectionClient.getLocalAddress}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress() {
         return http3Connected ? http3ConnectionClient.getLocalAddress() : connectionClient.getLocalAddress();
     }
 
+    /**
+     * 相关处理委托给 {@code connectionClient.release}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#release
+     */
     @Override
     public boolean release() {
         try {
@@ -164,31 +229,62 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         return true;
     }
 
+    /**
+     * 初始化连接客户端。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#initConnectionClient
+     */
     @Override
     protected void initConnectionClient() {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 判断可用状态条件是否成立。相关处理委托给 {@code http3ConnectionClient.isAvailable}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return http3Connected ? http3ConnectionClient.isAvailable() : connectionClient.isAvailable();
     }
 
+    /**
+     * 添加关闭监听器。具体调用 {@code connectionClient.addCloseListener(func)}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addCloseListener
+     */
     @Override
     public void addCloseListener(Runnable func) {
         connectionClient.addCloseListener(func);
     }
 
+    /**
+     * 添加已连接监听器。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addConnectedListener
+     */
     @Override
     public void addConnectedListener(Runnable func) {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 添加断连监听器。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#addDisconnectedListener
+     */
     @Override
     public void addDisconnectedListener(Runnable func) {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 处理已连接。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#onConnected
+     */
     @Override
     public void onConnected(Object channel) {
         throw new UnsupportedOperationException();
@@ -199,6 +295,11 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 执行期间释放 {@code connectionClient}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#destroy
+     */
     @Override
     public void destroy() {
         connectionClient.destroy();
@@ -207,6 +308,11 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         }
     }
 
+    /**
+     * 读取通道。相关处理委托给 {@code http3ConnectionClient.getChannel}。
+     *
+     * @see org.apache.dubbo.remoting.api.connection.AbstractConnectionClient#getChannel
+     */
     @Override
     public <T> T getChannel(Boolean generalizable) {
         return http3Connected
@@ -234,11 +340,21 @@ public class AutoSwitchConnectionClient extends AbstractConnectionClient {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 读取通道。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#getChannel
+     */
     @Override
     protected Channel getChannel() {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 转换为字符串。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#toString
+     */
     @Override
     public String toString() {
         return "AutoSwitchConnectionClient{" + "http3Enabled=" + http3Connected + ", http3=" + http3ConnectionClient

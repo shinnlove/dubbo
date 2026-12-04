@@ -45,22 +45,40 @@ import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.S
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_DECODE;
 import static org.apache.dubbo.rpc.Constants.SERIALIZATION_ID_KEY;
 
+/**
+ * 经典 Dubbo 协议调用中的 {@code DecodeableRpcResult}。
+ * 承接 {@link org.apache.dubbo.rpc.AppResponse} 的约定。主要处理入口为 {@code encode}。
+ */
 public class DecodeableRpcResult extends AppResponse implements Codec, Decodeable {
 
+    /** 记录 DecodeableRpcResult 的运行日志。 */
     private static final ErrorTypeAwareLogger log = LoggerFactory.getErrorTypeAwareLogger(DecodeableRpcResult.class);
 
+    /** 通道。 */
     private final Channel channel;
 
+    /** 序列化方式类型。 */
     private final byte serializationType;
 
+    /** 输入流。 */
     private final InputStream inputStream;
 
+    /** 响应。 */
     private final Response response;
 
+    /** 本次调用描述。 */
     private final Invocation invocation;
 
     private volatile boolean hasDecoded;
 
+    /**
+     * 构造时保存通道、响应、输入流。
+     *
+     * @param channel 通道
+     * @param response 响应
+     * @param invocation 本次调用描述
+     * @param id 标识
+     */
     public DecodeableRpcResult(Channel channel, Response response, InputStream is, Invocation invocation, byte id) {
         Assert.notNull(channel, "channel == null");
         Assert.notNull(response, "response == null");
@@ -77,6 +95,13 @@ public class DecodeableRpcResult extends AppResponse implements Codec, Decodeabl
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 其中处理值的步骤交给 {@link #handleValue}。
+     *
+     * @param channel 通道
+     * @param input 输入
+     * @see org.apache.dubbo.remoting.Codec#decode
+     */
     @Override
     public Object decode(Channel channel, InputStream input) throws IOException {
         if (log.isDebugEnabled()) {
@@ -124,6 +149,11 @@ public class DecodeableRpcResult extends AppResponse implements Codec, Decodeabl
         return this;
     }
 
+    /**
+     * 相关处理委托给 {@code response.setStatus}。
+     *
+     * @see org.apache.dubbo.remoting.Decodeable#decode
+     */
     @Override
     public void decode() throws Exception {
         if (!hasDecoded && channel != null && inputStream != null) {
@@ -168,6 +198,9 @@ public class DecodeableRpcResult extends AppResponse implements Codec, Decodeabl
         }
     }
 
+    /**
+     * 处理值。内部调用 {@link #rethrow}。
+     */
     private void handleValue(ObjectInput in) throws IOException {
         try {
             Type[] returnTypes = RpcUtils.getReturnTypes(invocation);
@@ -186,6 +219,9 @@ public class DecodeableRpcResult extends AppResponse implements Codec, Decodeabl
         }
     }
 
+    /**
+     * 处理异常。内部调用 {@link #rethrow}。
+     */
     private void handleException(ObjectInput in) throws IOException {
         try {
             setException(in.readThrowable());
@@ -194,6 +230,9 @@ public class DecodeableRpcResult extends AppResponse implements Codec, Decodeabl
         }
     }
 
+    /**
+     * 处理调用附加项。内部调用 {@link #rethrow}。
+     */
     private void handleAttachment(ObjectInput in) throws IOException {
         try {
             addObjectAttachments(in.readAttachments());

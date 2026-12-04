@@ -34,27 +34,41 @@ import static com.alibaba.nacos.api.common.Constants.DEFAULT_GROUP;
 import static org.apache.dubbo.common.constants.CommonConstants.GROUP_KEY;
 
 /**
+ * Nacos 注册与订阅中的 {@code NacosNamingServiceUtils}。
+ * 可从 {@code createNamingService} 查看具体处理。
+ *
  * The utilities class for {@link NamingService}
  *
  * @since 2.7.5
  */
 public class NacosNamingServiceUtils {
 
+    /** 记录 NacosNamingServiceUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(NacosNamingServiceUtils.class);
+
+    /** 参数键，取值为 {@code "nacos.group"}。 */
     private static final String NACOS_GROUP_KEY = "nacos.group";
 
+    /** 参数键，取值为 {@code "nacos.retry"}。 */
     private static final String NACOS_RETRY_KEY = "nacos.retry";
 
+    /** 参数键，取值为 {@code "nacos.retry-wait"}。 */
     private static final String NACOS_RETRY_WAIT_KEY = "nacos.retry-wait";
 
+    /** 参数键，取值为 {@code "nacos.check"}。 */
     private static final String NACOS_CHECK_KEY = "nacos.check";
 
+    /**
+     * 初始化 {@code NacosNamingServiceUtils}。
+     */
     private NacosNamingServiceUtils() {
         throw new IllegalStateException("NacosNamingServiceUtils should not be instantiated");
     }
 
     /**
+     * 转换为实例。相关处理委托给 {@code instance.setServiceName}。
+     *
      * Convert the {@link ServiceInstance} to {@link Instance}
      *
      * @param serviceInstance {@link ServiceInstance}
@@ -73,11 +87,14 @@ public class NacosNamingServiceUtils {
     }
 
     /**
+     * 转换为服务实例。相关处理委托给 {@code serviceInstance.setMetadata}。
+     *
      * Convert the {@link Instance} to {@link ServiceInstance}
      *
      * @param instance {@link Instance}
      * @return non-null
      * @since 2.7.5
+     * @param registryUrl 注册中心URL
      */
     public static ServiceInstance toServiceInstance(URL registryUrl, Instance instance) {
         DefaultServiceInstance serviceInstance = new DefaultServiceInstance(
@@ -92,6 +109,8 @@ public class NacosNamingServiceUtils {
     }
 
     /**
+     * 读取分组。相关处理委托给 {@code connectionURL.getParameter}。
+     *
      * The group of {@link NamingService} to register
      *
      * @param connectionURL {@link URL connection url}
@@ -105,6 +124,8 @@ public class NacosNamingServiceUtils {
     }
 
     /**
+     * 相关处理委托给 {@code connectionURL.getParameter}。
+     *
      * Create an instance of {@link NamingService} from specified {@link URL connection url}
      *
      * @param connectionURL {@link URL connection url}

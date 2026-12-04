@@ -16,10 +16,15 @@
  */
 package org.apache.dubbo.test.common;
 
+/**
+ * 测试基础设施的接口。实现者通过 {@code handleError} 参与处理。
+ */
 @FunctionalInterface
 public interface ErrorHandler {
 
     /**
+     * 处理错误。
+     *
      * Handle the given error, possibly rethrowing it as a fatal exception.
      */
     void handleError(Throwable t);

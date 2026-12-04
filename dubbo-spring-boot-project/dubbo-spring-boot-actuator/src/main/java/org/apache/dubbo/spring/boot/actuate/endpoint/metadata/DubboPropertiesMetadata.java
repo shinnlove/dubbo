@@ -23,6 +23,9 @@ import org.springframework.stereotype.Component;
 import static org.apache.dubbo.config.spring.util.EnvironmentUtils.filterDubboProperties;
 
 /**
+ * Spring Boot 集成中的 {@code DubboPropertiesMetadata}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ *
  * Dubbo Properties Metadata
  *
  * @since 2.7.0
@@ -30,6 +33,9 @@ import static org.apache.dubbo.config.spring.util.EnvironmentUtils.filterDubboPr
 @Component
 public class DubboPropertiesMetadata extends AbstractDubboMetadata {
 
+    /**
+     * 返回路径中使用 {@code (SortedMap) filterDubboProperties(environment)} 作为结果。
+     */
     public SortedMap<String, Object> properties() {
         return (SortedMap) filterDubboProperties(environment);
     }

@@ -38,7 +38,14 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.GetConfig} 的测试。
+ * 可从 {@code testAll} 查看测试输入和断言。
+ */
 class GetConfigTest {
+    /**
+     * 验证 {@code new GetConfig(frameworkModel).execute(commandContext, null)} 有值。
+     */
     @Test
     void testAll() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -74,6 +81,9 @@ class GetConfigTest {
         Assertions.assertNotNull(new GetConfig(frameworkModel).execute(commandContext, null));
     }
 
+    /**
+     * 验证 {@code new GetConfig(frameworkModel).execute(commandContext, null)} 有值。
+     */
     @Test
     void testEmptyId() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -92,6 +102,10 @@ class GetConfigTest {
         Assertions.assertNotNull(new GetConfig(frameworkModel).execute(commandContext, null));
     }
 
+    /**
+     * 本用例执行 {@code commandContext.setHttp}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testFilter1() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -128,6 +142,10 @@ class GetConfigTest {
                 new GetConfig(frameworkModel).execute(commandContext, new String[] {"ApplicationConfig"}));
     }
 
+    /**
+     * 本用例执行 {@code commandContext.setHttp}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testFilter2() {
         FrameworkModel frameworkModel = new FrameworkModel();

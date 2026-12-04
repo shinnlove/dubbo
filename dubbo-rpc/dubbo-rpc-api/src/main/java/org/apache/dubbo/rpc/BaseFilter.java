@@ -16,13 +16,24 @@
  */
 package org.apache.dubbo.rpc;
 
+/**
+ * RPC 调用的接口。实现者通过 {@code invoke} 参与处理。
+ */
 public interface BaseFilter {
     /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
      * Always call invoker.invoke() in the implementation to hand over the request to the next filter node.
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
      */
     Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException;
 
     /**
+     * RPC 调用的接口。调用方可通过 {@code onResponse} 使用这一契约。
+     *
      * This callback listener applies to both synchronous and asynchronous calls, please put logics that need to be executed
      * on return of rpc result in onResponse or onError respectively based on it is normal return or exception return.
      * <p>
@@ -32,6 +43,8 @@ public interface BaseFilter {
     interface Listener {
 
         /**
+         * 处理响应。
+         *
          * This method will only be called on successful remote rpc execution, that means, the service in on remote received
          * the request and the result (normal or exceptional) returned successfully.
          *
@@ -42,6 +55,8 @@ public interface BaseFilter {
         void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation);
 
         /**
+         * 处理错误。
+         *
          * This method will be called on detection of framework exceptions, for example, TimeoutException, NetworkException
          * Exception raised in Filters, etc.
          *

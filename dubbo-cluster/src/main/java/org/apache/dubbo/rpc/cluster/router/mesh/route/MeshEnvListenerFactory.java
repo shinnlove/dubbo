@@ -18,7 +18,15 @@ package org.apache.dubbo.rpc.cluster.router.mesh.route;
 
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 服务网格路由规则的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface MeshEnvListenerFactory {
+    /**
+     * 读取监听器。
+     *
+     * @return 监听器
+     */
     MeshEnvListener getListener();
 }

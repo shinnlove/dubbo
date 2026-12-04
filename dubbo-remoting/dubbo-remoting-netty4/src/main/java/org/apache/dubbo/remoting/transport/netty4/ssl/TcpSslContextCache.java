@@ -34,27 +34,50 @@ import java.util.Arrays;
 import io.netty.handler.ssl.SslContext;
 
 /**
+ * Netty 4 传输中的 {@code TcpSslContextCache}。
+ * 承接 {@link org.apache.dubbo.common.resource.Disposable} 的约定。
+ * 主要处理入口为 {@code buildAndCache}。
+ *
  * Retains the most recent TCP SSL context for each role within one application.
  *
  * @date 2026/11/29
  */
 public final class TcpSslContextCache implements Disposable {
 
+    /** 服务端。由 {@link #destroy} 更新的状态。 */
     private volatile Entry server;
+
+    /** 客户端。由 {@link #destroy} 更新的状态。 */
     private volatile Entry client;
 
+    /**
+     * 读取服务端。内部调用 {@link #fingerprint}。
+     *
+     * @return 服务端
+     */
     SslContext getServer(ProviderCert cert) {
         byte[] fingerprint = fingerprint(cert);
         Entry cached = server;
         return isCurrent(cached, fingerprint) ? cached.context : buildAndCache(cert, true);
     }
 
+    /**
+     * 读取客户端。内部调用 {@link #fingerprint}。
+     *
+     * @return 客户端
+     */
     SslContext getClient(Cert cert) {
         byte[] fingerprint = fingerprint(cert);
         Entry cached = client;
         return isCurrent(cached, fingerprint) ? cached.context : buildAndCache(cert, false);
     }
 
+    /**
+     * {@code isCurrent(cached, fingerprint)} 成立时返回 {@code cached.context}。
+     * 内部调用 {@link #copy}。
+     *
+     * @param source 来源
+     */
     private synchronized SslContext buildAndCache(Cert source, boolean isServer) {
         byte[] chain = copy(source.getKeyCertChain());
         byte[] key = copy(source.getPrivateKey());
@@ -80,6 +103,12 @@ public final class TcpSslContextCache implements Disposable {
         return context;
     }
 
+    /**
+     * 创建条目。相关处理委托给 {@code CertificateFactory.getInstance}。
+     *
+     * @param context 上下文
+     * @param chain 链
+     */
     static Entry createEntry(SslContext context, byte[] fingerprint, byte[] chain, byte[] trust) {
         long validFrom = Long.MIN_VALUE;
         long validUntil = Long.MAX_VALUE;
@@ -102,6 +131,9 @@ public final class TcpSslContextCache implements Disposable {
         return new Entry(context, fingerprint, validFrom, validUntil);
     }
 
+    /**
+     * 内部调用 {@link #updateDigest}。
+     */
     static byte[] fingerprint(Cert cert) {
         MessageDigest digest;
         try {
@@ -121,6 +153,11 @@ public final class TcpSslContextCache implements Disposable {
         return digest.digest();
     }
 
+    /**
+     * 相关处理委托给 {@code digest.update}。
+     *
+     * @param value 值
+     */
     private static void updateDigest(MessageDigest digest, byte[] value) {
         int size = value == null ? -1 : value.length;
         digest.update((byte) (size >>> 24));
@@ -132,10 +169,21 @@ public final class TcpSslContextCache implements Disposable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code value.clone}。
+     *
+     * @param value 值
+     */
     private static byte[] copy(byte[] value) {
         return value == null ? null : value.clone();
     }
 
+    /**
+     * 判断当前条件是否成立。条目为空时返回 {@code false}。
+     *
+     * @param entry 条目
+     * @return 条件是否成立
+     */
     static boolean isCurrent(Entry entry, byte[] fingerprint) {
         if (entry == null) {
             return false;
@@ -149,12 +197,22 @@ public final class TcpSslContextCache implements Disposable {
         client = null;
     }
 
+    /**
+     * 保存Netty 4 传输所需的上下文、{@code fingerprint}、{@code validFrom}。
+     */
     static final class Entry {
+        /** 上下文。 */
         private final SslContext context;
+
         private final byte[] fingerprint;
         private final long validFrom;
         private final long validUntil;
 
+        /**
+         * 构造时保存上下文、{@code fingerprint}、{@code validFrom}。
+         *
+         * @param context 上下文
+         */
         private Entry(SslContext context, byte[] fingerprint, long validFrom, long validUntil) {
             this.context = context;
             this.fingerprint = fingerprint;
@@ -162,6 +220,11 @@ public final class TcpSslContextCache implements Disposable {
             this.validUntil = validUntil;
         }
 
+        /**
+         * 判断有效条件是否成立。
+         *
+         * @return 条件是否成立
+         */
         boolean isValid() {
             long now = System.currentTimeMillis();
             return now >= validFrom && now < validUntil;

@@ -21,8 +21,16 @@ import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.common.extension.ExtensionLoader;
 import org.apache.dubbo.common.extension.adaptive.HasAdaptiveExt;
 
+/**
+ * 测试使用的 {@code HasAdaptiveExt_ManualAdaptive}，以 {@link org.apache.dubbo.common.extension.adaptive.HasAdaptiveExt} 作为协作契约。
+ */
 @Adaptive
 public class HasAdaptiveExt_ManualAdaptive implements HasAdaptiveExt {
+    /**
+     * 相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         HasAdaptiveExt addExt1 =
                 ExtensionLoader.getExtensionLoader(HasAdaptiveExt.class).getExtension(url.getParameter("key"));

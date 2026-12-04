@@ -23,6 +23,8 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.Invocation;
 
 /**
+ * org.apache.dubbo.auth.spi的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * This SPI Extension support us to store our {@link AccessKeyPair} or load {@link AccessKeyPair} from other
  * storage, such as filesystem.
  */
@@ -30,6 +32,8 @@ import org.apache.dubbo.rpc.Invocation;
 public interface AccessKeyStorage {
 
     /**
+     * 读取访问键。
+     *
      * get AccessKeyPair of this request
      *
      * @param url

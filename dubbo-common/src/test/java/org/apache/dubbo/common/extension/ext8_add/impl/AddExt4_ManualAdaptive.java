@@ -21,8 +21,16 @@ import org.apache.dubbo.common.extension.Adaptive;
 import org.apache.dubbo.common.extension.ExtensionLoader;
 import org.apache.dubbo.common.extension.ext8_add.AddExt4;
 
+/**
+ * 测试使用的 {@code AddExt4_ManualAdaptive}，以 {@link org.apache.dubbo.common.extension.ext8_add.AddExt4} 作为协作契约。
+ */
 @Adaptive
 public class AddExt4_ManualAdaptive implements AddExt4 {
+    /**
+     * 相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         AddExt4 addExt1 = ExtensionLoader.getExtensionLoader(AddExt4.class).getExtension(url.getParameter("add.ext4"));
         return addExt1.echo(url, s);

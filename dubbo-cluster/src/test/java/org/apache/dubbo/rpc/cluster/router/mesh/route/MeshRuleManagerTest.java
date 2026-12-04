@@ -43,6 +43,10 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleManager} 的测试。
+ * 可从 {@code testRegister1} 查看测试输入和断言。
+ */
 class MeshRuleManagerTest {
     private static final String rule1 = "apiVersion: service.dubbo.apache.org/v1alpha1\n" + "kind: DestinationRule\n"
             + "metadata: { name: demo-route.Type1 }\n"
@@ -63,11 +67,21 @@ class MeshRuleManagerTest {
             + "spec:\n"
             + "  hosts: [demo]\n";
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleModel originModule;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleModel moduleModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private GovernanceRuleRepository ruleRepository;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Set<MeshEnvListenerFactory> envListenerFactories;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         originModule = ApplicationModel.defaultModel().getDefaultModule();
@@ -82,11 +96,17 @@ class MeshRuleManagerTest {
         when(moduleModel.getExtensionLoader(MeshEnvListenerFactory.class)).thenReturn(envListenerFactoryLoader);
     }
 
+    /**
+     * 用例结束后调用 {@code originModule.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         originModule.destroy();
     }
 
+    /**
+     * 核对 {@code meshRuleManager.getAppRuleListeners().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRegister1() {
         MeshRuleManager meshRuleManager = new MeshRuleManager(moduleModel);
@@ -148,6 +168,9 @@ class MeshRuleManagerTest {
         verify(ruleRepository, times(1)).removeListener("dubbo-demo.MESHAPPRULE", "dubbo", meshAppRuleListener);
     }
 
+    /**
+     * 核对 {@code meshRuleManager.getAppRuleListeners().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRegister2() {
         MeshRuleManager meshRuleManager = new MeshRuleManager(moduleModel);
@@ -194,6 +217,9 @@ class MeshRuleManagerTest {
         assertEquals(1, meshRuleManager.getAppRuleListeners().size());
     }
 
+    /**
+     * 核对 {@code meshRuleManager.getAppRuleListeners().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRegister3() {
         MeshEnvListenerFactory meshEnvListenerFactory1 = Mockito.mock(MeshEnvListenerFactory.class);

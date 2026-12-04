@@ -20,6 +20,8 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 运行指标采集的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * The exporter of {@link MetricsService}
  */
 @SPI(value = "default", scope = ExtensionScope.APPLICATION)
@@ -31,6 +33,8 @@ public interface MetricsServiceExporter {
     void init();
 
     /**
+     * 实现 {@code export} 时返回 {@code MetricsServiceExporter} 类型的结果。
+     *
      * Exports the {@link MetricsService} as a Dubbo service
      *
      * @return {@link MetricsServiceExporter itself}
@@ -38,6 +42,8 @@ public interface MetricsServiceExporter {
     MetricsServiceExporter export();
 
     /**
+     * 实现 {@code unexport} 时返回 {@code MetricsServiceExporter} 类型的结果。
+     *
      * Unexports the {@link MetricsService}
      *
      * @return {@link MetricsServiceExporter itself}

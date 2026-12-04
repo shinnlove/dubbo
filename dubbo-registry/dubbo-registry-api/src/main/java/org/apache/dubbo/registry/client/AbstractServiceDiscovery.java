@@ -63,26 +63,57 @@ import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataU
 import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataUtils.setMetadataStorageType;
 
 /**
+ * 分开维护“本应用导出了哪些接口”和“对外发布哪个应用实例”。
+ * 带 URL 的 register 更新本地元数据，无参 register 处理 revision 并调用后端注册。
+ *
  * Each service discovery is bond to one application.
  */
 public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
+    /** 记录 AbstractServiceDiscovery 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractServiceDiscovery.class);
+
+    /** 由 {@link #destroy} 更新，{@link #isDestroy} 读取。 */
     private volatile boolean isDestroy;
 
+    /** 服务名。 */
     protected final String serviceName;
+
+    /** 服务实例。由 {@link #doUpdate} 更新，{@link #getLocalInstance} 读取。 */
     protected volatile ServiceInstance serviceInstance;
+
+    /** 服务元数据。保存 {@code getLocalMetadata} 返回的值。 */
     protected volatile MetadataInfo metadataInfo;
+
+    /** {@code metadataInfos}的索引，映射类型为 {@code ConcurrentHashMap<String, MetadataInfoStat>}。 */
     protected final ConcurrentHashMap<String, MetadataInfoStat> metadataInfos = new ConcurrentHashMap<>();
+
+    /** 刷新缓存异步结果。 */
     protected volatile ScheduledFuture<?> refreshCacheFuture;
+
+    /** 元数据报告器。 */
     protected MetadataReport metadataReport;
+
+    /** 元数据存储类型。 */
     protected String metadataType;
+
+    /** 由 {@code getRemoteMetadata} 查询的{@code MetaCacheManager}。 */
     protected final MetaCacheManager metaCacheManager;
+
+    /** 注册中心URL。保存 {@link #getUrl} 返回的值。 */
     protected URL registryURL;
 
+    /** 实例监听器集合。 */
     protected Set<ServiceInstancesChangedListener> instanceListeners = new ConcurrentHashSet<>();
 
+    /** 应用作用域模型。 */
     protected ApplicationModel applicationModel;
 
+    /**
+     * 使用应用作用域模型、注册中心URL 创建 {@code AbstractServiceDiscovery}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public AbstractServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         this(applicationModel, applicationModel.getApplicationName(), registryURL);
         MetadataReportInstance metadataReportInstance =
@@ -91,10 +122,23 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         this.metadataReport = metadataReportInstance.getMetadataReport(registryURL.getParameter(REGISTRY_CLUSTER_KEY));
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code ApplicationModel.defaultModel(), serviceName, registryURL} 作为委托参数。
+     *
+     * @param serviceName 服务名
+     * @param registryURL 注册中心URL
+     */
     public AbstractServiceDiscovery(String serviceName, URL registryURL) {
         this(ApplicationModel.defaultModel(), serviceName, registryURL);
     }
 
+    /**
+     * 构造时保存应用作用域模型、服务名、注册中心URL。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param serviceName 服务名
+     * @param registryURL 注册中心URL
+     */
     private AbstractServiceDiscovery(ApplicationModel applicationModel, String serviceName, URL registryURL) {
         this.applicationModel = applicationModel;
         this.serviceName = serviceName;
@@ -116,6 +160,11 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         startRefreshCache(metadataInfoCacheExpireTime / 2, metadataInfoCacheSize, metadataInfoCacheExpireTime);
     }
 
+    /**
+     * 其中启动刷新缓存的步骤交给 {@link #startRefreshCache}。
+     *
+     * @param metadataInfoCacheSize 元数据信息缓存大小
+     */
     private void removeExpiredMetadataInfo(int metadataInfoCacheSize, int metadataInfoCacheExpireTime) {
         Long nextTime = null;
         // Cache cleanup is only required when the cache size exceeds the cache limit.
@@ -142,6 +191,12 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
                 metadataInfoCacheExpireTime);
     }
 
+    /**
+     * 启动刷新缓存。
+     *
+     * @param nextTime 下一项时间
+     * @param metadataInfoCacheSize 元数据信息缓存大小
+     */
     private void startRefreshCache(long nextTime, int metadataInfoCacheSize, int metadataInfoCacheExpireTime) {
         this.refreshCacheFuture = applicationModel
                 .getFrameworkModel()
@@ -154,6 +209,11 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
                         TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 按本地元数据创建或取得实例，检查 revision。需要发布时先报告元数据，再调用 doRegister 写入注册后端。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#register
+     */
     @Override
     public synchronized void register() throws RuntimeException {
         if (isDestroy) {
@@ -169,6 +229,7 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         boolean revisionUpdated = calOrUpdateInstanceRevision(this.serviceInstance);
         if (revisionUpdated) {
             try {
+                // 先使 revision 对应的接口信息可获取，再对外发布引用该 revision 的实例。
                 reportMetadata(this.metadataInfo);
                 doRegister(this.serviceInstance);
                 instanceDiagnostic(
@@ -190,9 +251,13 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
     }
 
     /**
+     * 从旧实例复制出新的候选实例，revision 有变化时才更新注册后端。后端更新成功后再替换本地记录。
+     *
      * Update assumes that DefaultServiceInstance and its attributes will never get updated once created.
      * Checking hasExportedServices() before registration guarantees that at least one service is ready for creating the
      * instance.
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#update
      */
     @Override
     public synchronized void update() throws RuntimeException {
@@ -235,6 +300,11 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         }
     }
 
+    /**
+     * {@code isDestroy} 成立时直接结束处理。内部调用 {@link #doUnregister}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#unregister
+     */
     @Override
     public synchronized void unregister() throws RuntimeException {
         if (isDestroy) {
@@ -248,16 +318,36 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         doUnregister(this.serviceInstance);
     }
 
+    /**
+     * 读取服务实例。
+     *
+     * @return 本地实例
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getLocalInstance
+     */
     @Override
     public final ServiceInstance getLocalInstance() {
         return this.serviceInstance;
     }
 
+    /**
+     * 读取服务元数据。
+     *
+     * @return 本地元数据
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getLocalMetadata()
+     */
     @Override
     public MetadataInfo getLocalMetadata() {
         return this.metadataInfo;
     }
 
+    /**
+     * 读取本地元数据。
+     * {@code metadataInfoStat}有值时返回 {@code metadataInfoStat.getMetadataInfo()}。
+     *
+     * @param revision 元数据版本标识
+     * @return 本地元数据
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getLocalMetadata(String)
+     */
     @Override
     public MetadataInfo getLocalMetadata(String revision) {
         MetadataInfoStat metadataInfoStat = metadataInfos.get(revision);
@@ -268,6 +358,14 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         }
     }
 
+    /**
+     * 读取远端元数据。通过 {@code metaCacheManager} 记录键值映射。
+     *
+     * @param revision 元数据版本标识
+     * @param instances 实例集合
+     * @return 远端元数据
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getRemoteMetadata(String,java.util.List)
+     */
     @Override
     public MetadataInfo getRemoteMetadata(String revision, List<ServiceInstance> instances) {
         MetadataInfo metadata = metaCacheManager.get(revision);
@@ -321,11 +419,23 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         return metadata;
     }
 
+    /**
+     * 读取远端元数据。结果取自 {@code metaCacheManager.get(revision)}。
+     *
+     * @param revision 元数据版本标识
+     * @return 远端元数据
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getRemoteMetadata(String)
+     */
     @Override
     public MetadataInfo getRemoteMetadata(String revision) {
         return metaCacheManager.get(revision);
     }
 
+    /**
+     * 内部调用 {@link #doDestroy}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#destroy
+     */
     @Override
     public final void destroy() throws Exception {
         isDestroy = true;
@@ -334,26 +444,58 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         doDestroy();
     }
 
+    /**
+     * 返回字段 {@code isDestroy}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#isDestroy
+     */
     @Override
     public final boolean isDestroy() {
         return isDestroy;
     }
 
+    /**
+     * 将一个已发布接口的 URL 加入本地 MetadataInfo，供后续计算实例携带的元数据 revision。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.RegistryService#register
+     */
     @Override
     public void register(URL url) {
         metadataInfo.addService(url);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code metadataInfo.removeService(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.RegistryService#unregister
+     */
     @Override
     public void unregister(URL url) {
         metadataInfo.removeService(url);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code metadataInfo.addSubscribedURL(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.RegistryService#subscribe
+     */
     @Override
     public void subscribe(URL url, NotifyListener listener) {
         metadataInfo.addSubscribedURL(url);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code metadataInfo.removeSubscribedURL(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.RegistryService#unsubscribe
+     */
     @Override
     public void unsubscribe(URL url, NotifyListener listener) {
         metadataInfo.removeSubscribedURL(url);
@@ -366,6 +508,8 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
     }
 
     /**
+     * 内部调用 {@link #doUnregister}。
+     *
      * Update Service Instance. Unregister and then register by default.
      * Can be override if registry support update instance directly.
      * <br/>
@@ -386,17 +530,39 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         }
     }
 
+    /**
+     * 读取注册中心URL。
+     *
+     * @return URL
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getUrl
+     */
     @Override
     public URL getUrl() {
         return registryURL;
     }
 
+    /**
+     * 实现 {@code doRegister} 时以服务实例为输入。
+     *
+     * @param serviceInstance 服务实例
+     */
     protected abstract void doRegister(ServiceInstance serviceInstance) throws RuntimeException;
 
+    /**
+     * 实现 {@code doUnregister} 时以服务实例为输入。
+     *
+     * @param serviceInstance 服务实例
+     */
     protected abstract void doUnregister(ServiceInstance serviceInstance);
 
     protected abstract void doDestroy() throws Exception;
 
+    /**
+     * 创建服务实例。相关处理委托给 {@code instance.setServiceMetadata}。
+     *
+     * @param metadataInfo 服务元数据
+     * @return 应用服务实例
+     */
     protected ServiceInstance createServiceInstance(MetadataInfo metadataInfo) {
         DefaultServiceInstance instance = new DefaultServiceInstance(serviceName, applicationModel);
         instance.setServiceMetadata(metadataInfo);
@@ -405,6 +571,12 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         return instance;
     }
 
+    /**
+     * 相关处理委托给 {@code instance.getServiceMetadata}。
+     *
+     * @param instance 实例
+     * @return 条件是否成立
+     */
     protected boolean calOrUpdateInstanceRevision(ServiceInstance instance) {
         String existingInstanceRevision = getExportedServicesRevision(instance);
         MetadataInfo metadataInfo = instance.getServiceMetadata();
@@ -416,6 +588,11 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         return false;
     }
 
+    /**
+     * 服务元数据为空时直接结束处理。通过 {@code metadataInfos} 记录键值映射。
+     *
+     * @param metadataInfo 服务元数据
+     */
     protected void reportMetadata(MetadataInfo metadataInfo) {
         if (metadataInfo == null) {
             return;
@@ -454,6 +631,9 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         metadataInfos.put(metadataInfo.getRevision(), new MetadataInfoStat(clonedMetadataInfo));
     }
 
+    /**
+     * 相关处理委托给 {@code registryURL.setScopeModel}。
+     */
     private void instanceDiagnostic(String operation, String outcome, String reason, Map<String, ?> details) {
         RegistryDiagnostics.record(
                 registryURL,
@@ -464,6 +644,11 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
                 details);
     }
 
+    /**
+     * 相关处理委托给 {@code metadataInfo.getRevision}。
+     *
+     * @param metadataInfo 服务元数据
+     */
     protected void unReportMetadata(MetadataInfo metadataInfo) {
         if (metadataReport != null) {
             SubscriberMetadataIdentifier identifier =
@@ -475,6 +660,11 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         }
     }
 
+    /**
+     * 读取缓存名称后缀。相关处理委托给 {@code name.indexOf}。
+     *
+     * @return 缓存名称后缀
+     */
     private String getCacheNameSuffix() {
         String name = this.getClass().getSimpleName();
         int i = name.indexOf(ServiceDiscovery.class.getSimpleName());
@@ -497,18 +687,37 @@ public abstract class AbstractServiceDiscovery implements ServiceDiscovery {
         return stringBuilder.toString();
     }
 
+    /**
+     * 保存应用级服务发现所需的服务元数据、{@code updateTime}。
+     */
     private static class MetadataInfoStat {
+        /** 服务元数据。保存 {@link #getMetadataInfo} 返回的值。 */
         private final MetadataInfo metadataInfo;
+
+        /** 保存 {@link #getUpdateTime} 返回的值。 */
         private final long updateTime = System.currentTimeMillis();
 
+        /**
+         * 构造时保存服务元数据。
+         *
+         * @param metadataInfo 服务元数据
+         */
         public MetadataInfoStat(MetadataInfo metadataInfo) {
             this.metadataInfo = metadataInfo;
         }
 
+        /**
+         * 读取服务元数据。
+         *
+         * @return 服务元数据
+         */
         public MetadataInfo getMetadataInfo() {
             return metadataInfo;
         }
 
+        /**
+         * 返回字段 {@code updateTime}。
+         */
         public long getUpdateTime() {
             return updateTime;
         }

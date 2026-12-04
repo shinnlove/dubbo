@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.constants;
 
 /**
+ * 框架常量使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ *
  * <p>Constants of Error Codes used in logger.
  *
  * <p>Format: <i>[Category]-[Code]</i>, where:
@@ -132,6 +134,7 @@ public interface LoggerCodeConstants {
 
     String REGISTRY_FAILED_REFRESH_ADDRESS = "1-17";
 
+    /** {@code REGISTRY_MISSING_METADATA_CONFIG_PORT}的取值为 {@code "1-18"}。 */
     String REGISTRY_MISSING_METADATA_CONFIG_PORT = "1-18";
 
     String REGISTRY_ERROR_LISTEN_KUBERNETES = "1-19";
@@ -225,6 +228,7 @@ public interface LoggerCodeConstants {
 
     String CLUSTER_FAILED_RULE_PARSING = "2-15";
 
+    /** {@code CLUSTER_FAILED_MULTIPLE_RETRIES}的取值为 {@code "2-16"}。 */
     String CLUSTER_FAILED_MULTIPLE_RETRIES = "2-16";
 
     String CLUSTER_FAILED_MOCK_REQUEST = "2-17";
@@ -313,6 +317,7 @@ public interface LoggerCodeConstants {
 
     String CONFIG_UNEXPORT_ERROR = "5-7";
 
+    /** {@code CONFIG_USE_RANDOM_PORT}的取值为 {@code "5-8"}。 */
     String CONFIG_USE_RANDOM_PORT = "5-8";
 
     String CONFIG_FAILED_EXPORT_SERVICE = "5-9";
@@ -391,6 +396,7 @@ public interface LoggerCodeConstants {
     // Transport module
     String TRANSPORT_FAILED_CONNECT_PROVIDER = "6-1";
 
+    /** {@code TRANSPORT_CLIENT_CONNECT_TIMEOUT}的取值为 {@code "6-2"}。 */
     String TRANSPORT_CLIENT_CONNECT_TIMEOUT = "6-2";
 
     String TRANSPORT_FAILED_CLOSE = "6-3";
@@ -410,6 +416,7 @@ public interface LoggerCodeConstants {
 
     String TRANSPORT_FAILED_SERIALIZATION = "6-9";
 
+    /** {@code TRANSPORT_EXCEED_PAYLOAD_LIMIT}的取值为 {@code "6-10"}。 */
     String TRANSPORT_EXCEED_PAYLOAD_LIMIT = "6-10";
 
     String TRANSPORT_UNSUPPORTED_CHARSET = "6-11";

@@ -20,7 +20,18 @@ import org.apache.dubbo.common.constants.CommonConstants;
 
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.common.url.component.param.DynamicParamSource}。
+ * 所在模块负责Dubbo URL 参数模型。
+ */
 public class DefaultDynamicParamSource implements DynamicParamSource {
+    /**
+     * 通过 {@code keys} 追加条目。
+     *
+     * @param keys 键集合
+     * @param values 多个值
+     * @see org.apache.dubbo.common.url.component.param.DynamicParamSource#init
+     */
     @Override
     public void init(List<String> keys, List<ParamValue> values) {
         keys.add(CommonConstants.VERSION_KEY);

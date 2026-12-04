@@ -29,9 +29,17 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.store.support.SimpleDataStore} 的测试。
+ * 可从 {@code testPutGet} 查看测试输入和断言。
+ */
 class SimpleDataStoreTest {
+    /** 测试中创建并持有的 {@code SimpleDataStore} 实例。 */
     private SimpleDataStore dataStore = new SimpleDataStore();
 
+    /**
+     * 验证 {@code dataStore.get("xxx", "yyy")} 为空。
+     */
     @Test
     void testPutGet() throws Exception {
         assertNull(dataStore.get("xxx", "yyy"));
@@ -42,6 +50,9 @@ class SimpleDataStoreTest {
         assertNull(dataStore.get("xxx", "yyy"));
     }
 
+    /**
+     * 验证 {@code dataStore.get("name", "key")} 为空。
+     */
     @Test
     void testRemove() throws Exception {
         dataStore.remove("xxx", "yyy");
@@ -51,6 +62,9 @@ class SimpleDataStoreTest {
         assertNull(dataStore.get("name", "key"));
     }
 
+    /**
+     * 验证{@code dataStore.get("component")} 与 {@code map} 取值不同。
+     */
     @Test
     void testGetComponent() throws Exception {
         Map<String, Object> map = dataStore.get("component");
@@ -62,6 +76,9 @@ class SimpleDataStoreTest {
         assertNotEquals(map, dataStore.get("component"));
     }
 
+    /**
+     * 验证 {@code valueCaptor.getValue()} 为空。
+     */
     @Test
     void testNotify() {
         DataStoreUpdateListener listener = Mockito.mock(DataStoreUpdateListener.class);

@@ -48,7 +48,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code NacosPushTimeline} 的测试。
+ * 可从 {@code correlatesAnInterfacePushWithThePublishedInvoker} 查看测试输入和断言。
+ */
 class NacosPushTimelineTest {
+    /**
+     * 本用例执行 {@code protocol.refer}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void correlatesAnInterfacePushWithThePublishedInvoker() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -117,6 +124,11 @@ class NacosPushTimelineTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code recorder.snapshot}。
+     *
+     * @param id 标识
+     */
     private List<Map<?, ?>> events(DiagnosticRecorder recorder, String id) {
         List<?> events = (List<?>) recorder.snapshot(null, id, 0, 64).get("events");
         return events.stream().map(event -> (Map<?, ?>) event).collect(Collectors.toList());

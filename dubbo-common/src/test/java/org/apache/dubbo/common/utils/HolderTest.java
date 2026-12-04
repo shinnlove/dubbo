@@ -21,7 +21,14 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.common.utils.Holder} 的测试。
+ * 可从 {@code testSetAndGet} 查看测试输入和断言。
+ */
 class HolderTest {
+    /**
+     * 本用例执行 {@code holder.get}。同时涉及 {@code holder.set}。
+     */
     @Test
     void testSetAndGet() throws Exception {
         Holder<String> holder = new Holder<String>();

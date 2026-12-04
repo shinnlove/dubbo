@@ -25,12 +25,24 @@ import org.apache.dubbo.remoting.http12.HttpVersion;
 
 import io.netty.handler.codec.http2.Http2CodecUtil;
 
+/**
+ * Triple 协议调用中的 {@code TripleProtocolDetector}。
+ * 承接 {@link org.apache.dubbo.remoting.api.ProtocolDetector} 的约定。
+ */
 public class TripleProtocolDetector implements ProtocolDetector {
 
+    /** 字符串常量，取值为 {@code "HTTP_VERSION"}。 */
     public static final String HTTP_VERSION = "HTTP_VERSION";
+
     private static final ChannelBuffer CLIENT_PREFACE_STRING = new ByteBufferBackedChannelBuffer(
             Http2CodecUtil.connectionPrefaceBuf().nioBuffer());
 
+    /**
+     * {@code in.readableBytes() < 2} 成立时返回 {@code Result.needMoreData()}。
+     * 其中判断HTTP条件是否成立的步骤交给 {@link #isHttp}。
+     *
+     * @see org.apache.dubbo.remoting.api.ProtocolDetector#detect
+     */
     @Override
     public Result detect(ChannelBuffer in) {
         // http1
@@ -60,6 +72,11 @@ public class TripleProtocolDetector implements ProtocolDetector {
         return Result.needMoreData();
     }
 
+    /**
+     * 判断HTTP条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isHttp(byte[] magic) {
         for (int i = 0; i < 8; i++) {
             byte[] methodBytes = HttpMethods.HTTP_METHODS_BYTES[i];

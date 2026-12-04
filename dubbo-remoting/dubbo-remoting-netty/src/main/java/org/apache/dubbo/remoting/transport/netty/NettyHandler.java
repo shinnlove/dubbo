@@ -36,17 +36,29 @@ import org.jboss.netty.channel.SimpleChannelHandler;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UNEXPECTED_EXCEPTION;
 
+/**
+ * 网络传输与通道事件中的处理器。承接 {@code SimpleChannelHandler} 的约定。
+ */
 @Sharable
 public class NettyHandler extends SimpleChannelHandler {
 
+    /** 记录 NettyHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(NettyHandler.class);
 
+    /** 通道集合的索引，映射类型为 {@code Map<String, Channel>}。 */
     private final Map<String, Channel> channels = new ConcurrentHashMap<>(); // <ip:port, channel>
 
     private final URL url;
 
+    /** 处理器。 */
     private final ChannelHandler handler;
 
+    /**
+     * 构造时保存URL、处理器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyHandler(URL url, ChannelHandler handler) {
         if (url == null) {
             throw new IllegalArgumentException("url == null");
@@ -58,10 +70,20 @@ public class NettyHandler extends SimpleChannelHandler {
         this.handler = handler;
     }
 
+    /**
+     * 读取通道集合。
+     *
+     * @return 通道集合
+     */
     public Map<String, Channel> getChannels() {
         return channels;
     }
 
+    /**
+     * 通过 {@code channels} 记录键值映射。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelConnected(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception {
         org.jboss.netty.channel.Channel ch = ctx.getChannel();
@@ -84,6 +106,11 @@ public class NettyHandler extends SimpleChannelHandler {
         }
     }
 
+    /**
+     * 通过 {@code channels} 移除相应条目。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelDisconnected(ChannelHandlerContext ctx, ChannelStateEvent e) throws Exception {
         org.jboss.netty.channel.Channel ch = ctx.getChannel();
@@ -104,6 +131,11 @@ public class NettyHandler extends SimpleChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code NettyChannel.removeChannelIfDisconnected}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void messageReceived(ChannelHandlerContext ctx, MessageEvent e) throws Exception {
         NettyChannel channel = NettyChannel.getOrAddChannel(ctx.getChannel(), url, handler);
@@ -114,6 +146,11 @@ public class NettyHandler extends SimpleChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code super.writeRequested}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void writeRequested(ChannelHandlerContext ctx, MessageEvent e) throws Exception {
         super.writeRequested(ctx, e);
@@ -125,6 +162,11 @@ public class NettyHandler extends SimpleChannelHandler {
         }
     }
 
+    /**
+     * 处理通道流水线传入的异常。相关处理委托给 {@code NettyChannel.removeChannelIfDisconnected}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, ExceptionEvent e) throws Exception {
         org.jboss.netty.channel.Channel ch = ctx.getChannel();

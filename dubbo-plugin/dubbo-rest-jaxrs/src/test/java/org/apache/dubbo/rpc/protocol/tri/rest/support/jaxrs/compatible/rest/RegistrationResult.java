@@ -22,27 +22,50 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
+ * 测试使用的 {@code RegistrationResult}，以 {@code Serializable} 作为协作契约。
+ *
  * DTO to customize the returned message
  */
 @XmlRootElement
 public class RegistrationResult implements Serializable {
 
+    /** 由 {@link #setId} 更新，{@link #getId} 读取。 */
     private Long id;
 
     public RegistrationResult() {}
 
+    /**
+     * 构造时保存标识。
+     *
+     * @param id 标识
+     */
     public RegistrationResult(Long id) {
         this.id = id;
     }
 
+    /**
+     * 读取标识。
+     *
+     * @return 标识
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     *
+     * @param id 标识
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -55,6 +78,9 @@ public class RegistrationResult implements Serializable {
         return Objects.equals(id, that.id);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(id)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(id);

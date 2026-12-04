@@ -59,14 +59,20 @@ import static org.apache.dubbo.remoting.transport.netty4.NettyEventLoopFactory.e
 import static org.apache.dubbo.remoting.transport.netty4.NettyEventLoopFactory.socketChannelClass;
 
 /**
+ * 经典 Dubbo 使用 Netty 4 时的客户端传输实现。
+ * pipeline 安装按读空闲触发的处理器，IdleStateEvent 随后进入 {@link org.apache.dubbo.remoting.transport.netty4.NettyClientHandler}。
+ *
  * NettyClient.
  */
 public class NettyClient extends AbstractClient {
 
+    /** 字符串常量，取值为 {@code "socksProxyHost"}。 */
     private static final String SOCKS_PROXY_HOST = "socksProxyHost";
 
+    /** 字符串常量，取值为 {@code "socksProxyPort"}。 */
     private static final String SOCKS_PROXY_PORT = "socksProxyPort";
 
+    /** {@code DEFAULT_SOCKS_PROXY_PORT}的取值为 {@code "1080"}。 */
     private static final String DEFAULT_SOCKS_PROXY_PORT = "1080";
 
     /**
@@ -76,9 +82,12 @@ public class NettyClient extends AbstractClient {
             () -> eventLoopGroup(Constants.DEFAULT_IO_THREADS, "NettyClientWorker"),
             EventExecutorGroup::shutdownGracefully);
 
+    /** 启动。由 {@link #doOpen} 更新，{@link #getBootstrap} 读取。 */
     private Bootstrap bootstrap;
 
     /**
+     * 通道。保存 {@link #getNettyChannel} 返回的值。
+     *
      * current channel. Each successful invocation of {@link NettyClient#doConnect()} will
      * replace this with new channel and close old channel.
      * <b>volatile, please copy reference to use.</b>
@@ -86,8 +95,14 @@ public class NettyClient extends AbstractClient {
     private volatile Channel channel;
 
     /**
+     * 将 {@code url, wrapChannelHandler(url, handler)} 传给父类构造器。
+     *
      * The constructor of NettyClient.
      * It wil init and start netty.
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @throws RemotingException 远程通道或消息交换失败
      */
     public NettyClient(final URL url, final ChannelHandler handler) throws RemotingException {
         // you can customize name and type of client thread pool by THREAD_NAME_KEY and THREADPOOL_KEY in
@@ -97,9 +112,12 @@ public class NettyClient extends AbstractClient {
     }
 
     /**
+     * 其中创建Netty客户端处理器的步骤交给 {@link #createNettyClientHandler}。
+     *
      * Init bootstrap
      *
      * @throws Throwable
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doOpen
      */
     @Override
     protected void doOpen() throws Throwable {
@@ -108,10 +126,18 @@ public class NettyClient extends AbstractClient {
         initBootstrap(nettyClientHandler);
     }
 
+    /**
+     * 新建并返回 {@code NettyClientHandler}。
+     */
     protected NettyClientHandler createNettyClientHandler() {
         return new NettyClientHandler(getUrl(), this);
     }
 
+    /**
+     * 初始化启动。相关处理委托给 {@code bootstrap.option}。
+     *
+     * @param nettyClientHandler Netty客户端处理器
+     */
     protected void initBootstrap(NettyClientHandler nettyClientHandler) {
         bootstrap
                 .group(EVENT_LOOP_GROUP.get())
@@ -157,11 +183,22 @@ public class NettyClient extends AbstractClient {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code NetUtils.getLocalHost}。
+     *
+     * @param host 主机名
+     * @return 条件是否成立
+     */
     private boolean isFilteredAddress(String host) {
         // filter local address
         return StringUtils.isEquals(NetUtils.getLocalHost(), host) || NetUtils.isLocalHost(host);
     }
 
+    /**
+     * 相关处理委托给 {@code NetUtils.getLocalHostV6}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doConnect
+     */
     @Override
     protected void doConnect() throws Throwable {
         try {
@@ -189,6 +226,12 @@ public class NettyClient extends AbstractClient {
         }
     }
 
+    /**
+     * 执行期间关闭 {@code oldChannel}。
+     *
+     * @param serverAddress 服务端地址
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     private void doConnect(InetSocketAddress serverAddress) throws RemotingException {
         long start = System.currentTimeMillis();
         long deadline = System.nanoTime() + MILLISECONDS.toNanos(getConnectTimeout());
@@ -289,6 +332,11 @@ public class NettyClient extends AbstractClient {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code NettyChannel.removeChannelIfDisconnected}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doDisConnect
+     */
     @Override
     protected void doDisConnect() throws Throwable {
         try {
@@ -298,6 +346,11 @@ public class NettyClient extends AbstractClient {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#doClose
+     */
     @Override
     protected void doClose() throws Throwable {
         // can't shut down nioEventLoopGroup because the method will be invoked when closing one channel but not a
@@ -306,6 +359,12 @@ public class NettyClient extends AbstractClient {
         // nioEventLoopGroup.shutdownGracefully();
     }
 
+    /**
+     * 读取通道。{@code c}为空时返回 {@code null}。
+     *
+     * @return 通道
+     * @see org.apache.dubbo.remoting.transport.AbstractClient#getChannel
+     */
     @Override
     protected org.apache.dubbo.remoting.Channel getChannel() {
         Channel c = channel;
@@ -315,19 +374,38 @@ public class NettyClient extends AbstractClient {
         return NettyChannel.getOrAddChannel(c, getUrl(), this);
     }
 
+    /**
+     * 读取通道。
+     *
+     * @return Netty通道
+     */
     Channel getNettyChannel() {
         return channel;
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.remoting.IdleSensible#canHandleIdle
+     */
     @Override
     public boolean canHandleIdle() {
         return true;
     }
 
+    /**
+     * 结果取自 {@code EVENT_LOOP_GROUP.get()}。
+     */
     protected EventLoopGroup getEventLoopGroup() {
         return EVENT_LOOP_GROUP.get();
     }
 
+    /**
+     * 读取启动。
+     *
+     * @return 启动
+     */
     protected Bootstrap getBootstrap() {
         return bootstrap;
     }

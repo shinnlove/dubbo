@@ -28,6 +28,9 @@ import static org.springframework.util.StringUtils.commaDelimitedListToStringArr
 import static org.springframework.util.StringUtils.trimArrayElements;
 
 /**
+ * Spring 容器中的服务配置中的{@code AnnotationBeanDefinitionParser}。
+ * 承接 {@code AbstractSingleBeanDefinitionParser} 的约定。
+ *
  * @link BeanDefinitionParser}
  * @see ServiceAnnotationPostProcessor
  * @see ReferenceAnnotationBeanPostProcessor
@@ -36,6 +39,8 @@ import static org.springframework.util.StringUtils.trimArrayElements;
 public class AnnotationBeanDefinitionParser extends AbstractSingleBeanDefinitionParser {
 
     /**
+     * 相关处理委托给 {@code builder.addConstructorArgValue}。
+     *
      * parse
      * <prev>
      * &lt;dubbo:annotation package="" /&gt;
@@ -65,11 +70,21 @@ public class AnnotationBeanDefinitionParser extends AbstractSingleBeanDefinition
         // registerCommonBeans(parserContext.getRegistry());
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     protected boolean shouldGenerateIdAsFallback() {
         return true;
     }
 
+    /**
+     * 读取Bean类型。结果取自 {@code SpringCompatUtils.serviceAnnotationPostProcessor()}。
+     *
+     * @return Bean类型
+     */
     @Override
     protected Class<?> getBeanClass(Element element) {
         return SpringCompatUtils.serviceAnnotationPostProcessor();

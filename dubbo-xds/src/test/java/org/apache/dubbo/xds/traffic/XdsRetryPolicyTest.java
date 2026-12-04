@@ -33,7 +33,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsRetryPolicy} 的测试。
+ * 可从 {@code mapsGrpcConditionsAndBoundsAttemptsAndJitter} 查看测试输入和断言。
+ */
 class XdsRetryPolicyTest {
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void mapsGrpcConditionsAndBoundsAttemptsAndJitter() {
         XdsRetryPolicy policy = XdsRetryPolicy.parse(RetryPolicy.newBuilder()
@@ -60,6 +67,9 @@ class XdsRetryPolicyTest {
                         .build()));
     }
 
+    /**
+     * 核对 {@code XdsRetryPolicy.parse(policy.build()).nextBackoff(Long.MAX_VALUE)} 的结果，预期为 {@code Long.MAX_VALUE}。
+     */
     @Test
     void validatesBackoffEvenWhenNoConditionsAreSupported() {
         RetryPolicy.Builder policy = RetryPolicy.newBuilder()
@@ -78,6 +88,9 @@ class XdsRetryPolicyTest {
         assertEquals(Long.MAX_VALUE, XdsRetryPolicy.parse(policy.build()).nextBackoff(Long.MAX_VALUE));
     }
 
+    /**
+     * 验证 {@code table(host, route.setRoute(action)).getRetryPolicy()} 为空。
+     */
     @Test
     void routeOverridesHostIncludingDisabledPolicyAndAcceptsIstioProxyFields() {
         RetryPolicy hostPolicy =
@@ -100,6 +113,12 @@ class XdsRetryPolicyTest {
         assertNull(table(host, route.setRoute(action)).getRetryPolicy());
     }
 
+    /**
+     * 相关处理委托给 {@code host.clearRoutes}。
+     *
+     * @param host 主机名
+     * @param route 路由
+     */
     private static XdsRouteTable.Match table(VirtualHost.Builder host, Route.Builder route) {
         host.clearRoutes().addRoutes(route);
         return new XdsRouteTable(

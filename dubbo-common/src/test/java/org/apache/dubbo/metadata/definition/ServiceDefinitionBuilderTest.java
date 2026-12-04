@@ -32,23 +32,37 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code ServiceDefinitionBuilder} 的测试。
+ * 可从 {@code testBuilderComplexObject} 查看测试输入和断言。
+ *
  * 2018/11/6
  */
 class ServiceDefinitionBuilderTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private static FrameworkModel frameworkModel;
 
+    /**
+     * 执行用例前调用 {@code TypeDefinitionBuilder.initBuilders}，准备测试环境。
+     */
     @BeforeAll
     public static void setup() {
         frameworkModel = new FrameworkModel();
         TypeDefinitionBuilder.initBuilders(frameworkModel);
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterAll
     public static void clear() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code ServiceDefinitionBuilder.buildFullDefinition}。
+     * 同时涉及 {@code TypeDefinitionBuilder.initBuilders}。
+     */
     @Test
     void testBuilderComplexObject() {
         TypeDefinitionBuilder.initBuilders(FrameworkModel.defaultModel());
@@ -56,6 +70,11 @@ class ServiceDefinitionBuilderTest {
         checkComplexObjectAsParam(fullServiceDefinition);
     }
 
+    /**
+     * 相关处理委托给 {@code Assertions.assertTrue}。
+     *
+     * @param fullServiceDefinition 完整服务定义
+     */
     void checkComplexObjectAsParam(FullServiceDefinition fullServiceDefinition) {
         Assertions.assertTrue(fullServiceDefinition
                         .getAnnotations()

@@ -21,8 +21,17 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.List;
 
+/**
+ * 消费端集群调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface RuleConverter {
 
+    /**
+     * 实现 {@code convert} 时以订阅URL、来源为输入，返回 {@code List<URL>} 类型的结果。
+     *
+     * @param subscribeUrl 订阅URL
+     * @param source 来源
+     */
     List<URL> convert(URL subscribeUrl, Object source);
 }

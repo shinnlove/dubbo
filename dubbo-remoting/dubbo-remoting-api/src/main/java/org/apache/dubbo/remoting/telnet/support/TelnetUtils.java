@@ -19,8 +19,16 @@ package org.apache.dubbo.remoting.telnet.support;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * 远程通信中的 {@code TelnetUtils}。可从 {@code toList} 查看具体处理。
+ */
 public class TelnetUtils {
 
+    /**
+     * 转换为列表。相关处理委托给 {@code buf.length}。
+     *
+     * @param table 表
+     */
     public static String toList(List<List<String>> table) {
         int[] widths = new int[table.get(0).size()];
         for (int j = 0; j < widths.length; j++) {
@@ -52,10 +60,22 @@ public class TelnetUtils {
         return buf.toString();
     }
 
+    /**
+     * 转换为表。结果取自 {@code toTable(Arrays.asList(header), table)}。
+     *
+     * @param header 首部
+     * @param table 表
+     */
     public static String toTable(String[] header, List<List<String>> table) {
         return toTable(Arrays.asList(header), table);
     }
 
+    /**
+     * 转换为表。相关处理委托给 {@code buf.append}。
+     *
+     * @param header 首部
+     * @param table 表
+     */
     public static String toTable(List<String> header, List<List<String>> table) {
         int totalWidth = 0;
         int[] widths = new int[header.size()];

@@ -21,15 +21,33 @@ import org.apache.dubbo.remoting.RemotingException;
 
 import org.mockito.Mockito;
 
+/**
+ * 测试使用的 {@code MockExchanger}，以 {@link org.apache.dubbo.remoting.exchange.Exchanger} 作为协作契约。
+ */
 public class MockExchanger implements Exchanger {
+    /** 测试替身，用于控制 {@code ExchangeServer} 的返回行为或验证调用。 */
     private ExchangeServer exchangeServer = Mockito.mock(ExchangeServer.class);
+
+    /** 测试替身，用于控制 {@code ExchangeClient} 的返回行为或验证调用。 */
     private ExchangeClient exchangeClient = Mockito.mock(ExchangeClient.class);
 
+    /**
+     * 读取交换服务端。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Override
     public ExchangeServer bind(URL url, ExchangeHandler handler) throws RemotingException {
         return exchangeServer;
     }
 
+    /**
+     * 读取交换客户端。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Override
     public ExchangeClient connect(URL url, ExchangeHandler handler) throws RemotingException {
         return exchangeClient;

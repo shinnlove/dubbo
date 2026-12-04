@@ -19,11 +19,23 @@ package org.apache.dubbo.metrics.listener;
 import org.apache.dubbo.metrics.event.TimeCounterEvent;
 
 /**
+ * 运行指标采集的接口。实现者通过 {@code onEventFinish} 参与处理。
+ *
  * Metrics Listener.
  */
 public interface MetricsLifeListener<E extends TimeCounterEvent> extends MetricsListener<E> {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param event 事件
+     */
     default void onEventFinish(E event) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param event 事件
+     */
     default void onEventError(E event) {}
 }

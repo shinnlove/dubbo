@@ -78,12 +78,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
+ * {@code ClientTlsHostnameVerification} 的测试。
+ * 可从 {@code usesUrlAddressForLegacyConstructor} 查看测试输入和断言。
+ *
  * Verifies hostname validation through both TCP client TLS pipelines.
  *
  * @date 2026-11-12
  */
 class ClientTlsHostnameVerificationTest {
 
+    /** 测试使用的调用目录。 */
     @TempDir
     Path directory;
 
@@ -105,6 +109,10 @@ class ClientTlsHostnameVerificationTest {
         assertHandshake(connectionClient, "server.pem", false, true);
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code applicationModel.getDefaultModule}。
+     */
     @Test
     void usesUrlAddressForLegacyConstructor() throws Exception {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -128,6 +136,10 @@ class ClientTlsHostnameVerificationTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code channel.finishAndReleaseAll}。
+     * 同时涉及 {@code SslContextBuilder.forClient}。
+     */
     @Test
     void preservesContextOnlyConstructor() throws Exception {
         SslContext context =
@@ -143,6 +155,12 @@ class ClientTlsHostnameVerificationTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code channel.finishAndReleaseAll}。
+     * 同时涉及 {@code SslContextBuilder.forClient}。
+     *
+     * @param serverName 服务端名称
+     */
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "orders.shop.svc.cluster.local"})
@@ -163,11 +181,24 @@ class ClientTlsHostnameVerificationTest {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code assertHandshake(connectionClient, serverCertificate, expectedSuccess, false)}。
+     *
+     * @param connectionClient 连接客户端
+     * @param expectedSuccess 期望值成功
+     */
     private void assertHandshake(boolean connectionClient, String serverCertificate, boolean expectedSuccess)
             throws Exception {
         assertHandshake(connectionClient, serverCertificate, expectedSuccess, false);
     }
 
+    /**
+     * 其中复制资源的步骤交给 {@link #copyResource}。
+     *
+     * @param connectionClient 连接客户端
+     * @param expectedSuccess 期望值成功
+     */
     private void assertHandshake(
             boolean connectionClient, String serverCertificate, boolean expectedSuccess, boolean stall)
             throws Exception {
@@ -274,6 +305,11 @@ class ClientTlsHostnameVerificationTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code current.getCause}。
+     *
+     * @param cause 异常原因
+     */
     private void assertSubjectAlternativeNameMismatch(Throwable cause) {
         assertInstanceOf(SSLException.class, cause);
         for (Throwable current = cause; current != null; current = current.getCause()) {
@@ -287,6 +323,11 @@ class ClientTlsHostnameVerificationTest {
         fail("Expected a certificate SAN mismatch for 127.0.0.1", cause);
     }
 
+    /**
+     * 其中复制资源的步骤交给 {@link #copyResource}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     private ApplicationModel configureClient(FrameworkModel frameworkModel, Path trust) throws Exception {
         ApplicationModel applicationModel = frameworkModel.newApplication();
         applicationModel.getApplicationConfigManager().setApplication(new ApplicationConfig("tls-hostname-test"));
@@ -298,6 +339,11 @@ class ClientTlsHostnameVerificationTest {
         return applicationModel;
     }
 
+    /**
+     * 复制资源。相关处理委托给 {@code directory.resolve}。
+     *
+     * @param name 名称
+     */
     private Path copyResource(String name) throws Exception {
         Path destination = directory.resolve(name);
         try (InputStream stream =

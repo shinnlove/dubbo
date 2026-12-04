@@ -32,28 +32,55 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * REST 请求到处理方法的映射中的 {@code PathCondition}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition} 的约定。
+ */
 public final class PathCondition implements Condition<PathCondition, HttpRequest> {
 
+    /** 上下文路径。 */
     private final String contextPath;
+
+    /** 在 {@link #combine} 中通过 {@code isEmpty} 访问的 {@code Set}。 */
     private final Set<String> paths;
+
+    /** 保存 {@link #getExpressions} 返回的值。 */
     private List<PathExpression> expressions;
 
+    /**
+     * 构造时保存上下文路径。
+     *
+     * @param contextPath 上下文路径
+     */
     public PathCondition(String contextPath, String... paths) {
         this.contextPath = contextPath;
         this.paths = new LinkedHashSet<>(Arrays.asList(paths));
     }
 
+    /**
+     * 构造时保存上下文路径、{@code paths}。
+     *
+     * @param contextPath 上下文路径
+     */
     private PathCondition(String contextPath, Set<String> paths) {
         this.contextPath = contextPath;
         this.paths = paths;
     }
 
+    /**
+     * 使用路径 创建 {@code PathCondition}。
+     *
+     * @param path 路径
+     */
     public PathCondition(PathExpression path) {
         contextPath = null;
         paths = Collections.singleton(path.getPath());
         expressions = Collections.singletonList(path);
     }
 
+    /**
+     * 通过 {@code expressions} 追加条目。
+     */
     public List<PathExpression> getExpressions() {
         List<PathExpression> expressions = this.expressions;
         if (expressions == null) {
@@ -66,6 +93,12 @@ public final class PathCondition implements Condition<PathCondition, HttpRequest
         return expressions;
     }
 
+    /**
+     * 通过 {@code result} 追加条目。
+     *
+     * @param other 比较对象
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#combine
+     */
     @Override
     public PathCondition combine(PathCondition other) {
         Set<String> result = new LinkedHashSet<>();
@@ -89,6 +122,12 @@ public final class PathCondition implements Condition<PathCondition, HttpRequest
         return new PathCondition(contextPath, result);
     }
 
+    /**
+     * 内部调用 {@link #getExpressions}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#match
+     */
     @Override
     public PathCondition match(HttpRequest request) {
         List<PathExpression> matches = null;
@@ -117,6 +156,13 @@ public final class PathCondition implements Condition<PathCondition, HttpRequest
         return null;
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。{@code it.hasNext()} 成立时返回 {@code -1}。
+     *
+     * @param other 比较对象
+     * @param request 请求
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#compareTo
+     */
     @Override
     public int compareTo(PathCondition other, HttpRequest request) {
         String lookupPath = request.attribute(RestConstants.PATH_ATTRIBUTE);
@@ -137,11 +183,20 @@ public final class PathCondition implements Condition<PathCondition, HttpRequest
         return 0;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     */
     @Override
     public int hashCode() {
         return 31 * paths.hashCode() + contextPath.hashCode();
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -154,6 +209,9 @@ public final class PathCondition implements Condition<PathCondition, HttpRequest
         return paths.equals(other.paths) && Objects.equals(contextPath, other.contextPath);
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "PathCondition{paths=" + paths + '}';

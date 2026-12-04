@@ -35,14 +35,33 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Wire request and transport identities; identity headers are never promoted to peer principals. */
+/**
+ * 保存xDS 配置与流量管理所需的首部集合、本地、远端。
+ *
+ * Wire request and transport identities; identity headers are never promoted to peer principals.
+ */
 public final class RbacRequest {
+    /** 首部集合的索引，映射类型为 {@code Map<String, String>}。 */
     final Map<String, String> headers;
+
+    /** 本地。 */
     final InetSocketAddress local;
+
+    /** 远端。 */
     final InetSocketAddress remote;
+
     final List<String> principals;
+
+    /** 服务端名称。 */
     final String serverName;
 
+    /**
+     * 使用首部集合、本地、远端 创建 {@code RbacRequest}。
+     *
+     * @param headers 首部集合
+     * @param local 本地
+     * @param remote 远端
+     */
     public RbacRequest(HttpHeaders headers, SocketAddress local, SocketAddress remote, SSLSession session) {
         Map<String, String> values = new LinkedHashMap<>();
         headers.toMap()
@@ -70,6 +89,9 @@ public final class RbacRequest {
         serverName = requestedName;
     }
 
+    /**
+     * {@code session}为空时返回 {@code result}。通过 {@code result} 追加条目。
+     */
     private static List<String> peerPrincipals(SSLSession session) {
         List<String> result = new ArrayList<>();
         if (session == null) {
@@ -103,6 +125,9 @@ public final class RbacRequest {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code headers.getOrDefault}。
+     */
     String path() {
         String path = headers.getOrDefault(":path", "");
         int query = path.indexOf('?');

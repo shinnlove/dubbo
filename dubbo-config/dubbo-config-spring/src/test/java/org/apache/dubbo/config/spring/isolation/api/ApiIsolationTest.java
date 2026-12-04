@@ -46,15 +46,25 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_ISOLATION;
 
+/**
+ * {@code ApiIsolation} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 public class ApiIsolationTest {
+    /** 测试使用的注册中心配置。 */
     private static RegistryConfig registryConfig;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         FrameworkModel.destroyAll();
         registryConfig = new RegistryConfig(ZookeeperRegistryCenterConfig.getConnectionAddress1());
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() throws Exception {
         FrameworkModel.destroyAll();
@@ -64,6 +74,10 @@ public class ApiIsolationTest {
     private String version2 = "2.0";
     private String version3 = "3.0";
 
+    /**
+     * 本用例执行 {@code providerBootstrap.start}。
+     * 同时涉及 {@code DubboBootstrap.newInstance}。
+     */
     @Test
     @Disabled
     public void test() throws Exception {
@@ -160,6 +174,11 @@ public class ApiIsolationTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code consumerBootstrap.getCache}。
+     *
+     * @param consumerBootstrap 消费者启动
+     */
     private void rpcInvoke(DubboBootstrap consumerBootstrap) {
         DemoService demoServiceV1 = consumerBootstrap.getCache().get(DemoService.class.getName() + ":" + version1);
         HelloService helloServiceV2 = consumerBootstrap.getCache().get(HelloService.class.getName() + ":" + version2);
@@ -175,6 +194,11 @@ public class ApiIsolationTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code DubboBootstrap.newInstance}。
+     *
+     * @param protocol 协议
+     */
     private DubboBootstrap configConsumerBootstrapWithProtocol(String protocol) {
         DubboBootstrap consumerBootstrap;
         consumerBootstrap = DubboBootstrap.newInstance();

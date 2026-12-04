@@ -49,17 +49,41 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAIL
 import static org.apache.dubbo.rpc.cluster.Constants.DefaultRouteConditionSubSetWeight;
 import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 
+/**
+ * 消费者的候选地址路由中的 {@code MultiDestConditionRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ * 主要处理入口为 {@code parseRule}。
+ */
 public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
+    /** 字符串常量，取值为 {@code "multi_condition"}。 */
     public static final String NAME = "multi_condition";
 
+    /** 记录 MultiDestConditionRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractStateRouter.class);
+
     protected static final Pattern ROUTE_PATTERN = Pattern.compile("([&!=,]*)\\s*([^&!=,\\s]+)");
+
+    /** {@code whenCondition}的索引，映射类型为 {@code Map<String, ConditionMatcher>}。 */
     private Map<String, ConditionMatcher> whenCondition;
+
+    /** 由 {@link #setThenCondition} 更新，{@link #getThenCondition} 读取。 */
     private List<ConditionSubSet> thenCondition;
+
+    /** 由 {@link #setForce} 更新，{@link #isForce} 读取。 */
     private boolean force;
+
+    /** 由 {@link #setMatcherFactories} 更新，{@link #getMatcherFactories} 读取。 */
     protected List<ConditionMatcherFactory> matcherFactories;
+
+    /** 启用标志。由 {@link #setEnabled} 更新，{@link #isEnabled} 读取。 */
     private boolean enabled;
 
+    /**
+     * 构造时保存启用标志。
+     *
+     * @param url 本次操作使用的 URL
+     * @param enabled 启用标志
+     */
     public MultiDestConditionRouter(URL url, MultiDestCondition multiDestCondition, boolean force, boolean enabled) {
         super(url);
         this.setForce(force);
@@ -69,6 +93,9 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
         this.init(multiDestCondition.getFrom(), multiDestCondition.getTo());
     }
 
+    /**
+     * 其中解析规则的步骤交给 {@link #parseRule}。
+     */
     public void init(Map<String, String> from, List<Map<String, String>> to) {
         try {
             if (from == null || to == null) {
@@ -98,6 +125,11 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
         }
     }
 
+    /**
+     * 解析规则。{@code StringUtils.isBlank(rule)} 成立时返回 {@code condition}。
+     *
+     * @param rule 规则
+     */
     private Map<String, ConditionMatcher> parseRule(String rule) throws ParseException {
         Map<String, ConditionMatcher> condition = new HashMap<>();
         if (StringUtils.isBlank(rule)) {
@@ -168,6 +200,12 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
         return condition;
     }
 
+    /**
+     * 读取匹配器。相关处理委托给 {@code factory.shouldMatch}。
+     *
+     * @param key 键
+     * @return 匹配器
+     */
     private ConditionMatcher getMatcher(String key) {
         for (ConditionMatcherFactory factory : matcherFactories) {
             if (factory.shouldMatch(key)) {
@@ -180,6 +218,11 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
                 .createMatcher(key, moduleModel);
     }
 
+    /**
+     * 内部调用 {@link #matchWhen}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     protected BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -274,6 +317,14 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
         return invokers;
     }
 
+    /**
+     * {@code CollectionUtils.isEmptyMap(whenCondition)} 成立时返回 {@code true}。
+     * 内部调用 {@link #doMatch}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     boolean matchWhen(URL url, Invocation invocation) {
         if (CollectionUtils.isEmptyMap(whenCondition)) {
             return true;
@@ -282,6 +333,14 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
         return doMatch(url, null, invocation, whenCondition, true);
     }
 
+    /**
+     * 相关处理委托给 {@code url.toOriginalMap}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param param 参数
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private boolean doMatch(
             URL url,
             URL param,
@@ -299,42 +358,78 @@ public class MultiDestConditionRouter<T> extends AbstractStateRouter<T> {
         return true;
     }
 
+    /**
+     * 将 {@code whenCondition} 保存到字段 {@code whenCondition}。
+     */
     public void setWhenCondition(Map<String, ConditionMatcher> whenCondition) {
         this.whenCondition = whenCondition;
     }
 
+    /**
+     * 将 {@code thenCondition} 保存到字段 {@code thenCondition}。
+     */
     public void setThenCondition(List<ConditionSubSet> thenCondition) {
         this.thenCondition = thenCondition;
     }
 
+    /**
+     * 将 {@code force} 保存到字段 {@code force}。
+     */
     public void setForce(boolean force) {
         this.force = force;
     }
 
+    /**
+     * 返回字段 {@code whenCondition}。
+     */
     public Map<String, ConditionMatcher> getWhenCondition() {
         return whenCondition;
     }
 
+    /**
+     * 返回字段 {@code force}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isForce() {
         return force;
     }
 
+    /**
+     * 返回字段 {@code thenCondition}。
+     */
     public List<ConditionSubSet> getThenCondition() {
         return thenCondition;
     }
 
+    /**
+     * 返回字段 {@code matcherFactories}。
+     */
     public List<ConditionMatcherFactory> getMatcherFactories() {
         return matcherFactories;
     }
 
+    /**
+     * 将 {@code matcherFactories} 保存到字段 {@code matcherFactories}。
+     */
     public void setMatcherFactories(List<ConditionMatcherFactory> matcherFactories) {
         this.matcherFactories = matcherFactories;
     }
 
+    /**
+     * 读取启用标志。
+     *
+     * @return 条件是否成立
+     */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /**
+     * 设置启用标志。
+     *
+     * @param enabled 启用标志
+     */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }

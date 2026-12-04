@@ -23,10 +23,16 @@ import org.junit.platform.launcher.TestIdentifier;
 import org.junit.platform.launcher.TestPlan;
 
 /**
+ * 测试基础设施中的 {@code RegistryCenterStarted}。
+ * 承接 {@link org.apache.dubbo.test.check.AbstractRegistryCenterTestExecutionListener} 的约定。
+ *
  * The entrance to start the mocked registry center.
  */
 public class RegistryCenterStarted extends AbstractRegistryCenterTestExecutionListener {
 
+    /**
+     * 相关处理委托给 {@code GlobalRegistryCenter.startup}。
+     */
     @Override
     public void testPlanExecutionStarted(TestPlan testPlan) {
         try {
@@ -38,6 +44,9 @@ public class RegistryCenterStarted extends AbstractRegistryCenterTestExecutionLi
         }
     }
 
+    /**
+     * 执行期间重置 {@code GlobalRegistryCenter}。
+     */
     @Override
     public void executionFinished(TestIdentifier testIdentifier, TestExecutionResult testExecutionResult) {
         try {

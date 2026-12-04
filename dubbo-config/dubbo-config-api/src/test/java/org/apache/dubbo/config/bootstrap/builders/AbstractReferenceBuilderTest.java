@@ -23,8 +23,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.GENERIC_SERIALIZATION_BEAN;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.AbstractReferenceBuilder} 的测试。
+ * 可从 {@code check} 查看测试输入和断言。
+ */
 class AbstractReferenceBuilderTest {
 
+    /**
+     * 验证 {@code builder.build().isCheck()} 为假。
+     */
     @Test
     void check() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -34,6 +41,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertFalse(builder.build().isCheck());
     }
 
+    /**
+     * 验证 {@code builder.build().isInit()} 为假。
+     */
     @Test
     void init() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -43,6 +53,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertFalse(builder.build().isInit());
     }
 
+    /**
+     * 验证 {@code builder.build().isGeneric()} 为假。
+     */
     @Test
     void generic() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -52,6 +65,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertFalse(builder.build().isGeneric());
     }
 
+    /**
+     * 核对 {@code builder.build().getGeneric()} 的结果，预期为 {@code GENERIC_SERIALIZATION_BEAN}。
+     */
     @Test
     void generic1() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -59,6 +75,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertEquals(GENERIC_SERIALIZATION_BEAN, builder.build().getGeneric());
     }
 
+    /**
+     * 验证 {@code builder.build().isInjvm()} 为假。
+     */
     @Test
     void injvm() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -68,6 +87,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertFalse(builder.build().isInjvm());
     }
 
+    /**
+     * 验证 {@code builder.build().getLazy()} 为假。
+     */
     @Test
     void lazy() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -77,6 +99,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertFalse(builder.build().getLazy());
     }
 
+    /**
+     * 核对 {@code builder.build().getReconnect()} 的结果，预期为 {@code "reconnect"}。
+     */
     @Test
     void reconnect() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -84,6 +109,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertEquals("reconnect", builder.build().getReconnect());
     }
 
+    /**
+     * 验证 {@code builder.build().getSticky()} 为假。
+     */
     @Test
     void sticky() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -93,6 +121,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertFalse(builder.build().getSticky());
     }
 
+    /**
+     * 核对 {@code builder.build().getVersion()} 的结果，预期为 {@code "version"}。
+     */
     @Test
     void version() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -100,6 +131,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertEquals("version", builder.build().getVersion());
     }
 
+    /**
+     * 核对 {@code builder.build().getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void group() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -107,6 +141,9 @@ class AbstractReferenceBuilderTest {
         Assertions.assertEquals("group", builder.build().getGroup());
     }
 
+    /**
+     * 核对 {@code config.getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void build() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -138,8 +175,14 @@ class AbstractReferenceBuilderTest {
         Assertions.assertNotSame(config, config2);
     }
 
+    /**
+     * 测试使用的 {@code ReferenceBuilder}，以 {@link org.apache.dubbo.config.bootstrap.builders.AbstractReferenceBuilder} 作为协作契约。
+     */
     private static class ReferenceBuilder extends AbstractReferenceBuilder<ReferenceConfig, ReferenceBuilder> {
 
+        /**
+         * 相关处理委托给 {@code super.build}。
+         */
         public ReferenceConfig build() {
             ReferenceConfig parameterConfig = new ReferenceConfig();
             super.build(parameterConfig);
@@ -147,11 +190,17 @@ class AbstractReferenceBuilderTest {
             return parameterConfig;
         }
 
+        /**
+         * 返回当前对象，供调用方继续链式操作。
+         */
         @Override
         protected ReferenceBuilder getThis() {
             return this;
         }
     }
 
+    /**
+     * 测试使用的 {@code ReferenceConfig}，以 {@link org.apache.dubbo.config.AbstractReferenceConfig} 作为协作契约。
+     */
     private static class ReferenceConfig extends AbstractReferenceConfig {}
 }

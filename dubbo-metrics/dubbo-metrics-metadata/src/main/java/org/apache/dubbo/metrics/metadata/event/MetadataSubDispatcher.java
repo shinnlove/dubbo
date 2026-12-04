@@ -31,8 +31,17 @@ import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_STORE_PROVIDER_INTERFACE;
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_SUBSCRIBE;
 
+/**
+ * 服务元数据中的 {@code MetadataSubDispatcher}。
+ * 承接 {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的约定。
+ */
 public final class MetadataSubDispatcher extends SimpleMetricsEventMulticaster {
 
+    /**
+     * 使用采集器 创建 {@code MetadataSubDispatcher}。
+     *
+     * @param collector 采集器
+     */
     public MetadataSubDispatcher(MetadataMetricsCollector collector) {
 
         CategorySet.ALL.forEach(categorySet -> {
@@ -47,6 +56,8 @@ public final class MetadataSubDispatcher extends SimpleMetricsEventMulticaster {
     }
 
     /**
+     * 服务元数据的接口。用于标记具备这一角色的对象。
+     *
      * A closer aggregation of MetricsCat, a summary collection of certain types of events
      */
     interface CategorySet {
@@ -67,6 +78,8 @@ public final class MetadataSubDispatcher extends SimpleMetricsEventMulticaster {
     }
 
     /**
+     * 服务元数据的接口。用于标记具备这一角色的对象。
+     *
      *  {@link MetricsCat} MetricsCat collection, for better classification processing
      *  Except for a few custom functions, most of them can build standard event listening functions through the static methods of MetricsApplicationListener
      */

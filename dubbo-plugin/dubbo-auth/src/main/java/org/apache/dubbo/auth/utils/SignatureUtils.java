@@ -29,13 +29,31 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
+/**
+ * org.apache.dubbo.auth.utils中的 {@code SignatureUtils}。
+ * 可从 {@code sign} 查看具体处理。
+ */
 public class SignatureUtils {
+    /** 字符串常量，取值为 {@code "HmacSHA256"}。 */
     private static final String HMAC_SHA256_ALGORITHM = "HmacSHA256";
 
+    /**
+     * 结果取自 {@code sign(metadata.getBytes(StandardCharsets.UTF_8), key)}。
+     *
+     * @param metadata 元数据
+     * @param key 键
+     */
     public static String sign(String metadata, String key) throws RuntimeException {
         return sign(metadata.getBytes(StandardCharsets.UTF_8), key);
     }
 
+    /**
+     * 参数集合为空时返回 {@code sign(metadata, key)}。其中转换为字节数组的步骤交给 {@link #toByteArray}。
+     *
+     * @param parameters 参数集合
+     * @param metadata 元数据
+     * @param key 键
+     */
     public static String sign(Object[] parameters, String metadata, String key) throws RuntimeException {
         if (parameters == null) {
             return sign(metadata, key);
@@ -57,6 +75,12 @@ public class SignatureUtils {
         return sign(includeMetadataBytes, key);
     }
 
+    /**
+     * 相关处理委托给 {@code Mac.getInstance}。
+     *
+     * @param data 数据
+     * @param key 键
+     */
     private static String sign(byte[] data, String key) throws RuntimeException {
         Mac mac;
         try {
@@ -81,6 +105,11 @@ public class SignatureUtils {
         return Base64.getEncoder().encodeToString(rawHmac);
     }
 
+    /**
+     * 转换为字节数组。相关处理委托给 {@code out.writeObject}。
+     *
+     * @param parameters 参数集合
+     */
     private static byte[] toByteArray(Object[] parameters) throws IOException {
         try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
                 ObjectOutput out = new ObjectOutputStream(bos)) {

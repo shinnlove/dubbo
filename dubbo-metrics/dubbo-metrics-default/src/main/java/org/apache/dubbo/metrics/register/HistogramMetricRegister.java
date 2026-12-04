@@ -28,16 +28,35 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.Timer;
 
+/**
+ * 运行指标采集中的 {@code HistogramMetricRegister}。
+ * 承接 {@link org.apache.dubbo.metrics.register.MetricRegister} 的约定。
+ */
 public class HistogramMetricRegister implements MetricRegister<HistogramMetricSample, Timer> {
 
+    /** 注册中心。 */
     private final MeterRegistry registry;
+
+    /** 配置。 */
     private final HistogramConfig config;
 
+    /**
+     * 构造时保存注册中心、配置。
+     *
+     * @param registry 注册中心
+     * @param config 配置
+     */
     public HistogramMetricRegister(MeterRegistry registry, HistogramConfig config) {
         this.registry = registry;
         this.config = config;
     }
 
+    /**
+     * 相关处理委托给 {@code builder.publishPercentileHistogram}。
+     *
+     * @param sample 采样样本
+     * @see org.apache.dubbo.metrics.register.MetricRegister#register
+     */
     @Override
     public Timer register(HistogramMetricSample sample) {
         List<Tag> tags = new ArrayList<>();

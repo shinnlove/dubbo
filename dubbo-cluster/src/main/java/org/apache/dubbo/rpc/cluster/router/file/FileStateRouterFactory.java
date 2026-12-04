@@ -31,16 +31,34 @@ import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.TYPE_KEY;
 
+/**
+ * 消费者的候选地址路由中的工厂。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory} 的约定。
+ */
 public class FileStateRouterFactory implements StateRouterFactory {
 
+    /** 字符串常量，取值为 {@code "file"}。 */
     public static final String NAME = "file";
 
+    /** 路由器工厂。由 {@link #setRouterFactory} 更新的状态。 */
     private StateRouterFactory routerFactory;
 
+    /**
+     * 设置路由器工厂。
+     *
+     * @param routerFactory 路由器工厂
+     */
     public void setRouterFactory(StateRouterFactory routerFactory) {
         this.routerFactory = routerFactory;
     }
 
+    /**
+     * 读取路由器。相关处理委托给 {@code url.getParameter}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory#getRouter
+     */
     @Override
     public <T> StateRouter<T> getRouter(Class<T> interfaceClass, URL url) {
         try {

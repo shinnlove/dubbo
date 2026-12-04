@@ -23,12 +23,27 @@ import org.apache.dubbo.remoting.exchange.ExchangeHandler;
 import org.apache.dubbo.remoting.exchange.ExchangeServer;
 import org.apache.dubbo.remoting.exchange.Exchanger;
 
+/**
+ * 测试使用的 {@code MockExchanger}，以 {@link org.apache.dubbo.remoting.exchange.Exchanger} 作为协作契约。
+ */
 public class MockExchanger implements Exchanger {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Override
     public ExchangeServer bind(URL url, ExchangeHandler handler) throws RemotingException {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Override
     public ExchangeClient connect(URL url, ExchangeHandler handler) throws RemotingException {
         return null;

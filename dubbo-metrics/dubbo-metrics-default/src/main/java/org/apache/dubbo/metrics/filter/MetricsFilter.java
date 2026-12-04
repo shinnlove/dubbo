@@ -38,16 +38,37 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERR
 import static org.apache.dubbo.metrics.DefaultConstants.METRIC_FILTER_EVENT;
 import static org.apache.dubbo.metrics.DefaultConstants.METRIC_THROWABLE;
 
+/**
+ * 运行指标采集中的过滤器。承接 {@link org.apache.dubbo.rpc.model.ScopeModelAware} 的约定。
+ */
 public class MetricsFilter implements ScopeModelAware {
 
+    /** 应用作用域模型。由 {@link #setApplicationModel} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 记录 MetricsFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(MetricsFilter.class);
+
     private boolean rpcMetricsEnable;
+
+    /** 应用名称。由 {@link #setApplicationModel} 更新的状态。 */
     private String appName;
+
+    /** 指标分派器。 */
     private MetricsDispatcher metricsDispatcher;
+
+    /** 默认指标采集器。 */
     private DefaultMetricsCollector defaultMetricsCollector;
+
+    /** 服务级别。由 {@link #setApplicationModel} 更新的状态。 */
     private boolean serviceLevel;
 
+    /**
+     * 设置应用作用域模型。相关处理委托给 {@code applicationModel.tryGetApplicationName}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setApplicationModel
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
@@ -62,10 +83,24 @@ public class MetricsFilter implements ScopeModelAware {
         serviceLevel = MethodMetric.isServiceLevel(applicationModel);
     }
 
+    /**
+     * 相关处理委托给 {@code MetricsSupport.getSide}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoke(invoker, invocation, PROVIDER.equals(MetricsSupport.getSide(invocation)));
     }
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     public Result invoke(Invoker<?> invoker, Invocation invocation, boolean isProvider) throws RpcException {
         if (rpcMetricsEnable) {
             try {
@@ -86,12 +121,26 @@ public class MetricsFilter implements ScopeModelAware {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code MetricsSupport.getSide}。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     public void onResponse(Result result, Invoker<?> invoker, Invocation invocation) {
         if (rpcMetricsEnable) {
             onResponse(result, invoker, invocation, PROVIDER.equals(MetricsSupport.getSide(invocation)));
         }
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code MetricsEventBus.after}。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     public void onResponse(Result result, Invoker<?> invoker, Invocation invocation, boolean isProvider) {
         Object eventObj = invocation.get(METRIC_FILTER_EVENT);
         if (eventObj != null) {
@@ -103,12 +152,24 @@ public class MetricsFilter implements ScopeModelAware {
         }
     }
 
+    /**
+     * 处理错误。相关处理委托给 {@code MetricsSupport.getSide}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         if (rpcMetricsEnable) {
             onError(t, invoker, invocation, PROVIDER.equals(MetricsSupport.getSide(invocation)));
         }
     }
 
+    /**
+     * 处理错误。相关处理委托给 {@code requestEvent.putAttachment}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation, boolean isProvider) {
         Object eventObj = invocation.get(METRIC_FILTER_EVENT);
         if (eventObj != null) {

@@ -23,6 +23,8 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 import java.util.concurrent.Future;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code initialize} 参与处理。
+ *
  * initialize and start application instance
  */
 public interface ApplicationDeployer extends Deployer<ApplicationModel> {
@@ -33,6 +35,8 @@ public interface ApplicationDeployer extends Deployer<ApplicationModel> {
     void initialize() throws IllegalStateException;
 
     /**
+     * 实现 {@code start} 时返回 {@code Future} 类型的结果。
+     *
      * Starts the component.
      * @return
      */
@@ -43,18 +47,35 @@ public interface ApplicationDeployer extends Deployer<ApplicationModel> {
      */
     void stop() throws IllegalStateException;
 
+    /**
+     * 读取启动异步结果。
+     *
+     * @return 启动异步结果
+     */
     Future getStartFuture();
 
     /**
+     * 准备应用实例。
+     *
      * Register application instance and start internal services
+     *
+     * @param moduleModel 模块作用域模型
      */
     void prepareApplicationInstance(ModuleModel moduleModel);
 
+    /**
+     * 导出元数据服务。
+     */
     void exportMetadataService();
 
+    /**
+     * 注册服务实例。
+     */
     void registerServiceInstance();
 
     /**
+     * 准备内部模块。
+     *
      * Register application instance and start internal services
      */
     void prepareInternalModule();
@@ -70,30 +91,60 @@ public interface ApplicationDeployer extends Deployer<ApplicationModel> {
     void postDestroy();
 
     /**
+     * 判断初始化条件是否成立。
+     *
      * Indicates that the Application is initialized or not.
+     *
+     * @return 条件是否成立
      */
     boolean isInitialized();
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     ApplicationModel getApplicationModel();
 
+    /**
+     * 读取服务引用缓存。
+     *
+     * @return 服务引用缓存
+     */
     ReferenceCache getReferenceCache();
 
     /**
+     * 实现 {@code isBackground} 时返回 {@code boolean} 类型的结果。
+     *
      * Whether start in background, do not await finish
+     *
+     * @return 条件是否成立
      */
     boolean isBackground();
 
     /**
+     * 检查状态。
+     *
      * check all module state and update application state
+     *
+     * @param moduleModel 模块作用域模型
+     * @param moduleState 模块状态
      */
     void checkState(ModuleModel moduleModel, DeployState moduleState);
 
     /**
+     * 通知模块变化。
+     *
      * module state changed callbacks
+     *
+     * @param moduleModel 模块作用域模型
+     * @param state 状态
      */
     void notifyModuleChanged(ModuleModel moduleModel, DeployState state);
 
     /**
+     * 刷新服务实例。
+     *
      * refresh service instance
      */
     void refreshServiceInstance();

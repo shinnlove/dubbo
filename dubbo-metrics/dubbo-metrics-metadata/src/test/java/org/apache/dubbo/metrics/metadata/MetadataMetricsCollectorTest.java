@@ -46,12 +46,21 @@ import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_STORE_PROVIDER_INTERFACE;
 import static org.apache.dubbo.metrics.metadata.MetadataMetricsConstants.OP_TYPE_SUBSCRIBE;
 
+/**
+ * {@link org.apache.dubbo.metrics.metadata.collector.MetadataMetricsCollector} 的测试。
+ * 可从 {@code testListener} 查看测试输入和断言。
+ */
 class MetadataMetricsCollectorTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /** 测试使用的采集器。 */
     private MetadataMetricsCollector collector;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -66,6 +75,9 @@ class MetadataMetricsCollectorTest {
         collector.setCollectEnabled(true);
     }
 
+    /**
+     * 验证 {@code collector.isSupport(otherEvent)} 为假。
+     */
     @Test
     void testListener() {
         MetadataEvent event = MetadataEvent.toPushEvent(applicationModel);
@@ -74,11 +86,17 @@ class MetadataMetricsCollectorTest {
         Assertions.assertFalse(collector.isSupport(otherEvent));
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code MetadataMetricsConstants.APP_LEVEL_KEYS.size() + 5}。
+     */
     @Test
     void testPushMetrics() {
         //        MetadataMetricsCollector collector = getCollector();
@@ -148,6 +166,9 @@ class MetadataMetricsCollectorTest {
                 sampleMap.get(new MetricsKeyWrapper(MetricsKey.METRIC_RT_SUM, OP_TYPE_PUSH).targetKey()), c1 + c2);
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code MetadataMetricsConstants.APP_LEVEL_KEYS.size() + 5}。
+     */
     @Test
     void testSubscribeMetrics() {
         //        MetadataMetricsCollector collector = getCollector();
@@ -218,6 +239,9 @@ class MetadataMetricsCollectorTest {
                 sampleMap.get(new MetricsKeyWrapper(MetricsKey.METRIC_RT_SUM, OP_TYPE_SUBSCRIBE).targetKey()), c1 + c2);
     }
 
+    /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code MetadataMetricsConstants.APP_LEVEL_KEYS.size() + 3 + 5}。
+     */
     @Test
     void testStoreProviderMetadataMetrics() {
         //        MetadataMetricsCollector collector = getCollector();
@@ -295,6 +319,9 @@ class MetadataMetricsCollectorTest {
                 c1 + c2);
     }
 
+    /**
+     * 核对 {@code failedNum.applyAsLong()} 的结果，预期为 {@code 5}。
+     */
     @Test
     void testMetadataPushNum() {
 
@@ -318,6 +345,9 @@ class MetadataMetricsCollectorTest {
         Assertions.assertEquals(5, failedNum.applyAsLong());
     }
 
+    /**
+     * 核对 {@code failedNum.applyAsLong()} 的结果，预期为 {@code 5}。
+     */
     @Test
     void testSubscribeSum() {
 
@@ -342,6 +372,12 @@ class MetadataMetricsCollectorTest {
         Assertions.assertEquals(5, failedNum.applyAsLong());
     }
 
+    /**
+     * 读取采样样本。相关处理委托给 {@code samples.stream}。
+     *
+     * @param name 名称
+     * @return 采样样本
+     */
     GaugeMetricSample<?> getSample(String name, List<MetricSample> samples) {
         return (GaugeMetricSample<?>) samples.stream()
                 .filter(metricSample -> metricSample.getName().equals(name))

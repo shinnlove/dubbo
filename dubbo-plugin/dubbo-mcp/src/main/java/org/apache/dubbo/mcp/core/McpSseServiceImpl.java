@@ -21,10 +21,20 @@ import org.apache.dubbo.common.stream.StreamObserver;
 import org.apache.dubbo.mcp.transport.DubboMcpSseTransportProvider;
 import org.apache.dubbo.remoting.http12.message.ServerSentEvent;
 
+/**
+ * MCP 服务适配中的 {@code McpSseServiceImpl}。
+ * 承接 {@link org.apache.dubbo.mcp.core.McpSseService} 的约定。
+ */
 public class McpSseServiceImpl implements McpSseService, Disposable {
 
+    /** 传输提供者。 */
     private volatile DubboMcpSseTransportProvider transportProvider = null;
 
+    /**
+     * 其中读取传输提供者的步骤交给 {@link #getTransportProvider}。
+     *
+     * @see org.apache.dubbo.mcp.core.McpSseService#get
+     */
     @Override
     public void get(StreamObserver<ServerSentEvent<String>> responseObserver) {
         if (transportProvider == null) {
@@ -37,6 +47,11 @@ public class McpSseServiceImpl implements McpSseService, Disposable {
         transportProvider.handleRequest(responseObserver);
     }
 
+    /**
+     * 其中读取传输提供者的步骤交给 {@link #getTransportProvider}。
+     *
+     * @see org.apache.dubbo.mcp.core.McpSseService#post
+     */
     @Override
     public void post() {
         if (transportProvider == null) {
@@ -49,10 +64,21 @@ public class McpSseServiceImpl implements McpSseService, Disposable {
         transportProvider.handleRequest(null);
     }
 
+    /**
+     * 读取传输提供者。
+     * 结果取自 {@code McpApplicationDeployListener.getDubboMcpSseTransportProvider()}。
+     *
+     * @return 传输提供者
+     */
     private DubboMcpSseTransportProvider getTransportProvider() {
         return McpApplicationDeployListener.getDubboMcpSseTransportProvider();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.resource.Disposable#destroy
+     */
     @Override
     public void destroy() {}
 }

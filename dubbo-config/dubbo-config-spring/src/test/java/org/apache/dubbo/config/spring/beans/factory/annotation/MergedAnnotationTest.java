@@ -29,8 +29,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.util.ReflectionUtils;
 
+/**
+ * {@code MergedAnnotation} 的测试。可从 {@code testMergedReference} 查看测试输入和断言。
+ */
 class MergedAnnotationTest {
 
+    /**
+     * 核对 {@code reference2.version()} 的结果，预期为 {@code "2.0"}。
+     */
     @Test
     void testMergedReference() {
         Field field = ReflectionUtils.findField(TestBean1.class, "demoService");
@@ -44,6 +50,9 @@ class MergedAnnotationTest {
         Assertions.assertEquals("2.0", reference2.version());
     }
 
+    /**
+     * 核对 {@code service2.version()} 的结果，预期为 {@code "2.0"}。
+     */
     @Test
     void testMergedService() {
         Service service1 = AnnotatedElementUtils.getMergedAnnotation(DemoServiceImpl1.class, Service.class);

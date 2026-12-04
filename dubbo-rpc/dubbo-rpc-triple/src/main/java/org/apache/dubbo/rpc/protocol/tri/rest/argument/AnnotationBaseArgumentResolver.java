@@ -24,14 +24,42 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * REST 方法参数解析的接口。实现者通过 {@code resolve} 参与处理。
+ */
 public interface AnnotationBaseArgumentResolver<T extends Annotation> extends ArgumentResolver {
 
+    /**
+     * 实现 {@code accept} 时返回 {@code Class<T>} 类型的结果。
+     *
+     * @return 对应的 Java 类型
+     */
     Class<T> accept();
 
+    /**
+     * 实现 {@code getNamedValueMeta} 时以参数、注解为输入，返回 {@code NamedValueMeta} 类型的结果。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     */
     NamedValueMeta getNamedValueMeta(ParameterMeta parameter, AnnotationMeta<Annotation> annotation);
 
+    /**
+     * 实现 {@code resolve} 时以参数、注解为输入，返回 {@code Object} 类型的结果。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @param request 请求
+     * @param response 响应
+     */
     Object resolve(ParameterMeta parameter, AnnotationMeta<T> annotation, HttpRequest request, HttpResponse response);
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @param parameter 参数
+     * @return 条件是否成立
+     */
     default boolean accept(ParameterMeta parameter) {
         return true;
     }

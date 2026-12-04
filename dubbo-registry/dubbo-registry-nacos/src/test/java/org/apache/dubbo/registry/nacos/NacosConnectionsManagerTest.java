@@ -38,7 +38,13 @@ import static com.alibaba.nacos.client.constant.Constants.HealthCheck.DOWN;
 import static com.alibaba.nacos.client.constant.Constants.HealthCheck.UP;
 import static org.mockito.ArgumentMatchers.any;
 
+/**
+ * {@code NacosConnectionsManager} 的测试。可从 {@code testGet} 查看测试输入和断言。
+ */
 public class NacosConnectionsManagerTest {
+    /**
+     * 核对 {@code nacosConnectionManager.getNamingService()} 的结果，预期为 {@code namingService}。
+     */
     @Test
     public void testGet() {
         NamingService namingService = Mockito.mock(NamingService.class);
@@ -48,6 +54,9 @@ public class NacosConnectionsManagerTest {
         Assertions.assertEquals(namingService, nacosConnectionManager.getNamingService());
     }
 
+    /**
+     * 验证 {@code copy.contains(nacosConnectionManager.getNamingService())} 为假。
+     */
     @Test
     public void testCreate() {
         List<NamingService> namingServiceList = new ArrayList<>();

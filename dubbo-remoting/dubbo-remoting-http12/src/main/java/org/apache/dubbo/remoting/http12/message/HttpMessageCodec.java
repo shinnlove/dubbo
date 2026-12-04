@@ -17,6 +17,9 @@
 package org.apache.dubbo.remoting.http12.message;
 
 /**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageEncoder} 的约定。
+ *
  * for http body codec
  */
 public interface HttpMessageCodec extends HttpMessageEncoder, HttpMessageDecoder {}

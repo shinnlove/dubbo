@@ -26,9 +26,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.cluster.loadbalance.RandomLoadBalance} 的测试。
+ * 可从 {@code testRandomLoadBalanceSelect} 查看测试输入和断言。
+ *
  * RandomLoadBalance Test
  */
 class RandomLoadBalanceTest extends LoadBalanceBaseTest {
+    /**
+     * 核对 {@code counter.get(invoker5).intValue()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRandomLoadBalanceSelect() {
         int runs = 1000;
@@ -56,6 +62,9 @@ class RandomLoadBalanceTest extends LoadBalanceBaseTest {
         Assertions.assertEquals(0, counter.get(invoker5).intValue());
     }
 
+    /**
+     * 本用例执行 {@code selected.getUrl}。同时涉及 {@code lb.select}。
+     */
     @Test
     void testSelectByWeight() {
         int sumInvoker1 = 0;

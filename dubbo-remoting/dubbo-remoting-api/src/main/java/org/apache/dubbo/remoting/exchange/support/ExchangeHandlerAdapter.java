@@ -24,11 +24,27 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 请求与应答的关联中的适配器。
+ * 承接 {@link org.apache.dubbo.remoting.telnet.support.TelnetHandlerAdapter} 的约定。
+ */
 public abstract class ExchangeHandlerAdapter extends TelnetHandlerAdapter implements ExchangeHandler {
+    /**
+     * 将 {@code frameworkModel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ExchangeHandlerAdapter(FrameworkModel frameworkModel) {
         super(frameworkModel);
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param channel 通道
+     * @param msg 消息
+     * @see org.apache.dubbo.remoting.exchange.ExchangeHandler#reply
+     */
     @Override
     public CompletableFuture<Object> reply(ExchangeChannel channel, Object msg) throws RemotingException {
         return null;

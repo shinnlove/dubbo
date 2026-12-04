@@ -29,8 +29,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metadata} 登记到 {@link org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar}。
+ * 所在模块负责服务元数据。
+ */
 public class MetadataReflectionTypeDescriberRegistrar implements ReflectionTypeDescriberRegistrar {
 
+    /**
+     * 内部调用 {@link #buildTypeDescriberWithPublicMethod}。
+     *
+     * @see org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar#getTypeDescribers
+     */
     @Override
     public List<TypeDescriber> getTypeDescribers() {
         List<TypeDescriber> typeDescribers = new ArrayList<>();
@@ -41,6 +50,9 @@ public class MetadataReflectionTypeDescriberRegistrar implements ReflectionTypeD
         return typeDescribers;
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithPublicMethod(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_PUBLIC_METHODS);
@@ -48,6 +60,9 @@ public class MetadataReflectionTypeDescriberRegistrar implements ReflectionTypeD
                 cl.getName(), null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithDeclaredConstructors(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_CONSTRUCTORS);

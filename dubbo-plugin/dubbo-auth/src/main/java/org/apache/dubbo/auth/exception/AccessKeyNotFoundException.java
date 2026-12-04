@@ -19,13 +19,21 @@ package org.apache.dubbo.auth.exception;
 import org.apache.dubbo.auth.model.AccessKeyPair;
 
 /**
+ * org.apache.dubbo.auth.exception中传递的异常类型。
+ *
  * Signals that an attempt to get the {@link AccessKeyPair} has failed.
  */
 public class AccessKeyNotFoundException extends Exception {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 7106108446396804404L;
 
     public AccessKeyNotFoundException() {}
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public AccessKeyNotFoundException(String message) {
         super(message);
     }

@@ -25,10 +25,20 @@ import org.apache.dubbo.rpc.cluster.filter.ClusterFilter;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 
+/**
+ * 测试使用的 {@code DemoClusterFilter}，以 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter} 作为协作契约。
+ */
 @Activate(
         value = "demo",
         group = {CONSUMER})
 public class DemoClusterFilter implements ClusterFilter {
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);

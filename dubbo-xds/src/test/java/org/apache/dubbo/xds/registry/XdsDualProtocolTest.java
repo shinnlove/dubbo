@@ -50,6 +50,10 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsDualProtocol} 的测试。
+ * 可从 {@code eachServicePortUsesItsOwnProtocolAndPointToPointMetadata} 查看测试输入和断言。
+ */
 class XdsDualProtocolTest {
     private static final String TRI = "outbound|7070||echo.test.svc.cluster.local";
     private static final String BINARY = "outbound|7071||echo.test.svc.cluster.local";
@@ -60,13 +64,26 @@ class XdsDualProtocolTest {
     Path certificates;
 
     public interface Business {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String hello(String value);
     }
 
     public interface OtherPort {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String hello(String value);
     }
 
+    /**
+     * 本例涉及 {@code f.ads.emptyClusters.remove}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void eachServicePortUsesItsOwnProtocolAndPointToPointMetadata() throws Exception {
         try (Fixture f = new Fixture(false)) {
@@ -96,6 +113,10 @@ class XdsDualProtocolTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code XdsMetadataPortTest.route}。
+     * 同时涉及 {@code NativeSecurityTestSupport.writeIdentity}。
+     */
     @Test
     void tripleSubsetWithoutEndpointsDoesNotRemoveBinaryMetadataAddresses() throws Exception {
         NativeSecurityTestSupport.writeIdentity(certificates);
@@ -119,6 +140,9 @@ class XdsDualProtocolTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.binaryReads.get}。同时涉及 {@code f.triple.hello}。
+     */
     @Test
     void binaryBusinessCanExplicitlyUseTheTripleMetadataServicePort() throws Exception {
         try (Fixture f = new Fixture(true)) {
@@ -130,6 +154,10 @@ class XdsDualProtocolTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。
+     * 同时涉及 {@code NativeSecurityTestSupport.writeIdentity}。
+     */
     @Test
     void binaryTlsRequirementRemovesOnlyBinaryAddressesWithoutPlaintextFallback() throws Exception {
         NativeSecurityTestSupport.writeIdentity(certificates);
@@ -149,28 +177,61 @@ class XdsDualProtocolTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Fixture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private final class Fixture implements AutoCloseable {
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel framework = new FrameworkModel();
+
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel peerFramework = new FrameworkModel();
+
+        /** 测试使用的应用。 */
         final ApplicationModel application = application(framework, "dual-client");
+
         final ApplicationModel peer = application(peerFramework, "provider-app");
+
+        /** 测试中创建并持有的 {@code Ads} 实例。 */
         final Ads ads = new Ads();
+
         final List<Exporter<?>> exporters = new ArrayList<>();
         final List<Invoker<Business>> consumers = new ArrayList<>();
         final int triPort = NetUtils.getAvailablePort();
         final int binaryPort = NetUtils.getAvailablePort();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger triReads = new AtomicInteger();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger binaryReads = new AtomicInteger();
+
+        /** 测试使用的注册中心。 */
         XdsRegistry registry;
+
         ServiceDiscoveryRegistryDirectory<Business> triDirectory;
         ServiceDiscoveryRegistryDirectory<Business> binaryDirectory;
+
+        /** 测试使用的Triple。 */
         Business triple;
+
         Business binary;
 
+        /**
+         * 沿用本类的构造流程，以 {@code tripleMetadata, 30000} 作为委托参数。
+         *
+         * @param tripleMetadata Triple元数据
+         */
         Fixture(boolean tripleMetadata) throws Exception {
             this(tripleMetadata, 30000);
         }
 
+        /**
+         * 使用Triple元数据、刷新毫秒 创建 {@code Fixture}。
+         *
+         * @param tripleMetadata Triple元数据
+         * @param refreshMillis 刷新毫秒
+         */
         Fixture(boolean tripleMetadata, long refreshMillis) throws Exception {
             try {
                 ads.clusters = Arrays.asList(TRI, BINARY);
@@ -232,6 +293,14 @@ class XdsDualProtocolTest {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code reference.setServiceModel}。
+         *
+         * @param protocolName 协议名
+         * @param port 端口
+         * @param tripleMetadata Triple元数据
+         * @param registryUrl 注册中心URL
+         */
         ServiceDiscoveryRegistryDirectory<Business> directory(
                 String protocolName, int port, boolean tripleMetadata, URL registryUrl) {
             URL reference = URL.valueOf(protocolName + "://localhost/" + Business.class.getName())
@@ -266,6 +335,11 @@ class XdsDualProtocolTest {
             return directory;
         }
 
+        /**
+         * 通过 {@code consumers} 追加条目。
+         *
+         * @param directory 调用目录
+         */
         Business consumer(ServiceDiscoveryRegistryDirectory<Business> directory) {
             Invoker<Business> invoker = application
                     .getExtensionLoader(Cluster.class)
@@ -278,6 +352,9 @@ class XdsDualProtocolTest {
                     .getProxy(invoker);
         }
 
+        /**
+         * 相关处理委托给 {@code triDirectory.getAllInvokers}。
+         */
         void assertSeparated() {
             assertEquals(triPort, triDirectory.getAllInvokers().get(0).getUrl().getPort());
             assertEquals("tri", triDirectory.getAllInvokers().get(0).getUrl().getProtocol());
@@ -297,6 +374,9 @@ class XdsDualProtocolTest {
             }
         }
 
+        /**
+         * 执行期间释放 {@code triDirectory}。
+         */
         public void close() throws Exception {
             consumers.forEach(Invoker::destroy);
             if (triDirectory != null) triDirectory.destroy();
@@ -309,21 +389,44 @@ class XdsDualProtocolTest {
         }
     }
 
+    /**
+     * 结果取自 {@code URL.valueOf(protocol + "://127.0.0.1:" + port + "/" + type.getName())}。
+     *
+     * @param protocol 协议
+     * @param port 端口
+     * @param type 类型
+     * @return 本次操作得到的 URL
+     */
     private static URL provider(String protocol, int port, Class<?> type) {
         return URL.valueOf(protocol + "://127.0.0.1:" + port + "/" + type.getName());
     }
 
+    /**
+     * 相关处理委托给 {@code framework.newApplication}。
+     *
+     * @param framework 框架
+     * @param name 名称
+     */
     private static ApplicationModel application(FrameworkModel framework, String name) {
         ApplicationModel application = framework.newApplication();
         application.getApplicationConfigManager().setApplication(new ApplicationConfig(name));
         return application;
     }
 
+    /**
+     * 相关处理委托给 {@code directory.getAllInvokers}。
+     *
+     * @param directory 调用目录
+     * @return 条件是否成立
+     */
     private static boolean ready(ServiceDiscoveryRegistryDirectory<?> directory) {
         return directory.getAllInvokers().size() == 1
                 && directory.getAllInvokers().get(0).isAvailable();
     }
 
+    /**
+     * 相关处理委托给 {@code condition.getAsBoolean}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + 5_000_000_000L;
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) Thread.sleep(10);

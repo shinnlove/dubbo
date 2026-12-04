@@ -21,19 +21,47 @@ import javax.net.ssl.SSLSession;
 import java.net.SocketAddress;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * HTTP 消息与传输的接口。实现者通过 {@code writeHeader} 参与处理。
+ */
 public interface HttpChannel {
 
+    /**
+     * 写入首部。
+     *
+     * @param httpMetadata HTTP元数据
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<Void> writeHeader(HttpMetadata httpMetadata);
 
+    /**
+     * 写入消息。
+     *
+     * @param httpOutputMessage HTTP输出消息
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<Void> writeMessage(HttpOutputMessage httpOutputMessage);
 
+    /**
+     * 新建输出消息。
+     */
     HttpOutputMessage newOutputMessage();
 
+    /**
+     * 实现 {@code remoteAddress} 时返回 {@code SocketAddress} 类型的结果。
+     */
     SocketAddress remoteAddress();
 
+    /**
+     * 实现 {@code localAddress} 时返回 {@code SocketAddress} 类型的结果。
+     */
     SocketAddress localAddress();
 
-    /** Authenticated transport session, when available; implementations must never populate it from request headers. */
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * Authenticated transport session, when available; implementations must never populate it from request headers.
+     */
     default SSLSession sslSession() {
         return null;
     }

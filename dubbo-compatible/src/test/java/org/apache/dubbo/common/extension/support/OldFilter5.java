@@ -18,5 +18,8 @@ package org.apache.dubbo.common.extension.support;
 
 import com.alibaba.dubbo.common.extension.Activate;
 
+/**
+ * 测试使用的 {@code OldFilter5}，以 {@link org.apache.dubbo.common.extension.support.OldFilter0} 作为协作契约。
+ */
 @Activate(after = "_4")
 public class OldFilter5 implements OldFilter0 {}

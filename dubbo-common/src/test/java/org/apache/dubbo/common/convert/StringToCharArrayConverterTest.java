@@ -25,25 +25,38 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToCharArrayConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToCharArrayConverter} Test
  *
  * @since 2.7.6
  */
 class StringToCharArrayConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToCharArrayConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter =
                 (StringToCharArrayConverter) getExtensionLoader(Converter.class).getExtension("string-to-char-array");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, char[].class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, char[].class));
     }
 
+    /**
+     * 验证 {@code converter.convert(null)} 为空。
+     */
     @Test
     void testConvert() {
         assertArrayEquals(new char[] {'1', '2', '3'}, converter.convert("123"));

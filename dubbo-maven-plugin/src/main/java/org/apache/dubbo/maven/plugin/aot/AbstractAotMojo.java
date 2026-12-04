@@ -46,6 +46,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
+ * 预编译元数据中的 {@code AbstractAotMojo}。
+ * 承接 {@link org.apache.dubbo.maven.plugin.aot.AbstractDependencyFilterMojo} 的约定。
+ * 主要处理入口为 {@code execute}。
+ *
  * Abstract base class for AOT processing MOJOs.
  */
 public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
@@ -69,6 +73,8 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
     private boolean skip;
 
     /**
+     * {@code systemPropertyVariables}的索引，映射类型为 {@code Map<String, String>}。
+     *
      * List of JVM system properties to pass to the AOT process.
      */
     @Parameter
@@ -89,6 +95,9 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
     @Parameter(property = "dubbo.aot.compilerArguments")
     private String compilerArguments;
 
+    /**
+     * 内部调用 {@link #executeAot}。
+     */
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
         if (this.skip) {
@@ -104,6 +113,13 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
 
     protected abstract void executeAot() throws Exception;
 
+    /**
+     * 相关处理委托给 {@code CommandLineBuilder.forMainClass}。
+     *
+     * @param classPath 类路径
+     * @param processorClassName 处理器类名称
+     * @param arguments 实参数组
+     */
     protected void generateAotAssets(URL[] classPath, String processorClassName, String... arguments) throws Exception {
         List<String> command = CommandLineBuilder.forMainClass(processorClassName)
             .withSystemProperties(this.systemPropertyVariables)
@@ -117,6 +133,12 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
         processExecutor.run(this.project.getBasedir(), command, Collections.emptyMap());
     }
 
+    /**
+     * {@code sourceFiles.isEmpty()} 成立时直接结束处理。通过 {@code options} 追加条目。
+     *
+     * @param classPath 类路径
+     * @param outputDirectory 输出调用目录
+     */
     protected final void compileSourceFiles(URL[] classPath, File sourcesDirectory, File outputDirectory)
         throws Exception {
         List<File> sourceFiles;
@@ -156,6 +178,11 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
         }
     }
 
+    /**
+     * 读取类路径。相关处理委托给 {@code urls.addAll}。
+     *
+     * @return 类路径
+     */
     protected final List<URL> getClassPath(File[] directories, ArtifactsFilter... artifactFilters)
         throws MojoExecutionException {
         List<URL> urls = new ArrayList<>();
@@ -164,6 +191,9 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
         return urls;
     }
 
+    /**
+     * {@code !Files.exists(from)} 成立时直接结束处理。相关处理委托给 {@code Files.exists}。
+     */
     protected final void copyAll(Path from, Path to) throws IOException {
         if (!Files.exists(from)) {
             return;
@@ -182,12 +212,18 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
     }
 
     /**
+     * 预编译元数据中的 {@code Errors}。承接 {@code DiagnosticListener} 的约定。
+     *
      * {@link DiagnosticListener} used to collect errors.
      */
     protected static class Errors implements DiagnosticListener<JavaFileObject> {
 
+        /** 消息。 */
         private final StringBuilder message = new StringBuilder();
 
+        /**
+         * 相关处理委托给 {@code diagnostic.getKind}。
+         */
         @Override
         public void report(Diagnostic<? extends JavaFileObject> diagnostic) {
             if (diagnostic.getKind() == Diagnostic.Kind.ERROR) {
@@ -202,10 +238,18 @@ public abstract class AbstractAotMojo extends AbstractDependencyFilterMojo {
             }
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code this.message.length() > 0}。
+         *
+         * @return 条件是否成立
+         */
         boolean hasReportedErrors() {
             return this.message.length() > 0;
         }
 
+        /**
+         * 转换为字符串。结果取自 {@code this.message.toString()}。
+         */
         @Override
         public String toString() {
             return this.message.toString();

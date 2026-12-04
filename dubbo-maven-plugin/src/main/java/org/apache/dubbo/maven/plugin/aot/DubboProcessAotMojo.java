@@ -26,6 +26,11 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 
+/**
+ * 预编译元数据中的 {@code DubboProcessAotMojo}。
+ * 承接 {@link org.apache.dubbo.maven.plugin.aot.AbstractAotMojo} 的约定。
+ * 主要处理入口为 {@code executeAot}。
+ */
 @Mojo(
         name = "dubbo-process-aot",
         defaultPhase = LifecyclePhase.PREPARE_PACKAGE,
@@ -34,9 +39,12 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
         requiresDependencyCollection = ResolutionScope.COMPILE_PLUS_RUNTIME)
 public class DubboProcessAotMojo extends AbstractAotMojo {
 
+    /** 字符串常量，取值为 {@code "org.apache.dubbo.aot.generate.AotProcessor"}。 */
     private static final String AOT_PROCESSOR_CLASS_NAME = "org.apache.dubbo.aot.generate.AotProcessor";
 
     /**
+     * 在 {@link #executeAot} 中通过 {@code toPath} 访问的 {@code File}。
+     *
      * Directory containing the classes and resource files that should be packaged into
      * the archive.
      */
@@ -44,24 +52,32 @@ public class DubboProcessAotMojo extends AbstractAotMojo {
     private File classesDirectory;
 
     /**
+     * 在 {@link #getAotArguments} 中通过 {@code toString} 访问的 {@code File}。
+     *
      * Directory containing the generated sources.
      */
     @Parameter(defaultValue = "${project.build.directory}/dubbo-aot/main/sources", required = true)
     private File generatedSources;
 
     /**
+     * 在 {@link #executeAot} 中通过 {@code toPath} 访问的 {@code File}。
+     *
      * Directory containing the generated resources.
      */
     @Parameter(defaultValue = "${project.build.directory}/dubbo-aot/main/resources", required = true)
     private File generatedResources;
 
     /**
+     * 在 {@link #executeAot} 中通过 {@code toPath} 访问的 {@code File}。
+     *
      * Directory containing the generated classes.
      */
     @Parameter(defaultValue = "${project.build.directory}/dubbo-aot/main/classes", required = true)
     private File generatedClasses;
 
     /**
+     * 主入口类。
+     *
      * Name of the main class to use as the source for the AOT process. If not specified
      * the first compiled class found that contains a 'main' method will be used.
      */
@@ -69,11 +85,18 @@ public class DubboProcessAotMojo extends AbstractAotMojo {
     private String mainClass;
 
     /**
+     * 实参数组。
+     *
      * Application arguments that should be taken into account for AOT processing.
      */
     @Parameter
     private String[] arguments;
 
+    /**
+     * 其中读取类路径的步骤交给 {@link #getClassPath}。
+     *
+     * @see org.apache.dubbo.maven.plugin.aot.AbstractAotMojo#executeAot
+     */
     @Override
     protected void executeAot() throws Exception {
         URL[] classPath = getClassPath().toArray(new URL[0]);
@@ -83,6 +106,11 @@ public class DubboProcessAotMojo extends AbstractAotMojo {
         copyAll(this.generatedClasses.toPath(), this.classesDirectory.toPath());
     }
 
+    /**
+     * 通过 {@code aotArguments} 追加条目。
+     *
+     * @param applicationClass 应用类
+     */
     private String[] getAotArguments(String applicationClass) {
         List<String> aotArguments = new ArrayList<>();
         aotArguments.add(applicationClass != null ? applicationClass : "");
@@ -95,6 +123,11 @@ public class DubboProcessAotMojo extends AbstractAotMojo {
         return aotArguments.toArray(new String[0]);
     }
 
+    /**
+     * 读取类路径。
+     *
+     * @return 类路径
+     */
     private List<URL> getClassPath() throws Exception {
         File[] directories = new File[] {this.classesDirectory, this.generatedClasses};
         return getClassPath(directories, new ExcludeTestScopeArtifactFilter());

@@ -31,9 +31,18 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.loadbalance.RoundRobinLoadBalance} 的测试。
+ * 可从 {@code testRoundRobinLoadBalanceSelect} 查看测试输入和断言。
+ */
 @Disabled
 class RoundRobinLoadBalanceTest extends LoadBalanceBaseTest {
 
+    /**
+     * 相关处理委托给 {@code resultMap.values}。
+     *
+     * @param resultMap 结果映射表
+     */
     private void assertStrictWRRResult(int loop, Map<Invoker, InvokeResult> resultMap) {
         int invokeCount = 0;
         for (InvokeResult invokeResult : resultMap.values()) {
@@ -46,6 +55,9 @@ class RoundRobinLoadBalanceTest extends LoadBalanceBaseTest {
         Assertions.assertEquals(invokeCount, loop, "select failed!");
     }
 
+    /**
+     * 本用例执行 {@code invokers.size}。同时涉及 {@code counter.entrySet}。
+     */
     @Test
     void testRoundRobinLoadBalanceSelect() {
         int runs = 10000;
@@ -56,6 +68,9 @@ class RoundRobinLoadBalanceTest extends LoadBalanceBaseTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code thread.start}。同时涉及 {@code threads.add}。
+     */
     @Test
     void testSelectByWeight() {
         final Map<Invoker, InvokeResult> totalMap = new HashMap<Invoker, InvokeResult>();
@@ -99,6 +114,9 @@ class RoundRobinLoadBalanceTest extends LoadBalanceBaseTest {
         assertStrictWRRResult(runs * threadNum, totalMap);
     }
 
+    /**
+     * 本用例执行 {@code weightInvokers.remove}。同时涉及 {@code weightInvokers.add}。
+     */
     @Test
     void testNodeCacheShouldNotRecycle() {
         int loop = 10000;
@@ -128,6 +146,10 @@ class RoundRobinLoadBalanceTest extends LoadBalanceBaseTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code weightInvokers.remove}。
+     * 同时涉及 {@code RoundRobinLoadBalance.class.getDeclaredField}。
+     */
     @Test
     void testNodeCacheShouldRecycle() {
         {

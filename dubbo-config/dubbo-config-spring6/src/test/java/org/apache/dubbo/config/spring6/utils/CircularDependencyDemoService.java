@@ -16,6 +16,13 @@
  */
 package org.apache.dubbo.config.spring6.utils;
 
+/**
+ * 供Spring 容器中的服务配置测试使用的 {@code CircularDependencyDemoService}。
+ * 可从 {@code sayHello} 访问这个对象。
+ */
 public interface CircularDependencyDemoService {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String sayHello(DemoA a);
 }

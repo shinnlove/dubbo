@@ -37,7 +37,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.call.ClientCall} 的测试。
+ * 可从 {@code streamCompletionReleasesLifecycleResourcesOnceBeforeTheObserver} 查看测试输入和断言。
+ */
 class ClientCallTest {
+    /**
+     * 验证 {@code lifecycle.getCancellationCause()} 为空。
+     */
     @Test
     void streamCompletionReleasesLifecycleResourcesOnceBeforeTheObserver() {
         CancellationContext lifecycle = new CancellationContext();
@@ -57,6 +64,9 @@ class ClientCallTest {
         assertNull(lifecycle.getCancellationCause());
     }
 
+    /**
+     * 本用例执行 {@code TriRpcStatus.fromCode}。同时涉及 {@code call.onComplete}。
+     */
     @Test
     void nonOkStreamStatusIsVisibleToLifecycleAccountingBeforeObserverDelivery() {
         CancellationContext lifecycle = new CancellationContext();
@@ -76,6 +86,9 @@ class ClientCallTest {
         verify(stream, never()).cancelByLocal(any());
     }
 
+    /**
+     * 本例涉及 {@code lifecycle.getCancellationCause}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void lifecycleCancellationClosesTheTransportEvenWhenRequestedBeforeStart() {
         for (boolean before : new boolean[] {true, false}) {
@@ -91,6 +104,13 @@ class ClientCallTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code framework.getActivateExtensions}。
+     *
+     * @param context 上下文
+     * @param listener 监听器
+     * @param stream 流
+     */
     private static TripleClientCall lifecycleCall(
             CancellationContext context, ClientCall.Listener listener, ClientStream stream) {
         FrameworkModel framework = mock(FrameworkModel.class);
@@ -105,6 +125,9 @@ class ClientCallTest {
         return call;
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void localCancellationBeforeStartClosesTheLaterAllocatedStream() {
         FrameworkModel framework = mock(FrameworkModel.class);
@@ -126,6 +149,9 @@ class ClientCallTest {
         assertThrows(IllegalStateException.class, () -> call.sendMessage("late"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void cancellationBeforeFirstRequestHeaderClosesAllocatedStream() {
         FrameworkModel framework = mock(FrameworkModel.class);
@@ -141,6 +167,9 @@ class ClientCallTest {
         assertThrows(IllegalStateException.class, () -> call.sendMessage("late"));
     }
 
+    /**
+     * 本用例执行 {@code call.start}。同时涉及 {@code connection.getUrl}。
+     */
     @Test
     void nativeCallsRetainTheConnectionAfterTheLastInvokerRetires() {
         for (boolean cancel : new boolean[] {false, true}) {
@@ -174,6 +203,9 @@ class ClientCallTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code call.start}。同时涉及 {@code connection.getUrl}。
+     */
     @Test
     void ordinaryCallsDoNotRetainConnections() {
         AbstractConnectionClient connection =
@@ -195,6 +227,9 @@ class ClientCallTest {
         verify(connection).destroy();
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void failedNativeStreamAllocationReleasesOnlyItsOwnConnectionReference() {
         AbstractConnectionClient connection =

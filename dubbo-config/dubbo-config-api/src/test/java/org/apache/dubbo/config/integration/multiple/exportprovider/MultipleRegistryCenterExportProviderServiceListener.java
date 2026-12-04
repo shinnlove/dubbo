@@ -20,12 +20,18 @@ import org.apache.dubbo.config.ServiceListener;
 import org.apache.dubbo.config.integration.AbstractRegistryCenterServiceListener;
 
 /**
+ * 测试使用的 {@code MultipleRegistryCenterExportProviderServiceListener}，以 {@link org.apache.dubbo.config.integration.AbstractRegistryCenterServiceListener} 作为协作契约。
+ *
  * This implementation of {@link ServiceListener} is to record exported services with injvm protocol in single registry center.
  */
 public class MultipleRegistryCenterExportProviderServiceListener extends AbstractRegistryCenterServiceListener {
 
     /**
+     * 读取接口。
+     *
      * {@inheritDoc}
+     *
+     * @return 接口
      */
     @Override
     protected Class<?> getInterface() {

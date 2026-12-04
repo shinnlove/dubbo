@@ -39,7 +39,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.qos.server.handler.ForeignHostPermitHandler} 的测试。
+ * 可从 {@code shouldShowIpNotPermittedMsg_GivenAcceptForeignIpFalseAndEmptyWhiteList} 查看测试输入和断言。
+ */
 class ForeignHostPermitHandlerTest {
+    /**
+     * 本用例执行 {@code captor.getValue}。同时涉及 {@code context.channel}。
+     */
     @Test
     void shouldShowIpNotPermittedMsg_GivenAcceptForeignIpFalseAndEmptyWhiteList() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -65,6 +72,9 @@ class ForeignHostPermitHandlerTest {
         verify(future).addListener(ChannelFutureListener.CLOSE);
     }
 
+    /**
+     * 本用例执行 {@code captor.getValue}。同时涉及 {@code context.channel}。
+     */
     @Test
     void shouldShowIpNotPermittedMsg_GivenAcceptForeignIpFalseAndNotMatchWhiteList() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -92,6 +102,9 @@ class ForeignHostPermitHandlerTest {
         verify(future).addListener(ChannelFutureListener.CLOSE);
     }
 
+    /**
+     * 本用例执行 {@code handler.handlerAdded}。同时涉及 {@code context.channel}。
+     */
     @Test
     void shouldNotShowIpNotPermittedMsg_GivenAcceptForeignIpFalseAndMatchWhiteList() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -111,6 +124,9 @@ class ForeignHostPermitHandlerTest {
         verify(context, never()).writeAndFlush(any());
     }
 
+    /**
+     * 本用例执行 {@code handler.handlerAdded}。同时涉及 {@code context.channel}。
+     */
     @Test
     void shouldNotShowIpNotPermittedMsg_GivenAcceptForeignIpFalseAndMatchWhiteListRange() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -130,6 +146,9 @@ class ForeignHostPermitHandlerTest {
         verify(context, never()).writeAndFlush(any());
     }
 
+    /**
+     * 本用例执行 {@code handler.handlerAdded}。同时涉及 {@code context.channel}。
+     */
     @Test
     void shouldNotShowIpNotPermittedMsg_GivenAcceptForeignIpFalseAndNotMatchWhiteListAndPermissionConfig()
             throws Exception {

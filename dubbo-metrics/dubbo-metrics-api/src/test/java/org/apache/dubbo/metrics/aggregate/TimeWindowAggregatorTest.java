@@ -21,7 +21,14 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metrics.aggregate.TimeWindowAggregator} 的测试。
+ * 可从 {@code testTimeWindowAggregator} 查看测试输入和断言。
+ */
 public class TimeWindowAggregatorTest {
+    /**
+     * 核对 {@code entry3.getMin()} 的结果，预期为 {@code 12}。
+     */
     @Test
     public void testTimeWindowAggregator() {
         TimeWindowAggregator aggregator = new TimeWindowAggregator(5, 5);

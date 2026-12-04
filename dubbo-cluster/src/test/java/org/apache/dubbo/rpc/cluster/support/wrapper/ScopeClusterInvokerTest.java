@@ -55,22 +55,36 @@ import static org.apache.dubbo.rpc.cluster.Constants.PEER_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.REFER_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.SCOPE_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.wrapper.ScopeClusterInvoker} 的测试。
+ * 可从 {@code testScopeNull_RemoteInvoke} 查看测试输入和断言。
+ */
 class ScopeClusterInvokerTest {
 
+    /** 测试使用的候选调用器集合。 */
     private final List<Invoker<DemoService>> invokers = new ArrayList<>();
 
+    /** 测试使用的协议。 */
     private final Protocol protocol =
             ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
+
+    /** 测试使用的代理对象。 */
     private final ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
 
     private final List<Exporter<?>> exporters = new ArrayList<>();
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     void beforeMonth() {
         ApplicationModel.defaultModel().getBeanFactory().registerBean(MetricsDispatcher.class);
     }
 
+    /**
+     * 用例结束后调用 {@code exporter.unexport}，完成测试清理。
+     */
     @AfterEach
     void after() throws Exception {
         for (Exporter<?> exporter : exporters) {
@@ -86,6 +100,9 @@ class ScopeClusterInvokerTest {
         invokers.clear();
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething1"}。
+     */
     @Test
     void testScopeNull_RemoteInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -102,6 +119,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething1", ret.getValue());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething2"}。
+     */
     @Test
     void testScopeNull_LocalInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -125,6 +145,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething2", ret.getValue());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething3"}。
+     */
     @Test
     void testScopeRemoteInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -149,6 +172,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething3", ret.getValue());
     }
 
+    /**
+     * 核对 {@code ret2.getValue()} 的结果，预期为 {@code "doSomething4"}。
+     */
     @Test
     void testScopeLocalInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -181,6 +207,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething4", ret2.getValue());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething5"}。
+     */
     @Test
     void testInjvmRefer() {
         URL url = new URL(LOCAL_PROTOCOL, LOCALHOST_VALUE, 0, DemoService.class.getName());
@@ -204,6 +233,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething5", ret.getValue());
     }
 
+    /**
+     * 验证 {@code ((AtomicBoolean) isExported.get(cluster)).get()} 为假。
+     */
     @Test
     void testListenUnExport() throws NoSuchFieldException, IllegalAccessException {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -232,6 +264,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertFalse(((AtomicBoolean) isExported.get(cluster)).get());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething6"}。
+     */
     @Test
     void testPeerInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -252,6 +287,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething6", ret.getValue());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething7"}。
+     */
     @Test
     void testInjvmUrlInvoke() {
         URL url = URL.valueOf("injvm://1.2.3.4/" + DemoService.class.getName());
@@ -269,6 +307,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething7", ret.getValue());
     }
 
+    /**
+     * 核对 {@code ret3.getValue()} 的结果，预期为 {@code "doSomething8"}。
+     */
     @Test
     void testDynamicInvoke() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -313,6 +354,9 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething8", ret3.getValue());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "doSomething8"}。
+     */
     @Test
     void testBroadcast() {
         URL url = URL.valueOf("remote://1.2.3.4/" + DemoService.class.getName());
@@ -330,6 +374,12 @@ class ScopeClusterInvokerTest {
         Assertions.assertEquals("doSomething8", ret.getValue());
     }
 
+    /**
+     * 读取集群调用器。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 集群调用器
+     */
     private Invoker<DemoService> getClusterInvoker(URL url) {
         final URL durl = url.addParameter("proxy", "jdk");
         invokers.clear();
@@ -357,61 +407,115 @@ class ScopeClusterInvokerTest {
         return demoServiceScopeClusterInvoker;
     }
 
+    /**
+     * 供集群调用与容错测试使用的 {@code DemoService}。可从 {@code doSomething1} 访问这个对象。
+     */
     public static interface DemoService {
+        /**
+         * 测试服务的 {@code doSomething1} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething1();
 
+        /**
+         * 测试服务的 {@code doSomething2} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething2();
 
+        /**
+         * 测试服务的 {@code doSomething3} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething3();
 
+        /**
+         * 测试服务的 {@code doSomething4} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething4();
 
+        /**
+         * 测试服务的 {@code doSomething5} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething5();
 
+        /**
+         * 测试服务的 {@code doSomething6} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething6();
 
+        /**
+         * 测试服务的 {@code doSomething7} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething7();
 
+        /**
+         * 测试服务的 {@code doSomething8} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String doSomething8();
     }
 
+    /**
+     * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.cluster.support.wrapper.ScopeClusterInvokerTest.DemoService} 作为协作契约。
+     */
     public static class DemoServiceImpl implements DemoService {
 
+        /**
+         * 该实现固定返回 {@code "doSomething1"}。
+         */
         @Override
         public String doSomething1() {
             return "doSomething1";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething2"}。
+         */
         @Override
         public String doSomething2() {
             return "doSomething2";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething3"}。
+         */
         @Override
         public String doSomething3() {
             return "doSomething3";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething4"}。
+         */
         @Override
         public String doSomething4() {
             return "doSomething4";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething5"}。
+         */
         @Override
         public String doSomething5() {
             return "doSomething5";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething6"}。
+         */
         @Override
         public String doSomething6() {
             return "doSomething6";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething7"}。
+         */
         @Override
         public String doSomething7() {
             return "doSomething7";
         }
 
+        /**
+         * 该实现固定返回 {@code "doSomething8"}。
+         */
         @Override
         public String doSomething8() {
             return "doSomething8";

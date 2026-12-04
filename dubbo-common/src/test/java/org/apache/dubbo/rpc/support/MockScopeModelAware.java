@@ -23,48 +23,98 @@ import org.apache.dubbo.rpc.model.ScopeModel;
 import org.apache.dubbo.rpc.model.ScopeModelAccessor;
 import org.apache.dubbo.rpc.model.ScopeModelAware;
 
+/**
+ * 测试使用的 {@code MockScopeModelAware}，以 {@link org.apache.dubbo.rpc.model.ScopeModelAware} 作为协作契约。
+ */
 public class MockScopeModelAware implements ScopeModelAware, ScopeModelAccessor {
 
+    /** 由 {@link #setScopeModel} 更新，{@link #getScopeModel} 读取。 */
     private ScopeModel scopeModel;
+
+    /** 由 {@link #setFrameworkModel} 更新，{@link #getFrameworkModel} 读取。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setApplicationModel} 更新，{@link #getApplicationModel} 读取。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setModuleModel} 更新，{@link #getModuleModel} 读取。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 读取当前作用域模型。
+     *
+     * @return 当前作用域模型
+     */
     @Override
     public ScopeModel getScopeModel() {
         return scopeModel;
     }
 
+    /**
+     * 读取框架作用域模型。
+     *
+     * @return 框架作用域模型
+     */
     @Override
     public FrameworkModel getFrameworkModel() {
         return frameworkModel;
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     @Override
     public ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 读取模块作用域模型。
+     *
+     * @return 模块作用域模型
+     */
     @Override
     public ModuleModel getModuleModel() {
         return moduleModel;
     }
 
+    /**
+     * 设置当前作用域模型。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     @Override
     public void setScopeModel(ScopeModel scopeModel) {
         this.scopeModel = scopeModel;
     }
 
+    /**
+     * 设置框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 设置应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 设置模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     @Override
     public void setModuleModel(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;

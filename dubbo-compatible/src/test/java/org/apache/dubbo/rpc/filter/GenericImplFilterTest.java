@@ -35,11 +35,19 @@ import org.mockito.Mockito;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.GenericImplFilter} 的测试。
+ * 可从 {@code testInvokeWithException} 查看测试输入和断言。
+ */
 class GenericImplFilterTest {
 
+    /** 测试中创建并持有的 {@code GenericImplFilter} 实例。 */
     private GenericImplFilter genericImplFilter =
             new GenericImplFilter(ApplicationModel.defaultModel().getDefaultModule());
 
+    /**
+     * 核对 {@code result.getException().getClass()} 的结果，预期为 {@code RuntimeException.class}。
+     */
     @Test
     void testInvokeWithException() throws Exception {
 

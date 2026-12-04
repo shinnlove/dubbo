@@ -26,11 +26,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.ValueConstants;
 
+/**
+ * Spring 风格的 REST 接口适配中的 {@code Helper}。可从 {@code isRequired} 查看具体处理。
+ */
 final class Helper {
 
     public static boolean IS_SPRING_6;
 
+    /** 由 {@link #getStatusCode} 执行调用的方法。 */
     private static Method getStatusCode;
+
+    /** 值。 */
     private static Method value;
 
     private Helper() {}
@@ -43,22 +49,49 @@ final class Helper {
         }
     }
 
+    /**
+     * 判断必填条件是否成立。判定条件为 {@code annotation.getBoolean("required")}。
+     *
+     * @param annotation 注解
+     * @return 条件是否成立
+     */
     public static boolean isRequired(AnnotationMeta<Annotation> annotation) {
         return annotation.getBoolean("required");
     }
 
+    /**
+     * 结果取自 {@code defaultValue(annotation, "defaultValue")}。
+     *
+     * @param annotation 注解
+     */
     public static String defaultValue(AnnotationMeta<Annotation> annotation) {
         return defaultValue(annotation, "defaultValue");
     }
 
+    /**
+     * 结果取自 {@code defaultValue(annotation.getString(name))}。
+     *
+     * @param annotation 注解
+     * @param name 名称
+     */
     public static String defaultValue(AnnotationMeta<Annotation> annotation, String name) {
         return defaultValue(annotation.getString(name));
     }
 
+    /**
+     * 返回路径中使用 {@code ValueConstants.DEFAULT_NONE.equals(value) ? null : value} 作为结果。
+     *
+     * @param value 值
+     */
     public static String defaultValue(String value) {
         return ValueConstants.DEFAULT_NONE.equals(value) ? null : value;
     }
 
+    /**
+     * 读取状态代码。通过 {@code value} 委托执行调用。
+     *
+     * @return 状态代码
+     */
     public static int getStatusCode(ResponseEntity<?> entity) {
         if (IS_SPRING_6) {
             try {

@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.tracing.utils.PropagationType} 的测试。
+ * 可从 {@code forValue} 查看测试输入和断言。
+ */
 class PropagationTypeTest {
 
+    /**
+     * 验证 {@code propagationType3} 为空。
+     */
     @Test
     void forValue() {
         PropagationType propagationType1 = PropagationType.forValue("W3C");

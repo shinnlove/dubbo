@@ -37,6 +37,10 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.OBJECT_MAPPER
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SECURITY_CONTEXT_HOLDER_CLASS_NAME;
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE_CLASS_NAME;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code authenticationResolver} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责Spring Security 集成。
+ */
 @Activate(
         group = CommonConstants.PROVIDER,
         order = -10000,
@@ -49,12 +53,25 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE
         })
 public class ContextHolderAuthenticationResolverFilter implements Filter {
 
+    /** 映射器。 */
     private final ObjectMapperCodec mapper;
 
+    /**
+     * 使用应用作用域模型 创建 {@code ContextHolderAuthenticationResolverFilter}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ContextHolderAuthenticationResolverFilter(ApplicationModel applicationModel) {
         this.mapper = applicationModel.getBeanFactory().getBean(ObjectMapperCodec.class);
     }
 
+    /**
+     * 内部调用 {@link #getSecurityContext}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         if (this.mapper != null) {
@@ -70,6 +87,12 @@ public class ContextHolderAuthenticationResolverFilter implements Filter {
         }
     }
 
+    /**
+     * {@code StringUtils.isBlank(authenticationJSON)} 成立时直接结束处理。
+     * 相关处理委托给 {@code invocation.getAttachment}。
+     *
+     * @param invocation 本次调用描述
+     */
     private void getSecurityContext(Invocation invocation) {
         String authenticationJSON = invocation.getAttachment(SecurityNames.SECURITY_AUTHENTICATION_CONTEXT_KEY);
 

@@ -22,6 +22,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * Dubbo 公共组件使用的注解。可通过 {@code value} 指定相应的元数据。
+ *
  * Indicating unstable API, may get removed or changed in future releases.
  */
 @Retention(RetentionPolicy.CLASS)
@@ -34,5 +36,8 @@ import java.lang.annotation.Target;
     ElementType.TYPE
 })
 public @interface Experimental {
+    /**
+     * 实现 {@code value} 时返回 {@code String} 类型的结果。
+     */
     String value();
 }

@@ -82,8 +82,17 @@ import com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.handler.codec.Byte
 import com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.handler.codec.http2.Http2ConnectionHandler;
 import com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.ReferenceCountUtil;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code nacos} 登记到 {@link org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar}。
+ * 所在模块负责Nacos 注册与订阅。
+ */
 public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDescriberRegistrar {
 
+    /**
+     * 内部调用 {@code buildTypeDescriberWithDeclared}。
+     *
+     * @see org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar#getTypeDescribers
+     */
     @Override
     public List<TypeDescriber> getTypeDescribers() {
         List<TypeDescriber> typeDescribers = new ArrayList<>();
@@ -182,6 +191,9 @@ public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDesc
         return typeDescribers;
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithDeclared(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_METHODS);
@@ -191,6 +203,9 @@ public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDesc
                 cl.getName(), null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithFields(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.DECLARED_FIELDS);
@@ -198,6 +213,9 @@ public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDesc
                 cl.getName(), null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithMethods(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_METHODS);
@@ -206,11 +224,19 @@ public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDesc
                 cl.getName(), null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 新建并返回 {@code TypeDescriber}。
+     */
     private TypeDescriber buildTypeDescriberWithDefault(Class<?> cl) {
         return new TypeDescriber(
                 cl.getName(), null, new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>());
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     *
+     * @param className 类名
+     */
     private TypeDescriber buildTypeDescriberWithDeclared(String className) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_METHODS);
@@ -219,12 +245,22 @@ public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDesc
         return new TypeDescriber(className, null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     *
+     * @param className 类名
+     */
     private TypeDescriber buildTypeDescriberWithFields(String className) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.DECLARED_FIELDS);
         return new TypeDescriber(className, null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     *
+     * @param className 类名
+     */
     private TypeDescriber buildTypeDescriberWithMethods(String className) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_METHODS);
@@ -232,6 +268,11 @@ public class NacosReflectionTypeDescriberRegistrar implements ReflectionTypeDesc
         return new TypeDescriber(className, null, new HashSet<>(), new HashSet<>(), new HashSet<>(), memberCategories);
     }
 
+    /**
+     * 新建并返回 {@code TypeDescriber}。
+     *
+     * @param className 类名
+     */
     private TypeDescriber buildTypeDescriberWithDefault(String className) {
         return new TypeDescriber(className, null, new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>());
     }

@@ -26,7 +26,16 @@ import org.apache.dubbo.rpc.service.EchoService;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metadata} 登记到 {@link org.apache.dubbo.aot.api.ProxyDescriberRegistrar}。
+ * 所在模块负责服务元数据。
+ */
 public class MetadataProxyDescriberRegistrar implements ProxyDescriberRegistrar {
+    /**
+     * 内部调用 {@link #buildJdkProxyDescriber}。
+     *
+     * @see org.apache.dubbo.aot.api.ProxyDescriberRegistrar#getJdkProxyDescribers
+     */
     @Override
     public List<JdkProxyDescriber> getJdkProxyDescribers() {
         List<JdkProxyDescriber> describers = new ArrayList<>();
@@ -35,6 +44,9 @@ public class MetadataProxyDescriberRegistrar implements ProxyDescriberRegistrar 
         return describers;
     }
 
+    /**
+     * 通过 {@code proxiedInterfaces} 追加条目。
+     */
     private JdkProxyDescriber buildJdkProxyDescriber(Class<?> cl) {
         List<String> proxiedInterfaces = new ArrayList<>();
         proxiedInterfaces.add(cl.getName());

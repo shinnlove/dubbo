@@ -30,7 +30,15 @@ import static java.lang.Thread.State.BLOCKED;
 import static java.lang.Thread.State.TIMED_WAITING;
 import static java.lang.Thread.State.WAITING;
 
+/**
+ * 框架公共工具中的 {@code JVMUtil}。可从 {@code jstack} 查看具体处理。
+ */
 public class JVMUtil {
+    /**
+     * 内部调用 {@link #getThreadDumpString}。
+     *
+     * @param stream 流
+     */
     public static void jstack(OutputStream stream) throws Exception {
         ThreadMXBean threadMxBean = ManagementFactory.getThreadMXBean();
         boolean lockedSynchronizers = false;
@@ -44,6 +52,11 @@ public class JVMUtil {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code threadInfo.getThreadName}。
+     *
+     * @param threadInfo 线程信息
+     */
     private static String getThreadDumpString(ThreadInfo threadInfo) {
         StringBuilder sb = new StringBuilder("\"" + threadInfo.getThreadName() + "\"" + " Id="
                 + threadInfo.getThreadId() + " " + threadInfo.getThreadState());

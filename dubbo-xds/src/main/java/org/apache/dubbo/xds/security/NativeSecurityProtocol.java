@@ -41,29 +41,60 @@ import static org.apache.dubbo.common.constants.CommonConstants.ANYHOST_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.ANYHOST_VALUE;
 import static org.apache.dubbo.rpc.cluster.Constants.EXPORT_KEY;
 
-/** Initializes native inbound policy before any metadata/business socket can be exported. */
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds-security} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责xDS 配置与流量管理。
+ *
+ * Initializes native inbound policy before any metadata/business socket can be exported.
+ */
 @Wrapper(
         matches = {"tri", "dubbo", "registry", "service-discovery-registry"},
         order = 1000)
 public final class NativeSecurityProtocol implements Protocol {
+    /** 委托对象。 */
     private final Protocol delegate;
+
+    /** 由 {@link #destroy} 清空的{@code Set<OwnedExporter<?>>}。 */
     private final Set<OwnedExporter<?>> exporters = ConcurrentHashMap.newKeySet();
+
+    /** 由 {@link #destroy} 清空的{@code Set<Integer>}。 */
     private final Set<Integer> ports = ConcurrentHashMap.newKeySet();
 
+    /**
+     * 构造时保存委托对象。
+     *
+     * @param delegate 委托对象
+     */
     public NativeSecurityProtocol(Protocol delegate) {
         this.delegate = delegate;
     }
 
+    /**
+     * 读取默认端口。结果取自 {@code delegate.getDefaultPort()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return delegate.getDefaultPort();
     }
 
+    /**
+     * 结果取自 {@code delegate.getServers()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getServers
+     */
     @Override
     public List<ProtocolServer> getServers() {
         return delegate.getServers();
     }
 
+    /**
+     * 通过 {@code sources} 追加条目。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) {
         URL origin = invoker.getUrl();
@@ -141,6 +172,13 @@ public final class NativeSecurityProtocol implements Protocol {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code delegate.refer}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.Protocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) {
         Invoker<T> invoker = delegate.refer(type, NativeTlsAdapter.decorate(url));
@@ -150,6 +188,11 @@ public final class NativeSecurityProtocol implements Protocol {
                 : invoker;
     }
 
+    /**
+     * 执行期间释放 {@code delegate}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#destroy
+     */
     @Override
     public void destroy() {
         try {
@@ -162,31 +205,65 @@ public final class NativeSecurityProtocol implements Protocol {
         }
     }
 
+    /**
+     * xDS 配置与流量管理中的 {@code OwnedExporter}。
+     * 承接 {@link org.apache.dubbo.rpc.Exporter} 的约定。
+     */
     private final class OwnedExporter<T> implements Exporter<T> {
+        /** 委托对象。 */
         final Exporter<T> delegate;
+
+        /** 由 {@link #unexport} 关闭的{@code ServerLease}。 */
         final ServerLease lease;
+
+        /** 关闭标志。 */
         final AtomicBoolean closed = new AtomicBoolean();
 
+        /**
+         * 构造时保存委托对象、{@code lease}。
+         *
+         * @param delegate 委托对象
+         */
         OwnedExporter(Exporter<T> delegate, ServerLease lease) {
             this.delegate = delegate;
             this.lease = lease;
         }
 
+        /**
+         * 读取调用器。结果取自 {@code delegate.getInvoker()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#getInvoker
+         */
         @Override
         public Invoker<T> getInvoker() {
             return delegate.getInvoker();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code delegate.register()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#register
+         */
         @Override
         public void register() {
             delegate.register();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code delegate.unregister()}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#unregister
+         */
         @Override
         public void unregister() {
             delegate.unregister();
         }
 
+        /**
+         * 执行期间关闭 {@code lease}。
+         *
+         * @see org.apache.dubbo.rpc.Exporter#unexport
+         */
         @Override
         public void unexport() {
             if (closed.compareAndSet(false, true)) {
@@ -199,6 +276,9 @@ public final class NativeSecurityProtocol implements Protocol {
             }
         }
 
+        /**
+         * 执行期间关闭 {@code lease}。
+         */
         void release() {
             if (closed.compareAndSet(false, true)) {
                 lease.close();

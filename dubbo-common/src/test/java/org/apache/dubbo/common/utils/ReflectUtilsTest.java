@@ -44,7 +44,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.common.utils.ReflectUtils} 的测试。
+ * 可从 {@code testIsPrimitives} 查看测试输入和断言。
+ */
 class ReflectUtilsTest {
+    /**
+     * 验证 {@code ReflectUtils.isPrimitive(Map[].class)} 为假。
+     */
     @Test
     void testIsPrimitives() {
         assertTrue(ReflectUtils.isPrimitives(boolean[].class));
@@ -52,6 +59,9 @@ class ReflectUtilsTest {
         assertFalse(ReflectUtils.isPrimitive(Map[].class));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.isPrimitive(Map.class)} 为假。
+     */
     @Test
     void testIsPrimitive() {
         assertTrue(ReflectUtils.isPrimitive(boolean.class));
@@ -63,6 +73,9 @@ class ReflectUtilsTest {
         assertFalse(ReflectUtils.isPrimitive(Map.class));
     }
 
+    /**
+     * 本用例执行 {@code ReflectUtils.getBoxedClass}。
+     */
     @Test
     void testGetBoxedClass() {
         assertThat(ReflectUtils.getBoxedClass(int.class), sameInstance(Integer.class));
@@ -76,6 +89,9 @@ class ReflectUtilsTest {
         assertThat(ReflectUtils.getBoxedClass(String.class), sameInstance(String.class));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.isCompatible(List.class, new ArrayList<String>())} 为真。
+     */
     @Test
     void testIsCompatible() {
         assertTrue(ReflectUtils.isCompatible(short.class, (short) 1));
@@ -85,6 +101,9 @@ class ReflectUtilsTest {
         assertTrue(ReflectUtils.isCompatible(List.class, new ArrayList<String>()));
     }
 
+    /**
+     * 本用例执行 {@code ReflectUtils.isCompatible}。
+     */
     @Test
     void testIsCompatibleWithArray() {
         assertFalse(ReflectUtils.isCompatible(new Class[] {short.class, int.class}, new Object[] {(short) 1}));
@@ -92,6 +111,9 @@ class ReflectUtilsTest {
         assertTrue(ReflectUtils.isCompatible(new Class[] {double.class}, new Object[] {1.2}));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.getCodeBase(ReflectUtils.class)} 有值。
+     */
     @Test
     void testGetCodeBase() {
         assertNull(ReflectUtils.getCodeBase(null));
@@ -99,6 +121,9 @@ class ReflectUtilsTest {
         assertNotNull(ReflectUtils.getCodeBase(ReflectUtils.class));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.getName(Object[][].class)} 的结果，预期为 {@code "java.lang.Object[][]"}。
+     */
     @Test
     void testGetName() {
         // getName
@@ -107,6 +132,9 @@ class ReflectUtilsTest {
         assertEquals("java.lang.Object[][]", ReflectUtils.getName(Object[][].class));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.getDesc(Object[][].class)} 的结果，预期为 {@code "[[Ljava/lang/Object;"}。
+     */
     @Test
     void testGetDesc() {
         // getDesc
@@ -115,6 +143,9 @@ class ReflectUtilsTest {
         assertEquals("[[Ljava/lang/Object;", ReflectUtils.getDesc(Object[][].class));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.name2desc(ReflectUtils.getName(Object[][].class))} 的结果，预期为 {@code "[[Ljava/lang/Object;"}。
+     */
     @Test
     void testName2desc() {
         // name2desc
@@ -123,6 +154,9 @@ class ReflectUtilsTest {
         assertEquals("[[Ljava/lang/Object;", ReflectUtils.name2desc(ReflectUtils.getName(Object[][].class)));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.desc2name(ReflectUtils.getDesc(Object[][].class))} 的结果，预期为 {@code "java.lang.Object[][]"}。
+     */
     @Test
     void testDesc2name() {
         // desc2name
@@ -139,11 +173,17 @@ class ReflectUtilsTest {
         assertEquals("java.lang.Object[][]", ReflectUtils.desc2name(ReflectUtils.getDesc(Object[][].class)));
     }
 
+    /**
+     * 本用例执行 {@code ReflectUtils.getGenericClass}。
+     */
     @Test
     void testGetGenericClass() {
         assertThat(ReflectUtils.getGenericClass(Foo1.class), sameInstance(String.class));
     }
 
+    /**
+     * 本用例执行 {@code ReflectUtils.getGenericClass}。
+     */
     @Test
     void testGetGenericClassWithIndex() {
         assertThat(ReflectUtils.getGenericClass(Foo1.class, 0), sameInstance(String.class));
@@ -154,6 +194,10 @@ class ReflectUtilsTest {
         assertThat(ReflectUtils.getGenericClass(Foo3.class, 1), sameInstance(Foo2.class));
     }
 
+    /**
+     * 本用例执行 {@code Foo2.class.getDeclaredMethod}。
+     * 同时涉及 {@code ReflectUtils.getName}。
+     */
     @Test
     void testGetMethodName() throws Exception {
         assertThat(
@@ -161,18 +205,29 @@ class ReflectUtilsTest {
                 equalTo("java.util.List hello(int[])"));
     }
 
+    /**
+     * 本用例执行 {@code m.getParameterTypes}。
+     * 同时涉及 {@code Foo2.class.getDeclaredMethod}。
+     */
     @Test
     void testGetSignature() throws Exception {
         Method m = Foo2.class.getDeclaredMethod("hello", int[].class);
         assertThat(ReflectUtils.getSignature("greeting", m.getParameterTypes()), equalTo("greeting([I)"));
     }
 
+    /**
+     * 本用例执行 {@code ReflectUtils.getName}。
+     * 同时涉及 {@code Foo2.class.getConstructors}。
+     */
     @Test
     void testGetConstructorName() {
         Constructor c = Foo2.class.getConstructors()[0];
         assertThat(ReflectUtils.getName(c), equalTo("(java.util.List,int[])"));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.name2class(ReflectUtils.getName(ReflectUtilsTest[].class))} 的结果，预期为 {@code ReflectUtilsTest[].class}。
+     */
     @Test
     void testName2Class() throws Exception {
         assertEquals(boolean.class, ReflectUtils.name2class("boolean"));
@@ -181,6 +236,10 @@ class ReflectUtilsTest {
         assertEquals(ReflectUtilsTest[].class, ReflectUtils.name2class(ReflectUtils.getName(ReflectUtilsTest[].class)));
     }
 
+    /**
+     * 本用例执行 {@code Foo2.class.getDeclaredMethod}。
+     * 同时涉及 {@code ReflectUtils.getDesc}。
+     */
     @Test
     void testGetDescMethod() throws Exception {
         assertThat(
@@ -188,11 +247,19 @@ class ReflectUtilsTest {
                 equalTo("hello([I)Ljava/util/List;"));
     }
 
+    /**
+     * 本用例执行 {@code Foo2.class.getConstructors}。
+     * 同时涉及 {@code ReflectUtils.getDesc}。
+     */
     @Test
     void testGetDescConstructor() {
         assertThat(ReflectUtils.getDesc(Foo2.class.getConstructors()[0]), equalTo("(Ljava/util/List;[I)V"));
     }
 
+    /**
+     * 本用例执行 {@code Foo2.class.getDeclaredMethod}。
+     * 同时涉及 {@code ReflectUtils.getDescWithoutMethodName}。
+     */
     @Test
     void testGetDescWithoutMethodName() throws Exception {
         assertThat(
@@ -200,11 +267,17 @@ class ReflectUtilsTest {
                 equalTo("([I)Ljava/util/List;"));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.findMethodByMethodName(Foo.class, "hello")} 有值。
+     */
     @Test
     void testFindMethodByMethodName1() throws Exception {
         assertNotNull(ReflectUtils.findMethodByMethodName(Foo.class, "hello"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testFindMethodByMethodName2() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -212,17 +285,26 @@ class ReflectUtilsTest {
         });
     }
 
+    /**
+     * 验证 {@code constructor} 有值。
+     */
     @Test
     void testFindConstructor() throws Exception {
         Constructor constructor = ReflectUtils.findConstructor(Foo3.class, Foo2.class);
         assertNotNull(constructor);
     }
 
+    /**
+     * 验证 {@code ReflectUtils.isInstance(new Foo1(), Foo.class.getName())} 为真。
+     */
     @Test
     void testIsInstance() {
         assertTrue(ReflectUtils.isInstance(new Foo1(), Foo.class.getName()));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.isBeanPropertyReadMethod(method)} 为假。
+     */
     @Test
     void testIsBeanPropertyReadMethod() throws Exception {
         Method method = EmptyClass.class.getMethod("getProperty");
@@ -235,6 +317,9 @@ class ReflectUtilsTest {
         assertFalse(ReflectUtils.isBeanPropertyReadMethod(method));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.getPropertyNameFromBeanReadMethod(method)} 的结果，预期为 {@code "set"}。
+     */
     @Test
     void testGetPropertyNameFromBeanReadMethod() throws Exception {
         Method method = EmptyClass.class.getMethod("getProperty");
@@ -243,6 +328,9 @@ class ReflectUtilsTest {
         assertEquals("set", ReflectUtils.getPropertyNameFromBeanReadMethod(method));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.isBeanPropertyWriteMethod(method)} 为真。
+     */
     @Test
     void testIsBeanPropertyWriteMethod() throws Exception {
         Method method = EmptyClass.class.getMethod("setProperty", EmptyProperty.class);
@@ -251,12 +339,18 @@ class ReflectUtilsTest {
         assertTrue(ReflectUtils.isBeanPropertyWriteMethod(method));
     }
 
+    /**
+     * 核对 {@code ReflectUtils.getPropertyNameFromBeanWriteMethod(method)} 的结果，预期为 {@code "property"}。
+     */
     @Test
     void testGetPropertyNameFromBeanWriteMethod() throws Exception {
         Method method = EmptyClass.class.getMethod("setProperty", EmptyProperty.class);
         assertEquals("property", ReflectUtils.getPropertyNameFromBeanWriteMethod(method));
     }
 
+    /**
+     * 验证 {@code ReflectUtils.isPublicInstanceField(field)} 为假。
+     */
     @Test
     void testIsPublicInstanceField() throws Exception {
         Field field = EmptyClass.class.getDeclaredField("set");
@@ -265,6 +359,10 @@ class ReflectUtilsTest {
         assertFalse(ReflectUtils.isPublicInstanceField(field));
     }
 
+    /**
+     * 本用例执行 {@code f.isAccessible}。
+     * 同时涉及 {@code ReflectUtils.getBeanPropertyFields}。
+     */
     @Test
     void testGetBeanPropertyFields() {
         Map<String, Field> map = ReflectUtils.getBeanPropertyFields(EmptyClass.class);
@@ -278,6 +376,10 @@ class ReflectUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code m.isAccessible}。
+     * 同时涉及 {@code ReflectUtils.getBeanPropertyReadMethods}。
+     */
     @Test
     void testGetBeanPropertyReadMethods() {
         Map<String, Method> map = ReflectUtils.getBeanPropertyReadMethods(EmptyClass.class);
@@ -291,6 +393,9 @@ class ReflectUtilsTest {
         }
     }
 
+    /**
+     * 验证{@code ReflectUtils.desc2classArray(desc)} 与 {@code cs} 引用同一对象。
+     */
     @Test
     void testDesc2Class() throws Exception {
         assertEquals(void.class, ReflectUtils.desc2class("V"));
@@ -328,6 +433,9 @@ class ReflectUtilsTest {
         for (int i = 0; i < cs1.length; i++) assertEquals(cs1[i], cs2[i]);
     }
 
+    /**
+     * 核对 {@code parameterTypes[0]} 的结果，预期为 {@code int.class}。
+     */
     @Test
     void testFindMethodByMethodSignature() throws Exception {
         Method m = ReflectUtils.findMethodByMethodSignature(TestedClass.class, "method1", null);
@@ -338,6 +446,10 @@ class ReflectUtilsTest {
         assertEquals(int.class, parameterTypes[0]);
     }
 
+    /**
+     * 本用例执行 {@code m.getParameterTypes}。
+     * 同时涉及 {@code ReflectUtils.findMethodByMethodSignature}。
+     */
     @Test
     void testFindMethodByMethodSignature_override() throws Exception {
         {
@@ -360,6 +472,10 @@ class ReflectUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ReflectUtils.findMethodByMethodSignature}。
+     */
     @Test
     void testFindMethodByMethodSignatureOverrideMoreThan1() throws Exception {
         try {
@@ -370,6 +486,10 @@ class ReflectUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ReflectUtils.findMethodByMethodSignature}。
+     */
     @Test
     void testFindMethodByMethodSignatureNotFound() throws Exception {
         try {
@@ -381,6 +501,9 @@ class ReflectUtilsTest {
         }
     }
 
+    /**
+     * 验证 {@code object.getProperty()} 有值。
+     */
     @Test
     void testGetEmptyObject() {
         assertTrue(ReflectUtils.getEmptyObject(Collection.class) instanceof Collection);
@@ -404,11 +527,18 @@ class ReflectUtilsTest {
         assertNotNull(object.getProperty());
     }
 
+    /**
+     * 本用例执行 {@code ReflectUtils.class.getName}。
+     * 同时涉及 {@code ReflectUtils.forName}。
+     */
     @Test
     void testForName1() {
         assertThat(ReflectUtils.forName(ReflectUtils.class.getName()), sameInstance(ReflectUtils.class));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testForName2() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -416,6 +546,9 @@ class ReflectUtilsTest {
         });
     }
 
+    /**
+     * 核对 {@code types6[1].getTypeName()} 的结果，预期为 {@code "S"}。
+     */
     @Test
     void testGetReturnTypes() throws Exception {
         Class<TypeClass> clazz = TypeClass.class;
@@ -453,49 +586,120 @@ class ReflectUtilsTest {
 
     public interface TypeClass<T extends String, S> {
 
+        /**
+         * 测试服务的 {@code getFuture} 契约。调用方接收 {@code CompletableFuture<String>} 类型的结果。
+         *
+         * @return 异步结果
+         */
         CompletableFuture<String> getFuture();
 
+        /**
+         * 测试服务的 {@code getString} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @return 字符串
+         */
         String getString();
 
+        /**
+         * 测试服务的 {@code getT} 契约。调用方接收 {@code T} 类型的结果。
+         */
         T getT();
 
+        /**
+         * 测试服务的 {@code getS} 契约。调用方接收 {@code S} 类型的结果。
+         */
         S getS();
 
+        /**
+         * 测试服务的 {@code getListFuture} 契约。
+         * 调用方接收 {@code CompletableFuture<List<String>>} 类型的结果。
+         *
+         * @return 列表异步结果
+         */
         CompletableFuture<List<String>> getListFuture();
 
+        /**
+         * 测试服务的 {@code getGenericWithUpperFuture} 契约。
+         * 调用方接收 {@code CompletableFuture<T>} 类型的结果。
+         *
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<T> getGenericWithUpperFuture();
 
+        /**
+         * 测试服务的 {@code getGenericFuture} 契约。
+         * 调用方接收 {@code CompletableFuture<S>} 类型的结果。
+         *
+         * @return 泛化调用标记异步结果
+         */
         CompletableFuture<S> getGenericFuture();
     }
 
     public static class EmptyClass {
+        /** 由 {@link #setProperty} 更新，{@link #getProperty} 读取。 */
         private EmptyProperty property;
+
+        /** 由 {@link #setSet} 更新，{@link #isSet} 读取。 */
         public boolean set;
+
         public static String s;
         private transient int i;
 
+        /**
+         * 读取属性。
+         *
+         * @return 属性
+         */
         public EmptyProperty getProperty() {
             return property;
         }
 
+        /**
+         * 读取属性。
+         *
+         * @return 属性下标
+         */
         public EmptyProperty getPropertyIndex(int i) {
             return property;
         }
 
+        /**
+         * 读取属性集合。该实现固定返回 {@code null}。
+         *
+         * @return 属性集合
+         */
         public static EmptyProperty getProperties() {
             return null;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void isProperty() {}
 
+        /**
+         * 读取集合。
+         *
+         * @return 条件是否成立
+         */
         public boolean isSet() {
             return set;
         }
 
+        /**
+         * 设置属性。
+         *
+         * @param property 属性
+         */
         public void setProperty(EmptyProperty property) {
             this.property = property;
         }
 
+        /**
+         * 设置集合。
+         *
+         * @param set 集合
+         */
         public void setSet(boolean set) {
             this.set = set;
         }
@@ -504,40 +708,84 @@ class ReflectUtilsTest {
     public static class EmptyProperty {}
 
     static class TestedClass {
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void method1(int x) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void overrideMethod(int x) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void overrideMethod(Integer x) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void overrideMethod(String s) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void overrideMethod(String s1, String s2) {}
     }
 
     interface Foo<A, B> {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code A} 类型的结果。
+         */
         A hello(B b);
     }
 
+    /**
+     * 测试使用的 {@code Foo1}，以 {@link org.apache.dubbo.common.utils.ReflectUtilsTest.Foo} 作为协作契约。
+     */
     static class Foo1 implements Foo<String, Integer> {
+        /**
+         * 此实现固定返回 {@code null}。
+         */
         @Override
         public String hello(Integer integer) {
             return null;
         }
     }
 
+    /**
+     * 测试使用的 {@code Foo2}，以 {@link org.apache.dubbo.common.utils.ReflectUtilsTest.Foo} 作为协作契约。
+     */
     static class Foo2 implements Foo<List<String>, int[]> {
+        /**
+         * 使用列表、{@code ints} 创建 {@code Foo2}。
+         *
+         * @param list 列表
+         */
         public Foo2(List<String> list, int[] ints) {}
 
+        /**
+         * 此实现固定返回 {@code null}。
+         */
         @Override
         public List<String> hello(int[] ints) {
             return null;
         }
     }
 
+    /**
+     * 测试使用的 {@code Foo3}，以 {@link org.apache.dubbo.common.utils.ReflectUtilsTest.Foo} 作为协作契约。
+     */
     static class Foo3 implements Foo<Foo1, Foo2> {
+        /**
+         * 使用{@code foo} 创建 {@code Foo3}。
+         */
         public Foo3(Foo foo) {}
 
+        /**
+         * 此实现固定返回 {@code null}。
+         */
         @Override
         public Foo1 hello(Foo2 foo2) {
             return null;

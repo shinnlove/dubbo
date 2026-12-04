@@ -49,6 +49,10 @@ import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
 
 /**
+ * 消费者的候选地址路由中的 {@code ConditionStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ * 主要处理入口为 {@code parseRule}。
+ *
  * Condition Router directs traffics matching the 'when condition' to a particular address subset determined by the 'then condition'.
  * One typical condition rule is like below, with
  * 1. the 'when condition' on the left side of '=>' contains matching rule like 'method=sayHello' and 'method=sayHi'
@@ -70,16 +74,32 @@ import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
  * ...
  */
 public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
+    /** 字符串常量，取值为 {@code "condition"}。 */
     public static final String NAME = "condition";
 
+    /** 记录 ConditionStateRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractStateRouter.class);
+
     protected static final Pattern ROUTE_PATTERN = Pattern.compile("([&!=,]*)\\s*([^&!=,\\s]+)");
+
+    /** {@code whenCondition}的索引，映射类型为 {@code Map<String, ConditionMatcher>}。 */
     protected Map<String, ConditionMatcher> whenCondition;
+
+    /** {@code thenCondition}的索引，映射类型为 {@code Map<String, ConditionMatcher>}。 */
     protected Map<String, ConditionMatcher> thenCondition;
+
     protected List<ConditionMatcherFactory> matcherFactories;
 
+    /** 启用标志。 */
     private final boolean enabled;
 
+    /**
+     * 构造时保存启用标志。
+     *
+     * @param url 本次操作使用的 URL
+     * @param rule 规则
+     * @param enabled 启用标志
+     */
     public ConditionStateRouter(URL url, String rule, boolean force, boolean enabled) {
         super(url);
         this.setForce(force);
@@ -91,6 +111,11 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         }
     }
 
+    /**
+     * 使用URL 创建 {@code ConditionStateRouter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ConditionStateRouter(URL url) {
         super(url);
         this.setUrl(url);
@@ -103,6 +128,11 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         }
     }
 
+    /**
+     * 其中解析规则的步骤交给 {@link #parseRule}。
+     *
+     * @param rule 规则
+     */
     public void init(String rule) {
         try {
             if (rule == null || rule.trim().length() == 0) {
@@ -124,6 +154,11 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         }
     }
 
+    /**
+     * 解析规则。{@code StringUtils.isBlank(rule)} 成立时返回 {@code condition}。
+     *
+     * @param rule 规则
+     */
     private Map<String, ConditionMatcher> parseRule(String rule) throws ParseException {
         Map<String, ConditionMatcher> condition = new HashMap<>();
         if (StringUtils.isBlank(rule)) {
@@ -201,6 +236,11 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         return condition;
     }
 
+    /**
+     * 内部调用 {@link #matchWhen}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     protected BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -278,6 +318,11 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         return invokers;
     }
 
+    /**
+     * 判断运行时条件是否成立。判定条件为 {@code this.getUrl().getParameter(RUNTIME_KEY, false)}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#isRuntime
+     */
     @Override
     public boolean isRuntime() {
         // We always return true for previously defined Router, that is, old Router doesn't support cache anymore.
@@ -285,6 +330,12 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         return this.getUrl().getParameter(RUNTIME_KEY, false);
     }
 
+    /**
+     * 读取匹配器。相关处理委托给 {@code factory.shouldMatch}。
+     *
+     * @param key 键
+     * @return 匹配器
+     */
     private ConditionMatcher getMatcher(String key) {
         for (ConditionMatcherFactory factory : matcherFactories) {
             if (factory.shouldMatch(key)) {
@@ -297,6 +348,14 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
                 .createMatcher(key, moduleModel);
     }
 
+    /**
+     * {@code CollectionUtils.isEmptyMap(whenCondition)} 成立时返回 {@code true}。
+     * 内部调用 {@link #doMatch}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     boolean matchWhen(URL url, Invocation invocation) {
         if (CollectionUtils.isEmptyMap(whenCondition)) {
             return true;
@@ -305,6 +364,14 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         return doMatch(url, null, invocation, whenCondition, true);
     }
 
+    /**
+     * {@code CollectionUtils.isEmptyMap(thenCondition)} 成立时返回 {@code false}。
+     * 内部调用 {@link #doMatch}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param param 参数
+     * @return 条件是否成立
+     */
     private boolean matchThen(URL url, URL param) {
         if (CollectionUtils.isEmptyMap(thenCondition)) {
             return false;
@@ -313,6 +380,14 @@ public class ConditionStateRouter<T> extends AbstractStateRouter<T> {
         return doMatch(url, param, null, thenCondition, false);
     }
 
+    /**
+     * 相关处理委托给 {@code url.toOriginalMap}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param param 参数
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private boolean doMatch(
             URL url,
             URL param,

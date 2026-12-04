@@ -19,6 +19,9 @@ package org.apache.dubbo.remoting.event;
 import org.apache.dubbo.remoting.ChannelEvent;
 
 /**
+ * 远程通信中的 {@code ReadOnlyEvent}。
+ * 承接 {@link org.apache.dubbo.remoting.ChannelEvent} 的约定。
+ *
  * Read-only event for graceful shutdown.
  * <p>
  * This event indicates that the server is entering read-only mode and will not accept

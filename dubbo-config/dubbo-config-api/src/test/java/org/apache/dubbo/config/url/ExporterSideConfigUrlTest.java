@@ -29,16 +29,27 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ExporterSideConfigUrl} 的测试。
+ * 可从 {@code exporterMethodConfigUrlTest} 查看测试输入和断言。
+ */
 class ExporterSideConfigUrlTest extends UrlTestBase {
 
+    /** 记录 ExporterSideConfigUrlTest 的运行日志。 */
     private static final Logger log = LoggerFactory.getLogger(ExporterSideConfigUrlTest.class);
 
     // ======================================================
     //   tests start
     // ======================================================
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeAll
     public static void start() {}
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
@@ -48,6 +59,9 @@ class ExporterSideConfigUrlTest extends UrlTestBase {
         initServConf();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach()
     public void teardown() {
         DubboBootstrap.reset();
@@ -76,6 +90,12 @@ class ExporterSideConfigUrlTest extends UrlTestBase {
         // verifyExporterUrlGeneration(regConfForService, regConfForServiceTable);
     }
 
+    /**
+     * 相关处理委托给 {@code URLDecoder.decode}。
+     *
+     * @param config 配置
+     * @param dataTable 数据表
+     */
     protected <T> void verifyExporterUrlGeneration(T config, Object[][] dataTable) {
 
         // 1. fill corresponding config with data

@@ -36,11 +36,21 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.MetricsConstants.TAG_APPLICATION_NAME;
 import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
 
+/**
+ * {@link org.apache.dubbo.metrics.config.collector.ConfigCenterMetricsCollector} 的测试。
+ * 可从 {@code increase4Initialized} 查看测试输入和断言。
+ */
 class ConfigCenterMetricsCollectorTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         frameworkModel = FrameworkModel.defaultModel();
@@ -51,11 +61,17 @@ class ConfigCenterMetricsCollectorTest {
         applicationModel.getApplicationConfigManager().setApplication(config);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code tags.get}。同时涉及 {@code collector.setCollectEnabled}。
+     */
     @Test
     void increase4Initialized() {
         ConfigCenterMetricsCollector collector = new ConfigCenterMetricsCollector(applicationModel);
@@ -75,6 +91,9 @@ class ConfigCenterMetricsCollectorTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code tags.get}。同时涉及 {@code collector.setCollectEnabled}。
+     */
     @Test
     void increaseUpdated() {
         ConfigCenterMetricsCollector collector = new ConfigCenterMetricsCollector(applicationModel);

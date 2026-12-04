@@ -19,6 +19,8 @@ package org.apache.dubbo.remoting;
 import java.net.InetSocketAddress;
 
 /**
+ * 远程通信中传递的异常类型。承接 {@link org.apache.dubbo.remoting.RemotingException} 的约定。
+ *
  * TimeoutException. (API, Prototype, ThreadSafe)
  *
  * @export
@@ -28,28 +30,58 @@ public class TimeoutException extends RemotingException {
 
     public static final int CLIENT_SIDE = 0;
     public static final int SERVER_SIDE = 1;
+
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 3122966731958222692L;
+
+    /** 保存 {@link #getPhase} 返回的值。 */
     private final int phase;
 
+    /**
+     * 使用{@code serverSide}、通道、消息 创建 {@code TimeoutException}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     public TimeoutException(boolean serverSide, Channel channel, String message) {
         super(channel, message);
         this.phase = serverSide ? SERVER_SIDE : CLIENT_SIDE;
     }
 
+    /**
+     * 使用{@code serverSide}、本地地址、对端地址 创建 {@code TimeoutException}。
+     *
+     * @param localAddress 本地地址
+     * @param remoteAddress 对端地址
+     * @param message 消息
+     */
     public TimeoutException(
             boolean serverSide, InetSocketAddress localAddress, InetSocketAddress remoteAddress, String message) {
         super(localAddress, remoteAddress, message);
         this.phase = serverSide ? SERVER_SIDE : CLIENT_SIDE;
     }
 
+    /**
+     * 返回字段 {@code phase}。
+     */
     public int getPhase() {
         return phase;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code phase == 1}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isServerSide() {
         return phase == 1;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code phase == 0}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isClientSide() {
         return phase == 0;
     }

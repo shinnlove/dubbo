@@ -26,6 +26,9 @@ import org.springframework.boot.actuate.endpoint.Endpoint;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
+ * Spring Boot 集成中的 {@code DubboEndpoint}。承接 {@code AbstractEndpoint} 的约定。
+ * 主要处理入口为 {@code invoke}。
+ *
  * Actuator {@link Endpoint} to expose Dubbo Meta Data
  *
  * @see Endpoint
@@ -34,13 +37,20 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "endpoints.dubbo", ignoreUnknownFields = false)
 public class DubboEndpoint extends AbstractEndpoint<Map<String, Object>> {
 
+    /** Dubbo元数据。 */
     @Autowired
     private DubboMetadata dubboMetadata;
 
+    /**
+     * 将 {@code "dubbo", true, false} 传给父类构造器。
+     */
     public DubboEndpoint() {
         super("dubbo", true, false);
     }
 
+    /**
+     * 结果取自 {@code dubboMetadata.invoke()}。
+     */
     @Override
     public Map<String, Object> invoke() {
         return dubboMetadata.invoke();

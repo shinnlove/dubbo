@@ -25,6 +25,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 扩展点把协议两端统一为 Invoker，提供端导出后持有 Exporter，消费端引用后持有远程 Invoker。
+ * 实际协议由 URL 和作用域中的自适应扩展选择。
+ *
  * RPC Protocol extension interface, which encapsulates the details of remote invocation. <br /><br />
  *
  * <p>Conventions:
@@ -59,6 +62,8 @@ import java.util.List;
 public interface Protocol {
 
     /**
+     * 读取默认端口。
+     *
      * Get default port when user doesn't config the port.
      *
      * @return default port
@@ -66,6 +71,9 @@ public interface Protocol {
     int getDefaultPort();
 
     /**
+     * 发布一个已经可以本地执行的 Invoker，返回管理该次导出的句柄。
+     * 经典 Dubbo 协议实现可看 <a href="https://github.com/shinnlove/dubbo/blob/3f7cd67fce4352e3e1c612b5f5f1e8e906adf0cc/dubbo-rpc/dubbo-rpc-dubbo/src/main/java/org/apache/dubbo/rpc/protocol/dubbo/DubboProtocol.java#L345">DubboProtocol.export</a>。
+     *
      * Export service for remote invocation: <br>
      * 1. Protocol should record request source address after receive a request:
      * RpcContext.getServerAttachment().setRemoteAddress();<br>
@@ -82,6 +90,9 @@ public interface Protocol {
     <T> Exporter<T> export(Invoker<T> invoker) throws RpcException;
 
     /**
+     * 从接口类型和目标 URL 建立消费端调用器。
+     * 经典协议的网络请求进入 <a href="https://github.com/shinnlove/dubbo/blob/3f7cd67fce4352e3e1c612b5f5f1e8e906adf0cc/dubbo-rpc/dubbo-rpc-dubbo/src/main/java/org/apache/dubbo/rpc/protocol/dubbo/DubboInvoker.java#L90">DubboInvoker.doInvoke</a>。
+     *
      * Refer a remote service: <br>
      * 1. When user calls `invoke()` method of `Invoker` object which's returned from `refer()` call, the protocol
      * needs to correspondingly execute `invoke()` method of `Invoker` object <br>
@@ -108,6 +119,8 @@ public interface Protocol {
     void destroy();
 
     /**
+     * 结果取自 {@code Collections.emptyList()}。
+     *
      * Get all servers serving this protocol
      *
      * @return

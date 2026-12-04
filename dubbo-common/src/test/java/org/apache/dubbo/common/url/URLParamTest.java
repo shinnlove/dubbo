@@ -28,7 +28,14 @@ import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.url.component.URLParam} 的测试。
+ * 可从 {@code testParseWithRawParam} 查看测试输入和断言。
+ */
 class URLParamTest {
+    /**
+     * 核对 {@code urlParam5.getParameter("version")} 的结果，预期为 {@code "2.0"}。
+     */
     @Test
     void testParseWithRawParam() {
         URLParam urlParam1 = URLParam.parse("aaa=aaa&bbb&version=1.0&default.ccc=123");
@@ -54,6 +61,9 @@ class URLParamTest {
         Assertions.assertEquals("2.0", urlParam5.getParameter("version"));
     }
 
+    /**
+     * 核对 {@code URLParam.parse(urlParam3.getRawParam())} 的结果，预期为 {@code urlParam3}。
+     */
     @Test
     void testParseWithMap() {
         Map<String, String> map = new HashMap<>();
@@ -81,6 +91,9 @@ class URLParamTest {
         Assertions.assertEquals(urlParam3, URLParam.parse(urlParam3.getRawParam()));
     }
 
+    /**
+     * 核对 {@code urlParam4.getParameter("default.timeout")} 的结果，预期为 {@code "5678"}。
+     */
     @Test
     void testDefault() {
         Map<String, String> map = new HashMap<>();
@@ -108,6 +121,9 @@ class URLParamTest {
         Assertions.assertEquals("5678", urlParam4.getParameter("default.timeout"));
     }
 
+    /**
+     * 核对 {@code urlParam4.getParameter("side")} 的结果，预期为 {@code "provider"}。
+     */
     @Test
     void testGetParameter() {
         URLParam urlParam1 = URLParam.parse("aaa=aaa&bbb&version=1.0&default.ccc=123");
@@ -123,6 +139,9 @@ class URLParamTest {
         Assertions.assertEquals("provider", urlParam4.getParameter("side"));
     }
 
+    /**
+     * 验证 {@code urlParam1.hasParameter("version")} 为假。
+     */
     @Test
     void testHasParameter() {
         URLParam urlParam1 = URLParam.parse("aaa=aaa&side=provider");
@@ -132,6 +151,9 @@ class URLParamTest {
         Assertions.assertFalse(urlParam1.hasParameter("version"));
     }
 
+    /**
+     * 验证 {@code urlParam7.hasParameter("side")} 为假。
+     */
     @Test
     void testRemoveParameters() {
         URLParam urlParam1 = URLParam.parse("aaa=aaa&side=provider&version=1.0");
@@ -163,6 +185,9 @@ class URLParamTest {
         Assertions.assertFalse(urlParam7.hasParameter("side"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testAddParameters() {
         URLParam urlParam1 = URLParam.parse("aaa=aaa&side=provider");
@@ -210,6 +235,9 @@ class URLParamTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> urlParam1.addParameter("side", "unrecognized"));
     }
 
+    /**
+     * 核对 {@code urlParam5.getParameters().toString()} 的结果，预期为 {@code new HashMap<>(urlParam5.getParameters()).toString()}。
+     */
     @Test
     void testURLParamMap() {
         URLParam urlParam1 = URLParam.parse("");
@@ -298,6 +326,9 @@ class URLParamTest {
                 urlParam5.getParameters().toString());
     }
 
+    /**
+     * 验证 {@code urlParam2.getAnyMethodParameter("method2")} 为空。
+     */
     @Test
     void testMethodParameters() {
         URLParam urlParam1 = URLParam.parse("aaa.method1=aaa&bbb.method2=bbb");

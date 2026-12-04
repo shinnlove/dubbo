@@ -21,36 +21,78 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * Dubbo SPI 扩展加载的接口。调用方可通过 {@code getExtensionDirector} 使用这一契约。
+ *
  * Uniform accessor for extension
  */
 public interface ExtensionAccessor {
 
+    /**
+     * 读取扩展管理器。
+     *
+     * @return 扩展管理器
+     */
     ExtensionDirector getExtensionDirector();
 
+    /**
+     * 读取扩展加载器。结果取自 {@code getExtensionDirector().getExtensionLoader(type)}。
+     *
+     * @param type 类型
+     * @return 扩展加载器
+     */
     default <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
         return getExtensionDirector().getExtensionLoader(type);
     }
 
+    /**
+     * 读取扩展。其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @return 扩展
+     */
     default <T> T getExtension(Class<T> type, String name) {
         ExtensionLoader<T> extensionLoader = getExtensionLoader(type);
         return extensionLoader != null ? extensionLoader.getExtension(name) : null;
     }
 
+    /**
+     * 其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
+     * @param type 类型
+     */
     default <T> T getAdaptiveExtension(Class<T> type) {
         ExtensionLoader<T> extensionLoader = getExtensionLoader(type);
         return extensionLoader != null ? extensionLoader.getAdaptiveExtension() : null;
     }
 
+    /**
+     * 读取默认扩展。其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
+     * @param type 类型
+     * @return 默认扩展
+     */
     default <T> T getDefaultExtension(Class<T> type) {
         ExtensionLoader<T> extensionLoader = getExtensionLoader(type);
         return extensionLoader != null ? extensionLoader.getDefaultExtension() : null;
     }
 
+    /**
+     * 其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
+     * @param type 类型
+     */
     default <T> List<T> getActivateExtensions(Class<T> type) {
         ExtensionLoader<T> extensionLoader = getExtensionLoader(type);
         return extensionLoader != null ? extensionLoader.getActivateExtensions() : Collections.emptyList();
     }
 
+    /**
+     * 扩展加载器为空时抛出 {@code IllegalArgumentException}。
+     * 其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
+     * @param type 类型
+     */
     default <T> T getFirstActivateExtension(Class<T> type) {
         ExtensionLoader<T> extensionLoader = getExtensionLoader(type);
         if (extensionLoader == null) {
@@ -63,6 +105,12 @@ public interface ExtensionAccessor {
         return extensions.get(0);
     }
 
+    /**
+     * 读取支持的扩展集合。其中读取扩展加载器的步骤交给 {@link #getExtensionLoader}。
+     *
+     * @param type 类型
+     * @return 支持的扩展集合
+     */
     default Set<String> getSupportedExtensions(Class<?> type) {
         ExtensionLoader<?> extensionLoader = getExtensionLoader(type);
         return extensionLoader != null ? extensionLoader.getSupportedExtensions() : Collections.emptySet();

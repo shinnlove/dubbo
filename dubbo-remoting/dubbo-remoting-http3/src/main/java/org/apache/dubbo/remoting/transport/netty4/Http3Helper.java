@@ -25,8 +25,17 @@ import io.netty.handler.codec.quic.QuicCongestionControlAlgorithm;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
+/**
+ * Netty 4 传输中的 {@code Http3Helper}。可从 {@code configCodec} 查看具体处理。
+ */
 final class Http3Helper {
 
+    /**
+     * 相关处理委托给 {@code ConfigManager.getProtocolOrDefault}。
+     *
+     * @param builder 构建器
+     * @param url 本次操作使用的 URL
+     */
     @SuppressWarnings("unchecked")
     static <T extends QuicCodecBuilder<T>> T configCodec(QuicCodecBuilder<T> builder, URL url) {
         Http3Config config =

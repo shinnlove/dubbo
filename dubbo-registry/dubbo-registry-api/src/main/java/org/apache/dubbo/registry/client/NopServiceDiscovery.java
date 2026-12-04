@@ -22,34 +22,84 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 应用级服务发现中的 {@code NopServiceDiscovery}。
+ * 承接 {@link org.apache.dubbo.registry.client.AbstractServiceDiscovery} 的约定。
+ * 主要处理入口为 {@code doRegister}。
+ */
 public class NopServiceDiscovery extends AbstractServiceDiscovery {
+    /**
+     * 将 {@code serviceName, registryURL} 传给父类构造器。
+     *
+     * @param serviceName 服务名
+     * @param registryURL 注册中心URL
+     */
     public NopServiceDiscovery(String serviceName, URL registryURL) {
         super(serviceName, registryURL);
     }
 
+    /**
+     * 将 {@code applicationModel, registryURL} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public NopServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         super(applicationModel, registryURL);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doRegister
+     */
     @Override
     public void doRegister(ServiceInstance serviceInstance) throws RuntimeException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUnregister
+     */
     @Override
     public void doUnregister(ServiceInstance serviceInstance) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doDestroy
+     */
     @Override
     public void doDestroy() throws Exception {}
 
+    /**
+     * 读取服务集合。该实现固定返回 {@code null}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getServices
+     */
     @Override
     public Set<String> getServices() {
         return null;
     }
 
+    /**
+     * 读取实例集合。该实现固定返回 {@code null}。
+     *
+     * @param serviceName 服务名
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getInstances
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) throws NullPointerException {
         return null;
     }
 
+    /**
+     * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         // NopServiceDiscovery is designed for compatibility, check availability is meaningless, just return true

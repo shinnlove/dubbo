@@ -21,10 +21,17 @@ import org.apache.dubbo.metadata.report.MetadataReport;
 import org.apache.dubbo.metadata.report.support.AbstractMetadataReportFactory;
 
 /**
+ * {@code JTestMetadataReportFactory4} 的测试。
+ *
  * ZookeeperRegistryFactory.
  */
 public class JTestMetadataReportFactory4Test extends AbstractMetadataReportFactory {
 
+    /**
+     * 新建并返回 {@code JTestMetadataReport4Test}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public MetadataReport createMetadataReport(URL url) {
         return new JTestMetadataReport4Test(url);

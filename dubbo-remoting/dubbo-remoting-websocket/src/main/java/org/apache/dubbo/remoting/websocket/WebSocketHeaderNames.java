@@ -16,15 +16,29 @@
  */
 package org.apache.dubbo.remoting.websocket;
 
+/**
+ * 远程通信使用的枚举。可选值包括 {@code WEBSOCKET_MESSAGE}。
+ */
 public enum WebSocketHeaderNames {
     WEBSOCKET_MESSAGE("websocket-message");
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private final String name;
 
+    /**
+     * 构造时保存名称。
+     *
+     * @param name 名称
+     */
     WebSocketHeaderNames(String name) {
         this.name = name;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }

@@ -31,8 +31,16 @@ import java.util.StringTokenizer;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 
+/**
+ * Triple 协议调用中的 {@code ExceptionUtils}。可从 {@code resolveLogLevel} 查看具体处理。
+ */
 public class ExceptionUtils {
 
+    /**
+     * 相关处理委托给 {@code throwable.printStackTrace}。
+     *
+     * @param throwable 异常对象
+     */
     public static String getStackTrace(final Throwable throwable) {
         final StringWriter sw = new StringWriter();
         final PrintWriter pw = new PrintWriter(sw, true);
@@ -40,6 +48,10 @@ public class ExceptionUtils {
         return sw.getBuffer().toString();
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(stackFrameList)} 成立时返回 {@code ""}。
+     * 相关处理委托给 {@code stringBuilder.append}。
+     */
     public static String getStackFrameString(List<String> stackFrameList) {
         if (CollectionUtils.isEmpty(stackFrameList)) {
             return "";
@@ -51,6 +63,11 @@ public class ExceptionUtils {
         return stringBuilder.toString();
     }
 
+    /**
+     * 异常对象为空时返回 {@code new String[0]}。内部调用 {@link #getStackTrace}。
+     *
+     * @param throwable 异常对象
+     */
     public static String[] getStackFrames(final Throwable throwable) {
         if (throwable == null) {
             return new String[0];
@@ -58,6 +75,9 @@ public class ExceptionUtils {
         return getStackFrames(getStackTrace(throwable));
     }
 
+    /**
+     * 通过 {@code list} 追加条目。
+     */
     static String[] getStackFrames(final String stackTrace) {
         final String linebreak = System.lineSeparator();
         final StringTokenizer frames = new StringTokenizer(stackTrace, linebreak);
@@ -68,6 +88,9 @@ public class ExceptionUtils {
         return list.toArray(new String[0]);
     }
 
+    /**
+     * 内部调用 {@link #getStackTrace}。
+     */
     public static List<String> getStackFrameList(final Throwable t, int maxDepth) {
         final String stackTrace = getStackTrace(t);
         final String linebreak = System.lineSeparator();
@@ -79,10 +102,16 @@ public class ExceptionUtils {
         return list;
     }
 
+    /**
+     * 结果取自 {@code getStackFrameList(t, Integer.MAX_VALUE)}。
+     */
     public static List<String> getStackFrameList(final Throwable t) {
         return getStackFrameList(t, Integer.MAX_VALUE);
     }
 
+    /**
+     * 相关处理委托给 {@code HttpStatus.BAD_REQUEST.getCode}。
+     */
     public static Level resolveLogLevel(final Throwable t) {
         if (t instanceof HttpStatusException) {
             int httpStatusCode = ((HttpStatusException) t).getStatusCode();
@@ -97,6 +126,8 @@ public class ExceptionUtils {
     }
 
     /**
+     * 相关处理委托给 {@code t.getCause}。
+     *
      * Wrap as runtime exception
      */
     public static RuntimeException wrap(Throwable t) {
@@ -119,6 +150,8 @@ public class ExceptionUtils {
     }
 
     /**
+     * 相关处理委托给 {@code t.getCause}。
+     *
      * Unwrap the wrapped exception
      */
     public static Throwable unwrap(Throwable t) {
@@ -142,6 +175,9 @@ public class ExceptionUtils {
         return t;
     }
 
+    /**
+     * 内部调用 {@link #unwrap}。
+     */
     public static String buildVerboseMessage(Throwable t) {
         StringBuilder sb = new StringBuilder(256);
 

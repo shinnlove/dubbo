@@ -41,6 +41,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@code DubboAutoConfigurationOnMultipleConfig} 的测试。
+ * 可从 {@code testMultiConfig} 查看测试输入和断言。
+ *
  * {@link DubboAutoConfiguration} Test On multiple Dubbo Configuration
  *
  * @since 2.7.0
@@ -65,46 +68,63 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class DubboAutoConfigurationOnMultipleConfigTest {
 
     /**
+     * 从测试用 Spring 容器注入的 {@code ApplicationConfig}。
+     *
      * @see TestBeansConfiguration
      */
     @Autowired
     @Qualifier("application1")
     ApplicationConfig application;
 
+    /** 从测试用 Spring 容器注入的 {@code ModuleConfig}。 */
     @Autowired
     @Qualifier("module1")
     ModuleConfig module;
 
+    /** 从测试用 Spring 容器注入的 {@code RegistryConfig}。 */
     @Autowired
     @Qualifier("registry1")
     RegistryConfig registry;
 
+    /** 从测试用 Spring 容器注入的 {@code MonitorConfig}。 */
     @Autowired
     @Qualifier("monitor1")
     MonitorConfig monitor;
 
+    /** 从测试用 Spring 容器注入的 {@code ProtocolConfig}。 */
     @Autowired
     @Qualifier("protocol1")
     ProtocolConfig protocol;
 
+    /** 从测试用 Spring 容器注入的 {@code ConsumerConfig}。 */
     @Autowired
     @Qualifier("consumer1")
     ConsumerConfig consumer;
 
+    /** 从测试用 Spring 容器注入的 {@code ProviderConfig}。 */
     @Autowired
     @Qualifier("provider1")
     ProviderConfig provider;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void init() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void destroy() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code provider.getHost()} 的结果，预期为 {@code "127.0.0.1"}。
+     */
     @Test
     void testMultiConfig() {
         // application

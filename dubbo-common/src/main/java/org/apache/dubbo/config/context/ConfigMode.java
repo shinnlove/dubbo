@@ -17,6 +17,9 @@
 package org.apache.dubbo.config.context;
 
 /**
+ * Dubbo 配置使用的枚举。
+ * 可选值包括 {@code STRICT}、{@code OVERRIDE}、{@code OVERRIDE_ALL}、{@code OVERRIDE_IF_ABSENT}。
+ *
  * Config processing mode for unique config type, e.g. ApplicationConfig, ModuleConfig, MonitorConfig, SslConfig, MetricsConfig
  * @see ConfigManager#uniqueConfigTypes
  */

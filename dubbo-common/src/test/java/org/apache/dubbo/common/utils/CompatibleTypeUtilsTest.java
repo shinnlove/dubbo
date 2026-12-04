@@ -36,8 +36,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.CompatibleTypeUtils} 的测试。
+ * 可从 {@code testBigDecimalToBigIntegerThroughPojoRealization} 查看测试输入和断言。
+ */
 class CompatibleTypeUtilsTest {
 
+    /**
+     * 本用例执行 {@code CompatibleTypeUtils.compatibleTypeConvert}。
+     */
     @ParameterizedTest
     @CsvSource({
         "9223372036854775808, 9223372036854775808",
@@ -54,6 +61,9 @@ class CompatibleTypeUtilsTest {
                 CompatibleTypeUtils.compatibleTypeConvert(new BigDecimal(decimal), BigInteger.class));
     }
 
+    /**
+     * 核对 {@code PojoUtils.realize(new BigDecimal("9223372036854775808.75"), BigInteger.class)} 的结果，预期为 {@code new BigInteger("9223372036854775808")}。
+     */
     @Test
     void testBigDecimalToBigIntegerThroughPojoRealization() {
         assertEquals(
@@ -61,6 +71,9 @@ class CompatibleTypeUtilsTest {
                 PojoUtils.realize(new BigDecimal("9223372036854775808.75"), BigInteger.class));
     }
 
+    /**
+     * 验证{@code CompatibleTypeUtils.compatibleTypeConvert(integer, BigInteger.class)} 与 {@code integer} 引用同一对象。
+     */
     @Test
     void testIntegralConversionsToBigIntegerStayCompatible() {
         assertEquals(BigInteger.valueOf(42), CompatibleTypeUtils.compatibleTypeConvert(42, BigInteger.class));
@@ -71,6 +84,10 @@ class CompatibleTypeUtilsTest {
         assertSame(integer, CompatibleTypeUtils.compatibleTypeConvert(integer, BigInteger.class));
     }
 
+    /**
+     * 本用例执行 {@code result.getClass}。
+     * 同时涉及 {@code CompatibleTypeUtils.compatibleTypeConvert}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testCompatibleTypeConvert() throws Exception {

@@ -30,9 +30,20 @@ import java.util.Objects;
 
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SECURITY_AUTHENTICATION_CONTEXT_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code contextHolderParametersSelectedTransfer} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责Spring Security 集成。
+ */
 @Activate(group = CommonConstants.CONSUMER, order = -1)
 public class ContextHolderParametersSelectedTransferFilter implements ClusterFilter {
 
+    /**
+     * 内部调用 {@link #setSecurityContextIfExists}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) {
         this.setSecurityContextIfExists(invocation);
@@ -40,6 +51,12 @@ public class ContextHolderParametersSelectedTransferFilter implements ClusterFil
         return invoker.invoke(invocation);
     }
 
+    /**
+     * {@code Objects.isNull(authentication)} 成立时直接结束处理。
+     * 相关处理委托给 {@code invocation.setObjectAttachment}。
+     *
+     * @param invocation 本次调用描述
+     */
     private void setSecurityContextIfExists(Invocation invocation) {
         Map<String, Object> resultMap = RpcContext.getServerAttachment().getObjectAttachments();
 

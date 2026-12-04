@@ -19,14 +19,27 @@ package org.apache.dubbo.common.status.reporter;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code MockFrameworkStatusReporter}，以 {@link org.apache.dubbo.common.status.reporter.FrameworkStatusReporter} 作为协作契约。
+ */
 public class MockFrameworkStatusReporter implements FrameworkStatusReporter {
+    /** 保存 {@link #getReportContent} 返回的值。 */
     Map<String, Object> reportContent = new HashMap<>();
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code reportContent.put(type, obj)}。
+     *
+     * @param type 类型
+     * @param obj 对象
+     */
     @Override
     public void report(String type, Object obj) {
         reportContent.put(type, obj);
     }
 
+    /**
+     * 返回字段 {@code reportContent}。
+     */
     public Map<String, Object> getReportContent() {
         return reportContent;
     }

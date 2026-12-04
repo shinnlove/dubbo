@@ -27,10 +27,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory} 的测试。
+ * 可从 {@code testGetServiceDiscoveryWithCache} 查看测试输入和断言。
+ *
  * {@link AbstractServiceDiscoveryFactory}
  */
 class AbstractServiceDiscoveryFactoryTest {
 
+    /**
+     * 验证 {@code allServiceDiscoveries.contains(serviceDiscovery3)} 为真。
+     */
     @Test
     void testGetServiceDiscoveryWithCache() {
         ApplicationModel.defaultModel()
@@ -53,6 +59,9 @@ class AbstractServiceDiscoveryFactoryTest {
         Assertions.assertTrue(allServiceDiscoveries.contains(serviceDiscovery3));
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterAll
     public static void clearUp() {
         ApplicationModel.reset();

@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.StringMatch} 的测试。
+ * 可从 {@code exactMatch} 查看测试输入和断言。
+ */
 class StringMatchTest {
 
+    /**
+     * 验证 {@code stringMatch.isMatch(null)} 为假。
+     */
     @Test
     void exactMatch() {
         StringMatch stringMatch = new StringMatch();
@@ -33,6 +40,9 @@ class StringMatchTest {
         assertFalse(stringMatch.isMatch(null));
     }
 
+    /**
+     * 验证 {@code stringMatch.isMatch(null)} 为假。
+     */
     @Test
     void prefixMatch() {
         StringMatch stringMatch = new StringMatch();
@@ -43,6 +53,9 @@ class StringMatchTest {
         assertFalse(stringMatch.isMatch(null));
     }
 
+    /**
+     * 验证 {@code stringMatch.isMatch("com.taobao")} 为假。
+     */
     @Test
     void regxMatch() {
         StringMatch stringMatch = new StringMatch();
@@ -54,6 +67,9 @@ class StringMatchTest {
         assertFalse(stringMatch.isMatch("com.taobao"));
     }
 
+    /**
+     * 验证 {@code stringMatch.isMatch(null)} 为真。
+     */
     @Test
     void emptyMatch() {
         StringMatch stringMatch = new StringMatch();
@@ -64,6 +80,9 @@ class StringMatchTest {
         assertTrue(stringMatch.isMatch(null));
     }
 
+    /**
+     * 验证 {@code stringMatch.isMatch(null)} 为假。
+     */
     @Test
     void noEmptyMatch() {
         StringMatch stringMatch = new StringMatch();

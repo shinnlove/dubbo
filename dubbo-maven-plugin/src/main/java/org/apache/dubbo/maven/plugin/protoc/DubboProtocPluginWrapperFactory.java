@@ -21,18 +21,30 @@ import java.util.Map;
 
 import org.codehaus.plexus.util.Os;
 
+/**
+ * Dubbo 的 Maven 构建中的工厂。内部持有 {@code linuxProtocCommandBuilder}。
+ */
 public class DubboProtocPluginWrapperFactory {
 
     private final LinuxDubboProtocPluginWrapper linuxProtocCommandBuilder = new LinuxDubboProtocPluginWrapper();
     private final WinDubboProtocPluginWrapper winDubboProtocPluginWrapper = new WinDubboProtocPluginWrapper();
 
+    /** {@code dubboProtocPluginWrappers}的索引，映射类型为 {@code Map<String, DubboProtocPluginWrapper>}。 */
     private final Map<String, DubboProtocPluginWrapper> dubboProtocPluginWrappers = new HashMap<>();
 
+    /**
+     * 初始化 {@code DubboProtocPluginWrapperFactory}。
+     * 通过 {@code dubboProtocPluginWrappers} 记录键值映射。
+     */
     public DubboProtocPluginWrapperFactory() {
         dubboProtocPluginWrappers.put("linux", linuxProtocCommandBuilder);
         dubboProtocPluginWrappers.put("windows", winDubboProtocPluginWrapper);
     }
 
+    /**
+     * {@code Os.isFamily(Os.FAMILY_WINDOWS)} 成立时返回 {@code dubboProtocPluginWrappers.get("windows")}。
+     * 相关处理委托给 {@code Os.isFamily}。
+     */
     public DubboProtocPluginWrapper findByOs() {
         if (Os.isFamily(Os.FAMILY_WINDOWS)) {
             return dubboProtocPluginWrappers.get("windows");

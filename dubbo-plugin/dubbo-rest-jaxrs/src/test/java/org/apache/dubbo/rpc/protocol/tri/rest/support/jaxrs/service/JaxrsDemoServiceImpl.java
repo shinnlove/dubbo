@@ -18,28 +18,50 @@ package org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.service;
 
 import javax.ws.rs.core.MultivaluedMap;
 
+/**
+ * 测试使用的 {@code JaxrsDemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.service.JaxrsDemoService} 作为协作契约。
+ */
 public class JaxrsDemoServiceImpl implements JaxrsDemoService {
 
+    /**
+     * 返回路径中使用 {@code userForm} 作为结果。
+     */
     @Override
     public UserForm formTest(UserForm userForm) {
         return userForm;
     }
 
+    /**
+     * 返回路径中使用 {@code user} 作为结果。
+     */
     @Override
     public User getTest(User user) {
         return user;
     }
 
+    /**
+     * 返回路径中使用 {@code user} 作为结果。
+     */
     @Override
     public User convertTest(User user) {
         return user;
     }
 
+    /**
+     * 返回路径中使用 {@code params} 作为结果。
+     *
+     * @param params 参数集合
+     */
     @Override
     public MultivaluedMap<String, Integer> multiValueMapTest(MultivaluedMap<String, Integer> params) {
         return params;
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String pathParamTest(String name) {
         return name;

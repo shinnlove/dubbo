@@ -25,7 +25,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.telnet.support.command.HelpTelnetHandler} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class HelpTelnetHandlerTest {
+    /**
+     * 核对 {@code demoOutput} 的结果，预期为 {@code helpTelnetHandler.telnet(channel, "help")}。
+     */
     @Test
     void test() {
         Channel channel = Mockito.mock(Channel.class);

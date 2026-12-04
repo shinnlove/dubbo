@@ -47,23 +47,49 @@ import java.util.stream.Collectors;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_DESTROY_INVOKER;
 
 /**
+ * Dubbo 公共组件中的工厂。处理入口为 {@code createAndRegisterBean}。
+ *
  * A bean factory for internal sharing.
  */
 public final class ScopeBeanFactory {
 
+    /** 记录 ScopeBeanFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(ScopeBeanFactory.class);
 
+    /** 父级。 */
     private final ScopeBeanFactory parent;
+
+    /** 在 构造函数 中通过 {@code getExtensionDirector} 访问的 {@code ExtensionAccessor}。 */
     private final ExtensionAccessor extensionAccessor;
+
     private final List<ExtensionPostProcessor> extensionPostProcessors;
+
+    /** {@code beanNameIdCounterMap}的索引，映射类型为 {@code Map<Class<?>, AtomicInteger>}。 */
     private final Map<Class<?>, AtomicInteger> beanNameIdCounterMap = CollectionUtils.newConcurrentHashMap();
+
+    /** 由 {@code registerBean} 添加元素的列表Bean对象信息。 */
     private final List<BeanInfo> registeredBeanInfos = new CopyOnWriteArrayList<>();
+
+    /** 由 {@code registerBeanDefinition} 添加元素的列表Bean对象定义。 */
     private final List<BeanDefinition<?>> registeredBeanDefinitions = new CopyOnWriteArrayList<>();
+
+    /** 在 {@link #createAndRegisterBean} 中通过 {@code instantiate} 访问的 {@code InstantiationStrategy}。 */
     private InstantiationStrategy instantiationStrategy;
+
+    /** 销毁标志。 */
     private final AtomicBoolean destroyed = new AtomicBoolean();
+
+    /** 保存 {@link #getRegisteredClasses} 返回的值。 */
     private final Set<Class<?>> registeredClasses = new ConcurrentHashSet<>();
+
+    /** Bean对象缓存的索引，映射类型为 {@code Map<Pair<Class<?>, String>, Optional<Object>>}。 */
     private final Map<Pair<Class<?>, String>, Optional<Object>> beanCache = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * 构造时保存父级、{@code extensionAccessor}。
+     *
+     * @param parent 父级
+     */
     public ScopeBeanFactory(ScopeBeanFactory parent, ExtensionAccessor extensionAccessor) {
         this.parent = parent;
         this.extensionAccessor = extensionAccessor;
@@ -83,26 +109,60 @@ public final class ScopeBeanFactory {
         }
     }
 
+    /**
+     * 注册Bean对象。结果取自 {@code getOrRegisterBean(null, clazz)}。
+     *
+     * @param clazz Java类型
+     */
     public <T> T registerBean(Class<T> clazz) throws ScopeBeanException {
         return getOrRegisterBean(null, clazz);
     }
 
+    /**
+     * 注册Bean对象。结果取自 {@code getOrRegisterBean(name, clazz)}。
+     *
+     * @param name 名称
+     * @param clazz Java类型
+     */
     public <T> T registerBean(String name, Class<T> clazz) throws ScopeBeanException {
         return getOrRegisterBean(name, clazz);
     }
 
+    /**
+     * 注册Bean定义。具体调用 {@code registerBeanDefinition(null, clazz)}。
+     *
+     * @param clazz Java类型
+     */
     public <T> void registerBeanDefinition(Class<T> clazz) {
         registerBeanDefinition(null, clazz);
     }
 
+    /**
+     * 注册Bean定义。
+     * 具体调用 {@code registeredBeanDefinitions.add(new BeanDefinition<>(name, clazz))}。
+     *
+     * @param name 名称
+     * @param clazz Java类型
+     */
     public <T> void registerBeanDefinition(String name, Class<T> clazz) {
         registeredBeanDefinitions.add(new BeanDefinition<>(name, clazz));
     }
 
+    /**
+     * 注册Spring容器。具体调用 {@code registerBeanFactory(null, factory)}。
+     *
+     * @param factory 工厂
+     */
     public <T> void registerBeanFactory(Supplier<T> factory) {
         registerBeanFactory(null, factory);
     }
 
+    /**
+     * 注册Spring容器。Java类型为空时抛出 {@code ScopeBeanException}。
+     *
+     * @param name 名称
+     * @param factory 工厂
+     */
     @SuppressWarnings("unchecked")
     public <T> void registerBeanFactory(String name, Supplier<T> factory) {
         Class<T> clazz = (Class<T>) TypeUtils.getSuperGenericType(factory.getClass(), 0);
@@ -112,6 +172,12 @@ public final class ScopeBeanFactory {
         registeredBeanDefinitions.add(new BeanDefinition<>(name, clazz, factory));
     }
 
+    /**
+     * 实例有值时抛出 {@code ScopeBeanException}。其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param name 名称
+     * @param clazz Java类型
+     */
     private <T> T createAndRegisterBean(String name, Class<T> clazz) {
         checkDestroyed();
         T instance = getBean(name, clazz);
@@ -128,10 +194,21 @@ public final class ScopeBeanFactory {
         return instance;
     }
 
+    /**
+     * 注册Bean对象。具体调用 {@code registerBean(null, bean)}。
+     *
+     * @param bean Bean对象
+     */
     public void registerBean(Object bean) {
         registerBean(null, bean);
     }
 
+    /**
+     * 注册Bean对象。{@code containsBean(name, bean)} 成立时直接结束处理。
+     *
+     * @param name 名称
+     * @param bean Bean对象
+     */
     public void registerBean(String name, Object bean) {
         checkDestroyed();
         // avoid duplicated register same bean
@@ -149,10 +226,21 @@ public final class ScopeBeanFactory {
         beanCache.entrySet().removeIf(e -> e.getKey().getLeft().isAssignableFrom(beanClass));
     }
 
+    /**
+     * 结果取自 {@code getOrRegisterBean(null, type)}。
+     *
+     * @param type 类型
+     */
     public <T> T getOrRegisterBean(Class<T> type) {
         return getOrRegisterBean(null, type);
     }
 
+    /**
+     * 其中读取Bean对象的步骤交给 {@code getBean}。
+     *
+     * @param name 名称
+     * @param type 类型
+     */
     @SuppressWarnings("SynchronizationOnLocalVariableOrMethodParameter")
     public <T> T getOrRegisterBean(String name, Class<T> type) {
         T bean = getBean(name, type);
@@ -169,10 +257,21 @@ public final class ScopeBeanFactory {
         return bean;
     }
 
+    /**
+     * 结果取自 {@code getOrRegisterBean(null, type, mappingFunction)}。
+     *
+     * @param type 类型
+     */
     public <T> T getOrRegisterBean(Class<T> type, Function<? super Class<T>, ? extends T> mappingFunction) {
         return getOrRegisterBean(null, type, mappingFunction);
     }
 
+    /**
+     * 其中读取Bean对象的步骤交给 {@code getBean}。
+     *
+     * @param name 名称
+     * @param type 类型
+     */
     @SuppressWarnings("SynchronizationOnLocalVariableOrMethodParameter")
     public <T> T getOrRegisterBean(
             String name, Class<T> type, Function<? super Class<T>, ? extends T> mappingFunction) {
@@ -190,6 +289,12 @@ public final class ScopeBeanFactory {
         return bean;
     }
 
+    /**
+     * 初始化Bean对象。其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param name 名称
+     * @param bean Bean对象
+     */
     private void initializeBean(String name, Object bean) {
         checkDestroyed();
         try {
@@ -210,6 +315,11 @@ public final class ScopeBeanFactory {
         }
     }
 
+    /**
+     * 其中初始化Bean对象的步骤交给 {@link #initializeBean}。
+     *
+     * @param type 类型
+     */
     @SuppressWarnings("SynchronizationOnLocalVariableOrMethodParameter")
     private void initializeBeanDefinitions(Class<?> type) {
         for (int i = 0, size = registeredBeanDefinitions.size(); i < size; i++) {
@@ -249,6 +359,13 @@ public final class ScopeBeanFactory {
         }
     }
 
+    /**
+     * 检查是否包含Bean对象。
+     *
+     * @param name 名称
+     * @param bean Bean对象
+     * @return 条件是否成立
+     */
     private boolean containsBean(String name, Object bean) {
         for (BeanInfo beanInfo : registeredBeanInfos) {
             if (beanInfo.instance == bean && (name == null || name.equals(beanInfo.name))) {
@@ -258,12 +375,23 @@ public final class ScopeBeanFactory {
         return false;
     }
 
+    /**
+     * 读取下一项标识。
+     *
+     * @param beanClass Bean类型
+     * @return 下一项标识
+     */
     private int getNextId(Class<?> beanClass) {
         return beanNameIdCounterMap
                 .computeIfAbsent(beanClass, key -> new AtomicInteger())
                 .incrementAndGet();
     }
 
+    /**
+     * 内部调用 {@link #initializeBeanDefinitions}。
+     *
+     * @param type 类型
+     */
     @SuppressWarnings("unchecked")
     public <T> List<T> getBeansOfType(Class<T> type) {
         initializeBeanDefinitions(type);
@@ -277,10 +405,24 @@ public final class ScopeBeanFactory {
         return currentBeans;
     }
 
+    /**
+     * 读取Bean对象。结果取自 {@code getBean(null, type)}。
+     *
+     * @param type 类型
+     * @return Bean对象
+     */
     public <T> T getBean(Class<T> type) {
         return getBean(null, type);
     }
 
+    /**
+     * 读取Bean对象。
+     * {@code bean == null && parent != null} 成立时返回 {@code parent.getBean(name, type)}。
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return Bean对象
+     */
     public <T> T getBean(String name, Class<T> type) {
         T bean = getBeanFromCache(name, type);
         if (bean == null && parent != null) {
@@ -289,6 +431,12 @@ public final class ScopeBeanFactory {
         return bean;
     }
 
+    /**
+     * 内部调用 {@link #initializeBeanDefinitions}。
+     *
+     * @param name 名称
+     * @param type 类型
+     */
     @SuppressWarnings("unchecked")
     private <T> T getBeanFromCache(String name, Class<T> type) {
         Pair<Class<?>, String> key = Pair.of(type, name);
@@ -310,6 +458,13 @@ public final class ScopeBeanFactory {
         return (T) bean;
     }
 
+    /**
+     * 读取Bean对象内部。{@code type == Object.class} 成立时返回 {@code null}。
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return Bean对象内部
+     */
     @SuppressWarnings("unchecked")
     private <T> T getBeanInternal(String name, Class<T> type) {
         // All classes are derived from java.lang.Object, cannot filter bean by it
@@ -354,6 +509,9 @@ public final class ScopeBeanFactory {
         return null;
     }
 
+    /**
+     * 执行期间释放 {@code beanInstance}。
+     */
     public void destroy() {
         if (destroyed.compareAndSet(false, true)) {
             for (BeanInfo beanInfo : registeredBeanInfos) {
@@ -378,39 +536,82 @@ public final class ScopeBeanFactory {
         }
     }
 
+    /**
+     * 判断销毁条件是否成立。判定条件为 {@code destroyed.get()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDestroyed() {
         return destroyed.get();
     }
 
+    /**
+     * 检查销毁标志。{@code destroyed.get()} 成立时抛出 {@code IllegalStateException}。
+     */
     private void checkDestroyed() {
         if (destroyed.get()) {
             throw new IllegalStateException("ScopeBeanFactory is destroyed");
         }
     }
 
+    /**
+     * 保存Dubbo 公共组件所需的名称、实例。
+     */
     static final class BeanInfo {
+        /** 名称。 */
         private final String name;
+
+        /** 实例。 */
         private final Object instance;
 
+        /**
+         * 构造时保存名称、实例。
+         *
+         * @param name 名称
+         * @param instance 实例
+         */
         BeanInfo(String name, Object instance) {
             this.name = name;
             this.instance = instance;
         }
     }
 
+    /**
+     * 保存Dubbo 公共组件所需的名称、Bean类型、Spring容器。
+     */
     static final class BeanDefinition<T> {
 
+        /** 名称。 */
         private final String name;
+
+        /** Bean类型。 */
         private final Class<T> beanClass;
+
+        /** Spring容器。 */
         private final Supplier<T> beanFactory;
+
+        /** 初始化标志。 */
         private volatile boolean initialized;
 
+        /**
+         * 构造时保存名称、Bean类型。
+         *
+         * @param name 名称
+         * @param beanClass Bean类型
+         */
         BeanDefinition(String name, Class<T> beanClass) {
             this.name = name;
             this.beanClass = beanClass;
             beanFactory = null;
         }
 
+        /**
+         * 构造时保存名称、Bean类型、Spring容器。
+         *
+         * @param name 名称
+         * @param beanClass Bean类型
+         * @param beanFactory Spring容器
+         */
         BeanDefinition(String name, Class<T> beanClass, Supplier<T> beanFactory) {
             this.name = name;
             this.beanClass = beanClass;
@@ -418,6 +619,9 @@ public final class ScopeBeanFactory {
         }
     }
 
+    /**
+     * 返回字段 {@code registeredClasses}。
+     */
     public Set<Class<?>> getRegisteredClasses() {
         return registeredClasses;
     }

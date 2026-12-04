@@ -18,13 +18,27 @@ package org.apache.dubbo.remoting.http12.h2;
 
 import org.apache.dubbo.remoting.http12.HttpOutputMessage;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpOutputMessage} 的约定。
+ */
 public interface Http2OutputMessage extends HttpOutputMessage, Http2StreamFrame {
 
+    /**
+     * 该实现固定返回 {@code "DATA"}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2StreamFrame#name
+     */
     @Override
     default String name() {
         return "DATA";
     }
 
+    /**
+     * 该实现固定返回 {@code -1}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2StreamFrame#id
+     */
     @Override
     default long id() {
         return -1;

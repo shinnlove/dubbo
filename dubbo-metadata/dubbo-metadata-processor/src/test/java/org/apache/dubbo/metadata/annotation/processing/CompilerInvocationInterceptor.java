@@ -28,8 +28,18 @@ import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 
 import static org.apache.dubbo.metadata.annotation.processing.AbstractAnnotationProcessingTest.testInstanceHolder;
 
+/**
+ * 测试使用的 {@code CompilerInvocationInterceptor}，以 {@code InvocationInterceptor} 作为协作契约。
+ */
 public class CompilerInvocationInterceptor implements InvocationInterceptor {
 
+    /**
+     * 通过 {@code classesToBeCompiled} 追加条目。
+     *
+     * @param invocation 本次调用描述
+     * @param invocationContext 本次调用描述上下文
+     * @param extensionContext 扩展上下文
+     */
     @Override
     public void interceptTestMethod(
             Invocation<Void> invocation,

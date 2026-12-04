@@ -27,21 +27,31 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_LOAD_ENV_VARIABLE;
 
 /**
+ * Dubbo 配置中的 {@code CompositeConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.Configuration} 的约定。
+ *
  * This is an abstraction specially customized for the sequence Dubbo retrieves properties.
  */
 public class CompositeConfiguration implements Configuration {
+    /** 记录 CompositeConfiguration 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(CompositeConfiguration.class);
 
     /**
+     * 配置列表。
+     *
      * List holding all the configuration
      */
     private final List<Configuration> configList = new CopyOnWriteArrayList<>();
 
     // FIXME, consider change configList to SortedMap to replace this boolean status.
+    /** 由 {@link #setDynamicIncluded} 更新，{@link #isDynamicIncluded} 读取。 */
     private boolean dynamicIncluded;
 
     public CompositeConfiguration() {}
 
+    /**
+     * 使用{@code configurations} 创建 {@code CompositeConfiguration}。
+     */
     public CompositeConfiguration(Configuration... configurations) {
         if (ArrayUtils.isNotEmpty(configurations)) {
             Arrays.stream(configurations)
@@ -51,14 +61,27 @@ public class CompositeConfiguration implements Configuration {
     }
 
     // FIXME, consider changing configList to SortedMap to replace this boolean status.
+    /**
+     * 返回字段 {@code dynamicIncluded}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDynamicIncluded() {
         return dynamicIncluded;
     }
 
+    /**
+     * 将 {@code dynamicIncluded} 保存到字段 {@code dynamicIncluded}。
+     */
     public void setDynamicIncluded(boolean dynamicIncluded) {
         this.dynamicIncluded = dynamicIncluded;
     }
 
+    /**
+     * 添加配置。{@code configList.contains(configuration)} 成立时直接结束处理。
+     *
+     * @param configuration 配置
+     */
     public void addConfiguration(Configuration configuration) {
         if (configList.contains(configuration)) {
             return;
@@ -66,14 +89,30 @@ public class CompositeConfiguration implements Configuration {
         this.configList.add(configuration);
     }
 
+    /**
+     * 添加配置首项。具体调用 {@code this.addConfiguration(0, configuration)}。
+     *
+     * @param configuration 配置
+     */
     public void addConfigurationFirst(Configuration configuration) {
         this.addConfiguration(0, configuration);
     }
 
+    /**
+     * 添加配置。具体调用 {@code this.configList.add(pos, configuration)}。
+     *
+     * @param configuration 配置
+     */
     public void addConfiguration(int pos, Configuration configuration) {
         this.configList.add(pos, configuration);
     }
 
+    /**
+     * 读取内部属性。相关处理委托给 {@code config.getProperty}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.Configuration#getInternalProperty
+     */
     @Override
     public Object getInternalProperty(String key) {
         for (Configuration config : configList) {

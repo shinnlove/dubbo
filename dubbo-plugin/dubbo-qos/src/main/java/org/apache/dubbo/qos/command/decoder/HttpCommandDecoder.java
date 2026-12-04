@@ -30,7 +30,15 @@ import io.netty.handler.codec.http.multipart.Attribute;
 import io.netty.handler.codec.http.multipart.HttpPostRequestDecoder;
 import io.netty.handler.codec.http.multipart.InterfaceHttpData;
 
+/**
+ * QoS 管理命令中的解码器。处理入口为 {@code decode}。
+ */
 public class HttpCommandDecoder {
+    /**
+     * 相关处理委托给 {@code commandContext.setHttp}。
+     *
+     * @param request 请求
+     */
     public static CommandContext decode(HttpRequest request) {
         CommandContext commandContext = null;
         if (request != null) {

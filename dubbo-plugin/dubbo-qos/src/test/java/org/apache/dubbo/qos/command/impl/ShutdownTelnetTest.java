@@ -31,12 +31,24 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.ShutdownTelnet} 的测试。
+ * 可从 {@code testInvoke} 查看测试输入和断言。
+ */
 class ShutdownTelnetTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private BaseCommand shutdown;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private CommandContext mockCommandContext;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         shutdown = new ShutdownTelnet(FrameworkModel.defaultModel());
@@ -45,18 +57,27 @@ class ShutdownTelnetTest {
         given(mockCommandContext.getRemote()).willReturn(mockChannel);
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         FrameworkModel.destroyAll();
         reset(mockChannel, mockCommandContext);
     }
 
+    /**
+     * 验证 {@code result.contains("Application has shutdown successfully")} 为真。
+     */
     @Test
     void testInvoke() throws RemotingException {
         String result = shutdown.execute(mockCommandContext, new String[0]);
         assertTrue(result.contains("Application has shutdown successfully"));
     }
 
+    /**
+     * 验证 {@code (end - start) >= sleepTime} 为真。
+     */
     @Test
     void testInvokeWithTimeParameter() throws RemotingException {
         int sleepTime = 2000;

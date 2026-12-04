@@ -18,27 +18,61 @@ package org.apache.dubbo.remoting.websocket;
 
 import java.io.ByteArrayInputStream;
 
+/**
+ * 远程通信中的 {@code FinalFragmentByteArrayInputStream}。
+ * 承接 {@code ByteArrayInputStream} 的约定。
+ */
 public class FinalFragmentByteArrayInputStream extends ByteArrayInputStream implements FinalFragment {
 
+    /** 保存 {@link #isFinalFragment} 返回的值。 */
     private final boolean finalFragment;
 
+    /**
+     * 沿用本类的构造流程，以 {@code buf, 0, buf.length} 作为委托参数。
+     *
+     * @param buf 缓冲区
+     */
     public FinalFragmentByteArrayInputStream(byte[] buf) {
         this(buf, 0, buf.length);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code buf, 0, buf.length, finalFragment} 作为委托参数。
+     *
+     * @param buf 缓冲区
+     */
     public FinalFragmentByteArrayInputStream(byte[] buf, boolean finalFragment) {
         this(buf, 0, buf.length, finalFragment);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code buf, offset, length, false} 作为委托参数。
+     *
+     * @param buf 缓冲区
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public FinalFragmentByteArrayInputStream(byte[] buf, int offset, int length) {
         this(buf, offset, length, false);
     }
 
+    /**
+     * 构造时保存{@code finalFragment}。
+     *
+     * @param buf 缓冲区
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public FinalFragmentByteArrayInputStream(byte[] buf, int offset, int length, boolean finalFragment) {
         super(buf, offset, length);
         this.finalFragment = finalFragment;
     }
 
+    /**
+     * 返回字段 {@code finalFragment}。
+     *
+     * @see org.apache.dubbo.remoting.websocket.FinalFragment#isFinalFragment
+     */
     @Override
     public boolean isFinalFragment() {
         return finalFragment;

@@ -26,14 +26,26 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * Dubbo 配置中的监听器。内部持有 {@code pathKeyListeners}。
+ *
  * one path has one zookeeperDataListener
  */
 public class CacheListener {
 
+    /** 路径键监听器集合的索引，映射类型为 {@code ConcurrentMap<String, ZookeeperDataListener>}。 */
     private final ConcurrentMap<String, ZookeeperDataListener> pathKeyListeners = new ConcurrentHashMap<>();
 
     public CacheListener() {}
 
+    /**
+     * 添加监听器。相关处理委托给 {@code zookeeperDataListener.addListener}。
+     *
+     * @param pathKey 路径键
+     * @param configurationListener 配置监听器
+     * @param key 键
+     * @param group 分组
+     * @param applicationModel 应用作用域模型
+     */
     public ZookeeperDataListener addListener(
             String pathKey,
             ConfigurationListener configurationListener,
@@ -48,6 +60,12 @@ public class CacheListener {
         return zookeeperDataListener;
     }
 
+    /**
+     * 移除监听器。相关处理委托给 {@code zookeeperDataListener.removeListener}。
+     *
+     * @param pathKey 路径键
+     * @param configurationListener 配置监听器
+     */
     public ZookeeperDataListener removeListener(String pathKey, ConfigurationListener configurationListener) {
         ZookeeperDataListener zookeeperDataListener = pathKeyListeners.get(pathKey);
         if (zookeeperDataListener != null) {
@@ -59,14 +77,28 @@ public class CacheListener {
         return zookeeperDataListener;
     }
 
+    /**
+     * 读取缓存的监听器。结果取自 {@code pathKeyListeners.get(pathKey)}。
+     *
+     * @param pathKey 路径键
+     * @return 缓存的监听器
+     */
     public ZookeeperDataListener getCachedListener(String pathKey) {
         return pathKeyListeners.get(pathKey);
     }
 
+    /**
+     * 读取路径键监听器集合。
+     *
+     * @return 路径键监听器集合
+     */
     public Map<String, ZookeeperDataListener> getPathKeyListeners() {
         return pathKeyListeners;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code pathKeyListeners.clear()}。
+     */
     public void clear() {
         pathKeyListeners.clear();
     }

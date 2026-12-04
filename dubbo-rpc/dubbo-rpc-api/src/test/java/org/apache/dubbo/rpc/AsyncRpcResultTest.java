@@ -25,7 +25,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.rpc.AsyncRpcResult} 的测试。
+ * 可从 {@code cancellationRemainsCancelledAcrossRepeatedContextStagesAndReleasesTheSourceOnce} 查看测试输入和断言。
+ */
 class AsyncRpcResultTest {
+    /**
+     * 本用例执行 {@code RpcContext.removeContext}。
+     * 同时涉及 {@code invocation.setInvokeMode}。
+     */
     @Test
     void cancellationRemainsCancelledAcrossRepeatedContextStagesAndReleasesTheSourceOnce() {
         try {
@@ -55,6 +63,10 @@ class AsyncRpcResultTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code RpcContext.removeContext}。
+     * 同时涉及 {@code invocation.setInvokeMode}。
+     */
     @Test
     void aCompletedResponseCannotBeReplacedByLateCancellation() throws Exception {
         try {

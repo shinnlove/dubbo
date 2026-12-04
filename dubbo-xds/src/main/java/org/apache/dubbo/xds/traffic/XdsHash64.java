@@ -16,7 +16,11 @@
  */
 package org.apache.dubbo.xds.traffic;
 
-/** XXH64, seed zero, for gRFC A42 request and ring keys. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsHash64}。可从 {@code string} 查看具体处理。
+ *
+ * XXH64, seed zero, for gRFC A42 request and ring keys.
+ */
 final class XdsHash64 {
     private static final long P1 = 0x9e3779b185ebca87L;
     private static final long P2 = 0xc2b2ae3d27d4eb4fL;
@@ -26,18 +30,33 @@ final class XdsHash64 {
 
     private XdsHash64() {}
 
+    /**
+     * 内部调用 {@link #bytes}。
+     *
+     * @param value 值
+     */
     static long string(String value) {
         byte[] bytes = new byte[value.length()];
         for (int i = 0; i < bytes.length; i++) bytes[i] = (byte) value.charAt(i);
         return bytes(bytes);
     }
 
+    /**
+     * 内部调用 {@link #bytes}。
+     *
+     * @param value 值
+     */
     static long number(long value) {
         byte[] bytes = new byte[8];
         for (int i = 0; i < 8; i++) bytes[i] = (byte) (value >>> (8 * i));
         return bytes(bytes);
     }
 
+    /**
+     * 内部调用 {@link #round}。
+     *
+     * @param input 输入
+     */
     static long bytes(byte[] input) {
         int index = 0;
         long hash;
@@ -75,14 +94,31 @@ final class XdsHash64 {
         return hash ^ (hash >>> 32);
     }
 
+    /**
+     * 相关处理委托给 {@code Long.rotateLeft}。
+     *
+     * @param value 值
+     */
     private static long round(long value, long block) {
         return Long.rotateLeft(value + block * P2, 31) * P1;
     }
 
+    /**
+     * 内部调用 {@link #round}。
+     *
+     * @param value 值
+     */
     private static long merge(long hash, long value) {
         return (hash ^ round(0, value)) * P1 + P4;
     }
 
+    /**
+     * 返回路径中使用 {@code value} 作为结果。
+     *
+     * @param input 输入
+     * @param start 启动
+     * @param length 长度
+     */
     private static long little(byte[] input, int start, int length) {
         long value = 0;
         for (int i = 0; i < length; i++) value |= (input[start + i] & 0xffL) << (8 * i);

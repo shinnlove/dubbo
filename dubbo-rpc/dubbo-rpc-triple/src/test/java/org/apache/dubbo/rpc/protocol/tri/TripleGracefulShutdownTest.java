@@ -40,16 +40,31 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.TripleGracefulShutdown} 的测试。
+ * 可从 {@code testImplementsGracefulShutdown} 查看测试输入和断言。
+ *
  * Unit tests for {@link TripleGracefulShutdown}.
  */
 class TripleGracefulShutdownTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private TripleProtocol mockTripleProtocol;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ProtocolServer mockServer1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ProtocolServer mockServer2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockRemotingServer1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RemotingServer mockRemotingServer2;
 
+    /**
+     * 执行用例前调用 {@code when}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         mockTripleProtocol = Mockito.mock(TripleProtocol.class);
@@ -63,6 +78,8 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 验证 {@code shutdown instanceof GracefulShutdown} 为真。
+     *
      * Test that TripleGracefulShutdown implements GracefulShutdown.
      */
     @Test
@@ -72,6 +89,8 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 验证{@code capturedEvent} 与 {@code ReadOnlyEvent.INSTANCE} 引用同一对象。
+     *
      * Test readonly sends ReadOnlyEvent to all servers.
      */
     @Test
@@ -90,6 +109,9 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.writeable}。
+     * 同时涉及 {@code mockTripleProtocol.getServers}。
+     *
      * Test writeable does not send any event (not supported for Triple protocol).
      */
     @Test
@@ -104,6 +126,9 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。
+     * 同时涉及 {@code mockTripleProtocol.getServers}。
+     *
      * Test readonly sends event to multiple servers.
      */
     @Test
@@ -119,6 +144,9 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.writeable}。
+     * 同时涉及 {@code mockTripleProtocol.getServers}。
+     *
      * Test with empty server list.
      */
     @Test
@@ -133,6 +161,9 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.readonly}。
+     * 同时涉及 {@code mockTripleProtocol.getServers}。
+     *
      * Test that getServers returns the protocol's servers.
      */
     @Test
@@ -149,6 +180,9 @@ class TripleGracefulShutdownTest {
     }
 
     /**
+     * 本用例执行 {@code shutdown.writeable}。
+     * 同时涉及 {@code mockTripleProtocol.getServers}。
+     *
      * Test that writeable can be called multiple times without error.
      */
     @Test

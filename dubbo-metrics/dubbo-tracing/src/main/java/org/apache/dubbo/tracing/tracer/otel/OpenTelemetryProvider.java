@@ -51,22 +51,44 @@ import io.opentelemetry.api.common.AttributeKey;
 
 import static org.apache.dubbo.tracing.utils.ObservationConstants.DEFAULT_APPLICATION_NAME;
 
+/**
+ * 分布式追踪中的 {@code OpenTelemetryProvider}。
+ * 承接 {@link org.apache.dubbo.tracing.tracer.TracerProvider} 的约定。
+ * 主要处理入口为 {@code createCurrentTraceContext}。
+ */
 public class OpenTelemetryProvider implements TracerProvider {
 
+    /** 记录 OpenTelemetryProvider 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(OpenTelemetryProvider.class);
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 在 {@link #getTracer} 中通过 {@code getBaggage} 访问的 {@code TracingConfig}。 */
     private final TracingConfig tracingConfig;
 
+    /** 由 {@link #getTracer} 更新的状态。 */
     private OTelEventPublisher publisher;
+
+    /** 由 {@link #getTracer} 更新的状态。 */
     private OtelCurrentTraceContext otelCurrentTraceContext;
 
+    /**
+     * 构造时保存应用作用域模型、{@code tracingConfig}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public OpenTelemetryProvider(ApplicationModel applicationModel, TracingConfig tracingConfig) {
         this.applicationModel = applicationModel;
         this.tracingConfig = tracingConfig;
     }
 
+    /**
+     * 内部调用 {@link #getSpanExporters}。
+     *
+     * @see org.apache.dubbo.tracing.tracer.TracerProvider#getTracer
+     */
     @Override
     public Tracer getTracer() {
         // [OTel component] SpanExporter is a component that gets called when a span is finished.
@@ -137,6 +159,9 @@ public class OpenTelemetryProvider implements TracerProvider {
                         Collections.emptyList()));
     }
 
+    /**
+     * 通过 {@code res} 追加条目。
+     */
     private List<io.opentelemetry.sdk.trace.export.SpanExporter> getSpanExporters() {
         ExporterConfig exporterConfig = tracingConfig.getTracingExporter();
         ExporterConfig.ZipkinConfig zipkinConfig = exporterConfig.getZipkinConfig();
@@ -155,6 +180,8 @@ public class OpenTelemetryProvider implements TracerProvider {
     }
 
     /**
+     * 相关处理委托给 {@code io.opentelemetry.sdk.trace.samplers.Sampler.traceIdRatioBased}。
+     *
      * sampler with probability
      *
      * @return sampler
@@ -166,6 +193,11 @@ public class OpenTelemetryProvider implements TracerProvider {
         return io.opentelemetry.sdk.trace.samplers.Sampler.parentBased(rootSampler);
     }
 
+    /**
+     * 读取事件监听器集合。通过 {@code listeners} 追加条目。
+     *
+     * @return 事件监听器集合
+     */
     private List<EventListener> getEventListeners() {
         List<EventListener> listeners = new ArrayList<>();
 
@@ -184,25 +216,46 @@ public class OpenTelemetryProvider implements TracerProvider {
         return listeners;
     }
 
+    /**
+     * 创建当前跟踪上下文。
+     * 相关处理委托给 {@code io.opentelemetry.context.ContextStorage.addWrapper}。
+     */
     private OtelCurrentTraceContext createCurrentTraceContext() {
         io.opentelemetry.context.ContextStorage.addWrapper(new EventPublishingContextWrapper(publisher));
         return new OtelCurrentTraceContext();
     }
 
+    /**
+     * 相关处理委托给 {@code io.opentelemetry.context.propagation.ContextPropagators.create}。
+     */
     private io.opentelemetry.context.propagation.ContextPropagators createOtelContextPropagators() {
         return io.opentelemetry.context.propagation.ContextPropagators.create(
                 io.opentelemetry.context.propagation.TextMapPropagator.composite(PropagatorFactory.getPropagator(
                         tracingConfig.getPropagation(), tracingConfig.getBaggage(), otelCurrentTraceContext)));
     }
 
+    /**
+     * 保存分布式追踪所需的监听器集合。
+     */
     static class OTelEventPublisher implements OtelTracer.EventPublisher {
 
+        /** 监听器集合。 */
         private final List<EventListener> listeners;
 
+        /**
+         * 构造时保存监听器集合。
+         *
+         * @param listeners 监听器集合
+         */
         OTelEventPublisher(List<EventListener> listeners) {
             this.listeners = listeners;
         }
 
+        /**
+         * 发布事件。相关处理委托给 {@code listener.onEvent}。
+         *
+         * @param event 事件
+         */
         @Override
         public void publishEvent(Object event) {
             for (EventListener listener : this.listeners) {
@@ -211,8 +264,17 @@ public class OpenTelemetryProvider implements TracerProvider {
         }
     }
 
+    /**
+     * 分布式追踪中的工厂。
+     */
     static class PropagatorFactory {
 
+        /**
+         * {@code baggageConfig == null || !baggageConfig.getEnabled()} 成立时返回 {@code getPropagatorWithoutBaggage(propagationConfig)}。
+         * 内部调用 {@link #getPropagatorWithoutBaggage}。
+         *
+         * @param currentTraceContext 当前跟踪上下文
+         */
         public static io.opentelemetry.context.propagation.TextMapPropagator getPropagator(
                 PropagationConfig propagationConfig,
                 @Nullable BaggageConfig baggageConfig,
@@ -223,6 +285,9 @@ public class OpenTelemetryProvider implements TracerProvider {
             return getPropagatorWithBaggage(propagationConfig, baggageConfig, currentTraceContext);
         }
 
+        /**
+         * 相关处理委托给 {@code propagationConfig.getType}。
+         */
         private static io.opentelemetry.context.propagation.TextMapPropagator getPropagatorWithoutBaggage(
                 PropagationConfig propagationConfig) {
             String type = propagationConfig.getType();
@@ -236,6 +301,11 @@ public class OpenTelemetryProvider implements TracerProvider {
             return io.opentelemetry.context.propagation.TextMapPropagator.noop();
         }
 
+        /**
+         * 相关处理委托给 {@code propagationConfig.getType}。
+         *
+         * @param currentTraceContext 当前跟踪上下文
+         */
         private static io.opentelemetry.context.propagation.TextMapPropagator getPropagatorWithBaggage(
                 PropagationConfig propagationConfig,
                 BaggageConfig baggageConfig,

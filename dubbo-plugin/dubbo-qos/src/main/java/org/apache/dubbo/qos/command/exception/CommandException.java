@@ -16,7 +16,15 @@
  */
 package org.apache.dubbo.qos.command.exception;
 
+/**
+ * QoS 管理命令中传递的异常类型。
+ */
 public class CommandException extends Exception {
+    /**
+     * 将 {@code msg} 传给父类构造器。
+     *
+     * @param msg 消息
+     */
     public CommandException(String msg) {
         super(msg);
     }

@@ -26,24 +26,37 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToShortConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToShortConverter} Test
  *
  * @since 2.7.6
  */
 class StringToShortConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToShortConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter = (StringToShortConverter) getExtensionLoader(Converter.class).getExtension("string-to-short");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, Short.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, Short.class));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NumberFormatException.class} 对应的异常。
+     */
     @Test
     void testConvert() {
         assertEquals(Short.valueOf("1"), converter.convert("1"));

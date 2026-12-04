@@ -26,14 +26,26 @@ import org.apache.dubbo.config.RegistryConfig;
 import org.apache.dubbo.config.ServiceConfig;
 import org.apache.dubbo.config.bootstrap.DubboBootstrap;
 
+/**
+ * 示例服务中的 {@code Application}。可从 {@code startWithBootstrap} 查看具体处理。
+ */
 public class Application {
 
+    /** 字符串常量，取值为 {@code "zookeeper://127.0.0.1:2181"}。 */
     private static final String ZOOKEEPER_URL = "zookeeper://127.0.0.1:2181";
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code startWithBootstrap()}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         startWithBootstrap();
     }
 
+    /**
+     * 相关处理委托给 {@code service.setInterface}。
+     */
     private static void startWithBootstrap() {
         ServiceConfig<DemoServiceImpl> service = new ServiceConfig<>();
         service.setInterface(DemoService.class);

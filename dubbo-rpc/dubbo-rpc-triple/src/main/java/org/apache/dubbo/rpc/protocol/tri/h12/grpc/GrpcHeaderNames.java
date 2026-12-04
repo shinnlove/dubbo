@@ -16,20 +16,36 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.h12.grpc;
 
+/**
+ * Triple 协议调用使用的枚举。
+ * 可选值包括 {@code GRPC_STATUS}、{@code GRPC_MESSAGE}、{@code GRPC_ENCODING}、{@code GRPC_ACCEPT_ENCODING}。
+ */
 public enum GrpcHeaderNames {
     GRPC_STATUS("grpc-status"),
     GRPC_MESSAGE("grpc-message"),
     GRPC_ENCODING("grpc-encoding"), // client request compress type
     GRPC_ACCEPT_ENCODING("grpc-accept-encoding"), // client required response compress type
+    /** gRPC超时时间的取值为 {@code ("grpc-timeout")}。 */
     GRPC_TIMEOUT("grpc-timeout"),
     ;
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private final String name;
 
+    /**
+     * 构造时保存名称。
+     *
+     * @param name 名称
+     */
     GrpcHeaderNames(String name) {
         this.name = name;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }

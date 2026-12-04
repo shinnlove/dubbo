@@ -21,9 +21,21 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
-/** Decorates every selected listener, including the default non-SPI factory, before request dispatch. */
+/**
+ * HTTP 消息与传输的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
+ * Decorates every selected listener, including the default non-SPI factory, before request dispatch.
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface Http2ServerTransportListenerDecorator {
+    /**
+     * 实现 {@code decorate} 时以监听器、通道为输入，返回 {@code Http2TransportListener} 类型的结果。
+     *
+     * @param listener 监听器
+     * @param channel 通道
+     * @param url 本次操作使用的 URL
+     * @param framework 框架
+     */
     Http2TransportListener decorate(
             Http2TransportListener listener, H2StreamChannel channel, URL url, FrameworkModel framework);
 }

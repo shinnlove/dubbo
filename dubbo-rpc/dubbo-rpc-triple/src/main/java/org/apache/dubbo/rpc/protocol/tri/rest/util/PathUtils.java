@@ -26,9 +26,18 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.PathExpression;
 
 import javax.annotation.Nonnull;
 
+/**
+ * Triple 协议调用中的 {@code PathUtils}。可从 {@code getContextPath} 查看具体处理。
+ */
 public final class PathUtils {
     private PathUtils() {}
 
+    /**
+     * 读取上下文路径。路径为空时返回 {@code StringUtils.EMPTY_STRING}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 上下文路径
+     */
     public static String getContextPath(URL url) {
         String path = url.getPath();
         if (path == null) {
@@ -49,6 +58,12 @@ public final class PathUtils {
         return path.charAt(len - 1) == '/' ? path.substring(0, len - 1) : path;
     }
 
+    /**
+     * 相关处理委托给 {@code path.length}。
+     *
+     * @param path 路径
+     * @return 条件是否成立
+     */
     public static boolean isDirectPath(@Nonnull String path) {
         boolean braceStart = false;
         for (int i = 0, len = path.length(); i < len; i++) {
@@ -70,6 +85,10 @@ public final class PathUtils {
         return true;
     }
 
+    /**
+     * {@code StringUtils.isEmpty(path1)} 成立时返回 {@code StringUtils.isEmpty(path2) ? StringUtils.EMPTY_STRING : path2}。
+     * 相关处理委托给 {@code path1.charAt}。
+     */
     public static String join(String path1, String path2) {
         if (StringUtils.isEmpty(path1)) {
             return StringUtils.isEmpty(path2) ? StringUtils.EMPTY_STRING : path2;
@@ -90,6 +109,9 @@ public final class PathUtils {
     }
 
     /**
+     * {@code path1.isEmpty()} 成立时返回 {@code path2.isEmpty() ? StringUtils.EMPTY_STRING : path2}。
+     * 相关处理委托给 {@code path1.length}。
+     *
      * See
      * <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/util/AntPathMatcher.html#combine(java.lang.String,java.lang.String)">AntPathMatcher#combine</a>
      */
@@ -152,6 +174,13 @@ public final class PathUtils {
         return path1 + '/' + path2;
     }
 
+    /**
+     * {@code StringUtils.isEmpty(contextPath)} 成立时返回 {@code StringUtils.isEmpty(path) ? RestConstants.SLASH : normalize(path)}。
+     * 相关处理委托给 {@code path.charAt}。
+     *
+     * @param contextPath 上下文路径
+     * @param path 路径
+     */
     public static String normalize(String contextPath, String path) {
         if (StringUtils.isEmpty(contextPath)) {
             return StringUtils.isEmpty(path) ? RestConstants.SLASH : normalize(path);
@@ -165,6 +194,12 @@ public final class PathUtils {
         return normalize(contextPath + path);
     }
 
+    /**
+     * {@code len == 0} 成立时返回 {@code RestConstants.SLASH}。
+     * 相关处理委托给 {@code buf.setLength}。
+     *
+     * @param path 路径
+     */
     public static String normalize(@Nonnull String path) {
         int len = path.length();
         if (len == 0) {
@@ -294,6 +329,9 @@ public final class PathUtils {
         return buf.toString();
     }
 
+    /**
+     * Triple 协议调用的接口。用于标记具备这一角色的对象。
+     */
     private interface State {
 
         int INITIAL = 0;

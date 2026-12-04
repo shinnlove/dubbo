@@ -18,4 +18,7 @@ package org.apache.dubbo.common.extension.ext10_multi_names.impl;
 
 import org.apache.dubbo.common.extension.ext10_multi_names.Ext10MultiNames;
 
+/**
+ * 测试使用的 {@code Ext10MultiNamesImpl}，以 {@link org.apache.dubbo.common.extension.ext10_multi_names.Ext10MultiNames} 作为协作契约。
+ */
 public class Ext10MultiNamesImpl implements Ext10MultiNames {}

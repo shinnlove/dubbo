@@ -27,12 +27,22 @@ import java.io.InputStream;
 
 import org.webjars.WebJarVersionLocator;
 
+/**
+ * 保存Triple 协议调用所需的{@code locator}。相关操作从 {@code handleAssets} 进入。
+ */
 public class WebjarHelper {
 
     public static final boolean ENABLED = ClassUtils.isPresent("org.webjars.WebJarVersionLocator");
     private static volatile WebjarHelper INSTANCE;
+
+    /** 在 {@link #hasWebjar} 中通过 {@code version} 访问的 {@code WebJarVersionLocator}。 */
     private final WebJarVersionLocator locator = new WebJarVersionLocator();
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static WebjarHelper getInstance() {
         if (INSTANCE == null) {
             synchronized (WebjarHelper.class) {
@@ -44,6 +54,11 @@ public class WebjarHelper {
         return INSTANCE;
     }
 
+    /**
+     * 内部调用 {@link #getWebjarResource}。
+     *
+     * @param path 路径
+     */
     public HttpResult<?> handleAssets(String webjar, String path) {
         try {
             byte[] bytes = getWebjarResource(webjar, path);
@@ -58,10 +73,18 @@ public class WebjarHelper {
         throw new HttpStatusException(HttpStatus.NOT_FOUND.getCode());
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code locator.version(webjar) != null}。
+     *
+     * @return 条件是否成立
+     */
     public boolean hasWebjar(String webjar) {
         return locator.version(webjar) != null;
     }
 
+    /**
+     * 相关处理委托给 {@code locator.fullPath}。
+     */
     private byte[] getWebjarResource(String webjar, String exactPath) throws IOException {
         String fullPath = locator.fullPath(webjar, exactPath);
         if (fullPath != null) {

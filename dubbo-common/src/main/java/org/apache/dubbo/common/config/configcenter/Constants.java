@@ -17,12 +17,21 @@
 package org.apache.dubbo.common.config.configcenter;
 
 /**
+ * Dubbo 配置使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ *
  * @deprecated Replaced to {@link org.apache.dubbo.common.constants.CommonConstants}
  */
 @Deprecated
 public interface Constants {
+    /** 参数键，取值为 {@code "config.cluster"}。 */
     String CONFIG_CLUSTER_KEY = "config.cluster";
+
+    /** 参数键，取值为 {@code "config.namespace"}。 */
     String CONFIG_NAMESPACE_KEY = "config.namespace";
+
+    /** 参数键，取值为 {@code "config.group"}。 */
     String CONFIG_GROUP_KEY = "config.group";
+
+    /** 参数键，取值为 {@code "config.check"}。 */
     String CONFIG_CHECK_KEY = "config.check";
 }

@@ -27,10 +27,18 @@ import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 
+/**
+ * {@link org.apache.dubbo.spring.security.jackson.ObjectMapperCodec} 的测试。
+ * 可从 {@code testOAuth2AuthorizedClientCodec} 查看测试输入和断言。
+ */
 public class ObjectMapperCodecTest {
 
+    /** 测试中创建并持有的 {@code ObjectMapperCodec} 实例。 */
     private final ObjectMapperCodec mapper = new ObjectMapperCodec();
 
+    /**
+     * 验证 {@code deserialize} 有值。
+     */
     @Test
     public void testOAuth2AuthorizedClientCodec() {
         ClientRegistration clientRegistration = clientRegistration().build();
@@ -44,6 +52,9 @@ public class ObjectMapperCodecTest {
         Assertions.assertNotNull(deserialize);
     }
 
+    /**
+     * 相关处理委托给 {@code ClientRegistration.withRegistrationId}。
+     */
     public static ClientRegistration.Builder clientRegistration() {
         // @formatter:off
         return ClientRegistration.withRegistrationId("registration-id")
@@ -63,6 +74,9 @@ public class ObjectMapperCodecTest {
         // @formatter:on
     }
 
+    /**
+     * 新建并返回 {@code OAuth2AccessToken}。
+     */
     public static OAuth2AccessToken noScopes() {
         return new OAuth2AccessToken(
                 OAuth2AccessToken.TokenType.BEARER,

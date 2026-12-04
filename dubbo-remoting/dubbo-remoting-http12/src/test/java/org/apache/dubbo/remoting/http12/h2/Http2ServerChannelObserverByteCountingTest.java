@@ -31,12 +31,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@code Http2ServerChannelObserverByteCounting} 的测试。
+ * 可从 {@code testIsReadyWhenBelowThreshold} 查看测试输入和断言。
+ *
  * Tests for byte counting backpressure mechanism in Http2ServerChannelObserver.
  */
 @Timeout(10)
 class Http2ServerChannelObserverByteCountingTest {
 
     /**
+     * 验证 {@code observer.isReady()} 为真。
+     *
      * Test isReady returns true when below threshold.
      */
     @Test
@@ -53,6 +58,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 验证 {@code observer.isReady()} 为假。
+     *
      * Test isReady returns false when at or above threshold.
      */
     @Test
@@ -67,6 +74,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 1}。
+     *
      * Test onReady is triggered when transitioning from not-ready to ready.
      */
     @Test
@@ -87,6 +96,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 0}。
+     *
      * Test onReady is NOT triggered when staying below threshold.
      */
     @Test
@@ -107,6 +118,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 3}。
+     *
      * Test multiple transitions trigger onReady each time.
      */
     @Test
@@ -132,6 +145,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 验证 {@code observer.isReady()} 为真。
+     *
      * Test concurrent sends only trigger onReady once for single transition.
      */
     @Test
@@ -173,6 +188,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 核对 {@code observer.getNumSentBytesQueued()} 的结果，预期为 {@code 0}。
+     *
      * Test initial state is ready.
      */
     @Test
@@ -183,6 +200,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 0}。
+     *
      * Test rollback does not trigger onReady.
      */
     @Test
@@ -203,6 +222,8 @@ class Http2ServerChannelObserverByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 1}。
+     *
      * Test exact threshold boundary.
      */
     @Test
@@ -223,35 +244,61 @@ class Http2ServerChannelObserverByteCountingTest {
 
     // ==================== Helper Methods ====================
 
+    /**
+     * 构造 {@code TestableHttp2ServerChannelObserver} 并返回给调用方。
+     */
     private TestableHttp2ServerChannelObserver createObserver() {
         H2StreamChannel mockChannel = mock(H2StreamChannel.class);
         return new TestableHttp2ServerChannelObserver(mockChannel);
     }
 
     /**
+     * 测试使用的 {@code TestableHttp2ServerChannelObserver}，以 {@link org.apache.dubbo.remoting.http12.h2.Http2ServerChannelObserver} 作为协作契约。
+     *
      * Testable subclass that exposes protected methods for testing.
      */
     private static class TestableHttp2ServerChannelObserver extends Http2ServerChannelObserver {
 
+        /**
+         * 将 {@code h2StreamChannel} 传给父类构造器。
+         */
         public TestableHttp2ServerChannelObserver(H2StreamChannel h2StreamChannel) {
             super(h2StreamChannel);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code super.onSendingBytes(numBytes)}。
+         *
+         * @param numBytes 数量字节数据
+         */
         @Override
         public void onSendingBytes(int numBytes) {
             super.onSendingBytes(numBytes);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code super.rollbackSendingBytes(numBytes)}。
+         *
+         * @param numBytes 数量字节数据
+         */
         @Override
         public void rollbackSendingBytes(int numBytes) {
             super.rollbackSendingBytes(numBytes);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code super.onSentBytes(numBytes)}。
+         *
+         * @param numBytes 数量字节数据
+         */
         @Override
         public void onSentBytes(int numBytes) {
             super.onSentBytes(numBytes);
         }
 
+        /**
+         * 结果取自 {@code super.getNumSentBytesQueued()}。
+         */
         @Override
         public long getNumSentBytesQueued() {
             return super.getNumSentBytesQueued();

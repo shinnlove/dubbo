@@ -23,12 +23,19 @@ import org.apache.dubbo.config.spring.api.DemoService;
  */
 public class DemoActionBySetter {
 
+    /** 由 {@link #setDemoService} 更新，{@link #getDemoService} 读取。 */
     private DemoService demoService;
 
+    /**
+     * 返回字段 {@code demoService}。
+     */
     public DemoService getDemoService() {
         return demoService;
     }
 
+    /**
+     * 将 {@code demoService} 保存到字段 {@code demoService}。
+     */
     public void setDemoService(DemoService demoService) {
         this.demoService = demoService;
     }

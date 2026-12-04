@@ -16,9 +16,22 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code onMetadata} 使用这一契约。
+ */
 public interface HttpTransportListener<HEADER extends HttpMetadata, MESSAGE extends HttpInputMessage> {
 
+    /**
+     * 处理元数据。
+     *
+     * @param metadata 元数据
+     */
     void onMetadata(HEADER metadata);
 
+    /**
+     * 处理数据。
+     *
+     * @param message 消息
+     */
     void onData(MESSAGE message);
 }

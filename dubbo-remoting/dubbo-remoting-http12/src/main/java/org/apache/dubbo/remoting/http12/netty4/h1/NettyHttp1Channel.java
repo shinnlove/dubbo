@@ -30,17 +30,36 @@ import java.util.concurrent.CompletableFuture;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
+/**
+ * HTTP 消息与传输中的 {@code NettyHttp1Channel}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpChannel} 的约定。
+ * 主要处理入口为 {@code writeHeader}。
+ */
 public class NettyHttp1Channel implements HttpChannel {
 
+    /** 通道。 */
     private final Channel channel;
 
+    /** Triple配置。 */
     private final TripleConfig tripleConfig;
 
+    /**
+     * 构造时保存通道、Triple配置。
+     *
+     * @param channel 通道
+     * @param tripleConfig Triple配置
+     */
     public NettyHttp1Channel(Channel channel, TripleConfig tripleConfig) {
         this.channel = channel;
         this.tripleConfig = tripleConfig;
     }
 
+    /**
+     * 写入首部。相关处理委托给 {@code this.channel.writeAndFlush}。
+     *
+     * @param httpMetadata HTTP元数据
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#writeHeader
+     */
     @Override
     public CompletableFuture<Void> writeHeader(HttpMetadata httpMetadata) {
         NettyHttpChannelFutureListener nettyHttpChannelFutureListener = new NettyHttpChannelFutureListener();
@@ -48,6 +67,12 @@ public class NettyHttp1Channel implements HttpChannel {
         return nettyHttpChannelFutureListener;
     }
 
+    /**
+     * 写入消息。相关处理委托给 {@code this.channel.writeAndFlush}。
+     *
+     * @param httpOutputMessage HTTP输出消息
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#writeMessage
+     */
     @Override
     public CompletableFuture<Void> writeMessage(HttpOutputMessage httpOutputMessage) {
         NettyHttpChannelFutureListener nettyHttpChannelFutureListener = new NettyHttpChannelFutureListener();
@@ -60,22 +85,42 @@ public class NettyHttp1Channel implements HttpChannel {
         return nettyHttpChannelFutureListener;
     }
 
+    /**
+     * 新建并返回 {@code Http1OutputMessage}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#newOutputMessage
+     */
     @Override
     public HttpOutputMessage newOutputMessage() {
         return new Http1OutputMessage(new LimitedByteBufOutputStream(
                 channel.alloc().buffer(), tripleConfig.getMaxResponseBodySizeOrDefault()));
     }
 
+    /**
+     * 结果取自 {@code channel.remoteAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#remoteAddress
+     */
     @Override
     public SocketAddress remoteAddress() {
         return channel.remoteAddress();
     }
 
+    /**
+     * 结果取自 {@code channel.localAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#localAddress
+     */
     @Override
     public SocketAddress localAddress() {
         return channel.localAddress();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#flush
+     */
     @Override
     public void flush() {}
 }

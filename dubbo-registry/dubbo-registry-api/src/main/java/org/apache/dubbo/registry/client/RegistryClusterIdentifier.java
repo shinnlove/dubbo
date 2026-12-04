@@ -23,12 +23,31 @@ import org.apache.dubbo.rpc.model.ScopeModelUtil;
 
 import static org.apache.dubbo.common.constants.RegistryConstants.REGISTRY_CLUSTER_TYPE_KEY;
 
+/**
+ * 应用级服务发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface RegistryClusterIdentifier {
+    /**
+     * 实现 {@code providerKey} 时以URL为输入，返回 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     String providerKey(URL url);
 
+    /**
+     * 实现 {@code consumerKey} 时以URL为输入，返回 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     String consumerKey(URL url);
 
+    /**
+     * 读取扩展。相关处理委托给 {@code ScopeModelUtil.getExtensionLoader}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 扩展
+     */
     static RegistryClusterIdentifier getExtension(URL url) {
         ExtensionLoader<RegistryClusterIdentifier> loader =
                 ScopeModelUtil.getExtensionLoader(RegistryClusterIdentifier.class, url.getScopeModel());

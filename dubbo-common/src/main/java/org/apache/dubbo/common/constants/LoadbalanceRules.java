@@ -17,38 +17,58 @@
 package org.apache.dubbo.common.constants;
 
 /**
+ * 框架常量的接口。用于标记具备这一角色的对象。
+ *
  *  constant for Load-balance strategy
  */
 public interface LoadbalanceRules {
 
     /**
+     * 字符串常量，取值为 {@code "random"}。
+     *
      *  This class select one provider from multiple providers randomly.
-     **/
+     *
+     */
     String RANDOM = "random";
 
     /**
+     * 字符串常量，取值为 {@code "roundrobin"}。
+     *
      * Round-robin load balance.
-     **/
+     *
+     */
     String ROUND_ROBIN = "roundrobin";
 
     /**
+     * 字符串常量，取值为 {@code "leastactive"}。
+     *
      *  Filter the number of invokers with the least number of active calls and count the weights and quantities of these invokers.
-     **/
+     *
+     */
     String LEAST_ACTIVE = "leastactive";
 
     /**
+     * 字符串常量，取值为 {@code "consistenthash"}。
+     *
      *  Consistent Hash, requests with the same parameters are always sent to the same provider.
-     **/
+     *
+     */
     String CONSISTENT_HASH = "consistenthash";
 
     /**
+     * 字符串常量，取值为 {@code "shortestresponse"}。
+     *
      *  Filter the number of invokers with the shortest response time of success calls and count the weights and quantities of these invokers.
-     **/
+     *
+     */
     String SHORTEST_RESPONSE = "shortestresponse";
 
     /**
+     * 字符串常量，取值为 {@code "adaptive"}。
+     *
      *  adaptive load balance.
-     **/
+     *
+     */
     String ADAPTIVE = "adaptive";
 
     String EMPTY = "";

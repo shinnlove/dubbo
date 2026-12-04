@@ -28,6 +28,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 预编译元数据中的 {@code ResourceConfigWriter}。可从 {@code write} 查看具体处理。
+ *
  * Write a {@link ResourceConfigMetadataRepository} to the JSON output expected by the GraalVM
  * {@code native-image} compiler, typically named {@code resource-config.json}.
  */
@@ -35,6 +37,12 @@ public class ResourceConfigWriter {
 
     public static final ResourceConfigWriter INSTANCE = new ResourceConfigWriter();
 
+    /**
+     * 内部调用 {@link #addIfNotEmpty}。
+     *
+     * @param writer 写入器
+     * @param repository 仓库
+     */
     public void write(BasicJsonWriter writer, ResourceConfigMetadataRepository repository) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         addIfNotEmpty(attributes, "resources", toAttributes(repository.getIncludes(), repository.getExcludes()));
@@ -42,6 +50,9 @@ public class ResourceConfigWriter {
         writer.writeObject(attributes);
     }
 
+    /**
+     * 转换为属性集合。内部调用 {@link #addIfNotEmpty}。
+     */
     private Map<String, Object> toAttributes(
             List<ResourcePatternDescriber> includes, List<ResourcePatternDescriber> excludes) {
         Map<String, Object> attributes = new LinkedHashMap<>();
@@ -56,6 +67,11 @@ public class ResourceConfigWriter {
         return attributes;
     }
 
+    /**
+     * 内部调用 {@link #addIfNotEmpty}。
+     *
+     * @param attributes 属性集合
+     */
     private void handleResourceBundles(
             Map<String, Object> attributes, Set<ResourceBundleDescriber> resourceBundleDescribers) {
         addIfNotEmpty(
@@ -64,6 +80,9 @@ public class ResourceConfigWriter {
                 resourceBundleDescribers.stream().map(this::toAttributes).collect(Collectors.toList()));
     }
 
+    /**
+     * 转换为属性集合。内部调用 {@link #handleCondition}。
+     */
     private Map<String, Object> toAttributes(ResourceBundleDescriber describer) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         handleCondition(attributes, describer);
@@ -71,6 +90,9 @@ public class ResourceConfigWriter {
         return attributes;
     }
 
+    /**
+     * 转换为属性集合。内部调用 {@link #handleCondition}。
+     */
     private Map<String, Object> toAttributes(ResourcePatternDescriber describer) {
         Map<String, Object> attributes = new LinkedHashMap<>();
         handleCondition(attributes, describer);
@@ -78,6 +100,13 @@ public class ResourceConfigWriter {
         return attributes;
     }
 
+    /**
+     * 通过 {@code attributes} 记录键值映射。
+     *
+     * @param attributes 属性集合
+     * @param name 名称
+     * @param value 值
+     */
     private void addIfNotEmpty(Map<String, Object> attributes, String name, Object value) {
         if (value instanceof Collection<?>) {
             if (!((Collection<?>) value).isEmpty()) {
@@ -92,6 +121,11 @@ public class ResourceConfigWriter {
         }
     }
 
+    /**
+     * 通过 {@code conditionAttributes} 记录键值映射。
+     *
+     * @param attributes 属性集合
+     */
     private void handleCondition(Map<String, Object> attributes, ConditionalDescriber conditionalDescriber) {
         if (conditionalDescriber.getReachableType() != null) {
             Map<String, Object> conditionAttributes = new LinkedHashMap<>();

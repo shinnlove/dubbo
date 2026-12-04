@@ -60,22 +60,41 @@ import static org.apache.dubbo.metrics.DefaultConstants.METRIC_FILTER_EVENT;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.metrics.filter.MetricsFilter} 的测试。
+ * 可从 {@code testCollectDisabled} 查看测试输入和断言。
+ */
 class MetricsFilterTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsFilter filter;
+
+    /** 测试使用的采集器。 */
     private DefaultMetricsCollector collector;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private RpcInvocation invocation;
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<?> invoker = mock(Invoker.class);
 
     private static final String INTERFACE_NAME = "org.apache.dubbo.MockInterface";
     private static final String METHOD_NAME = "mockMethod";
     private static final String GROUP = "mockGroup";
     private static final String VERSION = "1.0.0_BETA";
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String side;
 
+    /** 测试中创建并持有的 {@code AtomicBoolean} 实例。 */
     private AtomicBoolean initApplication = new AtomicBoolean(false);
 
+    /**
+     * 执行用例前调用 {@code config.setName}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         ApplicationConfig config = new ApplicationConfig();
@@ -100,11 +119,17 @@ class MetricsFilterTest {
                 .setUrl(URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&side=" + side));
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 验证 {@code metricsMap.isEmpty()} 为真。
+     */
     @Test
     void testCollectDisabled() {
         given(invoker.invoke(invocation)).willReturn(new AppResponse("success"));
@@ -115,6 +140,9 @@ class MetricsFilterTest {
         Assertions.assertTrue(metricsMap.isEmpty());
     }
 
+    /**
+     * 核对 {@code VERSION} 的结果，预期为 {@code tags.get(TAG_VERSION_KEY)}。
+     */
     @Test
     void testUnknownFailedRequests() {
         collector.setCollectEnabled(true);
@@ -141,6 +169,9 @@ class MetricsFilterTest {
         Assertions.assertEquals(tags.get(TAG_VERSION_KEY), VERSION);
     }
 
+    /**
+     * 核对 {@code VERSION} 的结果，预期为 {@code tags.get(TAG_VERSION_KEY)}。
+     */
     @Test
     void testBusinessFailedRequests() {
         collector.setCollectEnabled(true);
@@ -169,6 +200,9 @@ class MetricsFilterTest {
         Assertions.assertEquals(tags.get(TAG_VERSION_KEY), VERSION);
     }
 
+    /**
+     * 验证{@code count} 与 {@code failedSample.getValue().longValue()} 引用同一对象。
+     */
     @Test
     void testTimeoutRequests() {
         collector.setCollectEnabled(true);
@@ -198,6 +232,9 @@ class MetricsFilterTest {
         Assertions.assertSame(failedSample.getValue().longValue(), count);
     }
 
+    /**
+     * 验证{@code count} 与 {@code ((CounterMetricSample) sample).getValue().longValue()} 引用同一对象。
+     */
     @Test
     void testLimitRequests() {
         collector.setCollectEnabled(true);
@@ -223,6 +260,9 @@ class MetricsFilterTest {
         Assertions.assertSame(((CounterMetricSample) sample).getValue().longValue(), count);
     }
 
+    /**
+     * 核对 {@code VERSION} 的结果，预期为 {@code tags.get(TAG_VERSION_KEY)}。
+     */
     @Test
     void testSucceedRequests() {
         collector.setCollectEnabled(true);
@@ -246,6 +286,9 @@ class MetricsFilterTest {
         Assertions.assertEquals(tags.get(TAG_VERSION_KEY), VERSION);
     }
 
+    /**
+     * 核对 {@code VERSION} 的结果，预期为 {@code tags.get(TAG_VERSION_KEY)}。
+     */
     @Test
     void testMissingGroup() {
         collector.setCollectEnabled(true);
@@ -275,6 +318,12 @@ class MetricsFilterTest {
         testFilterError(RpcException.NETWORK_EXCEPTION, MetricsKey.METRIC_REQUESTS_NETWORK_FAILED);
     }
 
+    /**
+     * 内部调用 {@link #setup}。
+     *
+     * @param errorCode 错误代码
+     * @param metricsKey 指标键
+     */
     private void testFilterError(int errorCode, MetricsKey metricsKey) {
         String targetKey =
                 new MetricsKeyWrapper(metricsKey, MetricsPlaceValue.of(side, MetricsLevel.METHOD)).targetKey();
@@ -311,6 +360,9 @@ class MetricsFilterTest {
         teardown();
     }
 
+    /**
+     * 验证 {@code tags.get(TAG_VERSION_KEY)} 为空。
+     */
     @Test
     void testMissingVersion() {
         collector.setCollectEnabled(true);
@@ -334,6 +386,9 @@ class MetricsFilterTest {
         Assertions.assertNull(tags.get(TAG_VERSION_KEY));
     }
 
+    /**
+     * 验证 {@code tags.get(TAG_VERSION_KEY)} 为空。
+     */
     @Test
     void testMissingGroupAndVersion() {
         collector.setCollectEnabled(true);
@@ -357,6 +412,9 @@ class MetricsFilterTest {
         Assertions.assertNull(tags.get(TAG_VERSION_KEY));
     }
 
+    /**
+     * 核对 {@code METHOD_NAME} 的结果，预期为 {@code tags.get(TAG_METHOD_KEY)}。
+     */
     @Test
     void testGenericCall() {
         collector.setCollectEnabled(true);
@@ -382,12 +440,20 @@ class MetricsFilterTest {
         Assertions.assertEquals(tags.get(TAG_METHOD_KEY), METHOD_NAME);
     }
 
+    /**
+     * 初始化参数。相关处理委托给 {@code invocation.setTargetServiceUniqueName}。
+     */
     private void initParam() {
         invocation.setTargetServiceUniqueName(GROUP + "/" + INTERFACE_NAME + ":" + VERSION);
         invocation.setMethodName(METHOD_NAME);
         invocation.setParameterTypes(new Class[] {String.class});
     }
 
+    /**
+     * 读取指标映射表。通过 {@code samples1} 追加条目。
+     *
+     * @return 指标映射表
+     */
     private Map<String, MetricSample> getMetricsMap() {
         List<MetricSample> samples = collector.collect();
         List<MetricSample> samples1 = new ArrayList<>();
@@ -400,6 +466,9 @@ class MetricsFilterTest {
         return samples1.stream().collect(Collectors.toMap(MetricSample::getName, Function.identity()));
     }
 
+    /**
+     * 本例涉及 {@code invocation.get}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testThrowable() {
         invocation.setTargetServiceUniqueName(INTERFACE_NAME);

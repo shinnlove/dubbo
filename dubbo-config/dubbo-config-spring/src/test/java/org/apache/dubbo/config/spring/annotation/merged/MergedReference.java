@@ -32,9 +32,15 @@ import org.springframework.core.annotation.AliasFor;
 @Reference
 public @interface MergedReference {
 
+    /**
+     * 测试服务的 {@code group} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @AliasFor(annotation = Reference.class, attribute = "group")
     String group() default "dubbo";
 
+    /**
+     * 测试服务的 {@code version} 契约。调用方接收 {@code String} 类型的结果。
+     */
     @AliasFor(annotation = Reference.class, attribute = "version")
     String version() default "1.0.0";
 }

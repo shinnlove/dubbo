@@ -25,7 +25,14 @@ import org.mockito.Mockito;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.Quit} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ */
 class QuitTest {
+    /**
+     * 本用例执行 {@code quit.execute}。
+     */
     @Test
     void testExecute() throws Exception {
         Quit quit = new Quit();

@@ -23,7 +23,13 @@ import org.apache.dubbo.common.utils.SystemPropertyConfigUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code UrlUtils} 的测试。可从 {@code testGetIdleTimeout} 查看测试输入和断言。
+ */
 class UrlUtilsTest {
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testGetIdleTimeout() {
         URL url1 = URL.valueOf("dubbo://127.0.0.1:12345?heartbeat=10000");
@@ -34,12 +40,18 @@ class UrlUtilsTest {
         Assertions.assertThrows(RuntimeException.class, () -> UrlUtils.getIdleTimeout(url3));
     }
 
+    /**
+     * 核对 {@code 10000} 的结果，预期为 {@code UrlUtils.getHeartbeat(url)}。
+     */
     @Test
     void testGetHeartbeat() {
         URL url = URL.valueOf("dubbo://127.0.0.1:12345?heartbeat=10000");
         Assertions.assertEquals(UrlUtils.getHeartbeat(url), 10000);
     }
 
+    /**
+     * 核对 {@code UrlUtils.getHeartbeat(url)} 的结果，预期为 {@code 200}。
+     */
     @Test
     void testConfiguredHeartbeat() {
         SystemPropertyConfigUtils.setSystemProperty(CommonConstants.DubboProperty.DUBBO_HEARTBEAT_CONFIG_KEY, "200");
@@ -48,6 +60,9 @@ class UrlUtilsTest {
         SystemPropertyConfigUtils.clearSystemProperty(CommonConstants.DubboProperty.DUBBO_HEARTBEAT_CONFIG_KEY);
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testGetCloseTimeout() {
         URL url1 = URL.valueOf("dubbo://127.0.0.1:12345?heartbeat=10000");
@@ -64,6 +79,9 @@ class UrlUtilsTest {
         Assertions.assertThrows(RuntimeException.class, () -> UrlUtils.getCloseTimeout(url6));
     }
 
+    /**
+     * 核对 {@code UrlUtils.getCloseTimeout(url)} 的结果，预期为 {@code 180000}。
+     */
     @Test
     void testConfiguredClose() {
         SystemPropertyConfigUtils.setSystemProperty(

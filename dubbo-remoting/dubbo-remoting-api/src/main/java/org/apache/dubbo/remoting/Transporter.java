@@ -22,6 +22,8 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Transporter. (SPI, Singleton, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Transport_Layer">Transport Layer</a>
@@ -33,6 +35,8 @@ import org.apache.dubbo.common.extension.SPI;
 public interface Transporter {
 
     /**
+     * 实现 {@code bind} 时以URL、处理器为输入，返回 {@code RemotingServer} 类型的结果。
+     *
      * Bind a server.
      *
      * @param url     server url
@@ -45,6 +49,8 @@ public interface Transporter {
     RemotingServer bind(URL url, ChannelHandler handler) throws RemotingException;
 
     /**
+     * 实现 {@code connect} 时以URL、处理器为输入，返回 {@code Client} 类型的结果。
+     *
      * Connect to a server.
      *
      * @param url     server url

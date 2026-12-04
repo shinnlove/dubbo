@@ -32,6 +32,9 @@ import org.springframework.core.env.PropertySourcesPropertyResolver;
 import static java.util.Collections.unmodifiableMap;
 
 /**
+ * Spring 容器中的服务配置中的 {@code PropertySourcesUtils}。
+ * 可从 {@code getSubProperties} 查看具体处理。
+ *
  * {@link PropertySources} Utilities
  *
  * @see PropertySources
@@ -39,6 +42,8 @@ import static java.util.Collections.unmodifiableMap;
 public abstract class PropertySourcesUtils {
 
     /**
+     * 相关处理委托给 {@code mutablePropertySources.addLast}。
+     *
      * Get Sub {@link Properties}
      *
      * @param propertySources {@link PropertySource} Iterable
@@ -58,6 +63,8 @@ public abstract class PropertySourcesUtils {
     }
 
     /**
+     * 结果取自 {@code getSubProperties(environment.getPropertySources(), environment, prefix)}。
+     *
      * Get Sub {@link Properties}
      *
      * @param environment {@link ConfigurableEnvironment}
@@ -70,6 +77,8 @@ public abstract class PropertySourcesUtils {
     }
 
     /**
+     * 相关处理委托给 {@code prefix.endsWith}。
+     *
      * Normalize the prefix
      *
      * @param prefix the prefix
@@ -92,6 +101,8 @@ public abstract class PropertySourcesUtils {
     }
 
     /**
+     * 内部调用 {@link #normalizePrefix}。
+     *
      * Get prefixed {@link Properties}
      *
      * @param propertySources  {@link PropertySources}
@@ -130,6 +141,8 @@ public abstract class PropertySourcesUtils {
     }
 
     /**
+     * 读取属性名称集合。
+     *
      * Get the property names as the array from the specified {@link PropertySource} instance.
      *
      * @param propertySource {@link PropertySource} instance

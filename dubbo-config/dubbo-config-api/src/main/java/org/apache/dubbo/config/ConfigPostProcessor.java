@@ -20,13 +20,25 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * Dubbo 配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * 2019/12/30
  * it will be instead of CommonConfigPostProcessor
  */
 @SPI(scope = ExtensionScope.MODULE)
 public interface ConfigPostProcessor {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param referenceConfig 消费者引用配置
+     */
     default void postProcessReferConfig(ReferenceConfig referenceConfig) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param serviceConfig 服务发布配置
+     */
     default void postProcessServiceConfig(ServiceConfig serviceConfig) {}
 }

@@ -24,8 +24,18 @@ import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.RpcInvocation;
 import org.apache.dubbo.rpc.protocol.tri.TripleConstants;
 
+/**
+ * Triple 协议调用中的适配器。承接 {@link org.apache.dubbo.rpc.HeaderFilter} 的约定。
+ */
 public abstract class RestHeaderFilterAdapter implements HeaderFilter {
 
+    /**
+     * 返回路径中使用 {@code invocation} 作为结果。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.HeaderFilter#invoke
+     */
     @Override
     public RpcInvocation invoke(Invoker<?> invoker, RpcInvocation invocation) throws RpcException {
         if (TripleConstants.TRIPLE_HANDLER_TYPE_REST.equals(invocation.get(TripleConstants.HANDLER_TYPE_KEY))) {
@@ -36,6 +46,14 @@ public abstract class RestHeaderFilterAdapter implements HeaderFilter {
         return invocation;
     }
 
+    /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     */
     protected abstract void invoke(
             Invoker<?> invoker, RpcInvocation invocation, HttpRequest request, HttpResponse response)
             throws RpcException;

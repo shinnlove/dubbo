@@ -26,7 +26,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.dispatcher.ChannelHandlers} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ChannelHandlersTest {
+    /**
+     * 核对 {@code handler} 的结果，预期为 {@code channelHandler}。
+     */
     @Test
     void test() {
         ChannelHandlers instance1 = ChannelHandlers.getInstance();

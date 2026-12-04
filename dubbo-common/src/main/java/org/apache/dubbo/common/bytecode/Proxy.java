@@ -35,6 +35,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import static org.apache.dubbo.common.constants.CommonConstants.MAX_PROXY_COUNT;
 
 /**
+ * 保存代理与字节码生成所需的{@code classToCreate}。相关操作从 {@code buildInterfacesKey} 进入。
+ *
  * Proxy.
  */
 public class Proxy {
@@ -48,13 +50,20 @@ public class Proxy {
     private static final AtomicLong PROXY_CLASS_COUNTER = new AtomicLong(0);
     private static final Map<ClassLoader, Map<String, Proxy>> PROXY_CACHE_MAP = new WeakHashMap<>();
 
+    /** 保存 {@link #getClassToCreate} 返回的值。 */
     private final Class<?> classToCreate;
 
+    /**
+     * 构造时保存{@code classToCreate}。
+     */
     protected Proxy(Class<?> classToCreate) {
         this.classToCreate = classToCreate;
     }
 
     /**
+     * 读取代理对象。
+     * {@code ics.length > MAX_PROXY_COUNT} 成立时抛出 {@code IllegalArgumentException}。
+     *
      * Get proxy.
      *
      * @param ics interface class array.
@@ -92,6 +101,9 @@ public class Proxy {
         return proxy;
     }
 
+    /**
+     * 相关处理委托给 {@code ic.isInterface}。
+     */
     private static String buildInterfacesKey(ClassLoader cl, Class<?>[] ics) {
         StringBuilder sb = new StringBuilder();
         for (Class<?> ic : ics) {
@@ -115,6 +127,11 @@ public class Proxy {
         return sb.toString();
     }
 
+    /**
+     * 构造代理对象类。内部调用 {@link #asArgument}。
+     *
+     * @return 对应的 Java 类型
+     */
     private static Class<?> buildProxyClass(ClassLoader cl, Class<?>[] ics, ProtectionDomain domain) {
         ClassGenerator ccp = null;
         try {
@@ -198,6 +215,11 @@ public class Proxy {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code cl.isPrimitive}。
+     *
+     * @param name 名称
+     */
     private static String asArgument(Class<?> cl, String name) {
         if (cl.isPrimitive()) {
             if (Boolean.TYPE == cl) {
@@ -230,6 +252,8 @@ public class Proxy {
     }
 
     /**
+     * 新建实例。结果取自 {@code newInstance(THROW_UNSUPPORTED_INVOKER)}。
+     *
      * get instance with default handler.
      *
      * @return instance.
@@ -239,9 +263,12 @@ public class Proxy {
     }
 
     /**
+     * 新建实例。相关处理委托给 {@code classToCreate.getDeclaredConstructor}。
+     *
      * get instance with special handler.
      *
      * @return instance.
+     * @param handler 处理器
      */
     public Object newInstance(InvocationHandler handler) {
         Constructor<?> constructor;
@@ -253,6 +280,11 @@ public class Proxy {
         }
     }
 
+    /**
+     * 返回字段 {@code classToCreate}。
+     *
+     * @return 对应的 Java 类型
+     */
     public Class<?> getClassToCreate() {
         return classToCreate;
     }

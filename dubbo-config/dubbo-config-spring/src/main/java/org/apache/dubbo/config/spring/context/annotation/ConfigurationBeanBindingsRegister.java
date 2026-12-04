@@ -26,13 +26,23 @@ import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.util.Assert;
 
 /**
+ * Spring 容器中的服务配置中的 {@code ConfigurationBeanBindingsRegister}。
+ * 承接 {@code ImportBeanDefinitionRegistrar} 的约定。
+ *
  * The {@link ImportBeanDefinitionRegistrar Registrar class} for {@link EnableConfigurationBeanBindings}
  *
  */
 public class ConfigurationBeanBindingsRegister implements ImportBeanDefinitionRegistrar, EnvironmentAware {
 
+    /** 配置环境。由 {@link #setEnvironment} 更新的状态。 */
     private ConfigurableEnvironment environment;
 
+    /**
+     * 相关处理委托给 {@code registrar.setEnvironment}。
+     *
+     * @param importingClassMetadata 导入配置类的注解元数据
+     * @param registry Spring Bean 定义注册表
+     */
     @Override
     public void registerBeanDefinitions(AnnotationMetadata importingClassMetadata, BeanDefinitionRegistry registry) {
 
@@ -50,6 +60,11 @@ public class ConfigurationBeanBindingsRegister implements ImportBeanDefinitionRe
         }
     }
 
+    /**
+     * 将 {@code (ConfigurableEnvironment) environment} 保存到字段 {@code environment}。
+     *
+     * @param environment 配置环境
+     */
     @Override
     public void setEnvironment(Environment environment) {
         Assert.isInstanceOf(ConfigurableEnvironment.class, environment);

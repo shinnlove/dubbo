@@ -19,18 +19,28 @@ package org.apache.dubbo.aot.api;
 import java.lang.reflect.Member;
 
 /**
+ * 保存预编译元数据所需的名称。
+ *
  * Base describer that describes the need for reflection on a {@link Member}.
  *
  */
 public class MemberDescriber {
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private final String name;
 
+    /**
+     * 构造时保存名称。
+     *
+     * @param name 名称
+     */
     protected MemberDescriber(String name) {
         this.name = name;
     }
 
     /**
+     * 读取名称。
+     *
      * Return the name of the member.
      * @return the name
      */

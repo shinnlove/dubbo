@@ -24,6 +24,10 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
 
 /**
+ * Triple 协议调用中的 {@code InitOnReadyQueueCommand}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand} 的约定。
+ * 主要处理入口为 {@code create}。
+ *
  * Command to trigger initial onReady after the stream channel is created.
  * This is necessary because onReady is only triggered by channelWritabilityChanged,
  * which won't fire if the channel is always writable from creation.
@@ -34,10 +38,18 @@ import io.netty.channel.ChannelPromise;
  */
 public class InitOnReadyQueueCommand extends QueuedCommand {
 
+    /** 流通道异步结果。 */
     private final TripleStreamChannelFuture streamChannelFuture;
 
+    /** 流。 */
     private final AbstractTripleClientStream stream;
 
+    /**
+     * 构造时保存流通道异步结果、流。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     * @param stream 流
+     */
     private InitOnReadyQueueCommand(TripleStreamChannelFuture streamChannelFuture, AbstractTripleClientStream stream) {
         this.streamChannelFuture = streamChannelFuture;
         this.stream = stream;
@@ -45,16 +57,35 @@ public class InitOnReadyQueueCommand extends QueuedCommand {
         this.channel(streamChannelFuture.getParentChannel());
     }
 
+    /**
+     * 新建并返回 {@code InitOnReadyQueueCommand}。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     * @param stream 流
+     */
     public static InitOnReadyQueueCommand create(
             TripleStreamChannelFuture streamChannelFuture, AbstractTripleClientStream stream) {
         return new InitOnReadyQueueCommand(streamChannelFuture, stream);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#doSend
+     */
     @Override
     public void doSend(ChannelHandlerContext ctx, ChannelPromise promise) {
         // NOOP - this command does not send any data
     }
 
+    /**
+     * 相关处理委托给 {@code streamChannelFuture.getNow}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#run
+     */
     @Override
     public void run(Channel channel) {
         // Work in I/O thread, after CreateStreamQueueCommand has completed

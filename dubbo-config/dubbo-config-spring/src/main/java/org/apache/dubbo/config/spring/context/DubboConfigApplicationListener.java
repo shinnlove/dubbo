@@ -33,26 +33,42 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_DUBBO
 import static org.springframework.util.ObjectUtils.nullSafeEquals;
 
 /**
+ * Spring 容器中的服务配置中的监听器。承接 {@code ApplicationListener} 的约定。
+ *
  * An ApplicationListener to load config beans
  */
 public class DubboConfigApplicationListener
         implements ApplicationListener<DubboConfigInitEvent>, ApplicationContextAware {
 
+    /** 记录 DubboConfigApplicationListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboConfigApplicationListener.class);
 
+    /** Spring应用上下文。由 {@link #setApplicationContext} 更新的状态。 */
     private ApplicationContext applicationContext;
 
+    /** 模块作用域模型。由 {@link #setApplicationContext} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean();
 
+    /**
+     * 设置Spring应用上下文。相关处理委托给 {@code DubboBeanUtils.getModuleModel}。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
         this.moduleModel = DubboBeanUtils.getModuleModel(applicationContext);
     }
 
+    /**
+     * 处理应用事件。内部调用 {@link #init}。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(DubboConfigInitEvent event) {
         if (nullSafeEquals(applicationContext, event.getSource())) {
@@ -60,6 +76,9 @@ public class DubboConfigApplicationListener
         }
     }
 
+    /**
+     * 内部调用 {@link #initDubboConfigBeans}。
+     */
     public synchronized void init() {
         // It's expected to be notified at
         // org.springframework.context.support.AbstractApplicationContext.registerListeners(),
@@ -69,6 +88,9 @@ public class DubboConfigApplicationListener
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationContext.containsBean}。
+     */
     private void initDubboConfigBeans() {
         // load DubboConfigBeanInitializer to init config beans
         if (applicationContext.containsBean(DubboConfigBeanInitializer.BEAN_NAME)) {

@@ -25,10 +25,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.support.TrieTree} 的测试。
+ * 可从 {@code testSearchValidWords} 查看测试输入和断言。
+ */
 public class TrieTreeTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private TrieTree trie;
 
+    /**
+     * 执行用例前调用 {@code words.add}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         // Initialize the set of words before each test
@@ -43,6 +51,9 @@ public class TrieTreeTest {
         trie = new TrieTree(words);
     }
 
+    /**
+     * 验证 {@code trie.search("app-LE_juice")} 为真。
+     */
     @Test
     void testSearchValidWords() {
         // Test valid words
@@ -53,6 +64,9 @@ public class TrieTreeTest {
         assertTrue(trie.search("app-LE_juice"));
     }
 
+    /**
+     * 验证 {@code trie.search("app%le")} 为假。
+     */
     @Test
     void testSearchInvalidWords() {
         // Test invalid words

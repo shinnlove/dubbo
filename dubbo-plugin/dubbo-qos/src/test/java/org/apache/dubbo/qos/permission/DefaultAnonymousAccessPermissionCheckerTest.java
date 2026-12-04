@@ -29,7 +29,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.qos.permission.DefaultAnonymousAccessPermissionChecker} 的测试。
+ * 可从 {@code testPermission} 查看测试输入和断言。
+ */
 class DefaultAnonymousAccessPermissionCheckerTest {
+    /**
+     * 验证 {@code checker.access(commandContext, PermissionLevel.PRIVATE)} 为假。
+     */
     @Test
     void testPermission() throws UnknownHostException {
         InetAddress inetAddress = InetAddress.getByName("127.0.0.1");

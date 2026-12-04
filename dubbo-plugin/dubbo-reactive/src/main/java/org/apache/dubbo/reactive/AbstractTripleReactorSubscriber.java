@@ -26,17 +26,23 @@ import reactor.core.CoreSubscriber;
 import reactor.util.annotation.NonNull;
 
 /**
+ * org.apache.dubbo.reactive中的 {@code AbstractTripleReactorSubscriber}。
+ * 承接 {@code Subscriber} 的约定。
+ *
  * The middle layer between {@link CallStreamObserver} and Reactive API. <br>
  * Passing the data from Reactive producer to CallStreamObserver.
  */
 public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T>, CoreSubscriber<T> {
 
+    /** 保存 {@link #isCanceled} 返回的值。 */
     private volatile boolean isCancelled;
 
+    /** 在 {@link #onNext} 中通过 {@code onNext} 访问的 {@code CallStreamObserver}。 */
     protected volatile CallStreamObserver<T> downstream;
 
     private final AtomicBoolean SUBSCRIBED = new AtomicBoolean();
 
+    /** 订阅。 */
     private volatile Subscription subscription;
 
     private final AtomicBoolean HAS_SUBSCRIBED = new AtomicBoolean();
@@ -45,6 +51,9 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
     private volatile boolean isDone;
 
     /**
+     * {@code downstream}为空时抛出 {@code NullPointerException}。
+     * 相关处理委托给 {@code SUBSCRIBED.compareAndSet}。
+     *
      * Binding the downstream, and call subscription#request(1).
      *
      * @param downstream downstream
@@ -59,6 +68,11 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
         }
     }
 
+    /**
+     * 处理订阅。相关处理委托给 {@code subscription.cancel}。
+     *
+     * @param subscription 订阅
+     */
     @Override
     public void onSubscribe(@NonNull final Subscription subscription) {
         if (this.subscription == null && HAS_SUBSCRIBED.compareAndSet(false, true)) {
@@ -69,6 +83,9 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
         subscription.cancel();
     }
 
+    /**
+     * 处理下一项。内部调用 {@link #isCanceled}。
+     */
     @Override
     public void onNext(T t) {
         if (!isDone && !isCanceled()) {
@@ -77,6 +94,11 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
         }
     }
 
+    /**
+     * 处理错误。内部调用 {@link #isCanceled}。
+     *
+     * @param throwable 异常对象
+     */
     @Override
     public void onError(Throwable throwable) {
         if (!isCanceled()) {
@@ -85,6 +107,9 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
         }
     }
 
+    /**
+     * 内部调用 {@link #isCanceled}。
+     */
     @Override
     public void onComplete() {
         if (!isCanceled()) {
@@ -93,6 +118,9 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
         }
     }
 
+    /**
+     * 相关处理委托给 {@code subscription.cancel}。
+     */
     public void cancel() {
         if (!isCancelled && subscription != null) {
             isCancelled = true;
@@ -100,6 +128,11 @@ public abstract class AbstractTripleReactorSubscriber<T> implements Subscriber<T
         }
     }
 
+    /**
+     * 返回字段 {@code isCancelled}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCanceled() {
         return isCancelled;
     }

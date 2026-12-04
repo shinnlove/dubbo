@@ -29,35 +29,67 @@ import javax.ws.rs.core.MediaType;
 
 import java.util.Map;
 
+/**
+ * 供JAX-RS 注解适配测试使用的 {@code AnotherUserRestService}。
+ * 可从 {@code getUser} 访问这个对象。
+ */
 @Path("u")
 @Consumes({MediaType.APPLICATION_JSON, MediaType.TEXT_XML})
 public interface AnotherUserRestService {
 
+    /**
+     * 测试服务的 {@code getUser} 契约。调用方接收 {@code User} 类型的结果。
+     *
+     * @param id 标识
+     */
     @GET
     @Path("{id : \\d+}")
     @Produces({MediaType.APPLICATION_JSON})
     User getUser(@PathParam("id") Long id);
 
+    /**
+     * 测试服务的 {@code registerUser} 契约。调用方接收 {@code RegistrationResult} 类型的结果。
+     */
     @POST
     @Path("register")
     @Produces("text/xml; charset=UTF-8")
     RegistrationResult registerUser(User user);
 
+    /**
+     * 测试服务的 {@code getContext} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @return 上下文
+     */
     @GET
     @Path("context")
     @Produces({MediaType.TEXT_PLAIN})
     String getContext();
 
+    /**
+     * 测试服务的 {@code bytes} 契约。调用方接收 {@code byte[]} 类型的结果。
+     *
+     * @param bytes 字节数据
+     */
     @POST
     @Path("bytes")
     @Produces({MediaType.APPLICATION_JSON})
     byte[] bytes(byte[] bytes);
 
+    /**
+     * 测试服务的 {@code number} 契约。调用方接收 {@code Long} 类型的结果。
+     *
+     * @param number 数值
+     */
     @POST
     @Path("number")
     @Produces({MediaType.APPLICATION_JSON})
     Long number(Long number);
 
+    /**
+     * 测试服务的 {@code headerMap} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param headers 首部集合
+     */
     @POST
     @Path("headerMap")
     @Produces({MediaType.TEXT_PLAIN})

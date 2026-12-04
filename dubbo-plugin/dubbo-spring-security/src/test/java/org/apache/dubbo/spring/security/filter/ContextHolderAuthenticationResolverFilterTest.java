@@ -34,13 +34,23 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.spring.security.filter.ContextHolderAuthenticationResolverFilter} 的测试。
+ * 可从 {@code testSecurityContextIsClearedAfterInvoke} 查看测试输入和断言。
+ */
 class ContextHolderAuthenticationResolverFilterTest {
 
+    /**
+     * 用例结束后调用 {@code SecurityContextHolder.clearContext}，完成测试清理。
+     */
     @AfterEach
     public void cleanup() {
         SecurityContextHolder.clearContext();
     }
 
+    /**
+     * 验证 {@code auth} 为空。
+     */
     @Test
     void testSecurityContextIsClearedAfterInvoke() {
         ApplicationModel applicationModel = mock(ApplicationModel.class);

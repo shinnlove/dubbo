@@ -30,8 +30,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
+/**
+ * {@link org.apache.dubbo.rpc.stub.ServerStreamMethodHandler} 的测试。
+ * 可从 {@code invoke} 查看测试输入和断言。
+ */
 class ServerStreamMethodHandlerTest {
 
+    /**
+     * 核对 {@code completeCounter.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void invoke() {
         AtomicInteger nextCounter = new AtomicInteger();

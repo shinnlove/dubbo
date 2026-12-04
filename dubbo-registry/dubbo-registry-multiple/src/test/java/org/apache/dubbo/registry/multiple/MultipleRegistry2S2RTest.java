@@ -39,6 +39,8 @@ import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
 /**
+ * {@code MultipleRegistry2S2R} 的测试。可从 {@code testParamConfig} 查看测试输入和断言。
+ *
  * 2019-04-30
  */
 class MultipleRegistry2S2RTest {
@@ -52,11 +54,21 @@ class MultipleRegistry2S2RTest {
 
     private MultipleRegistry multipleRegistry;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperClient mockZkClient1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperClient mockZkClient2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperRegistry mockZkRegistry1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperRegistry mockZkRegistry2;
 
+    /**
+     * 执行用例前调用 {@code mockZkRegistry1.isAvailable}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         mockZkClient1 = Mockito.mock(ZookeeperClient.class);
@@ -95,6 +107,13 @@ class MultipleRegistry2S2RTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code field.setAccessible}。
+     *
+     * @param targetObj 目标对象
+     * @param fieldName 字段名称
+     * @param fieldValue 字段值
+     */
     private void setPrivateField(Object targetObj, String fieldName, Object fieldValue) {
         try {
             Field field = targetObj.getClass().getDeclaredField(fieldName);
@@ -105,6 +124,9 @@ class MultipleRegistry2S2RTest {
         }
     }
 
+    /**
+     * 验证 {@code multipleRegistry.isAvailable()} 为真。
+     */
     @Test
     void testParamConfig() {
         Assertions.assertEquals(2, multipleRegistry.origReferenceRegistryURLs.size());
@@ -153,6 +175,9 @@ class MultipleRegistry2S2RTest {
         Assertions.assertTrue(multipleRegistry.isAvailable());
     }
 
+    /**
+     * 核对 {@code list.get(0).getProtocol()} 的结果，预期为 {@code "empty"}。
+     */
     @Test
     void testRegistryAndUnRegistry() throws InterruptedException {
         URL serviceUrl = URL.valueOf("http2://multiple/" + SERVICE_NAME
@@ -205,6 +230,9 @@ class MultipleRegistry2S2RTest {
         Assertions.assertEquals("empty", list.get(0).getProtocol());
     }
 
+    /**
+     * 核对 {@code list.get(0).getProtocol()} 的结果，预期为 {@code "empty"}。
+     */
     @Test
     void testSubscription() throws InterruptedException {
         URL serviceUrl = URL.valueOf("http2://multiple/" + SERVICE2_NAME
@@ -266,6 +294,9 @@ class MultipleRegistry2S2RTest {
         Assertions.assertEquals("empty", list.get(0).getProtocol());
     }
 
+    /**
+     * 核对 {@code result.get(1).getParameter("tag")} 的结果，预期为 {@code "middleware"}。
+     */
     @Test
     void testAggregation() {
         List<URL> result = new ArrayList<URL>();

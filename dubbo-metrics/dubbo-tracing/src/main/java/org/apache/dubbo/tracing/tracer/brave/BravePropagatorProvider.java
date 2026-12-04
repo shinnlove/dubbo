@@ -21,15 +21,29 @@ import org.apache.dubbo.tracing.tracer.PropagatorProvider;
 import io.micrometer.tracing.brave.bridge.BravePropagator;
 import io.micrometer.tracing.propagation.Propagator;
 
+/**
+ * 分布式追踪中的 {@code BravePropagatorProvider}。
+ * 承接 {@link org.apache.dubbo.tracing.tracer.PropagatorProvider} 的约定。
+ * 主要处理入口为 {@code createMicrometerPropagator}。
+ */
 public class BravePropagatorProvider implements PropagatorProvider {
 
+    /** 由 {@link #createMicrometerPropagator} 更新，{@link #getPropagator} 读取。 */
     private static Propagator propagator;
 
+    /**
+     * 返回字段 {@code propagator}。
+     *
+     * @see org.apache.dubbo.tracing.tracer.PropagatorProvider#getPropagator
+     */
     @Override
     public Propagator getPropagator() {
         return propagator;
     }
 
+    /**
+     * 将 {@code new BravePropagator(tracing)} 保存到字段 {@code propagator}。
+     */
     protected static void createMicrometerPropagator(brave.Tracing tracing) {
         propagator = new BravePropagator(tracing);
     }

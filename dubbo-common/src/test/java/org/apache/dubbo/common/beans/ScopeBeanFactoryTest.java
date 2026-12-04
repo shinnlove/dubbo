@@ -27,8 +27,15 @@ import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.beans.factory.ScopeBeanFactory} 的测试。
+ * 可从 {@code testInjection} 查看测试输入和断言。
+ */
 class ScopeBeanFactoryTest {
 
+    /**
+     * 验证 {@code beanWithFrameworkModel.isDestroyed()} 为真。
+     */
     @Test
     void testInjection() {
 
@@ -70,5 +77,8 @@ class ScopeBeanFactoryTest {
         Assertions.assertTrue(beanWithFrameworkModel.isDestroyed());
     }
 
+    /**
+     * 供Dubbo 公共组件测试使用的 {@code TestBean}。
+     */
     static class TestBean {}
 }

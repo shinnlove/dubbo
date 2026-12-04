@@ -20,18 +20,37 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.remoting.api.pu.ChannelOperator;
 import org.apache.dubbo.remoting.api.ssl.ContextOperator;
 
+/**
+ * 测试使用的 {@code EmptyProtocol}，以 {@link org.apache.dubbo.remoting.api.WireProtocol} 作为协作契约。
+ */
 public class EmptyProtocol implements WireProtocol {
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public ProtocolDetector detector() {
         return null;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public void configServerProtocolHandler(URL url, ChannelOperator operator) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public void configClientPipeline(URL url, ChannelOperator operator, ContextOperator contextOperator) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void close() {}
 }

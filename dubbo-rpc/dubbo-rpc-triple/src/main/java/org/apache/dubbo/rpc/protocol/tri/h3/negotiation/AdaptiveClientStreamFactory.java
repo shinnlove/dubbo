@@ -30,9 +30,22 @@ import java.util.concurrent.Executor;
 
 import io.netty.channel.Channel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code adaptive} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.stream.ClientStreamFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = -90, onClass = "io.netty.handler.codec.quic.QuicChannel")
 public class AdaptiveClientStreamFactory implements ClientStreamFactory {
 
+    /**
+     * 创建客户端流。相关处理委托给 {@code client.getChannel}。
+     *
+     * @param client 客户端
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.ClientStreamFactory#createClientStream
+     */
     @Override
     public ClientStream createClientStream(
             AbstractConnectionClient client,

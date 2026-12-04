@@ -40,6 +40,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.rpc.cluster.router.condition.config.AppStateRouterFactory} 的测试。
+ * 可从 {@code orderChainKeepsItsRouteAfterUserChainIsBuilt} 查看测试输入和断言。
+ *
  * Verifies that building another service's route chain does not change the first service's routing result.
  *
  * @date 2026-10-26
@@ -56,6 +59,11 @@ class AppStateRouterFactoryTest {
         assertFirstServiceChainKeepsItsRoute("UserService", "OrderService");
     }
 
+    /**
+     * 内部调用 {@link #consumerUrl}。
+     *
+     * @param firstService 首项服务
+     */
     private void assertFirstServiceChainKeepsItsRoute(String firstService, String secondService) {
         ModuleModel moduleModel = ApplicationModel.defaultModel().getDefaultModule();
         URL firstUrl = consumerUrl(firstService, moduleModel);
@@ -87,25 +95,57 @@ class AppStateRouterFactoryTest {
                 firstChain.simpleRoute(firstUrl, firstInvokers, new RpcInvocation()));
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param service 服务
+     * @param moduleModel 模块作用域模型
+     * @return 本次操作得到的 URL
+     */
     private URL consumerUrl(String service, ModuleModel moduleModel) {
         return URL.valueOf("dubbo://127.0.0.1:20880/" + service + "?application=router-chain-consumer")
                 .setScopeModel(moduleModel);
     }
 
+    /**
+     * 新建并返回 {@code MockInvoker}。
+     *
+     * @param service 服务
+     * @param port 端口
+     * @param moduleModel 模块作用域模型
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<String> invoker(String service, int port, ModuleModel moduleModel) {
         return new MockInvoker<>(
                 URL.valueOf("dubbo://127.0.0.1:" + port + "/" + service).setScopeModel(moduleModel), true);
     }
 
+    /**
+     * 新建并返回 {@code SingleRouterChain}。
+     *
+     * @param appRouter 应用路由器
+     * @param nextRouter 下一项路由器
+     */
     private SingleRouterChain<String> chain(StateRouter<String> appRouter, StateRouter<String> nextRouter) {
         return new SingleRouterChain<>(Collections.emptyList(), Arrays.asList(appRouter, nextRouter), true, null);
     }
 
+    /**
+     * 测试使用的 {@code PassThroughRouter}，以 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 作为协作契约。
+     */
     private static class PassThroughRouter extends AbstractStateRouter<String> {
+        /**
+         * 将 {@code url} 传给父类构造器。
+         *
+         * @param url 本次操作使用的 URL
+         */
         PassThroughRouter(URL url) {
             super(url);
         }
 
+        /**
+         * 返回路径中使用 {@code invokers} 作为结果。
+         */
         @Override
         protected BitList<Invoker<String>> doRoute(
                 BitList<Invoker<String>> invokers,
@@ -118,14 +158,27 @@ class AppStateRouterFactoryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code PortFilterRouter}，以 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 作为协作契约。
+     */
     private static class PortFilterRouter extends AbstractStateRouter<String> {
+        /** 测试使用的端口。 */
         private final int port;
 
+        /**
+         * 构造时保存端口。
+         *
+         * @param url 本次操作使用的 URL
+         * @param port 端口
+         */
         PortFilterRouter(URL url, int port) {
             super(url);
             this.port = port;
         }
 
+        /**
+         * 通过 {@code selected} 追加条目。
+         */
         @Override
         protected BitList<Invoker<String>> doRoute(
                 BitList<Invoker<String>> invokers,

@@ -45,12 +45,24 @@ import java.util.concurrent.TimeUnit;
 
 import io.netty.channel.Channel;
 
-/** Test-only direct peer retaining a coherent pre-rotation endpoint and its actual TLS connections. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeRootPeerProbe}。可从 {@code execute} 查看具体处理。
+ *
+ * Test-only direct peer retaining a coherent pre-rotation endpoint and its actual TLS connections.
+ */
 final class NativeRootPeerProbe {
+    /** 由 {@link #close} 更新的状态。 */
     private static Peer peer;
 
     private NativeRootPeerProbe() {}
 
+    /**
+     * {@code "root-peer-close".equals(method)} 成立时返回 {@code close()}。
+     * 内部调用 {@link #close}。
+     *
+     * @param command 命令
+     * @param original 原始
+     */
     static synchronized Map<String, Object> execute(Properties command, ApplicationModel original) throws Exception {
         String method = command.getProperty("method");
         if ("root-peer-close".equals(method)) return close();
@@ -102,6 +114,11 @@ final class NativeRootPeerProbe {
         return result;
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param action 操作
+     */
     private static Map<String, Object> call(Callable<Object> action) {
         Map<String, Object> result = new LinkedHashMap<>();
         RpcContext.getClientAttachment().setAttachment("timeout", 3000);
@@ -120,6 +137,9 @@ final class NativeRootPeerProbe {
         return result;
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     */
     static synchronized Map<String, Object> close() throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         if (peer == null) {
@@ -148,19 +168,44 @@ final class NativeRootPeerProbe {
                 .getExtension(MultiplexProtocolConnectionManager.NAME);
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的框架、应用、端点。
+     */
     private static final class Peer {
+        /** 框架。 */
         final FrameworkModel framework = new FrameworkModel();
+
+        /** 应用。 */
         final ApplicationModel application = framework.newApplication();
+
+        /** 端点。 */
         final XdsEndpoint endpoint;
+
+        /** 候选调用器集合。 */
         final List<Invoker<?>> invokers = new ArrayList<>();
         NativeEcho business;
+
+        /** 元数据。 */
         MetadataService metadata;
 
+        /**
+         * 构造时保存端点。
+         *
+         * @param endpoint 端点
+         */
         Peer(XdsEndpoint endpoint) {
             this.endpoint = endpoint;
             application.getApplicationConfigManager().setApplication(new ApplicationConfig("native-root-peer"));
         }
 
+        /**
+         * {@code !invoker.isAvailable()} 成立时抛出 {@code IllegalStateException}。
+         * 通过 {@code parameters} 记录键值映射。
+         *
+         * @param type 类型
+         * @param group 分组
+         * @param version 版本
+         */
         <T> T reference(Class<T> type, String group, String version) throws Exception {
             Map<String, String> parameters = new LinkedHashMap<>();
             parameters.put("interface", type.getName());
@@ -197,6 +242,9 @@ final class NativeRootPeerProbe {
                     .getProxy(invoker);
         }
 
+        /**
+         * {@code channels.isEmpty()} 成立时抛出 {@code IllegalStateException}。
+         */
         List<Channel> channels() {
             List<Channel> channels = new ArrayList<>();
             manager(application).forEachConnection(client -> {
@@ -206,12 +254,18 @@ final class NativeRootPeerProbe {
             return channels;
         }
 
+        /**
+         * 内部调用 {@link #channels}。
+         */
         List<Map<String, Object>> connections() throws Exception {
             List<Map<String, Object>> values = new ArrayList<>();
             for (Channel channel : channels()) values.add(NativeLifecycleProbe.tls(channel));
             return values;
         }
 
+        /**
+         * 内部调用 {@link #connections}。
+         */
         void awaitTlsReady() throws Exception {
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
             while (System.nanoTime() < deadline) {
@@ -226,6 +280,9 @@ final class NativeRootPeerProbe {
             throw new IllegalStateException("Pinned peer TLS/h2 handshake is not ready");
         }
 
+        /**
+         * 执行期间释放 {@code invoker}。
+         */
         void destroy() {
             try {
                 for (Invoker<?> invoker : invokers) invoker.destroy();

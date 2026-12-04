@@ -19,13 +19,23 @@ package org.apache.dubbo.rpc.protocol.tri.compressor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.compressor.Identity} 的测试。
+ * 可从 {@code getMessageEncoding} 查看测试输入和断言。
+ */
 class IdentityTest {
 
+    /**
+     * 核对 {@code Identity.IDENTITY.getMessageEncoding()} 的结果，预期为 {@code "identity"}。
+     */
     @Test
     void getMessageEncoding() {
         Assertions.assertEquals("identity", Identity.IDENTITY.getMessageEncoding());
     }
 
+    /**
+     * 核对 {@code compressed} 的结果，预期为 {@code input}。
+     */
     @Test
     void compress() {
         byte[] input = new byte[] {1, 2, 3, 4, 5};
@@ -33,6 +43,9 @@ class IdentityTest {
         Assertions.assertEquals(input, compressed);
     }
 
+    /**
+     * 核对 {@code decompressed} 的结果，预期为 {@code input}。
+     */
     @Test
     void decompress() {
         byte[] input = new byte[] {1, 2, 3, 4, 5};

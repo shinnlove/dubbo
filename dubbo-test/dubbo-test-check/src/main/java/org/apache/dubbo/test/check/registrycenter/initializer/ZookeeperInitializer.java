@@ -24,6 +24,10 @@ import org.apache.dubbo.test.check.registrycenter.context.ZookeeperContext;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 服务注册与发现中的 {@code ZookeeperInitializer}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.Initializer} 的约定。
+ * 主要处理入口为 {@code initialize}。
+ *
  * The implementation of {@link Initializer} to initialize zookeeper.
  */
 public abstract class ZookeeperInitializer implements Initializer {
@@ -33,6 +37,13 @@ public abstract class ZookeeperInitializer implements Initializer {
      */
     private final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
 
+    /**
+     * {@code !this.INITIALIZED.compareAndSet(false, true)} 成立时直接结束处理。
+     * 内部调用 {@link #doInitialize}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.Initializer#initialize
+     */
     @Override
     public void initialize(Context context) throws DubboTestException {
         if (!this.INITIALIZED.compareAndSet(false, true)) {
@@ -42,6 +53,8 @@ public abstract class ZookeeperInitializer implements Initializer {
     }
 
     /**
+     * 实现 {@code doInitialize} 时以上下文为输入。
+     *
      * Initialize the global context for zookeeper.
      *
      * @param context the global context for zookeeper.

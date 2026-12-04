@@ -28,7 +28,14 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.common.logger.support.FailsafeLogger} 的测试。
+ * 可从 {@code testFailSafeForLoggingMethod} 查看测试输入和断言。
+ */
 class FailsafeLoggerTest {
+    /**
+     * 本用例执行 {@code failsafeLogger.trace}。同时涉及 {@code failsafeLogger.error}。
+     */
     @Test
     void testFailSafeForLoggingMethod() {
         Logger failLogger = mock(Logger.class);
@@ -65,6 +72,10 @@ class FailsafeLoggerTest {
         failsafeLogger.trace("trace", new Exception("trace"));
     }
 
+    /**
+     * 本用例执行 {@code failsafeLogger.trace}。
+     * 同时涉及 {@code successLogger.isErrorEnabled}。
+     */
     @Test
     void testSuccessLogger() {
         Logger successLogger = mock(Logger.class);
@@ -100,6 +111,9 @@ class FailsafeLoggerTest {
         failsafeLogger.trace("trace", new Exception("trace"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testGetLogger() {
         Assertions.assertThrows(RuntimeException.class, () -> {

@@ -21,13 +21,29 @@ import org.apache.dubbo.test.common.api.DemoService;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 测试基础设施中的 {@code DemoServiceImpl}。
+ * 承接 {@link org.apache.dubbo.test.common.api.DemoService} 的约定。
+ */
 @DubboService
 public class DemoServiceImpl implements DemoService {
+    /**
+     * 返回路径中使用 {@code "Hello " + name} 作为结果。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.test.common.api.DemoService#sayHello
+     */
     @Override
     public String sayHello(String name) {
         return "Hello " + name;
     }
 
+    /**
+     * 相关处理委托给 {@code CompletableFuture.supplyAsync}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.test.common.api.DemoService#sayHelloAsync
+     */
     @Override
     public CompletableFuture<String> sayHelloAsync(String name) {
         CompletableFuture<String> cf = CompletableFuture.supplyAsync(() -> {

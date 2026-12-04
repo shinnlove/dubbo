@@ -18,8 +18,19 @@ package org.apache.dubbo.mcp.server.demo.demo;
 
 import org.apache.dubbo.config.annotation.DubboService;
 
+/**
+ * MCP 服务适配中的 {@code HelloServiceImpl}。
+ * 承接 {@link org.apache.dubbo.mcp.server.demo.demo.HelloService} 的约定。
+ */
 @DubboService(mcpEnabled = true)
 public class HelloServiceImpl implements HelloService {
+    /**
+     * {@code name == null || name.trim().isEmpty()} 成立时返回 {@code "Hello, guest!"}。
+     * 相关处理委托给 {@code name.trim}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.mcp.server.demo.demo.HelloService#sayHello
+     */
     @Override
     public String sayHello(String name) {
         System.out.println("HelloServiceImpl.sayHello called with: " + name);
@@ -29,6 +40,13 @@ public class HelloServiceImpl implements HelloService {
         return "Hello, " + name + "!";
     }
 
+    /**
+     * 请求为空时返回 {@code new ComplexResponse("Error: Request was null", false, 400)}。
+     * 相关处理委托给 {@code request.getGreeting}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.mcp.server.demo.demo.HelloService#greetComplex
+     */
     @Override
     public ComplexResponse greetComplex(ComplexRequest request) {
         System.out.println("HelloServiceImpl.greetComplex called with: " + request);

@@ -24,6 +24,9 @@ import static org.apache.dubbo.common.config.configcenter.ConfigChangeType.MODIF
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
+ * {@link org.apache.dubbo.common.config.configcenter.ConfigChangeType} 的测试。
+ * 可从 {@code testMembers} 查看测试输入和断言。
+ *
  * {@link ConfigChangeType} Test
  *
  * @see ConfigChangeType
@@ -31,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
  */
 class ConfigChangeTypeTest {
 
+    /**
+     * 本用例执行 {@code ConfigChangeType.values}。
+     */
     @Test
     void testMembers() {
         assertArrayEquals(new ConfigChangeType[] {ADDED, MODIFIED, DELETED}, ConfigChangeType.values());

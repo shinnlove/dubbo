@@ -21,31 +21,62 @@ import org.apache.dubbo.common.BatchExecutorQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
+/**
+ * HTTP 消息与传输中的 {@code HttpWriteQueue}。
+ * 承接 {@link org.apache.dubbo.common.BatchExecutorQueue} 的约定。
+ */
 public class HttpWriteQueue extends BatchExecutorQueue<HttpChannelQueueCommand> {
 
+    /** 执行器。 */
     private final Executor executor;
 
+    /** 在 {@link #flush} 中通过 {@code run} 访问的 {@code Runnable}。 */
     private final Runnable batchFlush;
 
+    /**
+     * 沿用本类的构造流程，以 {@code executor, null} 作为委托参数。
+     *
+     * @param executor 执行器
+     */
     public HttpWriteQueue(Executor executor) {
         this(executor, null);
     }
 
+    /**
+     * 构造时保存执行器、{@code batchFlush}。
+     *
+     * @param executor 执行器
+     */
     public HttpWriteQueue(Executor executor, Runnable batchFlush) {
         this.executor = executor;
         this.batchFlush = batchFlush;
     }
 
+    /**
+     * 相关处理委托给 {@code this.enqueue}。
+     *
+     * @return 表示后续完成结果的 Future
+     */
     public CompletableFuture<Void> enqueue(HttpChannelQueueCommand cmd) {
         this.enqueue(cmd, this.executor);
         return cmd;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code item.run()}。
+     *
+     * @see org.apache.dubbo.common.BatchExecutorQueue#prepare
+     */
     @Override
     protected void prepare(HttpChannelQueueCommand item) {
         item.run();
     }
 
+    /**
+     * 相关处理委托给 {@code item.run}。
+     *
+     * @see org.apache.dubbo.common.BatchExecutorQueue#flush
+     */
     @Override
     protected void flush(HttpChannelQueueCommand item) {
         item.run();

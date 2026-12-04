@@ -21,16 +21,32 @@ import org.apache.dubbo.rpc.protocol.tri.stream.TripleStreamChannelFuture;
 
 import io.netty.channel.Channel;
 
+/**
+ * Triple 协议调用中的 {@code StreamQueueCommand}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand} 的约定。
+ */
 public abstract class StreamQueueCommand extends QueuedCommand {
 
+    /** 流通道异步结果。 */
     protected final TripleStreamChannelFuture streamChannelFuture;
 
+    /**
+     * 构造时保存流通道异步结果。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     */
     protected StreamQueueCommand(TripleStreamChannelFuture streamChannelFuture) {
         Assert.notNull(streamChannelFuture, "streamChannelFuture cannot be null.");
         this.streamChannelFuture = streamChannelFuture;
         this.promise(streamChannelFuture.getParentChannel().newPromise());
     }
 
+    /**
+     * 相关处理委托给 {@code streamChannelFuture.isSuccess}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#run
+     */
     @Override
     public void run(Channel channel) {
         if (streamChannelFuture.isSuccess()) {
@@ -40,6 +56,11 @@ public abstract class StreamQueueCommand extends QueuedCommand {
         promise().setFailure(streamChannelFuture.cause());
     }
 
+    /**
+     * 结果取自 {@code this.streamChannelFuture.getNow()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#channel()
+     */
     @Override
     public Channel channel() {
         return this.streamChannelFuture.getNow();

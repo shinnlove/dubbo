@@ -20,6 +20,8 @@ import org.apache.dubbo.config.annotation.Service;
 import org.apache.dubbo.config.spring.api.HelloService;
 
 /**
+ * 测试使用的 {@code HelloServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ *
  * {@link HelloService} Implementation just annotating Dubbo's {@link Service}
  *
  * @since 2.5.9
@@ -27,6 +29,11 @@ import org.apache.dubbo.config.spring.api.HelloService;
 @Service(interfaceName = "org.apache.dubbo.config.spring.api.HelloService", version = "2")
 public class HelloServiceImpl implements HelloService {
 
+    /**
+     * 返回路径中使用 {@code "Hello, " + name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return "Hello, " + name;

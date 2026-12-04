@@ -20,7 +20,13 @@ import java.io.File;
 
 import org.apache.maven.plugin.logging.Log;
 
+/**
+ * Dubbo 的 Maven 构建的接口。实现者通过 {@code createProtocPlugin} 参与处理。
+ */
 public interface DubboProtocPluginWrapper {
 
+    /**
+     * 实现 {@code createProtocPlugin} 时以{@code dubboProtocPlugin}、{@code log}为输入，返回 {@code File} 类型的结果。
+     */
     File createProtocPlugin(DubboProtocPlugin dubboProtocPlugin, Log log);
 }

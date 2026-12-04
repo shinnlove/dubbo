@@ -24,8 +24,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ProtocolBuilder} 的测试。
+ * 可从 {@code name} 查看测试输入和断言。
+ */
 class ProtocolBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getName()} 的结果，预期为 {@code "name"}。
+     */
     @Test
     void name() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -33,6 +40,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("name", builder.build().getName());
     }
 
+    /**
+     * 核对 {@code builder.build().getHost()} 的结果，预期为 {@code "host"}。
+     */
     @Test
     void host() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -40,6 +50,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("host", builder.build().getHost());
     }
 
+    /**
+     * 核对 {@code builder.build().getPort()} 的结果，预期为 {@code 8080}。
+     */
     @Test
     void port() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -47,6 +60,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(8080, builder.build().getPort());
     }
 
+    /**
+     * 核对 {@code builder.build().getContextpath()} 的结果，预期为 {@code "contextpath"}。
+     */
     @Test
     void contextpath() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -54,6 +70,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("contextpath", builder.build().getContextpath());
     }
 
+    /**
+     * 核对 {@code builder.build().getPath()} 的结果，预期为 {@code "path"}。
+     */
     @Test
     void path() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -61,6 +80,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("path", builder.build().getPath());
     }
 
+    /**
+     * 核对 {@code builder.build().getThreadpool()} 的结果，预期为 {@code "mockthreadpool"}。
+     */
     @Test
     void threadpool() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -68,6 +90,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mockthreadpool", builder.build().getThreadpool());
     }
 
+    /**
+     * 核对 {@code builder.build().getCorethreads()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void corethreads() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -75,6 +100,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(10, builder.build().getCorethreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getThreads()} 的结果，预期为 {@code 20}。
+     */
     @Test
     void threads() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -82,6 +110,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(20, builder.build().getThreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getIothreads()} 的结果，预期为 {@code 25}。
+     */
     @Test
     void iothreads() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -89,6 +120,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(25, builder.build().getIothreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getQueues()} 的结果，预期为 {@code 30}。
+     */
     @Test
     void queues() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -96,6 +130,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(30, builder.build().getQueues());
     }
 
+    /**
+     * 核对 {@code builder.build().getAccepts()} 的结果，预期为 {@code 35}。
+     */
     @Test
     void accepts() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -103,6 +140,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(35, builder.build().getAccepts());
     }
 
+    /**
+     * 核对 {@code builder.build().getCodec()} 的结果，预期为 {@code "mockcodec"}。
+     */
     @Test
     void codec() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -110,6 +150,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mockcodec", builder.build().getCodec());
     }
 
+    /**
+     * 核对 {@code builder.build().getSerialization()} 的结果，预期为 {@code "serialization"}。
+     */
     @Test
     void serialization() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -117,6 +160,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("serialization", builder.build().getSerialization());
     }
 
+    /**
+     * 核对 {@code builder.build().getCharset()} 的结果，预期为 {@code "utf-8"}。
+     */
     @Test
     void charset() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -124,6 +170,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("utf-8", builder.build().getCharset());
     }
 
+    /**
+     * 核对 {@code builder.build().getPayload()} 的结果，预期为 {@code 40}。
+     */
     @Test
     void payload() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -131,6 +180,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(40, builder.build().getPayload());
     }
 
+    /**
+     * 核对 {@code builder.build().getBuffer()} 的结果，预期为 {@code 1024}。
+     */
     @Test
     void buffer() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -138,6 +190,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(1024, builder.build().getBuffer());
     }
 
+    /**
+     * 核对 {@code builder.build().getHeartbeat()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void heartbeat() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -145,6 +200,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals(1000, builder.build().getHeartbeat());
     }
 
+    /**
+     * 核对 {@code builder.build().getAccesslog()} 的结果，预期为 {@code "accesslog"}。
+     */
     @Test
     void accesslog() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -152,6 +210,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("accesslog", builder.build().getAccesslog());
     }
 
+    /**
+     * 核对 {@code builder.build().getTransporter()} 的结果，预期为 {@code "mocktransporter"}。
+     */
     @Test
     void transporter() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -159,6 +220,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mocktransporter", builder.build().getTransporter());
     }
 
+    /**
+     * 核对 {@code builder.build().getExchanger()} 的结果，预期为 {@code "mockexchanger"}。
+     */
     @Test
     void exchanger() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -166,6 +230,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mockexchanger", builder.build().getExchanger());
     }
 
+    /**
+     * 核对 {@code builder.build().getDispatcher()} 的结果，预期为 {@code "mockdispatcher"}。
+     */
     @Test
     void dispatcher() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -173,6 +240,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mockdispatcher", builder.build().getDispatcher());
     }
 
+    /**
+     * 核对 {@code builder.build().getDispatcher()} 的结果，预期为 {@code "mockdispatcher"}。
+     */
     @Test
     void dispather() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -180,6 +250,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mockdispatcher", builder.build().getDispatcher());
     }
 
+    /**
+     * 核对 {@code builder.build().getNetworker()} 的结果，预期为 {@code "networker"}。
+     */
     @Test
     void networker() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -187,6 +260,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("networker", builder.build().getNetworker());
     }
 
+    /**
+     * 核对 {@code builder.build().getServer()} 的结果，预期为 {@code "server"}。
+     */
     @Test
     void server() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -194,6 +270,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("server", builder.build().getServer());
     }
 
+    /**
+     * 核对 {@code builder.build().getClient()} 的结果，预期为 {@code "client"}。
+     */
     @Test
     void client() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -201,6 +280,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("client", builder.build().getClient());
     }
 
+    /**
+     * 核对 {@code builder.build().getTelnet()} 的结果，预期为 {@code "mocktelnethandler"}。
+     */
     @Test
     void telnet() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -208,6 +290,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mocktelnethandler", builder.build().getTelnet());
     }
 
+    /**
+     * 核对 {@code builder.build().getPrompt()} 的结果，预期为 {@code "prompt"}。
+     */
     @Test
     void prompt() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -215,6 +300,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("prompt", builder.build().getPrompt());
     }
 
+    /**
+     * 核对 {@code builder.build().getStatus()} 的结果，预期为 {@code "mockstatuschecker"}。
+     */
     @Test
     void status() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -222,6 +310,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("mockstatuschecker", builder.build().getStatus());
     }
 
+    /**
+     * 验证 {@code builder.build().isRegister()} 为真。
+     */
     @Test
     void register() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -229,6 +320,9 @@ class ProtocolBuilderTest {
         Assertions.assertTrue(builder.build().isRegister());
     }
 
+    /**
+     * 验证 {@code builder.build().getKeepAlive()} 为真。
+     */
     @Test
     void keepAlive() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -236,6 +330,9 @@ class ProtocolBuilderTest {
         Assertions.assertTrue(builder.build().getKeepAlive());
     }
 
+    /**
+     * 核对 {@code builder.build().getOptimizer()} 的结果，预期为 {@code "optimizer"}。
+     */
     @Test
     void optimizer() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -243,6 +340,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("optimizer", builder.build().getOptimizer());
     }
 
+    /**
+     * 核对 {@code builder.build().getExtension()} 的结果，预期为 {@code "extension"}。
+     */
     @Test
     void extension() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -250,6 +350,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("extension", builder.build().getExtension());
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -261,6 +364,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = new HashMap<>();
@@ -276,6 +382,9 @@ class ProtocolBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 验证 {@code builder.build().isDefault()} 为真。
+     */
     @Test
     void isDefault() {
         ProtocolBuilder builder = new ProtocolBuilder();
@@ -283,6 +392,9 @@ class ProtocolBuilderTest {
         Assertions.assertTrue(builder.build().isDefault());
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         ProtocolBuilder builder = new ProtocolBuilder();

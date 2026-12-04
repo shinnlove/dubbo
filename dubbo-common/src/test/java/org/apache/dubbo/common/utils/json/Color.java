@@ -22,14 +22,29 @@ public enum Color {
     BLANK("白色", 3),
     YELLOW("黄色", 4);
 
+    /** 由 {@link #setName} 更新，{@code getName} 读取。 */
     private String name;
+
+    /** 由 {@link #setIndex} 更新，{@link #getIndex} 读取。 */
     private int index;
 
+    /**
+     * 构造时保存名称、下标。
+     *
+     * @param name 名称
+     * @param index 下标
+     */
     private Color(String name, int index) {
         this.name = name;
         this.index = index;
     }
 
+    /**
+     * 读取名称。相关处理委托给 {@code Color.values}。
+     *
+     * @param index 下标
+     * @return 名称
+     */
     public static String getName(int index) {
         for (Color c : Color.values()) {
             if (c.getIndex() == index) {
@@ -39,18 +54,38 @@ public enum Color {
         return null;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 读取下标。
+     *
+     * @return 下标
+     */
     public int getIndex() {
         return index;
     }
 
+    /**
+     * 设置下标。
+     *
+     * @param index 下标
+     */
     public void setIndex(int index) {
         this.index = index;
     }

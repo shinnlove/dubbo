@@ -45,8 +45,15 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.common.utils.NetUtils} 的测试。
+ * 可从 {@code testGetRandomPort} 查看测试输入和断言。
+ */
 class NetUtilsTest {
 
+    /**
+     * 本用例执行 {@code NetUtils.getRandomPort}。
+     */
     @Test
     void testGetRandomPort() {
         assertThat(NetUtils.getRandomPort(), greaterThanOrEqualTo(30000));
@@ -54,6 +61,9 @@ class NetUtilsTest {
         assertThat(NetUtils.getRandomPort(), greaterThanOrEqualTo(30000));
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testGetAvailablePort() {
         assertThat(NetUtils.getAvailablePort(), greaterThan(0));
@@ -61,6 +71,9 @@ class NetUtilsTest {
         assertThat(NetUtils.getAvailablePort(-1), greaterThanOrEqualTo(0));
     }
 
+    /**
+     * 验证 {@code NetUtils.isValidAddress("127.0.0.-1:8080")} 为假。
+     */
     @Test
     void testValidAddress() {
         assertTrue(NetUtils.isValidAddress("10.20.130.230:20880"));
@@ -73,6 +86,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.isValidAddress("127.0.0.-1:8080"));
     }
 
+    /**
+     * 验证 {@code NetUtils.isInvalidPort(1024)} 为假。
+     */
     @Test
     void testIsInvalidPort() {
         assertTrue(NetUtils.isInvalidPort(0));
@@ -80,6 +96,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.isInvalidPort(1024));
     }
 
+    /**
+     * 验证 {@code NetUtils.isLocalHost("128.1.2.3")} 为假。
+     */
     @Test
     void testIsLocalHost() {
         assertTrue(NetUtils.isLocalHost("localhost"));
@@ -87,12 +106,18 @@ class NetUtilsTest {
         assertFalse(NetUtils.isLocalHost("128.1.2.3"));
     }
 
+    /**
+     * 验证 {@code NetUtils.isAnyHost("1.1.1.1")} 为假。
+     */
     @Test
     void testIsAnyHost() {
         assertTrue(NetUtils.isAnyHost("0.0.0.0"));
         assertFalse(NetUtils.isAnyHost("1.1.1.1"));
     }
 
+    /**
+     * 验证 {@code NetUtils.isInvalidLocalHost("128.0.0.1")} 为假。
+     */
     @Test
     void testIsInvalidLocalHost() {
         assertTrue(NetUtils.isInvalidLocalHost(null));
@@ -104,12 +129,18 @@ class NetUtilsTest {
         assertFalse(NetUtils.isInvalidLocalHost("128.0.0.1"));
     }
 
+    /**
+     * 验证 {@code NetUtils.isValidLocalHost("128.0.0.1")} 为真。
+     */
     @Test
     void testIsValidLocalHost() {
         assertTrue(NetUtils.isValidLocalHost("1.2.3.4"));
         assertTrue(NetUtils.isValidLocalHost("128.0.0.1"));
     }
 
+    /**
+     * 核对 {@code 12345} 的结果，预期为 {@code address.getPort()}。
+     */
     @Test
     void testGetLocalSocketAddress() {
         InetSocketAddress address = NetUtils.getLocalSocketAddress("localhost", 12345);
@@ -120,6 +151,9 @@ class NetUtilsTest {
         assertEquals(address.getPort(), 12345);
     }
 
+    /**
+     * 验证 {@code NetUtils.isValidV4Address(address)} 为真。
+     */
     @Test
     void testIsValidAddress() {
         assertFalse(NetUtils.isValidV4Address((InetAddress) null));
@@ -143,11 +177,17 @@ class NetUtilsTest {
         assertTrue(NetUtils.isValidV4Address(address));
     }
 
+    /**
+     * 验证 {@code NetUtils.getLocalHost()} 有值。
+     */
     @Test
     void testGetLocalHost() {
         assertNotNull(NetUtils.getLocalHost());
     }
 
+    /**
+     * 验证 {@code NetUtils.isValidLocalHost(address.getHostAddress())} 为真。
+     */
     @Test
     void testGetLocalAddress() {
         InetAddress address = NetUtils.getLocalAddress();
@@ -155,6 +195,9 @@ class NetUtilsTest {
         assertTrue(NetUtils.isValidLocalHost(address.getHostAddress()));
     }
 
+    /**
+     * 核对 {@code ""} 的结果，预期为 {@code NetUtils.filterLocalHost("")}。
+     */
     @Test
     void testFilterLocalHost() {
         assertNull(NetUtils.filterLocalHost(null));
@@ -169,17 +212,27 @@ class NetUtilsTest {
         assertThat(host, equalTo(host));
     }
 
+    /**
+     * 验证 {@code NetUtils.getHostName("127.0.0.1")} 有值。
+     */
     @Test
     void testGetHostName() {
         assertNotNull(NetUtils.getHostName("127.0.0.1"));
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.getIpByHost}。
+     */
     @Test
     void testGetIpByHost() {
         assertThat(NetUtils.getIpByHost("localhost"), equalTo("127.0.0.1"));
         assertThat(NetUtils.getIpByHost("dubbo.local"), equalTo("dubbo.local"));
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.toAddressString}。
+     * 同时涉及 {@code address.getHostAddress}。
+     */
     @Test
     void testToAddressString() {
         InetAddress address = mock(InetAddress.class);
@@ -188,6 +241,9 @@ class NetUtilsTest {
         assertThat(NetUtils.toAddressString(socketAddress), equalTo("dubbo:1234"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NumberFormatException.class} 对应的异常。
+     */
     @Test
     void testToAddress() {
         InetSocketAddress address = NetUtils.toAddress("localhost:1234");
@@ -201,12 +257,19 @@ class NetUtilsTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.toURL}。
+     */
     @Test
     void testToURL() {
         String url = NetUtils.toURL("dubbo", "host", 1234, "foo");
         assertThat(url, equalTo("dubbo://host:1234/foo"));
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.isPreferIPV6Address}。
+     * 同时涉及 {@code NetUtils.getLocalAddress}。
+     */
     @Test
     void testIsValidV6Address() {
         String saved = System.getProperty("java.net.preferIPv6Addresses", "false");
@@ -223,6 +286,9 @@ class NetUtilsTest {
     }
 
     /**
+     * 本用例执行 {@code normalized.getHostAddress}。
+     * 同时涉及 {@code address.getHostAddress}。
+     *
      * Mockito starts to support mocking final classes since 2.1.0
      * see https://github.com/mockito/mockito/wiki/What%27s-new-in-Mockito-2#unmockable
      * But enable it will cause other UT to fail.
@@ -242,6 +308,9 @@ class NetUtilsTest {
     // IPv6 normalization and testcases
     // ================================
 
+    /**
+     * 核对 {@code result.getHostAddress()} 的结果，预期为 {@code input.getHostAddress()}。
+     */
     @Test
     void testNormalizeIpv6WithoutScope() throws UnknownHostException {
         Inet6Address input = (Inet6Address) InetAddress.getByName("2001:db8::1");
@@ -255,6 +324,9 @@ class NetUtilsTest {
     // which is currently @Disabled due to Mockito final-class limitations.
     // These tests focus on CI-safe behavior over hacky way around.
 
+    /**
+     * 验证 {@code NetUtils.matchIpExpression(pattern, host, 90)} 为真。
+     */
     @Test
     void testMatchIpExpressionWithIpv6Pattern() throws UnknownHostException {
         String pattern = "2001:db8::/64";
@@ -262,6 +334,9 @@ class NetUtilsTest {
         assertTrue(NetUtils.matchIpExpression(pattern, host, 90));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMatchIPv6WildcardUnsupported() throws UnknownHostException {
         String pattern = "2001:db8::*";
@@ -269,6 +344,9 @@ class NetUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> NetUtils.matchIpExpression(pattern, host, 90));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMatchIPv4PatternIPv6Host() throws IllegalArgumentException {
         String pattern = "127.0.0.1";
@@ -284,6 +362,9 @@ class NetUtilsTest {
         assertDoesNotThrow(() -> InetAddress.getByName("2001:db8::"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code UnknownHostException.class} 对应的异常。
+     */
     @Test
     void testInvalidIpv6EdgeCases() {
         assertThrows(UnknownHostException.class, () -> InetAddress.getByName("1:2:3:4:5:6:7:8:9"));
@@ -293,6 +374,9 @@ class NetUtilsTest {
         assertThrows(UnknownHostException.class, () -> InetAddress.getByName("2001:db8::192.168.1"));
     }
 
+    /**
+     * 验证 {@code NetUtils.matchIpRange("192.168.1.62", "192.168.1.63", 90)} 为假。
+     */
     @Test
     void testMatchIpRangeMatchWhenIpv4() throws UnknownHostException {
         assertTrue(NetUtils.matchIpRange("*.*.*.*", "192.168.1.63", 90));
@@ -303,6 +387,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.matchIpRange("192.168.1.62", "192.168.1.63", 90));
     }
 
+    /**
+     * 验证 {@code NetUtils.matchIpRange("234e:0:4567:0:0:0:3d:0-ea", "234e:0:4567::3d:ee", 90)} 为假。
+     */
     @Test
     void testMatchIpRangeMatchWhenIpv6() throws UnknownHostException {
         assertTrue(NetUtils.matchIpRange("*.*.*.*", "192.168.1.63", 90));
@@ -316,6 +403,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.matchIpRange("234e:0:4567:0:0:0:3d:0-ea", "234e:0:4567::3d:ee", 90));
     }
 
+    /**
+     * 验证 {@code thrown.getMessage().contains("There is wrong format of ip Address")} 为真。
+     */
     @Test
     void testMatchIpRangeMatchWhenIpv6Exception() {
         IllegalArgumentException thrown = assertThrows(
@@ -333,6 +423,9 @@ class NetUtilsTest {
         assertTrue(thrown.getMessage().contains("There is wrong format of ip Address"));
     }
 
+    /**
+     * 验证 {@code thrown.getMessage().contains("192.168.1.ff")} 为真。
+     */
     @Test
     void testMatchIpRangeMatchWhenIpWrongException() {
         UnknownHostException thrown = assertThrows(
@@ -340,12 +433,18 @@ class NetUtilsTest {
         assertTrue(thrown.getMessage().contains("192.168.1.ff"));
     }
 
+    /**
+     * 验证 {@code NetUtils.matchIpExpression("192.168.1.192/26", "192.168.1.199", 90)} 为真。
+     */
     @Test
     void testMatchIpMatch() throws UnknownHostException {
         assertTrue(NetUtils.matchIpExpression("192.168.1.*", "192.168.1.63", 90));
         assertTrue(NetUtils.matchIpExpression("192.168.1.192/26", "192.168.1.199", 90));
     }
 
+    /**
+     * 验证 {@code NetUtils.matchIpRange("[234e:0:4567:0:0:0:3d:ee]:7289", "234e:0:4567::3d:ee", 8090)} 为假。
+     */
     @Test
     void testMatchIpv6WithIpPort() throws UnknownHostException {
         assertTrue(NetUtils.matchIpRange("[234e:0:4567::3d:ee]", "234e:0:4567::3d:ee", 8090));
@@ -359,6 +458,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.matchIpRange("[234e:0:4567:0:0:0:3d:ee-ff]:8090", "234e:0:4567::3d:ee", 9090));
     }
 
+    /**
+     * 验证 {@code NetUtils.matchIpRange("192.168.1.62:90", "192.168.1.63", 90)} 为假。
+     */
     @Test
     void testMatchIpv4WithIpPort() throws UnknownHostException {
         NumberFormatException thrown = assertThrows(
@@ -382,6 +484,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.matchIpRange("192.168.1.62:90", "192.168.1.63", 90));
     }
 
+    /**
+     * 验证 {@code NetUtils.isInvalidLocalHost(NetUtils.getLocalHost())} 为假。
+     */
     @Test
     void testLocalHost() {
         assertEquals(NetUtils.getLocalHost(), NetUtils.getLocalAddress().getHostAddress());
@@ -389,6 +494,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.isInvalidLocalHost(NetUtils.getLocalHost()));
     }
 
+    /**
+     * 验证 {@code NetUtils.isMulticastAddress("localhost")} 为假。
+     */
     @Test
     void testIsMulticastAddress() {
         assertTrue(NetUtils.isMulticastAddress("224.0.0.1"));
@@ -401,11 +509,18 @@ class NetUtilsTest {
         assertFalse(NetUtils.isMulticastAddress("localhost"));
     }
 
+    /**
+     * 验证 {@code NetUtils.findNetworkInterface()} 有值。
+     */
     @Test
     void testFindNetworkInterface() {
         assertNotNull(NetUtils.findNetworkInterface());
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.findNetworkInterface}。
+     * 同时涉及 {@code this.getIgnoredInterfaces}。
+     */
     @Test
     void testIgnoreAllInterfaces() {
         // store the origin ignored interfaces
@@ -420,6 +535,10 @@ class NetUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code newNetworkInterface.getDisplayName}。
+     * 同时涉及 {@code this.getIgnoredInterfaces}。
+     */
     @Test
     void testIgnoreGivenInterface() {
         // store the origin ignored interfaces
@@ -439,6 +558,10 @@ class NetUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code newNetworkInterface.getDisplayName}。
+     * 同时涉及 {@code this.getIgnoredInterfaces}。
+     */
     @Test
     void testIgnoreGivenPrefixInterfaceName() {
         // store the origin ignored interfaces
@@ -462,6 +585,10 @@ class NetUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.isPortInUsed}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testRepeatedStatusChecking() {
         int port = NetUtils.getAvailablePort();
@@ -470,11 +597,17 @@ class NetUtilsTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     */
     private String getIgnoredInterfaces() {
         return SystemPropertyConfigUtils.getSystemProperty(
                 CommonConstants.DubboProperty.DUBBO_NETWORK_IGNORED_INTERFACE);
     }
 
+    /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.setSystemProperty}。
+     */
     private void setIgnoredInterfaces(String ignoredInterfaces) {
         if (ignoredInterfaces != null) {
             SystemPropertyConfigUtils.setSystemProperty(
@@ -485,6 +618,9 @@ class NetUtilsTest {
         }
     }
 
+    /**
+     * 验证 {@code NetUtils.isIPV6URLStdFormat("127.0.0.1:8080")} 为假。
+     */
     @Test
     void testIsIPV6URLStdFormat() {
         assertTrue(NetUtils.isIPV6URLStdFormat("2001:0db8:85a3:0000:0000:8a2e:0370:7334"));
@@ -497,6 +633,9 @@ class NetUtilsTest {
         assertFalse(NetUtils.isIPV6URLStdFormat("127.0.0.1:8080"));
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.getLegalIP}。
+     */
     @Test
     void testGetLegalIP() {
         assertThat(NetUtils.getLegalIP("[2001:db8::1]"), equalTo("2001:db8::1"));
@@ -507,11 +646,17 @@ class NetUtilsTest {
         assertThat(NetUtils.getLegalIP("[]"), equalTo("[]"));
     }
 
+    /**
+     * 验证 {@code NetUtils.getLocalHostName()} 有值。
+     */
     @Test
     void testGetLocalHostName() {
         assertNotNull(NetUtils.getLocalHostName());
     }
 
+    /**
+     * 本用例执行 {@code v6.contains}。同时涉及 {@code NetUtils.getLocalHostV6}。
+     */
     @Test
     void testGetLocalHostV6() {
         String v6 = NetUtils.getLocalHostV6();
@@ -520,12 +665,18 @@ class NetUtilsTest {
         }
     }
 
+    /**
+     * 验证 {@code supported || !supported} 为真。
+     */
     @Test
     void testIsReuseAddressSupported() {
         boolean supported = NetUtils.isReuseAddressSupported();
         assertTrue(supported || !supported);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMatchIpRange_NullInputs() {
         assertThrows(IllegalArgumentException.class, () -> {
@@ -536,12 +687,18 @@ class NetUtilsTest {
         });
     }
 
+    /**
+     * 验证 {@code NetUtils.matchIpRange("10.000.1.1", "10.0.1.1", 0)} 为真。
+     */
     @Test
     void testMatchIpRange_ZeroPadding() throws UnknownHostException {
         assertTrue(NetUtils.matchIpRange("10.00.1.1", "10.0.1.1", 0));
         assertTrue(NetUtils.matchIpRange("10.000.1.1", "10.0.1.1", 0));
     }
 
+    /**
+     * 验证 {@code NetUtils.isPortInUsed(port)} 为假。
+     */
     @Test
     void testIsPortInUsed_True() throws IOException {
         int port = NetUtils.getAvailablePort();

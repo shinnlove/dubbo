@@ -57,35 +57,57 @@ import static org.apache.dubbo.common.constants.MetricsConstants.ENABLE_COLLECTO
 import static org.apache.dubbo.common.constants.MetricsConstants.ENABLE_JVM_METRICS_KEY;
 
 /**
+ * 运行指标采集中的报告器。
+ * 承接 {@link org.apache.dubbo.metrics.report.MetricsReporter} 的约定。
+ *
  * AbstractMetricsReporter.
  */
 public abstract class AbstractMetricsReporter implements MetricsReporter {
 
+    /** 记录 AbstractMetricsReporter 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractMetricsReporter.class);
 
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean(false);
 
     protected final URL url;
 
+    /** 在 {@link #initCollectors} 中通过 {@code addAll} 访问的 {@code List}。 */
     @SuppressWarnings("rawtypes")
     protected final List<MetricsCollector> collectors = new ArrayList<>();
     // Avoid instances being gc due to weak references
+    /** 实例持有者。 */
     protected final List<MeterBinder> instanceHolder = new ArrayList<>();
+
+    /** 由 {@link #addMeterRegistry} 添加元素的{@code CompositeMeterRegistry}。 */
     protected final CompositeMeterRegistry compositeRegistry;
 
+    /** 应用作用域模型。保存 {@link #getApplicationModel} 返回的值。 */
     private final ApplicationModel applicationModel;
 
+    /** 在 {@link #scheduleMetricsCollectorSyncJob} 中通过 {@code scheduleWithFixedDelay} 访问的 {@code ScheduledExecutorService}。 */
     private ScheduledExecutorService collectorSyncJobExecutor = null;
 
     private static final int DEFAULT_SCHEDULE_INITIAL_DELAY = 5;
     private static final int DEFAULT_SCHEDULE_PERIOD = 60;
 
+    /**
+     * 构造时保存URL、应用作用域模型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param applicationModel 应用作用域模型
+     */
     protected AbstractMetricsReporter(URL url, ApplicationModel applicationModel) {
         this.url = url;
         this.applicationModel = applicationModel;
         this.compositeRegistry = MetricsGlobalRegistry.getCompositeRegistry(applicationModel);
     }
 
+    /**
+     * 内部调用 {@link #addJvmMetrics}。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsReporter#init
+     */
     @Override
     public void init() {
         if (initialized.compareAndSet(false, true)) {
@@ -99,14 +121,27 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code compositeRegistry.add(registry)}。
+     *
+     * @param registry 注册中心
+     */
     protected void addMeterRegistry(MeterRegistry registry) {
         compositeRegistry.add(registry);
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     protected ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 内部调用 {@link #bindTo}。
+     */
     private void addJvmMetrics() {
         boolean enableJvmMetrics = url.getParameter(ENABLE_JVM_METRICS_KEY, false);
         if (enableJvmMetrics) {
@@ -127,11 +162,17 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         }
     }
 
+    /**
+     * 通过 {@code instanceHolder} 追加条目。
+     */
     private void bindTo(MeterBinder binder) {
         binder.bindTo(compositeRegistry);
         instanceHolder.add(binder);
     }
 
+    /**
+     * 相关处理委托给 {@code collectors.addAll}。
+     */
     @SuppressWarnings("rawtypes")
     private void initCollectors() {
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();
@@ -141,6 +182,9 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         collectors.addAll(otherCollectors);
     }
 
+    /**
+     * 相关处理委托给 {@code collectorSyncJobExecutor.scheduleWithFixedDelay}。
+     */
     private void scheduleMetricsCollectorSyncJob() {
         boolean enableCollectorSync = url.getParameter(ENABLE_COLLECTOR_SYNC_KEY, true);
         if (enableCollectorSync) {
@@ -153,6 +197,9 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code collectors.forEach}。
+     */
     @SuppressWarnings({"unchecked"})
     public void resetIfSamplesChanged() {
         collectors.forEach(collector -> {
@@ -177,6 +224,11 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         });
     }
 
+    /**
+     * 注册采样样本。内部调用 {@link #registerGaugeSample}。
+     *
+     * @param sample 采样样本
+     */
     @SuppressWarnings({"rawtypes"})
     private void registerSample(MetricSample sample) {
         switch (sample.getType()) {
@@ -195,6 +247,11 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         }
     }
 
+    /**
+     * 其中读取标签集合的步骤交给 {@link #getTags}。
+     *
+     * @param sample 采样样本
+     */
     @SuppressWarnings({"rawtypes"})
     private void registerCounterSample(CounterMetricSample sample) {
         FunctionCounter.builder(sample.getName(), sample.getValue(), Number::doubleValue)
@@ -203,6 +260,11 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
                 .register(compositeRegistry);
     }
 
+    /**
+     * 其中读取标签集合的步骤交给 {@link #getTags}。
+     *
+     * @param sample 采样样本
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void registerGaugeSample(GaugeMetricSample sample) {
         Gauge.builder(sample.getName(), sample.getValue(), sample.getApply())
@@ -211,6 +273,11 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
                 .register(compositeRegistry);
     }
 
+    /**
+     * 读取标签集合。相关处理委托给 {@code gaugeSample.getTags}。
+     *
+     * @return 标签集合
+     */
     private static List<Tag> getTags(MetricSample gaugeSample) {
         List<Tag> tags = new ArrayList<>();
         gaugeSample.getTags().forEach((k, v) -> {
@@ -223,10 +290,17 @@ public abstract class AbstractMetricsReporter implements MetricsReporter {
         return tags;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code applicationModel.getBeanFactory().getBean(ShutdownHookCallbacks.class).addCallback(this::destroy)}。
+     */
     private void registerDubboShutdownHook() {
         applicationModel.getBeanFactory().getBean(ShutdownHookCallbacks.class).addCallback(this::destroy);
     }
 
+    /**
+     * 内部调用 {@link #doDestroy}。
+     */
     public void destroy() {
         if (collectorSyncJobExecutor != null) {
             collectorSyncJobExecutor.shutdownNow();

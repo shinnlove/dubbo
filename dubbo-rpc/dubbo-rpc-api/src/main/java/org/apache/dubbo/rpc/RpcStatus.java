@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 保存RPC 调用所需的多个值、活跃状态、总数。
+ *
  * URL statistics. (API, Cached, ThreadSafe)
  *
  * @see org.apache.dubbo.rpc.filter.ActiveLimitFilter
@@ -38,20 +40,38 @@ public class RpcStatus {
     private static final ConcurrentMap<String, ConcurrentMap<String, RpcStatus>> METHOD_STATISTICS =
             new ConcurrentHashMap<>();
 
+    /** 多个值的索引，映射类型为 {@code ConcurrentMap<String, Object>}。 */
     private final ConcurrentMap<String, Object> values = new ConcurrentHashMap<>();
 
+    /** 活跃状态。 */
     private final AtomicInteger active = new AtomicInteger();
+
+    /** 总数。 */
     private final AtomicLong total = new AtomicLong();
+
+    /** 失败。 */
     private final AtomicInteger failed = new AtomicInteger();
+
+    /** 由 {@link #getTotalElapsed} 查询的{@code AtomicLong}。 */
     private final AtomicLong totalElapsed = new AtomicLong();
+
+    /** 由 {@link #getFailedElapsed} 查询的{@code AtomicLong}。 */
     private final AtomicLong failedElapsed = new AtomicLong();
+
+    /** 由 {@link #getMaxElapsed} 查询的{@code AtomicLong}。 */
     private final AtomicLong maxElapsed = new AtomicLong();
+
+    /** 由 {@link #getFailedMaxElapsed} 查询的{@code AtomicLong}。 */
     private final AtomicLong failedMaxElapsed = new AtomicLong();
+
+    /** 由 {@link #getSucceededMaxElapsed} 查询的{@code AtomicLong}。 */
     private final AtomicLong succeededMaxElapsed = new AtomicLong();
 
     private RpcStatus() {}
 
     /**
+     * 读取状态。相关处理委托给 {@code url.toIdentityString}。
+     *
      * @param url
      * @return status
      */
@@ -61,6 +81,8 @@ public class RpcStatus {
     }
 
     /**
+     * 移除状态。通过 {@code SERVICE_STATISTICS} 移除相应条目。
+     *
      * @param url
      */
     public static void removeStatus(URL url) {
@@ -69,6 +91,8 @@ public class RpcStatus {
     }
 
     /**
+     * 读取状态。相关处理委托给 {@code url.toIdentityString}。
+     *
      * @param url
      * @param methodName
      * @return status
@@ -81,7 +105,10 @@ public class RpcStatus {
     }
 
     /**
+     * 移除状态。通过 {@code map} 移除相应条目。
+     *
      * @param url
+     * @param methodName 方法名
      */
     public static void removeStatus(URL url, String methodName) {
         String uri = url.toIdentityString();
@@ -91,12 +118,24 @@ public class RpcStatus {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code beginCount(url, methodName, Integer.MAX_VALUE)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param methodName 方法名
+     */
     public static void beginCount(URL url, String methodName) {
         beginCount(url, methodName, Integer.MAX_VALUE);
     }
 
     /**
+     * {@code methodStatus.active.get() == Integer.MAX_VALUE} 成立时返回 {@code false}。
+     * 其中读取状态的步骤交给 {@code getStatus}。
+     *
      * @param url
+     * @param methodName 方法名
+     * @param max 最大值
+     * @return 条件是否成立
      */
     public static boolean beginCount(URL url, String methodName, int max) {
         max = (max <= 0) ? Integer.MAX_VALUE : max;
@@ -123,15 +162,23 @@ public class RpcStatus {
     }
 
     /**
+     * 其中读取状态的步骤交给 {@code getStatus}。
+     *
      * @param url
      * @param elapsed
      * @param succeeded
+     * @param methodName 方法名
      */
     public static void endCount(URL url, String methodName, long elapsed, boolean succeeded) {
         endCount(getStatus(url), elapsed, succeeded);
         endCount(getStatus(url, methodName), elapsed, succeeded);
     }
 
+    /**
+     * 相关处理委托给 {@code status.totalElapsed.addAndGet}。
+     *
+     * @param status 状态
+     */
     private static void endCount(RpcStatus status, long elapsed, boolean succeeded) {
         status.active.decrementAndGet();
         status.total.incrementAndGet();
@@ -156,6 +203,8 @@ public class RpcStatus {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code values.put(key, value)}。
+     *
      * set value.
      *
      * @param key
@@ -166,6 +215,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code values.get(key)}。
+     *
      * get value.
      *
      * @param key
@@ -176,6 +227,8 @@ public class RpcStatus {
     }
 
     /**
+     * 读取活跃状态。结果取自 {@code active.get()}。
+     *
      * get active.
      *
      * @return active
@@ -185,6 +238,8 @@ public class RpcStatus {
     }
 
     /**
+     * 读取总数。结果取自 {@code total.longValue()}。
+     *
      * get total.
      *
      * @return total
@@ -194,6 +249,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code totalElapsed.get()}。
+     *
      * get total elapsed.
      *
      * @return total elapsed
@@ -203,6 +260,8 @@ public class RpcStatus {
     }
 
     /**
+     * {@code total == 0} 成立时返回 {@code 0}。其中读取总数的步骤交给 {@link #getTotal}。
+     *
      * get average elapsed.
      *
      * @return average elapsed
@@ -216,6 +275,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code maxElapsed.get()}。
+     *
      * get max elapsed.
      *
      * @return max elapsed
@@ -225,6 +286,8 @@ public class RpcStatus {
     }
 
     /**
+     * 读取失败。结果取自 {@code failed.get()}。
+     *
      * get failed.
      *
      * @return failed
@@ -234,6 +297,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code failedElapsed.get()}。
+     *
      * get failed elapsed.
      *
      * @return failed elapsed
@@ -243,6 +308,8 @@ public class RpcStatus {
     }
 
     /**
+     * {@code failed == 0} 成立时返回 {@code 0}。其中读取失败的步骤交给 {@link #getFailed}。
+     *
      * get failed average elapsed.
      *
      * @return failed average elapsed
@@ -256,6 +323,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code failedMaxElapsed.get()}。
+     *
      * get failed max elapsed.
      *
      * @return failed max elapsed
@@ -265,6 +334,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code getTotal() - getFailed()}。
+     *
      * get succeeded.
      *
      * @return succeeded
@@ -274,6 +345,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code getTotalElapsed() - getFailedElapsed()}。
+     *
      * get succeeded elapsed.
      *
      * @return succeeded elapsed
@@ -283,6 +356,8 @@ public class RpcStatus {
     }
 
     /**
+     * {@code succeeded == 0} 成立时返回 {@code 0}。内部调用 {@link #getSucceeded}。
+     *
      * get succeeded average elapsed.
      *
      * @return succeeded average elapsed
@@ -296,6 +371,8 @@ public class RpcStatus {
     }
 
     /**
+     * 结果取自 {@code succeededMaxElapsed.get()}。
+     *
      * get succeeded max elapsed.
      *
      * @return succeeded max elapsed.
@@ -305,6 +382,9 @@ public class RpcStatus {
     }
 
     /**
+     * {@code getTotalElapsed() >= 1000L} 成立时返回 {@code getTotal() / (getTotalElapsed() / 1000L)}。
+     * 内部调用 {@link #getTotalElapsed}。
+     *
      * Calculate average TPS (Transaction per second).
      *
      * @return tps

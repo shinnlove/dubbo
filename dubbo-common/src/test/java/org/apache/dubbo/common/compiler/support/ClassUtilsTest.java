@@ -25,20 +25,32 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ClassUtils} 的测试。可从 {@code testNewInstance} 查看测试输入和断言。
+ */
 class ClassUtilsTest {
 
+    /**
+     * 核对 {@code instance.sayHello()} 的结果，预期为 {@code "Hello world!"}。
+     */
     @Test
     void testNewInstance() {
         HelloServiceImpl0 instance = (HelloServiceImpl0) ClassUtils.newInstance(HelloServiceImpl0.class.getName());
         Assertions.assertEquals("Hello world!", instance.sayHello());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testNewInstance0() {
         Assertions.assertThrows(
                 IllegalStateException.class, () -> ClassUtils.newInstance(PrivateHelloServiceImpl.class.getName()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testNewInstance1() {
         Assertions.assertThrows(
@@ -47,6 +59,9 @@ class ClassUtilsTest {
                         "org.apache.dubbo.common.compiler.support.internal.HelloServiceInternalImpl"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testNewInstance2() {
         Assertions.assertThrows(
@@ -54,11 +69,17 @@ class ClassUtilsTest {
                 () -> ClassUtils.newInstance("org.apache.dubbo.common.compiler.support.internal.NotExistsImpl"));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.forName}。
+     */
     @Test
     void testForName() {
         ClassUtils.forName(new String[] {"org.apache.dubbo.common.compiler.support"}, "HelloServiceImpl0");
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testForName1() {
         Assertions.assertThrows(
@@ -67,6 +88,9 @@ class ClassUtilsTest {
                         new String[] {"org.apache.dubbo.common.compiler.support"}, "HelloServiceImplXX"));
     }
 
+    /**
+     * 核对 {@code ClassUtils.forName("double[]")} 的结果，预期为 {@code double[].class}。
+     */
     @Test
     void testForName2() {
         Assertions.assertEquals(boolean.class, ClassUtils.forName("boolean"));
@@ -87,6 +111,9 @@ class ClassUtilsTest {
         Assertions.assertEquals(double[].class, ClassUtils.forName("double[]"));
     }
 
+    /**
+     * 核对 {@code ClassUtils.getBoxedClass(ClassUtilsTest.class)} 的结果，预期为 {@code ClassUtilsTest.class}。
+     */
     @Test
     void testGetBoxedClass() {
         Assertions.assertEquals(Boolean.class, ClassUtils.getBoxedClass(boolean.class));
@@ -100,6 +127,9 @@ class ClassUtilsTest {
         Assertions.assertEquals(ClassUtilsTest.class, ClassUtils.getBoxedClass(ClassUtilsTest.class));
     }
 
+    /**
+     * 核对 {@code ClassUtils.unboxed(Long.valueOf((long) 0))} 的结果，预期为 {@code (long) 0}。
+     */
     @Test
     void testBoxedAndUnboxed() {
         Assertions.assertEquals(Boolean.valueOf(true), ClassUtils.boxed(true));
@@ -121,6 +151,9 @@ class ClassUtilsTest {
         //        Assertions.assertEquals((double) 0, ClassUtils.unboxed(Double.valueOf((double) 0)), ((double) 0));
     }
 
+    /**
+     * 核对 {@code ClassUtils.getSize(new Object())} 的结果，预期为 {@code -1}。
+     */
     @Test
     void testGetSize() {
         Assertions.assertEquals(0, ClassUtils.getSize(null));
@@ -135,16 +168,25 @@ class ClassUtilsTest {
         Assertions.assertEquals(-1, ClassUtils.getSize(new Object()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testToUri() {
         Assertions.assertThrows(RuntimeException.class, () -> ClassUtils.toURI("#xx_abc#hello"));
     }
 
+    /**
+     * 核对 {@code ClassUtils.getSizeMethod(GenericClass3.class)} 的结果，预期为 {@code "getLength()"}。
+     */
     @Test
     void testGetSizeMethod() {
         Assertions.assertEquals("getLength()", ClassUtils.getSizeMethod(GenericClass3.class));
     }
 
+    /**
+     * 核对 {@code ClassUtils.getSimpleClassName(Map.class.getSimpleName())} 的结果，预期为 {@code "Map"}。
+     */
     @Test
     void testGetSimpleClassName() {
         Assertions.assertNull(ClassUtils.getSimpleClassName(null));
@@ -154,23 +196,49 @@ class ClassUtilsTest {
 
     private interface GenericInterface<T> {}
 
+    /**
+     * 测试使用的 {@code GenericClass}，以 {@link org.apache.dubbo.common.compiler.support.ClassUtilsTest.GenericInterface} 作为协作契约。
+     */
     private class GenericClass<T> implements GenericInterface<T> {}
 
+    /**
+     * 测试使用的 {@code GenericClass0}，以 {@link org.apache.dubbo.common.compiler.support.ClassUtilsTest.GenericInterface} 作为协作契约。
+     */
     private class GenericClass0 implements GenericInterface<String> {}
 
+    /**
+     * 测试使用的 {@code GenericClass1}，以 {@link org.apache.dubbo.common.compiler.support.ClassUtilsTest.GenericInterface} 作为协作契约。
+     */
     private class GenericClass1 implements GenericInterface<Collection<String>> {}
 
+    /**
+     * 测试使用的 {@code GenericClass2}，以 {@link org.apache.dubbo.common.compiler.support.ClassUtilsTest.GenericInterface} 作为协作契约。
+     */
     private class GenericClass2<T> implements GenericInterface<T[]> {}
 
+    /**
+     * 测试使用的 {@code GenericClass3}，以 {@link org.apache.dubbo.common.compiler.support.ClassUtilsTest.GenericInterface} 作为协作契约。
+     */
     private class GenericClass3<T> implements GenericInterface<T[][]> {
+        /**
+         * 读取长度。该实现固定返回 {@code -1}。
+         *
+         * @return 长度
+         */
         public int getLength() {
             return -1;
         }
     }
 
+    /**
+     * 测试使用的 {@code PrivateHelloServiceImpl}，以 {@link org.apache.dubbo.common.compiler.support.HelloService} 作为协作契约。
+     */
     private class PrivateHelloServiceImpl implements HelloService {
         private PrivateHelloServiceImpl() {}
 
+        /**
+         * 该实现固定返回 {@code "Hello world!"}。
+         */
         @Override
         public String sayHello() {
             return "Hello world!";

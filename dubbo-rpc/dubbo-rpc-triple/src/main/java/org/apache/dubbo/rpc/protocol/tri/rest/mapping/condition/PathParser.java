@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.ListIterator;
 
 /**
+ * REST 请求到处理方法的映射中的{@code PathParser}。处理入口为 {@code parse}。
+ *
  * See
  * <p>
  * <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html#mvc-ann-requestmapping-uri-templates">Spring uri templates</a>
@@ -39,11 +41,18 @@ final class PathParser {
 
     private static final PathSegment SLASH = new PathSegment(Type.SLASH, RestConstants.SLASH);
 
+    /** 保存 {@link #doParse} 返回的值。 */
     private final List<PathSegment> segments = new LinkedList<>();
+
+    /** 缓冲区。 */
     private final StringBuilder buf = new StringBuilder();
 
     /**
+     * 相关处理委托给 {@code PathSegment.literal}。
+     *
      * Ensure that the path is normalized using {@link PathUtils#normalize(String)} before parsing.
+     *
+     * @param path 路径
      */
     static PathSegment[] parse(String path) {
         if (path == null || path.isEmpty() || RestConstants.SLASH.equals(path)) {
@@ -56,6 +65,11 @@ final class PathParser {
         return segments.toArray(new PathSegment[0]);
     }
 
+    /**
+     * 内部调用 {@link #parseSegments}。
+     *
+     * @param path 路径
+     */
     private List<PathSegment> doParse(String path) {
         parseSegments(path);
         transformSegments(segments, path);
@@ -69,6 +83,11 @@ final class PathParser {
         return segments;
     }
 
+    /**
+     * 内部调用 {@code appendSegment}。
+     *
+     * @param path 路径
+     */
     private void parseSegments(String path) {
         int state = State.INITIAL;
         boolean regexBraceStart = false;
@@ -236,16 +255,32 @@ final class PathParser {
         }
     }
 
+    /**
+     * 通过 {@code segments} 追加条目。
+     *
+     * @param type 类型
+     */
     private void appendSegment(Type type) {
         segments.add(new PathSegment(type, buf.toString()));
         buf.setLength(0);
     }
 
+    /**
+     * 通过 {@code segments} 追加条目。
+     *
+     * @param type 类型
+     * @param name 名称
+     */
     private void appendSegment(Type type, String name) {
         segments.add(new PathSegment(type, buf.toString().trim(), name.trim()));
         buf.setLength(0);
     }
 
+    /**
+     * 内部调用 {@link #toRegex}。
+     *
+     * @param path 路径
+     */
     private static void transformSegments(List<PathSegment> segments, String path) {
         ListIterator<PathSegment> iterator = segments.listIterator();
         PathSegment curr, prev = null;
@@ -390,6 +425,9 @@ final class PathParser {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code regex.length}。
+     */
     private static String quoteRegex(String regex) {
         for (int i = 0, len = regex.length(); i < len; i++) {
             switch (regex.charAt(i)) {
@@ -411,6 +449,9 @@ final class PathParser {
         return regex;
     }
 
+    /**
+     * 相关处理委托给 {@code wildcard.length}。
+     */
     private static String toRegex(String wildcard) {
         int len = wildcard.length();
         StringBuilder sb = new StringBuilder(len + 8);
@@ -455,6 +496,9 @@ final class PathParser {
         return sb.toString();
     }
 
+    /**
+     * REST 请求到处理方法的映射的接口。用于标记具备这一角色的对象。
+     */
     private interface State {
 
         int INITIAL = 0;

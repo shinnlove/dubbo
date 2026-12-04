@@ -35,13 +35,23 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS;
 
+/**
+ * {@link org.apache.dubbo.metrics.model.MetricsSupport} 的测试。
+ * 可从 {@code testFillZero} 查看测试输入和断言。
+ */
 public class MetricsSupportTest {
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         ApplicationModel.defaultModel().destroy();
     }
 
+    /**
+     * 核对 {@code data.values().stream().mapToLong(map -> map.values().size()).sum()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testFillZero() {
         ApplicationModel applicationModel = FrameworkModel.defaultModel().newApplication();

@@ -35,6 +35,9 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code shortestresponse} 登记到 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ * 所在模块负责提供者节点选择。
+ *
  * ShortestResponseLoadBalance
  * </p>
  * Filter the number of invokers with the shortest response time of
@@ -45,18 +48,28 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class ShortestResponseLoadBalance extends AbstractLoadBalance implements ScopeModelAware {
 
+    /** 字符串常量，取值为 {@code "shortestresponse"}。 */
     public static final String NAME = "shortestresponse";
 
     private int slidePeriod = 30_000;
 
+    /** 方法映射表的索引，映射类型为 {@code ConcurrentMap<RpcStatus, SlideWindowData>}。 */
     private final ConcurrentMap<RpcStatus, SlideWindowData> methodMap = new ConcurrentHashMap<>();
 
+    /** 由 {@link #doSelect} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean onResetSlideWindow = new AtomicBoolean(false);
 
     private volatile long lastUpdateTime = System.currentTimeMillis();
 
+    /** 线程池。 */
     private ExecutorService executorService;
 
+    /**
+     * 设置应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setApplicationModel
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         slidePeriod = applicationModel
@@ -70,23 +83,41 @@ public class ShortestResponseLoadBalance extends AbstractLoadBalance implements 
                 .getSharedExecutor();
     }
 
+    /**
+     * 保存提供者节点选择所需的{@code succeededOffset}、{@code succeededElapsedOffset}、{@code rpcStatus}。
+     */
     protected static class SlideWindowData {
 
+        /** 由 {@link #reset} 更新的状态。 */
         private long succeededOffset;
+
+        /** 由 {@link #reset} 更新的状态。 */
         private long succeededElapsedOffset;
+
+        /** 在 {@link #reset} 中通过 {@code getSucceeded} 访问的 {@code RpcStatus}。 */
         private final RpcStatus rpcStatus;
 
+        /**
+         * 构造时保存{@code rpcStatus}。
+         */
         public SlideWindowData(RpcStatus rpcStatus) {
             this.rpcStatus = rpcStatus;
             this.succeededOffset = 0;
             this.succeededElapsedOffset = 0;
         }
 
+        /**
+         * 相关处理委托给 {@code rpcStatus.getSucceeded}。
+         */
         public void reset() {
             this.succeededOffset = rpcStatus.getSucceeded();
             this.succeededElapsedOffset = rpcStatus.getSucceededElapsed();
         }
 
+        /**
+         * {@code succeed == 0} 成立时返回 {@code 0}。
+         * 相关处理委托给 {@code this.rpcStatus.getSucceeded}。
+         */
         private long getSucceededAverageElapsed() {
             long succeed = this.rpcStatus.getSucceeded() - this.succeededOffset;
             if (succeed == 0) {
@@ -95,12 +126,24 @@ public class ShortestResponseLoadBalance extends AbstractLoadBalance implements 
             return (this.rpcStatus.getSucceededElapsed() - this.succeededElapsedOffset) / succeed;
         }
 
+        /**
+         * 内部调用 {@link #getSucceededAverageElapsed}。
+         */
         public long getEstimateResponse() {
             int active = this.rpcStatus.getActive() + 1;
             return getSucceededAverageElapsed() * active;
         }
     }
 
+    /**
+     * {@code shortestCount == 1} 成立时返回 {@code invokers.get(shortestIndexes[0])}。
+     * 相关处理委托给 {@code executorService.execute}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance#doSelect
+     */
     @Override
     protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         // Number of invokers

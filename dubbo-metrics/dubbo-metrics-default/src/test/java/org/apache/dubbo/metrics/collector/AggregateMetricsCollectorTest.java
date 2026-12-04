@@ -72,20 +72,48 @@ import static org.apache.dubbo.metrics.model.MetricsCategory.QPS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.metrics.collector.AggregateMetricsCollector} 的测试。
+ * 可从 {@code testListener} 查看测试输入和断言。
+ */
 class AggregateMetricsCollectorTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private DefaultMetricsCollector defaultCollector;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String interfaceName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String methodName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String group;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String version;
+
+    /** 测试使用的本次调用描述。 */
     private RpcInvocation invocation;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String side;
+
+    /** 测试使用的指标分派器。 */
     private MetricsDispatcher metricsDispatcher;
+
+    /** 测试使用的采集器。 */
     private AggregateMetricsCollector collector;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsFilter metricsFilter;
 
+    /**
+     * 相关处理委托给 {@code methodMetric.setGroup}。
+     */
     public MethodMetric getTestMethodMetric() {
 
         MethodMetric methodMetric =
@@ -97,6 +125,9 @@ class AggregateMetricsCollectorTest {
         return methodMetric;
     }
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         applicationModel = ApplicationModel.defaultModel();
@@ -138,6 +169,9 @@ class AggregateMetricsCollectorTest {
                 .setUrl(URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&side=" + side));
     }
 
+    /**
+     * 验证 {@code metricsCollector.isSupport(beforeEvent)} 为真。
+     */
     @Test
     void testListener() {
         AggregateMetricsCollector metricsCollector = new AggregateMetricsCollector(applicationModel);
@@ -162,11 +196,17 @@ class AggregateMetricsCollectorTest {
         Assertions.assertTrue(metricsCollector.isSupport(beforeEvent));
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 验证 {@code sampleMap.containsKey(MetricsKey.METRIC_QPS.getNameByType(side))} 为真。
+     */
     @Test
     void testRequestsMetrics() {
         String applicationName = applicationModel.getApplicationName();
@@ -204,6 +244,9 @@ class AggregateMetricsCollectorTest {
         Assertions.assertTrue(sampleMap.containsKey(MetricsKey.METRIC_QPS.getNameByType(side)));
     }
 
+    /**
+     * 核对 {@code ((TimeWindowCounter) ((GaugeMetricSample<?>) sample).getValue()).get()} 的结果，预期为 {@code 10000}。
+     */
     @Test
     public void testQPS() {
         ApplicationModel applicationModel = mock(ApplicationModel.class);
@@ -249,6 +292,10 @@ class AggregateMetricsCollectorTest {
         Assertions.assertEquals(10000, ((TimeWindowCounter) ((GaugeMetricSample<?>) sample).getValue()).get());
     }
 
+    /**
+     * 本用例执行 {@code gaugeMetricSample.applyAsDouble}。
+     * 同时涉及 {@code metricsDispatcher.addListener}。
+     */
     @Test
     public void testRtAggregation() {
         metricsDispatcher.addListener(collector);
@@ -298,6 +345,9 @@ class AggregateMetricsCollectorTest {
         }
     }
 
+    /**
+     * 验证 {@code Math.abs(1 - p99 / manualP99) < 0.05} 为真。
+     */
     @Test
     void testP95AndP99() throws InterruptedException {
 
@@ -365,6 +415,9 @@ class AggregateMetricsCollectorTest {
         Assertions.assertTrue(Math.abs(1 - p99 / manualP99) < 0.05);
     }
 
+    /**
+     * 核对 {@code classGenerics.get(0)} 的结果，预期为 {@code RequestEvent.class}。
+     */
     @Test
     void testGenericCache() {
         List<Class<?>> classGenerics =
@@ -373,32 +426,58 @@ class AggregateMetricsCollectorTest {
         Assertions.assertEquals(RequestEvent.class, classGenerics.get(0));
     }
 
+    /**
+     * 测试使用的 {@code TestRequestEvent}，以 {@link org.apache.dubbo.metrics.event.RequestEvent} 作为协作契约。
+     */
     public static class TestRequestEvent extends RequestEvent {
+        /** 由 {@link #setRt} 更新的状态。 */
         private long rt;
 
+        /**
+         * 将 {@code applicationModel, null, null, null, typeWrapper} 传给父类构造器。
+         *
+         * @param applicationModel 应用作用域模型
+         * @param typeWrapper 类型包装器
+         */
         public TestRequestEvent(ApplicationModel applicationModel, TypeWrapper typeWrapper) {
             super(applicationModel, null, null, null, typeWrapper);
         }
 
+        /**
+         * 将 {@code rt} 保存到字段 {@code rt}。
+         */
         public void setRt(long rt) {
             this.rt = rt;
         }
 
+        /**
+         * 新建并返回 {@code TestTimePair}。
+         */
         @Override
         public TimePair getTimePair() {
             return new TestTimePair(rt);
         }
     }
 
+    /**
+     * 测试使用的 {@code TestTimePair}，以 {@link org.apache.dubbo.metrics.model.TimePair} 作为协作契约。
+     */
     public static class TestTimePair extends TimePair {
 
+        /** 保存 {@link #calc} 返回的值。 */
         long rt;
 
+        /**
+         * 构造时保存{@code rt}。
+         */
         public TestTimePair(long rt) {
             super(rt);
             this.rt = rt;
         }
 
+        /**
+         * 返回字段 {@code rt}。
+         */
         @Override
         public long calc() {
             return this.rt;

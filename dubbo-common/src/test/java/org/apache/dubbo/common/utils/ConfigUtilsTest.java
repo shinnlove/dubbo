@@ -42,22 +42,39 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.common.utils.ConfigUtils} 的测试。
+ * 可从 {@code testIsNotEmpty} 查看测试输入和断言。
+ */
 class ConfigUtilsTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private Properties properties;
 
+    /**
+     * 执行用例前调用 {@code ConfigUtils.getProperties}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         properties = ConfigUtils.getProperties(Collections.emptySet());
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach
     public void tearDown() throws Exception {}
 
+    /**
+     * 本用例执行 {@code ConfigUtils.isNotEmpty}。
+     */
     @Test
     void testIsNotEmpty() throws Exception {
         assertThat(ConfigUtils.isNotEmpty("abc"), is(true));
     }
 
+    /**
+     * 本用例执行 {@code ConfigUtils.isEmpty}。
+     */
     @Test
     void testIsEmpty() throws Exception {
         assertThat(ConfigUtils.isEmpty(null), is(true));
@@ -71,6 +88,9 @@ class ConfigUtilsTest {
         assertThat(ConfigUtils.isEmpty("N/A"), is(true));
     }
 
+    /**
+     * 本用例执行 {@code ConfigUtils.isDefault}。
+     */
     @Test
     void testIsDefault() throws Exception {
         assertThat(ConfigUtils.isDefault("true"), is(true));
@@ -79,6 +99,9 @@ class ConfigUtilsTest {
         assertThat(ConfigUtils.isDefault("DEFAULT"), is(true));
     }
 
+    /**
+     * 核对 {@code merged} 的结果，预期为 {@code asList("fixed", "cached", "aaa", "bbb", "default.custom")}。
+     */
     @Test
     void testMergeValues() {
         List<String> merged = ConfigUtils.mergeValues(
@@ -89,6 +112,9 @@ class ConfigUtilsTest {
         assertEquals(asList("fixed", "cached", "aaa", "bbb", "default.custom"), merged);
     }
 
+    /**
+     * 核对 {@code merged} 的结果，预期为 {@code asList("aaa", "bbb", "fixed", "cached", "zzz")}。
+     */
     @Test
     void testMergeValuesAddDefault() {
         List<String> merged = ConfigUtils.mergeValues(
@@ -99,6 +125,9 @@ class ConfigUtilsTest {
         assertEquals(asList("aaa", "bbb", "fixed", "cached", "zzz"), merged);
     }
 
+    /**
+     * 核对 {@code merged} 的结果，预期为 {@code Collections.emptyList()}。
+     */
     @Test
     void testMergeValuesDeleteDefault() {
         List<String> merged = ConfigUtils.mergeValues(
@@ -109,6 +138,9 @@ class ConfigUtilsTest {
         assertEquals(Collections.emptyList(), merged);
     }
 
+    /**
+     * 核对 {@code merged} 的结果，预期为 {@code asList("aaa")}。
+     */
     @Test
     void testMergeValuesDeleteDefault_2() {
         List<String> merged = ConfigUtils.mergeValues(
@@ -120,6 +152,8 @@ class ConfigUtilsTest {
     }
 
     /**
+     * 核对 {@code merged} 的结果，预期为 {@code asList("cached", "aaa")}。
+     *
      * The user configures -default, which will delete all the default parameters
      */
     @Test
@@ -132,6 +166,9 @@ class ConfigUtilsTest {
         assertEquals(asList("cached", "aaa"), merged);
     }
 
+    /**
+     * 核对 {@code s} 的结果，预期为 {@code "1ABC2ABC3"}。
+     */
     @Test
     void testReplaceProperty() throws Exception {
         String s = ConfigUtils.replaceProperty("1${a.b.c}2${a.b.c}3", Collections.singletonMap("a.b.c", "ABC"));
@@ -140,6 +177,9 @@ class ConfigUtilsTest {
         assertEquals("1${a.b.c}2${a.b.c}3", s);
     }
 
+    /**
+     * 核对 {@code s} 的结果，预期为 {@code interfaceName}。
+     */
     @Test
     void testReplaceProperty2() {
 
@@ -163,6 +203,10 @@ class ConfigUtilsTest {
         Assertions.assertEquals(interfaceName, s);
     }
 
+    /**
+     * 本用例执行 {@code SystemPropertyConfigUtils.clearSystemProperty}。
+     * 同时涉及 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     */
     @Test
     void testGetProperties1() throws Exception {
         try {
@@ -178,6 +222,10 @@ class ConfigUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code p.get}。
+     * 同时涉及 {@code SystemPropertyConfigUtils.clearSystemProperty}。
+     */
     @Test
     void testGetProperties2() throws Exception {
         SystemPropertyConfigUtils.clearSystemProperty(CommonConstants.DubboProperty.DUBBO_PROPERTIES_KEY);
@@ -185,6 +233,9 @@ class ConfigUtilsTest {
         assertThat((String) p.get("dubbo"), equalTo("properties"));
     }
 
+    /**
+     * 核对 {@code p} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testLoadPropertiesNoFile() throws Exception {
         Properties p = ConfigUtils.loadProperties(Collections.emptySet(), "notExisted", true);
@@ -195,16 +246,25 @@ class ConfigUtilsTest {
         assertEquals(expected, p);
     }
 
+    /**
+     * 本用例执行 {@code properties.getProperty}。
+     */
     @Test
     void testGetProperty() throws Exception {
         assertThat(properties.getProperty("dubbo"), equalTo("properties"));
     }
 
+    /**
+     * 本用例执行 {@code properties.getProperty}。
+     */
     @Test
     void testGetPropertyDefaultValue() throws Exception {
         assertThat(properties.getProperty("not-exist", "default"), equalTo("default"));
     }
 
+    /**
+     * 本用例执行 {@code ConfigUtils.getSystemProperty}。
+     */
     @Test
     void testGetSystemProperty() throws Exception {
         try {
@@ -215,12 +275,18 @@ class ConfigUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code p.get}。同时涉及 {@code ConfigUtils.loadProperties}。
+     */
     @Test
     void testLoadProperties() throws Exception {
         Properties p = ConfigUtils.loadProperties(Collections.emptySet(), "dubbo.properties");
         assertThat((String) p.get("dubbo"), equalTo("properties"));
     }
 
+    /**
+     * 核对 {@code p} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testLoadPropertiesOneFile() throws Exception {
         Properties p = ConfigUtils.loadProperties(Collections.emptySet(), "properties.load", false);
@@ -233,6 +299,9 @@ class ConfigUtilsTest {
         assertEquals(expected, p);
     }
 
+    /**
+     * 核对 {@code p} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testLoadPropertiesOneFileAllowMulti() throws Exception {
         Properties p = ConfigUtils.loadProperties(Collections.emptySet(), "properties.load", true);
@@ -245,6 +314,9 @@ class ConfigUtilsTest {
         assertEquals(expected, p);
     }
 
+    /**
+     * 核对 {@code p} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testLoadPropertiesOneFileNotRootPath() throws Exception {
         Properties p = ConfigUtils.loadProperties(
@@ -259,6 +331,9 @@ class ConfigUtilsTest {
         assertEquals(expected, p);
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。同时涉及 {@code ConfigUtils.loadProperties}。
+     */
     @Disabled("Not know why disabled, the original link explaining this was reachable.")
     @Test
     void testLoadPropertiesMultiFileNotRootPathException() throws Exception {
@@ -274,6 +349,9 @@ class ConfigUtilsTest {
         }
     }
 
+    /**
+     * 核对 {@code p} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testLoadPropertiesMultiFileNotRootPath() throws Exception {
 
@@ -288,11 +366,17 @@ class ConfigUtilsTest {
         assertEquals(expected, p);
     }
 
+    /**
+     * 本用例执行 {@code ConfigUtils.getPid}。
+     */
     @Test
     void testGetPid() throws Exception {
         assertThat(ConfigUtils.getPid(), greaterThan(0));
     }
 
+    /**
+     * 核对 {@code p} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testPropertiesWithStructedValue() throws Exception {
         Properties p = ConfigUtils.loadProperties(Collections.emptySet(), "parameters.properties", false);
@@ -303,6 +387,9 @@ class ConfigUtilsTest {
         assertEquals(expected, p);
     }
 
+    /**
+     * 验证 {@code rule} 有值。
+     */
     @Test
     void testLoadMigrationRule() {
         Set<ClassLoader> classLoaderSet = new HashSet<>();

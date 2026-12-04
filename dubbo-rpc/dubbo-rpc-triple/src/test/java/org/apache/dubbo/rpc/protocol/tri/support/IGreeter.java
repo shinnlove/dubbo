@@ -25,15 +25,32 @@ public interface IGreeter {
     String SERVER_MSG = "HELLO WORLD";
 
     /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
      * Use request to respond
+     *
+     * @param request 请求
      */
     String echo(String request);
 
+    /**
+     * 结果取自 {@code CompletableFuture.supplyAsync(() -> echo(request))}。
+     *
+     * @param request 请求
+     * @return 表示后续完成结果的 Future
+     */
     default CompletableFuture<String> echoAsync(String request) {
         return CompletableFuture.supplyAsync(() -> echo(request));
     }
 
+    /**
+     * 测试服务的 {@code serverStream} 契约。
+     */
     void serverStream(String str, StreamObserver<String> observer);
 
+    /**
+     * 测试服务的 {@code bidirectionalStream} 契约。
+     * 调用方接收 {@code StreamObserver<String>} 类型的结果。
+     */
     StreamObserver<String> bidirectionalStream(StreamObserver<String> observer);
 }

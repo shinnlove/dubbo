@@ -33,6 +33,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.PROVIDER;
 import static org.apache.dubbo.common.constants.FilterConstants.VALIDATION_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code validation} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责方法参数校验。
+ *
  * ValidationFilter invoke the validation by finding the right {@link Validator} instance based on the
  * configured <b>validation</b> attribute value of invoker url before the actual method invocation.
  *
@@ -65,9 +68,12 @@ import static org.apache.dubbo.common.constants.FilterConstants.VALIDATION_KEY;
         order = 10000)
 public class ValidationFilter implements Filter {
 
+    /** 由 {@link #setValidation} 更新的状态。 */
     private Validation validation;
 
     /**
+     * 将 {@code validation} 保存到字段 {@code validation}。
+     *
      * Sets the validation instance for ValidationFilter
      *
      * @param validation Validation instance injected by dubbo framework based on "validation" attribute value.
@@ -77,12 +83,15 @@ public class ValidationFilter implements Filter {
     }
 
     /**
+     * 内部调用 {@link #needValidate}。
+     *
      * Perform the validation of before invoking the actual method based on <b>validation</b> attribute value.
      *
      * @param invoker    service
      * @param invocation invocation.
      * @return Method invocation result
      * @throws RpcException Throws RpcException if  validation failed or any other runtime exception occurred.
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
      */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
@@ -102,6 +111,13 @@ public class ValidationFilter implements Filter {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 相关处理委托给 {@code methodName.startsWith}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param methodName 方法名
+     * @return 条件是否成立
+     */
     private boolean needValidate(URL url, String methodName) {
         return validation != null
                 && !methodName.startsWith("$")

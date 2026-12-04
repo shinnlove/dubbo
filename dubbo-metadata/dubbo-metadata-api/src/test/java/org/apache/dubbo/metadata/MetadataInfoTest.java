@@ -48,10 +48,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.MetadataInfo} 的测试。
+ * 可从 {@code testEmptyRevision} 查看测试输入和断言。
+ *
  * Some construction and filter cases are covered in InMemoryMetadataServiceTest
  */
 class MetadataInfoTest {
+    /** 记录 MetadataInfoTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MetadataInfoTest.class);
+
+    /** 测试场景使用的端点及参数。 */
     private static URL url = URL.valueOf("dubbo://30.225.21.30:20880/org.apache.dubbo.registry.service.DemoService2?"
             + "REGISTRY_CLUSTER=registry1&anyhost=true&application=demo-provider2&delay=5000&deprecated=false&dubbo=2.0.2"
             + "&dynamic=true&generic=false&group=greeting&interface=org.apache.dubbo.registry.service.DemoService2"
@@ -77,6 +83,9 @@ class MetadataInfoTest {
                     + "&metadata-type=remote&methods=sayHello&sayHello.timeout=7000&pid=36621&release=&revision=1.0.0&service-name-mapping=true"
                     + "&side=provider&timeout=5000&timestamp=1629970068002&version=1.0.0&params-filter=-customized,excluded&payload=1024");
 
+    /**
+     * 核对 {@code metadataInfo.calAndGetRevision()} 的结果，预期为 {@code EMPTY_REVISION}。
+     */
     @Test
     void testEmptyRevision() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
@@ -85,6 +94,9 @@ class MetadataInfoTest {
         Assertions.assertEquals(EMPTY_REVISION, metadataInfo.calAndGetRevision());
     }
 
+    /**
+     * 核对 {@code serviceInfo2.getMethodParameter("sayHello", TIMEOUT_KEY, "1000")} 的结果，预期为 {@code "7000"}。
+     */
     @Test
     void testParamsFilterIncluded() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
@@ -103,6 +115,9 @@ class MetadataInfoTest {
         assertEquals("7000", serviceInfo2.getMethodParameter("sayHello", TIMEOUT_KEY, "1000"));
     }
 
+    /**
+     * 核对 {@code serviceInfo3.getMethodParameter("sayHello", TIMEOUT_KEY, "1000")} 的结果，预期为 {@code "1000"}。
+     */
     @Test
     void testParamsFilterExcluded() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
@@ -121,6 +136,9 @@ class MetadataInfoTest {
         assertEquals("1000", serviceInfo3.getMethodParameter("sayHello", TIMEOUT_KEY, "1000"));
     }
 
+    /**
+     * 验证{@code metadataInfoWithDifferentServices.calAndGetRevision()} 与 {@code metadataInfo.calAndGetRevision()} 取值不同。
+     */
     @Test
     void testEqualsAndRevision() {
         // same metadata
@@ -154,6 +172,9 @@ class MetadataInfoTest {
         assertNotEquals(metadataInfo.calAndGetRevision(), metadataInfoWithDifferentServices.calAndGetRevision());
     }
 
+    /**
+     * 验证 {@code metadataInfo.updated} 为真。
+     */
     @Test
     void testChanged() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
@@ -166,6 +187,10 @@ class MetadataInfoTest {
         assertTrue(metadataInfo.updated);
     }
 
+    /**
+     * 本用例执行 {@code metadataInfo2.addService}。
+     * 同时涉及 {@code metadataInfo.addService}。
+     */
     @Test
     void testJsonFormat() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
@@ -181,6 +206,9 @@ class MetadataInfoTest {
         logger.info(JsonUtils.toJson(metadataInfo2));
     }
 
+    /**
+     * 验证 {@code ((AtomicBoolean) initiatedField.get(metadataInfo2)).get()} 为假。
+     */
     @Test
     void testJdkSerialize() throws IOException, ClassNotFoundException, NoSuchFieldException, IllegalAccessException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
@@ -204,6 +232,9 @@ class MetadataInfoTest {
         Assertions.assertFalse(((AtomicBoolean) initiatedField.get(metadataInfo2)).get());
     }
 
+    /**
+     * 验证 {@code ret.get("rawMetadataInfo")} 为空。
+     */
     @Test
     void testCal() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
@@ -226,6 +257,9 @@ class MetadataInfoTest {
         assertNull(ret.get("rawMetadataInfo"));
     }
 
+    /**
+     * 核对 {@code serviceInfo4.getParameter(PAYLOAD)} 的结果，预期为 {@code "1024"}。
+     */
     @Test
     void testPayload() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");

@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.common.ssl;
 
+/**
+ * Dubbo 公共组件使用的枚举。
+ * 可选值包括 {@code NONE}、{@code SERVER_AUTH}、{@code CLIENT_AUTH}。
+ */
 public enum AuthPolicy {
     NONE,
     SERVER_AUTH,

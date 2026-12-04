@@ -44,11 +44,20 @@ import static org.apache.dubbo.common.constants.CommonConstants.PATH_KEY;
 import static org.apache.dubbo.rpc.Constants.MOCK_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.REFER_KEY;
 
+/**
+ * {@code MockProviderRpcException} 的测试。
+ * 可从 {@code testMockInvokerProviderRpcException} 查看测试输入和断言。
+ */
 class MockProviderRpcExceptionTest {
+    /** 记录 MockProviderRpcExceptionTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MockProviderRpcExceptionTest.class);
 
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<IHelloRpcService>> invokers = new ArrayList<Invoker<IHelloRpcService>>();
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void beforeMethod() {
         ApplicationModel.defaultModel().getBeanFactory().registerBean(MetricsDispatcher.class);
@@ -56,6 +65,8 @@ class MockProviderRpcExceptionTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "something4mock"}。
+     *
      * Test if mock policy works fine: ProviderRpcException
      */
     @Test
@@ -75,6 +86,13 @@ class MockProviderRpcExceptionTest {
         Assertions.assertEquals("something4mock", ret.getValue());
     }
 
+    /**
+     * 读取集群调用器降级模拟。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param mockInvoker 降级模拟调用器
+     * @return 集群调用器降级模拟
+     */
     private Invoker<IHelloRpcService> getClusterInvokerMock(URL url, Invoker<IHelloRpcService> mockInvoker) {
         // As `javassist` have a strict restriction of argument types, request will fail if Invocation do not contains
         // complete parameter type information
@@ -104,42 +122,99 @@ class MockProviderRpcExceptionTest {
         return new MockClusterInvoker<IHelloRpcService>(dic, cluster);
     }
 
+    /**
+     * 读取集群调用器。结果取自 {@code getClusterInvokerMock(url, null)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 集群调用器
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Invoker<IHelloRpcService> getClusterInvoker(URL url) {
         return getClusterInvokerMock(url, null);
     }
 
+    /**
+     * 供集群调用与容错测试使用的 {@code IHelloRpcService}。可从 {@code getSomething} 访问这个对象。
+     */
     public static interface IHelloRpcService {
+        /**
+         * 测试服务的 {@code getSomething} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething();
 
+        /**
+         * 测试服务的 {@code getSomething2} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething2();
 
+        /**
+         * 测试服务的 {@code getSomething3} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething3();
 
+        /**
+         * 测试服务的 {@code getSomething4} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething4();
 
+        /**
+         * 测试服务的 {@code getInt1} 契约。调用方接收 {@code int} 类型的结果。
+         */
         int getInt1();
 
+        /**
+         * 测试服务的 {@code getBoolean1} 契约。调用方接收 {@code boolean} 类型的结果。
+         *
+         * @return 条件是否成立
+         */
         boolean getBoolean1();
 
+        /**
+         * 测试服务的 {@code getBoolean2} 契约。调用方接收 {@code Boolean} 类型的结果。
+         *
+         * @return 布尔结果
+         */
         Boolean getBoolean2();
 
+        /**
+         * 测试服务的 {@code getListString} 契约。调用方接收 {@code List<String>} 类型的结果。
+         *
+         * @return 列表字符串
+         */
         public List<String> getListString();
 
+        /**
+         * 测试服务的 {@code getUsers} 契约。调用方接收 {@code List<User>} 类型的结果。
+         */
         public List<User> getUsers();
 
+        /**
+         * 测试服务的 {@code sayHello} 契约。
+         */
         void sayHello();
     }
 
+    /**
+     * 测试使用的 {@code HelloRpcService}，以 {@link org.apache.dubbo.rpc.cluster.support.wrapper.MockProviderRpcExceptionTest.IHelloRpcService} 作为协作契约。
+     */
     public static class HelloRpcService implements IHelloRpcService {
+        /**
+         * 该实现固定返回 {@code "something"}。
+         */
         public String getSomething() {
             return "something";
         }
 
+        /**
+         * 该实现固定返回 {@code "something2"}。
+         */
         public String getSomething2() {
             return "something2";
         }
 
+        /**
+         * 该实现固定返回 {@code "something3"}。
+         */
         public String getSomething3() {
             return "something3";
         }
@@ -148,18 +223,36 @@ class MockProviderRpcExceptionTest {
             throw new RpcException("getSomething4|RpcException");
         }
 
+        /**
+         * 该实现固定返回 {@code 1}。
+         */
         public int getInt1() {
             return 1;
         }
 
+        /**
+         * 此实现固定返回 {@code false}。
+         *
+         * @return 条件是否成立
+         */
         public boolean getBoolean1() {
             return false;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code Boolean.FALSE}。
+         *
+         * @return 布尔结果
+         */
         public Boolean getBoolean2() {
             return Boolean.FALSE;
         }
 
+        /**
+         * 读取列表字符串。
+         *
+         * @return 列表字符串
+         */
         public List<String> getListString() {
             return Arrays.asList(new String[] {"Tom", "Jerry"});
         }
@@ -168,30 +261,53 @@ class MockProviderRpcExceptionTest {
             return Arrays.asList(new User[] {new User(1, "Tom"), new User(2, "Jerry")});
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code logger.info("hello prety")}。
+         */
         public void sayHello() {
             logger.info("hello prety");
         }
     }
 
+    /**
+     * 测试使用的 {@code IHelloRpcServiceMock}，以 {@link org.apache.dubbo.rpc.cluster.support.wrapper.MockProviderRpcExceptionTest.IHelloRpcService} 作为协作契约。
+     */
     public static class IHelloRpcServiceMock implements IHelloRpcService {
         public IHelloRpcServiceMock() {}
 
+        /**
+         * 该实现固定返回 {@code "somethingmock"}。
+         */
         public String getSomething() {
             return "somethingmock";
         }
 
+        /**
+         * 该实现固定返回 {@code "something2mock"}。
+         */
         public String getSomething2() {
             return "something2mock";
         }
 
+        /**
+         * 该实现固定返回 {@code "something3mock"}。
+         */
         public String getSomething3() {
             return "something3mock";
         }
 
+        /**
+         * 该实现固定返回 {@code "something4mock"}。
+         */
         public String getSomething4() {
             return "something4mock";
         }
 
+        /**
+         * 读取列表字符串。
+         *
+         * @return 列表字符串
+         */
         public List<String> getListString() {
             return Arrays.asList(new String[] {"Tommock", "Jerrymock"});
         }
@@ -200,47 +316,92 @@ class MockProviderRpcExceptionTest {
             return Arrays.asList(new User[] {new User(1, "Tommock"), new User(2, "Jerrymock")});
         }
 
+        /**
+         * 该实现固定返回 {@code 1}。
+         */
         public int getInt1() {
             return 1;
         }
 
+        /**
+         * 此实现固定返回 {@code false}。
+         *
+         * @return 条件是否成立
+         */
         public boolean getBoolean1() {
             return false;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code Boolean.FALSE}。
+         *
+         * @return 布尔结果
+         */
         public Boolean getBoolean2() {
             return Boolean.FALSE;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code logger.info("hello prety")}。
+         */
         public void sayHello() {
             logger.info("hello prety");
         }
     }
 
     public static class User {
+        /** 由 {@link #setId} 更新，{@link #getId} 读取。 */
         private int id;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
         public User() {}
 
+        /**
+         * 构造时保存标识、名称。
+         *
+         * @param id 标识
+         * @param name 名称
+         */
         public User(int id, String name) {
             super();
             this.id = id;
             this.name = name;
         }
 
+        /**
+         * 读取标识。
+         *
+         * @return 标识
+         */
         public int getId() {
             return id;
         }
 
+        /**
+         * 设置标识。
+         *
+         * @param id 标识
+         */
         public void setId(int id) {
             this.id = id;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }

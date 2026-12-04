@@ -35,7 +35,14 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.qos.command.decoder.HttpCommandDecoder} 的测试。
+ * 可从 {@code decodeGet} 查看测试输入和断言。
+ */
 class HttpCommandDecoderTest {
+    /**
+     * 本用例执行 {@code HttpCommandDecoder.decode}。同时涉及 {@code request.uri}。
+     */
     @Test
     void decodeGet() {
         HttpRequest request = mock(HttpRequest.class);
@@ -49,6 +56,9 @@ class HttpCommandDecoderTest {
         assertThat(context.getArgs(), arrayContaining("b", "d"));
     }
 
+    /**
+     * 本用例执行 {@code HttpCommandDecoder.decode}。同时涉及 {@code request.uri}。
+     */
     @Test
     void decodePost() {
         FullHttpRequest request = mock(FullHttpRequest.class);

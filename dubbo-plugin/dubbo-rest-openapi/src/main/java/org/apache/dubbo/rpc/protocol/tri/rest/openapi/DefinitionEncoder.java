@@ -29,18 +29,36 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * REST 接口的 OpenAPI 描述中的编码器。处理入口为 {@code encode}。
+ */
 final class DefinitionEncoder {
 
+    /** 扩展工厂。 */
     private final ExtensionFactory extensionFactory;
+
+    /** 模式定义解析器。 */
     private final SchemaResolver schemaResolver;
 
+    /** 在 {@link #encode} 中通过 {@code encode} 访问的 {@code ProtoEncoder}。 */
     private ProtoEncoder protoEncoder;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DefinitionEncoder}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     DefinitionEncoder(FrameworkModel frameworkModel) {
         extensionFactory = frameworkModel.getOrRegisterBean(ExtensionFactory.class);
         schemaResolver = frameworkModel.getOrRegisterBean(SchemaResolver.class);
     }
 
+    /**
+     * 相关处理委托给 {@code openAPI.writeTo}。
+     *
+     * @param openAPI 打开API
+     * @param request 请求
+     */
     public String encode(OpenAPI openAPI, OpenAPIRequest request) {
         if (openAPI == null) {
             openAPI = new OpenAPI();

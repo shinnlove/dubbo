@@ -61,39 +61,69 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILE
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_UNABLE_DESTROY_MODEL;
 
 /**
+ * 按一个模块的边界协调服务导出、引用建立和注册。
+ * 读 {@link org.apache.dubbo.config.deploy.DefaultModuleDeployer#startSync} 时注意 STARTED 与 COMPLETION 中间还有注册服务和检查引用两个步骤。
+ *
  * Export/refer services of module
  */
 public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> implements ModuleDeployer {
 
+    /** 记录 DefaultModuleDeployer 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DefaultModuleDeployer.class);
 
+    /** 本次模块启动发起的异步导出任务，统一注册前需要与这些任务汇合。 */
     private final List<CompletableFuture<?>> asyncExportingFutures = new ArrayList<>();
 
+    /** 异步建立服务引用的任务集合，由启动流程在完成阶段等待。 */
     private final List<CompletableFuture<?>> asyncReferringFutures = new ArrayList<>();
 
+    /** 导出标志服务集合。 */
     private final List<ServiceConfigBase<?>> exportedServices = new ArrayList<>();
 
+    /** 模块作用域模型。 */
     private final ModuleModel moduleModel;
 
+    /** 框架执行器仓库。 */
     private final FrameworkExecutorRepository frameworkExecutorRepository;
+
+    /** 执行器仓库。 */
     private final ExecutorRepository executorRepository;
 
+    /** 配置管理器。 */
     private final ModuleConfigManager configManager;
 
+    /** 服务引用缓存。保存 {@link #getReferenceCache} 返回的值。 */
     private final SimpleReferenceCache referenceCache;
 
+    /** 保存 {@link #getApplicationDeployer} 返回的值。 */
     private final ApplicationDeployer applicationDeployer;
+
+    /** 启动异步结果。由 {@link #onModuleStarting} 更新，{@link #startSync} 读取。 */
     private CompletableFuture startFuture;
+
+    /** 保存 {@link #isBackground} 返回的值。 */
     private Boolean background;
+
+    /** 导出异步。 */
     private Boolean exportAsync;
+
     private Boolean referAsync;
 
+    /** 保存 {@link #hasRegistryInteraction} 返回的值。 */
     private boolean registryInteracted;
 
+    /** 导出异步结果。 */
     private CompletableFuture<?> exportFuture;
+
+    /** 由 {@link #completeStartFuture} 取消任务的{@code CompletableFuture<?>}。 */
     private CompletableFuture<?> referFuture;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public DefaultModuleDeployer(ModuleModel moduleModel) {
         super(moduleModel);
         this.moduleModel = moduleModel;
@@ -115,6 +145,12 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * {@code initialized} 成立时直接结束处理。内部调用 {@link #onInitialize}。
+     *
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#initialize
+     */
     @Override
     public void initialize() throws IllegalStateException {
         if (initialized) {
@@ -151,6 +187,13 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 先在模块启动锁以外初始化应用级部署器，再进入串行化的模块启动段，避免两级部署器以相反顺序持锁。
+     *
+     * @return 供调用者观察完成状态的 Future
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#start
+     */
     @Override
     public Future start() throws IllegalStateException {
         // initialize，maybe deadlock applicationDeployer lock & moduleDeployer lock
@@ -159,6 +202,13 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         return startSync();
     }
 
+    /**
+     * 检查当前部署状态并复用已发起的启动。依次发起服务导出、准备内部模块和引用。若有异步任务，切换到共享执行器等待。
+     * <p>两条路径都会发布 STARTED、处理服务注册、检查引用，再发布 COMPLETION。可在这里区分启动事件和消费者已经能看到地址的时刻。
+     *
+     * @return 供调用者观察完成状态的 Future
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     */
     private synchronized Future startSync() throws IllegalStateException {
         if (isStopping() || isStopped() || isFailed()) {
             throw new IllegalStateException(getIdentifier() + " is stopping or stopped, can not start again");
@@ -169,16 +219,19 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
                 return startFuture;
             }
 
+            // 从这里开始是本次启动的状态变更，重复的 start 在前面已返回同一 Future。
             onModuleStarting();
 
             initialize();
 
             // export services
+            // 遍历模块的发布配置。同步服务可先完成协议导出，将注册留到统一阶段。
             exportServices();
 
             // prepare application instance
             // exclude internal module to avoid wait itself
             if (moduleModel != moduleModel.getApplicationModel().getInternalModule()) {
+                // 普通模块需要内部服务就绪。内部模块自身跳过这一步以免等待自己。
                 applicationDeployer.prepareInternalModule();
             }
 
@@ -186,6 +239,7 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
             referServices();
 
             // if no async export/refer services, just set started
+            // 只有导出和引用任务都无需等待时，当前线程才能直接进入收尾阶段。
             if (asyncExportingFutures.isEmpty() && asyncReferringFutures.isEmpty()) {
                 // publish module started event
                 onModuleStarted();
@@ -205,6 +259,7 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
                 frameworkExecutorRepository.getSharedExecutor().submit(() -> {
                     try {
                         // wait for export finish
+                        // 异步分支等待前面发起的工作，再发 STARTED、注册服务并检查引用。
                         waitExportFinish();
 
                         // wait for refer finish
@@ -244,20 +299,44 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         return startFuture;
     }
 
+    /**
+     * 读取启动异步结果。
+     *
+     * @return 启动异步结果
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#getStartFuture
+     */
     @Override
     public Future getStartFuture() {
         return startFuture;
     }
 
+    /**
+     * 检查当前对象是否包含导出标志服务集合。判定条件为 {@code !configManager.getServices().isEmpty()}。
+     *
+     * @return 条件是否成立
+     */
     private boolean hasExportedServices() {
         return !configManager.getServices().isEmpty();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code moduleModel.destroy()}。
+     *
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#stop
+     */
     @Override
     public void stop() throws IllegalStateException {
         moduleModel.destroy();
     }
 
+    /**
+     * {@code isStopping() || isStopped()} 成立时直接结束处理。
+     * 内部调用 {@link #onModuleStopping}。
+     *
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#preDestroy
+     */
     @Override
     public void preDestroy() throws IllegalStateException {
         if (isStopping() || isStopped()) {
@@ -268,6 +347,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         offline();
     }
 
+    /**
+     * 内部调用 {@link #doOffline}。
+     */
     private void offline() {
         try {
             ModuleServiceRepository serviceRepository = moduleModel.getServiceRepository();
@@ -286,6 +368,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 相关处理委托给 {@code registry.unregister}。
+     */
     private void doOffline(ProviderModel.RegisterStatedURL statedURL) {
         RegistryFactory registryFactory = statedURL
                 .getRegistryUrl()
@@ -297,6 +382,12 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         statedURL.setRegistered(false);
     }
 
+    /**
+     * {@code isStopped()} 成立时直接结束处理。内部调用 {@link #unexportServices}。
+     *
+     * @throws IllegalStateException 当前状态不允许执行该操作
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#postDestroy
+     */
     @Override
     public synchronized void postDestroy() throws IllegalStateException {
         if (isStopped()) {
@@ -344,6 +435,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         onModuleStopped();
     }
 
+    /**
+     * 相关处理委托给 {@code listener.onInitialize}。
+     */
     private void onInitialize() {
         for (DeployListener<ModuleModel> listener : listeners) {
             try {
@@ -359,6 +453,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationDeployer.notifyModuleChanged}。
+     */
     private void onModuleStarting() {
         setStarting();
         startFuture = new CompletableFuture();
@@ -366,6 +463,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         applicationDeployer.notifyModuleChanged(moduleModel, DeployState.STARTING);
     }
 
+    /**
+     * 处理模块已启动。相关处理委托给 {@code applicationDeployer.notifyModuleChanged}。
+     */
     private void onModuleStarted() {
         if (isStarting()) {
             setStarted();
@@ -374,6 +474,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationDeployer.notifyModuleChanged}。
+     */
     private void onModuleCompletion() {
         if (isStarted()) {
             setCompletion();
@@ -382,6 +485,11 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 处理模块失败。内部调用 {@link #unexportServices}。
+     *
+     * @param msg 消息
+     */
     private void onModuleFailed(String msg, Throwable ex) {
         try {
             try {
@@ -399,6 +507,11 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 通过 {@code startFuture} 完成等待结果。
+     *
+     * @param value 值
+     */
     private void completeStartFuture(boolean value) {
         if (startFuture != null && !startFuture.isDone()) {
             startFuture.complete(value);
@@ -411,6 +524,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 内部调用 {@link #completeStartFuture}。
+     */
     private void onModuleStopping() {
         try {
             setStopping();
@@ -421,6 +537,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 处理模块已停止。内部调用 {@link #completeStartFuture}。
+     */
     private void onModuleStopped() {
         try {
             setStopped();
@@ -431,27 +550,40 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 加载配置集合。相关处理委托给 {@code moduleModel.getConfigManager}。
+     */
     private void loadConfigs() {
         // load module configs
         moduleModel.getConfigManager().loadConfigs();
         moduleModel.getConfigManager().refreshAll();
     }
 
+    /**
+     * 逐份读取模块中登记的服务配置，把是否异步、是否已经导出等判断交给单服务入口。
+     */
     private void exportServices() {
         for (ServiceConfigBase sc : configManager.getServices()) {
             exportServiceInternal(sc);
         }
     }
 
+    /**
+     * 逐个处理允许注册的服务，随后刷新应用实例，使新接口对应的元数据能够反映到实例发现路径。
+     */
     private void registerServices() {
         for (ServiceConfigBase sc : configManager.getServices()) {
             if (!Boolean.FALSE.equals(sc.isRegister())) {
                 registerServiceInternal(sc);
             }
         }
+        // 接口注册已遍历完成，应用级元数据和实例地址需要反映这次变化。
         applicationDeployer.refreshServiceInstance();
     }
 
+    /**
+     * 发布 STARTED 之后，用模块配置的检查时限检查已登记的引用。该步骤仍在 COMPLETION 之前。
+     */
     private void checkReferences() {
         Optional<ModuleConfig> module = configManager.getModule();
         long timeout = module.map(ModuleConfig::getCheckReferenceTimeout).orElse(30000L);
@@ -460,6 +592,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 同步分支以 AUTO_REGISTER_BY_DEPLOYER 导出，让统一注册阶段接手。异步分支提交导出任务并保存 Future，供启动流程汇合。
+     */
     private void exportServiceInternal(ServiceConfigBase sc) {
         ServiceConfig<?> serviceConfig = (ServiceConfig<?>) sc;
         if (!serviceConfig.isRefreshed()) {
@@ -492,6 +627,7 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
             asyncExportingFutures.add(future);
         } else {
             if (!sc.isExported()) {
+                // 同步导出先建立协议端点，待 registerServices 再把它公开到注册中心。
                 sc.export(RegisterTypeEnum.AUTO_REGISTER_BY_DEPLOYER);
                 exportedServices.add(sc);
             }
@@ -502,6 +638,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 跳过尚未导出的服务和走延迟发布的配置，其他服务调用 {@link org.apache.dubbo.config.ServiceConfig#register} 完成部署器负责的注册。
+     */
     private void registerServiceInternal(ServiceConfigBase sc) {
         ServiceConfig<?> serviceConfig = (ServiceConfig<?>) sc;
         if (!serviceConfig.isRefreshed()) {
@@ -516,6 +655,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         sc.register(true);
     }
 
+    /**
+     * 执行期间清空 {@code exportedServices}。
+     */
     private void unexportServices() {
         exportedServices.forEach(sc -> {
             try {
@@ -535,6 +677,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         asyncExportingFutures.clear();
     }
 
+    /**
+     * 遍历消费者引用，按配置决定是否在启动阶段获取引用以及在哪个执行器上执行。
+     */
     private void referServices() {
         configManager.getReferences().forEach(rc -> {
             try {
@@ -580,6 +725,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         });
     }
 
+    /**
+     * 执行期间清空 {@code asyncReferringFutures}。
+     */
     private void unreferServices() {
         try {
             asyncReferringFutures.forEach(future -> {
@@ -596,6 +744,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 执行期间清空 {@code asyncExportingFutures}。
+     */
     private void waitExportFinish() {
         try {
             logger.info(getIdentifier() + " waiting services exporting ...");
@@ -613,6 +764,9 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 执行期间清空 {@code asyncReferringFutures}。
+     */
     private void waitReferFinish() {
         try {
             logger.info(getIdentifier() + " waiting services referring ...");
@@ -630,35 +784,66 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         }
     }
 
+    /**
+     * 返回字段 {@code background}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#isBackground
+     */
     @Override
     public boolean isBackground() {
         return background;
     }
 
+    /**
+     * 相关处理委托给 {@code moduleModel.getConfigManager}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isExportBackground() {
         return moduleModel.getConfigManager().getProviders().stream()
                 .map(ProviderConfig::getExportBackground)
                 .anyMatch(k -> k != null && k);
     }
 
+    /**
+     * 相关处理委托给 {@code moduleModel.getConfigManager}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isReferBackground() {
         return moduleModel.getConfigManager().getConsumers().stream()
                 .map(ConsumerConfig::getReferBackground)
                 .anyMatch(k -> k != null && k);
     }
 
+    /**
+     * 读取服务引用缓存。
+     *
+     * @return 服务引用缓存
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#getReferenceCache
+     */
     @Override
     public ReferenceCache getReferenceCache() {
         return referenceCache;
     }
 
+    /**
+     * 注册服务实例。具体调用 {@code applicationDeployer.registerServiceInstance()}。
+     *
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#registerServiceInstance
+     */
     @Override
     public void registerServiceInstance() {
         applicationDeployer.registerServiceInstance();
     }
 
     /**
+     * 内部调用 {@link #initialize}。
+     *
      * Prepare for export/refer service, trigger initializing application and module
+     *
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#prepare
      */
     @Override
     public void prepare() {
@@ -666,11 +851,22 @@ public class DefaultModuleDeployer extends AbstractDeployer<ModuleModel> impleme
         this.initialize();
     }
 
+    /**
+     * 返回字段 {@code registryInteracted}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#hasRegistryInteraction
+     */
     @Override
     public boolean hasRegistryInteraction() {
         return registryInteracted;
     }
 
+    /**
+     * 返回字段 {@code applicationDeployer}。
+     *
+     * @see org.apache.dubbo.common.deploy.ModuleDeployer#getApplicationDeployer
+     */
     @Override
     public ApplicationDeployer getApplicationDeployer() {
         return applicationDeployer;

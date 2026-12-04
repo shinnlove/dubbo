@@ -24,14 +24,29 @@ import org.apache.dubbo.remoting.exchange.PortUnificationExchanger;
 import org.apache.dubbo.remoting.transport.netty4.NettyHttp3ConnectionClient;
 import org.apache.dubbo.rpc.protocol.tri.ExceptionUtils;
 
+/**
+ * Triple 协议调用中的 {@code Helper}。可从 {@code createAutoSwitchClient} 查看具体处理。
+ */
 public class Helper {
 
     private Helper() {}
 
+    /**
+     * 新建并返回 {@code AutoSwitchConnectionClient}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public static AbstractConnectionClient createAutoSwitchClient(URL url, ChannelHandler handler) {
         return new AutoSwitchConnectionClient(url, PortUnificationExchanger.connect(url, handler));
     }
 
+    /**
+     * 相关处理委托给 {@code ExceptionUtils.wrap}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public static AbstractConnectionClient createHttp3Client(URL url, ChannelHandler handler) {
         try {
             return new NettyHttp3ConnectionClient(url, handler);

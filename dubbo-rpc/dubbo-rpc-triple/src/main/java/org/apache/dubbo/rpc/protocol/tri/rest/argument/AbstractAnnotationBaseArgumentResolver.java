@@ -24,9 +24,22 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * REST 方法参数解析中的解析器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport} 的约定。
+ */
 public abstract class AbstractAnnotationBaseArgumentResolver extends NamedValueArgumentResolverSupport
         implements AnnotationBaseArgumentResolver<Annotation> {
 
+    /**
+     * 结果取自 {@code resolve(getNamedValueMeta(parameter, annotation), request, response)}。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta,org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationMeta,org.apache.dubbo.remoting.http12.HttpRequest,org.apache.dubbo.remoting.http12.HttpResponse)
+     */
     @Override
     public Object resolve(
             ParameterMeta parameter,
@@ -36,10 +49,22 @@ public abstract class AbstractAnnotationBaseArgumentResolver extends NamedValueA
         return resolve(getNamedValueMeta(parameter, annotation), request, response);
     }
 
+    /**
+     * 相关处理委托给 {@code cache.computeIfAbsent}。
+     *
+     * @param parameter 参数
+     * @param annotation 注解
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#getNamedValueMeta
+     */
     @Override
     public final NamedValueMeta getNamedValueMeta(ParameterMeta parameter, AnnotationMeta<Annotation> annotation) {
         return cache.computeIfAbsent(parameter, k -> updateNamedValueMeta(k, createNamedValueMeta(k, annotation)));
     }
 
+    /**
+     * 实现 {@code createNamedValueMeta} 时以参数、{@code anno}为输入，返回 {@code NamedValueMeta} 类型的结果。
+     *
+     * @param param 参数
+     */
     protected abstract NamedValueMeta createNamedValueMeta(ParameterMeta param, AnnotationMeta<Annotation> anno);
 }

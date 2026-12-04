@@ -31,8 +31,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.h12.grpc.GrpcStreamingDecoder} 的测试。
+ * 可从 {@code continueDecodingWithBufferedPartialFrameAfterListenerSwitch} 查看测试输入和断言。
+ */
 class GrpcStreamingDecoderTest {
 
+    /**
+     * 核对 {@code messages} 的结果，预期为 {@code Arrays.asList("first", "two")}。
+     */
     @Test
     void continueDecodingWithBufferedPartialFrameAfterListenerSwitch() {
         GrpcStreamingDecoder decoder = new GrpcStreamingDecoder();
@@ -70,6 +77,11 @@ class GrpcStreamingDecoderTest {
         assertEquals(Arrays.asList("first", "two"), messages);
     }
 
+    /**
+     * 相关处理委托给 {@code value.getBytes}。
+     *
+     * @param value 值
+     */
     private static byte[] frame(String value) {
         byte[] payload = value.getBytes(StandardCharsets.UTF_8);
         byte[] frame = new byte[5 + payload.length];
@@ -82,6 +94,11 @@ class GrpcStreamingDecoderTest {
         return frame;
     }
 
+    /**
+     * 返回路径中使用 {@code data} 作为结果。
+     *
+     * @param first 首项
+     */
     private static byte[] concat(byte[] first, byte[] second) {
         byte[] data = new byte[first.length + second.length];
         System.arraycopy(first, 0, data, 0, first.length);
@@ -89,6 +106,11 @@ class GrpcStreamingDecoderTest {
         return data;
     }
 
+    /**
+     * 读取字符串。相关处理委托给 {@code outputStream.write}。
+     *
+     * @param inputStream 输入流
+     */
     private static String readString(InputStream inputStream) {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         byte[] buffer = new byte[8];

@@ -26,9 +26,18 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import static org.apache.dubbo.metrics.MetricsConstants.NETTY_METRICS_MAP;
 
 /**
+ * 服务注册与发现中的 {@code NettyEvent}。
+ * 承接 {@link org.apache.dubbo.metrics.event.TimeCounterEvent} 的约定。
+ *
  * Netty related events
  */
 public class NettyEvent extends TimeCounterEvent {
+    /**
+     * 使用应用作用域模型、类型包装器 创建 {@code NettyEvent}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param typeWrapper 类型包装器
+     */
     public NettyEvent(ApplicationModel applicationModel, TypeWrapper typeWrapper) {
         super(applicationModel, typeWrapper);
         ScopeBeanFactory beanFactory = getSource().getBeanFactory();
@@ -39,6 +48,11 @@ public class NettyEvent extends TimeCounterEvent {
         }
     }
 
+    /**
+     * 转换为Netty事件。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static NettyEvent toNettyEvent(ApplicationModel applicationModel) {
         return new NettyEvent(applicationModel, new TypeWrapper(MetricsLevel.APP, null, null, null)) {
             @Override

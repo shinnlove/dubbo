@@ -19,18 +19,35 @@ package org.apache.dubbo.aot.api;
 import java.lang.reflect.Field;
 
 /**
+ * 预编译元数据中的 {@code FieldDescriber}。
+ * 承接 {@link org.apache.dubbo.aot.api.MemberDescriber} 的约定。
+ *
  * A describer that describes the need for reflection on a {@link Field}.
  */
 public class FieldDescriber extends MemberDescriber {
+    /**
+     * 将 {@code name} 传给父类构造器。
+     *
+     * @param name 名称
+     */
     protected FieldDescriber(String name) {
         super(name);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code super.hashCode()}。
+     */
     @Override
     public int hashCode() {
         return super.hashCode();
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。判定条件为 {@code super.equals(obj)}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         return super.equals(obj);

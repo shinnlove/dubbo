@@ -43,11 +43,22 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.WeightedCluster;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.StringMatcher;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.v3.FractionalPercent;
 
-/** Immutable route matching and cluster selection, independently of endpoint load balancing. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code hosts}、{@code ignorePort}。
+ *
+ * Immutable route matching and cluster selection, independently of endpoint load balancing.
+ */
 public final class XdsRouteTable {
+    /** 由 构造函数 添加元素的列表主机名。 */
     private final List<Host> hosts = new ArrayList<>();
+
     private final boolean ignorePort;
 
+    /**
+     * 使用配置 创建 {@code XdsRouteTable}。
+     *
+     * @param config 配置
+     */
     public XdsRouteTable(RouteConfiguration config) {
         SecurityFields.only(config, "name", "virtual_hosts", "ignore_port_in_host_matching", "validate_clusters");
         ignorePort = config.getIgnorePortInHostMatching();
@@ -75,6 +86,11 @@ public final class XdsRouteTable {
         }
     }
 
+    /**
+     * {@code selected}为空时返回 {@code null}。内部调用 {@link #domainRank}。
+     *
+     * @param headers 首部集合
+     */
     public Match match(Map<String, String> headers) {
         String authority = headers.getOrDefault(":authority", "").toLowerCase(Locale.ROOT);
         if (ignorePort) {
@@ -105,6 +121,11 @@ public final class XdsRouteTable {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code snapshot.getRouteTables}。
+     *
+     * @param headers 首部集合
+     */
     public static Match select(Snapshot snapshot, Map<String, String> headers) {
         for (XdsRouteTable table : snapshot.getRouteTables().values()) {
             Match match = table.match(headers);
@@ -115,12 +136,21 @@ public final class XdsRouteTable {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code domain.indexOf}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean validDomain(String domain) {
         int star = domain.indexOf('*');
         return !domain.isEmpty()
                 && (star < 0 || (domain.indexOf('*', star + 1) < 0 && (star == 0 || star == domain.length() - 1)));
     }
 
+    /**
+     * {@code domain.equals(authority)} 成立时返回 {@code (3L << 32) + domain.length()}。
+     * 相关处理委托给 {@code domain.length}。
+     */
     private static long domainRank(String domain, String authority) {
         if (domain.equals(authority)) {
             return (3L << 32) + domain.length();
@@ -141,10 +171,18 @@ public final class XdsRouteTable {
         return -1;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code domains}、{@code routes}。
+     */
     private static final class Host {
         final List<String> domains = new ArrayList<>();
         final List<Match> routes = new ArrayList<>();
 
+        /**
+         * 使用主机名 创建 {@code Host}。
+         *
+         * @param host 主机名
+         */
         Host(VirtualHost host) {
             host.getDomainsList().forEach(domain -> domains.add(domain.toLowerCase(Locale.ROOT)));
             XdsRetryPolicy inherited = host.hasRetryPolicy() ? XdsRetryPolicy.parse(host.getRetryPolicy()) : null;
@@ -153,20 +191,46 @@ public final class XdsRouteTable {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的路由、路径、首部集合。
+     */
     public static final class Match {
+        /** 路由。保存 {@link #getRoute} 返回的值。 */
         private final Route route;
+
+        /** 路径。 */
         private final Predicate<String> path;
+
+        /** 首部集合。 */
         private final List<Predicate<Map<String, String>>> headers = new ArrayList<>();
+
+        /** {@code clusters}的索引，映射类型为 {@code Map<String, Long>}。 */
         private final Map<String, Long> clusters = new LinkedHashMap<>();
+
         private final int denominator;
         private final long numerator;
         private final Long timeoutNanos;
+
+        /** 保存 {@link #getRetryPolicy} 返回的值。 */
         private final XdsRetryPolicy retryPolicy;
+
+        /** 在 {@link #requestHash} 中通过 {@code hash} 访问的 {@code XdsHashPolicy}。 */
         private final XdsHashPolicy hashPolicy;
+
+        /** {@code hostFaults}的索引，映射类型为 {@code Map<String, XdsFaultPolicy>}。 */
         private final Map<String, XdsFaultPolicy> hostFaults;
+
+        /** {@code routeFaults}的索引，映射类型为 {@code Map<String, XdsFaultPolicy>}。 */
         private final Map<String, XdsFaultPolicy> routeFaults;
+
+        /** {@code clusterFaults}的索引，映射类型为 {@code Map<String, Map<String, XdsFaultPolicy>>}。 */
         private final Map<String, Map<String, XdsFaultPolicy>> clusterFaults = new LinkedHashMap<>();
 
+        /**
+         * 构造时保存路由、{@code hostFaults}。
+         *
+         * @param route 路由
+         */
         Match(Route route, XdsRetryPolicy inherited, Map<String, XdsFaultPolicy> hostFaults) {
             // Istio attaches provenance metadata; it does not affect request selection.
             SecurityFields.only(route, "name", "match", "route", "decorator", "metadata", "typed_per_filter_config");
@@ -272,12 +336,26 @@ public final class XdsRouteTable {
             }
         }
 
+        /**
+         * 添加集群。
+         * {@code cluster.isEmpty() || clusters.putIfAbsent(cluster, weight) != null} 成立时抛出 {@code IllegalArgumentException}。
+         *
+         * @param cluster 集群
+         * @param weight 权重
+         */
         private void addCluster(String cluster, long weight) {
             if (cluster.isEmpty() || clusters.putIfAbsent(cluster, weight) != null) {
                 throw new IllegalArgumentException("Empty or duplicate route cluster");
             }
         }
 
+        /**
+         * {@code !path.test(values.get(":path"))} 成立时返回 {@code false}。
+         * 相关处理委托给 {@code path.test}。
+         *
+         * @param values 多个值
+         * @return 条件是否成立
+         */
         public boolean matches(Map<String, String> values) {
             if (!path.test(values.get(":path"))) {
                 return false;
@@ -290,6 +368,9 @@ public final class XdsRouteTable {
             return numerator >= denominator || ThreadLocalRandom.current().nextInt(denominator) < numerator;
         }
 
+        /**
+         * 选择集群。相关处理委托给 {@code clusters.values}。
+         */
         public String selectCluster() {
             long total = 0;
             for (long weight : clusters.values()) {
@@ -305,26 +386,51 @@ public final class XdsRouteTable {
             throw new IllegalStateException("No weighted cluster");
         }
 
+        /**
+         * 返回路径中使用 {@code timeoutNanos == null ? listenerDefaultNanos : timeoutNanos} 作为结果。
+         */
         public long getTimeoutNanos(long listenerDefaultNanos) {
             return timeoutNanos == null ? listenerDefaultNanos : timeoutNanos;
         }
 
+        /**
+         * 返回字段 {@code retryPolicy}。
+         */
         public XdsRetryPolicy getRetryPolicy() {
             return retryPolicy;
         }
 
+        /**
+         * 结果取自 {@code hashPolicy.hash(headers, referenceId)}。
+         *
+         * @param headers 首部集合
+         * @param referenceId 服务引用标识
+         */
         long requestHash(Map<String, String> headers, long referenceId) {
             return hashPolicy.hash(headers, referenceId);
         }
 
+        /**
+         * 读取路由。
+         *
+         * @return 路由
+         */
         public Route getRoute() {
             return route;
         }
 
+        /**
+         * 结果取自 {@code Collections.unmodifiableMap(clusters)}。
+         */
         public Map<String, Long> getClusters() {
             return Collections.unmodifiableMap(clusters);
         }
 
+        /**
+         * 相关处理委托给 {@code snapshot.getFaultFilters}。
+         *
+         * @param cluster 集群
+         */
         public Collection<XdsFaultPolicy> getFaultPolicies(Snapshot snapshot, String cluster) {
             Collection<XdsFaultPolicy> selected = snapshot.getFaultFilters()
                     .effective(hostFaults, routeFaults, clusterFaults.getOrDefault(cluster, Collections.emptyMap()))

@@ -74,6 +74,10 @@ import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTER_VALIDATION_EXCEPTION;
 
 /**
+ * 方法参数校验中的 {@code JValidator}。
+ * 承接 {@link org.apache.dubbo.validation.Validator} 的约定。
+ * 主要处理入口为 {@code createMemberValue}。
+ *
  * Implementation of JValidation. JValidation is invoked if configuration validation attribute value is 'jvalidation'.
  * <pre>
  *     e.g. &lt;dubbo:method name="save" validation="jvalidation" /&gt;
@@ -81,14 +85,23 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTE
  */
 public class JValidator implements Validator {
 
+    /** 记录 JValidator 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(JValidator.class);
 
+    /** Java类型。 */
     private final Class<?> clazz;
 
+    /** 方法类映射表的索引，映射类型为 {@code Map<String, Class<?>>}。 */
     private final Map<String, Class<?>> methodClassMap;
 
+    /** 校验器。 */
     private final javax.validation.Validator validator;
 
+    /**
+     * 使用URL 创建 {@code JValidator}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public JValidator(URL url) {
         this.clazz = ReflectUtils.forName(url.getServiceInterface());
@@ -109,6 +122,14 @@ public class JValidator implements Validator {
         this.methodClassMap = new ConcurrentHashMap<>();
     }
 
+    /**
+     * 读取方法参数Bean对象。{@code !hasConstraintParameter(method)} 成立时返回 {@code null}。
+     *
+     * @param clazz Java类型
+     * @param method 方法
+     * @param args 实参数组
+     * @return 方法参数Bean对象
+     */
     private static Object getMethodParameterBean(Class<?> clazz, Method method, Object[] args) {
         if (!hasConstraintParameter(method)) {
             return null;
@@ -135,6 +156,8 @@ public class JValidator implements Validator {
     }
 
     /**
+     * 生成方法参数类。内部调用 {@link #createMemberValue}。
+     *
      * try to generate methodParameterClass.
      *
      * @param clazz              interface class
@@ -202,6 +225,12 @@ public class JValidator implements Validator {
         }
     }
 
+    /**
+     * 生成方法参数类名称。内部调用 {@link #toUpperMethodName}。
+     *
+     * @param clazz Java类型
+     * @param method 方法
+     */
     private static String generateMethodParameterClassName(Class<?> clazz, Method method) {
         StringBuilder builder = new StringBuilder()
                 .append(clazz.getName())
@@ -220,6 +249,12 @@ public class JValidator implements Validator {
         return builder.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code method.getParameterAnnotations}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private static boolean hasConstraintParameter(Method method) {
         Annotation[][] parameterAnnotations = method.getParameterAnnotations();
         for (Annotation[] annotations : parameterAnnotations) {
@@ -232,11 +267,22 @@ public class JValidator implements Validator {
         return false;
     }
 
+    /**
+     * 结果取自 {@code methodName.substring(0, 1).toUpperCase() + methodName.substring(1)}。
+     *
+     * @param methodName 方法名
+     */
     private static String toUpperMethodName(String methodName) {
         return methodName.substring(0, 1).toUpperCase() + methodName.substring(1);
     }
 
     // Copy from javassist.bytecode.annotation.Annotation.createMemberValue(ConstPool, CtClass);
+    /**
+     * 相关处理委托给 {@code javassist.bytecode.annotation.Annotation.createMemberValue}。
+     *
+     * @param type 类型
+     * @param value 值
+     */
     private static MemberValue createMemberValue(ConstPool cp, CtClass type, Object value) throws NotFoundException {
         MemberValue memberValue = javassist.bytecode.annotation.Annotation.createMemberValue(cp, type);
         if (memberValue instanceof BooleanMemberValue) {
@@ -275,6 +321,14 @@ public class JValidator implements Validator {
         return memberValue;
     }
 
+    /**
+     * 内部调用 {@link #methodClass}。
+     *
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @param arguments 实参数组
+     * @see org.apache.dubbo.validation.Validator#validate
+     */
     @Override
     public void validate(String methodName, Class<?>[] parameterTypes, Object[] arguments) throws Exception {
         List<Class<?>> groups = new ArrayList<>();
@@ -316,6 +370,11 @@ public class JValidator implements Validator {
         }
     }
 
+    /**
+     * 判断支持工具条件是否成立。
+     *
+     * @see org.apache.dubbo.validation.Validator#isSupport
+     */
     @Override
     public boolean isSupport() {
         Class<?> cls = null;
@@ -326,6 +385,13 @@ public class JValidator implements Validator {
         return cls != null;
     }
 
+    /**
+     * 缓存的有值时返回 {@code cached == clazz ? null : cached}。
+     * 内部调用 {@link #toUpperMethodName}。
+     *
+     * @param methodName 方法名
+     * @return 对应的 Java 类型
+     */
     private Class<?> methodClass(String methodName) {
         Class<?> methodClass = null;
         String methodClassName = clazz.getName() + "$" + toUpperMethodName(methodName);
@@ -343,6 +409,9 @@ public class JValidator implements Validator {
         return methodClass;
     }
 
+    /**
+     * 相关处理委托给 {@code violations.addAll}。
+     */
     private void validate(Set<ConstraintViolation<?>> violations, Object arg, Class<?>... groups) {
         if (arg != null && !ReflectUtils.isPrimitives(arg.getClass())) {
             if (arg instanceof Object[]) {

@@ -17,5 +17,8 @@
 package org.apache.dubbo.common.extension.ext6_inject;
 
 public interface Dao {
+    /**
+     * 测试服务的 {@code update} 契约。
+     */
     void update();
 }

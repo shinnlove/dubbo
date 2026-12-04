@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.xds.fixture;
 
+/**
+ * 测试使用的 {@code WireEchoOuterClass}，以 {@code com.google.protobuf.GeneratedFile} 作为协作契约。
+ */
 @com.google.protobuf.Generated
 public final class WireEchoOuterClass extends com.google.protobuf.GeneratedFile {
     private WireEchoOuterClass() {}
@@ -30,8 +33,19 @@ public final class WireEchoOuterClass extends com.google.protobuf.GeneratedFile 
                 "WireEchoOuterClass");
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param registry 注册中心
+     */
     public static void registerAllExtensions(com.google.protobuf.ExtensionRegistryLite registry) {}
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code registerAllExtensions((com.google.protobuf.ExtensionRegistryLite) registry)}。
+     *
+     * @param registry 注册中心
+     */
     public static void registerAllExtensions(com.google.protobuf.ExtensionRegistry registry) {
         registerAllExtensions((com.google.protobuf.ExtensionRegistryLite) registry);
     }
@@ -40,10 +54,16 @@ public final class WireEchoOuterClass extends com.google.protobuf.GeneratedFile 
     static final com.google.protobuf.GeneratedMessage.FieldAccessorTable
             internal_static_xds_testing_WireMessage_fieldAccessorTable;
 
+    /**
+     * 读取描述符。
+     *
+     * @return 描述符
+     */
     public static com.google.protobuf.Descriptors.FileDescriptor getDescriptor() {
         return descriptor;
     }
 
+    /** 保存 {@link #getDescriptor} 返回的值。 */
     private static com.google.protobuf.Descriptors.FileDescriptor descriptor;
 
     static {

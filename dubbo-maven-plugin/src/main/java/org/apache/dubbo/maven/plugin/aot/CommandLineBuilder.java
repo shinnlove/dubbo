@@ -27,26 +27,45 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
+ * 预编译元数据中的构建器。处理入口为 {@code build}。
+ *
  * Helper class to build the command-line arguments of a java process.
  */
 final class CommandLineBuilder {
 
+	/** 选项。 */
 	private final List<String> options = new ArrayList<>();
 
+	/** 在 {@link #withClasspath} 中通过 {@code addAll} 访问的 {@code List}。 */
 	private final List<URL> classpathElements = new ArrayList<>();
 
+	/** 主入口类。 */
 	private final String mainClass;
 
+	/** 实参数组。 */
 	private final List<String> arguments = new ArrayList<>();
 
+	/**
+	 * 构造时保存主入口类。
+	 *
+	 * @param mainClass 主入口类
+	 */
 	private CommandLineBuilder(String mainClass) {
 		this.mainClass = mainClass;
 	}
 
+	/**
+	 * 新建并返回 {@code CommandLineBuilder}。
+	 *
+	 * @param mainClass 主入口类
+	 */
 	static CommandLineBuilder forMainClass(String mainClass) {
 		return new CommandLineBuilder(mainClass);
 	}
 
+	/**
+	 * 相关处理委托给 {@code this.options.addAll}。
+	 */
 	CommandLineBuilder withJvmArguments(String... jvmArguments) {
 		if (jvmArguments != null) {
 			this.options.addAll(Arrays.stream(jvmArguments).filter(Objects::nonNull).collect(Collectors.toList()));
@@ -54,6 +73,11 @@ final class CommandLineBuilder {
 		return this;
 	}
 
+	/**
+	 * 相关处理委托给 {@code systemProperties.entrySet}。
+	 *
+	 * @param systemProperties 系统属性集合
+	 */
 	CommandLineBuilder withSystemProperties(Map<String, String> systemProperties) {
 		if (systemProperties != null) {
 			systemProperties.entrySet().stream().map((e) -> SystemPropertyFormatter.format(e.getKey(), e.getValue()))
@@ -62,11 +86,19 @@ final class CommandLineBuilder {
 		return this;
 	}
 
+	/**
+	 * 相关处理委托给 {@code this.classpathElements.addAll}。
+	 */
 	CommandLineBuilder withClasspath(URL... elements) {
 		this.classpathElements.addAll(Arrays.asList(elements));
 		return this;
 	}
 
+	/**
+	 * 相关处理委托给 {@code this.arguments.addAll}。
+	 *
+	 * @param arguments 实参数组
+	 */
 	CommandLineBuilder withArguments(String... arguments) {
 		if (arguments != null) {
 			this.arguments.addAll(Arrays.stream(arguments).filter(Objects::nonNull).collect(Collectors.toList()));
@@ -74,6 +106,9 @@ final class CommandLineBuilder {
 		return this;
 	}
 
+	/**
+	 * 相关处理委托给 {@code commandLine.addAll}。
+	 */
 	List<String> build() {
 		List<String> commandLine = new ArrayList<>();
 		if (!this.options.isEmpty()) {
@@ -90,8 +125,14 @@ final class CommandLineBuilder {
 		return commandLine;
 	}
 
+	/**
+	 * 预编译元数据中的构建器。处理入口为 {@code build}。
+	 */
 	static class ClasspathBuilder {
 
+		/**
+		 * 其中转换为文件的步骤交给 {@link #toFile}。
+		 */
 		static String build(List<URL> classpathElements) {
 			StringBuilder classpath = new StringBuilder();
 			for (URL element : classpathElements) {
@@ -103,6 +144,9 @@ final class CommandLineBuilder {
 			return classpath.toString();
 		}
 
+		/**
+		 * 转换为文件。相关处理委托给 {@code element.toURI}。
+		 */
 		private static File toFile(URL element) {
 			try {
 				return new File(element.toURI());
@@ -115,10 +159,18 @@ final class CommandLineBuilder {
 	}
 
 	/**
+	 * 预编译元数据中的 {@code SystemPropertyFormatter}。可从 {@code format} 查看具体处理。
+	 *
 	 * Format System properties.
 	 */
 	private static class SystemPropertyFormatter {
 
+		/**
+		 * 键为空时返回 {@code ""}。
+		 *
+		 * @param key 键
+		 * @param value 值
+		 */
 		static String format(String key, String value) {
 			if (key == null) {
 				return "";

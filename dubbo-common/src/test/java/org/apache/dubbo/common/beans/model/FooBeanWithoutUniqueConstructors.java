@@ -20,13 +20,26 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import org.apache.dubbo.rpc.model.ModuleModel;
 
 public class FooBeanWithoutUniqueConstructors {
+    /** 测试使用的模块作用域模型。 */
     private ModuleModel moduleModel;
+
+    /** 测试使用的应用作用域模型。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public FooBeanWithoutUniqueConstructors(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;
     }
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public FooBeanWithoutUniqueConstructors(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }

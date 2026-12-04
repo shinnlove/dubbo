@@ -34,10 +34,18 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.PortUnificationExchanger} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class PortUnificationExchangerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private static URL url;
 
+    /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     */
     @BeforeAll
     public static void init() throws RemotingException {
         int port = NetUtils.getAvailablePort();
@@ -55,6 +63,9 @@ class PortUnificationExchangerTest {
         url = url.putAttribute(CommonConstants.SCOPE_MODEL, moduleModel);
     }
 
+    /**
+     * 核对 {@code 0} 的结果，预期为 {@code PortUnificationExchanger.getServers().size()}。
+     */
     @Test
     void test() {
         PortUnificationExchanger.bind(url, new DefaultPuHandler());
@@ -65,6 +76,9 @@ class PortUnificationExchangerTest {
         Assertions.assertEquals(PortUnificationExchanger.getServers().size(), 0);
     }
 
+    /**
+     * 核对 {@code PortUnificationExchanger.getServers().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testConnection() {
         PortUnificationExchanger.bind(url, new DefaultPuHandler());

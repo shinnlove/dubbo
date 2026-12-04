@@ -21,10 +21,22 @@ import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory;
 import org.apache.dubbo.rpc.cluster.router.state.StateRouter;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code script-app} 登记到 {@link org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory}。
+ * 所在模块负责消费者的候选地址路由。
+ */
 @Activate(order = 200)
 public class AppScriptRouterFactory extends CacheableStateRouterFactory {
+    /** 字符串常量，取值为 {@code "script"}。 */
     public static final String NAME = "script";
 
+    /**
+     * 新建并返回 {@code AppScriptStateRouter}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory#createRouter
+     */
     @Override
     protected <T> StateRouter<T> createRouter(Class<T> interfaceClass, URL url) {
         return new AppScriptStateRouter<>(url);

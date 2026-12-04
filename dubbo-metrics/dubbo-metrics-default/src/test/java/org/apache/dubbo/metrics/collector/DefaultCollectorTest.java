@@ -65,22 +65,44 @@ import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_SUCC
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_TIMEOUT;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_TOTAL_FAILED;
 
+/**
+ * {@code DefaultCollector} 的测试。可从 {@code testListener} 查看测试输入和断言。
+ */
 class DefaultCollectorTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private String interfaceName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String methodName;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String group;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String version;
+
+    /** 测试使用的本次调用描述。 */
     private RpcInvocation invocation;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String side;
 
+    /** 测试使用的指标分派器。 */
     MetricsDispatcher metricsDispatcher;
+
+    /** 测试使用的默认采集器。 */
     DefaultMetricsCollector defaultCollector;
 
+    /** 由 {@link #setup} 更新的状态。 */
     MetricsFilter metricsFilter;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -115,6 +137,9 @@ class DefaultCollectorTest {
         metricsFilter.setApplicationModel(applicationModel);
     }
 
+    /**
+     * 验证 {@code metricsCollector.isSupport(beforeEvent)} 为真。
+     */
     @Test
     void testListener() {
         DefaultMetricsCollector metricsCollector = new DefaultMetricsCollector(applicationModel);
@@ -139,12 +164,17 @@ class DefaultCollectorTest {
         Assertions.assertTrue(metricsCollector.isSupport(beforeEvent));
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
     /**
+     * 核对 {@code metricSamples.size()} 的结果，预期为 {@code 11}。
+     *
      * No rt metrics because Aggregate calc
      */
     @Test

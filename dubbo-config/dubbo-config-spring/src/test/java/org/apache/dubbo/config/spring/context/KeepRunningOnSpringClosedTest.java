@@ -29,8 +29,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+/**
+ * {@code KeepRunningOnSpringClosed} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 class KeepRunningOnSpringClosedTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         DubboBootstrap.reset();
@@ -39,6 +45,10 @@ class KeepRunningOnSpringClosedTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     * 同时涉及 {@code DubboSpringInitCustomizerHolder.get}。
+     */
     @Test
     void test() {
 

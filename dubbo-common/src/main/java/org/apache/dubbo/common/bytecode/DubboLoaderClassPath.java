@@ -22,13 +22,21 @@ import javassist.LoaderClassPath;
 import javassist.NotFoundException;
 
 /**
+ * 代理与字节码生成中的 {@code DubboLoaderClassPath}。承接 {@code LoaderClassPath} 的约定。
+ *
  * Ensure javassist will load Dubbo's class from Dubbo's classLoader
  */
 public class DubboLoaderClassPath extends LoaderClassPath {
+    /**
+     * 将 {@code DubboLoaderClassPath.class.getClassLoader()} 传给父类构造器。
+     */
     public DubboLoaderClassPath() {
         super(DubboLoaderClassPath.class.getClassLoader());
     }
 
+    /**
+     * 相关处理委托给 {@code classname.startsWith}。
+     */
     @Override
     public InputStream openClassfile(String classname) throws NotFoundException {
         if (!classname.startsWith("org.apache.dubbo")
@@ -39,6 +47,12 @@ public class DubboLoaderClassPath extends LoaderClassPath {
         return super.openClassfile(classname);
     }
 
+    /**
+     * {@code !classname.startsWith("org.apache.dubbo")} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code classname.startsWith}。
+     *
+     * @return 本次操作得到的 URL
+     */
     @Override
     public URL find(String classname) {
         if (!classname.startsWith("org.apache.dubbo")) {

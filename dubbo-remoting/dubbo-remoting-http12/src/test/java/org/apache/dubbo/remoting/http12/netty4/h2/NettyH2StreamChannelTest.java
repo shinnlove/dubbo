@@ -29,6 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.remoting.http12.netty4.h2.NettyH2StreamChannel} 的测试。
+ * 可从 {@code streamLookupAndFlowControlRunTogetherOnEventLoop} 查看测试输入和断言。
+ */
 class NettyH2StreamChannelTest {
     @Test
     void streamLookupAndFlowControlRunTogetherOnEventLoop() throws Exception {
@@ -40,6 +44,9 @@ class NettyH2StreamChannelTest {
         verifyDeferredConsumption(true);
     }
 
+    /**
+     * 相关处理委托给 {@code channel.stream}。
+     */
     private static void verifyDeferredConsumption(boolean retired) throws Exception {
         Http2Connection connection = mock(Http2Connection.class, RETURNS_DEEP_STUBS);
         Http2StreamChannel channel = mock(Http2StreamChannel.class);

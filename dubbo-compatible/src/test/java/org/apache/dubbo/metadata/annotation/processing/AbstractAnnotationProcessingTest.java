@@ -31,6 +31,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
+ * {@code AbstractAnnotationProcessing} 的测试。
+ *
  * Abstract {@link Annotation} Processing Test case
  *
  * @since 2.7.6
@@ -44,22 +46,41 @@ public abstract class AbstractAnnotationProcessingTest {
 
     protected Elements elements;
 
+    /** 测试使用的类型集合。 */
     protected Types types;
 
+    /**
+     * 执行用例前调用 {@code testInstanceHolder.set}，准备测试环境。
+     */
     @BeforeEach
     public final void init() {
         testInstanceHolder.set(this);
     }
 
+    /**
+     * 用例结束后调用 {@code testInstanceHolder.remove}，完成测试清理。
+     */
     @AfterEach
     public final void destroy() {
         testInstanceHolder.remove();
     }
 
+    /**
+     * 测试服务的 {@code addCompiledClasses} 契约。
+     */
     protected abstract void addCompiledClasses(Set<Class<?>> classesToBeCompiled);
 
+    /**
+     * 测试服务的 {@code beforeEach} 契约。
+     */
     protected abstract void beforeEach();
 
+    /**
+     * 读取类型。结果取自 {@code TypeUtils.getType(processingEnv, type)}。
+     *
+     * @param type 类型
+     * @return 类型
+     */
     protected TypeElement getType(Class<?> type) {
         return TypeUtils.getType(processingEnv, type);
     }

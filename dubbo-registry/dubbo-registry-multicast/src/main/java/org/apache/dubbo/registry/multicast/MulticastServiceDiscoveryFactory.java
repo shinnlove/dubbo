@@ -20,7 +20,17 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory;
 import org.apache.dubbo.registry.client.ServiceDiscovery;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code multicast} 登记到 {@link org.apache.dubbo.registry.client.ServiceDiscoveryFactory}。
+ * 所在模块负责服务注册与发现。
+ */
 public class MulticastServiceDiscoveryFactory extends AbstractServiceDiscoveryFactory {
+    /**
+     * 新建并返回 {@code MulticastServiceDiscovery}。
+     *
+     * @param registryURL 注册中心URL
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory#createDiscovery
+     */
     @Override
     protected ServiceDiscovery createDiscovery(URL registryURL) {
         return new MulticastServiceDiscovery(applicationModel, registryURL);

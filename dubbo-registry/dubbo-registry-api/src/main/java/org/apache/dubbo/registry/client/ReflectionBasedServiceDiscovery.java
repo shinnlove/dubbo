@@ -54,11 +54,19 @@ import java.util.concurrent.TimeUnit;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAILED_NOTIFY_EVENT;
 
+/**
+ * 应用级服务发现中的 {@code ReflectionBasedServiceDiscovery}。
+ * 承接 {@link org.apache.dubbo.registry.client.AbstractServiceDiscovery} 的约定。
+ * 主要处理入口为 {@code doRegister}。
+ */
 public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
 
+    /** 记录 ReflectionBasedServiceDiscovery 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     /**
+     * 在 构造函数 中通过 {@code scheduleAtFixedRate} 访问的 {@code ScheduledExecutorService}。
+     *
      * Echo check if consumer is still work
      * echo task may take a lot of time when consumer offline, create a new ScheduledThreadPool
      */
@@ -67,6 +75,8 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
 
     // =================================== Provider side =================================== //
     /**
+     * 末项元数据元数据版本标识。
+     *
      * Local {@link ServiceInstance} Metadata's revision
      */
     private String lastMetadataRevision;
@@ -74,6 +84,8 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
     // =================================== Consumer side =================================== //
 
     /**
+     * 元数据映射表的索引，映射类型为 {@code ConcurrentHashMap<String, String>}。
+     *
      * Local Cache of {@link ServiceInstance} Metadata
      * <p>
      * Key - {@link ServiceInstance} ID ( usually ip + port )
@@ -82,6 +94,8 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
     private final ConcurrentHashMap<String, String> metadataMap = new ConcurrentHashMap<>();
 
     /**
+     * 缓存的服务实例集合的索引，映射类型为 {@code ConcurrentHashMap<String, List<ServiceInstance>>}。
+     *
      * Local Cache of {@link ServiceInstance}
      * <p>
      * Key - Service Name
@@ -89,11 +103,15 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
      */
     private final ConcurrentHashMap<String, List<ServiceInstance>> cachedServiceInstances = new ConcurrentHashMap<>();
 
+    /** 元数据服务。 */
     private final MetadataServiceDelegation metadataService;
 
+    /** {@code metadataServiceProxies}的索引，映射类型为 {@code ConcurrentMap<String, MetadataService>}。 */
     public ConcurrentMap<String, MetadataService> metadataServiceProxies = new ConcurrentHashMap<>();
 
     /**
+     * 服务实例元数据版本标识映射表的索引，映射类型为 {@code ConcurrentHashMap<String, String>}。
+     *
      * Local Cache of Service's {@link ServiceInstance} list revision,
      * used to check if {@link ServiceInstance} list has been updated
      * <p>
@@ -102,6 +120,12 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
      */
     private final ConcurrentHashMap<String, String> serviceInstanceRevisionMap = new ConcurrentHashMap<>();
 
+    /**
+     * 使用应用作用域模型、注册中心URL 创建 {@code ReflectionBasedServiceDiscovery}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public ReflectionBasedServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         super(applicationModel, registryURL);
         long echoPollingCycle =
@@ -136,8 +160,18 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
                 TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param registryURL 注册中心URL
+     */
     public void doInitialize(URL registryURL) {}
 
+    /**
+     * 执行期间清空 {@code metadataMap}。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doDestroy
+     */
     @Override
     public void doDestroy() throws Exception {
         metadataMap.clear();
@@ -145,6 +179,11 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
         echoCheckExecutor.shutdown();
     }
 
+    /**
+     * 更新实例元数据。通过 {@code iterator} 移除相应条目。
+     *
+     * @param serviceInstance 服务实例
+     */
     private void updateInstanceMetadata(ServiceInstance serviceInstance) {
         String metadataString = JsonUtils.toJson(serviceInstance.getMetadata());
         String metadataRevision = RevisionResolver.calRevision(metadataString);
@@ -187,11 +226,23 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code updateInstanceMetadata(serviceInstance)}。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doRegister
+     */
     @Override
     public void doRegister(ServiceInstance serviceInstance) throws RuntimeException {
         updateInstanceMetadata(serviceInstance);
     }
 
+    /**
+     * 相关处理委托给 {@code metadataService.exportInstanceMetadata}。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUnregister
+     */
     @Override
     public void doUnregister(ServiceInstance serviceInstance) throws RuntimeException {
         // notify empty message to consumer
@@ -200,6 +251,11 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
         metadataService.getInstanceMetadataChangedListenerMap().clear();
     }
 
+    /**
+     * 其中读取元数据服务代理对象的步骤交给 {@link #getMetadataServiceProxy}。
+     *
+     * @param serviceInstance 服务实例
+     */
     @SuppressWarnings("unchecked")
     public final void fillServiceInstance(DefaultServiceInstance serviceInstance) {
         String hostId = serviceInstance.getAddress();
@@ -232,6 +288,13 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 通知监听器。通过 {@code serviceInstanceRevisionMap} 记录键值映射。
+     *
+     * @param serviceName 服务名
+     * @param listener 监听器
+     * @param instances 实例集合
+     */
     public final void notifyListener(
             String serviceName, ServiceInstancesChangedListener listener, List<ServiceInstance> instances) {
         String serviceInstanceRevision = RevisionResolver.calRevision(JsonUtils.toJson(instances));
@@ -261,21 +324,43 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 读取服务集合。结果取自 {@code Collections.emptySet()}。
+     *
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getServices
+     */
     @Override
     public Set<String> getServices() {
         return Collections.emptySet();
     }
 
+    /**
+     * 读取实例集合。结果取自 {@code Collections.emptyList()}。
+     *
+     * @param serviceName 服务名
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getInstances
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) throws NullPointerException {
         return Collections.emptyList();
     }
 
+    /**
+     * 计算键。相关处理委托给 {@code serviceInstance.getServiceName}。
+     *
+     * @param serviceInstance 服务实例
+     */
     private String computeKey(ServiceInstance serviceInstance) {
         return serviceInstance.getServiceName() + "##" + serviceInstance.getAddress() + "##"
                 + ServiceInstanceMetadataUtils.getExportedServicesRevision(serviceInstance);
     }
 
+    /**
+     * 读取元数据服务代理对象。其中计算键的步骤交给 {@link #computeKey}。
+     *
+     * @param instance 实例
+     * @return 元数据服务代理对象
+     */
     private synchronized MetadataService getMetadataServiceProxy(ServiceInstance instance) {
         Object internalProxy = MetadataUtils.referMetadataService(instance).getInternalProxy();
 
@@ -287,6 +372,11 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
                 + instance.getPort() + "are using MetadataServiceV2, which is not support ");
     }
 
+    /**
+     * 销毁元数据服务代理对象。其中计算键的步骤交给 {@link #computeKey}。
+     *
+     * @param instance 实例
+     */
     private synchronized void destroyMetadataServiceProxy(ServiceInstance instance) {
         String key = computeKey(instance);
         if (metadataServiceProxies.containsKey(key)) {
@@ -298,7 +388,11 @@ public class ReflectionBasedServiceDiscovery extends AbstractServiceDiscovery {
     }
 
     /**
+     * 读取缓存的服务实例集合。
+     *
      * UT used only
+     *
+     * @return 缓存的服务实例集合
      */
     @Deprecated
     public final ConcurrentHashMap<String, List<ServiceInstance>> getCachedServiceInstances() {

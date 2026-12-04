@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.registry.client.migration.model;
 
+/**
+ * 服务发现模式迁移使用的枚举。
+ * 可选值包括 {@code FORCE_INTERFACE}、{@code APPLICATION_FIRST}、{@code FORCE_APPLICATION}。
+ */
 public enum MigrationStep {
     FORCE_INTERFACE,
     APPLICATION_FIRST,

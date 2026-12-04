@@ -40,15 +40,33 @@ import static org.apache.dubbo.config.Constants.SERVER_THREAD_POOL_NAME;
 import static org.apache.dubbo.remoting.Constants.ACCEPTS_KEY;
 import static org.apache.dubbo.remoting.Constants.DEFAULT_ACCEPTS;
 
+/**
+ * 网络传输与通道事件中的 {@code AbstractServer}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractEndpoint} 的约定。
+ */
 public abstract class AbstractServer extends AbstractEndpoint implements RemotingServer {
 
+    /** 由 构造函数 添加元素的集合执行器服务。 */
     private Set<ExecutorService> executors = new ConcurrentHashSet<>();
+
+    /** 本地地址。保存 {@link #getLocalAddress} 返回的值。 */
     private InetSocketAddress localAddress;
+
+    /** 保存 {@link #getBindAddress} 返回的值。 */
     private InetSocketAddress bindAddress;
+
+    /** 保存 {@link #getAccepts} 返回的值。 */
     private int accepts;
 
+    /** 执行器仓库。 */
     private ExecutorRepository executorRepository;
 
+    /**
+     * 使用URL、处理器 创建 {@code AbstractServer}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public AbstractServer(URL url, ChannelHandler handler) throws RemotingException {
         super(url, handler);
         executorRepository = ExecutorRepository.getInstance(url.getOrDefaultApplicationModel());
@@ -83,8 +101,19 @@ public abstract class AbstractServer extends AbstractEndpoint implements Remotin
 
     protected abstract void doClose() throws Throwable;
 
+    /**
+     * 读取通道集合大小。
+     *
+     * @return 通道集合大小
+     */
     protected abstract int getChannelsSize();
 
+    /**
+     * URL为空时直接结束处理。相关处理委托给 {@code ExecutorUtil.setThreadName}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.transport.AbstractEndpoint#reset(org.apache.dubbo.common.URL)
+     */
     @Override
     public void reset(URL url) {
         if (url == null) {
@@ -109,6 +138,12 @@ public abstract class AbstractServer extends AbstractEndpoint implements Remotin
         super.setUrl(getUrl().addParameters(url.getParameters()));
     }
 
+    /**
+     * 通过 {@code channel} 发送消息。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Endpoint#send(Object,boolean)
+     */
     @Override
     public void send(Object message, boolean sent) throws RemotingException {
         Collection<Channel> channels = getChannels();
@@ -119,6 +154,11 @@ public abstract class AbstractServer extends AbstractEndpoint implements Remotin
         }
     }
 
+    /**
+     * 内部调用 {@link #getBindAddress}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#close()
+     */
     @Override
     public void close() {
         if (logger.isInfoEnabled()) {
@@ -143,6 +183,12 @@ public abstract class AbstractServer extends AbstractEndpoint implements Remotin
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ExecutorUtil.gracefulShutdown}。
+     *
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#close(int)
+     */
     @Override
     public void close(int timeout) {
         for (ExecutorService executor : executors) {
@@ -151,19 +197,35 @@ public abstract class AbstractServer extends AbstractEndpoint implements Remotin
         close();
     }
 
+    /**
+     * 读取本地地址。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress() {
         return localAddress;
     }
 
+    /**
+     * 返回字段 {@code bindAddress}。
+     */
     public InetSocketAddress getBindAddress() {
         return bindAddress;
     }
 
+    /**
+     * 返回字段 {@code accepts}。
+     */
     public int getAccepts() {
         return accepts;
     }
 
+    /**
+     * 其中读取通道集合大小的步骤交给 {@link #getChannelsSize}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#connected
+     */
     @Override
     public void connected(Channel ch) throws RemotingException {
         // If the server has entered the shutdown process, reject any new connection
@@ -191,6 +253,11 @@ public abstract class AbstractServer extends AbstractEndpoint implements Remotin
         super.connected(ch);
     }
 
+    /**
+     * 其中读取通道集合大小的步骤交给 {@link #getChannelsSize}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#disconnected
+     */
     @Override
     public void disconnected(Channel ch) throws RemotingException {
         if (getChannelsSize() == 0) {

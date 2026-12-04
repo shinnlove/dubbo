@@ -23,9 +23,18 @@ import org.apache.dubbo.remoting.RemotingServer;
 import com.alibaba.dubbo.common.DelegateURL;
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.remoting.Transporter}。
+ */
 @Deprecated
 public interface Transporter extends org.apache.dubbo.remoting.Transporter {
 
+    /**
+     * 实现 {@code bind} 时以URL、处理器为输入，返回 {@code Server} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Adaptive({Constants.SERVER_KEY, Constants.TRANSPORTER_KEY})
     Server bind(URL url, ChannelHandler handler) throws RemotingException;
 

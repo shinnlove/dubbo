@@ -20,13 +20,29 @@ import org.apache.dubbo.common.utils.ClassUtils;
 
 import java.lang.annotation.Annotation;
 
+/**
+ * REST 请求到处理方法的映射的接口。实现者通过 {@code loadType} 参与处理。
+ */
 @SuppressWarnings({"unchecked", "rawtypes"})
 public interface AnnotationEnum {
 
+    /**
+     * 实现 {@code className} 时返回 {@code String} 类型的结果。
+     */
     String className();
 
+    /**
+     * 实现 {@code type} 时返回 {@code Class<Annotation>} 类型的结果。
+     *
+     * @return 对应的 Java 类型
+     */
     Class<Annotation> type();
 
+    /**
+     * 加载类型。内部调用 {@link #className}。
+     *
+     * @return 对应的 Java 类型
+     */
     default Class<Annotation> loadType() {
         try {
             return (Class) ClassUtils.loadClass(className());
@@ -35,9 +51,17 @@ public interface AnnotationEnum {
         }
     }
 
+    /**
+     * 判断存在条件是否成立。判定条件为 {@code type() != (Class) NotFound.class}。
+     *
+     * @return 条件是否成立
+     */
     default boolean isPresent() {
         return type() != (Class) NotFound.class;
     }
 
+    /**
+     * REST 请求到处理方法的映射使用的注解。作为标记附着在声明上。
+     */
     @interface NotFound {}
 }

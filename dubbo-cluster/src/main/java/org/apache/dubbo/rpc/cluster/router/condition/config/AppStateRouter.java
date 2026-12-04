@@ -19,11 +19,20 @@ package org.apache.dubbo.rpc.cluster.router.condition.config;
 import org.apache.dubbo.common.URL;
 
 /**
+ * 消费者的候选地址路由中的 {@code AppStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.config.ListenableStateRouter} 的约定。
+ *
  * Application level router, "application.condition-router"
  */
 public class AppStateRouter<T> extends ListenableStateRouter<T> {
+    /** 字符串常量，取值为 {@code "APP_ROUTER"}。 */
     public static final String NAME = "APP_ROUTER";
 
+    /**
+     * 将 {@code url, url.getApplication()} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public AppStateRouter(URL url) {
         super(url, url.getApplication());
     }

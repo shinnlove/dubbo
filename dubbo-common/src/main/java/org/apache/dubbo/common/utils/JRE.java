@@ -22,6 +22,9 @@ import org.apache.dubbo.common.logger.LoggerFactory;
 import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.SYSTEM_JAVA_VERSION;
 
 /**
+ * 框架公共工具使用的枚举。
+ * 可选值包括 {@code JAVA_8}、{@code JAVA_9}、{@code JAVA_10}、{@code JAVA_11}。
+ *
  * JRE version
  */
 public enum JRE {
@@ -63,11 +66,14 @@ public enum JRE {
 
     OTHER;
 
+    /** 记录 JRE 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(JRE.class);
 
     private static final JRE VERSION = getJre();
 
     /**
+     * 读取版本。
+     *
      * get current JRE version
      *
      * @return JRE version
@@ -77,6 +83,8 @@ public enum JRE {
     }
 
     /**
+     * 判断当前版本条件是否成立。判定条件为 {@code this == VERSION}。
+     *
      * is current version
      *
      * @return true if current version
@@ -85,6 +93,10 @@ public enum JRE {
         return this == VERSION;
     }
 
+    /**
+     * {@code !isBlank && version.startsWith("1.8")} 成立时返回 {@code JAVA_8}。
+     * 相关处理委托给 {@code MethodUtils.invokeMethod}。
+     */
     private static JRE getJre() {
         // get java version from system property
         String version = SystemPropertyConfigUtils.getSystemProperty(SYSTEM_JAVA_VERSION);

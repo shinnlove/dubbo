@@ -47,11 +47,20 @@ import org.slf4j.LoggerFactory;
 import static org.apache.dubbo.common.constants.CommonConstants.PATH_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.REFER_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.wrapper.MockClusterInvoker} 的测试。
+ * 可从 {@code testMockInvokerInvoke_normal} 查看测试输入和断言。
+ */
 class MockClusterInvokerTest {
+    /** 记录 MockClusterInvokerTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MockClusterInvokerTest.class);
 
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<IHelloService>> invokers = new ArrayList<Invoker<IHelloService>>();
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void beforeMethod() {
         ApplicationModel.defaultModel().getBeanFactory().registerBean(MetricsDispatcher.class);
@@ -59,6 +68,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 验证 {@code ret.getValue()} 为空。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -87,6 +98,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 验证 {@code ret.getValue()} 为空。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -126,6 +139,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 验证 {@code ret.getValue()} 为空。
+     *
      * Test if mock policy works fine: force-mock
      */
     @Test
@@ -164,6 +179,9 @@ class MockClusterInvokerTest {
         Assertions.assertNull(ret.getValue());
     }
 
+    /**
+     * 验证 {@code ret.getValue()} 为空。
+     */
     @Test
     void testMockInvokerInvoke_forcemock_defaultreturn() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -186,6 +204,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 验证 {@code ret.getValue()} 为空。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -223,6 +243,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "y"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -259,6 +281,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 验证 {@code ret.getValue()} 为空。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -298,6 +322,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "z"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -337,6 +363,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "z"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -376,6 +404,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "x"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -406,6 +436,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "x"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -434,6 +466,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "somethingmock"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -453,6 +487,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "somethingmock"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -469,6 +505,8 @@ class MockClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "somethingmock"}。
+     *
      * Test if mock policy works fine: fail-mock
      */
     @Test
@@ -484,6 +522,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals("somethingmock", ret.getValue());
     }
 
+    /**
+     * 核对 {@code ret.getValue()} 的结果，预期为 {@code "1688"}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_check_String() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -504,6 +545,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals("1688", ret.getValue());
     }
 
+    /**
+     * 核对 {@code (Integer) ret.getValue()} 的结果，预期为 {@code new Integer(1688)}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_check_int() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -523,6 +567,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals(new Integer(1688), (Integer) ret.getValue());
     }
 
+    /**
+     * 验证 {@code Boolean.parseBoolean(ret.getValue().toString())} 为真。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_check_boolean() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -542,6 +589,9 @@ class MockClusterInvokerTest {
         Assertions.assertTrue(Boolean.parseBoolean(ret.getValue().toString()));
     }
 
+    /**
+     * 验证 {@code Boolean.parseBoolean(ret.getValue().toString())} 为真。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_check_Boolean() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -558,6 +608,9 @@ class MockClusterInvokerTest {
         Assertions.assertTrue(Boolean.parseBoolean(ret.getValue().toString()));
     }
 
+    /**
+     * 核对 {@code ((List<String>) ret.getValue()).size()} 的结果，预期为 {@code 0}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testMockInvokerFromOverride_Invoke_check_ListString_empty() {
@@ -575,6 +628,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals(0, ((List<String>) ret.getValue()).size());
     }
 
+    /**
+     * 核对 {@code rl.get(0)} 的结果，预期为 {@code "hi"}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testMockInvokerFromOverride_Invoke_check_ListString() {
@@ -594,6 +650,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals("hi", rl.get(0));
     }
 
+    /**
+     * 核对 {@code ((List<User>) ret.getValue()).size()} 的结果，预期为 {@code 0}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testMockInvokerFromOverride_Invoke_check_ListPojo_empty() {
@@ -611,6 +670,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals(0, ((List<User>) ret.getValue()).size());
     }
 
+    /**
+     * 核对 {@code cf.get().get(0).getName()} 的结果，预期为 {@code "Tommock"}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_check_ListPojoAsync() throws ExecutionException, InterruptedException {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -634,6 +696,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals("Tommock", cf.get().get(0).getName());
     }
 
+    /**
+     * 核对 {@code rl.get(0).getName()} 的结果，预期为 {@code "hi1"}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testMockInvokerFromOverride_Invoke_check_ListPojo() {
@@ -653,6 +718,9 @@ class MockClusterInvokerTest {
         Assertions.assertEquals("hi1", rl.get(0).getName());
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code IHelloService.class.getName}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_check_ListPojo_error() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -671,6 +739,9 @@ class MockClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code IHelloService.class.getName}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_force_throw() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -691,6 +762,9 @@ class MockClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code IHelloService.class.getName}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_force_throwCustemException() throws Throwable {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -712,6 +786,9 @@ class MockClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code IHelloService.class.getName}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_force_throwCustemExceptionNotFound() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -732,6 +809,9 @@ class MockClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code IHelloService.class.getName}。
+     */
     @Test
     void testMockInvokerFromOverride_Invoke_mock_false() {
         URL url = URL.valueOf("remote://1.2.3.4/" + IHelloService.class.getName())
@@ -750,6 +830,13 @@ class MockClusterInvokerTest {
         }
     }
 
+    /**
+     * 读取集群调用器降级模拟。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param mockInvoker 降级模拟调用器
+     * @return 集群调用器降级模拟
+     */
     private Invoker<IHelloService> getClusterInvokerMock(URL url, Invoker<IHelloService> mockInvoker) {
         // As `javassist` have a strict restriction of argument types, request will fail if Invocation do not contains
         // complete parameter type information
@@ -779,44 +866,107 @@ class MockClusterInvokerTest {
         return new MockClusterInvoker<IHelloService>(dic, cluster);
     }
 
+    /**
+     * 读取集群调用器。结果取自 {@code getClusterInvokerMock(url, null)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 集群调用器
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Invoker<IHelloService> getClusterInvoker(URL url) {
         return getClusterInvokerMock(url, null);
     }
 
+    /**
+     * 供集群调用与容错测试使用的 {@code IHelloService}。可从 {@code getSomething} 访问这个对象。
+     */
     public interface IHelloService {
+        /**
+         * 测试服务的 {@code getSomething} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething();
 
+        /**
+         * 测试服务的 {@code getSomething2} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething2();
 
+        /**
+         * 测试服务的 {@code getSomething3} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething3();
 
+        /**
+         * 测试服务的 {@code getSomething4} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getSomething4();
 
+        /**
+         * 测试服务的 {@code getInt1} 契约。调用方接收 {@code int} 类型的结果。
+         */
         int getInt1();
 
+        /**
+         * 测试服务的 {@code getBoolean1} 契约。调用方接收 {@code boolean} 类型的结果。
+         *
+         * @return 条件是否成立
+         */
         boolean getBoolean1();
 
+        /**
+         * 测试服务的 {@code getBoolean2} 契约。调用方接收 {@code Boolean} 类型的结果。
+         *
+         * @return 布尔结果
+         */
         Boolean getBoolean2();
 
+        /**
+         * 测试服务的 {@code getListString} 契约。调用方接收 {@code List<String>} 类型的结果。
+         *
+         * @return 列表字符串
+         */
         List<String> getListString();
 
+        /**
+         * 测试服务的 {@code getUsers} 契约。调用方接收 {@code List<User>} 类型的结果。
+         */
         List<User> getUsers();
 
+        /**
+         * 测试服务的 {@code getUsersAsync} 契约。
+         * 调用方接收 {@code CompletableFuture<List<User>>} 类型的结果。
+         *
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<List<User>> getUsersAsync();
 
+        /**
+         * 测试服务的 {@code sayHello} 契约。
+         */
         void sayHello();
     }
 
+    /**
+     * 测试使用的 {@code HelloService}，以 {@link org.apache.dubbo.rpc.cluster.support.wrapper.MockClusterInvokerTest.IHelloService} 作为协作契约。
+     */
     public static class HelloService implements IHelloService {
+        /**
+         * 该实现固定返回 {@code "something"}。
+         */
         public String getSomething() {
             return "something";
         }
 
+        /**
+         * 该实现固定返回 {@code "something2"}。
+         */
         public String getSomething2() {
             return "something2";
         }
 
+        /**
+         * 该实现固定返回 {@code "something3"}。
+         */
         public String getSomething3() {
             return "something3";
         }
@@ -825,18 +975,36 @@ class MockClusterInvokerTest {
             throw new RpcException("getSomething4|RpcException");
         }
 
+        /**
+         * 该实现固定返回 {@code 1}。
+         */
         public int getInt1() {
             return 1;
         }
 
+        /**
+         * 此实现固定返回 {@code false}。
+         *
+         * @return 条件是否成立
+         */
         public boolean getBoolean1() {
             return false;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code Boolean.FALSE}。
+         *
+         * @return 布尔结果
+         */
         public Boolean getBoolean2() {
             return Boolean.FALSE;
         }
 
+        /**
+         * 读取列表字符串。
+         *
+         * @return 列表字符串
+         */
         public List<String> getListString() {
             return Arrays.asList(new String[] {"Tom", "Jerry"});
         }
@@ -845,6 +1013,11 @@ class MockClusterInvokerTest {
             return Arrays.asList(new User[] {new User(1, "Tom"), new User(2, "Jerry")});
         }
 
+        /**
+         * 通过 {@code cf} 完成等待结果。
+         *
+         * @return 表示后续完成结果的 Future
+         */
         @Override
         public CompletableFuture<List<User>> getUsersAsync() {
             CompletableFuture<List<User>> cf = new CompletableFuture<>();
@@ -852,30 +1025,53 @@ class MockClusterInvokerTest {
             return cf;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code logger.info("hello prety")}。
+         */
         public void sayHello() {
             logger.info("hello prety");
         }
     }
 
+    /**
+     * 测试使用的 {@code IHelloServiceMock}，以 {@link org.apache.dubbo.rpc.cluster.support.wrapper.MockClusterInvokerTest.IHelloService} 作为协作契约。
+     */
     public static class IHelloServiceMock implements IHelloService {
         public IHelloServiceMock() {}
 
+        /**
+         * 该实现固定返回 {@code "somethingmock"}。
+         */
         public String getSomething() {
             return "somethingmock";
         }
 
+        /**
+         * 该实现固定返回 {@code "something2mock"}。
+         */
         public String getSomething2() {
             return "something2mock";
         }
 
+        /**
+         * 该实现固定返回 {@code "something3mock"}。
+         */
         public String getSomething3() {
             return "something3mock";
         }
 
+        /**
+         * 该实现固定返回 {@code "something4mock"}。
+         */
         public String getSomething4() {
             return "something4mock";
         }
 
+        /**
+         * 读取列表字符串。
+         *
+         * @return 列表字符串
+         */
         public List<String> getListString() {
             return Arrays.asList(new String[] {"Tommock", "Jerrymock"});
         }
@@ -884,6 +1080,11 @@ class MockClusterInvokerTest {
             return Arrays.asList(new User[] {new User(1, "Tommock"), new User(2, "Jerrymock")});
         }
 
+        /**
+         * 通过 {@code cf} 完成等待结果。
+         *
+         * @return 表示后续完成结果的 Future
+         */
         @Override
         public CompletableFuture<List<User>> getUsersAsync() {
             CompletableFuture<List<User>> cf = new CompletableFuture<>();
@@ -891,47 +1092,92 @@ class MockClusterInvokerTest {
             return cf;
         }
 
+        /**
+         * 该实现固定返回 {@code 1}。
+         */
         public int getInt1() {
             return 1;
         }
 
+        /**
+         * 此实现固定返回 {@code false}。
+         *
+         * @return 条件是否成立
+         */
         public boolean getBoolean1() {
             return false;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code Boolean.FALSE}。
+         *
+         * @return 布尔结果
+         */
         public Boolean getBoolean2() {
             return Boolean.FALSE;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code logger.info("hello prety")}。
+         */
         public void sayHello() {
             logger.info("hello prety");
         }
     }
 
     public static class User {
+        /** 由 {@link #setId} 更新，{@link #getId} 读取。 */
         private int id;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
         public User() {}
 
+        /**
+         * 构造时保存标识、名称。
+         *
+         * @param id 标识
+         * @param name 名称
+         */
         public User(int id, String name) {
             super();
             this.id = id;
             this.name = name;
         }
 
+        /**
+         * 读取标识。
+         *
+         * @return 标识
+         */
         public int getId() {
             return id;
         }
 
+        /**
+         * 设置标识。
+         *
+         * @param id 标识
+         */
         public void setId(int id) {
             this.id = id;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }

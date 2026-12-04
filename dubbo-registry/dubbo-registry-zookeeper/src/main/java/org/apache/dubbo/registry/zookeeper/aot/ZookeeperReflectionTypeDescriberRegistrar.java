@@ -26,8 +26,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code zookeeper} 登记到 {@link org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar}。
+ * 所在模块负责ZooKeeper 注册与订阅。
+ */
 public class ZookeeperReflectionTypeDescriberRegistrar implements ReflectionTypeDescriberRegistrar {
 
+    /**
+     * 内部调用 {@link #buildTypeDescriberWithDeclared}。
+     *
+     * @see org.apache.dubbo.aot.api.ReflectionTypeDescriberRegistrar#getTypeDescribers
+     */
     @Override
     public List<TypeDescriber> getTypeDescribers() {
         List<TypeDescriber> typeDescribers = new ArrayList<>();
@@ -36,6 +45,9 @@ public class ZookeeperReflectionTypeDescriberRegistrar implements ReflectionType
         return typeDescribers;
     }
 
+    /**
+     * 通过 {@code memberCategories} 追加条目。
+     */
     private TypeDescriber buildTypeDescriberWithDeclared(Class<?> cl) {
         Set<MemberCategory> memberCategories = new HashSet<>();
         memberCategories.add(MemberCategory.INVOKE_DECLARED_METHODS);

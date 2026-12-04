@@ -34,15 +34,26 @@ import java.util.Set;
 import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataUtils.setEndpoints;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code protocol-ports} 登记到 {@link org.apache.dubbo.registry.client.ServiceInstanceCustomizer}。
+ * 所在模块负责应用实例元数据。
+ *
  * A Class to customize the ports of {@link Protocol protocols} into
  * {@link ServiceInstance#getMetadata() the metadata of service instance}
  *
  * @since 2.7.5
  */
 public class ProtocolPortsMetadataCustomizer implements ServiceInstanceCustomizer {
+    /** 记录 ProtocolPortsMetadataCustomizer 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(ProtocolPortsMetadataCustomizer.class);
 
+    /**
+     * 相关处理委托给 {@code serviceInstance.getServiceMetadata}。
+     *
+     * @param serviceInstance 服务实例
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.registry.client.ServiceInstanceCustomizer#customize
+     */
     @Override
     public void customize(ServiceInstance serviceInstance, ApplicationModel applicationModel) {
         MetadataInfo metadataInfo = serviceInstance.getServiceMetadata();

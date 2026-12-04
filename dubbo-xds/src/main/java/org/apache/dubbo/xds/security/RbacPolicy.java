@@ -32,11 +32,21 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.HeaderMatcher;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.PathMatcher;
 import io.netty.util.NetUtil;
 
-/** Compiles the ALLOW/DENY contract; unsupported restrictions fail resource validation. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code denied}、{@code allowed}。
+ *
+ * Compiles the ALLOW/DENY contract; unsupported restrictions fail resource validation.
+ */
 public final class RbacPolicy {
+    /** 由 构造函数 添加元素的列表规则集合。 */
     private final List<RuleSet> denied = new ArrayList<>();
+
+    /** 由 构造函数 添加元素的列表规则集合。 */
     private final List<RuleSet> allowed = new ArrayList<>();
 
+    /**
+     * 使用{@code filters} 创建 {@code RbacPolicy}。
+     */
     public RbacPolicy(List<RBAC> filters) {
         Compiler compiler = new Compiler();
         for (RBAC filter : filters) {
@@ -71,6 +81,12 @@ public final class RbacPolicy {
         }
     }
 
+    /**
+     * 内部调用 {@link #any}。
+     *
+     * @param request 请求
+     * @return 条件是否成立
+     */
     public boolean permits(RbacRequest request) {
         for (RuleSet rules : denied) {
             if (any(rules.policies, request)) {
@@ -85,6 +101,12 @@ public final class RbacPolicy {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code predicate.test}。
+     *
+     * @param request 请求
+     * @return 条件是否成立
+     */
     private static boolean any(List<Predicate<RbacRequest>> predicates, RbacRequest request) {
         for (Predicate<RbacRequest> predicate : predicates) {
             if (predicate.test(request)) {
@@ -94,6 +116,9 @@ public final class RbacPolicy {
         return false;
     }
 
+    /**
+     * {@code predicates.isEmpty()} 成立时抛出 {@code IllegalArgumentException}。
+     */
     private static Predicate<RbacRequest> combine(List<Predicate<RbacRequest>> predicates, boolean all) {
         if (predicates.isEmpty()) {
             throw new IllegalArgumentException("Empty RBAC matcher set");
@@ -108,6 +133,12 @@ public final class RbacPolicy {
         };
     }
 
+    /**
+     * {@code !matcher.hasPath()} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code SecurityFields.only}。
+     *
+     * @param matcher 匹配器
+     */
     private static Predicate<RbacRequest> path(PathMatcher matcher) {
         SecurityFields.only(matcher, "path");
         if (!matcher.hasPath()) {
@@ -117,11 +148,20 @@ public final class RbacPolicy {
         return request -> value.test(request.path());
     }
 
+    /**
+     * 相关处理委托给 {@code XdsHeaderMatcher.compile}。
+     *
+     * @param matcher 匹配器
+     */
     static Predicate<RbacRequest> header(HeaderMatcher matcher) {
         Predicate<Map<String, String>> compiled = XdsHeaderMatcher.compile(matcher);
         return request -> compiled.test(request.headers);
     }
 
+    /**
+     * {@code network}为空时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code SecurityFields.only}。
+     */
     private static Predicate<InetSocketAddress> cidr(CidrRange range) {
         SecurityFields.only(range, "address_prefix", "prefix_len");
         byte[] network = NetUtil.createByteArrayFromIpAddressString(range.getAddressPrefix());
@@ -152,15 +192,24 @@ public final class RbacPolicy {
         };
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code nodes}。
+     */
     private static final class Compiler {
         int nodes;
 
+        /**
+         * {@code depth > 64 || ++nodes > 16384} 成立时抛出 {@code IllegalArgumentException}。
+         */
         void check(int depth) {
             if (depth > 64 || ++nodes > 16384) {
                 throw new IllegalArgumentException("RBAC matcher complexity limit");
             }
         }
 
+        /**
+         * 内部调用 {@link #check}。
+         */
         Predicate<RbacRequest> permission(Permission permission, int depth) {
             check(depth);
             SecurityFields.only(permission, permission.getRuleCase().name().toLowerCase(Locale.ROOT));
@@ -208,6 +257,9 @@ public final class RbacPolicy {
             }
         }
 
+        /**
+         * 内部调用 {@link #check}。
+         */
         Predicate<RbacRequest> principal(Principal principal, int depth) {
             check(depth);
             SecurityFields.only(principal, principal.getIdentifierCase().name().toLowerCase(Locale.ROOT));
@@ -252,9 +304,15 @@ public final class RbacPolicy {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code policies}。
+     */
     private static final class RuleSet {
         final List<Predicate<RbacRequest>> policies;
 
+        /**
+         * 构造时保存{@code policies}。
+         */
         RuleSet(List<Predicate<RbacRequest>> policies) {
             this.policies = policies;
         }

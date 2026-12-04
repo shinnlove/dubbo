@@ -17,11 +17,15 @@
 package com.alibaba.dubbo.remoting.exchange;
 
 /**
+ * 请求与应答的关联的接口。调用方可通过 {@code done} 使用这一契约。
+ *
  * 2019-06-20
  */
 @Deprecated
 public interface ResponseCallback {
     /**
+     * 实现 {@code done} 时以响应为输入。
+     *
      * done.
      *
      * @param response
@@ -29,6 +33,8 @@ public interface ResponseCallback {
     void done(Object response);
 
     /**
+     * 实现 {@code caught} 时以异常为输入。
+     *
      * caught exception.
      *
      * @param exception

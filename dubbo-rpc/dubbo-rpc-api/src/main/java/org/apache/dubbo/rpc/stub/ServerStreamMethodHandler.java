@@ -21,13 +21,26 @@ import org.apache.dubbo.common.stream.StreamObserver;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
+/**
+ * RPC 调用中的处理器。承接 {@link org.apache.dubbo.rpc.stub.StubMethodHandler} 的约定。
+ */
 public class ServerStreamMethodHandler<T, R> implements StubMethodHandler<T, R> {
+    /** 在 {@link #invoke} 中通过 {@code accept} 访问的 {@code BiConsumer}。 */
     private final BiConsumer<T, StreamObserver<R>> func;
 
+    /**
+     * 构造时保存{@code func}。
+     */
     public ServerStreamMethodHandler(BiConsumer<T, StreamObserver<R>> func) {
         this.func = func;
     }
 
+    /**
+     * 相关处理委托给 {@code CompletableFuture.completedFuture}。
+     *
+     * @param arguments 实参数组
+     * @see org.apache.dubbo.rpc.stub.StubMethodHandler#invoke
+     */
     @Override
     public CompletableFuture<?> invoke(Object[] arguments) {
         T request = (T) arguments[0];

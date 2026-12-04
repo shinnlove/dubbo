@@ -36,13 +36,30 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.Map;
 
+/**
+ * Triple 协议调用中的 {@code AbstractRestToolKit}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit} 的约定。
+ * 主要处理入口为 {@code resolvePlaceholders}。
+ */
 public abstract class AbstractRestToolKit implements RestToolKit {
 
+    /** 框架作用域模型。 */
     protected final FrameworkModel frameworkModel;
+
+    /** 类型转换器。 */
     protected final TypeConverter typeConverter;
+
+    /** 参数名称读取器。 */
     protected final ParameterNameReader parameterNameReader;
+
+    /** 实参解析器。 */
     protected final CompositeArgumentResolver argumentResolver;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public AbstractRestToolKit(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         typeConverter = frameworkModel.getOrRegisterBean(GeneralTypeConverter.class);
@@ -50,6 +67,12 @@ public abstract class AbstractRestToolKit implements RestToolKit {
         argumentResolver = frameworkModel.getOrRegisterBean(CompositeArgumentResolver.class);
     }
 
+    /**
+     * 相关处理委托给 {@code RestUtils.replacePlaceholder}。
+     *
+     * @param text 文本
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#resolvePlaceholders
+     */
     @Override
     public String resolvePlaceholders(String text) {
         return RestUtils.replacePlaceholder(text, k -> frameworkModel
@@ -59,6 +82,14 @@ public abstract class AbstractRestToolKit implements RestToolKit {
                 .getString(k));
     }
 
+    /**
+     * {@code target == null && value != null} 成立时抛出 {@code RestException}。
+     * 相关处理委托给 {@code typeConverter.convert}。
+     *
+     * @param value 值
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#convert
+     */
     @Override
     public Object convert(Object value, ParameterMeta parameter) {
         Object target = typeConverter.convert(value, parameter.getGenericType());
@@ -73,22 +104,45 @@ public abstract class AbstractRestToolKit implements RestToolKit {
         return target;
     }
 
+    /**
+     * 结果取自 {@code argumentResolver.getNamedValueMeta(parameter)}。
+     *
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getNamedValueMeta
+     */
     @Override
     public NamedValueMeta getNamedValueMeta(ParameterMeta parameter) {
         return argumentResolver.getNamedValueMeta(parameter);
     }
 
+    /**
+     * 读取参数名称集合。结果取自 {@code parameterNameReader.readParameterNames(method)}。
+     *
+     * @param method 方法
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getParameterNames(java.lang.reflect.Method)
+     */
     @Override
     public String[] getParameterNames(Method method) {
         return parameterNameReader.readParameterNames(method);
     }
 
+    /**
+     * 读取参数名称集合。结果取自 {@code parameterNameReader.readParameterNames(ctor)}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getParameterNames(java.lang.reflect.Constructor)
+     */
     @Nullable
     @Override
     public String[] getParameterNames(Constructor<?> ctor) {
         return parameterNameReader.readParameterNames(ctor);
     }
 
+    /**
+     * 读取属性集合。结果取自 {@code AnnotationUtils.getAttributes(annotation, false)}。
+     *
+     * @param annotation 注解
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getAttributes
+     */
     @Override
     public Map<String, Object> getAttributes(AnnotatedElement element, Annotation annotation) {
         return AnnotationUtils.getAttributes(annotation, false);

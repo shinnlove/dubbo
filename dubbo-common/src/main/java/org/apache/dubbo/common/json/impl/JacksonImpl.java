@@ -32,17 +32,34 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper.Builder;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jackson} 登记到 {@link org.apache.dubbo.common.json.JsonUtil}。
+ */
 @Activate(order = 400, onClass = "com.fasterxml.jackson.databind.json.JsonMapper")
 public class JacksonImpl extends AbstractJsonUtilImpl {
 
+    /** 映射器。保存 {@link #getMapper} 返回的值。 */
     private volatile JsonMapper mapper;
+
+    /** 由 {@link #addModule} 添加元素的列表模块。 */
     private final List<Module> customModules = new ArrayList<>();
 
+    /**
+     * 读取名称。该实现固定返回 {@code "jackson"}。
+     *
+     * @see org.apache.dubbo.common.json.JsonUtil#getName
+     */
     @Override
     public String getName() {
         return "jackson";
     }
 
+    /**
+     * 判断JSON条件是否成立。其中读取映射器的步骤交给 {@link #getMapper}。
+     *
+     * @param json JSON
+     * @see org.apache.dubbo.common.json.JsonUtil#isJson
+     */
     @Override
     public boolean isJson(String json) {
         try {
@@ -53,6 +70,13 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         }
     }
 
+    /**
+     * 其中读取映射器的步骤交给 {@link #getMapper}。
+     *
+     * @param json JSON
+     * @param type 类型
+     * @see org.apache.dubbo.common.json.JsonUtil#toJavaObject
+     */
     @Override
     public <T> T toJavaObject(String json, Type type) {
         try {
@@ -63,6 +87,13 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         }
     }
 
+    /**
+     * 其中读取映射器的步骤交给 {@link #getMapper}。
+     *
+     * @param json JSON
+     * @param clazz Java类型
+     * @see org.apache.dubbo.common.json.JsonUtil#toJavaList
+     */
     @Override
     public <T> List<T> toJavaList(String json, Class<T> clazz) {
         try {
@@ -75,6 +106,12 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         }
     }
 
+    /**
+     * 转换为JSON。其中读取映射器的步骤交给 {@link #getMapper}。
+     *
+     * @param obj 对象
+     * @see org.apache.dubbo.common.json.JsonUtil#toJson
+     */
     @Override
     public String toJson(Object obj) {
         try {
@@ -84,6 +121,12 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         }
     }
 
+    /**
+     * 其中读取映射器的步骤交给 {@link #getMapper}。
+     *
+     * @param obj 对象
+     * @see org.apache.dubbo.common.json.JsonUtil#toPrettyJson
+     */
     @Override
     public String toPrettyJson(Object obj) {
         try {
@@ -93,17 +136,36 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         }
     }
 
+    /**
+     * 转换对象。其中读取映射器的步骤交给 {@link #getMapper}。
+     *
+     * @param obj 对象
+     * @param type 类型
+     * @see org.apache.dubbo.common.json.JsonUtil#convertObject(Object,java.lang.reflect.Type)
+     */
     @Override
     public Object convertObject(Object obj, Type type) {
         JsonMapper mapper = getMapper();
         return mapper.convertValue(obj, mapper.constructType(type));
     }
 
+    /**
+     * 转换对象。结果取自 {@code getMapper().convertValue(obj, clazz)}。
+     *
+     * @param obj 对象
+     * @param clazz Java类型
+     * @see org.apache.dubbo.common.json.JsonUtil#convertObject(Object,Class)
+     */
     @Override
     public Object convertObject(Object obj, Class<?> clazz) {
         return getMapper().convertValue(obj, clazz);
     }
 
+    /**
+     * 读取映射器。其中创建构建器的步骤交给 {@link #createBuilder}。
+     *
+     * @return 映射器
+     */
     protected JsonMapper getMapper() {
         JsonMapper mapper = this.mapper;
         if (mapper == null) {
@@ -117,6 +179,9 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         return mapper;
     }
 
+    /**
+     * 创建构建器。相关处理委托给 {@code builder.addModule}。
+     */
     protected Builder createBuilder() {
         Builder builder = JsonMapper.builder()
                 .configure(MapperFeature.PROPAGATE_TRANSIENT_MARKER, true)
@@ -131,6 +196,11 @@ public class JacksonImpl extends AbstractJsonUtilImpl {
         return builder;
     }
 
+    /**
+     * 添加模块。通过 {@code customModules} 追加条目。
+     *
+     * @param module 模块
+     */
     public void addModule(Module module) {
         synchronized (this) {
             customModules.add(module);

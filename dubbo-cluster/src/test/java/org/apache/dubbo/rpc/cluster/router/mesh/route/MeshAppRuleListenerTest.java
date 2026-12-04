@@ -39,6 +39,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.route.MeshAppRuleListener} 的测试。
+ * 可从 {@code testStandard} 查看测试输入和断言。
+ */
 class MeshAppRuleListenerTest {
 
     private static final String rule1 = "apiVersion: service.dubbo.apache.org/v1alpha1\n" + "kind: DestinationRule\n"
@@ -108,6 +112,9 @@ class MeshAppRuleListenerTest {
             + "spec:\n"
             + "  hosts: [demo]\n";
 
+    /**
+     * 核对 {@code appCaptor.getValue()} 的结果，预期为 {@code "demo-route"}。
+     */
     @Test
     void testStandard() {
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener("demo-route");
@@ -134,6 +141,9 @@ class MeshAppRuleListenerTest {
         verify(standardMeshRuleRouter, times(1)).clearRule("demo-route");
     }
 
+    /**
+     * 核对 {@code appCaptor.getValue()} 的结果，预期为 {@code "demo-route"}。
+     */
     @Test
     void register() {
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener("demo-route");
@@ -182,6 +192,9 @@ class MeshAppRuleListenerTest {
         Assertions.assertEquals("demo-route", appCaptor.getValue());
     }
 
+    /**
+     * 核对 {@code meshAppRuleListener.getMeshRuleDispatcher().getListenerMap().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void unregister() {
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener("demo-route");
@@ -222,6 +235,9 @@ class MeshAppRuleListenerTest {
                 0, meshAppRuleListener.getMeshRuleDispatcher().getListenerMap().size());
     }
 
+    /**
+     * 验证 {@code rulesReceived.contains(yaml.load(rule2))} 为真。
+     */
     @Test
     void process() {
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener("demo-route");
@@ -273,6 +289,9 @@ class MeshAppRuleListenerTest {
         verify(standardMeshRuleRouter, times(1)).clearRule("demo-route");
     }
 
+    /**
+     * 验证 {@code rulesReceived.contains(yaml.load(rule1))} 为真。
+     */
     @Test
     void testUnknownRule() {
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener("demo-route");
@@ -304,6 +323,9 @@ class MeshAppRuleListenerTest {
         verify(standardMeshRuleRouter, times(1)).clearRule("demo-route");
     }
 
+    /**
+     * 核对 {@code count.get()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testMultipleRule() {
         MeshAppRuleListener meshAppRuleListener = new MeshAppRuleListener("demo-route");

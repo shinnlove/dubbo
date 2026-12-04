@@ -21,11 +21,18 @@ import org.apache.dubbo.common.status.Status;
 import org.apache.dubbo.common.status.StatusChecker;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code memory} 登记到 {@link org.apache.dubbo.common.status.StatusChecker}。
+ *
  * MemoryStatus
  */
 @Activate
 public class MemoryStatusChecker implements StatusChecker {
 
+    /**
+     * 相关处理委托给 {@code Runtime.getRuntime}。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     public Status check() {
         Runtime runtime = Runtime.getRuntime();

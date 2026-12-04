@@ -22,8 +22,13 @@ import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 框架公共工具中的 {@code SystemPropertyConfigUtils}。
+ * 可从 {@code getSystemProperty} 查看具体处理。
+ */
 public class SystemPropertyConfigUtils {
 
+    /** 系统属性集合。 */
     private static Set<String> systemProperties = new HashSet<>();
 
     static {
@@ -50,6 +55,8 @@ public class SystemPropertyConfigUtils {
     }
 
     /**
+     * 读取系统属性。{@code containsKey(key)} 成立时返回 {@code System.getProperty(key)}。
+     *
      * Return property of VM.
      *
      * @param key
@@ -65,6 +72,9 @@ public class SystemPropertyConfigUtils {
     }
 
     /**
+     * 读取系统属性。
+     * {@code containsKey(key)} 成立时返回 {@code System.getProperty(key, defaultValue)}。
+     *
      * Return property of VM. If not exist, the default value is returned.
      *
      * @param key
@@ -81,6 +91,9 @@ public class SystemPropertyConfigUtils {
     }
 
     /**
+     * 设置系统属性。
+     * {@code containsKey(key)} 成立时返回 {@code System.setProperty(key, value)}。
+     *
      * Set property of VM.
      *
      * @param key
@@ -97,6 +110,8 @@ public class SystemPropertyConfigUtils {
     }
 
     /**
+     * 清除系统属性。{@code containsKey(key)} 成立时返回 {@code System.clearProperty(key)}。
+     *
      * Clear property of VM.
      *
      * @param key
@@ -112,6 +127,8 @@ public class SystemPropertyConfigUtils {
     }
 
     /**
+     * 检查是否包含键。判定条件为 {@code systemProperties.contains(key)}。
+     *
      * Check whether the key is valid.
      *
      * @param key

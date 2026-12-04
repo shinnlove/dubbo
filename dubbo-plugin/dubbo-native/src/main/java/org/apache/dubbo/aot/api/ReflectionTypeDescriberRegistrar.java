@@ -20,7 +20,13 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.List;
 
+/**
+ * 预编译元数据的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface ReflectionTypeDescriberRegistrar {
+    /**
+     * 实现 {@code getTypeDescribers} 时返回 {@code List<TypeDescriber>} 类型的结果。
+     */
     List<TypeDescriber> getTypeDescribers();
 }

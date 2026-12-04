@@ -26,13 +26,27 @@ import org.apache.dubbo.rpc.PathResolver;
 
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code tri} 登记到 {@link org.apache.dubbo.rpc.PathResolver}。
+ * 所在模块负责Triple 协议调用。
+ */
 public class TriplePathResolver implements PathResolver {
 
+    /** 记录 TriplePathResolver 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(TriplePathResolver.class);
 
+    /** 映射的索引，映射类型为 {@code Map<String, Invoker<?>>}。 */
     private final Map<String, Invoker<?>> mapping = CollectionUtils.newConcurrentHashMap();
+
+    /** {@code nativeStubs}的索引，映射类型为 {@code Map<String, Boolean>}。 */
     private final Map<String, Boolean> nativeStubs = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * 内部调用 {@link #register0}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.PathResolver#register
+     */
     @Override
     public void register(Invoker<?> invoker) {
         URL url = invoker.getUrl();
@@ -54,6 +68,14 @@ public class TriplePathResolver implements PathResolver {
         }
     }
 
+    /**
+     * 其中注册回退的步骤交给 {@link #registerFallback}。
+     *
+     * @param path 路径
+     * @param fallbackPath 回退路径
+     * @param invoker 调用器
+     * @param url 本次操作使用的 URL
+     */
     private void register0(String path, String fallbackPath, Invoker<?> invoker, URL url) {
         // register default mapping
         Invoker<?> previous = mapping.put(path, invoker);
@@ -83,6 +105,13 @@ public class TriplePathResolver implements PathResolver {
         }
     }
 
+    /**
+     * 注册回退。通过 {@code mapping} 保留先前已登记的值。
+     *
+     * @param fallbackPath 回退路径
+     * @param invoker 调用器
+     * @param url 本次操作使用的 URL
+     */
     private void registerFallback(String fallbackPath, Invoker<?> invoker, URL url) {
         if (TripleProtocol.RESOLVE_FALLBACK_TO_DEFAULT) {
             Invoker<?> previous = mapping.putIfAbsent(fallbackPath, invoker);
@@ -102,6 +131,12 @@ public class TriplePathResolver implements PathResolver {
         }
     }
 
+    /**
+     * 通过 {@code mapping} 移除相应条目。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.PathResolver#unregister
+     */
     @Override
     public void unregister(Invoker<?> invoker) {
         URL url = invoker.getUrl();
@@ -115,16 +150,38 @@ public class TriplePathResolver implements PathResolver {
         mapping.remove(fallbackPath, invoker);
     }
 
+    /**
+     * 结果取自 {@code mapping.put(path, invoker)}。
+     *
+     * @param path 路径
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.PathResolver#add
+     */
     @Override
     public Invoker<?> add(String path, Invoker<?> invoker) {
         return mapping.put(path, invoker);
     }
 
+    /**
+     * 结果取自 {@code mapping.putIfAbsent(path, invoker)}。
+     *
+     * @param path 路径
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.PathResolver#addIfAbsent
+     */
     @Override
     public Invoker<?> addIfAbsent(String path, Invoker<?> invoker) {
         return mapping.putIfAbsent(path, invoker);
     }
 
+    /**
+     * 相关处理委托给 {@code URL.buildKey}。
+     *
+     * @param path 路径
+     * @param group 分组
+     * @param version 版本
+     * @see org.apache.dubbo.rpc.PathResolver#resolve
+     */
     @Override
     public Invoker<?> resolve(String path, String group, String version) {
         Invoker<?> invoker = mapping.get(URL.buildKey(path, group, version));
@@ -137,20 +194,43 @@ public class TriplePathResolver implements PathResolver {
         return invoker;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code nativeStubs.containsKey(path)}。
+     *
+     * @param path 路径
+     * @return 条件是否成立
+     */
     public boolean hasNativeStub(String path) {
         return nativeStubs.containsKey(path);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code nativeStubs.put(path, Boolean.TRUE)}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.rpc.PathResolver#addNativeStub
+     */
     @Override
     public void addNativeStub(String path) {
         nativeStubs.put(path, Boolean.TRUE);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code mapping.remove(path)}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.rpc.PathResolver#remove
+     */
     @Override
     public void remove(String path) {
         mapping.remove(path);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code mapping.clear()}。
+     *
+     * @see org.apache.dubbo.rpc.PathResolver#destroy
+     */
     @Override
     public void destroy() {
         mapping.clear();

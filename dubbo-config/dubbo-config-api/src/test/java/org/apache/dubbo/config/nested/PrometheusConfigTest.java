@@ -21,8 +21,16 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.config.nested.PrometheusConfig} 的测试。
+ * 可从 {@code testExporter} 查看测试输入和断言。
+ */
 class PrometheusConfigTest {
 
+    /**
+     * 本用例执行 {@code prometheusConfig.getExporter}。
+     * 同时涉及 {@code exporter.setEnabled}。
+     */
     @Test
     void testExporter() {
         PrometheusConfig prometheusConfig = new PrometheusConfig();
@@ -38,6 +46,10 @@ class PrometheusConfigTest {
         assertThat(prometheusConfig.getExporter().getHttpServiceDiscoveryUrl(), equalTo("localhost:8080"));
     }
 
+    /**
+     * 本用例执行 {@code prometheusConfig.getPushgateway}。
+     * 同时涉及 {@code pushgateway.setEnabled}。
+     */
     @Test
     void testPushgateway() {
         PrometheusConfig prometheusConfig = new PrometheusConfig();

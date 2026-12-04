@@ -26,9 +26,22 @@ import org.apache.dubbo.rpc.protocol.tri.transport.TripleWriteQueue;
 
 import java.util.concurrent.Executor;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code http2} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.stream.ClientStreamFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class Http2ClientStreamFactory implements ClientStreamFactory {
 
+    /**
+     * 新建并返回 {@code Http2TripleClientStream}。
+     *
+     * @param client 客户端
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.ClientStreamFactory#createClientStream
+     */
     @Override
     public ClientStream createClientStream(
             AbstractConnectionClient client,

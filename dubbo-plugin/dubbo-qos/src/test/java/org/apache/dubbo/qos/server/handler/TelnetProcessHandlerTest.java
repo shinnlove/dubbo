@@ -34,7 +34,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.qos.server.handler.TelnetProcessHandler} 的测试。
+ * 可从 {@code testPrompt} 查看测试输入和断言。
+ */
 class TelnetProcessHandlerTest {
+    /**
+     * 本用例执行 {@code handler.channelRead0}。
+     * 同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testPrompt() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -47,6 +55,10 @@ class TelnetProcessHandlerTest {
         verify(context).writeAndFlush(QosProcessHandler.PROMPT);
     }
 
+    /**
+     * 本用例执行 {@code handler.channelRead0}。
+     * 同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testBye() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -58,6 +70,10 @@ class TelnetProcessHandlerTest {
         verify(future).addListener(ChannelFutureListener.CLOSE);
     }
 
+    /**
+     * 本用例执行 {@code captor.getAllValues}。
+     * 同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testUnknownCommand() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -69,6 +85,9 @@ class TelnetProcessHandlerTest {
         assertThat(captor.getAllValues(), contains("unknown :no such command", "\r\ndubbo>"));
     }
 
+    /**
+     * 本用例执行 {@code captor.getValue}。同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testGreeting() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);

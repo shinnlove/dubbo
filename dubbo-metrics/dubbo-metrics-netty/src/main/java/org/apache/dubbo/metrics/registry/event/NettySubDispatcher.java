@@ -28,8 +28,17 @@ import java.util.Map;
 
 import static org.apache.dubbo.metrics.MetricsConstants.NETTY_METRICS_MAP;
 
+/**
+ * 服务注册与发现中的 {@code NettySubDispatcher}。
+ * 承接 {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的约定。
+ */
 public final class NettySubDispatcher extends SimpleMetricsEventMulticaster {
 
+    /**
+     * 使用采集器 创建 {@code NettySubDispatcher}。
+     *
+     * @param collector 采集器
+     */
     public NettySubDispatcher(NettyMetricsCollector collector) {
         super.addListener(new AbstractMetricsKeyListener(null) {
             @Override

@@ -22,17 +22,38 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.protocol.tri.h12.grpc.GrpcUnaryServerChannelObserver;
 import org.apache.dubbo.rpc.protocol.tri.h3.Helper;
 
+/**
+ * Triple 协议调用中的 {@code GrpcHttp3UnaryServerChannelObserver}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.grpc.GrpcUnaryServerChannelObserver} 的约定。
+ * 主要处理入口为 {@code encodeHttpMetadata}。
+ */
 public class GrpcHttp3UnaryServerChannelObserver extends GrpcUnaryServerChannelObserver {
 
+    /**
+     * 将 {@code frameworkModel, h2StreamChannel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GrpcHttp3UnaryServerChannelObserver(FrameworkModel frameworkModel, H2StreamChannel h2StreamChannel) {
         super(frameworkModel, h2StreamChannel);
     }
 
+    /**
+     * 编码HTTP元数据。结果取自 {@code Helper.encodeHttpMetadata(endStream)}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerChannelObserver#encodeHttpMetadata
+     */
     @Override
     protected HttpMetadata encodeHttpMetadata(boolean endStream) {
         return Helper.encodeHttpMetadata(endStream);
     }
 
+    /**
+     * 结果取自 {@code Helper.encodeTrailers()}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.http2.Http2ServerStreamObserver#encodeTrailers
+     */
     @Override
     protected HttpMetadata encodeTrailers(Throwable throwable) {
         return Helper.encodeTrailers();

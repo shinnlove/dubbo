@@ -33,11 +33,22 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
+/**
+ * {@code NettyChannel} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 class NettyChannelTest {
+    /** 测试替身，用于控制 {@code Channel} 的返回行为或验证调用。 */
     private Channel channel = Mockito.mock(Channel.class);
+
+    /** 测试场景使用的端点及参数。 */
     private URL url = new ServiceConfigURL("dubbo", "127.0.0.1", 8080);
+
+    /** 测试替身，用于控制 {@code ChannelHandler} 的返回行为或验证调用。 */
     private ChannelHandler channelHandler = Mockito.mock(ChannelHandler.class);
 
+    /**
+     * 验证 {@code nettyChannel.isActive()} 为真。
+     */
     @Test
     void test() throws Exception {
         Channel channel = Mockito.mock(Channel.class);
@@ -65,6 +76,9 @@ class NettyChannelTest {
         Assertions.assertTrue(nettyChannel.isActive());
     }
 
+    /**
+     * 核对 {@code remoteAddress} 的结果，预期为 {@code nettyChannel.getRemoteAddress()}。
+     */
     @Test
     void testAddress() {
         NettyChannel nettyChannel = NettyChannel.getOrAddChannel(channel, url, channelHandler);
@@ -76,6 +90,9 @@ class NettyChannelTest {
         Assertions.assertEquals(nettyChannel.getRemoteAddress(), remoteAddress);
     }
 
+    /**
+     * 验证该场景会抛出 {@code RemotingException.class} 对应的异常。
+     */
     @Test
     void testSend() throws Exception {
         Mockito.when(channel.eventLoop()).thenReturn(Mockito.mock(EventLoop.class));
@@ -120,6 +137,9 @@ class NettyChannelTest {
         Mockito.verify(channelPromise, Mockito.times(1)).addListener(listenerArgumentCaptor.capture());
     }
 
+    /**
+     * 验证 {@code nettyChannel.hasAttribute("k1")} 为假。
+     */
     @Test
     void testAttribute() {
         NettyChannel nettyChannel = NettyChannel.getOrAddChannel(channel, url, channelHandler);
@@ -130,6 +150,9 @@ class NettyChannelTest {
         Assertions.assertFalse(nettyChannel.hasAttribute("k1"));
     }
 
+    /**
+     * 验证{@code nettyChannel2} 与 {@code nettyChannel} 取值不同。
+     */
     @Test
     void testEquals() {
         Channel channel2 = Mockito.mock(Channel.class);

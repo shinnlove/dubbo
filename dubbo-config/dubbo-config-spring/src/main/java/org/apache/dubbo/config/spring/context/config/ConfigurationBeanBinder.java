@@ -23,12 +23,16 @@ import java.util.Map;
 import org.springframework.core.env.Environment;
 
 /**
+ * Spring 容器中的服务配置的接口。调用方可通过 {@code bind} 使用这一契约。
+ *
  * The binder for the configuration bean
  *
  */
 public interface ConfigurationBeanBinder {
 
     /**
+     * 实现 {@code bind} 时以配置属性集合、{@code ignoreUnknownFields}为输入。
+     *
      * Bind the properties in the {@link Environment} to Configuration bean under specified prefix.
      *
      * @param configurationProperties The configuration properties

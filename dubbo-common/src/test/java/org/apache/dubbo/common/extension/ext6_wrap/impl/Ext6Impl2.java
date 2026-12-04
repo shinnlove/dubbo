@@ -19,7 +19,15 @@ package org.apache.dubbo.common.extension.ext6_wrap.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ext6_wrap.WrappedExt;
 
+/**
+ * 测试使用的 {@code Ext6Impl2}，以 {@link org.apache.dubbo.common.extension.ext6_wrap.WrappedExt} 作为协作契约。
+ */
 public class Ext6Impl2 implements WrappedExt {
+    /**
+     * 该实现固定返回 {@code "Ext6Impl2-echo"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return "Ext6Impl2-echo";
     }

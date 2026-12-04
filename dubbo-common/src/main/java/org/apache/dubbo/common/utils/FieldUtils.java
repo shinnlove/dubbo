@@ -21,6 +21,8 @@ import java.lang.reflect.Field;
 import static org.apache.dubbo.common.utils.ClassUtils.getAllInheritedTypes;
 
 /**
+ * 框架公共工具的接口。调用方可通过 {@code getDeclaredField} 使用这一契约。
+ *
  * The utilities class for Java Reflection {@link Field}
  *
  * @since 2.7.6
@@ -28,6 +30,8 @@ import static org.apache.dubbo.common.utils.ClassUtils.getAllInheritedTypes;
 public interface FieldUtils {
 
     /**
+     * 读取声明的字段。相关处理委托给 {@code declaredClass.getDeclaredFields}。
+     *
      * Like the {@link Class#getDeclaredField(String)} method without throwing any {@link Exception}
      *
      * @param declaredClass the declared class
@@ -49,6 +53,8 @@ public interface FieldUtils {
     }
 
     /**
+     * 查找字段。字段有值时返回 {@code field}。
+     *
      * Find the {@link Field} by the name in the specified class and its inherited types
      *
      * @param declaredClass the declared class
@@ -75,6 +81,8 @@ public interface FieldUtils {
     }
 
     /**
+     * 查找字段。结果取自 {@code findField(object.getClass(), fieldName)}。
+     *
      * Find the {@link Field} by the name in the specified class and its inherited types
      *
      * @param object    the object whose field should be modified
@@ -86,6 +94,8 @@ public interface FieldUtils {
     }
 
     /**
+     * 读取字段值。结果取自 {@code getFieldValue(object, findField(object, fieldName))}。
+     *
      * Get the value of the specified {@link Field}
      *
      * @param object    the object whose field should be modified
@@ -97,6 +107,8 @@ public interface FieldUtils {
     }
 
     /**
+     * 读取字段值。相关处理委托给 {@code field.setAccessible}。
+     *
      * Get the value of the specified {@link Field}
      *
      * @param object the object whose field should be modified
@@ -119,6 +131,9 @@ public interface FieldUtils {
     }
 
     /**
+     * 设置字段值。
+     * 结果取自 {@code setFieldValue(object, findField(object, fieldName), value)}。
+     *
      * Set the value for the specified {@link Field}
      *
      * @param object    the object whose field should be modified
@@ -131,6 +146,8 @@ public interface FieldUtils {
     }
 
     /**
+     * 设置字段值。相关处理委托给 {@code field.setAccessible}。
+     *
      * Set the value for the specified {@link Field}
      *
      * @param object the object whose field should be modified

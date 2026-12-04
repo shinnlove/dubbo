@@ -19,11 +19,17 @@ package org.apache.dubbo.validation.support.jvalidation.mock;
 import javax.validation.constraints.NotNull;
 
 public class ValidationParameter {
+    /** 测试使用的参数。 */
     @NotNull
     private String parameter;
 
     public ValidationParameter() {}
 
+    /**
+     * 构造时保存参数。
+     *
+     * @param parameter 参数
+     */
     public ValidationParameter(String parameter) {
         this.parameter = parameter;
     }

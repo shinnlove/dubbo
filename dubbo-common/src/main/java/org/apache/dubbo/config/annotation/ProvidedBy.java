@@ -24,6 +24,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 注解式服务配置使用的注解。可通过 {@code name} 指定相应的元数据。
+ *
  * Class-level annotation used for declaring Dubbo interface.
  * Example:
  * @ProvidedBy("dubbo-samples-xds-provider")
@@ -44,6 +46,8 @@ import java.lang.annotation.Target;
 public @interface ProvidedBy {
 
     /**
+     * 声明注解属性 {@code name}。缺省值为 {}。
+     *
      * Interface app name, default value is empty string
      */
     String[] name() default {};

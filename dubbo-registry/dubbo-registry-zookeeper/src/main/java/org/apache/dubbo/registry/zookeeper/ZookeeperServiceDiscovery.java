@@ -55,6 +55,8 @@ import static org.apache.dubbo.registry.zookeeper.util.CuratorFrameworkUtils.get
 import static org.apache.dubbo.rpc.RpcException.REGISTRY_EXCEPTION;
 
 /**
+ * 应用级 ZooKeeper 适配器。将 Dubbo 实例转换成 Curator 使用的实例结构，按应用名登记与监听。
+ *
  * Zookeeper {@link ServiceDiscovery} implementation based on
  * <a href="https://curator.apache.org/curator-x-discovery/index.html">Apache Curator X Discovery</a>
  * <p>
@@ -62,22 +64,34 @@ import static org.apache.dubbo.rpc.RpcException.REGISTRY_EXCEPTION;
  */
 public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
 
+    /** 记录 ZookeeperServiceDiscovery 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     public static final String DEFAULT_GROUP = "/services";
 
+    /** Curator框架。 */
     private final CuratorFramework curatorFramework;
 
+    /** 根节点路径。 */
     private final String rootPath;
 
+    /** 服务发现组件。 */
     private final org.apache.curator.x.discovery.ServiceDiscovery<ZookeeperInstance> serviceDiscovery;
 
     /**
+     * {@code watcherCaches}的索引，映射类型为 {@code ConcurrentHashMap<String, ZookeeperServiceDiscoveryChangeWatcher>}。
+     *
      * The Key is watched Zookeeper path, the value is an instance of {@link CuratorWatcher}
      */
     private final ConcurrentHashMap<String, ZookeeperServiceDiscoveryChangeWatcher> watcherCaches =
             new ConcurrentHashMap<>();
 
+    /**
+     * 使用应用作用域模型、注册中心URL 创建 {@code ZookeeperServiceDiscovery}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public ZookeeperServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         super(applicationModel, registryURL);
         try {
@@ -90,6 +104,11 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 执行期间关闭 {@code serviceDiscovery}。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doDestroy
+     */
     @Override
     public void doDestroy() throws Exception {
         serviceDiscovery.close();
@@ -97,6 +116,12 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         watcherCaches.clear();
     }
 
+    /**
+     * 相关处理委托给 {@code serviceDiscovery.registerService}。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doRegister
+     */
     @Override
     public void doRegister(ServiceInstance serviceInstance) {
         try {
@@ -106,6 +131,12 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 内部调用 {@link #doInServiceRegistry}。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUnregister
+     */
     @Override
     public void doUnregister(ServiceInstance serviceInstance) throws RuntimeException {
         if (serviceInstance != null) {
@@ -113,6 +144,11 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code serviceDiscovery.updateService}。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUpdate
+     */
     @Override
     protected void doUpdate(ServiceInstance oldServiceInstance, ServiceInstance newServiceInstance)
             throws RuntimeException {
@@ -141,16 +177,38 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 读取服务集合。
+     * 结果取自 {@code doInServiceDiscovery(s -> new LinkedHashSet<>(s.queryForNames()))}。
+     *
+     * @return 服务集合
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getServices
+     */
     @Override
     public Set<String> getServices() {
         return doInServiceDiscovery(s -> new LinkedHashSet<>(s.queryForNames()));
     }
 
+    /**
+     * 读取实例集合。
+     * 结果取自 {@code doInServiceDiscovery(s -> build(registryURL, s.queryForInstances(serviceName)))}。
+     *
+     * @param serviceName 服务名
+     * @return 实例集合
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getInstances
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) throws NullPointerException {
         return doInServiceDiscovery(s -> build(registryURL, s.queryForInstances(serviceName)));
     }
 
+    /**
+     * 添加服务实例集合变化监听器。{@code !instanceListeners.add(listener)} 成立时直接结束处理。
+     *
+     * @param listener 监听器
+     * @throws IllegalArgumentException 输入不符合方法约定
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#addServiceInstancesChangedListener
+     */
     @Override
     public void addServiceInstancesChangedListener(ServiceInstancesChangedListener listener)
             throws NullPointerException, IllegalArgumentException {
@@ -161,6 +219,13 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         listener.getServiceNames().forEach(serviceName -> registerServiceWatcher(serviceName, listener));
     }
 
+    /**
+     * 移除服务实例集合变化监听器。{@code !instanceListeners.remove(listener)} 成立时直接结束处理。
+     *
+     * @param listener 监听器
+     * @throws IllegalArgumentException 输入不符合方法约定
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#removeServiceInstancesChangedListener
+     */
     @Override
     public void removeServiceInstancesChangedListener(ServiceInstancesChangedListener listener)
             throws IllegalArgumentException {
@@ -187,12 +252,25 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         });
     }
 
+    /**
+     * 判断可用状态条件是否成立。
+     * 判定条件为 {@code !isDestroy() && isConnected() && CollectionUtils.isNotEmpty(getServices())}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         // Fix the issue of timeout for all calls to the isAvailable method after the zookeeper is disconnected
         return !isDestroy() && isConnected() && CollectionUtils.isNotEmpty(getServices());
     }
 
+    /**
+     * 判断已连接条件是否成立。
+     * {@code curatorFramework == null || curatorFramework.getZookeeperClient() == null} 成立时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isConnected() {
         if (curatorFramework == null || curatorFramework.getZookeeperClient() == null) {
             return false;
@@ -200,14 +278,31 @@ public class ZookeeperServiceDiscovery extends AbstractServiceDiscovery {
         return curatorFramework.getZookeeperClient().isConnected();
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code ThrowableConsumer.execute(serviceDiscovery, s -> consumer.accept(s))}。
+     *
+     * @param consumer 消费者
+     */
     private void doInServiceRegistry(ThrowableConsumer<org.apache.curator.x.discovery.ServiceDiscovery> consumer) {
         ThrowableConsumer.execute(serviceDiscovery, s -> consumer.accept(s));
     }
 
+    /**
+     * 结果取自 {@code execute(serviceDiscovery, function)}。
+     *
+     * @param <R> 此方法使用的类型参数
+     */
     private <R> R doInServiceDiscovery(ThrowableFunction<org.apache.curator.x.discovery.ServiceDiscovery, R> function) {
         return execute(serviceDiscovery, function);
     }
 
+    /**
+     * 其中读取实例集合的步骤交给 {@link #getInstances}。
+     *
+     * @param serviceName 服务名
+     * @param listener 监听器
+     */
     protected void registerServiceWatcher(String serviceName, ServiceInstancesChangedListener listener) {
         CountDownLatch latch = new CountDownLatch(1);
 

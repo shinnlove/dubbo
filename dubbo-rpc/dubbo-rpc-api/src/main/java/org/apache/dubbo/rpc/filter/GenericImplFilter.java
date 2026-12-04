@@ -52,24 +52,42 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_REFLE
 import static org.apache.dubbo.rpc.Constants.GENERIC_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code genericimpl} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * GenericImplInvokerFilter
  */
 @Activate(group = CommonConstants.CONSUMER, value = GENERIC_KEY, order = 20000)
 public class GenericImplFilter implements Filter, Filter.Listener {
 
+    /** 记录 GenericImplFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(GenericImplFilter.class);
 
     private static final Class<?>[] GENERIC_PARAMETER_TYPES =
             new Class<?>[] {String.class, String[].class, Object[].class};
 
+    /** 字符串常量，取值为 {@code "GENERIC_IMPL"}。 */
     private static final String GENERIC_IMPL_MARKER = "GENERIC_IMPL";
 
+    /** 模块作用域模型。 */
     private final ModuleModel moduleModel;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public GenericImplFilter(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;
     }
 
+    /**
+     * 内部调用 {@link #isCallingGenericImpl}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         String generic = invoker.getUrl().getParameter(GENERIC_KEY);
@@ -144,6 +162,13 @@ public class GenericImplFilter implements Filter, Filter.Listener {
                 + " and your message type is " + actual);
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code appResponse.setValue}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         String generic = invoker.getUrl().getParameter(GENERIC_KEY);
@@ -242,15 +267,35 @@ public class GenericImplFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {}
 
+    /**
+     * 相关处理委托给 {@code ProtocolUtils.isGeneric}。
+     *
+     * @param generic 泛化调用标记
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private boolean isCallingGenericImpl(String generic, Invocation invocation) {
         return ProtocolUtils.isGeneric(generic)
                 && (!$INVOKE.equals(invocation.getMethodName()) && !$INVOKE_ASYNC.equals(invocation.getMethodName()))
                 && invocation instanceof RpcInvocation;
     }
 
+    /**
+     * 相关处理委托给 {@code invocation.getMethodName}。
+     *
+     * @param generic 泛化调用标记
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private boolean isMakingGenericCall(String generic, Invocation invocation) {
         return (invocation.getMethodName().equals($INVOKE)
                         || invocation.getMethodName().equals($INVOKE_ASYNC))

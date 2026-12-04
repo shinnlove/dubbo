@@ -16,7 +16,13 @@
  */
 package org.apache.dubbo.config;
 
+/**
+ * 测试使用的 {@code GreetingLocal2}，以 {@link org.apache.dubbo.config.Greeting} 作为协作契约。
+ */
 public class GreetingLocal2 implements Greeting {
+    /**
+     * 该实现固定返回 {@code "local"}。
+     */
     @Override
     public String hello() {
         return "local";

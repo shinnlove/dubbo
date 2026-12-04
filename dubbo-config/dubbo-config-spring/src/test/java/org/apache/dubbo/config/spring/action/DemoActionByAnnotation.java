@@ -25,9 +25,13 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 public class DemoActionByAnnotation {
 
+    /** 从测试用 Spring 容器注入的 {@code DemoService}。 */
     @Autowired
     private DemoService demoService;
 
+    /**
+     * 返回字段 {@code demoService}。
+     */
     public DemoService getDemoService() {
         return demoService;
     }

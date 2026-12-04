@@ -30,22 +30,42 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code help} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "help",
         summary = "help command",
         example = {"help", "help online"})
 public class Help implements BaseCommand {
 
+    /** 在 {@link #commandHelp} 中通过 {@code hasCommand} 访问的 {@code CommandHelper}。 */
     private final CommandHelper commandHelper;
 
+    /** 字符串常量，取值为 {@code "mainHelp"}。 */
     private static final String MAIN_HELP = "mainHelp";
 
+    /** {@code processedTable}的索引，映射类型为 {@code Map<String, String>}。 */
     private static final Map<String, String> processedTable = new WeakHashMap<>();
 
+    /**
+     * 使用框架作用域模型 创建 {@code Help}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Help(FrameworkModel frameworkModel) {
         this.commandHelper = new CommandHelper(frameworkModel);
     }
 
+    /**
+     * {@code ArrayUtils.isNotEmpty(args)} 成立时返回 {@code processedTable.computeIfAbsent(args[0], this::commandHelp)}。
+     * 相关处理委托给 {@code ArrayUtils.isNotEmpty}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (ArrayUtils.isNotEmpty(args)) {
@@ -55,6 +75,12 @@ public class Help implements BaseCommand {
         }
     }
 
+    /**
+     * {@code !commandHelper.hasCommand(commandName)} 成立时返回 {@code "no such command:" + commandName}。
+     * 内部调用 {@link #drawExample}。
+     *
+     * @param commandName 命令名称
+     */
     private String commandHelp(String commandName) {
 
         if (!commandHelper.hasCommand(commandName)) {
@@ -77,6 +103,9 @@ public class Help implements BaseCommand {
         return tTable.padding(1).rendering();
     }
 
+    /**
+     * 相关处理委托给 {@code cmd.example}。
+     */
     private String drawExample(Cmd cmd) {
         final StringBuilder drawExampleStringBuilder = new StringBuilder();
         for (String example : cmd.example()) {
@@ -87,6 +116,9 @@ public class Help implements BaseCommand {
 
     /*
      * output main help
+     */
+    /**
+     * 相关处理委托给 {@code tTable.addRow}。
      */
     private String mainHelp() {
 

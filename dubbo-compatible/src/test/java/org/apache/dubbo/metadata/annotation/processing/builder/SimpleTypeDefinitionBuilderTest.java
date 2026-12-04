@@ -33,47 +33,71 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.SimpleTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link SimpleTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class SimpleTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private SimpleTypeDefinitionBuilder builder;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement vField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement zField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement cField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement bField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement sField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement iField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement lField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement fField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement dField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement strField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement bdField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement biField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement dtField;
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private VariableElement invalidField;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(SimpleTypeModel.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(SimpleTypeModel.class);
     }
 
+    /**
+     * 相关处理委托给 {@code vField.asType}。
+     */
     @Override
     protected void beforeEach() {
         builder = new SimpleTypeDefinitionBuilder();
@@ -109,6 +133,9 @@ class SimpleTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
         assertEquals("int", invalidField.asType().toString());
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, invalidField.asType())} 为假。
+     */
     @Test
     void testAccept() {
         assertTrue(builder.accept(processingEnv, vField.asType()));

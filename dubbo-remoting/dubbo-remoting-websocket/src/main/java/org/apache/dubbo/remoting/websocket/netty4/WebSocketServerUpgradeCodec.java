@@ -26,23 +26,38 @@ import io.netty.handler.codec.http.FullHttpRequest;
 import io.netty.handler.codec.http.HttpHeaders;
 import io.netty.handler.codec.http.HttpServerUpgradeHandler;
 
+/**
+ * 远程通信中的编解码器。内部持有 {@code shouldRemoveChannelHandlers}。
+ */
 public class WebSocketServerUpgradeCodec implements HttpServerUpgradeHandler.UpgradeCodec {
 
     private final List<Class<? extends ChannelHandler>> shouldRemoveChannelHandlers;
 
     private final ChannelHandler[] channelHandlers;
 
+    /**
+     * 构造时保存{@code shouldRemoveChannelHandlers}、{@code channelHandlers}。
+     */
     public WebSocketServerUpgradeCodec(
             List<Class<? extends ChannelHandler>> shouldRemoveChannelHandlers, ChannelHandler... channelHandlers) {
         this.shouldRemoveChannelHandlers = shouldRemoveChannelHandlers;
         this.channelHandlers = channelHandlers;
     }
 
+    /**
+     * 结果取自 {@code Collections.emptyList()}。
+     */
     @Override
     public Collection<CharSequence> requiredUpgradeHeaders() {
         return Collections.emptyList();
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.pipeline}。
+     *
+     * @param ctx 当前上下文
+     * @return 条件是否成立
+     */
     @Override
     public boolean prepareUpgradeResponse(
             ChannelHandlerContext ctx, FullHttpRequest upgradeRequest, HttpHeaders upgradeHeaders) {
@@ -59,6 +74,11 @@ public class WebSocketServerUpgradeCodec implements HttpServerUpgradeHandler.Upg
         return false;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void upgradeTo(ChannelHandlerContext ctx, FullHttpRequest upgradeRequest) {}
 }

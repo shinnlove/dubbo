@@ -16,5 +16,8 @@
  */
 package com.alibaba.dubbo.common.serialize;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.common.serialize.ObjectInput}。
+ */
 @Deprecated
 public interface ObjectInput extends org.apache.dubbo.common.serialize.ObjectInput {}

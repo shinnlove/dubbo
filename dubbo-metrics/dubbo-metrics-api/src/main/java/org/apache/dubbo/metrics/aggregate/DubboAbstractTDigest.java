@@ -20,10 +20,17 @@ package org.apache.dubbo.metrics.aggregate;
 import com.tdunning.math.stats.Centroid;
 import com.tdunning.math.stats.TDigest;
 
+/**
+ * 运行指标采集中的 {@code DubboAbstractTDigest}。承接 {@code TDigest} 的约定。
+ */
 public abstract class DubboAbstractTDigest extends TDigest {
+    /** 由 {@link #recordAllData} 更新，{@link #isRecording} 读取。 */
     boolean recordAllData = false;
 
     /**
+     * {@code x1 <= x2} 成立时返回 {@code weightedAverageSorted(x1, w1, x2, w2)}。
+     * 内部调用 {@link #weightedAverageSorted}。
+     *
      * Same as {@link #weightedAverageSorted(double, double, double, double)} but flips
      * the order of the variables if <code>x2</code> is greater than
      * <code>x1</code>.
@@ -37,6 +44,8 @@ public abstract class DubboAbstractTDigest extends TDigest {
     }
 
     /**
+     * 返回路径中使用 {@code Math.max(x1, Math.min(x, x2))} 作为结果。
+     *
      * Compute the weighted average between <code>x1</code> with a weight of
      * <code>w1</code> and <code>x2</code> with a weight of <code>w2</code>.
      * This expects <code>x1</code> to be less than or equal to <code>x2</code>
@@ -50,9 +59,16 @@ public abstract class DubboAbstractTDigest extends TDigest {
         return Math.max(x1, Math.min(x, x2));
     }
 
+    /**
+     * 实现 {@code add} 时以{@code x}、{@code w}为输入。
+     *
+     * @param base 基础
+     */
     abstract void add(double x, int w, Centroid base);
 
     /**
+     * 将 {@code true} 保存到字段 {@code recordAllData}。返回当前对象以便连续配置。
+     *
      * Sets up so that all centroids will record all data assigned to them.  For testing only, really.
      */
     @Override
@@ -61,12 +77,19 @@ public abstract class DubboAbstractTDigest extends TDigest {
         return this;
     }
 
+    /**
+     * 返回字段 {@code recordAllData}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isRecording() {
         return recordAllData;
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code add(x, 1)}。
+     *
      * Adds a sample to a histogram.
      *
      * @param x The value to add.
@@ -76,6 +99,11 @@ public abstract class DubboAbstractTDigest extends TDigest {
         add(x, 1);
     }
 
+    /**
+     * 相关处理委托给 {@code other.centroids}。
+     *
+     * @param other 比较对象
+     */
     @Override
     public void add(TDigest other) {
         for (Centroid centroid : other.centroids()) {

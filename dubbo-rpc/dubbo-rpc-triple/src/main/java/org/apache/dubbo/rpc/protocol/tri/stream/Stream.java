@@ -27,6 +27,8 @@ import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.util.concurrent.Future;
 
 /**
+ * Triple 协议调用的接口。调用方可通过 {@code isReady} 使用这一契约。
+ *
  * Stream is a bi-directional channel that manipulates the data flow between peers. Inbound data
  * from remote peer is acquired by {@link Listener}. Outbound data to remote peer is sent directly
  * by {@link Stream}. Backpressure is supported by {@link #request(int)}.
@@ -34,11 +36,15 @@ import io.netty.util.concurrent.Future;
 public interface Stream {
 
     /**
+     * Triple 协议调用的接口。调用方可通过 {@code onMessage} 使用这一契约。
+     *
      * Register a {@link Listener} to receive inbound data from remote peer.
      */
     interface Listener {
 
         /**
+         * 处理消息。
+         *
          * Callback when receive message. Note this method may be called many times if is a
          * streaming .
          *
@@ -49,6 +55,8 @@ public interface Stream {
         void onMessage(InputStream message, int messageLength, boolean isReturnTriException);
 
         /**
+         * 实现 {@code onCancelByRemote} 时以状态为输入。
+         *
          * Callback when receive cancel signal.
          *
          * @param status the cancel status
@@ -57,6 +65,8 @@ public interface Stream {
     }
 
     /**
+     * 实现 {@code isReady} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns whether the stream is ready for writing.
      * If false, the caller should avoid calling sendMessage to prevent blocking or excessive buffering.
      *
@@ -65,6 +75,8 @@ public interface Stream {
     boolean isReady();
 
     /**
+     * 发送首部。
+     *
      * Send headers to remote peer.
      *
      * @param headers headers to send to remote peer
@@ -73,6 +85,8 @@ public interface Stream {
     Future<?> sendHeader(Http2Headers headers);
 
     /**
+     * 实现 {@code cancelByLocal} 时以状态为输入，返回 {@code Future<?>} 类型的结果。
+     *
      * Cancel by this peer.
      *
      * @param status cancel status to send to remote peer
@@ -81,6 +95,8 @@ public interface Stream {
     Future<?> cancelByLocal(TriRpcStatus status);
 
     /**
+     * 实现 {@code remoteAddress} 时返回 {@code SocketAddress} 类型的结果。
+     *
      * Get remote peer address.
      *
      * @return socket address of remote peer
@@ -88,6 +104,8 @@ public interface Stream {
     SocketAddress remoteAddress();
 
     /**
+     * 实现 {@code getSslSession} 时返回 {@code SSLSession} 类型的结果。
+     *
      * Get ssl session.
      *
      * @return ssl session
@@ -95,6 +113,8 @@ public interface Stream {
     SSLSession getSslSession();
 
     /**
+     * 实现 {@code request} 时以{@code n}为输入。
+     *
      * Request n message from remote peer.
      *
      * @param n number of message

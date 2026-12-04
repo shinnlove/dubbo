@@ -28,6 +28,9 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
+ * org.apache.dubbo.reactive.calls中的 {@code ReactorClientCalls}。
+ * 可从 {@code oneToOne} 查看具体处理。
+ *
  * A collection of methods to convert client-side Reactor calls to stream calls.
  */
 public final class ReactorClientCalls {
@@ -35,6 +38,8 @@ public final class ReactorClientCalls {
     private ReactorClientCalls() {}
 
     /**
+     * 相关处理委托给 {@code Mono.create}。
+     *
      * Implements a unary -> unary call as Mono -> Mono
      *
      * @param invoker invoker
@@ -70,6 +75,8 @@ public final class ReactorClientCalls {
     }
 
     /**
+     * 相关处理委托给 {@code monoRequest.flatMapMany}。
+     *
      * Implements a unary -> stream call as Mono -> Flux
      *
      * @param invoker invoker
@@ -91,6 +98,8 @@ public final class ReactorClientCalls {
     }
 
     /**
+     * 相关处理委托给 {@code requestFlux.subscribeWith}。
+     *
      * Implements a stream -> unary call as Flux -> Mono
      *
      * @param invoker invoker
@@ -114,6 +123,8 @@ public final class ReactorClientCalls {
     }
 
     /**
+     * 相关处理委托给 {@code requestFlux.subscribeWith}。
+     *
      * Implements a stream -> stream call as Flux -> Flux
      *
      * @param invoker invoker

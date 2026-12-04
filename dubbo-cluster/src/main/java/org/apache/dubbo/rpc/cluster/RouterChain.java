@@ -39,15 +39,30 @@ import java.util.stream.Collectors;
 import static org.apache.dubbo.rpc.cluster.Constants.ROUTER_KEY;
 
 /**
+ * 组织目录上的路由规则。目录更新会影响预计算的状态，调用时再结合消费者 URL 和 Invocation 选用相应路由链。
+ *
  * Router chain
  */
 public class RouterChain<T> {
+    /** 记录 RouterChain 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(RouterChain.class);
 
+    /** 主入口链。保存 {@link #getSingleChain} 返回的值。 */
     private volatile SingleRouterChain<T> mainChain;
+
+    /** 在 {@link #setInvokers} 中通过 {@code getLock} 访问的 {@code SingleRouterChain}。 */
     private volatile SingleRouterChain<T> backupChain;
+
+    /** 当前链。由 {@link #destroy} 更新，{@link #getSingleChain} 读取。 */
     private volatile SingleRouterChain<T> currentChain;
 
+    /**
+     * 构造链。内部调用 {@link #buildSingleChain}。
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static <T> RouterChain<T> buildChain(Class<T> interfaceClass, URL url) {
         SingleRouterChain<T> chain1 = buildSingleChain(interfaceClass, url);
@@ -55,6 +70,13 @@ public class RouterChain<T> {
         return new RouterChain<>(new SingleRouterChain[] {chain1, chain2});
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultModuleModel}。
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     */
     public static <T> SingleRouterChain<T> buildSingleChain(Class<T> interfaceClass, URL url) {
         ModuleModel moduleModel = url.getOrDefaultModuleModel();
 
@@ -80,6 +102,9 @@ public class RouterChain<T> {
         return new SingleRouterChain<>(routers, stateRouters, shouldFailFast, routerSnapshotSwitcher);
     }
 
+    /**
+     * 使用{@code chains} 创建 {@code RouterChain}。
+     */
     public RouterChain(SingleRouterChain<T>[] chains) {
         if (chains.length != 2) {
             throw new IllegalArgumentException("chains' size should be 2.");
@@ -89,14 +114,28 @@ public class RouterChain<T> {
         this.currentChain = this.mainChain;
     }
 
+    /** 由 {@link #getSingleChain} 查询的{@code AtomicReference<BitList<Invoker<T>>>}。 */
     private final AtomicReference<BitList<Invoker<T>>> notifyingInvokers = new AtomicReference<>();
 
+    /** 锁。保存 {@link #getLock} 返回的值。 */
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
+    /**
+     * 读取锁。
+     *
+     * @return 锁
+     */
     public ReadWriteLock getLock() {
         return lock;
     }
 
+    /**
+     * 相关处理委托给 {@code availableInvokers.getOriginList}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
+     */
     public SingleRouterChain<T> getSingleChain(URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
         // If current is in:
         // 1. `setInvokers` is in progress
@@ -114,7 +153,12 @@ public class RouterChain<T> {
     }
 
     /**
+     * 内部调用 {@link #getSingleChain}。
+     *
      * @deprecated use {@link RouterChain#getSingleChain(URL, BitList, Invocation)} and {@link SingleRouterChain#route(URL, BitList, Invocation)} instead
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
      */
     @Deprecated
     public List<Invoker<T>> route(URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
@@ -122,8 +166,12 @@ public class RouterChain<T> {
     }
 
     /**
+     * 设置候选调用器集合。相关处理委托给 {@code lock.writeLock}。
+     *
      * Notify router chain of the initial addresses from registry at the first time.
      * Notify whenever addresses in registry change.
+     *
+     * @param invokers 候选调用器集合
      */
     public synchronized void setInvokers(BitList<Invoker<T>> invokers, Runnable switchAction) {
         try {
@@ -209,6 +257,9 @@ public class RouterChain<T> {
         }
     }
 
+    /**
+     * 执行期间释放 {@code backupChain}。
+     */
     public synchronized void destroy() {
         // 1. destroy another
         backupChain.destroy();
@@ -222,23 +273,46 @@ public class RouterChain<T> {
         mainChain.destroy();
     }
 
+    /**
+     * 添加路由器集合。相关处理委托给 {@code mainChain.addRouters}。
+     *
+     * @param routers 路由器集合
+     */
     public void addRouters(List<Router> routers) {
         mainChain.addRouters(routers);
         backupChain.addRouters(routers);
     }
 
+    /**
+     * 读取当前链。
+     *
+     * @return 当前链
+     */
     public SingleRouterChain<T> getCurrentChain() {
         return currentChain;
     }
 
+    /**
+     * 读取路由器集合。结果取自 {@code currentChain.getRouters()}。
+     *
+     * @return 路由器集合
+     */
     public List<Router> getRouters() {
         return currentChain.getRouters();
     }
 
+    /**
+     * 结果取自 {@code currentChain.getHeadStateRouter()}。
+     */
     public StateRouter<T> getHeadStateRouter() {
         return currentChain.getHeadStateRouter();
     }
 
+    /**
+     * 读取状态路由器集合。结果取自 {@code currentChain.getStateRouters()}。
+     *
+     * @return 状态路由器集合
+     */
     @Deprecated
     public List<StateRouter<T>> getStateRouters() {
         return currentChain.getStateRouters();

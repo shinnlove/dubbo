@@ -26,8 +26,16 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.model.ScopeModel} 的测试。
+ * 可从 {@code testCreateOnDestroy} 查看测试输入和断言。
+ */
 class ScopeModelTest {
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code FrameworkModel.destroyAll}。
+     */
     @Test
     void testCreateOnDestroy() throws InterruptedException {
         FrameworkModel.destroyAll();

@@ -22,8 +22,15 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_VERSION;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.common.BaseServiceMetadata} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class BaseServiceMetadataTest {
 
+    /**
+     * 核对 {@code "null:null"} 的结果，预期为 {@code BaseServiceMetadata.revertDisplayServiceKey(null).getDisplayServiceKey()}。
+     */
     @Test
     void test() {
         BaseServiceMetadata baseServiceMetadata = new BaseServiceMetadata();

@@ -22,11 +22,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.SystemConfiguration} 的测试。
+ * 可从 {@code testGetSysProperty} 查看测试输入和断言。
+ *
  * The type System configuration test.
  */
 class SystemConfigurationTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private static SystemConfiguration sysConfig;
+
     private static final String MOCK_KEY = "mockKey";
     private static final String MOCK_STRING_VALUE = "mockValue";
     private static final Boolean MOCK_BOOL_VALUE = Boolean.FALSE;
@@ -39,6 +44,8 @@ class SystemConfigurationTest {
     private static final String NOT_EXIST_KEY = "NOTEXIST";
 
     /**
+     * 将 {@code new SystemConfiguration()} 保存到字段 {@code sysConfig}。
+     *
      * Init.
      */
     @BeforeEach
@@ -48,6 +55,8 @@ class SystemConfigurationTest {
     }
 
     /**
+     * 核对 {@code sysConfig.getProperty(MOCK_KEY, MOCK_STRING_VALUE)} 的结果，预期为 {@code MOCK_STRING_VALUE}。
+     *
      * Test get sys property.
      */
     @Test
@@ -64,6 +73,8 @@ class SystemConfigurationTest {
     }
 
     /**
+     * 核对 {@code sysConfig.convert(ConfigMock.class, MOCK_KEY, null)} 的结果，预期为 {@code ConfigMock.MockOne}。
+     *
      * Test convert.
      */
     @Test
@@ -100,6 +111,8 @@ class SystemConfigurationTest {
     }
 
     /**
+     * 供Dubbo 配置测试使用的 {@code ConfigMock}。
+     *
      * The enum Config mock.
      */
     enum ConfigMock {

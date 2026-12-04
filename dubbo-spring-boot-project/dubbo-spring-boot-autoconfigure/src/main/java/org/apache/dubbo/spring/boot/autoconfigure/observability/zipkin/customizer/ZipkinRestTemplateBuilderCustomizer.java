@@ -19,6 +19,8 @@ package org.apache.dubbo.spring.boot.autoconfigure.observability.zipkin.customiz
 import org.springframework.boot.web.client.RestTemplateBuilder;
 
 /**
+ * Spring Boot 集成的接口。调用方可通过 {@code customize} 使用这一契约。
+ *
  * Callback interface that can be implemented by beans wishing to customize the
  * {@link RestTemplateBuilder} used to send spans to Zipkin.
  *
@@ -28,6 +30,8 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 public interface ZipkinRestTemplateBuilderCustomizer {
 
     /**
+     * 实现 {@code customize} 时以{@code restTemplateBuilder}为输入，返回 {@code RestTemplateBuilder} 类型的结果。
+     *
      * Customize the rest template builder.
      *
      * @param restTemplateBuilder the {@code RestTemplateBuilder} to customize

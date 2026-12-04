@@ -44,6 +44,10 @@ import static org.apache.dubbo.common.constants.CommonConstants.COMMA_SPLIT_PATT
 import static org.apache.dubbo.common.constants.CommonConstants.DUBBO;
 
 /**
+ * Dubbo 配置中的 {@code ServiceConfigBase}。
+ * 承接 {@link org.apache.dubbo.config.AbstractServiceConfig} 的约定。
+ * 主要处理入口为 {@code convertProviderIdToProvider}。
+ *
  * Base configuration for service.
  *
  * @export
@@ -51,50 +55,77 @@ import static org.apache.dubbo.common.constants.CommonConstants.DUBBO;
 @SuppressWarnings({"rawtypes", "deprecation"})
 public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 3033787999037024738L;
 
     /**
+     * 服务接口类型。由 {@link #setInterface} 更新，{@link #getInterfaceClass} 读取。
+     *
      * The interface class of the exported service.
      */
     protected Class<?> interfaceClass;
 
     /**
+     * 业务实现的引用。由 {@link #setRef} 更新，{@link #getRef} 读取。
+     *
      * The reference to the interface implementation.
      */
     protected transient T ref;
 
     /**
+     * 路径。由 {@link #setPath} 更新，{@link #getPath} 读取。
+     *
      * The service name, which is used to uniquely identify the service.
      */
     protected String path;
 
     /**
+     * 提供者。由 {@link #setProvider} 更新，{@link #getProvider} 读取。
+     *
      * The provider configuration for this service.
      */
     protected ProviderConfig provider;
 
     /**
+     * 由 {@link #setProviderIds} 更新，{@link #getProviderIds} 读取。
+     *
      * A comma-separated list of provider IDs.
      */
     protected String providerIds;
 
     /**
+     * 泛化调用标记。保存 {@link #getGeneric} 返回的值。
+     *
      * Indicates whether the service is a GenericService.
      * If set, this means that the service is a generic service that can handle multiple types.
      */
     protected volatile String generic;
 
+    /**
+     * 初始化 {@code ServiceConfigBase}。
+     * 相关处理委托给 {@code serviceMetadata.addAttribute}。
+     */
     public ServiceConfigBase() {
         serviceMetadata = new ServiceMetadata();
         serviceMetadata.addAttribute("ORIGIN_CONFIG", this);
     }
 
+    /**
+     * 使用模块作用域模型 创建 {@code ServiceConfigBase}。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public ServiceConfigBase(ModuleModel moduleModel) {
         super(moduleModel);
         serviceMetadata = new ServiceMetadata();
         serviceMetadata.addAttribute("ORIGIN_CONFIG", this);
     }
 
+    /**
+     * 使用服务 创建 {@code ServiceConfigBase}。
+     *
+     * @param service 服务
+     */
     public ServiceConfigBase(Service service) {
         serviceMetadata = new ServiceMetadata();
         serviceMetadata.addAttribute("ORIGIN_CONFIG", this);
@@ -102,6 +133,12 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         setMethods(MethodConfig.constructMethodConfig(service.methods()));
     }
 
+    /**
+     * 使用模块作用域模型、服务 创建 {@code ServiceConfigBase}。
+     *
+     * @param moduleModel 模块作用域模型
+     * @param service 服务
+     */
     public ServiceConfigBase(ModuleModel moduleModel, Service service) {
         super(moduleModel);
         serviceMetadata = new ServiceMetadata();
@@ -110,12 +147,23 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         setMethods(MethodConfig.constructMethodConfig(service.methods()));
     }
 
+    /**
+     * 设置协议集合。其中检查接口的步骤交给 {@link #checkInterface}。
+     *
+     * @param protocols 协议集合
+     * @see org.apache.dubbo.config.AbstractServiceConfig#setProtocols
+     */
     @Override
     public void setProtocols(List<? extends ProtocolConfig> protocols) {
         super.setProtocols(protocols);
         checkInterface();
     }
 
+    /**
+     * 相关处理委托给 {@code this.provider.setScopeModel}。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#postProcessAfterScopeModelChanged
+     */
     @Override
     protected void postProcessAfterScopeModelChanged(ScopeModel oldScopeModel, ScopeModel newScopeModel) {
         super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);
@@ -124,27 +172,51 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         }
     }
 
+    /**
+     * 判断是否应导出。其中读取导出的步骤交给 {@link #getExport}。
+     *
+     * @return 条件是否成立
+     */
     public boolean shouldExport() {
         Boolean export = getExport();
         // default value is true
         return export == null || export;
     }
 
+    /**
+     * 读取导出。
+     * 判定条件为 {@code (export == null && provider != null) ? provider.getExport() : export}。
+     *
+     * @see org.apache.dubbo.config.AbstractServiceConfig#getExport
+     */
     @Override
     public Boolean getExport() {
         return (export == null && provider != null) ? provider.getExport() : export;
     }
 
+    /**
+     * 判断是否应延迟。其中读取延迟的步骤交给 {@link #getDelay}。
+     *
+     * @return 条件是否成立
+     */
     public boolean shouldDelay() {
         Integer delay = getDelay();
         return delay != null && delay > 0;
     }
 
+    /**
+     * 读取延迟。相关处理委托给 {@code provider.getDelay}。
+     *
+     * @see org.apache.dubbo.config.AbstractServiceConfig#getDelay
+     */
     @Override
     public Integer getDelay() {
         return (delay == null && provider != null) ? provider.getDelay() : delay;
     }
 
+    /**
+     * 检查业务实现的引用。业务实现的引用为空时抛出 {@code IllegalStateException}。
+     */
     protected void checkRef() {
         // reference should not be null, and is the implementation of the given interface
         if (ref == null) {
@@ -157,12 +229,23 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code clazz.getClassLoader}。
+     *
+     * @param clazz Java类型
+     */
     private String getClassDesc(Class clazz) {
         ClassLoader classLoader = clazz.getClassLoader();
         return clazz.getName() + "[classloader=" + classLoader.getClass().getName() + "@" + classLoader.hashCode()
                 + "]";
     }
 
+    /**
+     * 读取上下文路径。相关处理委托给 {@code protocolConfig.getContextpath}。
+     *
+     * @param protocolConfig 协议配置
+     * @return 上下文路径
+     */
     public Optional<String> getContextPath(ProtocolConfig protocolConfig) {
         String contextPath = protocolConfig.getContextpath();
         if (StringUtils.isEmpty(contextPath) && provider != null) {
@@ -171,10 +254,21 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         return Optional.ofNullable(contextPath);
     }
 
+    /**
+     * 读取服务类。结果取自 {@code ref.getClass()}。
+     *
+     * @param ref 业务实现的引用
+     * @return 服务类
+     */
     protected Class getServiceClass(T ref) {
         return ref.getClass();
     }
 
+    /**
+     * 内部调用 {@link #convertProviderIdToProvider}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#preProcessRefresh
+     */
     @Override
     protected void preProcessRefresh() {
         super.preProcessRefresh();
@@ -188,12 +282,24 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         refreshWithPrefixes(super.getPrefixes(), ConfigMode.OVERRIDE_IF_ABSENT);
     }
 
+    /**
+     * 结果取自 {@code getMetaData(null)}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#getMetaData()
+     */
     @Override
     @Transient
     public Map<String, String> getMetaData() {
         return getMetaData(null);
     }
 
+    /**
+     * {@code isRefreshed() && provider == null} 成立时抛出 {@code IllegalStateException}。
+     * 其中读取提供者的步骤交给 {@link #getProvider}。
+     *
+     * @param prefix 前缀
+     * @see org.apache.dubbo.config.AbstractConfig#getMetaData(String)
+     */
     @Override
     public Map<String, String> getMetaData(String prefix) {
         Map<String, String> metaData = new HashMap<>();
@@ -209,6 +315,9 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         return metaData;
     }
 
+    /**
+     * 检查协议。内部调用 {@link #notHasSelfProtocolProperty}。
+     */
     protected void checkProtocol() {
         if (provider != null && notHasSelfProtocolProperty()) {
             setProtocols(provider.getProtocols());
@@ -217,10 +326,19 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         convertProtocolIdsToProtocols();
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code CollectionUtils.isEmpty(protocols) && StringUtils.isEmpty(protocolIds)}。
+     *
+     * @return 条件是否成立
+     */
     private boolean notHasSelfProtocolProperty() {
         return CollectionUtils.isEmpty(protocols) && StringUtils.isEmpty(protocolIds);
     }
 
+    /**
+     * 内部调用 {@link #notHasSelfProtocolProperty}。
+     */
     protected void completeCompoundConfigs() {
         completeCompoundConfigs(provider);
         if (provider != null) {
@@ -242,6 +360,9 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         }
     }
 
+    /**
+     * 其中设置协议集合的步骤交给 {@link #setProtocols}。
+     */
     protected void convertProtocolIdsToProtocols() {
         if (StringUtils.isEmpty(protocolIds)) {
             if (CollectionUtils.isEmpty(protocols)) {
@@ -267,6 +388,11 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         }
     }
 
+    /**
+     * 读取服务接口类型。服务接口类型有值时返回 {@code interfaceClass}。
+     *
+     * @return 服务接口类型
+     */
     public Class<?> getInterfaceClass() {
         if (interfaceClass != null) {
             return interfaceClass;
@@ -286,13 +412,21 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
     }
 
     /**
+     * 设置服务接口类型。具体调用 {@code setInterface(interfaceClass)}。
+     *
      * @see #setInterface(Class)
      * @deprecated
+     * @param interfaceClass 服务接口类型
      */
     public void setInterfaceClass(Class<?> interfaceClass) {
         setInterface(interfaceClass);
     }
 
+    /**
+     * 设置接口。其中检查接口的步骤交给 {@link #checkInterface}。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public void setInterface(Class<?> interfaceClass) {
         this.interfaceClass = interfaceClass;
         checkInterface();
@@ -302,6 +436,12 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         }
     }
 
+    /**
+     * 检查接口。
+     * {@code interfaceClass == null || interfaceClass.isInterface()} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#checkInterface
+     */
     @Override
     public void checkInterface() {
         if (interfaceClass == null || interfaceClass.isInterface()) {
@@ -323,46 +463,92 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         throw new IllegalStateException("The interface class " + interfaceClass + " is not a interface!");
     }
 
+    /**
+     * 读取业务实现的引用。
+     *
+     * @return 业务实现的引用
+     */
     @Transient
     public T getRef() {
         return ref;
     }
 
+    /**
+     * 设置业务实现的引用。
+     *
+     * @param ref 业务实现的引用
+     */
     public void setRef(T ref) {
         this.ref = ref;
     }
 
+    /**
+     * 读取路径。
+     *
+     * @return 路径
+     */
     @Parameter(excluded = true)
     public String getPath() {
         return path;
     }
 
+    /**
+     * 设置路径。
+     *
+     * @param path 路径
+     */
     public void setPath(String path) {
         this.path = path;
     }
 
+    /**
+     * 读取提供者。
+     *
+     * @return 提供者
+     */
     public ProviderConfig getProvider() {
         return provider;
     }
 
+    /**
+     * 设置提供者。
+     *
+     * @param provider 提供者
+     */
     public void setProvider(ProviderConfig provider) {
         getModuleConfigManager().addProvider(provider);
         this.provider = provider;
     }
 
+    /**
+     * 返回字段 {@code providerIds}。
+     */
     @Parameter(excluded = true)
     public String getProviderIds() {
         return providerIds;
     }
 
+    /**
+     * 将 {@code providerIds} 保存到字段 {@code providerIds}。
+     */
     public void setProviderIds(String providerIds) {
         this.providerIds = providerIds;
     }
 
+    /**
+     * 读取泛化调用标记。
+     *
+     * @return 泛化调用标记
+     */
     public String getGeneric() {
         return generic;
     }
 
+    /**
+     * 设置泛化调用标记。{@code StringUtils.isEmpty(generic)} 成立时直接结束处理。
+     *
+     * @param generic 泛化调用标记
+     */
     public void setGeneric(String generic) {
         if (StringUtils.isEmpty(generic)) {
             return;
@@ -374,11 +560,21 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         }
     }
 
+    /**
+     * 读取服务元数据。
+     *
+     * @return 服务元数据
+     */
     @Transient
     public ServiceMetadata getServiceMetadata() {
         return serviceMetadata;
     }
 
+    /**
+     * 通过 {@code prefixes} 追加条目。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#getPrefixes
+     */
     @Override
     @Transient
     @Parameter(excluded = true, attribute = false)
@@ -389,16 +585,31 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         return prefixes;
     }
 
+    /**
+     * 读取唯一服务名称。其中读取分组的步骤交给 {@link #getGroup}。
+     *
+     * @return 唯一服务名称
+     */
     @Parameter(excluded = true, attribute = false)
     public String getUniqueServiceName() {
         return interfaceName != null ? URL.buildKey(interfaceName, getGroup(), getVersion()) : null;
     }
 
+    /**
+     * 读取分组。相关处理委托给 {@code provider.getGroup}。
+     *
+     * @see org.apache.dubbo.config.AbstractServiceConfig#getGroup
+     */
     @Override
     public String getGroup() {
         return StringUtils.isEmpty(this.group) ? (provider != null ? provider.getGroup() : this.group) : this.group;
     }
 
+    /**
+     * 读取版本。相关处理委托给 {@code provider.getVersion}。
+     *
+     * @see org.apache.dubbo.config.AbstractServiceConfig#getVersion
+     */
     @Override
     public String getVersion() {
         return StringUtils.isEmpty(this.version)
@@ -406,6 +617,11 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
                 : this.version;
     }
 
+    /**
+     * 相关处理委托给 {@code provider.getRegistries}。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#computeValidRegistryIds
+     */
     @Override
     protected void computeValidRegistryIds() {
         if (provider != null && notHasSelfRegistryProperty()) {
@@ -415,6 +631,11 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
         super.computeValidRegistryIds();
     }
 
+    /**
+     * 判断是否应导出异步。相关处理委托给 {@code provider.getExportAsync}。
+     *
+     * @return 布尔结果
+     */
     public Boolean shouldExportAsync() {
         Boolean shouldExportAsync = getExportAsync();
         if (shouldExportAsync == null) {
@@ -425,6 +646,8 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code export(RegisterTypeEnum.AUTO_REGISTER)}。
+     *
      * export service and auto start application instance
      */
     public final void export() {
@@ -433,11 +656,23 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
 
     public abstract void unexport();
 
+    /**
+     * 判断导出条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     public abstract boolean isExported();
 
+    /**
+     * 实现 {@code isUnexported} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     public abstract boolean isUnexported();
 
     /**
+     * 实现 {@code export} 时以注册时机为输入。
+     *
      * Export service to network
      *
      * @param registerType register type of current export action.
@@ -445,6 +680,8 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
     public abstract void export(RegisterTypeEnum registerType);
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code register(false)}。
+     *
      * Register delay published service to registry.
      */
     public final void register() {
@@ -452,6 +689,8 @@ public abstract class ServiceConfigBase<T> extends AbstractServiceConfig {
     }
 
     /**
+     * 实现 {@code register} 时以是否由模块部署器发起注册为输入。
+     *
      * Register delay published service to registry.
      *
      * @param byDeployer register by deployer or not.

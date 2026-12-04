@@ -45,7 +45,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsCircuitBreaking} 的测试。
+ * 可从 {@code actualUnaryCallsDropWithoutRetryAndOnlineLoweringDoesNotResetOutstandingCalls} 查看测试输入和断言。
+ */
 class XdsCircuitBreakingTest {
+    /**
+     * 本用例执行 {@code f.blue.calls.get}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void actualUnaryCallsDropWithoutRetryAndOnlineLoweringDoesNotResetOutstandingCalls() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -69,6 +76,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code directory.subscribe}。同时涉及 {@code f.directory.getUrl}。
+     */
     @Test
     void referencesShareTheSameCounterAndDestroyingOneDoesNotDestroyTheOther() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -101,6 +111,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。同时涉及 {@code f.remote.watch}。
+     */
     @Test
     void streamingInitialResultsDoNotReleaseTheLimitAndCompletionOrDestroyDoes() throws Exception {
         for (boolean destroy : new boolean[] {false, true}) {
@@ -141,6 +154,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code fetcher.fetch}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void nativePointToPointMetadataCallsUseTheSameAdmissionAsBusinessCalls() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -161,6 +177,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code after.getInProgress}。同时涉及 {@code f.blue.calls.get}。
+     */
     @Test
     void zeroAdmissionLimitIsCumulativeAndDoesNotCountAsDispatchedOrRetry() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -179,6 +198,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code completed.getErrors}。同时涉及 {@code f.remote.watch}。
+     */
     @Test
     void realStreamingCountsTerminalFailureAndCompletionRatherThanInitialResult() throws Exception {
         for (boolean error : new boolean[] {false, true}) {
@@ -221,6 +243,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.blue.calls.get}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void actualRetryAttemptsRecordTwoErrorsAndOneSuccess() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -237,6 +262,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.ads.clusters.get}。
+     */
     @Test
     void edsDropDoesNotDispatchOrRetryAndInvalidUpdateKeepsLastGoodPolicy() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -266,6 +294,9 @@ class XdsCircuitBreakingTest {
         }
     }
 
+    /**
+     * 内部调用 {@code policy}。
+     */
     private static void setDrop(Fixture f, int percentage, String category) throws Exception {
         String cluster = f.ads.clusters.get(0);
         ClusterLoadAssignment.Policy policy = policy(percentage, category);
@@ -280,6 +311,9 @@ class XdsCircuitBreakingTest {
                 .equals(policy));
     }
 
+    /**
+     * 相关处理委托给 {@code ClusterLoadAssignment.Policy.newBuilder}。
+     */
     private static ClusterLoadAssignment.Policy policy(int numerator, String category) {
         return ClusterLoadAssignment.Policy.newBuilder()
                 .addDropOverloads(ClusterLoadAssignment.Policy.DropOverload.newBuilder()
@@ -288,6 +322,9 @@ class XdsCircuitBreakingTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code stats.snapshot}。
+     */
     private static XdsLoadStats.Snapshot accounting(Fixture f, XdsLoadStats stats) {
         return stats.snapshot().stream()
                 .filter(value -> value.getCluster().equals(f.ads.clusters.get(0)))
@@ -295,6 +332,9 @@ class XdsCircuitBreakingTest {
                 .orElseThrow(AssertionError::new);
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.getStatus}。
+     */
     private static void dropped(CompletableFuture<String> call) {
         Throwable error = assertThrows(ExecutionException.class, () -> call.get(1, TimeUnit.SECONDS))
                 .getCause();
@@ -302,6 +342,9 @@ class XdsCircuitBreakingTest {
         assertEquals(TriRpcStatus.Code.UNAVAILABLE, TriRpcStatus.getStatus(error).code);
     }
 
+    /**
+     * 相关处理委托给 {@code f.directory.getAllInvokers}。
+     */
     private static XdsEndpoint endpoint(Fixture f) {
         return f.directory.getAllInvokers().stream()
                 .map(invoker -> NativeTlsAdapter.endpoint(invoker.getUrl()))
@@ -310,22 +353,37 @@ class XdsCircuitBreakingTest {
                 .orElseThrow(AssertionError::new);
     }
 
+    /**
+     * 结果取自 {@code XdsCircuitBreaker.active(fingerprint(f), policy(f))}。
+     */
     private static long active(Fixture f) {
         return XdsCircuitBreaker.active(fingerprint(f), policy(f));
     }
 
+    /**
+     * 结果取自 {@code XdsCircuitBreaker.dropped(fingerprint(f), policy(f))}。
+     */
     private static long drops(Fixture f) {
         return XdsCircuitBreaker.dropped(fingerprint(f), policy(f));
     }
 
+    /**
+     * 返回路径中使用 {@code f.workloadFingerprint} 作为结果。
+     */
     private static String fingerprint(Fixture f) {
         return f.workloadFingerprint;
     }
 
+    /**
+     * 结果取自 {@code f.ads.clusterOverrides.get(f.ads.clusters.get(0))}。
+     */
     private static Cluster policy(Fixture f) {
         return f.ads.clusterOverrides.get(f.ads.clusters.get(0));
     }
 
+    /**
+     * 内部调用 {@link #endpoint}。
+     */
     private static void maximum(Fixture f, int maximum) throws Exception {
         XdsEndpoint endpoint = endpoint(f);
         f.ads.clusterOverrides.put(
@@ -342,6 +400,9 @@ class XdsCircuitBreakingTest {
                 == maximum);
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {

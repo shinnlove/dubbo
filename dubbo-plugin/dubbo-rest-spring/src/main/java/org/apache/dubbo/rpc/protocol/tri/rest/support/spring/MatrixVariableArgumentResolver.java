@@ -34,19 +34,39 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-matrix-variable} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.MatrixVariable")
 public class MatrixVariableArgumentResolver extends AbstractSpringArgumentResolver {
 
+    /**
+     * 结果取自 {@code Annotations.MatrixVariable.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.MatrixVariable.type();
     }
 
+    /**
+     * 读取参数类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#getParamType
+     */
     @Override
     protected ParamType getParamType(NamedValueMeta meta) {
         return ParamType.MatrixVariable;
     }
 
+    /**
+     * 相关处理委托给 {@code anno.getValue}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.support.spring.AbstractSpringArgumentResolver#createNamedValueMeta
+     */
     @Override
     protected NamedValueMeta createNamedValueMeta(ParameterMeta param, AnnotationMeta<Annotation> anno) {
         return new MatrixNamedValueMeta(
@@ -56,16 +76,36 @@ public class MatrixVariableArgumentResolver extends AbstractSpringArgumentResolv
                 Helper.defaultValue(anno, "pathVar"));
     }
 
+    /**
+     * 解析值。
+     * 结果取自 {@code CollectionUtils.first(doResolveCollectionValue(meta, request))}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return CollectionUtils.first(doResolveCollectionValue(meta, request));
     }
 
+    /**
+     * 解析集合值。结果取自 {@code doResolveCollectionValue(meta, request)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         return doResolveCollectionValue(meta, request);
     }
 
+    /**
+     * 解析集合值。{@code variableMap}为空时返回 {@code Collections.emptyList()}。
+     *
+     * @param request 请求
+     */
     private static List<String> doResolveCollectionValue(NamedValueMeta meta, HttpRequest request) {
         String name = meta.name();
         Map<String, String> variableMap = request.attribute(RestConstants.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
@@ -91,6 +131,13 @@ public class MatrixVariableArgumentResolver extends AbstractSpringArgumentResolv
         return result == null ? Collections.emptyList() : result;
     }
 
+    /**
+     * 解析映射表值。{@code variableMap}为空时返回 {@code Collections.emptyMap()}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Map<String, String> variableMap = request.attribute(RestConstants.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
@@ -122,10 +169,21 @@ public class MatrixVariableArgumentResolver extends AbstractSpringArgumentResolv
         return result == null ? Collections.emptyMap() : result;
     }
 
+    /**
+     * Spring 风格的 REST 接口适配中的 {@code MatrixNamedValueMeta}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.NamedValueMeta} 的约定。
+     */
     private static class MatrixNamedValueMeta extends NamedValueMeta {
 
         private final String pathVar;
 
+        /**
+         * 构造时保存{@code pathVar}。
+         *
+         * @param name 名称
+         * @param required 必填标志
+         * @param defaultValue 缺省值
+         */
         MatrixNamedValueMeta(String name, boolean required, String defaultValue, String pathVar) {
             super(name, required, defaultValue);
             this.pathVar = pathVar;

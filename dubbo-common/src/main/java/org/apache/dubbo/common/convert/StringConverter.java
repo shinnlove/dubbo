@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.convert;
 
 /**
+ * 配置值类型转换的接口。承接 {@link org.apache.dubbo.common.convert.Converter} 的约定。
+ *
  * A class to convert {@link String} to the target-typed value
  *
  * @see Converter

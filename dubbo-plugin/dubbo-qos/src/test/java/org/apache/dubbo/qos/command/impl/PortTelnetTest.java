@@ -41,15 +41,29 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.PortTelnet} 的测试。
+ * 可从 {@code testListClient} 查看测试输入和断言。
+ */
 class PortTelnetTest {
+    /** 记录 PortTelnetTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(PortTelnetTest.class);
+
+    /** 由 {@link #before} 更新的状态。 */
     private BaseCommand port;
 
+    /** 由 {@link #before} 更新的状态。 */
     private Invoker<DemoService> mockInvoker;
+
+    /** 由 {@link #before} 更新的状态。 */
     private CommandContext mockCommandContext;
 
+    /** 测试使用的可用状态端口。 */
     private static final int availablePort = NetUtils.getAvailablePort();
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @SuppressWarnings("unchecked")
     @BeforeEach
     public void before() {
@@ -66,6 +80,9 @@ class PortTelnetTest {
                 .export(mockInvoker);
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         FrameworkModel.destroyAll();
@@ -73,6 +90,8 @@ class PortTelnetTest {
     }
 
     /**
+     * 验证 {@code result.contains(String.valueOf(client2.getLocalAddress().getPort()))} 为真。
+     *
      * In NAT network scenario, server's channel.getRemoteAddress() possibly get the address of network gateway, or
      * the address converted by NAT. In this case, check port only.
      */
@@ -91,24 +110,36 @@ class PortTelnetTest {
         assertTrue(result.contains(String.valueOf(client2.getLocalAddress().getPort())));
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "dubbo://127.0.0.1:" + availablePort + ""}。
+     */
     @Test
     void testListDetail() throws RemotingException {
         String result = port.execute(mockCommandContext, new String[] {"-l"});
         assertEquals("dubbo://127.0.0.1:" + availablePort + "", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "" + availablePort + ""}。
+     */
     @Test
     void testListAllPort() throws RemotingException {
         String result = port.execute(mockCommandContext, new String[0]);
         assertEquals("" + availablePort + "", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Illegal port a, must be integer."}。
+     */
     @Test
     void testErrorMessage() throws RemotingException {
         String result = port.execute(mockCommandContext, new String[] {"a"});
         assertEquals("Illegal port a, must be integer.", result);
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "No such port 20880"}。
+     */
     @Test
     void testNoPort() throws RemotingException {
         String result = port.execute(mockCommandContext, new String[] {"-l", "20880"});

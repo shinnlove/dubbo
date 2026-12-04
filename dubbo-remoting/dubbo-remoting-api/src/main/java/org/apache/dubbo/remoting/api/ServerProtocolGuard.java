@@ -20,8 +20,18 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
-/** Validates a detected protocol before any service pipeline is installed on the connection. */
+/**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
+ * Validates a detected protocol before any service pipeline is installed on the connection.
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ServerProtocolGuard {
+    /**
+     * 实现 {@code check} 时以URL、结果为输入。
+     *
+     * @param url 本次操作使用的 URL
+     * @param result 结果
+     */
     void check(URL url, ProtocolDetector.Result result);
 }

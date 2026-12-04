@@ -36,7 +36,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsRouteTable} 的测试。
+ * 可从 {@code exactDomainWinsAndMissingRouteNeverFallsBackToAnotherVirtualHost} 查看测试输入和断言。
+ */
 class XdsRouteTableTest {
+    /**
+     * 核对 {@code table.match(headers("unrelated:80", "/svc/hello")).selectCluster()} 的结果，预期为 {@code "wildcard"}。
+     */
     @Test
     void exactDomainWinsAndMissingRouteNeverFallsBackToAnotherVirtualHost() {
         RouteConfiguration config = RouteConfiguration.newBuilder()
@@ -63,6 +70,9 @@ class XdsRouteTableTest {
                 "wildcard", table.match(headers("unrelated:80", "/svc/hello")).selectCluster());
     }
 
+    /**
+     * 核对 {@code table.match(headers).selectCluster()} 的结果，预期为 {@code "blue"}。
+     */
     @Test
     void routesInOrderByWirePathHeadersAndDefaultFraction() {
         RouteMatch.Builder onlyTenant = RouteMatch.newBuilder()
@@ -87,6 +97,9 @@ class XdsRouteTableTest {
         assertEquals("blue", table.match(headers).selectCluster());
     }
 
+    /**
+     * 验证 {@code blue >= 140 && blue <= 260} 为真。
+     */
     @Test
     void weightedClustersAreIndependentOfEndpointCountsAndZeroWeightIsNeverPicked() {
         WeightedCluster.Builder weights = WeightedCluster.newBuilder()
@@ -113,6 +126,9 @@ class XdsRouteTableTest {
         assertTrue(blue >= 140 && blue <= 260, "Observed blue requests: " + blue);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void invalidWeightsDuplicateDomainsAndUnsupportedConditionsAreRejected() {
         Route invalid = Route.newBuilder()
@@ -145,10 +161,21 @@ class XdsRouteTableTest {
                         .build()));
     }
 
+    /**
+     * 结果取自 {@code VirtualHost.newBuilder().addDomains(domain).addRoutes(route).build()}。
+     *
+     * @param route 路由
+     */
     private static VirtualHost host(String domain, Route route) {
         return VirtualHost.newBuilder().addDomains(domain).addRoutes(route).build();
     }
 
+    /**
+     * 相关处理委托给 {@code Route.newBuilder}。
+     *
+     * @param cluster 集群
+     * @param match 匹配
+     */
     private static Route route(String cluster, RouteMatch.Builder match) {
         return Route.newBuilder()
                 .setMatch(match)
@@ -156,6 +183,12 @@ class XdsRouteTableTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code WeightedCluster.ClusterWeight.newBuilder}。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private static WeightedCluster.ClusterWeight weight(String name, int value) {
         return WeightedCluster.ClusterWeight.newBuilder()
                 .setName(name)
@@ -163,6 +196,11 @@ class XdsRouteTableTest {
                 .build();
     }
 
+    /**
+     * 通过 {@code values} 记录键值映射。
+     *
+     * @param path 路径
+     */
     private static Map<String, String> headers(String authority, String path) {
         Map<String, String> values = new HashMap<>();
         values.put(":authority", authority);

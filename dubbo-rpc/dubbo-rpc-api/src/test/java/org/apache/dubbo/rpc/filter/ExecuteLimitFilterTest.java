@@ -37,10 +37,18 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.ExecuteLimitFilter} 的测试。
+ * 可从 {@code testNoExecuteLimitInvoke} 查看测试输入和断言。
+ */
 class ExecuteLimitFilterTest {
 
+    /** 测试中创建并持有的 {@code ExecuteLimitFilter} 实例。 */
     private ExecuteLimitFilter executeLimitFilter = new ExecuteLimitFilter();
 
+    /**
+     * 核对 {@code result.getValue()} 的结果，预期为 {@code "result"}。
+     */
     @Test
     void testNoExecuteLimitInvoke() {
         Invoker invoker = Mockito.mock(Invoker.class);
@@ -54,6 +62,9 @@ class ExecuteLimitFilterTest {
         Assertions.assertEquals("result", result.getValue());
     }
 
+    /**
+     * 核对 {@code result.getValue()} 的结果，预期为 {@code "result"}。
+     */
     @Test
     void testExecuteLimitInvoke() {
         Invoker invoker = Mockito.mock(Invoker.class);
@@ -68,6 +79,9 @@ class ExecuteLimitFilterTest {
         Assertions.assertEquals("result", result.getValue());
     }
 
+    /**
+     * 核对 {@code RpcStatus.getStatus(url, invocation.getMethodName()).getFailed()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testExecuteLimitInvokeWithException() {
         Invoker invoker = Mockito.mock(Invoker.class);
@@ -90,6 +104,9 @@ class ExecuteLimitFilterTest {
         RpcStatus.removeStatus(url, invocation.getMethodName());
     }
 
+    /**
+     * 核对 {@code failed.get()} 的结果，预期为 {@code totalExecute - maxExecute}。
+     */
     @Test
     void testMoreThanExecuteLimitInvoke() {
         int maxExecute = 10;

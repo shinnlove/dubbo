@@ -20,8 +20,16 @@ import com.alibaba.dubbo.cache.Cache;
 import com.alibaba.dubbo.cache.support.AbstractCacheFactory;
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * 测试使用的 {@code MyCacheFactory}，以 {@link com.alibaba.dubbo.cache.support.AbstractCacheFactory} 作为协作契约。
+ */
 public class MyCacheFactory extends AbstractCacheFactory {
 
+    /**
+     * 新建并返回 {@code MyCache}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     protected Cache createCache(URL url) {
         return new MyCache(url);

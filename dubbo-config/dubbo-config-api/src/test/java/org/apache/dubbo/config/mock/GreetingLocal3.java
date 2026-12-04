@@ -18,13 +18,22 @@ package org.apache.dubbo.config.mock;
 
 import org.apache.dubbo.config.api.Greeting;
 
+/**
+ * 测试使用的 {@code GreetingLocal3}，以 {@link org.apache.dubbo.config.api.Greeting} 作为协作契约。
+ */
 public class GreetingLocal3 implements Greeting {
     private Greeting greeting;
 
+    /**
+     * 构造时保存{@code greeting}。
+     */
     public GreetingLocal3(Greeting greeting) {
         this.greeting = greeting;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public String hello() {
         return null;

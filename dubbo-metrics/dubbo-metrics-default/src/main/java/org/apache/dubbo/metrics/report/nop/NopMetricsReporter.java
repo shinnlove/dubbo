@@ -20,18 +20,41 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.metrics.report.MetricsReporter;
 
 /**
+ * 运行指标采集中的报告器。
+ * 承接 {@link org.apache.dubbo.metrics.report.MetricsReporter} 的约定。
+ *
  * Metrics reporter without any operations.
  */
 public class NopMetricsReporter implements MetricsReporter {
 
+    /**
+     * 使用URL 创建 {@code NopMetricsReporter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public NopMetricsReporter(URL url) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsReporter#init
+     */
     @Override
     public void init() {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsReporter#resetIfSamplesChanged
+     */
     @Override
     public void resetIfSamplesChanged() {}
 
+    /**
+     * 读取响应。该实现固定返回 {@code null}。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsReporter#getResponse
+     */
     @Override
     public String getResponse() {
         return null;

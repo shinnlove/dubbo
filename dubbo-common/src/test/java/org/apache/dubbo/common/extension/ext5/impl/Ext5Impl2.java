@@ -19,7 +19,15 @@ package org.apache.dubbo.common.extension.ext5.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ext5.NoAdaptiveMethodExt;
 
+/**
+ * 测试使用的 {@code Ext5Impl2}，以 {@link org.apache.dubbo.common.extension.ext5.NoAdaptiveMethodExt} 作为协作契约。
+ */
 public class Ext5Impl2 implements NoAdaptiveMethodExt {
+    /**
+     * 该实现固定返回 {@code "Ext5Impl2-echo"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return "Ext5Impl2-echo";
     }

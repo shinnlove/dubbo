@@ -22,8 +22,17 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 
+/**
+ * 运行指标采集中的 {@code ObservationMeter}。可从 {@code addMeterRegistry} 查看具体处理。
+ */
 public class ObservationMeter {
 
+    /**
+     * 相关处理委托给 {@code MetricsGlobalRegistry.getCompositeRegistry}。
+     *
+     * @param registry 注册中心
+     * @param applicationModel 应用作用域模型
+     */
     public static void addMeterRegistry(ObservationRegistry registry, ApplicationModel applicationModel) {
         MeterRegistry meterRegistry = MetricsGlobalRegistry.getCompositeRegistry(applicationModel);
         registry.observationConfig()

@@ -19,17 +19,27 @@ package org.apache.dubbo.metrics.model.key;
 import org.apache.dubbo.common.lang.Nullable;
 
 /**
+ * 保存运行指标采集所需的{@code post}、{@code finish}、错误。
+ *
  *  The overall event set, including the event processing functions in three stages
  */
 public class CategoryOverall {
 
+    /** 保存 {@link #getPost} 返回的值。 */
     private final MetricsCat post;
+
+    /** 保存 {@link #getFinish} 返回的值。 */
     private MetricsCat finish;
+
+    /** 错误。保存 {@link #getError} 返回的值。 */
     private MetricsCat error;
 
     /**
+     * 使用{@code placeType}、{@code post}、{@code finish} 创建 {@code CategoryOverall}。
+     *
      * @param placeType When placeType is null, it means that placeType is obtained dynamically
      * @param post      Statistics of the number of events, as long as it occurs, it will take effect, so it cannot be null
+     * @param error 错误
      */
     public CategoryOverall(
             @Nullable MetricsPlaceValue placeType,
@@ -45,14 +55,25 @@ public class CategoryOverall {
         }
     }
 
+    /**
+     * 返回字段 {@code post}。
+     */
     public MetricsCat getPost() {
         return post;
     }
 
+    /**
+     * 返回字段 {@code finish}。
+     */
     public MetricsCat getFinish() {
         return finish;
     }
 
+    /**
+     * 读取错误。
+     *
+     * @return 错误
+     */
     public MetricsCat getError() {
         return error;
     }

@@ -34,12 +34,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code Backpressure} 的测试。
+ * 可从 {@code testSetOnReadyHandlerStoresLocally} 查看测试输入和断言。
+ *
  * Tests for backpressure implementation: isReady() and onReadyHandler.
  */
 @Timeout(10) // 10 seconds timeout for all tests to prevent hanging
 class BackpressureTest {
 
     /**
+     * 核对 {@code adapter.getOnReadyHandler()} 的结果，预期为 {@code handler}。
+     *
      * Test that ClientCallToObserverAdapter stores onReadyHandler locally.
      */
     @Test
@@ -57,6 +62,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code adapter.isReady()} 为假。
+     *
      * Test that isReady() delegates to ClientCall.isReady().
      */
     @Test
@@ -72,6 +79,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code handlerCalled.get()} 为真。
+     *
      * Test that ObserverToClientCallListenerAdapter.onReady() triggers the onReadyHandler.
      */
     @Test
@@ -94,6 +103,8 @@ class BackpressureTest {
     }
 
     /**
+     * 本用例执行 {@code listener.setRequestAdapter}。同时涉及 {@code listener.onReady}。
+     *
      * Test that onReady does nothing when no handler is set.
      */
     @Test
@@ -112,6 +123,8 @@ class BackpressureTest {
     }
 
     /**
+     * 核对 {@code triggerCount.get()} 的结果，预期为 {@code 3}。
+     *
      * Test that onReadyHandler can be triggered multiple times.
      */
     @Test
@@ -135,6 +148,8 @@ class BackpressureTest {
     }
 
     /**
+     * 本用例执行 {@code listener.onReady}。
+     *
      * Test ClientCall.Listener.onReady() default implementation.
      */
     @Test
@@ -160,6 +175,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code mockCall.isAutoRequest()} 为假。
+     *
      * Test disableAutoFlowControl delegates to ClientCall.setAutoRequest(false).
      */
     @Test
@@ -173,6 +190,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code mockCall.isAutoRequest()} 为假。
+     *
      * Test disableAutoRequestWithInitial delegates to ClientCall.setAutoRequestWithInitial().
      */
     @Test
@@ -186,6 +205,8 @@ class BackpressureTest {
     }
 
     /**
+     * 核对 {@code mockCall.getRequestedCount()} 的结果，预期为 {@code 10}。
+     *
      * Test request() delegates to ClientCall.request().
      */
     @Test
@@ -198,6 +219,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code listener.streamingResponse()} 为真。
+     *
      * Test that ObserverToClientCallListenerAdapter.streamingResponse() returns true.
      */
     @Test
@@ -208,6 +231,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code onNextCalled.get()} 为真。
+     *
      * Test onNext calls delegate.onNext().
      */
     @Test
@@ -236,6 +261,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code onCompletedCalled.get()} 为真。
+     *
      * Test onClose with OK status calls delegate.onCompleted().
      */
     @Test
@@ -261,6 +288,8 @@ class BackpressureTest {
     }
 
     /**
+     * 验证 {@code onErrorCalled.get()} 为真。
+     *
      * Test onClose with error status calls delegate.onError().
      */
     @Test
@@ -286,47 +315,96 @@ class BackpressureTest {
     }
 
     /**
+     * 测试使用的 {@code MockClientCall}，以 {@link org.apache.dubbo.rpc.protocol.tri.call.ClientCall} 作为协作契约。
+     *
      * Mock ClientCall for testing.
      */
     private static class MockClientCall implements ClientCall {
+        /** 由 {@link #setReady} 更新，{@link #isReady} 读取。 */
         private boolean ready = true;
+
+        /** 由 {@link #setAutoRequestWithInitial} 更新，{@link #isAutoRequest} 读取。 */
         private boolean autoRequest = true;
+
+        /** 由 {@link #setAutoRequestWithInitial} 更新，{@link #getInitialRequest} 读取。 */
         private int initialRequest = 0;
+
+        /** 由 {@link #request} 更新，{@link #getRequestedCount} 读取。 */
         private int requestedCount = 0;
 
+        /**
+         * 将 {@code ready} 保存到字段 {@code ready}。
+         */
         public void setReady(boolean ready) {
             this.ready = ready;
         }
 
+        /**
+         * 读取初始请求。
+         *
+         * @return 初始请求
+         */
         public int getInitialRequest() {
             return initialRequest;
         }
 
+        /**
+         * 返回字段 {@code requestedCount}。
+         */
         public int getRequestedCount() {
             return requestedCount;
         }
 
+        /**
+         * 返回字段 {@code ready}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isReady() {
             return ready;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void cancelByLocal(Throwable t) {}
 
+        /**
+         * 将 {@code messageNumber} 保存到字段 {@code requestedCount}。
+         *
+         * @param messageNumber 消息数值
+         */
         @Override
         public void request(int messageNumber) {
             this.requestedCount = messageNumber;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param message 消息
+         */
         @Override
         public void sendMessage(Object message) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param metadata 元数据
+         * @param responseListener 响应监听器
+         */
         @Override
         public void start(org.apache.dubbo.rpc.protocol.tri.RequestMetadata metadata, Listener responseListener) {
             // No-op for mock
         }
 
+        /**
+         * 返回字段 {@code autoRequest}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isAutoRequest() {
             return autoRequest;
@@ -338,28 +416,52 @@ class BackpressureTest {
             this.autoRequest = false;
         }
 
+        /**
+         * 将 {@code autoRequest} 保存到字段 {@code autoRequest}。
+         */
         @Override
         public void setAutoRequest(boolean autoRequest) {
             this.autoRequest = autoRequest;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void halfClose() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void setCompression(String compression) {}
     }
 
     /**
+     * 测试使用的 {@code MockStreamObserver}，以 {@link org.apache.dubbo.common.stream.StreamObserver} 作为协作契约。
+     *
      * Mock StreamObserver for testing.
      */
     private static class MockStreamObserver implements StreamObserver<Object> {
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param data 数据
+         */
         @Override
         public void onNext(Object data) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param throwable 异常对象
+         */
         @Override
         public void onError(Throwable throwable) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void onCompleted() {}
     }

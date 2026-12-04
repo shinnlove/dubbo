@@ -26,6 +26,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
+ * 对象序列化的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Serialization strategy interface that specifies a serializer. (SPI, Singleton, ThreadSafe)
  *
  * The default extension is hessian2 and the default serialization implementation of the dubbo protocol.
@@ -37,6 +39,8 @@ import java.io.OutputStream;
 public interface Serialization {
 
     /**
+     * 读取内容类型标识。
+     *
      * Get content type unique id, recommended that custom implementations use values different with
      * any value of {@link Constants} and don't greater than ExchangeCodec.SERIALIZATION_MASK (31)
      * because dubbo protocol use 5 bits to record serialization ID in header.
@@ -46,6 +50,8 @@ public interface Serialization {
     byte getContentTypeId();
 
     /**
+     * 读取内容类型。
+     *
      * Get content type
      *
      * @return content type
@@ -53,6 +59,8 @@ public interface Serialization {
     String getContentType();
 
     /**
+     * 实现 {@code serialize} 时以URL、输出为输入，返回 {@code ObjectOutput} 类型的结果。
+     *
      * Get a serialization implementation instance
      *
      * @param url URL address for the remote service
@@ -64,6 +72,8 @@ public interface Serialization {
     ObjectOutput serialize(URL url, OutputStream output) throws IOException;
 
     /**
+     * 实现 {@code deserialize} 时以URL、输入为输入，返回 {@code ObjectInput} 类型的结果。
+     *
      * Get a deserialization implementation instance
      *
      * @param url URL address for the remote service

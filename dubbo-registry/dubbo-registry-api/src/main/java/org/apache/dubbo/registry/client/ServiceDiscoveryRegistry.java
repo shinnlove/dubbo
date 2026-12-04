@@ -60,6 +60,8 @@ import static org.apache.dubbo.metadata.ServiceNameMapping.toStringKeys;
 import static org.apache.dubbo.registry.client.ServiceDiscoveryFactory.getExtension;
 
 /**
+ * 将接口订阅转换为一组提供者应用订阅。将提供者 URL 交给发现组件维护本地服务元数据。真正向注册中心写入应用实例还有独立入口。
+ *
  * TODO, this bridge implementation is not necessary now, protocol can interact with service discovery directly.
  * <p>
  * ServiceDiscoveryRegistry is a very special Registry implementation, which is used to bridge the old interface-level service discovery model
@@ -76,21 +78,34 @@ import static org.apache.dubbo.registry.client.ServiceDiscoveryFactory.getExtens
  */
 public class ServiceDiscoveryRegistry extends FailbackRegistry {
 
+    /** 记录 ServiceDiscoveryRegistry 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 服务发现组件。保存 {@code getServiceDiscovery} 返回的值。 */
     private final ServiceDiscovery serviceDiscovery;
 
+    /** 服务名称映射。 */
     private final AbstractServiceNameMapping serviceNameMapping;
 
     /* apps - listener */
+    /** 服务监听器集合的索引，映射类型为 {@code Map<String, ServiceInstancesChangedListener>}。 */
     private final Map<String, ServiceInstancesChangedListener> serviceListeners = new ConcurrentHashMap<>();
+
+    /** 映射监听器集合的索引，映射类型为 {@code ConcurrentHashMap<String, Set<MappingListener>>}。 */
     private final ConcurrentHashMap<String, Set<MappingListener>> mappingListeners = new ConcurrentHashMap<>();
     /* This lock has the same scope and lifecycle as its corresponding instance listener.
     It's used to make sure that only one interface mapping to the same app list can do subscribe or unsubscribe at the same moment.
     And the lock should be destroyed when listener destroying its corresponding instance listener.
     * */
+    /** {@code appSubscriptionLocks}的索引，映射类型为 {@code ConcurrentMap<String, Lock>}。 */
     private final ConcurrentMap<String, Lock> appSubscriptionLocks = new ConcurrentHashMap<>();
 
+    /**
+     * 使用注册中心URL、应用作用域模型 创建 {@code ServiceDiscoveryRegistry}。
+     *
+     * @param registryURL 注册中心URL
+     * @param applicationModel 应用作用域模型
+     */
     public ServiceDiscoveryRegistry(URL registryURL, ApplicationModel applicationModel) {
         super(registryURL);
         this.serviceDiscovery = createServiceDiscovery(registryURL);
@@ -100,6 +115,13 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
     }
 
     // Currently, for test purpose
+    /**
+     * 构造时保存服务发现组件。
+     *
+     * @param registryURL 注册中心URL
+     * @param serviceDiscovery 服务发现组件
+     * @param serviceNameMapping 服务名称映射
+     */
     protected ServiceDiscoveryRegistry(
             URL registryURL, ServiceDiscovery serviceDiscovery, ServiceNameMapping serviceNameMapping) {
         super(registryURL);
@@ -107,11 +129,18 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         this.serviceNameMapping = (AbstractServiceNameMapping) serviceNameMapping;
     }
 
+    /**
+     * 读取服务发现组件。
+     *
+     * @return 服务发现组件
+     */
     public ServiceDiscovery getServiceDiscovery() {
         return serviceDiscovery;
     }
 
     /**
+     * 创建服务发现组件。其中读取服务发现组件的步骤交给 {@code getServiceDiscovery}。
+     *
      * Create the {@link ServiceDiscovery} from the registry {@link URL}
      *
      * @param registryURL the {@link URL} to connect the registry
@@ -124,6 +153,8 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
     }
 
     /**
+     * 读取服务发现组件。相关处理委托给 {@code factory.getServiceDiscovery}。
+     *
      * Get the instance {@link ServiceDiscovery} from the registry {@link URL} using
      * {@link ServiceDiscoveryFactory} SPI
      *
@@ -135,6 +166,13 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         return factory.getServiceDiscovery(registryURL);
     }
 
+    /**
+     * 判断是否应注册。相关处理委托给 {@code providerURL.getSide}。
+     *
+     * @param providerURL 提供者URL
+     * @return 条件是否成立
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#shouldRegister
+     */
     @Override
     protected boolean shouldRegister(URL providerURL) {
 
@@ -155,10 +193,23 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         return should;
     }
 
+    /**
+     * 判断是否应订阅。判定条件为 {@code !shouldRegister(subscribedURL)}。
+     *
+     * @param subscribedURL 订阅URL
+     * @return 条件是否成立
+     */
     protected boolean shouldSubscribe(URL subscribedURL) {
         return !shouldRegister(subscribedURL);
     }
 
+    /**
+     * {@code !shouldRegister(url)} 成立时直接结束处理。
+     * 其中判断是否应注册的步骤交给 {@link #shouldRegister}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#register
+     */
     @Override
     public final void register(URL url) {
         if (!shouldRegister(url)) { // Should Not Register
@@ -167,10 +218,18 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         doRegister(url);
     }
 
+    /**
+     * 给 URL 补充注册中心集群标识，再交给服务发现组件登记该服务。
+     * {@link org.apache.dubbo.registry.client.AbstractServiceDiscovery} 的 URL 重载在本地元数据中增加接口。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doRegister
+     */
     @Override
     public void doRegister(URL url) {
         // fixme, add registry-cluster is not necessary anymore
         url = addRegistryClusterKey(url);
+        // 在标准发现实现中，这个带 URL 的重载更新本地 MetadataInfo。实例写入使用无参 register。
         serviceDiscovery.register(url);
         RegistryDiagnostics.record(
                 getUrl(),
@@ -181,6 +240,13 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
                 RpcDiagnostics.fields("remoteAccepted", false, "scope", "local-application-metadata"));
     }
 
+    /**
+     * {@code !shouldRegister(url)} 成立时直接结束处理。
+     * 其中判断是否应注册的步骤交给 {@link #shouldRegister}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#unregister
+     */
     @Override
     public final void unregister(URL url) {
         if (!shouldRegister(url)) {
@@ -189,6 +255,12 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         doUnregister(url);
     }
 
+    /**
+     * 其中添加注册中心集群键的步骤交给 {@link #addRegistryClusterKey}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnregister
+     */
     @Override
     public void doUnregister(URL url) {
         // fixme, add registry-cluster is not necessary anymore
@@ -196,6 +268,14 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         serviceDiscovery.unregister(url);
     }
 
+    /**
+     * {@code !shouldSubscribe(url)} 成立时直接结束处理。
+     * 其中判断是否应订阅的步骤交给 {@link #shouldSubscribe}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#subscribe
+     */
     @Override
     public final void subscribe(URL url, NotifyListener listener) {
         if (!shouldSubscribe(url)) { // Should Not Subscribe
@@ -204,12 +284,20 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         doSubscribe(url, listener);
     }
 
+    /**
+     * 先维护订阅信息，然后从配置或服务映射取得应用名集合，并按需要监听映射变更，最后按这些应用订阅实例。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doSubscribe
+     */
     @Override
     public void doSubscribe(URL url, NotifyListener listener) {
         url = addRegistryClusterKey(url);
 
         serviceDiscovery.subscribe(url, listener);
 
+        // 先看消费者是否已指定提供应用，再决定是否读取并订阅服务名映射。
         Set<String> mappingByUrl = ServiceNameMapping.getMappingByUrl(url);
         String mappingSource = mappingByUrl == null ? "mapping-listener" : "explicit-url";
 
@@ -280,6 +368,14 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         subscribeURLs(url, listener, mappingByUrl);
     }
 
+    /**
+     * {@code !shouldSubscribe(url)} 成立时直接结束处理。
+     * 其中判断是否应订阅的步骤交给 {@link #shouldSubscribe}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#unsubscribe
+     */
     @Override
     public final void unsubscribe(URL url, NotifyListener listener) {
         if (!shouldSubscribe(url)) { // Should Not Subscribe
@@ -289,6 +385,12 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         doUnsubscribe(url, listener);
     }
 
+    /**
+     * 添加注册中心集群键。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private URL addRegistryClusterKey(URL url) {
         String registryCluster = serviceDiscovery.getUrl().getParameter(REGISTRY_CLUSTER_KEY);
         if (registryCluster != null && url.getParameter(REGISTRY_CLUSTER_KEY) == null) {
@@ -297,6 +399,13 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         return url;
     }
 
+    /**
+     * 其中读取应用订阅的步骤交给 {@link #getAppSubscription}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnsubscribe
+     */
     @Override
     public void doUnsubscribe(URL url, NotifyListener listener) {
         // TODO: remove service name mapping listener
@@ -345,12 +454,23 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         throw new UnsupportedOperationException("");
     }
 
+    /**
+     * 判断可用状态条件是否成立。判定条件为 {@code serviceDiscovery.isAvailable()}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         // serviceDiscovery isAvailable has a default method, which can be used as a reference when implementing
         return serviceDiscovery.isAvailable();
     }
 
+    /**
+     * 相关处理委托给 {@code registryManager.removeDestroyedRegistry}。
+     *
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#destroy
+     */
     @Override
     public void destroy() {
         registryManager.removeDestroyedRegistry(this);
@@ -365,11 +485,24 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         mappingListeners.clear();
     }
 
+    /**
+     * 判断服务发现组件条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.registry.Registry#isServiceDiscovery
+     */
     @Override
     public boolean isServiceDiscovery() {
         return true;
     }
 
+    /**
+     * 为应用集合找到或创建实例变化监听器，处理初始实例快照与后续推送，再把目录监听器关联到具体接口。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @param serviceNames 应用服务名集合
+     */
     protected void subscribeURLs(URL url, NotifyListener listener, Set<String> serviceNames) {
         RegistryDiagnostics.record(
                 getUrl(),
@@ -439,6 +572,8 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
     }
 
     /**
+     * 相关处理委托给 {@code SERVICE_REGISTRY_TYPE.equalsIgnoreCase}。
+     *
      * Supports or not ?
      *
      * @param registryURL the {@link URL url} of registry
@@ -448,23 +583,51 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
         return SERVICE_REGISTRY_TYPE.equalsIgnoreCase(registryURL.getParameter(REGISTRY_TYPE_KEY));
     }
 
+    /**
+     * 读取服务监听器集合。
+     *
+     * @return 服务监听器集合
+     */
     public Map<String, ServiceInstancesChangedListener> getServiceListeners() {
         return serviceListeners;
     }
 
+    /**
+     * 应用级服务发现中的监听器。承接 {@link org.apache.dubbo.metadata.MappingListener} 的约定。
+     */
     private class DefaultMappingListener implements MappingListener {
+        /** 记录 DefaultMappingListener 的运行日志。 */
         private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(DefaultMappingListener.class);
+
         private final URL url;
+
+        /** 监听器。保存 {@link #getListener} 返回的值。 */
         private final NotifyListener listener;
+
         private volatile Set<String> oldApps;
+
+        /** 已停止。由 {@link #stop} 更新的状态。 */
         private volatile boolean stopped;
 
+        /**
+         * 构造时保存URL、{@code oldApps}、监听器。
+         *
+         * @param subscribedURL 订阅URL
+         * @param serviceNames 应用服务名集合
+         * @param listener 监听器
+         */
         public DefaultMappingListener(URL subscribedURL, Set<String> serviceNames, NotifyListener listener) {
             this.url = subscribedURL;
             this.oldApps = serviceNames;
             this.listener = listener;
         }
 
+        /**
+         * 处理事件。相关处理委托给 {@code serviceNameMapping.putCachedMapping}。
+         *
+         * @param event 事件
+         * @see org.apache.dubbo.metadata.MappingListener#onEvent
+         */
         @Override
         public synchronized void onEvent(MappingChangedEvent event) {
             logger.info("Received mapping notification from meta server, " + event);
@@ -529,6 +692,11 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
             }
         }
 
+        /**
+         * 读取监听器。
+         *
+         * @return 监听器
+         */
         protected NotifyListener getListener() {
             return listener;
         }
@@ -541,16 +709,32 @@ public class ServiceDiscoveryRegistry extends FailbackRegistry {
             }
         }
 
+        /**
+         * 将 {@code true} 保存到字段 {@code stopped}。
+         *
+         * @see org.apache.dubbo.metadata.MappingListener#stop
+         */
         @Override
         public void stop() {
             stopped = true;
         }
     }
 
+    /**
+     * 读取应用订阅。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param key 键
+     * @return 应用订阅
+     */
     public Lock getAppSubscription(String key) {
         return ConcurrentHashMapUtils.computeIfAbsent(appSubscriptionLocks, key, _k -> new ReentrantLock());
     }
 
+    /**
+     * 移除应用订阅锁。通过 {@code appSubscriptionLocks} 移除相应条目。
+     *
+     * @param key 键
+     */
     public void removeAppSubscriptionLock(String key) {
         Lock lock = appSubscriptionLocks.get(key);
         if (lock != null) {

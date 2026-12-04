@@ -28,10 +28,19 @@ import org.apache.curator.framework.CuratorFrameworkFactory;
 import org.apache.curator.retry.RetryNTimes;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.Processor} 的约定。
+ *
  * Create {@link Process} to reset zookeeper.
  */
 public class ResetZookeeperProcessor implements Processor {
 
+    /**
+     * 执行期间关闭 {@code client}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.Processor#process
+     */
     @Override
     public void process(Context context) throws DubboTestException {
         ZookeeperContext zookeeperContext = (ZookeeperContext) context;

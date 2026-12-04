@@ -39,8 +39,15 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.ExceptionFilter} 的测试。
+ * 可从 {@code testRpcException} 查看测试输入和断言。
+ */
 class ExceptionFilterTest {
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code RpcContext.getServiceContext}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testRpcException() {
@@ -75,6 +82,9 @@ class ExceptionFilterTest {
         RpcContext.removeContext();
     }
 
+    /**
+     * 核对 {@code newResult.getException()} 的结果，预期为 {@code appResponse.getException()}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testJavaException() {
@@ -95,6 +105,9 @@ class ExceptionFilterTest {
         Assertions.assertEquals(appResponse.getException(), newResult.getException());
     }
 
+    /**
+     * 核对 {@code newResult.getException()} 的结果，预期为 {@code appResponse.getException()}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testRuntimeException() {
@@ -115,6 +128,9 @@ class ExceptionFilterTest {
         Assertions.assertEquals(appResponse.getException(), newResult.getException());
     }
 
+    /**
+     * 核对 {@code RuntimeException.class} 的结果，预期为 {@code appResponse.getException().getClass()}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testConvertToRunTimeException() throws Exception {

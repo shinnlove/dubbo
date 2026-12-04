@@ -108,16 +108,29 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code InboundSecurity} 的测试。
+ * 可从 {@code metadataAndBusinessUseMutualTlsAndCurrentRbacOnExistingConnections} 查看测试输入和断言。
+ */
 class InboundSecurityTest {
     static final String PRINCIPAL = "spiffe://cluster.local/ns/test/sa/provider";
 
+    /** 测试使用的调用目录。 */
     @TempDir
     Path directory;
 
     public interface Business {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param name 名称
+         */
         String hello(String name);
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void metadataAndBusinessUseMutualTlsAndCurrentRbacOnExistingConnections() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -273,6 +286,9 @@ class InboundSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void explicitPlaintextStillGuardsHttp2RpcsAndRejectsHttp1Bypass() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -336,6 +352,9 @@ class InboundSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 核对 {@code XdsRuntimePool.activeRuntimeCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void invalidInitialLdsNeverDelegatesExportOrFallsBackToPlaintext() throws Exception {
@@ -365,6 +384,9 @@ class InboundSecurityTest {
         assertEquals(0, XdsRuntimePool.activeRuntimeCount());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void rejectsWrongListenerAddressAndUnsupportedRestrictionsBeforeAck() throws Exception {
         BootstrapInfo bootstrap = Bootstrapper.parse(bootstrapJson(directory, 1, "parse-test"));
@@ -377,6 +399,9 @@ class InboundSecurityTest {
         assertThrows(IllegalArgumentException.class, () -> InboundPolicy.parse(unknownFilter(valid), bootstrap));
     }
 
+    /**
+     * 相关处理委托给 {@code error.getMessage}。
+     */
     private static void assertPermissionDenied(Executable call) {
         RpcException error = assertThrows(RpcException.class, call);
         assertTrue(
@@ -385,6 +410,11 @@ class InboundSecurityTest {
                 error.getMessage());
     }
 
+    /**
+     * 内部调用 {@link #address}。
+     *
+     * @param port 端口
+     */
     static Listener listener(int port, RBAC... policies) {
         HttpConnectionManager.Builder hcm = HttpConnectionManager.newBuilder()
                 .setStatPrefix("grpc")
@@ -442,6 +472,9 @@ class InboundSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code RBAC.newBuilder}。
+     */
     static RBAC allow() {
         return RBAC.newBuilder()
                 .setAction(RBAC.Action.ALLOW)
@@ -457,6 +490,9 @@ class InboundSecurityTest {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #allow}。
+     */
     private static RBAC allowHttps() {
         Policy policy = allow().getPoliciesOrThrow("allowed-service-account").toBuilder()
                 .clearPermissions()
@@ -468,6 +504,9 @@ class InboundSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code RBAC.newBuilder}。
+     */
     static RBAC deny() {
         return RBAC.newBuilder()
                 .setAction(RBAC.Action.DENY)
@@ -480,6 +519,11 @@ class InboundSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code hcm.addHttpFilters}。
+     *
+     * @param listener 监听器
+     */
     private static Listener unknownFilter(Listener listener) throws Exception {
         FilterChain.Builder chain = listener.getFilterChains(0).toBuilder();
         HttpConnectionManager.Builder hcm =
@@ -496,6 +540,11 @@ class InboundSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code Address.newBuilder}。
+     *
+     * @param port 端口
+     */
     private static Address address(int port) {
         return Address.newBuilder()
                 .setSocketAddress(
@@ -503,11 +552,24 @@ class InboundSecurityTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param application 应用
+     * @param port 端口
+     * @param type 类型
+     * @return 本次操作得到的 URL
+     */
     private static URL url(ApplicationModel application, int port, Class<?> type) {
         return URL.valueOf("tri://127.0.0.1:" + port + "/" + type.getName() + "?timeout=2000&retries=0&check=false")
                 .setScopeModel(application.getInternalModule());
     }
 
+    /**
+     * 相关处理委托给 {@code url.setServiceModel}。
+     *
+     * @return 对应协议端点的导出句柄
+     */
     private static <T> Exporter<T> export(
             ApplicationModel application,
             Protocol protocol,
@@ -527,6 +589,9 @@ class InboundSecurityTest {
         return protocol.export(proxy.getInvoker(implementation, type, url.setServiceModel(provider)));
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     */
     private static <T> T reference(
             ApplicationModel application,
             Protocol protocol,
@@ -547,6 +612,13 @@ class InboundSecurityTest {
         return proxy.getProxy(invoker);
     }
 
+    /**
+     * 相关处理委托给 {@code url.putAttribute}。
+     *
+     * @param runtime 运行时
+     * @param url 本次操作使用的 URL
+     * @return 本次操作得到的 URL
+     */
     private static URL clientUrl(XdsRuntimePool.Lease runtime, URL url) {
         Snapshot snapshot = mock(Snapshot.class);
         Cluster selected = cluster(common(PRINCIPAL));
@@ -564,6 +636,12 @@ class InboundSecurityTest {
         return NativeTlsAdapter.decorate(url.putAttribute(XdsEndpoint.ATTRIBUTE, endpoint));
     }
 
+    /**
+     * 相关处理委托给 {@code directory.resolve}。
+     *
+     * @param directory 调用目录
+     * @param node 节点
+     */
     static String bootstrapJson(Path directory, int adsPort, String node) {
         return "{\"xds_servers\":[{\"server_uri\":\"127.0.0.1:" + adsPort
                 + "\",\"channel_creds\":[{\"type\":\"insecure\"}],\"server_features\":[\"xds_v3\"]}],"
@@ -576,12 +654,20 @@ class InboundSecurityTest {
                 + "\",\"refresh_interval\":\"0.1s\"}}}}";
     }
 
+    /**
+     * 相关处理委托给 {@code Files.write}。
+     *
+     * @param path 路径
+     */
     static void writeIdentity(Path path, Identity identity, Authority authority) throws Exception {
         Files.write(path.resolve("cert.pem"), pem(identity.certificate));
         Files.write(path.resolve("key.pem"), pem(identity.keys.getPrivate()));
         Files.write(path.resolve("root.pem"), pem(authority.certificate));
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < end) {
@@ -590,12 +676,26 @@ class InboundSecurityTest {
         assertTrue(condition.getAsBoolean(), "Timed out waiting for policy application");
     }
 
+    /**
+     * 测试使用的 {@code Ads}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class Ads implements AutoCloseable {
         final BlockingQueue<DiscoveryRequest> requests = new LinkedBlockingQueue<>();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger streams = new AtomicInteger();
+
+        /** 测试使用的服务端。 */
         final Server server;
+
+        /** 测试使用的响应。 */
         volatile StreamObserver<DiscoveryResponse> response;
 
+        /**
+         * 使用初始 创建 {@code Ads}。
+         *
+         * @param initial 初始
+         */
         Ads(Listener initial) throws Exception {
             server = NettyServerBuilder.forPort(0)
                     .addService(new AggregatedDiscoveryServiceGrpc.AggregatedDiscoveryServiceImplBase() {
@@ -631,6 +731,12 @@ class InboundSecurityTest {
                     .start();
         }
 
+        /**
+         * 相关处理委托给 {@code DiscoveryResponse.newBuilder}。
+         *
+         * @param version 版本
+         * @param listeners 监听器集合
+         */
         void send(String version, Message... listeners) {
             DiscoveryResponse.Builder result = DiscoveryResponse.newBuilder()
                     .setTypeUrl(XdsResourceType.LDS.getTypeUrl())
@@ -640,6 +746,9 @@ class InboundSecurityTest {
             response.onNext(result.build());
         }
 
+        /**
+         * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+         */
         DiscoveryRequest await(String nonce) throws Exception {
             long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
             while (System.nanoTime() < end) {
@@ -651,6 +760,10 @@ class InboundSecurityTest {
             throw new AssertionError("Timed out waiting for ACK/NACK");
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code server.shutdownNow().awaitTermination(5, TimeUnit.SECONDS)}。
+         */
         @Override
         public void close() throws Exception {
             server.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);

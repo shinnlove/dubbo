@@ -21,16 +21,25 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
+ * 保存运行指标采集所需的{@code slidingWindow}。
+ *
  * Wrapper around Counter like Long and Integer.
  */
 public class TimeWindowCounter {
 
+    /** 在 {@link #get} 中通过 {@code values} 访问的 {@code LongAdderSlidingWindow}。 */
     private final LongAdderSlidingWindow slidingWindow;
 
+    /**
+     * 使用{@code bucketNum}、{@code timeWindowSeconds} 创建 {@code TimeWindowCounter}。
+     */
     public TimeWindowCounter(int bucketNum, long timeWindowSeconds) {
         this.slidingWindow = new LongAdderSlidingWindow(bucketNum, TimeUnit.SECONDS.toMillis(timeWindowSeconds));
     }
 
+    /**
+     * 相关处理委托给 {@code this.slidingWindow.values}。
+     */
     public double get() {
         double result = 0.0;
         List<LongAdder> windows = this.slidingWindow.values();
@@ -40,46 +49,86 @@ public class TimeWindowCounter {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.MILLISECONDS.toSeconds}。
+     */
     public long bucketLivedSeconds() {
         return TimeUnit.MILLISECONDS.toSeconds(
                 this.slidingWindow.values().size() * this.slidingWindow.getPaneIntervalInMs());
     }
 
+    /**
+     * 相关处理委托给 {@code this.slidingWindow.getIntervalInMs}。
+     */
     public long bucketLivedMillSeconds() {
         return this.slidingWindow.getIntervalInMs()
                 - (System.currentTimeMillis() - this.slidingWindow.currentPane().getEndInMs());
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code this.increment(1L)}。
+     */
     public void increment() {
         this.increment(1L);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code this.slidingWindow.currentPane().getValue().add(step)}。
+     */
     public void increment(Long step) {
         this.slidingWindow.currentPane().getValue().add(step);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code this.decrement(1L)}。
+     */
     public void decrement() {
         this.decrement(1L);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code this.slidingWindow.currentPane().getValue().add(-step)}。
+     */
     public void decrement(Long step) {
         this.slidingWindow.currentPane().getValue().add(-step);
     }
 
     /**
+     * 运行指标采集中的 {@code LongAdderSlidingWindow}。
+     * 承接 {@link org.apache.dubbo.metrics.aggregate.SlidingWindow} 的约定。
+     *
      * Sliding window of type LongAdder.
      */
     private static class LongAdderSlidingWindow extends SlidingWindow<LongAdder> {
 
+        /**
+         * 将 {@code sampleCount, intervalInMs} 传给父类构造器。
+         *
+         * @param sampleCount 采样样本数量
+         */
         public LongAdderSlidingWindow(int sampleCount, long intervalInMs) {
             super(sampleCount, intervalInMs);
         }
 
+        /**
+         * 新建并返回 {@code LongAdder}。
+         *
+         * @param timeMillis 时间毫秒
+         * @see org.apache.dubbo.metrics.aggregate.SlidingWindow#newEmptyValue
+         */
         @Override
         public LongAdder newEmptyValue(long timeMillis) {
             return new LongAdder();
         }
 
+        /**
+         * 相关处理委托给 {@code pane.setStartInMs}。
+         *
+         * @param startTime 启动时间
+         * @see org.apache.dubbo.metrics.aggregate.SlidingWindow#resetPaneTo
+         */
         @Override
         protected Pane<LongAdder> resetPaneTo(final Pane<LongAdder> pane, long startTime) {
             pane.setStartInMs(startTime);

@@ -59,11 +59,20 @@ import static org.apache.dubbo.rpc.Constants.H2_SETTINGS_REST_ENABLED;
 import static org.apache.dubbo.rpc.Constants.H2_SETTINGS_SUPPORT_NO_LOWER_HEADER_KEY;
 import static org.apache.dubbo.rpc.Constants.H2_SETTINGS_VERBOSE_ENABLED;
 
+/**
+ * tri 协议的导出与引用实现。示例提供者配置 tri 时，端口绑定及服务映射应从这里跟踪。经典协议的 DubboProtocol 位于另一条分支。
+ */
 public class TripleProtocol extends AbstractProtocol {
 
+    /** 服务路径解析器。 */
     private final PathResolver pathResolver;
+
+    /** 映射注册中心。 */
     private final RequestMappingRegistry mappingRegistry;
+
+    /** 在 {@link #setServiceStatus} 中通过 {@code enable} 访问的 {@code TriBuiltinService}。 */
     private final TriBuiltinService triBuiltinService;
+
     private final String acceptEncodings;
 
     public static boolean CONVERT_NO_LOWER_HEADER = true;
@@ -73,6 +82,11 @@ public class TripleProtocol extends AbstractProtocol {
     public static boolean REST_ENABLED = true;
     public static boolean OPENAPI_ENABLED = false;
 
+    /**
+     * 使用框架作用域模型 创建 {@code TripleProtocol}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public TripleProtocol(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         triBuiltinService = new TriBuiltinService(frameworkModel);
@@ -98,11 +112,26 @@ public class TripleProtocol extends AbstractProtocol {
         this.frameworkModel.getBeanFactory().registerBean(new TripleGracefulShutdown(this));
     }
 
+    /**
+     * 读取默认端口。该实现固定返回 {@code 50051}。
+     *
+     * @return 默认端口
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return 50051;
     }
 
+    /**
+     * 其中设置服务状态的步骤交给 {@link #setServiceStatus}。
+     *
+     * @param <T> 业务接口类型
+     * @param invoker 调用器
+     * @return 对应协议端点的导出句柄
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         URL url = invoker.getUrl();
@@ -155,6 +184,11 @@ public class TripleProtocol extends AbstractProtocol {
         return exporter;
     }
 
+    /**
+     * 设置服务状态。相关处理委托给 {@code triBuiltinService.enable}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void setServiceStatus(URL url, boolean serving) {
         if (triBuiltinService.enable()) {
             ServingStatus status = serving ? ServingStatus.SERVING : ServingStatus.NOT_SERVING;
@@ -163,6 +197,11 @@ public class TripleProtocol extends AbstractProtocol {
         }
     }
 
+    /**
+     * 绑定服务端端口。相关处理委托给 {@code ServletExchanger.isEnabled}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void bindServerPort(URL url) {
         boolean bindPort = true;
 
@@ -190,6 +229,16 @@ public class TripleProtocol extends AbstractProtocol {
         Http3Exchanger.bind(url);
     }
 
+    /**
+     * 内部调用 {@link #getOrCreateStreamExecutor}。
+     *
+     * @param <T> 业务接口类型
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
         optimizeSerialization(url);
@@ -203,6 +252,12 @@ public class TripleProtocol extends AbstractProtocol {
         return invoker;
     }
 
+    /**
+     * 相关处理委托给 {@code url.addParameter}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param url 本次操作使用的 URL
+     */
     private ExecutorService getOrCreateStreamExecutor(ApplicationModel applicationModel, URL url) {
         url = url.addParameter(THREAD_NAME_KEY, CLIENT_THREAD_POOL_NAME)
                 .addParameterIfAbsent(THREADPOOL_KEY, DEFAULT_CLIENT_THREADPOOL);
@@ -212,11 +267,26 @@ public class TripleProtocol extends AbstractProtocol {
         return executor;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param <T> 业务接口类型
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#protocolBindingRefer
+     */
     @Override
     protected <T> Invoker<T> protocolBindingRefer(Class<T> type, URL url) throws RpcException {
         return null;
     }
 
+    /**
+     * 执行期间关闭 {@code PortUnificationExchanger}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#destroy
+     */
     @Override
     public void destroy() {
         if (logger.isInfoEnabled()) {

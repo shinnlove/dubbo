@@ -31,12 +31,19 @@ import java.util.Collection;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.extension.ExtensionDirector} 的测试。
+ * 可从 {@code testInheritanceAndScope} 查看测试输入和断言。
+ */
 class ExtensionDirectorTest {
 
     String testFwSrvName = "testFwSrv";
     String testAppSrvName = "testAppSrv";
     String testMdSrvName = "testMdSrv";
 
+    /**
+     * 验证 {@code testMdSrvFromFw} 为空。
+     */
     @Test
     void testInheritanceAndScope() {
 
@@ -88,6 +95,9 @@ class ExtensionDirectorTest {
     @Test
     void testPostProcessor() {}
 
+    /**
+     * 验证 {@code testMdSrvFromFw} 为空。
+     */
     @Test
     void testModelAware() {
         // Expecting:
@@ -151,6 +161,9 @@ class ExtensionDirectorTest {
         Assertions.assertNull(testMdSrvFromFw);
     }
 
+    /**
+     * 验证{@code frameworkService121} 与 {@code frameworkService111} 引用同一对象。
+     */
     @Test
     void testModelDataIsolation() {
         // Model Tree
@@ -257,6 +270,9 @@ class ExtensionDirectorTest {
         Assertions.assertNotSame(frameworkService111, frameworkService211);
     }
 
+    /**
+     * 验证 {@code frameworkService.isDestroyed()} 为真。
+     */
     @Test
     void testInjection() {
 

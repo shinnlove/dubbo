@@ -47,17 +47,28 @@ import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_SERVICE
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.metrics.collector.sample.ThreadPoolMetricsSampler} 的测试。
+ * 可从 {@code testSample} 查看测试输入和断言。
+ */
 @SuppressWarnings("all")
 public class ThreadPoolMetricsSamplerTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     ThreadPoolMetricsSampler sampler;
 
+    /**
+     * 将 {@code new ThreadPoolMetricsSampler(collector)} 保存到字段 {@code sampler}。
+     */
     @BeforeEach
     void setUp() {
         DefaultMetricsCollector collector = new DefaultMetricsCollector(applicationModel);
         sampler = new ThreadPoolMetricsSampler(collector);
     }
 
+    /**
+     * 验证 {@code largestSizeFound} 为真。
+     */
     @Test
     void testSample() {
 
@@ -116,25 +127,35 @@ public class ThreadPoolMetricsSamplerTest {
         executorService.shutdown();
     }
 
+    /** 由 {@link #setUp2} 更新的状态。 */
     private DefaultMetricsCollector collector;
 
+    /** 由 {@link #setUp2} 更新的状态。 */
     private ThreadPoolMetricsSampler sampler2;
 
+    /** 测试替身，用于控制 {@code ApplicationModel} 的返回行为或验证调用。 */
     @Mock
     private ApplicationModel applicationModel;
 
+    /** 测试替身，用于控制 {@code ScopeBeanFactory} 的返回行为或验证调用。 */
     @Mock
     ScopeBeanFactory scopeBeanFactory;
 
+    /** 测试替身，用于控制 {@code DataStore} 的返回行为或验证调用。 */
     @Mock
     private DataStore dataStore;
 
+    /** 测试替身，用于控制 {@code FrameworkExecutorRepository} 的返回行为或验证调用。 */
     @Mock
     private FrameworkExecutorRepository frameworkExecutorRepository;
 
+    /** 测试替身，用于控制 {@code ExtensionLoader} 的返回行为或验证调用。 */
     @Mock
     private ExtensionLoader<DataStore> extensionLoader;
 
+    /**
+     * 执行用例前调用 {@code MockitoAnnotations.openMocks}，准备测试环境。
+     */
     @BeforeEach
     public void setUp2() {
         MockitoAnnotations.openMocks(this);
@@ -150,6 +171,9 @@ public class ThreadPoolMetricsSamplerTest {
         when(extensionLoader.getDefaultExtension()).thenReturn(dataStore);
     }
 
+    /**
+     * 验证 {@code executors.containsKey("sharedExecutor")} 为真。
+     */
     @Test
     public void testRegistryDefaultSampleThreadPoolExecutor() throws NoSuchFieldException, IllegalAccessException {
 
@@ -182,6 +206,9 @@ public class ThreadPoolMetricsSamplerTest {
         clientExecutor.shutdown();
     }
 
+    /**
+     * 验证 {@code executors.containsKey("DubboClientHandler-client")} 为真。
+     */
     @Test
     void testDataSourceNotify() throws Exception {
         ArgumentCaptor<DataStoreUpdateListener> captor = ArgumentCaptor.forClass(DataStoreUpdateListener.class);

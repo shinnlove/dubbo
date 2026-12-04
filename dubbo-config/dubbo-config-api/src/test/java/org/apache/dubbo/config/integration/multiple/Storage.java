@@ -23,6 +23,8 @@ package org.apache.dubbo.config.integration.multiple;
 public interface Storage<T> {
 
     /**
+     * 测试服务的 {@code get} 契约。调用方接收 {@code T} 类型的结果。
+     *
      * Gets the stored instance with the given host and port.
      * @param host the host in the register center.
      * @param port the port in the register center.
@@ -31,6 +33,8 @@ public interface Storage<T> {
     T get(String host, int port);
 
     /**
+     * 测试服务的 {@code put} 契约。
+     *
      * Sets the stored instance with the given host and port as key.
      * @param host the host in the register center.
      * @param port the port in the register center.
@@ -39,6 +43,8 @@ public interface Storage<T> {
     void put(String host, int port, T value);
 
     /**
+     * 测试服务的 {@code contains} 契约。调用方接收 {@code boolean} 类型的结果。
+     *
      * Checks if the instance exists with the given host and port.
      * @param host the host in the register center.
      * @param port the port in the register center.
@@ -47,11 +53,15 @@ public interface Storage<T> {
     boolean contains(String host, int port);
 
     /**
+     * 测试服务的 {@code size} 契约。调用方接收 {@code int} 类型的结果。
+     *
      * Returns the size of all stored values.
      */
     int size();
 
     /**
+     * 测试服务的 {@code clear} 契约。
+     *
      * Clear all data.
      */
     void clear();

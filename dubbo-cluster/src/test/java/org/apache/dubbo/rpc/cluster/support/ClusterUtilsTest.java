@@ -43,16 +43,27 @@ import static org.apache.dubbo.common.constants.CommonConstants.THREAD_NAME_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.URL_MERGE_PROCESSOR_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.ClusterUtils} 的测试。
+ * 可从 {@code testMergeUrl} 查看测试输入和断言。
+ */
 class ClusterUtilsTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ClusterUtils clusterUtils;
 
+    /**
+     * 执行用例前调用 {@code clusterUtils.setApplicationModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         clusterUtils = new ClusterUtils();
         clusterUtils.setApplicationModel(ApplicationModel.defaultModel());
     }
 
+    /**
+     * 核对 {@code urlForTag.getParameter(TAG_KEY)} 的结果，预期为 {@code "UUU"}。
+     */
     @Test
     void testMergeUrl() {
         URL providerURL = URL.valueOf("dubbo://localhost:55555");
@@ -132,6 +143,9 @@ class ClusterUtilsTest {
         Assertions.assertEquals("UUU", urlForTag.getParameter(TAG_KEY));
     }
 
+    /**
+     * 验证 {@code paramsForTag.get(TAG_KEY)} 为空。
+     */
     @Test
     void testMergeLocalParams() {
 

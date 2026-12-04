@@ -16,9 +16,17 @@
  */
 package com.alibaba.dubbo.common.status;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.common.status.StatusChecker}。
+ */
 @Deprecated
 public interface StatusChecker extends org.apache.dubbo.common.status.StatusChecker {
 
+    /**
+     * 实现 {@code check} 时返回 {@code Status} 类型的结果。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     Status check();
 }

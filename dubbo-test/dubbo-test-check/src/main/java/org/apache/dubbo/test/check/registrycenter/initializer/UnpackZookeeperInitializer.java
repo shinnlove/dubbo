@@ -35,13 +35,19 @@ import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.apache.commons.compress.utils.IOUtils;
 
 /**
+ * 服务注册与发现中的 {@code UnpackZookeeperInitializer}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.initializer.ZookeeperInitializer} 的约定。
+ *
  * Unpack the downloaded zookeeper binary archive.
  */
 public class UnpackZookeeperInitializer extends ZookeeperInitializer {
 
+    /** 记录 UnpackZookeeperInitializer 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(UnpackZookeeperInitializer.class);
 
     /**
+     * 相关处理委托给 {@code context.getSourceFile}。
+     *
      * Unpack the zookeeper binary file.
      *
      * @param context    the global context of zookeeper.
@@ -80,6 +86,12 @@ public class UnpackZookeeperInitializer extends ZookeeperInitializer {
         }
     }
 
+    /**
+     * 内部调用 {@link #unpack}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.initializer.ZookeeperInitializer#doInitialize
+     */
     @Override
     protected void doInitialize(ZookeeperContext context) throws DubboTestException {
         for (int clientPort : context.getClientPorts()) {

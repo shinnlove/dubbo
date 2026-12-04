@@ -21,13 +21,24 @@ import org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory;
 import org.apache.dubbo.rpc.cluster.router.state.StateRouter;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code condition} 登记到 {@link org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory}。
+ * 所在模块负责消费者的候选地址路由。
+ *
  * ConditionRouterFactory
  * Load when "override://" is configured {@link ConditionStateRouter}
  */
 public class ConditionStateRouterFactory extends CacheableStateRouterFactory {
 
+    /** 字符串常量，取值为 {@code "condition"}。 */
     public static final String NAME = "condition";
 
+    /**
+     * 新建并返回 {@code ConditionStateRouter}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.router.state.CacheableStateRouterFactory#createRouter
+     */
     @Override
     protected <T> StateRouter<T> createRouter(Class<T> interfaceClass, URL url) {
         return new ConditionStateRouter<>(url);

@@ -29,12 +29,27 @@ import java.io.OutputStream;
 
 import io.netty.buffer.ByteBufOutputStream;
 
+/**
+ * Triple 协议调用中的 {@code Http1UnaryServerChannelObserver}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h1.Http1ServerChannelObserver} 的约定。
+ */
 public final class Http1UnaryServerChannelObserver extends Http1ServerChannelObserver {
 
+    /**
+     * 将 {@code httpChannel} 传给父类构造器。
+     *
+     * @param httpChannel HTTP通道
+     */
     public Http1UnaryServerChannelObserver(HttpChannel httpChannel) {
         super(httpChannel);
     }
 
+    /**
+     * 处理下一项。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#doOnNext
+     */
     @Override
     protected void doOnNext(Object data) throws Throwable {
         int statusCode = resolveStatusCode(data);
@@ -43,6 +58,12 @@ public final class Http1UnaryServerChannelObserver extends Http1ServerChannelObs
         sendMessage(message);
     }
 
+    /**
+     * 处理错误。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#doOnError
+     */
     @Override
     protected void doOnError(Throwable throwable) throws Throwable {
         int statusCode = resolveErrorStatusCode(throwable);
@@ -52,6 +73,14 @@ public final class Http1UnaryServerChannelObserver extends Http1ServerChannelObs
         sendMessage(message);
     }
 
+    /**
+     * 相关处理委托给 {@code headers.set}。
+     *
+     * @param headers 首部集合
+     * @param throwable 异常对象
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#customizeHeaders
+     */
     @Override
     protected void customizeHeaders(HttpHeaders headers, Throwable throwable, HttpOutputMessage message) {
         super.customizeHeaders(headers, throwable, message);
@@ -69,6 +98,12 @@ public final class Http1UnaryServerChannelObserver extends Http1ServerChannelObs
         headers.set(HttpHeaderNames.CONTENT_LENGTH.getKey(), String.valueOf(contentLength));
     }
 
+    /**
+     * 相关处理委托给 {@code super.customizeError}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#customizeError
+     */
     @Override
     protected Throwable customizeError(Throwable throwable) {
         throwable = super.customizeError(throwable);
@@ -78,6 +113,12 @@ public final class Http1UnaryServerChannelObserver extends Http1ServerChannelObs
         return throwable;
     }
 
+    /**
+     * 相关处理委托给 {@code ExceptionUtils.buildVerboseMessage}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.AbstractServerHttpChannelObserver#getDisplayMessage
+     */
     @Override
     protected String getDisplayMessage(Throwable throwable) {
         return TripleProtocol.VERBOSE_ENABLED

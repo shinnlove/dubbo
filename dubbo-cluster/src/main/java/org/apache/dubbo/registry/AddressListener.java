@@ -23,10 +23,15 @@ import org.apache.dubbo.rpc.cluster.Directory;
 
 import java.util.List;
 
+/**
+ * 服务注册与发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.MODULE)
 public interface AddressListener {
 
     /**
+     * 实现 {@code notify} 时以地址集合、消费者URL为输入，返回 {@code List<URL>} 类型的结果。
+     *
      * processing when receiving the address list
      *
      * @param addresses         provider address list
@@ -35,5 +40,11 @@ public interface AddressListener {
      */
     List<URL> notify(List<URL> addresses, URL consumerUrl, Directory registryDirectory);
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param consumerUrl 消费者URL
+     * @param registryDirectory 注册中心调用目录
+     */
     default void destroy(URL consumerUrl, Directory registryDirectory) {}
 }

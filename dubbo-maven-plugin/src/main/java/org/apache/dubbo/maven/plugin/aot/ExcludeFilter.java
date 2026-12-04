@@ -22,14 +22,23 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
+ * 预编译元数据中的过滤器。
+ * 承接 {@link org.apache.dubbo.maven.plugin.aot.DependencyFilter} 的约定。
+ *
  * An {DependencyFilter} that filters out any artifact matching an {@link Exclude}.
  */
 public class ExcludeFilter extends DependencyFilter {
 
+	/**
+	 * 沿用本类的构造流程，以 {@code Arrays.asList(excludes)} 作为委托参数。
+	 */
 	public ExcludeFilter(Exclude... excludes) {
 		this(Arrays.asList(excludes));
 	}
 
+	/**
+	 * 将 {@code excludes} 传给父类构造器。
+	 */
 	public ExcludeFilter(List<Exclude> excludes) {
 		super(excludes);
 	}

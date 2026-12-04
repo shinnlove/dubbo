@@ -24,6 +24,9 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class BeanForContext2 {
+    /**
+     * 新建并返回 {@code DemoServiceImpl}。
+     */
     @Bean("bean1")
     public DemoService context2Bean() {
         return new DemoServiceImpl();

@@ -19,8 +19,15 @@ package org.apache.dubbo.remoting.exchange;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.Request} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class RequestTest {
 
+    /**
+     * 验证 {@code copyWithoutData.getData()} 为空。
+     */
     @Test
     void test() {
         Request requestStart = new Request();

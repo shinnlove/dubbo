@@ -28,15 +28,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.tps.StatItem} 的测试。
+ * 可从 {@code testIsAllowable} 查看测试输入和断言。
+ */
 class StatItemTest {
 
+    /** 由 {@link #tearDown} 更新的状态。 */
     private StatItem statItem;
 
+    /**
+     * 将 {@code null} 保存到字段 {@code statItem}。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         statItem = null;
     }
 
+    /**
+     * 核对 {@code statItem.getToken()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testIsAllowable() throws Exception {
         statItem = new StatItem("test", 5, 1000L);
@@ -48,6 +59,9 @@ class StatItemTest {
         assertEquals(4, statItem.getToken());
     }
 
+    /**
+     * 验证 {@code statItem.isAllowable()} 为假。
+     */
     @Test
     void testAccuracy() throws Exception {
         final int EXPECTED_RATE = 5;
@@ -60,6 +74,9 @@ class StatItemTest {
         assertFalse(statItem.isAllowable());
     }
 
+    /**
+     * 核对 {@code 100} 的结果，预期为 {@code taskList.stream().map(Task::getCount).reduce(Integer::sum).get()}。
+     */
     @Test
     void testConcurrency() throws Exception {
         statItem = new StatItem("test", 100, 100000);
@@ -78,12 +95,20 @@ class StatItemTest {
                 taskList.stream().map(Task::getCount).reduce(Integer::sum).get(), 100);
     }
 
+    /**
+     * 测试使用的 {@code Task}，以 {@code Runnable} 作为协作契约。
+     */
     static class Task implements Runnable {
         private final StatItem statItem;
         private final CountDownLatch startLatch;
         private final CountDownLatch stopLatch;
+
+        /** 保存 {@link #getCount} 返回的值。 */
         private int count;
 
+        /**
+         * 构造时保存{@code statItem}、{@code startLatch}、{@code stopLatch}。
+         */
         public Task(StatItem statItem, CountDownLatch startLatch, CountDownLatch stopLatch) {
             this.statItem = statItem;
             this.startLatch = startLatch;
@@ -91,6 +116,9 @@ class StatItemTest {
             new Thread(this).start();
         }
 
+        /**
+         * 相关处理委托给 {@code startLatch.await}。
+         */
         @Override
         public void run() {
             try {
@@ -104,6 +132,11 @@ class StatItemTest {
             stopLatch.countDown();
         }
 
+        /**
+         * 读取数量。
+         *
+         * @return 数量
+         */
         public int getCount() {
             return count;
         }

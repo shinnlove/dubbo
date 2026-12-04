@@ -27,10 +27,16 @@ import static org.apache.dubbo.common.constants.CommonConstants.PATH_SEPARATOR;
 import static org.apache.dubbo.common.constants.CommonConstants.PROVIDER_SIDE;
 
 /**
+ * {@link org.apache.dubbo.metadata.report.identifier.MetadataIdentifier} 的测试。
+ * 可从 {@code testGetUniqueKey} 查看测试输入和断言。
+ *
  * 2019/1/7
  */
 class MetadataIdentifierTest {
 
+    /**
+     * 本用例执行 {@code providerMetadataIdentifier.getUniqueKey}。
+     */
     @Test
     void testGetUniqueKey() {
         String interfaceName = "org.apache.dubbo.metadata.integration.InterfaceNameTestService";
@@ -58,6 +64,9 @@ class MetadataIdentifierTest {
                         + application);
     }
 
+    /**
+     * 核对 {@code 1} 的结果，预期为 {@code map.size()}。
+     */
     @Test
     void testPutDuplicateIdentifier() {
         ConcurrentHashMap<MetadataIdentifier, Object> map = new ConcurrentHashMap<>();

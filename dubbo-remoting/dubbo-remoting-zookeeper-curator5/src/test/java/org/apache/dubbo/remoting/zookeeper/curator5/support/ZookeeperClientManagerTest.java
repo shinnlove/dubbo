@@ -38,18 +38,30 @@ import static org.mockito.Mockito.mockConstructionWithAnswer;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.remoting.zookeeper.curator5.ZookeeperClientManager} 的测试。
+ * 可从 {@code testZookeeperClient} 查看测试输入和断言。
+ *
  * ZookeeperManagerTest
  */
 class ZookeeperClientManagerTest {
+    /** 测试使用的ZooKeeper客户端。 */
     private ZookeeperClient zookeeperClient;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ZookeeperClientManager zookeeperClientManager;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static Curator5ZookeeperClient mockedCurator5ZookeeperClient;
+
     private static MockedConstruction<Curator5ZookeeperClient> mockedCurator5ZookeeperClientConstruction;
     private static int zookeeperServerPort1 = 2181;
     private static int zookeeperServerPort2 = 2182;
     private static String zookeeperConnectionAddress1 = "zookeeper://127.0.0.1:2181";
     private static String zookeeperConnectionAddress2 = "zookeeper://127.0.0.1:2182";
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         mockedCurator5ZookeeperClient = mock(Curator5ZookeeperClient.class);
@@ -59,18 +71,27 @@ class ZookeeperClientManagerTest {
                         .invoke(mockedCurator5ZookeeperClient, invocationOnMock.getArguments()));
     }
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         zookeeperClient = new ZookeeperClientManager().connect(URL.valueOf(zookeeperConnectionAddress1 + "/service"));
         zookeeperClientManager = new ZookeeperClientManager();
     }
 
+    /**
+     * 本用例执行 {@code zookeeperClient.close}。
+     */
     @Test
     void testZookeeperClient() {
         assertThat(zookeeperClient, not(nullValue()));
         zookeeperClient.close();
     }
 
+    /**
+     * 核对 {@code "127.0.0.1:9099"} 的结果，预期为 {@code stringList.get(1)}。
+     */
     @Test
     void testGetURLBackupAddress() {
         URL url = URL.valueOf(
@@ -82,6 +103,9 @@ class ZookeeperClientManagerTest {
         Assertions.assertEquals(stringList.get(1), "127.0.0.1:9099");
     }
 
+    /**
+     * 核对 {@code "127.0.0.1:" + zookeeperServerPort1} 的结果，预期为 {@code stringList.get(0)}。
+     */
     @Test
     void testGetURLBackupAddressNoBack() {
         URL url = URL.valueOf(
@@ -92,6 +116,9 @@ class ZookeeperClientManagerTest {
         Assertions.assertEquals(stringList.get(0), "127.0.0.1:" + zookeeperServerPort1);
     }
 
+    /**
+     * 核对 {@code 2} 的结果，预期为 {@code zookeeperClientManager.getZookeeperClientMap().size()}。
+     */
     @Test
     void testFetchAndUpdateZookeeperClientCache() {
         URL url = URL.valueOf(
@@ -117,12 +144,20 @@ class ZookeeperClientManagerTest {
         checkFetchAndUpdateCacheNotNull(url3);
     }
 
+    /**
+     * 相关处理委托给 {@code zookeeperClientManager.getURLBackupAddress}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void checkFetchAndUpdateCacheNotNull(URL url) {
         List<String> addressList = zookeeperClientManager.getURLBackupAddress(url);
         ZookeeperClient zookeeperClient = zookeeperClientManager.fetchAndUpdateZookeeperClientCache(addressList);
         Assertions.assertNotNull(zookeeperClient);
     }
 
+    /**
+     * 核对 {@code 1} 的结果，预期为 {@code zookeeperClientManager.getZookeeperClientMap().size()}。
+     */
     @Test
     void testRepeatConnect() {
         URL url = URL.valueOf(
@@ -151,6 +186,9 @@ class ZookeeperClientManagerTest {
                 newZookeeperClient);
     }
 
+    /**
+     * 核对 {@code 2} 的结果，预期为 {@code zookeeperClientManager.getZookeeperClientMap().size()}。
+     */
     @Test
     void testNotRepeatConnect() {
         URL url = URL.valueOf(
@@ -177,6 +215,9 @@ class ZookeeperClientManagerTest {
                 newZookeeperClient2);
     }
 
+    /**
+     * 核对 {@code 2} 的结果，预期为 {@code zookeeperClientManager.getZookeeperClientMap().size()}。
+     */
     @Test
     void testRepeatConnectForBackUpAdd() {
 
@@ -207,6 +248,9 @@ class ZookeeperClientManagerTest {
                 newZookeeperClient2);
     }
 
+    /**
+     * 核对 {@code 2} 的结果，预期为 {@code zookeeperClientManager.getZookeeperClientMap().size()}。
+     */
     @Test
     void testRepeatConnectForNoMatchBackUpAdd() {
 
@@ -235,6 +279,9 @@ class ZookeeperClientManagerTest {
                 newZookeeperClient2);
     }
 
+    /**
+     * 本用例执行 {@code zookeeperClientManager.connect}。
+     */
     @Test
     void testSameHostWithDifferentUser() {
         URL url1 = URL.valueOf("zookeeper://us1:pw1@127.0.0.1:" + zookeeperServerPort1 + "/path1");
@@ -244,6 +291,9 @@ class ZookeeperClientManagerTest {
         assertThat(client1, not(client2));
     }
 
+    /**
+     * 用例结束后调用 {@code mockedCurator5ZookeeperClientConstruction.close}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         mockedCurator5ZookeeperClientConstruction.close();

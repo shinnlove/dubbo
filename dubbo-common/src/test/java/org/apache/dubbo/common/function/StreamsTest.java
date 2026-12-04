@@ -31,24 +31,36 @@ import static org.apache.dubbo.common.function.Streams.filterStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.function.Streams} 的测试。
+ * 可从 {@code testFilterStream} 查看测试输入和断言。
+ *
  * {@link Streams} Test
  *
  * @since 2.7.5
  */
 class StreamsTest {
 
+    /**
+     * 核对 {@code stream.collect(toList())} 的结果，预期为 {@code asList(2, 4)}。
+     */
     @Test
     void testFilterStream() {
         Stream<Integer> stream = filterStream(asList(1, 2, 3, 4, 5), i -> i % 2 == 0);
         assertEquals(asList(2, 4), stream.collect(toList()));
     }
 
+    /**
+     * 核对 {@code list} 的结果，预期为 {@code asList(2, 4)}。
+     */
     @Test
     void testFilterList() {
         List<Integer> list = filterList(asList(1, 2, 3, 4, 5), i -> i % 2 == 0);
         assertEquals(asList(2, 4), list);
     }
 
+    /**
+     * 核对 {@code set} 的结果，预期为 {@code new LinkedHashSet<>(asList(2, 4))}。
+     */
     @Test
     void testFilterSet() {
         Set<Integer> set = filterSet(asList(1, 2, 3, 4, 5), i -> i % 2 == 0);

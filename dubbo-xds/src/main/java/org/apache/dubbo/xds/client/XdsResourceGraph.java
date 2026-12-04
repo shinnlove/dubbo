@@ -47,27 +47,71 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.RouteConfiguration
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.WeightedCluster;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 
-/** Maintains the LDS -> RDS -> CDS -> EDS dependency graph without creating another ADS client. */
+/**
+ * 保存xDS 配置与流量管理所需的客户端、目标、{@code fixedMetadata}。
+ *
+ * Maintains the LDS -> RDS -> CDS -> EDS dependency graph without creating another ADS client.
+ */
 public final class XdsResourceGraph implements AutoCloseable {
+    /** 客户端。 */
     private final XdsClient client;
+
+    /** 目标。 */
     private final DiscoveryTarget target;
+
     private final boolean fixedMetadata;
+
+    /** 监听器。 */
     private final Consumer<Snapshot> listener;
+
+    /** 错误监听器。 */
     private final Consumer<Throwable> errorListener;
+
+    /** 关闭标志。 */
     private final AtomicBoolean closed = new AtomicBoolean();
+
+    /** {@code routeWatches}的索引，映射类型为 {@code Map<String, AutoCloseable>}。 */
     private final Map<String, AutoCloseable> routeWatches = new LinkedHashMap<>();
+
+    /** {@code clusterWatches}的索引，映射类型为 {@code Map<String, AutoCloseable>}。 */
     private final Map<String, AutoCloseable> clusterWatches = new LinkedHashMap<>();
+
+    /** {@code endpointWatches}的索引，映射类型为 {@code Map<String, AutoCloseable>}。 */
     private final Map<String, AutoCloseable> endpointWatches = new LinkedHashMap<>();
+
+    /** {@code routes}的索引，映射类型为 {@code Map<String, RouteConfiguration>}。 */
     private final Map<String, RouteConfiguration> routes = new LinkedHashMap<>();
+
+    /** {@code clusters}的索引，映射类型为 {@code Map<String, Cluster>}。 */
     private final Map<String, Cluster> clusters = new LinkedHashMap<>();
+
+    /** 端点集合的索引，映射类型为 {@code Map<String, ClusterLoadAssignment>}。 */
     private final Map<String, ClusterLoadAssignment> endpoints = new LinkedHashMap<>();
+
+    /** 由 {@link #reconcileClusters} 清空的集合字符串。 */
     private final Set<String> requiredClusters = new LinkedHashSet<>();
+
+    /** {@code retainedClusters}的索引，映射类型为 {@code Map<String, Integer>}。 */
     private final Map<String, Integer> retainedClusters = new LinkedHashMap<>();
+
     private AutoCloseable listenerWatch;
     private Listener outboundListener;
+
+    /** 保存 {@link #getSnapshot} 返回的值。 */
     private volatile Snapshot snapshot;
+
+    /** {@code ringEndpoints}的索引，映射类型为 {@code Map<String, Boolean>}。 */
     private volatile Map<String, Boolean> ringEndpoints = Collections.emptyMap();
 
+    /**
+     * 沿用本类的构造流程，以 {@code client, bootstrap, target, listener, errorListener, false} 作为委托参数。
+     *
+     * @param client 客户端
+     * @param bootstrap 启动
+     * @param target 目标
+     * @param listener 监听器
+     * @param errorListener 错误监听器
+     */
     public XdsResourceGraph(
             XdsClient client,
             BootstrapInfo bootstrap,
@@ -77,7 +121,17 @@ public final class XdsResourceGraph implements AutoCloseable {
         this(client, bootstrap, target, listener, errorListener, false);
     }
 
-    /** Retains outbound fault/deadline policy but discovers every fixed metadata endpoint from the Service cluster. */
+    /**
+     * 新建并返回 {@code XdsResourceGraph}。
+     *
+     * Retains outbound fault/deadline policy but discovers every fixed metadata endpoint from the Service cluster.
+     *
+     * @param client 客户端
+     * @param bootstrap 启动
+     * @param target 目标
+     * @param listener 监听器
+     * @param errorListener 错误监听器
+     */
     public static XdsResourceGraph forMetadata(
             XdsClient client,
             BootstrapInfo bootstrap,
@@ -87,6 +141,9 @@ public final class XdsResourceGraph implements AutoCloseable {
         return new XdsResourceGraph(client, bootstrap, target, listener, errorListener, true);
     }
 
+    /**
+     * 构造时保存客户端、目标、{@code fixedMetadata}。
+     */
     private XdsResourceGraph(
             XdsClient client,
             BootstrapInfo bootstrap,
@@ -122,10 +179,18 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
+    /**
+     * 返回字段 {@code snapshot}。
+     */
     public Snapshot getSnapshot() {
         return snapshot;
     }
 
+    /**
+     * 内部调用 {@link #closeAll}。
+     *
+     * @param resource 资源
+     */
     private void reconcileRoutes(Listener resource) {
         try {
             if (!resource.hasApiListener()
@@ -170,6 +235,9 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
+    /**
+     * 内部调用 {@link #reconcileClusters}。
+     */
     private void updateClusters() {
         if (fixedMetadata) {
             reconcileClusters(Collections.singleton(target.defaultCluster()));
@@ -198,12 +266,20 @@ public final class XdsResourceGraph implements AutoCloseable {
         reconcileClusters(names);
     }
 
+    /**
+     * 内部调用 {@link #refreshClusters}。
+     *
+     * @param names 名称集合
+     */
     private void reconcileClusters(Set<String> names) {
         requiredClusters.clear();
         requiredClusters.addAll(names);
         refreshClusters();
     }
 
+    /**
+     * 内部调用 {@link #removeWatches}。
+     */
     private void refreshClusters() {
         Set<String> names = new LinkedHashSet<>(requiredClusters);
         names.addAll(retainedClusters.keySet());
@@ -228,6 +304,9 @@ public final class XdsResourceGraph implements AutoCloseable {
         updateEndpoints();
     }
 
+    /**
+     * 更新端点集合。内部调用 {@link #edsName}。
+     */
     private void updateEndpoints() {
         Set<String> names = new LinkedHashSet<>();
         Map<String, Boolean> ringPolicies = new LinkedHashMap<>();
@@ -263,11 +342,22 @@ public final class XdsResourceGraph implements AutoCloseable {
         publish();
     }
 
+    /**
+     * 相关处理委托给 {@code cluster.getEdsClusterConfig}。
+     *
+     * @param cluster 集群
+     */
     public static String edsName(Cluster cluster) {
         String name = cluster.getEdsClusterConfig().getServiceName();
         return name.isEmpty() ? cluster.getName() : name;
     }
 
+    /**
+     * 相关处理委托给 {@code client.watch}。
+     *
+     * @param type 类型
+     * @param name 名称
+     */
     private <T extends Message> AutoCloseable watch(
             XdsResourceType<T> type, String name, Consumer<T> update, Runnable absent) {
         AtomicBoolean active = new AtomicBoolean(true);
@@ -321,11 +411,18 @@ public final class XdsResourceGraph implements AutoCloseable {
         };
     }
 
+    /**
+     * 相关处理委托给 {@code listener.accept}。
+     */
     private void publish() {
         snapshot = new Snapshot(this, target, outboundListener, routes, clusters, endpoints, requiredClusters);
         listener.accept(snapshot);
     }
 
+    /**
+     * {@code closed.get()} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code selector.apply}。
+     */
     private synchronized ClusterLease retainCluster(Function<Snapshot, String> selector) {
         if (closed.get()) {
             throw new IllegalStateException("xDS resource graph is closed");
@@ -339,6 +436,11 @@ public final class XdsResourceGraph implements AutoCloseable {
         return new ClusterLease(this, selected, name);
     }
 
+    /**
+     * {@code closed.get()} 成立时直接结束处理。内部调用 {@link #refreshClusters}。
+     *
+     * @param name 名称
+     */
     private synchronized void releaseCluster(String name) {
         if (closed.get()) {
             return;
@@ -357,10 +459,18 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableMap(new LinkedHashMap<>(retainedClusters))}。
+     */
     public synchronized Map<String, Integer> getRetainedClusters() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(retainedClusters));
     }
 
+    /**
+     * 内部调用 {@link #closeWatch}。
+     *
+     * @param values 多个值
+     */
     private static <T> void removeWatches(Map<String, AutoCloseable> watches, Set<String> keep, Map<String, T> values) {
         for (String name : new ArrayList<>(watches.keySet())) {
             if (!keep.contains(name)) {
@@ -370,11 +480,17 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行期间清空 {@code watches}。
+     */
     private static void closeAll(Map<String, AutoCloseable> watches) {
         watches.values().forEach(XdsResourceGraph::closeWatch);
         watches.clear();
     }
 
+    /**
+     * 执行期间关闭 {@code watch}。
+     */
     private static void closeWatch(AutoCloseable watch) {
         if (watch != null) {
             try {
@@ -385,6 +501,9 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
+    /**
+     * 内部调用 {@link #closeWatch}。
+     */
     @Override
     public synchronized void close() {
         if (closed.compareAndSet(false, true)) {
@@ -396,31 +515,61 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
-    /** Holds CDS/EDS through a call while routing and endpoint/security updates remain independent. */
+    /**
+     * 保存xDS 配置与流量管理所需的{@code graph}、{@code selected}、集群。
+     *
+     * Holds CDS/EDS through a call while routing and endpoint/security updates remain independent.
+     */
     public static final class ClusterLease implements AutoCloseable {
+        /** 在 {@link #getSnapshot} 中通过 {@code getSnapshot} 访问的 {@code XdsResourceGraph}。 */
         private final XdsResourceGraph graph;
+
+        /** 保存 {@link #getSelectedSnapshot} 返回的值。 */
         private final Snapshot selected;
+
+        /** 集群。保存 {@link #getCluster} 返回的值。 */
         private final String cluster;
+
+        /** 关闭标志。 */
         private final AtomicBoolean closed = new AtomicBoolean();
 
+        /**
+         * 构造时保存{@code graph}、{@code selected}、集群。
+         *
+         * @param cluster 集群
+         */
         private ClusterLease(XdsResourceGraph graph, Snapshot selected, String cluster) {
             this.graph = graph;
             this.selected = selected;
             this.cluster = cluster;
         }
 
+        /**
+         * 返回字段 {@code selected}。
+         */
         public Snapshot getSelectedSnapshot() {
             return selected;
         }
 
+        /**
+         * 结果取自 {@code closed.get() || graph.closed.get() ? null : graph.getSnapshot()}。
+         */
         public Snapshot getSnapshot() {
             return closed.get() || graph.closed.get() ? null : graph.getSnapshot();
         }
 
+        /**
+         * 读取集群。
+         *
+         * @return 集群
+         */
         public String getCluster() {
             return cluster;
         }
 
+        /**
+         * 相关处理委托给 {@code graph.releaseCluster}。
+         */
         public void close() {
             if (closed.compareAndSet(false, true)) {
                 graph.releaseCluster(cluster);
@@ -428,18 +577,42 @@ public final class XdsResourceGraph implements AutoCloseable {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code graph}、目标、监听器。
+     */
     public static final class Snapshot {
+        /** 在 {@link #retainCluster} 中通过 {@code retainCluster} 访问的 {@code XdsResourceGraph}。 */
         private final XdsResourceGraph graph;
+
+        /** 目标。保存 {@link #getTarget} 返回的值。 */
         private final DiscoveryTarget target;
+
+        /** 监听器。保存 {@link #getListener} 返回的值。 */
         private final Listener listener;
+
+        /** {@code routes}的索引，映射类型为 {@code Map<String, RouteConfiguration>}。 */
         private final Map<String, RouteConfiguration> routes;
+
+        /** {@code clusters}的索引，映射类型为 {@code Map<String, Cluster>}。 */
         private final Map<String, Cluster> clusters;
+
+        /** 端点集合的索引，映射类型为 {@code Map<String, ClusterLoadAssignment>}。 */
         private final Map<String, ClusterLoadAssignment> endpoints;
+
         private final Set<String> expectedClusters;
+
+        /** 保存 {@link #getDefaultTimeoutNanos} 返回的值。 */
         private final long defaultTimeoutNanos;
+
+        /** 保存 {@link #getFaultFilters} 返回的值。 */
         private final XdsFaultFilters faultFilters;
+
+        /** {@code routeTables}的索引，映射类型为 {@code Map<String, XdsRouteTable>}。 */
         private final Map<String, XdsRouteTable> routeTables;
 
+        /**
+         * 构造时保存{@code graph}、目标、监听器。
+         */
         private Snapshot(
                 XdsResourceGraph graph,
                 DiscoveryTarget target,
@@ -471,51 +644,98 @@ public final class XdsResourceGraph implements AutoCloseable {
             this.expectedClusters = Collections.unmodifiableSet(new LinkedHashSet<>(expectedClusters));
         }
 
+        /**
+         * 结果取自 {@code Collections.unmodifiableMap(new LinkedHashMap<>(values))}。
+         *
+         * @param values 多个值
+         */
         private static <T> Map<String, T> immutable(Map<String, T> values) {
             return Collections.unmodifiableMap(new LinkedHashMap<>(values));
         }
 
+        /**
+         * 结果取自 {@code graph.client.getLoadStats()}。
+         */
         public XdsLoadStats getLoadStats() {
             return graph.client.getLoadStats();
         }
 
+        /**
+         * 读取目标。
+         *
+         * @return 目标
+         */
         public DiscoveryTarget getTarget() {
             return target;
         }
 
-        /** The selector reads the latest snapshot and acquires its cluster under the same graph lock. */
+        /**
+         * 结果取自 {@code graph.retainCluster(selector)}。
+         *
+         * The selector reads the latest snapshot and acquires its cluster under the same graph lock.
+         */
         public ClusterLease retainCluster(Function<Snapshot, String> selector) {
             return graph.retainCluster(selector);
         }
 
+        /**
+         * 读取监听器。
+         *
+         * @return 监听器
+         */
         public Listener getListener() {
             return listener;
         }
 
+        /**
+         * 返回字段 {@code defaultTimeoutNanos}。
+         */
         public long getDefaultTimeoutNanos() {
             return defaultTimeoutNanos;
         }
 
+        /**
+         * 返回字段 {@code faultFilters}。
+         */
         public XdsFaultFilters getFaultFilters() {
             return faultFilters;
         }
 
+        /**
+         * 返回字段 {@code routes}。
+         */
         public Map<String, RouteConfiguration> getRoutes() {
             return routes;
         }
 
+        /**
+         * 返回字段 {@code routeTables}。
+         */
         public Map<String, XdsRouteTable> getRouteTables() {
             return routeTables;
         }
 
+        /**
+         * 返回字段 {@code clusters}。
+         */
         public Map<String, Cluster> getClusters() {
             return clusters;
         }
 
+        /**
+         * 读取端点集合。
+         *
+         * @return 端点集合
+         */
         public Map<String, ClusterLoadAssignment> getEndpoints() {
             return endpoints;
         }
 
+        /**
+         * 相关处理委托给 {@code target.getProtocol}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isReady() {
             if (("tri".equals(target.getProtocol()) && (listener == null || routes.isEmpty()))
                     || clusters.isEmpty()

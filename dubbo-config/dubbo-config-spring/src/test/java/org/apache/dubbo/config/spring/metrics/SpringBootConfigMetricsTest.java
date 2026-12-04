@@ -32,6 +32,9 @@ import org.springframework.context.annotation.Configuration;
 
 import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMETHEUS;
 
+/**
+ * {@code SpringBootConfigMetrics} 的测试。可从 {@code testMetrics} 查看测试输入和断言。
+ */
 @SpringBootTest(
         properties = {
             "dubbo.application.NAME = dubbo-demo-application",
@@ -58,6 +61,9 @@ import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMET
 @EnableDubbo
 public class SpringBootConfigMetricsTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         // Clear JVM System properties that other tests in the same JVM may have left set to
@@ -71,14 +77,21 @@ public class SpringBootConfigMetricsTest {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigManager}。 */
     @Autowired
     private ConfigManager configManager;
 
+    /**
+     * 验证 {@code metricsConfig.getHistogram().getEnabled()} 为真。
+     */
     @Test
     public void testMetrics() {
         MetricsConfig metricsConfig = configManager.getMetrics().get();

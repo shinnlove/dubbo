@@ -39,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
+ * {@link org.apache.dubbo.configcenter.support.apollo.ApolloDynamicConfiguration} 的测试。
+ * 可从 {@code testGetRule} 查看测试输入和断言。
+ *
  * Apollo dynamic configuration mock test.
  * Notice: EmbeddedApollo(apollo mock server) only support < junit5, please not upgrade the junit version in this UT,
  * the junit version in this UT is junit4, and the dependency comes from apollo-mockserver.
@@ -46,17 +49,27 @@ import static org.junit.jupiter.api.Assertions.fail;
 class ApolloDynamicConfigurationTest {
     private static final String SESSION_TIMEOUT_KEY = "session";
     private static final String DEFAULT_NAMESPACE = "dubbo";
+
+    /** 由 {@link #testGetRule} 更新的状态。 */
     private static ApolloDynamicConfiguration apolloDynamicConfiguration;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private static URL url;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private static ApplicationModel applicationModel;
 
     /**
+     * 测试中创建并持有的 {@code EmbeddedApolloJunit5} 实例。
+     *
      * The constant embeddedApollo.
      */
     @RegisterExtension
     public static EmbeddedApolloJunit5 embeddedApollo = new EmbeddedApolloJunit5();
 
     /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     *
      * Sets up.
      */
     @BeforeEach
@@ -87,6 +100,8 @@ class ApolloDynamicConfigurationTest {
     //    }
 
     /**
+     * 验证 {@code apolloDynamicConfiguration.getConfig(mockKey, DEFAULT_NAMESPACE, 3000L)} 为空。
+     *
      * Test get rule.
      */
     @Test
@@ -102,6 +117,8 @@ class ApolloDynamicConfigurationTest {
     }
 
     /**
+     * 验证 {@code apolloDynamicConfiguration.getInternalProperty(mockKey)} 为空。
+     *
      * Test get internal property.
      *
      * @throws InterruptedException the interrupted exception
@@ -124,6 +141,8 @@ class ApolloDynamicConfigurationTest {
     }
 
     /**
+     * 核对 {@code result.getChangeType()} 的结果，预期为 {@code ConfigChangeType.MODIFIED}。
+     *
      * Test add listener.
      *
      * @throws Exception the exception
@@ -152,20 +171,49 @@ class ApolloDynamicConfigurationTest {
         assertEquals(ConfigChangeType.MODIFIED, result.getChangeType());
     }
 
+    /**
+     * 写入数据。
+     * 具体调用 {@code embeddedApollo.addOrModifyProperty(namespace, key, value)}。
+     *
+     * @param namespace 命名空间
+     * @param key 键
+     * @param value 值
+     */
     private static void putData(String namespace, String key, String value) {
         embeddedApollo.addOrModifyProperty(namespace, key, value);
     }
 
+    /**
+     * 写入数据。
+     * 具体调用 {@code embeddedApollo.addOrModifyProperty(DEFAULT_NAMESPACE, key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     */
     private static void putData(String key, String value) {
         embeddedApollo.addOrModifyProperty(DEFAULT_NAMESPACE, key, value);
     }
 
+    /**
+     * 写入降级模拟规则数据。其中写入降级模拟数据的步骤交给 {@link #putMockData}。
+     *
+     * @param key 键
+     * @param value 值
+     * @param group 分组
+     */
     private static void putMockRuleData(String key, String value, String group) {
         String fileName =
                 ApolloDynamicConfigurationTest.class.getResource("/").getPath() + "mockdata-" + group + ".properties";
         putMockData(key, value, fileName);
     }
 
+    /**
+     * 写入降级模拟数据。相关处理委托给 {@code pro.setProperty}。
+     *
+     * @param key 键
+     * @param value 值
+     * @param fileName 文件名称
+     */
     private static void putMockData(String key, String value, String fileName) {
         Properties pro = new Properties();
         FileOutputStream oFile = null;
@@ -188,6 +236,8 @@ class ApolloDynamicConfigurationTest {
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Tear down.
      */
     @AfterEach

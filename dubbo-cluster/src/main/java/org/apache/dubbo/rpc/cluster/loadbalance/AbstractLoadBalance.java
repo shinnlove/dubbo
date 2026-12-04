@@ -33,8 +33,13 @@ import static org.apache.dubbo.rpc.cluster.Constants.DEFAULT_WEIGHT;
 import static org.apache.dubbo.rpc.cluster.Constants.WARMUP_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.WEIGHT_KEY;
 
+/**
+ * 负载均衡共用入口。空集合或单一节点有快速路径，多个候选才委托具体算法。动态权重可考虑启动预热。
+ */
 public abstract class AbstractLoadBalance implements LoadBalance {
     /**
+     * 返回路径中使用 {@code ww < 1 ? 1 : (Math.min(ww, weight))} 作为结果。
+     *
      * Calculate the weight according to the uptime proportion of warmup time
      * the new weight will be within 1(inclusive) to weight(inclusive)
      *
@@ -48,6 +53,16 @@ public abstract class AbstractLoadBalance implements LoadBalance {
         return ww < 1 ? 1 : (Math.min(ww, weight));
     }
 
+    /**
+     * 空候选直接返回，只有一个节点时直接使用。多个提供者才交给具体的选择算法。
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     * @see org.apache.dubbo.rpc.cluster.LoadBalance#select
+     */
     @Override
     public <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         if (CollectionUtils.isEmpty(invokers)) {
@@ -59,9 +74,20 @@ public abstract class AbstractLoadBalance implements LoadBalance {
         return doSelect(invokers, url, invocation);
     }
 
+    /**
+     * 实现 {@code doSelect} 时以候选调用器集合、URL为输入，返回 {@code Invoker<T>} 类型的结果。
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     protected abstract <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation);
 
     /**
+     * 读取方法级权重及提供者启动时间。处于预热期时按已运行时间折算权重，避免刚启动的实例立刻接到完整流量。
+     *
      * Get the weight of the invoker's invocation which takes warmup time into account
      * if the uptime is within the warmup time, the weight will be reduce proportionally
      *

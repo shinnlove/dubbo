@@ -36,20 +36,32 @@ import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.common.threadlocal.InternalThreadLocal} 的测试。
+ * 可从 {@code testInternalThreadLocal} 查看测试输入和断言。
+ */
 class InternalThreadLocalTest {
 
+    /** 记录 InternalThreadLocalTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(InternalThreadLocalTest.class);
+
     private static final int THREADS = 10;
 
     private static final int PERFORMANCE_THREAD_COUNT = 1000;
 
     private static final int GET_COUNT = 1000000;
 
+    /**
+     * 用例结束后调用 {@code InternalThreadLocalMap.remove}，完成测试清理。
+     */
     @AfterEach
     public void setup() {
         InternalThreadLocalMap.remove();
     }
 
+    /**
+     * 本用例执行 {@code t.start}。
+     */
     @Test
     void testInternalThreadLocal() {
         final AtomicInteger index = new AtomicInteger(0);
@@ -71,6 +83,9 @@ class InternalThreadLocalTest {
         await().until(index::get, is(THREADS));
     }
 
+    /**
+     * 验证 {@code internalThreadLocalString.get()} 为空。
+     */
     @Test
     void testRemoveAll() {
         final InternalThreadLocal<Integer> internalThreadLocal = new InternalThreadLocal<Integer>();
@@ -86,6 +101,10 @@ class InternalThreadLocalTest {
         Assertions.assertNull(internalThreadLocalString.get(), "removeAll failed!");
     }
 
+    /**
+     * 本用例执行 {@code InternalThreadLocal.removeAll}。
+     * 同时涉及 {@code internalThreadLocal.set}。
+     */
     @Test
     void testSize() {
         final InternalThreadLocal<Integer> internalThreadLocal = new InternalThreadLocal<Integer>();
@@ -98,6 +117,10 @@ class InternalThreadLocalTest {
         InternalThreadLocal.removeAll();
     }
 
+    /**
+     * 本用例执行 {@code internalThreadLocal.get}。
+     * 同时涉及 {@code internalThreadLocal.set}。
+     */
     @Test
     void testSetAndGet() {
         final Integer testVal = 10;
@@ -106,6 +129,9 @@ class InternalThreadLocalTest {
         Assertions.assertEquals(testVal, internalThreadLocal.get(), "set is not equals get");
     }
 
+    /**
+     * 验证 {@code internalThreadLocal.get()} 为空。
+     */
     @Test
     void testRemove() {
         final InternalThreadLocal<Integer> internalThreadLocal = new InternalThreadLocal<Integer>();
@@ -116,6 +142,10 @@ class InternalThreadLocalTest {
         Assertions.assertNull(internalThreadLocal.get(), "remove failed!");
     }
 
+    /**
+     * 本用例执行 {@code internalThreadLocal.remove}。
+     * 同时涉及 {@code internalThreadLocal.set}。
+     */
     @Test
     void testOnRemove() {
         final Integer[] valueToRemove = {null};
@@ -133,6 +163,9 @@ class InternalThreadLocalTest {
         Assertions.assertEquals(2, (int) valueToRemove[0], "onRemove method failed!");
     }
 
+    /**
+     * 本用例执行 {@code t1.start}。
+     */
     @Test
     void testMultiThreadSetAndGet() throws InterruptedException {
         final Integer testVal1 = 10;
@@ -163,6 +196,8 @@ class InternalThreadLocalTest {
     }
 
     /**
+     * 本用例执行 {@code t1.start}。
+     *
      * print
      * take[2689]ms
      * <p></p>
@@ -197,6 +232,8 @@ class InternalThreadLocalTest {
     }
 
     /**
+     * 本用例执行 {@code t.start}。
+     *
      * print
      * take[14]ms
      * <p></p>
@@ -230,6 +267,10 @@ class InternalThreadLocalTest {
         LockSupport.park(mainThread);
     }
 
+    /**
+     * 本用例执行 {@code throwable.get}。
+     * 同时涉及 {@code InternalThreadLocalMap.class.getDeclaredField}。
+     */
     @Test
     void testConstructionWithIndex() throws Exception {
         // reset ARRAY_LIST_CAPACITY_MAX_SIZE to speed up
@@ -264,6 +305,9 @@ class InternalThreadLocalTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code internalThread.start}。
+     */
     @Test
     void testInternalThreadLocalMapExpand() throws Exception {
         final AtomicReference<Throwable> throwable = new AtomicReference<Throwable>();

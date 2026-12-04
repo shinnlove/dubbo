@@ -33,10 +33,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.model.ApplicationModel} 的测试。
+ * 可从 {@code testInitialize} 查看测试输入和断言。
+ *
  * {@link ApplicationModel}
  */
 class ApplicationModelTest {
 
+    /**
+     * 验证 {@code applicationModelBeanFactory.getBean(ConfigurationCache.class)} 有值。
+     */
     @Test
     void testInitialize() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -64,6 +70,9 @@ class ApplicationModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code "Dubbo Application[" + applicationModel.getInternalId() + "](unknown)"} 的结果，预期为 {@code desc}。
+     */
     @Test
     void testDefaultApplication() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -79,6 +88,9 @@ class ApplicationModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code applicationModel.getPubModuleModels().contains(defaultModule)} 为假。
+     */
     @Test
     void testModule() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -99,6 +111,9 @@ class ApplicationModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code applicationModel2} 的结果，预期为 {@code applicationModel1}。
+     */
     @Test
     void testOfNullable() {
         ApplicationModel applicationModel = ApplicationModel.ofNullable(null);
@@ -112,6 +127,9 @@ class ApplicationModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code frameworkModel.isDestroyed()} 为真。
+     */
     @Test
     void testDestroy() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -148,6 +166,9 @@ class ApplicationModelTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code endLatch.await}。同时涉及 {@code cur.add}。
+     */
     @Test
     void testCopyOnWriteArrayListIteratorAndRemove() throws InterruptedException {
         List<Integer> cur = new ArrayList<>();

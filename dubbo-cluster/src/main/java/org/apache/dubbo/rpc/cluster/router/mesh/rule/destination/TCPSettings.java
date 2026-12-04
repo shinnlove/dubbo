@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination;
 
+/**
+ * 保存服务网格路由规则所需的{@code maxConnections}、{@code connectTimeout}、{@code tcpKeepalive}。
+ */
 public class TCPSettings {
     private int maxConnections;
     private int connectTimeout;

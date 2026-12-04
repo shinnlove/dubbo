@@ -28,10 +28,18 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Separates Istiod's appended trust bundle from the coherent identity chain required by a KeyManager. */
+/**
+ * xDS 配置与流量管理中的 {@code IdentityCertificateChain}。
+ * 可从 {@code normalize} 查看具体处理。
+ *
+ * Separates Istiod's appended trust bundle from the coherent identity chain required by a KeyManager.
+ */
 final class IdentityCertificateChain {
     private IdentityCertificateChain() {}
 
+    /**
+     * 内部调用 {@link #selfSigned}。
+     */
     static byte[] normalize(byte[] pem, byte[] roots) {
         try {
             CertificateFactory factory = CertificateFactory.getInstance("X.509");
@@ -80,10 +88,20 @@ final class IdentityCertificateChain {
         }
     }
 
+    /**
+     * 内部调用 {@link #selfSigned}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean bundleRoot(X509Certificate certificate, Set<Certificate> authorities) {
         return authorities.contains(certificate) || (certificate.getBasicConstraints() >= 0 && selfSigned(certificate));
     }
 
+    /**
+     * 相关处理委托给 {@code certificate.getSubjectX500Principal}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean selfSigned(X509Certificate certificate) {
         if (!certificate.getSubjectX500Principal().equals(certificate.getIssuerX500Principal())) return false;
         try {

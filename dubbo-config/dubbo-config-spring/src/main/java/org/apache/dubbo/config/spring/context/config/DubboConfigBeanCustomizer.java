@@ -23,6 +23,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.core.Ordered;
 
 /**
+ * Spring 容器中的服务配置的接口。
+ * 承接 {@link org.apache.dubbo.config.spring.context.config.ConfigurationBeanCustomizer} 的约定。
+ *
  * The Bean customizer for {@link AbstractConfig Dubbo Config}. Generally, The subclass will be  registered as a Spring
  * Bean that is used to {@link #customize(String, AbstractConfig) customize} {@link AbstractConfig Dubbo Config} bean
  * after {@link DubboConfigBinder#bind(String, AbstractConfig) its binding}.
@@ -36,6 +39,8 @@ import org.springframework.core.Ordered;
 public interface DubboConfigBeanCustomizer extends ConfigurationBeanCustomizer, Ordered {
 
     /**
+     * 实现 {@code customize} 时以Bean名称、Dubbo配置Bean对象为输入。
+     *
      * Customize {@link AbstractConfig Dubbo Config Bean}
      *
      * @param beanName        the name of {@link AbstractConfig Dubbo Config Bean}

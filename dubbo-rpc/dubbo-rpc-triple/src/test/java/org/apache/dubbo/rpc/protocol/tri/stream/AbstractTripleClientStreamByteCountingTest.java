@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code AbstractTripleClientStreamByteCounting} 的测试。
+ * 可从 {@code testIsReadyWhenBelowThreshold} 查看测试输入和断言。
+ *
  * Tests for byte counting backpressure mechanism in AbstractTripleClientStream.
  * This test class mirrors the logic used in AbstractTripleClientStream to verify
  * the correctness of the byte counting mechanism.
@@ -41,6 +44,8 @@ class AbstractTripleClientStreamByteCountingTest {
     private static final long ON_READY_THRESHOLD = 32 * 1024; // 32KB
 
     /**
+     * 验证 {@code counter.isReady()} 为真。
+     *
      * Test isReady returns true when below threshold.
      */
     @Test
@@ -57,6 +62,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 验证 {@code counter.isReady()} 为假。
+     *
      * Test isReady returns false when at or above threshold.
      */
     @Test
@@ -71,6 +78,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 1}。
+     *
      * Test onReady is triggered when transitioning from not-ready to ready.
      */
     @Test
@@ -91,6 +100,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 0}。
+     *
      * Test onReady is NOT triggered when staying below threshold.
      */
     @Test
@@ -111,6 +122,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 3}。
+     *
      * Test multiple transitions trigger onReady each time.
      */
     @Test
@@ -136,6 +149,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 验证 {@code counter.isReady()} 为真。
+     *
      * Test concurrent sends only trigger onReady once for single transition.
      */
     @Test
@@ -177,6 +192,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 核对 {@code counter.getNumSentBytesQueued()} 的结果，预期为 {@code 0}。
+     *
      * Test initial state is ready.
      */
     @Test
@@ -187,6 +204,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 0}。
+     *
      * Test rollback does not trigger onReady.
      */
     @Test
@@ -207,6 +226,8 @@ class AbstractTripleClientStreamByteCountingTest {
     }
 
     /**
+     * 核对 {@code onReadyCount.get()} 的结果，预期为 {@code 1}。
+     *
      * Test exact threshold boundary.
      */
     @Test
@@ -229,25 +250,53 @@ class AbstractTripleClientStreamByteCountingTest {
      * Simulates the byte counting logic from AbstractTripleClientStream for testing.
      */
     private static class ClientStreamByteCounter {
+        /** 测试中创建并持有的 {@code AtomicLong} 实例。 */
         private final AtomicLong numSentBytesQueued = new AtomicLong(0);
+
+        /** 由 {@link #setOnReadyCallback} 更新的状态。 */
         private Runnable onReadyCallback;
 
+        /**
+         * 检查当前状态。判定条件为 {@code numSentBytesQueued.get() < ON_READY_THRESHOLD}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isReady() {
             return numSentBytesQueued.get() < ON_READY_THRESHOLD;
         }
 
+        /**
+         * 将 {@code callback} 保存到字段 {@code onReadyCallback}。
+         *
+         * @param callback 回调
+         */
         public void setOnReadyCallback(Runnable callback) {
             this.onReadyCallback = callback;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code numSentBytesQueued.addAndGet(numBytes)}。
+         *
+         * @param numBytes 数量字节数据
+         */
         public void onSendingBytes(int numBytes) {
             numSentBytesQueued.addAndGet(numBytes);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code numSentBytesQueued.addAndGet(-numBytes)}。
+         *
+         * @param numBytes 数量字节数据
+         */
         public void rollbackSendingBytes(int numBytes) {
             numSentBytesQueued.addAndGet(-numBytes);
         }
 
+        /**
+         * 相关处理委托给 {@code numSentBytesQueued.getAndAdd}。
+         *
+         * @param numBytes 数量字节数据
+         */
         public void onSentBytes(int numBytes) {
             long oldValue = numSentBytesQueued.getAndAdd(-numBytes);
             long newValue = oldValue - numBytes;
@@ -258,6 +307,9 @@ class AbstractTripleClientStreamByteCountingTest {
             }
         }
 
+        /**
+         * 结果取自 {@code numSentBytesQueued.get()}。
+         */
         public long getNumSentBytesQueued() {
             return numSentBytesQueued.get();
         }

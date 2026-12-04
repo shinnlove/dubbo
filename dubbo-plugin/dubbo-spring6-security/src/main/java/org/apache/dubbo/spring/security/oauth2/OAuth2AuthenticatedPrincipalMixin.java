@@ -26,6 +26,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.springframework.security.core.GrantedAuthority;
 
+/**
+ * Spring Security 集成中的 {@code OAuth2AuthenticatedPrincipalMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -35,6 +38,12 @@ import org.springframework.security.core.GrantedAuthority;
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class OAuth2AuthenticatedPrincipalMixin {
 
+    /**
+     * 使用名称、属性集合、{@code authorities} 创建 {@code OAuth2AuthenticatedPrincipalMixin}。
+     *
+     * @param name 名称
+     * @param attributes 属性集合
+     */
     @JsonCreator
     public OAuth2AuthenticatedPrincipalMixin(
             @JsonProperty("name") String name,

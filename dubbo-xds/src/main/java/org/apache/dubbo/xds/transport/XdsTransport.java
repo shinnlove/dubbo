@@ -31,16 +31,33 @@ import io.grpc.netty.shaded.io.netty.channel.epoll.EpollEventLoopGroup;
 import io.grpc.netty.shaded.io.netty.channel.unix.DomainSocketAddress;
 import io.grpc.netty.shaded.io.netty.util.concurrent.GlobalEventExecutor;
 
-/** Owns a control channel and its native event loop. Shaded Netty does not alter Dubbo's business transport. */
+/**
+ * 保存xDS 配置与流量管理所需的通道、{@code eventLoop}。
+ *
+ * Owns a control channel and its native event loop. Shaded Netty does not alter Dubbo's business transport.
+ */
 public final class XdsTransport implements AutoCloseable {
+    /** 通道。保存 {@link #getChannel} 返回的值。 */
     private final ManagedChannel channel;
+
+    /** 在 {@link #close} 中通过 {@code shutdownGracefully} 访问的 {@code EventLoopGroup}。 */
     private final EventLoopGroup eventLoop;
 
+    /**
+     * 构造时保存通道、{@code eventLoop}。
+     *
+     * @param channel 通道
+     */
     private XdsTransport(ManagedChannel channel, EventLoopGroup eventLoop) {
         this.channel = channel;
         this.eventLoop = eventLoop;
     }
 
+    /**
+     * 相关处理委托给 {@code server.getUri}。
+     *
+     * @param server 服务端
+     */
     public static XdsTransport connect(ServerInfo server) {
         EventLoopGroup group = null;
         try {
@@ -85,16 +102,28 @@ public final class XdsTransport implements AutoCloseable {
         }
     }
 
+    /**
+     * 读取通道。
+     *
+     * @return 通道
+     */
     public ManagedChannel getChannel() {
         return channel;
     }
 
-    /** Drain a half-closed stream, with bounded cleanup if the peer never finishes it. */
+    /**
+     * 相关处理委托给 {@code GlobalEventExecutor.INSTANCE.schedule}。
+     *
+     * Drain a half-closed stream, with bounded cleanup if the peer never finishes it.
+     */
     public void closeGracefully() {
         channel.shutdown();
         GlobalEventExecutor.INSTANCE.schedule(this::close, 5, TimeUnit.SECONDS);
     }
 
+    /**
+     * 相关处理委托给 {@code channel.shutdownNow}。
+     */
     @Override
     public void close() {
         channel.shutdownNow();

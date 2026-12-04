@@ -18,18 +18,36 @@ package org.apache.dubbo.remoting.buffer;
 
 import java.nio.ByteBuffer;
 
+/**
+ * 远程通信中的工厂。
+ * 承接 {@link org.apache.dubbo.remoting.buffer.ChannelBufferFactory} 的约定。
+ */
 public class DirectChannelBufferFactory implements ChannelBufferFactory {
 
     private static final DirectChannelBufferFactory INSTANCE = new DirectChannelBufferFactory();
 
+    /**
+     * 初始化 {@code DirectChannelBufferFactory}。
+     */
     public DirectChannelBufferFactory() {
         super();
     }
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static ChannelBufferFactory getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 读取缓冲区。{@code capacity < 0} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param capacity 容量
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(int)
+     */
     @Override
     public ChannelBuffer getBuffer(int capacity) {
         if (capacity < 0) {
@@ -41,6 +59,14 @@ public class DirectChannelBufferFactory implements ChannelBufferFactory {
         return ChannelBuffers.directBuffer(capacity);
     }
 
+    /**
+     * 读取缓冲区。数组为空时抛出 {@code NullPointerException}。
+     *
+     * @param array 数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(byte[],int,int)
+     */
     @Override
     public ChannelBuffer getBuffer(byte[] array, int offset, int length) {
         if (array == null) {
@@ -61,6 +87,12 @@ public class DirectChannelBufferFactory implements ChannelBufferFactory {
         return buf;
     }
 
+    /**
+     * 读取缓冲区。
+     * {@code !nioBuffer.isReadOnly() && nioBuffer.isDirect()} 成立时返回 {@code ChannelBuffers.wrappedBuffer(nioBuffer)}。
+     *
+     * @see org.apache.dubbo.remoting.buffer.ChannelBufferFactory#getBuffer(java.nio.ByteBuffer)
+     */
     @Override
     public ChannelBuffer getBuffer(ByteBuffer nioBuffer) {
         if (!nioBuffer.isReadOnly() && nioBuffer.isDirect()) {

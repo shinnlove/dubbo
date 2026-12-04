@@ -17,11 +17,18 @@
 package org.apache.dubbo.config.spring.registry.nacos.demo.service;
 
 /**
+ * 供Nacos 注册与订阅测试使用的 {@code DemoService}。可从 {@code sayName} 访问这个对象。
+ *
  * DemoService
  *
  * @since 2.6.5
  */
 public interface DemoService {
 
+    /**
+     * 测试服务的 {@code sayName} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayName(String name);
 }

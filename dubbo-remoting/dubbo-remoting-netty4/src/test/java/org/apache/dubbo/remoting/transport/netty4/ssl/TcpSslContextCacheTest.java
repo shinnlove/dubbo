@@ -44,12 +44,20 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
+ * {@link org.apache.dubbo.remoting.transport.netty4.ssl.TcpSslContextCache} 的测试。
+ * 可从 {@code proactivelyPublishesRotatedFileBackedContexts} 查看测试输入和断言。
+ *
  * Checks TCP context reuse and rotation with PEM material.
  *
  * @date 2026/11/29
  */
 class TcpSslContextCacheTest {
 
+    /**
+     * 本用例执行 {@code server.get}。同时涉及 {@code Files.write}。
+     *
+     * @param directory 调用目录
+     */
     @Test
     void proactivelyPublishesRotatedFileBackedContexts(@TempDir Path directory) throws IOException {
         Path identity = Files.write(directory.resolve("identity.pem"), pem("server.pem"));
@@ -102,6 +110,9 @@ class TcpSslContextCacheTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void serverContextChangesWhenCertificateOrClientAuthChanges() throws IOException {
         FrameworkModel framework = new FrameworkModel();
@@ -125,6 +136,9 @@ class TcpSslContextCacheTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void serverContextsAreApplicationScopedAndCustomProvidersKeepTheirOwnPolicy() throws IOException {
         FrameworkModel framework = new FrameworkModel();
@@ -147,6 +161,9 @@ class TcpSslContextCacheTest {
         }
     }
 
+    /**
+     * 验证{@code cache.getClient(new Cert(pem("client.pem"), pem("client.key"), pem("ca.pem")))} 与 {@code context} 引用同一对象。
+     */
     @Test
     void reusesClientContextWithExplicitTrustMaterial() throws IOException {
         TcpSslContextCache cache = new TcpSslContextCache();
@@ -157,10 +174,18 @@ class TcpSslContextCacheTest {
         assertNotSame(context, cache.getClient(client));
     }
 
+    /**
+     * 新建并返回 {@code ProviderCert}。
+     */
     private static ProviderCert serverMaterial(String certificate, AuthPolicy policy) throws IOException {
         return new ProviderCert(pem(certificate), pem("server.key"), pem("ca.pem"), policy);
     }
 
+    /**
+     * 相关处理委托给 {@code TcpSslContextCacheTest.class.getResourceAsStream}。
+     *
+     * @param name 名称
+     */
     private static byte[] pem(String name) throws IOException {
         try (InputStream input = TcpSslContextCacheTest.class.getResourceAsStream("/tls-hostname/" + name)) {
             assertNotNull(input);

@@ -38,12 +38,19 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
+ * {@link org.apache.dubbo.rpc.filter.ActiveLimitFilter} 的测试。
+ * 可从 {@code testInvokeNoActives} 查看测试输入和断言。
+ *
  * ActiveLimitFilterTest.java
  */
 class ActiveLimitFilterTest {
 
+    /** 测试中创建并持有的 {@code ActiveLimitFilter} 实例。 */
     ActiveLimitFilter activeLimitFilter = new ActiveLimitFilter();
 
+    /**
+     * 本用例执行 {@code activeLimitFilter.invoke}。
+     */
     @Test
     void testInvokeNoActives() {
         URL url = URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&actives=0");
@@ -52,6 +59,9 @@ class ActiveLimitFilterTest {
         activeLimitFilter.invoke(invoker, invocation);
     }
 
+    /**
+     * 本用例执行 {@code activeLimitFilter.invoke}。
+     */
     @Test
     void testInvokeLessActives() {
         URL url = URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&actives=10");
@@ -60,6 +70,9 @@ class ActiveLimitFilterTest {
         activeLimitFilter.invoke(invoker, invocation);
     }
 
+    /**
+     * 本用例执行 {@code thread.start}。
+     */
     @Test
     void testInvokeGreaterActives() {
         AtomicInteger count = new AtomicInteger(0);
@@ -97,6 +110,9 @@ class ActiveLimitFilterTest {
         assertNotSame(0, count.intValue());
     }
 
+    /**
+     * 核对 {@code count.intValue()} 的结果，预期为 {@code 90}。
+     */
     @Test
     void testInvokeTimeOut() {
         int totalThread = 100;
@@ -147,6 +163,9 @@ class ActiveLimitFilterTest {
         assertEquals(90, count.intValue());
     }
 
+    /**
+     * 核对 {@code count.intValue()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testInvokeNotTimeOut() {
         int totalThread = 100;
@@ -196,6 +215,9 @@ class ActiveLimitFilterTest {
         assertEquals(0, count.intValue());
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testInvokeRuntimeException() {
         Assertions.assertThrows(RuntimeException.class, () -> {
@@ -213,6 +235,9 @@ class ActiveLimitFilterTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code activeLimitFilter.invoke}。同时涉及 {@code RpcStatus.getStatus}。
+     */
     @Test
     void testInvokeRuntimeExceptionWithActiveCountMatch() {
         URL url = URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&actives=0");

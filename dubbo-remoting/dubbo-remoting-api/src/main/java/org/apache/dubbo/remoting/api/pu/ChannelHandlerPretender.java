@@ -18,13 +18,24 @@ package org.apache.dubbo.remoting.api.pu;
 
 import org.apache.dubbo.remoting.transport.ChannelHandlerAdapter;
 
+/**
+ * 远程通信中的 {@code ChannelHandlerPretender}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.ChannelHandlerAdapter} 的约定。
+ */
 public class ChannelHandlerPretender extends ChannelHandlerAdapter {
+    /** 保存 {@link #getRealHandler} 返回的值。 */
     private final Object realHandler;
 
+    /**
+     * 构造时保存{@code realHandler}。
+     */
     public ChannelHandlerPretender(Object realHandler) {
         this.realHandler = realHandler;
     }
 
+    /**
+     * 返回字段 {@code realHandler}。
+     */
     public Object getRealHandler() {
         return realHandler;
     }

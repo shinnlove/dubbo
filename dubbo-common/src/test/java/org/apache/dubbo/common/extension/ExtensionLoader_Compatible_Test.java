@@ -26,8 +26,16 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code ExtensionLoader_Compatible_} 的测试。
+ * 可从 {@code test_getExtension} 查看测试输入和断言。
+ */
 class ExtensionLoader_Compatible_Test {
 
+    /**
+     * 本用例执行 {@code moduleModel.getExtensionLoader}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void test_getExtension() {
 

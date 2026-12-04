@@ -123,10 +123,18 @@ import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.EXPORT_KEY;
 import static org.apache.dubbo.rpc.support.ProtocolUtils.isGeneric;
 
+/**
+ * 将一个 Java 服务实现发布为可调用的协议端点。
+ * 核心转换是业务对象经 {@link org.apache.dubbo.rpc.ProxyFactory#getInvoker} 变为 Invoker，再由 {@link org.apache.dubbo.rpc.Protocol#export} 返回可撤销导出的 Exporter。
+ * <p>调试端口监听看 <a href="https://github.com/shinnlove/dubbo/blob/3f7cd67fce4352e3e1c612b5f5f1e8e906adf0cc/dubbo-rpc/dubbo-rpc-dubbo/src/main/java/org/apache/dubbo/rpc/protocol/dubbo/DubboProtocol.java#L345">DubboProtocol.export</a>。
+ * 通过注册中心发布时还会经过 {@link org.apache.dubbo.registry.integration.RegistryProtocol#export}。
+ */
 public class ServiceConfig<T> extends ServiceConfigBase<T> {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 7868244018230856253L;
 
+    /** 记录 ServiceConfig 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ServiceConfig.class);
 
     /**
@@ -134,54 +142,89 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
      */
     private static final Map<String, Integer> RANDOM_PORT_MAP = new HashMap<>();
 
+    /** 根据外层 URL 的协议名选择导出实现，可能先进入注册协议再进入业务协议。 */
     private Protocol protocolSPI;
 
     /**
+     * 将 ref 和接口适配成提供者 Invoker，保留真实调用业务对象的途径。
+     *
      * A {@link ProxyFactory} implementation that will generate a exported service proxy,the JavassistProxyFactory is its
      * default implementation
      */
     private ProxyFactory proxyFactory;
 
+    /** 提供者模型。 */
     private ProviderModel providerModel;
 
     /**
+     * 导出标志。由 {@link #exported} 更新，{@link #isExported} 读取。
+     *
      * Whether the provider has been exported
      */
     private transient volatile boolean exported;
 
     /**
+     * 由 {@link #unexport} 更新，{@link #isUnexported} 读取。
+     *
      * The flag whether a service has unexported ,if the method unexported is invoked, the value is true
      */
     private transient volatile boolean unexported;
 
+    /** 初始化标志。 */
     private transient volatile AtomicBoolean initialized = new AtomicBoolean(false);
 
     /**
+     * 按注册时机保存导出句柄，同一服务的多个协议或注册中心可以产生多项。
+     *
      * The exported services
      */
     private final ConcurrentHashMap<RegisterTypeEnum, List<Exporter<?>>> exporters = new ConcurrentHashMap<>();
 
+    /** 服务监听器集合。 */
     private final List<ServiceListener> serviceListeners = new ArrayList<>();
 
     /**
+     * 由 {@link #setMcpEnabled} 更新，{@link #isMcpEnabled} 读取。
+     *
      * Whether to expose methods in this service as MCP tools, default value is false
      */
     private boolean mcpEnabled = false;
 
     public ServiceConfig() {}
 
+    /**
+     * 将 {@code moduleModel} 传给父类构造器。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public ServiceConfig(ModuleModel moduleModel) {
         super(moduleModel);
     }
 
+    /**
+     * 将 {@code service} 传给父类构造器。
+     *
+     * @param service 服务
+     */
     public ServiceConfig(Service service) {
         super(service);
     }
 
+    /**
+     * 将 {@code moduleModel, service} 传给父类构造器。
+     *
+     * @param moduleModel 模块作用域模型
+     * @param service 服务
+     */
     public ServiceConfig(ModuleModel moduleModel, Service service) {
         super(moduleModel, service);
     }
 
+    /**
+     * 相关处理委托给 {@code super.postProcessAfterScopeModelChanged}。
+     *
+     * @see org.apache.dubbo.config.ServiceConfigBase#postProcessAfterScopeModelChanged
+     */
     @Override
     protected void postProcessAfterScopeModelChanged(ScopeModel oldScopeModel, ScopeModel newScopeModel) {
         super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);
@@ -189,27 +232,52 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         proxyFactory = this.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
     }
 
+    /**
+     * 读取导出标志。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.config.ServiceConfigBase#isExported
+     */
     @Override
     @Parameter(excluded = true, attribute = false)
     public boolean isExported() {
         return exported;
     }
 
+    /**
+     * 返回字段 {@code unexported}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.config.ServiceConfigBase#isUnexported
+     */
     @Override
     @Parameter(excluded = true, attribute = false)
     public boolean isUnexported() {
         return unexported;
     }
 
+    /**
+     * 返回字段 {@code mcpEnabled}。
+     *
+     * @return 条件是否成立
+     */
     @Parameter(attribute = false, key = "mcp.enabled")
     public boolean isMcpEnabled() {
         return mcpEnabled;
     }
 
+    /**
+     * 将 {@code mcpEnabled} 保存到字段 {@code mcpEnabled}。
+     */
     public void setMcpEnabled(boolean mcpEnabled) {
         this.mcpEnabled = mcpEnabled;
     }
 
+    /**
+     * {@code !exported} 成立时直接结束处理。内部调用 {@link #waitForIdle}。
+     *
+     * @see org.apache.dubbo.config.ServiceConfigBase#unexport
+     */
     @Override
     public synchronized void unexport() {
         if (!exported) {
@@ -256,6 +324,10 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         repository.unregisterProvider(providerModel);
     }
 
+    /**
+     * {@code idleTime > timeout} 成立时直接结束处理。
+     * 相关处理委托给 {@code ConfigurationUtils.getServerShutdownTimeout}。
+     */
     private void waitForIdle() {
         int timeout = ConfigurationUtils.getServerShutdownTimeout(getScopeModel());
 
@@ -307,6 +379,8 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
     }
 
     /**
+     * 相关处理委托给 {@code this.serviceListeners.addAll}。
+     *
      * for early init serviceMetadata
      */
     public void init() {
@@ -321,6 +395,12 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         serviceMetadata.generateServiceKey();
     }
 
+    /**
+     * 检查部署生命周期、重复导出、配置刷新及延迟导出条件，决定何时进入实际发布，并在后续通知部署器处理实例注册。
+     *
+     * @param registerType 注册时机
+     * @see org.apache.dubbo.config.ServiceConfigBase#export(org.apache.dubbo.common.constants.RegisterTypeEnum)
+     */
     @Override
     public void export(RegisterTypeEnum registerType) {
         if (this.exported) {
@@ -363,6 +443,12 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         getScopeModel().getDeployer().registerServiceInstance();
     }
 
+    /**
+     * 遍历按注册类型保存的 Exporter。部署器调用时还会处理 AUTO_REGISTER_BY_DEPLOYER 这一组，前提是服务已经导出。
+     *
+     * @param byDeployer 是否由模块部署器发起注册
+     * @see org.apache.dubbo.config.ServiceConfigBase#register(boolean)
+     */
     @Override
     public void register(boolean byDeployer) {
         if (!this.exported) {
@@ -388,6 +474,9 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ExecutorRepository.getInstance}。
+     */
     protected void doDelayExport() {
         ExecutorRepository.getInstance(getScopeModel().getApplicationModel())
                 .getServiceExportExecutor()
@@ -408,6 +497,9 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                         TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 其中处理导出标志的步骤交给 {@link #onExported}。
+     */
     protected void exported() {
         exported = true;
         List<URL> exportedURLs = this.getExportedUrls();
@@ -429,6 +521,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code this.getRegistries}。
+     *
+     * @return 条件是否成立
+     */
     public boolean hasRegistrySpecified() {
         return CollectionUtils.isNotEmpty(this.getRegistries())
                 || CollectionUtils.isNotEmpty(getScopeModel()
@@ -437,6 +534,13 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                         .getRegistries());
     }
 
+    /**
+     * 写入接口到提供者应用的映射。写入失败且存在有效元数据中心时安排后续重试，供应用级发现定位要订阅的服务名。
+     *
+     * @param url 本次操作使用的 URL
+     * @param serviceNameMapping 服务名称映射
+     * @param scheduledExecutor 定时调度执行器
+     */
     protected void mapServiceName(
             URL url, ServiceNameMapping serviceNameMapping, ScheduledExecutorService scheduledExecutor) {
         if (!exported) {
@@ -446,6 +550,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                 + url.getServiceKey());
         boolean succeeded = false;
         try {
+            // 写的是接口到应用名的映射，消费者还要继续订阅应用实例才能拿到可调用地址。
             succeeded = serviceNameMapping.map(url);
             if (succeeded) {
                 logger.info(
@@ -473,6 +578,13 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code scheduledExecutor.schedule}。
+     *
+     * @param scheduledExecutor 定时调度执行器
+     * @param serviceNameMapping 服务名称映射
+     * @param url 本次操作使用的 URL
+     */
     private void scheduleToMapping(
             ScheduledExecutorService scheduledExecutor, ServiceNameMapping serviceNameMapping, URL url) {
         Integer mappingRetryInterval = getApplication().getMappingRetryInterval();
@@ -482,6 +594,10 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                 TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(interfaceName)} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #isOnlyInJvm}。
+     */
     private void checkAndUpdateSubConfigs() {
 
         // Use default configs defined explicitly with global scope
@@ -557,12 +673,22 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         postProcessConfig();
     }
 
+    /**
+     * 内部调用 {@link #checkAndUpdateSubConfigs}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#postProcessRefresh
+     */
     @Override
     protected void postProcessRefresh() {
         super.postProcessRefresh();
         checkAndUpdateSubConfigs();
     }
 
+    /**
+     * 在服务配置锁内检查导出和撤销状态，补全默认服务路径，生成各协议端点，成功后触发导出完成逻辑。
+     *
+     * @param registerType 注册时机
+     */
     protected synchronized void doExport(RegisterTypeEnum registerType) {
         if (unexported) {
             throw new IllegalStateException("The service " + interfaceClass.getName() + " has already unexported!");
@@ -578,6 +704,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         exported();
     }
 
+    /**
+     * 为服务建立运行时模型，按协议配置逐个发布。一个实现可以有多个协议端点，各自具有地址和导出句柄。
+     *
+     * @param registerType 注册时机
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void doExportUrls(RegisterTypeEnum registerType) {
         ModuleServiceRepository repository = getScopeModel().getServiceRepository();
@@ -625,6 +756,13 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         providerModel.setServiceUrls(urls);
     }
 
+    /**
+     * 合并单个协议的配置，构造服务 URL 并准备服务执行器。没有注册中心地址时选用 NEVER_REGISTER。
+     *
+     * @param protocolConfig 协议配置
+     * @param registryURLs 当前服务使用的注册中心地址集合
+     * @param registerType 注册时机
+     */
     private void doExportUrlsFor1Protocol(
             ProtocolConfig protocolConfig, List<URL> registryURLs, RegisterTypeEnum registerType) {
         Map<String, String> map = buildAttributes(protocolConfig);
@@ -634,6 +772,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         // init serviceMetadata attachments
         serviceMetadata.getAttachments().putAll(map);
 
+        // 把协议级配置落实为实际服务地址，后面按 scope 决定本地与远程暴露。
         URL url = buildUrl(protocolConfig, map);
 
         processServiceExecutor(url);
@@ -646,6 +785,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         initServiceMethodMetrics(url);
     }
 
+    /**
+     * 初始化服务方法指标。相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void initServiceMethodMetrics(URL url) {
         String[] methods = Optional.ofNullable(url.getParameter(METHODS_KEY))
                 .map(i -> i.split(","))
@@ -669,6 +813,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         });
     }
 
+    /**
+     * 处理服务执行器。相关处理委托给 {@code application.getExecutorManagementMode}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void processServiceExecutor(URL url) {
         if (getExecutor() != null) {
             String mode = application.getExecutorManagementMode();
@@ -691,6 +840,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 构造属性集合。通过 {@code map} 记录键值映射。
+     *
+     * @param protocolConfig 协议配置
+     */
     private Map<String, String> buildAttributes(ProtocolConfig protocolConfig) {
 
         Map<String, String> map = new HashMap<>();
@@ -755,6 +909,12 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return map;
     }
 
+    /**
+     * 内部调用 {@link #findMatchedMethod}。
+     *
+     * @param method 方法
+     * @param params 参数集合
+     */
     private void appendParametersWithMethod(MethodConfig method, Map<String, String> params) {
         AbstractConfig.appendParameters(params, method, method.getName());
 
@@ -775,6 +935,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code interfaceClass.getMethods}。
+     *
+     * @param methodConfig 方法配置
+     */
     private Method findMatchedMethod(MethodConfig methodConfig) {
         for (Method method : interfaceClass.getMethods()) {
             if (method.getName().equals(methodConfig.getName())) {
@@ -784,6 +949,13 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return null;
     }
 
+    /**
+     * 追加实参配置。内部调用 {@link #findArgumentIndexIndexWithGivenType}。
+     *
+     * @param argument 实参
+     * @param method 方法
+     * @param params 参数集合
+     */
     private void appendArgumentConfig(ArgumentConfig argument, Method method, Map<String, String> params) {
         if (StringUtils.isNotEmpty(argument.getType())) {
             Integer index = findArgumentIndexIndexWithGivenType(argument, method);
@@ -796,6 +968,12 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 检查当前对象是否包含下标。判定条件为 {@code argument.getIndex() != -1}。
+     *
+     * @param argument 实参
+     * @return 条件是否成立
+     */
     private boolean hasIndex(ArgumentConfig argument) {
         return argument.getIndex() != -1;
     }
@@ -807,6 +985,12 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                 && argtypes[index].getName().equals(type);
     }
 
+    /**
+     * 其中检查当前对象是否包含下标的步骤交给 {@link #hasIndex}。
+     *
+     * @param argument 实参
+     * @param method 方法
+     */
     private Integer findArgumentIndexIndexWithGivenType(ArgumentConfig argument, Method method) {
         Class<?>[] argTypes = method.getParameterTypes();
         // one callback in the method
@@ -832,6 +1016,13 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 构造URL。内部调用 {@link #findConfiguredHosts}。
+     *
+     * @param protocolConfig 协议配置
+     * @param params 参数集合
+     * @return 本次操作得到的 URL
+     */
     private URL buildUrl(ProtocolConfig protocolConfig, Map<String, String> params) {
         String name = protocolConfig.getName();
         if (StringUtils.isEmpty(name)) {
@@ -872,6 +1063,13 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return url;
     }
 
+    /**
+     * 按 scope 选择本地 injvm 暴露或远程协议暴露。需要时发布服务定义，并处理配置的附加协议。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registryURLs 当前服务使用的注册中心地址集合
+     * @param registerType 注册时机
+     */
     private void exportUrl(URL url, List<URL> registryURLs, RegisterTypeEnum registerType) {
         String scope = url.getParameter(SCOPE_KEY);
         // don't export when none is configured
@@ -925,6 +1123,14 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         this.urls.add(url);
     }
 
+    /**
+     * 走注册中心时，把真实提供者 URL 放进注册中心 URL 的 EXPORT_KEY 属性再委托导出。直连暴露使用提供者 URL 本身。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registryURLs 当前服务使用的注册中心地址集合
+     * @param registerType 注册时机
+     * @return 本次操作得到的 URL
+     */
     private URL exportRemote(URL url, List<URL> registryURLs, RegisterTypeEnum registerType) {
         if (CollectionUtils.isNotEmpty(registryURLs) && registerType != RegisterTypeEnum.NEVER_REGISTER) {
             for (URL registryURL : registryURLs) {
@@ -958,6 +1164,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                     }
                 }
 
+                // 外层 URL 选择注册协议，属性中的内层 URL 才描述真正监听的业务协议。
                 doExportUrl(registryURL.putAttribute(EXPORT_KEY, url), true, registerType);
             }
 
@@ -974,6 +1181,14 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return url;
     }
 
+    /**
+     * 按注册时机调整 URL 的 register 参数，把实现 ref 包装成 Invoker，交给协议扩展导出。
+     * 保存返回的 Exporter 供后续注册、下线使用。
+     *
+     * @param url 本次操作使用的 URL
+     * @param withMetaData 是否包装提供者配置元数据
+     * @param registerType 注册时机
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void doExportUrl(URL url, boolean withMetaData, RegisterTypeEnum registerType) {
         if (!url.getParameter(REGISTER_KEY, true)) {
@@ -985,17 +1200,23 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
             url = url.addParameter(REGISTER_KEY, false);
         }
 
+        // 业务对象在此变成统一调用器，后面的协议实现无需了解具体 Bean 的类型。
         Invoker<?> invoker = proxyFactory.getInvoker(ref, (Class) interfaceClass, url);
         if (withMetaData) {
             invoker = new DelegateProviderMetaDataInvoker(invoker, this);
         }
+        // 协议返回导出句柄，后续注册及撤销都通过保存的句柄操作。
         Exporter<?> exporter = protocolSPI.export(invoker);
         ConcurrentHashMapUtils.computeIfAbsent(exporters, registerType, k -> new CopyOnWriteArrayList<>())
                 .add(exporter);
     }
 
     /**
+     * 导出本地。其中导出URL的步骤交给 {@link #doExportUrl}。
+     *
      * always export injvm
+     *
+     * @param url 本次操作使用的 URL
      */
     private void exportLocal(URL url) {
         URL local = URLBuilder.from(url)
@@ -1011,6 +1232,8 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
     }
 
     /**
+     * 相关处理委托给 {@code LOCAL_PROTOCOL.equalsIgnoreCase}。
+     *
      * Determine if it is injvm
      *
      * @return
@@ -1020,6 +1243,9 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
                 && LOCAL_PROTOCOL.equalsIgnoreCase(getProtocols().get(0).getName());
     }
 
+    /**
+     * 相关处理委托给 {@code allConfigPostProcessor.addAll}。
+     */
     private void postProcessConfig() {
         List<ConfigPostProcessor> configPostProcessors = this.getExtensionLoader(ConfigPostProcessor.class)
                 .getActivateExtension(URL.valueOf("configPostProcessor://", getScopeModel()), (String[]) null);
@@ -1033,16 +1259,27 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         allConfigPostProcessor.forEach(component -> component.postProcessServiceConfig(this));
     }
 
+    /**
+     * 添加服务监听器。具体调用 {@code this.serviceListeners.add(listener)}。
+     *
+     * @param listener 监听器
+     */
     public void addServiceListener(ServiceListener listener) {
         this.serviceListeners.add(listener);
     }
 
+    /**
+     * 处理导出标志。相关处理委托给 {@code serviceListener.exported}。
+     */
     protected void onExported() {
         for (ServiceListener serviceListener : this.serviceListeners) {
             serviceListener.exported(this);
         }
     }
 
+    /**
+     * 相关处理委托给 {@code serviceListener.unexported}。
+     */
     protected void onUnExported() {
         for (ServiceListener serviceListener : this.serviceListeners) {
             serviceListener.unexported(this);
@@ -1050,6 +1287,9 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
     }
 
     /**
+     * {@code StringUtils.isNotEmpty(hostToBind) && isInvalidLocalHost(hostToBind)} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #getValueFromConfig}。
+     *
      * Register & bind IP address for service provider, can be configured separately.
      * Configuration priority: environment variables -> java system properties -> host property in config file ->
      * /etc/hosts -> default network address -> first available network address
@@ -1057,6 +1297,7 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
      * @param protocolConfig
      * @param map
      * @return
+     * @param provider 提供者
      */
     private static String findConfiguredHosts(
             ProtocolConfig protocolConfig, ProviderConfig provider, Map<String, String> map) {
@@ -1101,6 +1342,8 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
     }
 
     /**
+     * 内部调用 {@link #getValueFromConfig}。
+     *
      * Register port and bind port for the provider, can be configured separately
      * Configuration priority: environment variable -> java system properties -> port property in protocol config file
      * -> protocol default port
@@ -1108,6 +1351,9 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
      * @param protocolConfig
      * @param name
      * @return
+     * @param provider 提供者
+     * @param extensionLoader 扩展加载器
+     * @param map 映射表
      */
     private static synchronized Integer findConfiguredPort(
             ProtocolConfig protocolConfig,
@@ -1153,6 +1399,11 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return portToRegistry;
     }
 
+    /**
+     * 解析端口。相关处理委托给 {@code Integer.parseInt}。
+     *
+     * @param configPort 配置端口
+     */
     private static Integer parsePort(String configPort) {
         Integer port = null;
         if (StringUtils.isNotEmpty(configPort)) {
@@ -1169,6 +1420,12 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return port;
     }
 
+    /**
+     * 相关处理委托给 {@code ConfigUtils.getSystemProperty}。
+     *
+     * @param protocolConfig 协议配置
+     * @param key 键
+     */
     private static String getValueFromConfig(ProtocolConfig protocolConfig, String key) {
         String protocolPrefix = protocolConfig.getName().toUpperCase() + "_";
         String value = ConfigUtils.getSystemProperty(protocolPrefix + key);
@@ -1178,11 +1435,22 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         return value;
     }
 
+    /**
+     * 相关处理委托给 {@code protocol.toLowerCase}。
+     *
+     * @param protocol 协议
+     */
     private static Integer getRandomPort(String protocol) {
         protocol = protocol.toLowerCase();
         return RANDOM_PORT_MAP.getOrDefault(protocol, Integer.MIN_VALUE);
     }
 
+    /**
+     * 通过 {@code RANDOM_PORT_MAP} 记录键值映射。
+     *
+     * @param protocol 协议
+     * @param port 端口
+     */
     private static void putRandomPort(String protocol, Integer port) {
         protocol = protocol.toLowerCase();
         if (!RANDOM_PORT_MAP.containsKey(protocol)) {
@@ -1195,6 +1463,9 @@ public class ServiceConfig<T> extends ServiceConfigBase<T> {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code this::unexport} 作为结果。
+     */
     @Transient
     public Runnable getDestroyRunner() {
         return this::unexport;

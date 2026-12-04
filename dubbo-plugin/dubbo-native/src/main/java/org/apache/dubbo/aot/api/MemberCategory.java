@@ -21,6 +21,9 @@ import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 
 /**
+ * 预编译元数据使用的枚举。
+ * 可选值包括 {@code PUBLIC_FIELDS}、{@code DECLARED_FIELDS}、{@code INTROSPECT_PUBLIC_CONSTRUCTORS}、{@code INTROSPECT_DECLARED_CONSTRUCTORS}。
+ *
  * Represent predefined {@linkplain Member members} groups.
  */
 public enum MemberCategory {

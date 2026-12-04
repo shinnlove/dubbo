@@ -39,21 +39,40 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.registry.multicast.MulticastRegistry} 的测试。
+ * 可从 {@code testUrlError} 查看测试输入和断言。
+ */
 class MulticastRegistryTest {
 
+    /** 测试使用的服务。 */
     private String service = "org.apache.dubbo.test.injvmServie";
+
+    /** 测试场景使用的端点及参数。 */
     private URL registryUrl = URL.valueOf("multicast://239.239.239.239/");
+
+    /** 测试使用的服务URL。 */
     private URL serviceUrl = URL.valueOf("dubbo://" + NetUtils.getLocalHost() + "/" + service + "?methods=test1,test2");
+
     private URL adminUrl = URL.valueOf("dubbo://" + NetUtils.getLocalHost() + "/*");
+
+    /** 测试场景使用的端点及参数。 */
     private URL consumerUrl = URL.valueOf("subscribe://" + NetUtils.getLocalHost() + "/" + service + "?arg1=1&arg2=2");
+
+    /** 测试中创建并持有的 {@code MulticastRegistry} 实例。 */
     private MulticastRegistry registry = new MulticastRegistry(registryUrl);
 
+    /**
+     * 执行用例前调用 {@code registry.register}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         registry.register(serviceUrl);
     }
 
     /**
+     * 验证该场景会抛出 {@code UnknownHostException.class} 对应的异常。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#MulticastRegistry(URL)}.
      */
     @Test
@@ -69,6 +88,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#MulticastRegistry(URL)}.
      */
     @Test
@@ -80,6 +101,9 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code multicastRegistry.getUrl}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#MulticastRegistry(URL)}.
      */
     @Test
@@ -91,6 +115,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 核对 {@code registered.size()} 的结果，预期为 {@code 1}。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#getRegistered()}.
      */
     @Test
@@ -113,6 +139,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 验证 {@code registered.contains(serviceUrl)} 为假。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#unregister(URL)}.
      */
     @Test
@@ -131,6 +159,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 核对 {@code notifyUrl[0].toFullString()} 的结果，预期为 {@code serviceUrl.toFullString()}。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.multicast.MulticastRegistry#subscribe(URL url, org.apache.dubbo.registry.NotifyListener)}
      * .
@@ -155,6 +185,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code registry.subscribe}。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#unsubscribe(URL, NotifyListener)}
      */
     @Test
@@ -182,6 +214,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 验证 {@code registry.isAvailable()} 为真。
+     *
      * Test method for {@link MulticastRegistry#isAvailable()}
      */
     @Test
@@ -192,6 +226,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 验证 {@code socket.isClosed()} 为真。
+     *
      * Test method for {@link MulticastRegistry#destroy()}
      */
     @Test
@@ -206,6 +242,9 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code multicastRegistry.destroy}。
+     * 同时涉及 {@code multicastRegistry.getMulticastSocket}。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#MulticastRegistry(URL)}
      */
     @Test
@@ -220,6 +259,9 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code multicastRegistry.destroy}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     *
      * Test method for {@link org.apache.dubbo.registry.multicast.MulticastRegistry#MulticastRegistry(URL)}
      */
     @Test
@@ -234,6 +276,9 @@ class MulticastRegistryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code t.printStackTrace}。同时涉及 {@code InetAddress.getByName}。
+     */
     @Test
     void testMulticastAddress() {
         InetAddress multicastAddress = null;
@@ -271,6 +316,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 验证 {@code elapsedMillis < 20_000} 为真。
+     *
      * An unreachable provider must not block the clean thread. TEST-NET-1 (RFC 5737) is reserved and
      * unroutable, so without a bounded connect timeout this call would wait for the OS-level TCP
      * timeout (tens of seconds) before returning.
@@ -287,6 +334,9 @@ class MulticastRegistryTest {
         assertTrue(elapsedMillis < 20_000, "isExpired must honour the connect timeout, took " + elapsedMillis + "ms");
     }
 
+    /**
+     * 本用例执行 {@code registry.isExpired}。同时涉及 {@code serverSocket.getLocalPort}。
+     */
     @Test
     void testIsExpiredReturnsFalseForReachablePort() throws Exception {
         try (java.net.ServerSocket serverSocket = new java.net.ServerSocket(0)) {
@@ -295,6 +345,9 @@ class MulticastRegistryTest {
         }
     }
 
+    /**
+     * 验证 {@code registry.isExpired(consumer)} 为假。
+     */
     @Test
     void testIsExpiredSkipsNonDynamicAndSpecialProtocols() {
         URL dynamic = URL.valueOf("dubbo://127.0.0.1:20880/" + service + "?dynamic=false");
@@ -305,6 +358,8 @@ class MulticastRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code registry.isExpired}。
+     *
      * The retry sleep is the only intentional wait in the expiry probe; if the calling thread is
      * already interrupted it must still finish the probe and restore the interrupt flag rather
      * than swallowing the InterruptedException.

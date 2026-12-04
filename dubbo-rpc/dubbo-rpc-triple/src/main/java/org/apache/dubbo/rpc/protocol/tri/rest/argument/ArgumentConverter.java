@@ -20,8 +20,17 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 
+/**
+ * REST 方法参数解析的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ArgumentConverter<S, T> {
 
+    /**
+     * 实现 {@code convert} 时以值、参数为输入，返回 {@code T} 类型的结果。
+     *
+     * @param value 值
+     * @param parameter 参数
+     */
     T convert(S value, ParameterMeta parameter);
 }

@@ -22,14 +22,26 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 import java.util.concurrent.Future;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code initialize} 参与处理。
+ *
  * Export/refer services of module
  */
 public interface ModuleDeployer extends Deployer<ModuleModel> {
 
     void initialize() throws IllegalStateException;
 
+    /**
+     * 实现 {@code start} 时返回 {@code Future} 类型的结果。
+     *
+     * @return 供调用者观察完成状态的 Future
+     */
     Future start() throws IllegalStateException;
 
+    /**
+     * 读取启动异步结果。
+     *
+     * @return 启动异步结果
+     */
     Future getStartFuture();
 
     void stop() throws IllegalStateException;
@@ -38,10 +50,23 @@ public interface ModuleDeployer extends Deployer<ModuleModel> {
 
     void postDestroy() throws IllegalStateException;
 
+    /**
+     * 判断初始化条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     boolean isInitialized();
 
+    /**
+     * 读取服务引用缓存。
+     *
+     * @return 服务引用缓存
+     */
     ReferenceCache getReferenceCache();
 
+    /**
+     * 注册服务实例。
+     */
     void registerServiceInstance();
 
     void prepare();
@@ -49,11 +74,23 @@ public interface ModuleDeployer extends Deployer<ModuleModel> {
     void setPending();
 
     /**
+     * 实现 {@code isBackground} 时返回 {@code boolean} 类型的结果。
+     *
      * Whether start in background, do not await finish
+     *
+     * @return 条件是否成立
      */
     boolean isBackground();
 
+    /**
+     * 实现 {@code hasRegistryInteraction} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     boolean hasRegistryInteraction();
 
+    /**
+     * 实现 {@code getApplicationDeployer} 时返回 {@code ApplicationDeployer} 类型的结果。
+     */
     ApplicationDeployer getApplicationDeployer();
 }

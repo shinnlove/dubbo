@@ -28,8 +28,19 @@ import org.apache.dubbo.rpc.support.RpcUtils;
 import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 import static org.apache.dubbo.rpc.RpcException.FORBIDDEN_EXCEPTION;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code token} 登记到 {@link org.apache.dubbo.rpc.HeaderFilter}。
+ * 所在模块负责RPC 调用过滤。
+ */
 @Activate
 public class TokenHeaderFilter implements HeaderFilter {
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.HeaderFilter#invoke
+     */
     @Override
     public RpcInvocation invoke(Invoker<?> invoker, RpcInvocation invocation) throws RpcException {
         String token = invoker.getUrl().getParameter(TOKEN_KEY);

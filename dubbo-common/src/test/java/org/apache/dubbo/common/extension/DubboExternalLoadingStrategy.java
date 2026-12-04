@@ -17,22 +17,37 @@
 package org.apache.dubbo.common.extension;
 
 /**
+ * 测试使用的 {@code DubboExternalLoadingStrategy}，以 {@link org.apache.dubbo.common.extension.LoadingStrategy} 作为协作契约。
+ *
  * Dubbo external {@link LoadingStrategy} for testing
  *
  * @since 2.7.7
  */
 public class DubboExternalLoadingStrategy implements LoadingStrategy {
 
+    /**
+     * 该实现固定返回 {@code "META-INF/dubbo/external/"}。
+     */
     @Override
     public String directory() {
         return "META-INF/dubbo/external/";
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean overridden() {
         return true;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @return 优先级
+     */
     @Override
     public int getPriority() {
         return MAX_PRIORITY + 1;

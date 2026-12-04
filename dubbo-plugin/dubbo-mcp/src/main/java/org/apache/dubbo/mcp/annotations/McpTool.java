@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * MCP 服务适配使用的注解。可通过 {@code enabled、name、description} 指定相应的元数据。
+ *
  * Annotation to expose a Dubbo service method as an MCP tool.
  */
 @Documented
@@ -31,28 +33,40 @@ import java.lang.annotation.Target;
 public @interface McpTool {
 
     /**
+     * 声明注解属性 {@code enabled}。缺省值为 {@code true}。
+     *
      * Specifies whether this method should be exposed as an MCP tool.
      * Default is true.
+     *
+     * @return 条件是否成立
      */
     boolean enabled() default true;
 
     /**
+     * 声明注解属性 {@code name}。缺省值为 {@code ""}。
+     *
      * The unique name of the MCP tool. If not specified, the method name will be used.
      */
     String name() default "";
 
     /**
+     * 声明注解属性 {@code description}。缺省值为 {@code ""}。
+     *
      * A description of the tool's functionality. This will be visible to AI models.
      * If not specified, a default description will be generated.
      */
     String description() default "";
 
     /**
+     * 声明注解属性 {@code tags}。缺省值为 {}。
+     *
      * A list of tags for categorizing the tool.
      */
     String[] tags() default {};
 
     /**
+     * 声明注解属性 {@code priority}。缺省值为 {@code 0}。
+     *
      * The priority of this tool. Higher values indicate higher priority.
      */
     int priority() default 0;

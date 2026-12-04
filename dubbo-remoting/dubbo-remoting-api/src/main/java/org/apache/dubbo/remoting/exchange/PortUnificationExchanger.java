@@ -33,12 +33,24 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_ERROR_CLOSE_SERVER;
 
+/**
+ * 请求与应答的关联中的 {@code PortUnificationExchanger}。可从 {@code bind} 查看具体处理。
+ */
 public class PortUnificationExchanger {
 
+    /** 记录 PortUnificationExchanger 的运行日志。 */
     private static final ErrorTypeAwareLogger log =
             LoggerFactory.getErrorTypeAwareLogger(PortUnificationExchanger.class);
+
+    /** {@code servers}的索引，映射类型为 {@code ConcurrentMap<String, RemotingServer>}。 */
     private static final ConcurrentMap<String, RemotingServer> servers = new ConcurrentHashMap<>();
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public static RemotingServer bind(URL url, ChannelHandler handler) {
         ConcurrentHashMapUtils.computeIfAbsent(servers, url.getAddress(), addr -> {
             final AbstractPortUnificationServer server;
@@ -58,6 +70,12 @@ public class PortUnificationExchanger {
         return servers.get(url.getAddress());
     }
 
+    /**
+     * 内部调用 {@link #getTransporter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public static AbstractConnectionClient connect(URL url, ChannelHandler handler) {
         final AbstractConnectionClient connectionClient;
         try {
@@ -68,6 +86,9 @@ public class PortUnificationExchanger {
         return connectionClient;
     }
 
+    /**
+     * 执行期间清空 {@code servers}。
+     */
     public static void close() {
         final ArrayList<RemotingServer> toClose = new ArrayList<>(servers.values());
         servers.clear();
@@ -81,10 +102,18 @@ public class PortUnificationExchanger {
     }
 
     // for test
+    /**
+     * 返回字段 {@code servers}。
+     */
     public static ConcurrentMap<String, RemotingServer> getServers() {
         return servers;
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultFrameworkModel}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static PortUnificationTransporter getTransporter(URL url) {
         return url.getOrDefaultFrameworkModel()
                 .getExtensionLoader(PortUnificationTransporter.class)

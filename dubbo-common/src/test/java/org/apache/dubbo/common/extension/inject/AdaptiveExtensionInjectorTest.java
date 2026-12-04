@@ -27,12 +27,18 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.extension.inject.AdaptiveExtensionInjector} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link AdaptiveExtensionInjector}
  * {@link ScopeBeanExtensionInjector}
  * {@link SpiExtensionInjector}
  */
 class AdaptiveExtensionInjectorTest {
 
+    /**
+     * 核对 {@code bean} 的结果，预期为 {@code scopeExtensionInjector.getInstance(AdaptiveExtensionInjectorTest.class, "bean")}。
+     */
     @Test
     void test() {
         FrameworkModel frameworkModel = new FrameworkModel();

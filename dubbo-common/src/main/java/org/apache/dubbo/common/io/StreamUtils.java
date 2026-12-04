@@ -25,6 +25,8 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 /**
+ * Dubbo 公共组件中的 {@code StreamUtils}。可从 {@code readBytes} 查看具体处理。
+ *
  * Stream utils.
  */
 public final class StreamUtils {
@@ -33,6 +35,11 @@ public final class StreamUtils {
 
     private StreamUtils() {}
 
+    /**
+     * 构造 {@code InputStream} 并返回给调用方。
+     *
+     * @param limit 上限
+     */
     public static InputStream limitedInputStream(final InputStream is, final int limit) throws IOException {
         return new InputStream() {
             private int mPosition = 0;
@@ -119,6 +126,10 @@ public final class StreamUtils {
         };
     }
 
+    /**
+     * {@code is.markSupported()} 成立时返回 {@code is}。
+     * 相关处理委托给 {@code is.markSupported}。
+     */
     public static InputStream markSupportedInputStream(final InputStream is, final int markBufferSize) {
         if (is.markSupported()) {
             return is;
@@ -228,16 +239,25 @@ public final class StreamUtils {
         };
     }
 
+    /**
+     * 结果取自 {@code markSupportedInputStream(is, 1024)}。
+     */
     public static InputStream markSupportedInputStream(final InputStream is) {
         return markSupportedInputStream(is, 1024);
     }
 
+    /**
+     * 相关处理委托给 {@code is.available}。
+     */
     public static void skipUnusedStream(InputStream is) throws IOException {
         if (is.available() > 0) {
             is.skip(is.available());
         }
     }
 
+    /**
+     * 相关处理委托给 {@code out.write}。
+     */
     public static void copy(InputStream in, OutputStream out) throws IOException {
         if (in.getClass() == ByteArrayInputStream.class) {
             copy((ByteArrayInputStream) in, out);
@@ -250,6 +270,9 @@ public final class StreamUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code out.write}。
+     */
     public static void copy(ByteArrayInputStream in, OutputStream out) throws IOException {
         int len = in.available();
         byte[] buffer = new byte[len];
@@ -257,6 +280,10 @@ public final class StreamUtils {
         out.write(buffer, 0, len);
     }
 
+    /**
+     * 读取字节数据。
+     * {@code in.getClass() == ByteArrayInputStream.class} 成立时返回 {@code readBytes((ByteArrayInputStream) in)}。
+     */
     public static byte[] readBytes(InputStream in) throws IOException {
         if (in.getClass() == ByteArrayInputStream.class) {
             return readBytes((ByteArrayInputStream) in);
@@ -270,6 +297,9 @@ public final class StreamUtils {
         return out.toByteArray();
     }
 
+    /**
+     * 读取字节数据。相关处理委托给 {@code in.available}。
+     */
     public static byte[] readBytes(ByteArrayInputStream in) throws IOException {
         int len = in.available();
         byte[] bytes = new byte[len];
@@ -277,10 +307,18 @@ public final class StreamUtils {
         return bytes;
     }
 
+    /**
+     * 新建并返回 {@code String}。转换为字符串。
+     */
     public static String toString(InputStream in) throws IOException {
         return new String(readBytes(in), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 新建并返回 {@code String}。转换为字符串。
+     *
+     * @param charset 字符集
+     */
     public static String toString(InputStream in, Charset charset) throws IOException {
         return new String(readBytes(in), charset);
     }

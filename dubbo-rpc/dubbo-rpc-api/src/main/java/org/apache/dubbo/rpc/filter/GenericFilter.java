@@ -69,21 +69,39 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FILTE
 import static org.apache.dubbo.rpc.Constants.GENERIC_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code generic} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * GenericInvokerFilter.
  */
 @Activate(group = CommonConstants.PROVIDER, order = -20000)
 public class GenericFilter implements Filter, Filter.Listener, ScopeModelAware {
+    /** 记录 GenericFilter 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(GenericFilter.class);
 
+    /** 应用作用域模型。由 {@link #setApplicationModel} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /** 类缓存的索引，映射类型为 {@code Map<ClassLoader, Map<String, Class<?>>>}。 */
     private final Map<ClassLoader, Map<String, Class<?>>> classCache = new ConcurrentHashMap<>();
 
+    /**
+     * 设置应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setApplicationModel
+     */
     @Override
     public void setApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 内部调用 {@link #findMethodByMethodSignature}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation inv) throws RpcException {
         if ((inv.getMethodName().equals($INVOKE) || inv.getMethodName().equals($INVOKE_ASYNC))
@@ -223,6 +241,12 @@ public class GenericFilter implements Filter, Filter.Listener, ScopeModelAware {
         return invoker.invoke(inv);
     }
 
+    /**
+     * 相关处理委托给 {@code IntStream.range}。
+     *
+     * @param args 实参数组
+     * @param types 类型集合
+     */
     private Object[] getGsonGenericArgs(final Object[] args, Type[] types) {
         return IntStream.range(0, args.length)
                 .mapToObj(i -> {
@@ -243,6 +267,9 @@ public class GenericFilter implements Filter, Filter.Listener, ScopeModelAware {
                 .toArray();
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getServerAttachment}。
+     */
     private String getGenericValueFromRpcContext() {
         String generic = RpcContext.getServerAttachment().getAttachment(GENERIC_KEY);
         if (StringUtils.isBlank(generic)) {
@@ -251,6 +278,14 @@ public class GenericFilter implements Filter, Filter.Listener, ScopeModelAware {
         return generic;
     }
 
+    /**
+     * 通过 {@code found} 追加条目。
+     *
+     * @param clazz Java类型
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @param serviceModel 服务模型
+     */
     public Method findMethodByMethodSignature(
             Class<?> clazz, String methodName, String[] parameterTypes, ServiceModel serviceModel)
             throws NoSuchMethodException, ClassNotFoundException {
@@ -302,6 +337,12 @@ public class GenericFilter implements Filter, Filter.Listener, ScopeModelAware {
         return method;
     }
 
+    /**
+     * 处理响应。内部调用 {@link #getGenericValueFromRpcContext}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation inv) {
         if ((inv.getMethodName().equals($INVOKE) || inv.getMethodName().equals($INVOKE_ASYNC))
@@ -378,6 +419,12 @@ public class GenericFilter implements Filter, Filter.Listener, ScopeModelAware {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {}
 }

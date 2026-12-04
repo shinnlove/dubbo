@@ -53,31 +53,52 @@ import reactor.core.publisher.Mono;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
 /**
+ * MCP 服务适配中的 {@code DubboMcpStreamableTransportProvider}。
+ * 承接 {@code McpStreamableServerTransportProvider} 的约定。
+ * 主要处理入口为 {@code handleRequest}。
+ *
  * Implementation of {@link McpStreamableServerTransportProvider} for the Dubbo MCP transport.
  * This class provides methods to manage streamable server sessions and notify clients.
  */
 public class DubboMcpStreamableTransportProvider implements McpStreamableServerTransportProvider {
 
+    /** 记录 DubboMcpStreamableTransportProvider 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboMcpStreamableTransportProvider.class);
 
+    /** 由 {@link #setSessionFactory} 更新的状态。 */
     private Factory sessionFactory;
 
+    /** 对象映射器。 */
     private final ObjectMapper objectMapper;
 
+    /** 字符串常量，取值为 {@code "mcp-session-id"}。 */
     public static final String SESSION_ID_HEADER = "mcp-session-id";
 
+    /** 字符串常量，取值为 {@code "Last-Event-ID"}。 */
     private static final String LAST_EVENT_ID_HEADER = "Last-Event-ID";
 
     /**
+     * 由 {@link #handleGet} 查询的{@code ExpiringMap<String, McpStreamableServerSession>}。
+     *
      * TODO: This design is suboptimal. A mechanism should be implemented to remove the session object upon connection closure or timeout.
      */
     private final ExpiringMap<String, McpStreamableServerSession> sessions;
 
+    /**
+     * 沿用本类的构造流程，以 {@code objectMapper, McpConstant.DEFAULT_SESSION_TIMEOUT} 作为委托参数。
+     *
+     * @param objectMapper 对象映射器
+     */
     public DubboMcpStreamableTransportProvider(ObjectMapper objectMapper) {
         this(objectMapper, McpConstant.DEFAULT_SESSION_TIMEOUT);
     }
 
+    /**
+     * 构造时保存对象映射器。
+     *
+     * @param objectMapper 对象映射器
+     */
     public DubboMcpStreamableTransportProvider(ObjectMapper objectMapper, Integer expireSeconds) {
         // Minimum expiration time is 60 seconds
         if (expireSeconds != null) {
@@ -92,11 +113,21 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
         sessions.getExpireThread().startExpiryIfNotStarted();
     }
 
+    /**
+     * 将 {@code sessionFactory} 保存到字段 {@code sessionFactory}。
+     */
     @Override
     public void setSessionFactory(Factory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
 
+    /**
+     * {@code sessions.isEmpty()} 成立时返回 {@code Mono.empty()}。
+     * 相关处理委托给 {@code Flux.fromIterable}。
+     *
+     * @param method 方法
+     * @param params 参数集合
+     */
     @Override
     public Mono<Void> notifyClients(String method, Object params) {
         if (sessions.isEmpty()) {
@@ -115,6 +146,9 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
                 .then();
     }
 
+    /**
+     * 相关处理委托给 {@code Flux.fromIterable}。
+     */
     @Override
     public Mono<Void> closeGracefully() {
         return Flux.fromIterable(sessions.values())
@@ -122,6 +156,9 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
                 .then();
     }
 
+    /**
+     * 处理请求。内部调用 {@link #handleGet}。
+     */
     public void handleRequest(StreamObserver<ServerSentEvent<byte[]>> responseObserver) {
         HttpRequest request = RpcContext.getServiceContext().getRequest(HttpRequest.class);
         HttpResponse response = RpcContext.getServiceContext().getResponse(HttpResponse.class);
@@ -147,6 +184,9 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
         }
     }
 
+    /**
+     * 通过 {@code badRequestErrors} 追加条目。
+     */
     private void handleGet(StreamObserver<ServerSentEvent<byte[]>> responseObserver) {
         HttpRequest request = RpcContext.getServiceContext().getRequest(HttpRequest.class);
         HttpResponse response = RpcContext.getServiceContext().getResponse(HttpResponse.class);
@@ -278,6 +318,9 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
         }
     }
 
+    /**
+     * 通过 {@code badRequestErrors} 追加条目。
+     */
     private void handlePost(StreamObserver<ServerSentEvent<byte[]>> responseObserver) {
         HttpRequest request = RpcContext.getServiceContext().getRequest(HttpRequest.class);
         HttpResponse response = RpcContext.getServiceContext().getResponse(HttpResponse.class);
@@ -469,6 +512,9 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
         }
     }
 
+    /**
+     * 相关处理委托给 {@code response.setStatus}。
+     */
     private void handleDelete(StreamObserver<ServerSentEvent<byte[]>> responseObserver) {
         HttpRequest request = RpcContext.getServiceContext().getRequest(HttpRequest.class);
         HttpResponse response = RpcContext.getServiceContext().getResponse(HttpResponse.class);
@@ -522,22 +568,38 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code sessions.put(session.getId(), session)}。
+     */
     private void refreshSessionExpire(McpStreamableServerSession session) {
         sessions.put(session.getId(), session);
     }
 
+    /**
+     * MCP 服务适配中的 {@code DubboMcpSessionTransport}。
+     * 承接 {@code McpStreamableServerTransport} 的约定。
+     */
     private static class DubboMcpSessionTransport implements McpStreamableServerTransport {
 
         private final ObjectMapper JSON;
 
+        /** 在 {@link #close} 中通过 {@code onCompleted} 访问的 {@code StreamObserver}。 */
         private final StreamObserver<ServerSentEvent<byte[]>> responseObserver;
 
+        /**
+         * 构造时保存{@code responseObserver}、JSON。
+         *
+         * @param objectMapper 对象映射器
+         */
         public DubboMcpSessionTransport(
                 StreamObserver<ServerSentEvent<byte[]>> responseObserver, ObjectMapper objectMapper) {
             this.responseObserver = responseObserver;
             this.JSON = objectMapper;
         }
 
+        /**
+         * 相关处理委托给 {@code responseObserver.onCompleted}。
+         */
         @Override
         public void close() {
             if (responseObserver != null) {
@@ -545,11 +607,19 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
             }
         }
 
+        /**
+         * 结果取自 {@code Mono.fromRunnable(this::close)}。
+         */
         @Override
         public Mono<Void> closeGracefully() {
             return Mono.fromRunnable(this::close);
         }
 
+        /**
+         * 发送消息。相关处理委托给 {@code Mono.fromRunnable}。
+         *
+         * @param message 消息
+         */
         @Override
         public Mono<Void> sendMessage(McpSchema.JSONRPCMessage message) {
             return Mono.fromRunnable(() -> {
@@ -567,6 +637,12 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
             });
         }
 
+        /**
+         * 发送消息。相关处理委托给 {@code Mono.fromRunnable}。
+         *
+         * @param message 消息
+         * @param messageId 消息标识
+         */
         @Override
         public Mono<Void> sendMessage(McpSchema.JSONRPCMessage message, String messageId) {
             return Mono.fromRunnable(() -> {
@@ -586,6 +662,12 @@ public class DubboMcpStreamableTransportProvider implements McpStreamableServerT
             });
         }
 
+        /**
+         * 结果取自 {@code JSON.convertValue(data, typeRef)}。
+         *
+         * @param data 数据
+         * @param typeRef 类型业务实现的引用
+         */
         @Override
         public <T> T unmarshalFrom(Object data, TypeReference<T> typeRef) {
             return JSON.convertValue(data, typeRef);

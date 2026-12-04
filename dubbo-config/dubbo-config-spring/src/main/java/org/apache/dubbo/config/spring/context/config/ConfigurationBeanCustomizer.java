@@ -22,6 +22,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.core.Ordered;
 
 /**
+ * Spring 容器中的服务配置的接口。承接 {@code Ordered} 的约定。
+ *
  * The customizer for the configuration bean after {@link ConfigurationBeanBinder#bind its binding}.
  * <p>
  * If There are multiple {@link ConfigurationBeanCustomizer} beans in the Spring {@link ApplicationContext context},
@@ -33,6 +35,8 @@ import org.springframework.core.Ordered;
 public interface ConfigurationBeanCustomizer extends Ordered {
 
     /**
+     * 实现 {@code customize} 时以Bean名称、配置Bean对象为输入。
+     *
      * Customize the configuration bean
      *
      * @param beanName          the name of the configuration bean

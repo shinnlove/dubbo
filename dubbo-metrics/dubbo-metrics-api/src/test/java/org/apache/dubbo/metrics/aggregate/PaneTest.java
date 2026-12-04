@@ -27,8 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.metrics.aggregate.Pane} 的测试。
+ * 可从 {@code testIntervalInMs} 查看测试输入和断言。
+ */
 class PaneTest {
 
+    /**
+     * 核对 {@code pane.getIntervalInMs()} 的结果，预期为 {@code 100L}。
+     */
     @Test
     void testIntervalInMs() {
         Pane<?> pane = mock(Pane.class);
@@ -36,6 +43,9 @@ class PaneTest {
         assertEquals(100L, pane.getIntervalInMs());
     }
 
+    /**
+     * 核对 {@code pane.getStartInMs()} 的结果，预期为 {@code startTime}。
+     */
     @Test
     void testStartInMs() {
         Pane<?> pane = mock(Pane.class);
@@ -44,6 +54,9 @@ class PaneTest {
         assertEquals(startTime, pane.getStartInMs());
     }
 
+    /**
+     * 核对 {@code pane.getEndInMs()} 的结果，预期为 {@code startTime + 10}。
+     */
     @Test
     void testEndInMs() {
         long startTime = System.currentTimeMillis();
@@ -51,6 +64,9 @@ class PaneTest {
         assertEquals(startTime + 10, pane.getEndInMs());
     }
 
+    /**
+     * 验证{@code pane.getValue()} 与 {@code count} 取值不同。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void testValue() {
@@ -62,6 +78,9 @@ class PaneTest {
         assertNotEquals(count, pane.getValue());
     }
 
+    /**
+     * 验证 {@code pane.isTimeInWindow(System.currentTimeMillis() + 10)} 为假。
+     */
     @Test
     void testIsTimeInWindow() {
         Pane<?> pane = new Pane<>(10, System.currentTimeMillis(), new Object());

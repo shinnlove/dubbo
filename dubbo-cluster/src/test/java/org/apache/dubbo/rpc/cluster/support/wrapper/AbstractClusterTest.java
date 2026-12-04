@@ -47,8 +47,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster} 的测试。
+ * 可从 {@code filterAndInterceptorDestructionReachesTheOwnedCluster} 查看测试输入和断言。
+ */
 class AbstractClusterTest {
 
+    /**
+     * 本用例执行 {@code chain.destroy}。同时涉及 {@code DemoService.class.getName}。
+     */
     @Test
     void filterAndInterceptorDestructionReachesTheOwnedCluster() {
         URL url = URL.valueOf("dubbo://127.0.0.1:20881/" + DemoService.class.getName())
@@ -69,6 +76,9 @@ class AbstractClusterTest {
         verify(owned).destroy();
     }
 
+    /**
+     * 验证 {@code invoker instanceof AbstractCluster.ClusterFilterInvoker} 为真。
+     */
     @Test
     void testBuildClusterInvokerChain() {
 
@@ -91,29 +101,65 @@ class AbstractClusterTest {
                         instanceof FilterChainBuilder.ClusterCallbackRegistrationInvoker);
     }
 
+    /**
+     * 测试使用的 {@code DemoCluster}，以 {@link org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster} 作为协作契约。
+     */
     static class DemoCluster extends AbstractCluster {
+        /**
+         * 结果取自 {@code super.join(directory, buildFilterChain)}。
+         *
+         * @param directory 调用目录
+         * @return 供上层发起调用的 Invoker
+         */
         @Override
         public <T> Invoker<T> join(Directory<T> directory, boolean buildFilterChain) throws RpcException {
             return super.join(directory, buildFilterChain);
         }
 
+        /**
+         * 新建并返回 {@code DemoAbstractClusterInvoker}。
+         *
+         * @param directory 调用目录
+         */
         @Override
         protected <T> AbstractClusterInvoker<T> doJoin(Directory<T> directory) throws RpcException {
             return new DemoAbstractClusterInvoker<>(directory, directory.getUrl());
         }
     }
 
+    /**
+     * 测试使用的 {@code DemoAbstractClusterInvoker}，以 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 作为协作契约。
+     */
     static class DemoAbstractClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
+        /**
+         * 读取URL。结果取自 {@code super.getUrl()}。
+         *
+         * @return URL
+         */
         @Override
         public URL getUrl() {
             return super.getUrl();
         }
 
+        /**
+         * 将 {@code directory, url} 传给父类构造器。
+         *
+         * @param directory 调用目录
+         * @param url 本次操作使用的 URL
+         */
         public DemoAbstractClusterInvoker(Directory<T> directory, URL url) {
             super(directory, url);
         }
 
+        /**
+         * 此实现固定返回 {@code null}。
+         *
+         * @param invocation 本次调用描述
+         * @param list 列表
+         * @param loadbalance 负载均衡策略
+         * @return 此次调用的 Dubbo 结果
+         */
         @Override
         protected Result doInvoke(Invocation invocation, List list, LoadBalance loadbalance) throws RpcException {
             return null;

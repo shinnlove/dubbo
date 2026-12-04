@@ -26,7 +26,14 @@ import static org.hamcrest.Matchers.sameInstance;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@code ClassUtils} 的测试。
+ * 可从 {@code testForNameWithThreadContextClassLoader} 查看测试输入和断言。
+ */
 class ClassUtilsTest {
+    /**
+     * 本用例执行 {@code ClassUtils.forNameWithThreadContextClassLoader}。
+     */
     @Test
     void testForNameWithThreadContextClassLoader() throws Exception {
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
@@ -40,12 +47,20 @@ class ClassUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.class.getName}。
+     * 同时涉及 {@code ClassUtils.forNameWithCallerClassLoader}。
+     */
     @Test
     void tetForNameWithCallerClassLoader() throws Exception {
         Class c = ClassUtils.forNameWithCallerClassLoader(ClassUtils.class.getName(), ClassUtilsTest.class);
         assertThat(c == ClassUtils.class, is(true));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtilsTest.class.getClassLoader}。
+     * 同时涉及 {@code ClassUtils.getCallerClassLoader}。
+     */
     @Test
     void testGetCallerClassLoader() {
         assertThat(
@@ -53,6 +68,10 @@ class ClassUtilsTest {
                 sameInstance(ClassUtilsTest.class.getClassLoader()));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtilsTest.class.getClassLoader}。
+     * 同时涉及 {@code ClassUtils.getClassLoader}。
+     */
     @Test
     void testGetClassLoader1() {
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
@@ -67,16 +86,27 @@ class ClassUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.class.getClassLoader}。
+     * 同时涉及 {@code ClassUtils.getClassLoader}。
+     */
     @Test
     void testGetClassLoader2() {
         assertThat(ClassUtils.getClassLoader(), sameInstance(ClassUtils.class.getClassLoader()));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtilsTest.class.getName}。
+     * 同时涉及 {@code ClassUtils.forName}。
+     */
     @Test
     void testForName1() throws Exception {
         assertThat(ClassUtils.forName(ClassUtilsTest.class.getName()) == ClassUtilsTest.class, is(true));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.forName}。
+     */
     @Test
     void testForName2() throws Exception {
         assertThat(ClassUtils.forName("byte") == byte.class, is(true));
@@ -84,6 +114,9 @@ class ClassUtilsTest {
         assertThat(ClassUtils.forName("[Ljava.lang.String;") == String[].class, is(true));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.forName}。
+     */
     @Test
     void testForName3() throws Exception {
         ClassLoader classLoader = Mockito.mock(ClassLoader.class);
@@ -91,6 +124,9 @@ class ClassUtilsTest {
         verify(classLoader).loadClass("a.b.c.D");
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.resolvePrimitiveClassName}。
+     */
     @Test
     void testResolvePrimitiveClassName() {
         assertThat(ClassUtils.resolvePrimitiveClassName("boolean") == boolean.class, is(true));
@@ -111,12 +147,18 @@ class ClassUtilsTest {
         assertThat(ClassUtils.resolvePrimitiveClassName("[S") == short[].class, is(true));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.toShortString}。
+     */
     @Test
     void testToShortString() {
         assertThat(ClassUtils.toShortString(null), equalTo("null"));
         assertThat(ClassUtils.toShortString(new ClassUtilsTest()), startsWith("ClassUtilsTest@"));
     }
 
+    /**
+     * 本用例执行 {@code ClassUtils.convertPrimitive}。
+     */
     @Test
     void testConvertPrimitive() {
 

@@ -49,15 +49,21 @@ import static org.springframework.util.ClassUtils.resolveClassName;
 import static org.springframework.util.ObjectUtils.nullSafeEquals;
 
 /**
+ * Spring 容器中的服务配置中的 {@code AnnotatedBeanDefinitionRegistryUtils}。
+ * 可从 {@code resolveAnnotatedBeanNameGenerator} 查看具体处理。
+ *
  * Annotated {@link BeanDefinition} Utilities
  *
  * @see BeanDefinition
  */
 public abstract class AnnotatedBeanDefinitionRegistryUtils {
 
+    /** 日志记录器。 */
     private static final Log logger = LogFactory.getLog(AnnotatedBeanDefinitionRegistryUtils.class);
 
     /**
+     * 判断存在标志Bean对象条件是否成立。相关处理委托给 {@code registry.getBeanDefinitionNames}。
+     *
      * Is present bean that was registered by the specified {@link Annotation annotated} {@link Class class}
      *
      * @param registry       {@link BeanDefinitionRegistry}
@@ -95,6 +101,9 @@ public abstract class AnnotatedBeanDefinitionRegistryUtils {
     }
 
     /**
+     * {@code ObjectUtils.isEmpty(annotatedClasses)} 成立时直接结束处理。
+     * 其中判断存在标志Bean对象条件是否成立的步骤交给 {@link #isPresentBean}。
+     *
      * Register Beans if not present in {@link BeanDefinitionRegistry registry}
      *
      * @param registry         {@link BeanDefinitionRegistry}
@@ -129,6 +138,8 @@ public abstract class AnnotatedBeanDefinitionRegistryUtils {
     }
 
     /**
+     * 相关处理委托给 {@code scannedBeanNames.addAll}。
+     *
      * Scan base packages for register {@link Component @Component}s
      *
      * @param registry     {@link BeanDefinitionRegistry}
@@ -176,6 +187,8 @@ public abstract class AnnotatedBeanDefinitionRegistryUtils {
     }
 
     /**
+     * 解析带注解的Bean对象名称生成器。相关处理委托给 {@code SingletonBeanRegistry.class.cast}。
+     *
      * It'd better to use BeanNameGenerator instance that should reference
      * {@link ConfigurationClassPostProcessor},
      * thus it maybe a potential problem on bean name generation.
@@ -214,6 +227,8 @@ public abstract class AnnotatedBeanDefinitionRegistryUtils {
     }
 
     /**
+     * 通过 {@code beanDefinitionHolders} 追加条目。
+     *
      * Finds a {@link Set} of {@link BeanDefinitionHolder BeanDefinitionHolders}
      *
      * @param scanner           {@link ClassPathBeanDefinitionScanner}

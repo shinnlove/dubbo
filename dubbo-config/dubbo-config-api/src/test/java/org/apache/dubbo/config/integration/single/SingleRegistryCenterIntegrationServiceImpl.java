@@ -20,12 +20,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * 测试使用的 {@code SingleRegistryCenterIntegrationServiceImpl}，以 {@link org.apache.dubbo.config.integration.single.SingleRegistryCenterIntegrationService} 作为协作契约。
+ *
  * The implementation for {@link SingleRegistryCenterIntegrationService}
  */
 public class SingleRegistryCenterIntegrationServiceImpl implements SingleRegistryCenterIntegrationService {
 
+    /** 记录 SingleRegistryCenterIntegrationServiceImpl 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(SingleRegistryCenterIntegrationServiceImpl.class);
 
+    /**
+     * 返回路径中使用 {@code value} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String hello(String name) {
         String value = "Hello " + name;

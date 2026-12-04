@@ -18,24 +18,46 @@ package org.apache.dubbo.metadata;
 
 import java.util.Set;
 
+/**
+ * 保存服务元数据所需的服务键、{@code apps}。
+ */
 public class MappingChangedEvent {
 
+    /** 服务键。保存 {@link #getServiceKey} 返回的值。 */
     private final String serviceKey;
+
+    /** 保存 {@link #getApps} 返回的值。 */
     private final Set<String> apps;
 
+    /**
+     * 构造时保存服务键、{@code apps}。
+     *
+     * @param serviceKey 服务键
+     */
     public MappingChangedEvent(String serviceKey, Set<String> apps) {
         this.serviceKey = serviceKey;
         this.apps = apps;
     }
 
+    /**
+     * 读取服务键。
+     *
+     * @return 服务键
+     */
     public String getServiceKey() {
         return serviceKey;
     }
 
+    /**
+     * 返回字段 {@code apps}。
+     */
     public Set<String> getApps() {
         return apps;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "{serviceKey: " + serviceKey + ", apps: " + apps.toString() + "}";

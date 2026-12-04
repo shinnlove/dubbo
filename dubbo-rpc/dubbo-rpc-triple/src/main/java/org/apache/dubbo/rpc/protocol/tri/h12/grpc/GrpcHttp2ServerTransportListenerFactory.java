@@ -22,13 +22,31 @@ import org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory;
 import org.apache.dubbo.remoting.http12.h2.Http2TransportListener;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code grpc} 登记到 {@link org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 public class GrpcHttp2ServerTransportListenerFactory implements Http2ServerTransportListenerFactory {
 
+    /**
+     * 新建并返回 {@code GrpcHttp2ServerTransportListener}。
+     *
+     * @param streamChannel 流通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory#newInstance
+     */
     @Override
     public Http2TransportListener newInstance(H2StreamChannel streamChannel, URL url, FrameworkModel frameworkModel) {
         return new GrpcHttp2ServerTransportListener(streamChannel, url, frameworkModel);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code GrpcUtils.isGrpcRequest(contentType)}。
+     *
+     * @param contentType 内容类型
+     * @see org.apache.dubbo.remoting.http12.h2.Http2ServerTransportListenerFactory#supportContentType
+     */
     @Override
     public boolean supportContentType(String contentType) {
         return GrpcUtils.isGrpcRequest(contentType);

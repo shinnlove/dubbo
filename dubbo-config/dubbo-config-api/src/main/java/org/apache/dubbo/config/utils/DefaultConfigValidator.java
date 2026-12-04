@@ -30,8 +30,18 @@ import org.apache.dubbo.config.SslConfig;
 import org.apache.dubbo.config.TracingConfig;
 import org.apache.dubbo.config.context.ConfigValidator;
 
+/**
+ * Dubbo 配置中的 {@code DefaultConfigValidator}。
+ * 承接 {@link org.apache.dubbo.config.context.ConfigValidator} 的约定。
+ */
 public class DefaultConfigValidator implements ConfigValidator {
 
+    /**
+     * 相关处理委托给 {@code ConfigValidationUtils.validateProtocolConfig}。
+     *
+     * @param config 配置
+     * @see org.apache.dubbo.config.context.ConfigValidator#validate
+     */
     @Override
     public void validate(AbstractConfig config) {
         if (config instanceof ProtocolConfig) {

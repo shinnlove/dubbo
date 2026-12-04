@@ -26,9 +26,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code ManyToManyMethodHandler} 的测试。可从 {@code testInvoke} 查看测试输入和断言。
+ *
  * Unit test for ManyToManyMethodHandler
  */
 public final class ManyToManyMethodHandlerTest {
+    /**
+     * 核对 {@code creator.getCompleteCounter().get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testInvoke() throws ExecutionException, InterruptedException {
         CreateObserverAdapter creator = new CreateObserverAdapter();

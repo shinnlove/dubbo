@@ -34,27 +34,55 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
-/** Per-reference priority history. Transport notifications never execute an RPC or application callback. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code scopes}、{@code clock}、{@code grace}。
+ * 相关操作从 {@code ready} 进入。
+ *
+ * Per-reference priority history. Transport notifications never execute an RPC or application callback.
+ */
 final class XdsPriorityState implements AutoCloseable {
+    /** {@code scopes}的索引，映射类型为 {@code Map<String, Map<Long, Child>>}。 */
     private final Map<String, Map<Long, Child>> scopes = new HashMap<>();
+
+    /** 在 {@code ready} 中通过 {@code getAsLong} 访问的 {@code LongSupplier}。 */
     private final LongSupplier clock;
+
     private final long grace;
+
+    /** 关闭标志。由 {@link #close} 更新的状态。 */
     private boolean closed;
 
+    /**
+     * 沿用本类的构造流程，以 {@code System::nanoTime, TimeUnit.SECONDS.toNanos(10)} 作为委托参数。
+     */
     XdsPriorityState() {
         this(System::nanoTime, TimeUnit.SECONDS.toNanos(10));
     }
 
+    /**
+     * 构造时保存{@code clock}、{@code grace}。
+     */
     XdsPriorityState(LongSupplier clock, long grace) {
         this.clock = clock;
         this.grace = grace;
     }
 
-    /** Returns null while the selected priority is connecting; never waits for transport availability. */
+    /**
+     * 结果取自 {@code ready(scope, candidates, false)}。
+     *
+     * Returns null while the selected priority is connecting; never waits for transport availability.
+     *
+     * @param scope 作用域
+     */
     synchronized <T> List<Invoker<T>> ready(String scope, List<Invoker<T>> candidates) {
         return ready(scope, candidates, false);
     }
 
+    /**
+     * {@code closed} 成立时抛出 {@code IllegalStateException}。内部调用 {@link #state}。
+     *
+     * @param scope 作用域
+     */
     synchronized <T> List<Invoker<T>> ready(String scope, List<Invoker<T>> candidates, boolean ring) {
         if (closed) throw new IllegalStateException("Native xDS priority state closed");
         Map<Long, List<Invoker<T>>> groups = new TreeMap<>();
@@ -96,6 +124,11 @@ final class XdsPriorityState implements AutoCloseable {
         return connecting ? null : new ArrayList<>();
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     */
     static State state(Invoker<?> invoker) {
         Object provider = invoker.getUrl().getAttribute(ConnectionStateProvider.ATTRIBUTE);
         if (provider instanceof ConnectionStateProvider) {
@@ -105,6 +138,9 @@ final class XdsPriorityState implements AutoCloseable {
         return invoker.isAvailable() ? State.READY : State.TRANSIENT_FAILURE;
     }
 
+    /**
+     * 执行期间清空 {@code scopes}。
+     */
     @Override
     public synchronized void close() {
         closed = true;
@@ -112,13 +148,28 @@ final class XdsPriorityState implements AutoCloseable {
         scopes.clear();
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code refreshing}、{@code ring}、{@code watches}。
+     */
     private final class Child {
+        /** 由 {@link #refresh} 更新的状态。 */
         private volatile boolean refreshing;
+
+        /** 由 {@link #refresh} 更新的状态。 */
         private volatile boolean ring;
+
+        /** {@code watches}的索引，映射类型为 {@code Map<String, Watch>}。 */
         final Map<String, Watch> watches = new ConcurrentHashMap<>();
+
+        /** 由 {@link #observe} 查询的{@code AtomicReference<History>}。 */
         final AtomicReference<History> history =
                 new AtomicReference<>(new History(State.CONNECTING, false, clock.getAsLong() + grace));
 
+        /**
+         * 内部调用 {@link #observe}。
+         *
+         * @param invokers 候选调用器集合
+         */
         void refresh(List<? extends Invoker<?>> invokers, boolean ring) {
             refreshing = true;
             this.ring = ring;
@@ -156,6 +207,9 @@ final class XdsPriorityState implements AutoCloseable {
             observe();
         }
 
+        /**
+         * 相关处理委托给 {@code watches.values}。
+         */
         private void observe() {
             History previous;
             History next;
@@ -191,18 +245,37 @@ final class XdsPriorityState implements AutoCloseable {
             } while (!history.compareAndSet(previous, next));
         }
 
+        /**
+         * 执行期间关闭 {@code watch}。
+         */
         void close() {
             for (Watch watch : watches.values()) watch.close();
             watches.clear();
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的提供者、状态、活跃状态。
+     */
     private static final class Watch {
+        /** 提供者。 */
         final Object provider;
+
+        /** 状态。 */
         final AtomicReference<State> state;
+
+        /** 活跃状态。 */
         final AtomicBoolean active = new AtomicBoolean(true);
+
+        /** 订阅。 */
         AutoCloseable subscription;
 
+        /**
+         * 构造时保存提供者。
+         *
+         * @param provider 提供者
+         * @param state 状态
+         */
         Watch(Object provider, State state) {
             this.provider = provider;
             this.state = new AtomicReference<>(state);
@@ -218,6 +291,9 @@ final class XdsPriorityState implements AutoCloseable {
             return state.get();
         }
 
+        /**
+         * 相关处理委托给 {@code active.set}。
+         */
         void close() {
             active.set(false);
             if (subscription != null) {
@@ -230,11 +306,21 @@ final class XdsPriorityState implements AutoCloseable {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的状态、{@code seenReady}、{@code until}。
+     */
     private static final class History {
+        /** 状态。 */
         final State state;
+
         final boolean seenReady;
         final long until;
 
+        /**
+         * 构造时保存状态、{@code seenReady}、{@code until}。
+         *
+         * @param state 状态
+         */
         History(State state, boolean seenReady, long until) {
             this.state = state;
             this.seenReady = seenReady;

@@ -20,8 +20,19 @@ import org.apache.dubbo.remoting.exchange.ExchangeClient;
 
 import java.util.List;
 
+/**
+ * 经典 Dubbo 协议调用的接口。调用方可通过 {@code getClients} 使用这一契约。
+ */
 public interface ClientsProvider {
+    /**
+     * 实现 {@code getClients} 时返回 {@code List<? extends ExchangeClient>} 类型的结果。
+     */
     List<? extends ExchangeClient> getClients();
 
+    /**
+     * 实现 {@code close} 时以超时时间为输入。
+     *
+     * @param timeout 超时时间
+     */
     void close(int timeout);
 }

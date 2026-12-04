@@ -25,10 +25,19 @@ import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import com.google.protobuf.Message;
 
+/**
+ * REST 请求到处理方法的映射中的 {@code ProtoBean}。可从 {@code getFields} 查看具体处理。
+ */
 final class ProtoBean {
 
     public static final boolean HAS_PB = ClassUtils.hasProtobuf();
 
+    /**
+     * 读取字段集合。相关处理委托给 {@code Message.class.isAssignableFrom}。
+     *
+     * @param clazz Java类型
+     * @return 字段集合
+     */
     public static Set<String> getFields(Class<?> clazz) {
         if (HAS_PB && Message.class.isAssignableFrom(clazz)) {
             try {

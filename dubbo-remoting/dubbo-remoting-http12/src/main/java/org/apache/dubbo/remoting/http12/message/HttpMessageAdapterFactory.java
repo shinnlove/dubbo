@@ -22,13 +22,35 @@ import org.apache.dubbo.remoting.http12.HttpChannel;
 import org.apache.dubbo.remoting.http12.HttpRequest;
 import org.apache.dubbo.remoting.http12.HttpResponse;
 
+/**
+ * HTTP 消息与传输的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface HttpMessageAdapterFactory<HR extends HttpRequest, REQUEST, RESPONSE> {
 
+    /**
+     * 实现 {@code adaptRequest} 时以原始内容请求、通道为输入，返回 {@code HR} 类型的结果。
+     *
+     * @param rawRequest 原始内容请求
+     * @param channel 通道
+     */
     HR adaptRequest(REQUEST rawRequest, HttpChannel channel);
 
+    /**
+     * 实现 {@code adaptResponse} 时以请求、原始内容请求为输入，返回 {@code HttpResponse} 类型的结果。
+     *
+     * @param request 请求
+     * @param rawRequest 原始内容请求
+     * @param rawResponse 原始内容响应
+     */
     HttpResponse adaptResponse(HR request, REQUEST rawRequest, RESPONSE rawResponse);
 
+    /**
+     * 结果取自 {@code adaptResponse(request, rawRequest, null)}。
+     *
+     * @param request 请求
+     * @param rawRequest 原始内容请求
+     */
     default HttpResponse adaptResponse(HR request, REQUEST rawRequest) {
         return adaptResponse(request, rawRequest, null);
     }

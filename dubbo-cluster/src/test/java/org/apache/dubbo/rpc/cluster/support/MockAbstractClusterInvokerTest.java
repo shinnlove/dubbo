@@ -48,44 +48,84 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@code MockAbstractClusterInvoker} 的测试。
+ * 可从 {@code testMockedInvokerSelect} 查看测试输入和断言。
+ *
  * AbstractClusterInvokerTest
  */
 @SuppressWarnings("rawtypes")
 class MockAbstractClusterInvokerTest {
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<IHelloService>> invokers = new ArrayList<Invoker<IHelloService>>();
+
     List<Invoker<IHelloService>> selectedInvokers = new ArrayList<Invoker<IHelloService>>();
+
+    /** 测试使用的集群。 */
     AbstractClusterInvoker<IHelloService> cluster;
+
     AbstractClusterInvoker<IHelloService> cluster_nocheck;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     StaticDirectory<IHelloService> dic;
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     RpcInvocation invocation = new RpcInvocation();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     URL url = URL.valueOf(
             "registry://localhost:9090/org.apache.dubbo.rpc.cluster.support.AbstractClusterInvokerTest.IHelloService?refer="
                     + URL.encode("application=abstractClusterInvokerTest"));
+
+    /** 测试场景使用的端点及参数。 */
     URL consumerUrl = URL.valueOf(
             "dubbo://localhost?application=abstractClusterInvokerTest&refer=application%3DabstractClusterInvokerTest");
 
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker3;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker4;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker5;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> mockedInvoker1;
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code System.setProperty(ENABLE_CONNECTIVITY_VALIDATION, "false")}。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {
         System.setProperty(ENABLE_CONNECTIVITY_VALIDATION, "false");
     }
 
+    /**
+     * 用例结束后调用 {@code RpcContext.removeContext}，完成测试清理。
+     */
     @AfterEach
     public void teardown() throws Exception {
         RpcContext.removeContext();
     }
 
+    /**
+     * 在完成后处理类。具体调用 {@code System.clearProperty(ENABLE_CONNECTIVITY_VALIDATION)}。
+     */
     @AfterAll
     public static void afterClass() {
         System.clearProperty(ENABLE_CONNECTIVITY_VALIDATION);
     }
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @SuppressWarnings({"unchecked"})
     @BeforeEach
     public void setUp() throws Exception {
@@ -150,6 +190,9 @@ class MockAbstractClusterInvokerTest {
                 };
     }
 
+    /**
+     * 执行期间清空 {@code invokers}。
+     */
     private void initlistsize5() {
         invokers.clear();
         selectedInvokers
@@ -161,12 +204,17 @@ class MockAbstractClusterInvokerTest {
         invokers.add(invoker5);
     }
 
+    /**
+     * 相关处理委托给 {@code dic.notify}。
+     */
     private void initDic() {
         dic.notify(invokers);
         dic.buildRouterChain();
     }
 
     /**
+     * 核对 {@code invokers.size()} 的结果，预期为 {@code 5}。
+     *
      * Test mock invoker selector works as expected
      */
     @Test
@@ -186,5 +234,8 @@ class MockAbstractClusterInvokerTest {
         Assertions.assertEquals(5, invokers.size());
     }
 
+    /**
+     * 供集群调用与容错测试使用的 {@code IHelloService}。
+     */
     public static interface IHelloService {}
 }

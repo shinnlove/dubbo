@@ -32,10 +32,21 @@ import org.springframework.beans.factory.support.AbstractBeanDefinition;
 import org.springframework.beans.factory.support.BeanDefinitionBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code mock} 登记到 {@link org.apache.dubbo.config.spring.context.DubboSpringInitCustomizer}。
+ * 所在模块负责测试基础设施。
+ */
 public class MockSpringInitCustomizer implements DubboSpringInitCustomizer {
 
+    /** 保存 {@link #getContexts} 返回的值。 */
     private List<DubboSpringInitContext> contexts = new ArrayList<>();
 
+    /**
+     * 通过 {@code this.contexts} 追加条目。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.config.spring.context.DubboSpringInitCustomizer#customize
+     */
     @Override
     public void customize(DubboSpringInitContext context) {
         this.contexts.add(context);
@@ -47,19 +58,36 @@ public class MockSpringInitCustomizer implements DubboSpringInitCustomizer {
         context.getRegistry().registerBeanDefinition(CustomBeanFactoryPostProcessor.class.getName(), beanDefinition);
     }
 
+    /**
+     * 返回字段 {@code contexts}。
+     */
     public List<DubboSpringInitContext> getContexts() {
         return contexts;
     }
 
+    /**
+     * 测试基础设施中的处理器。承接 {@code BeanFactoryPostProcessor} 的约定。
+     */
     private static class CustomBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
+        /** Spring容器。由 {@link #postProcessBeanFactory} 更新的状态。 */
         private ConfigurableListableBeanFactory beanFactory;
 
+        /**
+         * 设置Spring容器。
+         *
+         * @param beanFactory Spring容器
+         */
         @Override
         public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
             this.beanFactory = beanFactory;
         }
     }
 
+    /**
+     * 相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     public static void checkCustomizer(ConfigurableApplicationContext applicationContext) {
         Set<DubboSpringInitCustomizer> customizers = FrameworkModel.defaultModel()
                 .getExtensionLoader(DubboSpringInitCustomizer.class)

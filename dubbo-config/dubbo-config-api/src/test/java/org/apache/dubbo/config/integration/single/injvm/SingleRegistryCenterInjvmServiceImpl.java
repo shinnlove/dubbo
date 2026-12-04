@@ -17,12 +17,18 @@
 package org.apache.dubbo.config.integration.single.injvm;
 
 /**
+ * 测试使用的 {@code SingleRegistryCenterInjvmServiceImpl}，以 {@link org.apache.dubbo.config.integration.single.injvm.SingleRegistryCenterInjvmService} 作为协作契约。
+ *
  * The simple implementation for {@link SingleRegistryCenterInjvmService}
  */
 public class SingleRegistryCenterInjvmServiceImpl implements SingleRegistryCenterInjvmService {
 
     /**
+     * 返回路径中使用 {@code "Hello " + name} 作为结果。
+     *
      * {@inheritDoc}
+     *
+     * @param name 名称
      */
     @Override
     public String hello(String name) {

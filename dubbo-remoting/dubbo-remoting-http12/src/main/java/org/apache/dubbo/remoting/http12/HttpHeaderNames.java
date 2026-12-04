@@ -19,6 +19,10 @@ package org.apache.dubbo.remoting.http12;
 import io.netty.handler.codec.http2.Http2Headers.PseudoHeaderName;
 import io.netty.util.AsciiString;
 
+/**
+ * HTTP 消息与传输使用的枚举。
+ * 可选值包括 {@code STATUS}、{@code PATH}、{@code METHOD}、{@code ACCEPT}。
+ */
 public enum HttpHeaderNames {
     STATUS(PseudoHeaderName.STATUS.value()),
 
@@ -56,23 +60,46 @@ public enum HttpHeaderNames {
 
     ALT_SVC("alt-svc");
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private final String name;
+
+    /** 键。保存 {@link #getKey} 返回的值。 */
     private final CharSequence key;
 
+    /**
+     * 构造时保存名称。
+     *
+     * @param name 名称
+     */
     HttpHeaderNames(String name) {
         this.name = name;
         key = AsciiString.cached(name);
     }
 
+    /**
+     * 构造时保存键。
+     *
+     * @param key 键
+     */
     HttpHeaderNames(CharSequence key) {
         name = key.toString();
         this.key = key;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 读取键。
+     *
+     * @return 键
+     */
     public CharSequence getKey() {
         return key;
     }

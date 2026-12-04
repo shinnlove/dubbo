@@ -24,12 +24,18 @@ import org.junit.jupiter.api.Test;
 import static java.util.Arrays.asList;
 
 /**
+ * {@link org.apache.dubbo.common.utils.DefaultPage} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link DefaultPage}
  *
  * @since 2.7.5
  */
 class DefaultPageTest {
 
+    /**
+     * 验证 {@code page.hasNext()} 为真。
+     */
     @Test
     void test() {
         List<Integer> data = asList(1, 2, 3, 4, 5);

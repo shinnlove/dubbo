@@ -26,17 +26,36 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 测试使用的 {@code MockServiceDiscovery}，以 {@link org.apache.dubbo.registry.client.AbstractServiceDiscovery} 作为协作契约。
+ */
 public class MockServiceDiscovery extends AbstractServiceDiscovery {
+    /** 保存 {@link #getUrl} 返回的值。 */
     private URL registryURL;
 
+    /**
+     * 将 {@code applicationModel, registryURL} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public MockServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         super(applicationModel, registryURL);
     }
 
+    /**
+     * 将 {@code serviceName, registryURL} 传给父类构造器。
+     *
+     * @param serviceName 服务名
+     * @param registryURL 注册中心URL
+     */
     public MockServiceDiscovery(String serviceName, URL registryURL) {
         super(serviceName, registryURL);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void doDestroy() throws Exception {}
 
@@ -56,16 +75,32 @@ public class MockServiceDiscovery extends AbstractServiceDiscovery {
         this.serviceInstance = null;
     }
 
+    /**
+     * 新建并返回 {@code HashSet}。读取服务集合。
+     *
+     * @return 服务集合
+     */
     @Override
     public Set<String> getServices() {
         return new HashSet<>();
     }
 
+    /**
+     * 读取实例集合。结果取自 {@code Collections.emptyList()}。
+     *
+     * @param serviceName 服务名
+     * @return 实例集合
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) throws NullPointerException {
         return Collections.emptyList();
     }
 
+    /**
+     * 读取注册中心URL。
+     *
+     * @return URL
+     */
     @Override
     public URL getUrl() {
         return registryURL;

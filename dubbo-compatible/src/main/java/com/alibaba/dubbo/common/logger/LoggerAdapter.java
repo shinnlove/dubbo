@@ -16,5 +16,8 @@
  */
 package com.alibaba.dubbo.common.logger;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.common.logger.LoggerAdapter}。
+ */
 @Deprecated
 public interface LoggerAdapter extends org.apache.dubbo.common.logger.LoggerAdapter {}

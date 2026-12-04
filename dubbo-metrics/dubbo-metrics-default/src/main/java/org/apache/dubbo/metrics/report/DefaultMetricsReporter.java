@@ -30,19 +30,41 @@ import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
+/**
+ * 运行指标采集中的报告器。
+ * 承接 {@link org.apache.dubbo.metrics.report.AbstractMetricsReporter} 的约定。
+ */
 public class DefaultMetricsReporter extends AbstractMetricsReporter {
 
+    /** 在 {@link #getResponseWithName} 中通过 {@code getMeters} 访问的 {@code SimpleMeterRegistry}。 */
     SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
 
+    /**
+     * 将 {@code url, applicationModel} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param applicationModel 应用作用域模型
+     */
     protected DefaultMetricsReporter(URL url, ApplicationModel applicationModel) {
         super(url, applicationModel);
     }
 
+    /**
+     * 读取响应。该实现固定返回 {@code null}。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsReporter#getResponse
+     */
     @Override
     public String getResponse() {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code meterRegistry.getMeters}。
+     *
+     * @param metricsName 指标名称
+     * @see org.apache.dubbo.metrics.report.MetricsReporter#getResponseWithName
+     */
     @Override
     public String getResponseWithName(String metricsName) {
         Map<String, List<Tag>> metricsTags = new HashMap<>();
@@ -88,11 +110,21 @@ public class DefaultMetricsReporter extends AbstractMetricsReporter {
         return sb.toString();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code addMeterRegistry(meterRegistry)}。
+     *
+     * @see org.apache.dubbo.metrics.report.AbstractMetricsReporter#doInit
+     */
     @Override
     protected void doInit() {
         addMeterRegistry(meterRegistry);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.metrics.report.AbstractMetricsReporter#doDestroy
+     */
     @Override
     protected void doDestroy() {}
 }

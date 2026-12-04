@@ -44,28 +44,60 @@ import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.TYPE_KEY;
 
+/**
+ * 消费者的候选地址路由中的 {@code AppScriptStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ * 主要处理入口为 {@code process}。
+ */
 public class AppScriptStateRouter<T> extends AbstractStateRouter<T> implements ConfigurationListener {
+    /** 记录 AppScriptStateRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AppScriptStateRouter.class);
+
     private static final String RULE_SUFFIX = ".script-router";
 
+    /** 路由器状态。 */
     private volatile RouterState<T> routerState;
+
+    /** 应用。 */
     private String application;
 
+    /**
+     * 保存消费者的候选地址路由所需的规则、路由器。
+     */
     private static final class RouterState<T> {
+        /** 规则。 */
         private final ScriptRule rule;
+
+        /** 路由器。 */
         private final ScriptStateRouter<T> router;
 
+        /**
+         * 构造时保存规则、路由器。
+         *
+         * @param rule 规则
+         * @param router 路由器
+         */
         private RouterState(ScriptRule rule, ScriptStateRouter<T> router) {
             this.rule = rule;
             this.router = router;
         }
     }
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public AppScriptStateRouter(URL url) {
         super(url);
     }
 
+    /**
+     * 相关处理委托给 {@code messageHolder.set}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     protected BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -94,6 +126,12 @@ public class AppScriptStateRouter<T> extends AbstractStateRouter<T> implements C
         return invokers;
     }
 
+    /**
+     * 相关处理委托给 {@code event.getChangeType}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.config.configcenter.ConfigurationListener#process
+     */
     @Override
     public synchronized void process(ConfigChangedEvent event) {
         if (logger.isDebugEnabled()) {
@@ -125,6 +163,12 @@ public class AppScriptStateRouter<T> extends AbstractStateRouter<T> implements C
         }
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(invokers)} 成立时直接结束处理。内部调用 {@link #process}。
+     *
+     * @param invokers 候选调用器集合
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#notify
+     */
     @Override
     public void notify(BitList<Invoker<T>> invokers) {
         if (CollectionUtils.isEmpty(invokers)) {
@@ -161,6 +205,11 @@ public class AppScriptStateRouter<T> extends AbstractStateRouter<T> implements C
         }
     }
 
+    /**
+     * 相关处理委托给 {@code this.getRuleRepository}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouter#stop
+     */
     @Override
     public void stop() {
         if (StringUtils.isNotEmpty(application)) {

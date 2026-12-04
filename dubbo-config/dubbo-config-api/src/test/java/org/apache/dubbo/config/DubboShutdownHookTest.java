@@ -30,10 +30,20 @@ import org.junit.jupiter.api.Test;
 
 import static java.util.Arrays.asList;
 
+/**
+ * {@link org.apache.dubbo.config.DubboShutdownHook} 的测试。
+ * 可从 {@code testDubboShutdownHook} 查看测试输入和断言。
+ */
 public class DubboShutdownHookTest {
+    /** 由 {@link #init} 更新的状态。 */
     private DubboShutdownHook dubboShutdownHook;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ApplicationModel applicationModel;
 
+    /**
+     * 执行用例前调用 {@code SysProps.setProperty}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         SysProps.setProperty(CommonConstants.IGNORE_LISTEN_SHUTDOWN_HOOK, "false");
@@ -43,11 +53,17 @@ public class DubboShutdownHookTest {
         dubboShutdownHook = new DubboShutdownHook(applicationModel);
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void clear() {
         SysProps.clear();
     }
 
+    /**
+     * 验证 {@code dubboShutdownHook.getRegistered()} 为假。
+     */
     @Test
     public void testDubboShutdownHook() {
         Assertions.assertNotNull(dubboShutdownHook);
@@ -55,6 +71,9 @@ public class DubboShutdownHookTest {
         Assertions.assertFalse(dubboShutdownHook.getRegistered());
     }
 
+    /**
+     * 验证 {@code applicationModel.isDestroyed()} 为真。
+     */
     @Test
     public void testDestoryNoModuleManagedExternally() {
         boolean hasModuleManagedExternally = false;
@@ -69,6 +88,9 @@ public class DubboShutdownHookTest {
         Assertions.assertTrue(applicationModel.isDestroyed());
     }
 
+    /**
+     * 验证 {@code applicationModel.isDestroyed()} 为真。
+     */
     @Test
     public void testDestoryWithModuleManagedExternally() throws InterruptedException {
         applicationModel.getModuleModels().get(0).setLifeCycleManagedExternally(true);

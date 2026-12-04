@@ -33,10 +33,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.config.Environment} 的测试。
+ * 可从 {@code testResolvePlaceholders} 查看测试输入和断言。
+ *
  * {@link Environment}
  */
 class EnvironmentTest {
 
+    /**
+     * 本用例执行 {@code sysprops.keySet}。同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void testResolvePlaceholders() {
         Environment environment = ApplicationModel.defaultModel().modelEnvironment();
@@ -60,6 +66,9 @@ class EnvironmentTest {
         }
     }
 
+    /**
+     * 验证 {@code environment.getAppConfiguration()} 为空。
+     */
     @Test
     void test() {
         FrameworkModel frameworkModel = new FrameworkModel();

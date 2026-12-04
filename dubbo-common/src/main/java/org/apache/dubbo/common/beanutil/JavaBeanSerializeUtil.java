@@ -32,12 +32,20 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * Dubbo 公共组件中的 {@code JavaBeanSerializeUtil}。可从 {@code serialize} 查看具体处理。
+ */
 public final class JavaBeanSerializeUtil {
 
+    /** 记录 JavaBeanSerializeUtil 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(JavaBeanSerializeUtil.class);
+
     private static final Map<String, Class<?>> TYPES = new HashMap<>();
     private static final String ARRAY_PREFIX = "[";
+
+    /** 字符串常量，取值为 {@code "L"}。 */
     private static final String REFERENCE_TYPE_PREFIX = "L";
+
     private static final String REFERENCE_TYPE_SUFFIX = ";";
 
     static {
@@ -61,10 +69,20 @@ public final class JavaBeanSerializeUtil {
 
     private JavaBeanSerializeUtil() {}
 
+    /**
+     * 结果取自 {@code serialize(obj, JavaBeanAccessor.FIELD)}。
+     *
+     * @param obj 对象
+     */
     public static JavaBeanDescriptor serialize(Object obj) {
         return serialize(obj, JavaBeanAccessor.FIELD);
     }
 
+    /**
+     * 对象为空时返回 {@code null}。内部调用 {@link #createDescriptorIfAbsent}。
+     *
+     * @param obj 对象
+     */
     public static JavaBeanDescriptor serialize(Object obj, JavaBeanAccessor accessor) {
         if (obj == null) {
             return null;
@@ -76,6 +94,10 @@ public final class JavaBeanSerializeUtil {
         return createDescriptorIfAbsent(obj, accessor, cache);
     }
 
+    /**
+     * {@code Map.class.isAssignableFrom(cl)} 成立时返回 {@code new JavaBeanDescriptor(cl.getName(), JavaBeanDescriptor.TYPE_MAP)}。
+     * 相关处理委托给 {@code cl.isEnum}。
+     */
     private static JavaBeanDescriptor createDescriptorForSerialize(Class<?> cl) {
         if (cl.isEnum()) {
             return new JavaBeanDescriptor(cl.getName(), JavaBeanDescriptor.TYPE_ENUM);
@@ -104,6 +126,13 @@ public final class JavaBeanSerializeUtil {
         return new JavaBeanDescriptor(cl.getName(), JavaBeanDescriptor.TYPE_BEAN);
     }
 
+    /**
+     * {@code cache.containsKey(obj)} 成立时返回 {@code cache.get(obj)}。
+     * 内部调用 {@link #createDescriptorForSerialize}。
+     *
+     * @param obj 对象
+     * @param cache 缓存
+     */
     private static JavaBeanDescriptor createDescriptorIfAbsent(
             Object obj, JavaBeanAccessor accessor, IdentityHashMap<Object, JavaBeanDescriptor> cache) {
         if (cache.containsKey(obj)) {
@@ -120,6 +149,13 @@ public final class JavaBeanSerializeUtil {
         return result;
     }
 
+    /**
+     * 序列化内部。{@code obj == null || descriptor == null} 成立时直接结束处理。
+     *
+     * @param descriptor 描述符
+     * @param obj 对象
+     * @param cache 缓存
+     */
     private static void serializeInternal(
             JavaBeanDescriptor descriptor,
             Object obj,
@@ -201,10 +237,21 @@ public final class JavaBeanSerializeUtil {
         } // ~ end of else
     } // ~ end of method serializeInternal
 
+    /**
+     * 结果取自 {@code deserialize(beanDescriptor, Thread.currentThread().getContextClassLoader())}。
+     *
+     * @param beanDescriptor Bean对象描述符
+     */
     public static Object deserialize(JavaBeanDescriptor beanDescriptor) {
         return deserialize(beanDescriptor, Thread.currentThread().getContextClassLoader());
     }
 
+    /**
+     * Bean对象描述符为空时返回 {@code null}。内部调用 {@link #instantiateForDeserialize}。
+     *
+     * @param beanDescriptor Bean对象描述符
+     * @param loader 加载器
+     */
     public static Object deserialize(JavaBeanDescriptor beanDescriptor, ClassLoader loader) {
         if (beanDescriptor == null) {
             return null;
@@ -215,6 +262,14 @@ public final class JavaBeanSerializeUtil {
         return result;
     }
 
+    /**
+     * 反序列化内部。内部调用 {@link #instantiateForDeserialize}。
+     *
+     * @param result 结果
+     * @param beanDescriptor Bean对象描述符
+     * @param loader 加载器
+     * @param cache 缓存
+     */
     private static void deserializeInternal(
             Object result,
             JavaBeanDescriptor beanDescriptor,
@@ -305,6 +360,11 @@ public final class JavaBeanSerializeUtil {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code method.setAccessible}。
+     *
+     * @param property 属性
+     */
     private static Method getSetterMethod(Class<?> cls, String property, Class<?> valueCls) {
         String name = "set" + property.substring(0, 1).toUpperCase() + property.substring(1);
         Method method = null;
@@ -323,6 +383,9 @@ public final class JavaBeanSerializeUtil {
         return method;
     }
 
+    /**
+     * 内部调用 {@link #getConstructorArg}。
+     */
     private static Object instantiate(Class<?> cl) throws Exception {
         Constructor<?>[] constructors = cl.getDeclaredConstructors();
         Constructor<?> constructor = null;
@@ -351,6 +414,9 @@ public final class JavaBeanSerializeUtil {
         return cl.getDeclaredConstructor().newInstance();
     }
 
+    /**
+     * {@code boolean.class.equals(cl) || Boolean.class.equals(cl)} 成立时返回 {@code Boolean.FALSE}。
+     */
     public static Object getConstructorArg(Class<?> cl) {
         if (boolean.class.equals(cl) || Boolean.class.equals(cl)) {
             return Boolean.FALSE;
@@ -386,6 +452,14 @@ public final class JavaBeanSerializeUtil {
         return null;
     }
 
+    /**
+     * {@code cache.containsKey(beanDescriptor)} 成立时返回 {@code cache.get(beanDescriptor)}。
+     * 内部调用 {@link #name2Class}。
+     *
+     * @param beanDescriptor Bean对象描述符
+     * @param loader 加载器
+     * @param cache 缓存
+     */
     private static Object instantiateForDeserialize(
             JavaBeanDescriptor beanDescriptor, ClassLoader loader, IdentityHashMap<JavaBeanDescriptor, Object> cache) {
         if (cache.containsKey(beanDescriptor)) {
@@ -438,11 +512,15 @@ public final class JavaBeanSerializeUtil {
     }
 
     /**
+     * {@code TYPES.containsKey(name)} 成立时返回 {@code TYPES.get(name)}。
+     * 其中判断数组条件是否成立的步骤交给 {@link #isArray}。
+     *
      * Transform the Class.forName String to Class Object.
      *
      * @param name Class.getName()
      * @return Class
      * @throws ClassNotFoundException Class.forName
+     * @param loader 加载器
      */
     public static Class<?> name2Class(ClassLoader loader, String name) throws ClassNotFoundException {
         if (TYPES.containsKey(name)) {
@@ -467,14 +545,29 @@ public final class JavaBeanSerializeUtil {
         return DefaultSerializeClassChecker.getInstance().loadClass(loader, name);
     }
 
+    /**
+     * 判断数组条件是否成立。判定条件为 {@code type != null && type.startsWith(ARRAY_PREFIX)}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     private static boolean isArray(String type) {
         return type != null && type.startsWith(ARRAY_PREFIX);
     }
 
+    /**
+     * 判断服务引用类型条件是否成立。相关处理委托给 {@code type.startsWith}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     private static boolean isReferenceType(String type) {
         return type != null && type.startsWith(REFERENCE_TYPE_PREFIX) && type.endsWith(REFERENCE_TYPE_SUFFIX);
     }
 
+    /**
+     * 结果取自 {@code cl.getMethod("valueOf", Class.class, String.class)}。
+     */
     private static Method getEnumValueOfMethod(Class cl) throws NoSuchMethodException {
         return cl.getMethod("valueOf", Class.class, String.class);
     }

@@ -22,12 +22,22 @@ import org.apache.dubbo.metrics.event.MetricsEvent;
 
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 运行指标采集中的监听器。
+ * 承接 {@link org.apache.dubbo.metrics.listener.MetricsListener} 的约定。
+ */
 public abstract class AbstractMetricsListener<E extends MetricsEvent> implements MetricsListener<E> {
 
+    /** 事件匹配缓存的索引，映射类型为 {@code ConcurrentHashMap<Class<?>, Boolean>}。 */
     private final ConcurrentHashMap<Class<?>, Boolean> eventMatchCache = new ConcurrentHashMap<>();
 
     /**
+     * 判断支持工具条件是否成立。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Whether to support the general determination of event points depends on the event type
+     *
+     * @param event 事件
+     * @return 条件是否成立
      */
     public boolean isSupport(MetricsEvent event) {
         Boolean eventMatch = ConcurrentHashMapUtils.computeIfAbsent(
@@ -37,6 +47,12 @@ public abstract class AbstractMetricsListener<E extends MetricsEvent> implements
         return event.isAvailable() && eventMatch;
     }
 
+    /**
+     * 处理事件。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsListener#onEvent
+     */
     @Override
     public abstract void onEvent(E event);
 }

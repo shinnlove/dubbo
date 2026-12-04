@@ -29,17 +29,38 @@ import org.apache.dubbo.rpc.protocol.tri.TripleConstants;
 
 import java.util.List;
 
+/**
+ * Triple 协议调用中的 {@code DefaultRequestRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.route.RequestRouter} 的约定。
+ * 主要处理入口为 {@code route}。
+ */
 public final class DefaultRequestRouter implements RequestRouter {
 
+    /** HTTP消息适配器工厂。 */
     private final HttpMessageAdapterFactory<HttpRequest, HttpMetadata, Void> httpMessageAdapterFactory;
+
+    /** 请求处理器映射集合。 */
     private final List<RequestHandlerMapping> requestHandlerMappings;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DefaultRequestRouter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     @SuppressWarnings("unchecked")
     public DefaultRequestRouter(FrameworkModel frameworkModel) {
         httpMessageAdapterFactory = frameworkModel.getFirstActivateExtension(HttpMessageAdapterFactory.class);
         requestHandlerMappings = frameworkModel.getActivateExtensions(RequestHandlerMapping.class);
     }
 
+    /**
+     * 相关处理委托给 {@code handler.setAttribute}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param metadata 元数据
+     * @param httpChannel HTTP通道
+     * @see org.apache.dubbo.rpc.protocol.tri.route.RequestRouter#route
+     */
     @Override
     public RpcInvocationBuildContext route(URL url, RequestMetadata metadata, HttpChannel httpChannel) {
         HttpRequest request = httpMessageAdapterFactory.adaptRequest(metadata, httpChannel);

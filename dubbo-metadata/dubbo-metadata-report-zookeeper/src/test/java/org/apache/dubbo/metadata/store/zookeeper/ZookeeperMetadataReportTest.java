@@ -51,19 +51,33 @@ import static org.apache.dubbo.common.constants.CommonConstants.PROVIDER_SIDE;
 import static org.apache.dubbo.metadata.ServiceNameMapping.DEFAULT_MAPPING_GROUP;
 
 /**
+ * {@link org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport} 的测试。
+ * 可从 {@code testStoreProvider} 查看测试输入和断言。
+ *
  * 2018/10/9
  */
 class ZookeeperMetadataReportTest {
     private ZookeeperMetadataReport zookeeperMetadataReport;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private URL registryUrl;
+
     private ZookeeperMetadataReportFactory zookeeperMetadataReportFactory;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static String zookeeperConnectionAddress1;
 
+    /**
+     * 将 {@code System.getProperty("zookeeper.connection.address.1")} 保存到字段 {@code zookeeperConnectionAddress1}。
+     */
     @BeforeAll
     public static void beforeAll() {
         zookeeperConnectionAddress1 = System.getProperty("zookeeper.connection.address.1");
     }
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         this.registryUrl = URL.valueOf(zookeeperConnectionAddress1);
@@ -73,11 +87,17 @@ class ZookeeperMetadataReportTest {
                 (ZookeeperMetadataReport) zookeeperMetadataReportFactory.getMetadataReport(registryUrl);
     }
 
+    /**
+     * 删除路径。相关处理委托给 {@code zookeeperMetadataReport.toRootDir}。
+     */
     private void deletePath(MetadataIdentifier metadataIdentifier, ZookeeperMetadataReport zookeeperMetadataReport) {
         String category = zookeeperMetadataReport.toRootDir() + metadataIdentifier.getUniqueKey(KeyTypeEnum.PATH);
         zookeeperMetadataReport.zkClient.delete(category);
     }
 
+    /**
+     * 核对 {@code "zkTest"} 的结果，预期为 {@code fullServiceDefinition.getParameters().get("paramTest")}。
+     */
     @Test
     void testStoreProvider() throws ClassNotFoundException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -108,6 +128,9 @@ class ZookeeperMetadataReportTest {
         Assertions.assertEquals(fullServiceDefinition.getParameters().get("paramTest"), "zkTest");
     }
 
+    /**
+     * 验证 {@code fileContent} 有值。
+     */
     @Test
     void testConsumer() throws ClassNotFoundException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -136,6 +159,9 @@ class ZookeeperMetadataReportTest {
         Assertions.assertEquals(fileContent, "{\"paramConsumerTest\":\"zkCm\"}");
     }
 
+    /**
+     * 核对 {@code URL.encode(url.toFullString())} 的结果，预期为 {@code fileContent}。
+     */
     @Test
     void testDoSaveMetadata() throws ExecutionException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -156,6 +182,9 @@ class ZookeeperMetadataReportTest {
         Assertions.assertEquals(fileContent, URL.encode(url.toFullString()));
     }
 
+    /**
+     * 验证 {@code fileContent} 为空。
+     */
     @Test
     void testDoRemoveMetadata() throws ExecutionException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -180,6 +209,9 @@ class ZookeeperMetadataReportTest {
         Assertions.assertNull(fileContent);
     }
 
+    /**
+     * 核对 {@code url.toFullString()} 的结果，预期为 {@code fileContent}。
+     */
     @Test
     void testDoGetExportedURLs() throws ExecutionException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -202,6 +234,9 @@ class ZookeeperMetadataReportTest {
         Assertions.assertEquals(fileContent, url.toFullString());
     }
 
+    /**
+     * 核对 {@code r} 的结果，预期为 {@code fileContent}。
+     */
     @Test
     void testDoSaveSubscriberData() throws ExecutionException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -224,6 +259,9 @@ class ZookeeperMetadataReportTest {
         Assertions.assertEquals(fileContent, r);
     }
 
+    /**
+     * 核对 {@code r} 的结果，预期为 {@code fileContent}。
+     */
     @Test
     void testDoGetSubscribedURLs() throws ExecutionException, InterruptedException {
         String interfaceName = "org.apache.dubbo.metadata.store.zookeeper.ZookeeperMetadataReport4TstService";
@@ -246,6 +284,14 @@ class ZookeeperMetadataReportTest {
         Assertions.assertEquals(fileContent, r);
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param interfaceName 接口全名
+     * @param version 版本
+     * @param group 分组
+     * @param application 应用
+     */
     private MetadataIdentifier storePrivider(
             MetadataReport zookeeperMetadataReport,
             String interfaceName,
@@ -268,6 +314,14 @@ class ZookeeperMetadataReportTest {
         return providerMetadataIdentifier;
     }
 
+    /**
+     * 通过 {@code tmp} 记录键值映射。
+     *
+     * @param interfaceName 接口全名
+     * @param version 版本
+     * @param group 分组
+     * @param application 应用
+     */
     private MetadataIdentifier storeConsumer(
             MetadataReport zookeeperMetadataReport,
             String interfaceName,
@@ -290,6 +344,12 @@ class ZookeeperMetadataReportTest {
         return consumerMetadataIdentifier;
     }
 
+    /**
+     * 相关处理委托给 {@code Thread.sleep}。
+     *
+     * @param value 值
+     * @param path 路径
+     */
     private String waitSeconds(String value, long moreTime, String path) throws InterruptedException {
         if (value == null) {
             Thread.sleep(moreTime);
@@ -298,6 +358,15 @@ class ZookeeperMetadataReportTest {
         return value;
     }
 
+    /**
+     * 生成URL。相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param interfaceName 接口全名
+     * @param version 版本
+     * @param group 分组
+     * @param application 应用
+     * @return 本次操作得到的 URL
+     */
     private URL generateURL(String interfaceName, String version, String group, String application) {
         URL url = URL.valueOf("xxx://" + NetUtils.getLocalAddress().getHostName() + ":8989/" + interfaceName
                 + "?paramTest=etcdTest&version="
@@ -306,6 +375,9 @@ class ZookeeperMetadataReportTest {
         return url;
     }
 
+    /**
+     * 验证 {@code serviceAppMapping.isEmpty()} 为真。
+     */
     @Test
     void testMapping() throws InterruptedException {
         String serviceKey = ZookeeperMetadataReportTest.class.getName();
@@ -337,6 +409,9 @@ class ZookeeperMetadataReportTest {
         latch.await();
     }
 
+    /**
+     * 核对 {@code metadataInfo.calAndGetRevision()} 的结果，预期为 {@code appMetadata.calAndGetRevision()}。
+     */
     @Test
     void testAppMetadata() {
         String serviceKey = ZookeeperMetadataReportTest.class.getName();

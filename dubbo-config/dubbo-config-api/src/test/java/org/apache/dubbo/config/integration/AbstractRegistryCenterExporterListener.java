@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 测试使用的 {@code AbstractRegistryCenterExporterListener}，以 {@link org.apache.dubbo.rpc.ExporterListener} 作为协作契约。
+ *
  * The abstraction of {@link ExporterListener} is to record exported exporters, which should be extended by different sub-classes.
  */
 public abstract class AbstractRegistryCenterExporterListener implements ExporterListener {
@@ -48,12 +50,20 @@ public abstract class AbstractRegistryCenterExporterListener implements Exporter
     private Set<Filter> filters = new HashSet<>();
 
     /**
+     * 测试服务的 {@code getInterface} 契约。调用方接收 {@code Class<?>} 类型的结果。
+     *
      * Returns the interface of exported service.
+     *
+     * @return 接口
      */
     protected abstract Class<?> getInterface();
 
     /**
+     * 其中读取过滤器链节点的步骤交给 {@link #getFilterChainNode}。
+     *
      * {@inheritDoc}
+     *
+     * @param exporter 导出句柄
      */
     @Override
     public void exported(Exporter<?> exporter) throws RpcException {
@@ -81,7 +91,11 @@ public abstract class AbstractRegistryCenterExporterListener implements Exporter
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code exportedExporters.remove(exporter)}。
+     *
      * {@inheritDoc}
+     *
+     * @param exporter 导出句柄
      */
     @Override
     public void unexported(Exporter<?> exporter) {
@@ -89,6 +103,8 @@ public abstract class AbstractRegistryCenterExporterListener implements Exporter
     }
 
     /**
+     * 结果取自 {@code Collections.unmodifiableList(exportedExporters)}。
+     *
      * Returns the exported exporters.
      */
     public List<Exporter<?>> getExportedExporters() {
@@ -96,12 +112,19 @@ public abstract class AbstractRegistryCenterExporterListener implements Exporter
     }
 
     /**
+     * 结果取自 {@code Collections.unmodifiableSet(filters)}。
+     *
      * Returns all filters
      */
     public Set<Filter> getFilters() {
         return Collections.unmodifiableSet(filters);
     }
 
+    /**
+     * 读取过滤器链节点。相关处理委托给 {@code callbackRegistrationInvoker.getFilterInvoker}。
+     *
+     * @return 过滤器链节点
+     */
     private FilterChainBuilder.CopyOfFilterChainNode<?, ?, ?> getFilterChainNode(
             FilterChainBuilder.CallbackRegistrationInvoker<?, ?> callbackRegistrationInvoker) {
         Invoker<?> filterInvoker = callbackRegistrationInvoker.getFilterInvoker();
@@ -112,7 +135,12 @@ public abstract class AbstractRegistryCenterExporterListener implements Exporter
     }
 
     /**
+     * 读取过滤器。相关处理委托给 {@code field.setAccessible}。
+     *
      * Use reflection to obtain {@link Filter}
+     *
+     * @param filterChainNode 过滤器链节点
+     * @return 过滤器
      */
     private Filter getFilter(FilterChainBuilder.CopyOfFilterChainNode filterChainNode) {
         if (filterChainNode != null) {
@@ -129,7 +157,12 @@ public abstract class AbstractRegistryCenterExporterListener implements Exporter
     }
 
     /**
+     * 读取下一项节点。相关处理委托给 {@code field.setAccessible}。
+     *
      * Use reflection to obtain {@link FilterChainBuilder.CopyOfFilterChainNode}
+     *
+     * @param filterChainNode 过滤器链节点
+     * @return 下一项节点
      */
     private FilterChainBuilder.CopyOfFilterChainNode getNextNode(
             FilterChainBuilder.CopyOfFilterChainNode filterChainNode) {

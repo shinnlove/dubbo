@@ -32,10 +32,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code LoggerLevelCompatibility} 的测试。
+ */
 class LoggerLevelCompatibilityTest {
+    /** 测试使用的调用目录。 */
     @TempDir
     Path directory;
 
+    /**
+     * 本用例执行 {@code process.destroyForcibly}。同时涉及 {@code classpath.split}。
+     *
+     * @param mode 模式
+     */
     @ParameterizedTest
     @ValueSource(strings = {"logback", "slf4j-log4j2", "log4j2", "jdk", "unsupported-slf4j"})
     void realAdapterAndBindingInAFreshJvm(String mode) throws Exception {

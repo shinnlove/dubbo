@@ -25,10 +25,15 @@ import javax.lang.model.type.TypeMirror;
 
 import java.util.Map;
 
+/**
+ * 服务元数据的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface TypeBuilder<T extends TypeMirror> extends Prioritized {
 
     /**
+     * 实现 {@code accept} 时以{@code processingEnv}、类型为输入，返回 {@code boolean} 类型的结果。
+     *
      * Test the specified {@link TypeMirror type} is accepted or not
      *
      * @param processingEnv {@link ProcessingEnvironment}
@@ -38,11 +43,14 @@ public interface TypeBuilder<T extends TypeMirror> extends Prioritized {
     boolean accept(ProcessingEnvironment processingEnv, TypeMirror type);
 
     /**
+     * 实现 {@code build} 时以{@code processingEnv}、类型为输入，返回 {@code TypeDefinition} 类型的结果。
+     *
      * Build the instance of {@link TypeDefinition}
      *
      * @param processingEnv  {@link ProcessingEnvironment}
      * @param type           {@link T type}
      * @return an instance of {@link TypeDefinition}
+     * @param typeCache 类型缓存
      */
     TypeDefinition build(ProcessingEnvironment processingEnv, T type, Map<String, TypeDefinition> typeCache);
 }

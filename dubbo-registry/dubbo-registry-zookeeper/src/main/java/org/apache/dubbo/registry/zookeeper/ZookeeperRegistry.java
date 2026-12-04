@@ -56,21 +56,36 @@ import static org.apache.dubbo.common.constants.RegistryConstants.DYNAMIC_KEY;
 import static org.apache.dubbo.common.constants.RegistryConstants.PROVIDERS_CATEGORY;
 import static org.apache.dubbo.common.constants.RegistryConstants.ROUTERS_CATEGORY;
 
+/**
+ * 接口级 ZooKeeper 注册实现。按服务 URL 组织节点并监听子节点变更。从这里可跟到接口级目录收到的提供者 URL。
+ */
 public class ZookeeperRegistry extends CacheableFailbackRegistry {
 
+    /** 记录 ZookeeperRegistry 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ZookeeperRegistry.class);
 
+    /** 字符串常量，取值为 {@code "dubbo"}。 */
     private static final String DEFAULT_ROOT = "dubbo";
 
+    /** 根节点。保存 {@link #toRootDir} 返回的值。 */
     private final String root;
 
+    /** 由 {@link #doSubscribe} 添加元素的集合字符串。 */
     private final Set<String> anyServices = new ConcurrentHashSet<>();
 
+    /** {@code zkListeners}的索引，映射类型为 {@code ConcurrentMap<URL, ConcurrentMap<NotifyListener, ChildListener>>}。 */
     private final ConcurrentMap<URL, ConcurrentMap<NotifyListener, ChildListener>> zkListeners =
             new ConcurrentHashMap<>();
 
+    /** 由 {@link #destroy} 更新的状态。 */
     private ZookeeperClient zkClient;
 
+    /**
+     * 使用URL、ZooKeeper客户端管理器 创建 {@code ZookeeperRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param zookeeperClientManager ZooKeeper客户端管理器
+     */
     public ZookeeperRegistry(URL url, ZookeeperClientManager zookeeperClientManager) {
         super(url);
 
@@ -123,11 +138,22 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         });
     }
 
+    /**
+     * 判断可用状态条件是否成立。判定条件为 {@code zkClient != null && zkClient.isConnected()}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return zkClient != null && zkClient.isConnected();
     }
 
+    /**
+     * 其中转换为根节点路径的步骤交给 {@link #toRootPath}。
+     *
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#destroy
+     */
     @Override
     public void destroy() {
         super.destroy();
@@ -159,12 +185,21 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         zkClient = null;
     }
 
+    /**
+     * 检查销毁标志。{@code zkClient}为空时抛出 {@code IllegalStateException}。
+     */
     private void checkDestroyed() {
         if (zkClient == null) {
             throw new IllegalStateException("registry is destroyed");
         }
     }
 
+    /**
+     * 由服务 URL 得到节点路径，按 dynamic 参数选择节点类型，并委托 ZooKeeper 客户端创建节点。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doRegister
+     */
     @Override
     public void doRegister(URL url) {
         try {
@@ -176,6 +211,12 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         }
     }
 
+    /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnregister
+     */
     @Override
     public void doUnregister(URL url) {
         try {
@@ -187,6 +228,13 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         }
     }
 
+    /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doSubscribe
+     */
     @Override
     public void doSubscribe(final URL url, final NotifyListener listener) {
         try {
@@ -284,6 +332,13 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         }
     }
 
+    /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.CacheableFailbackRegistry#doUnsubscribe
+     */
     @Override
     public void doUnsubscribe(URL url, NotifyListener listener) {
         super.doUnsubscribe(url, listener);
@@ -308,6 +363,13 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         }
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#lookup
+     */
     @Override
     public List<URL> lookup(URL url) {
         if (url == null) {
@@ -329,6 +391,9 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         }
     }
 
+    /**
+     * {@code root.equals(PATH_SEPARATOR)} 成立时返回 {@code root}。
+     */
     private String toRootDir() {
         if (root.equals(PATH_SEPARATOR)) {
             return root;
@@ -336,10 +401,18 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         return root + PATH_SEPARATOR;
     }
 
+    /**
+     * 读取根节点。
+     */
     private String toRootPath() {
         return root;
     }
 
+    /**
+     * 转换为服务路径。{@code ANY_VALUE.equals(name)} 成立时返回 {@code toRootPath()}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String toServicePath(URL url) {
         String name = url.getServiceInterface();
         if (ANY_VALUE.equals(name)) {
@@ -348,6 +421,11 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         return toRootDir() + URL.encode(name);
     }
 
+    /**
+     * 其中转换为服务路径的步骤交给 {@link #toServicePath}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String[] toCategoriesPath(URL url) {
         String[] categories;
         if (ANY_VALUE.equals(url.getCategory())) {
@@ -363,15 +441,28 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         return paths;
     }
 
+    /**
+     * 结果取自 {@code toServicePath(url) + PATH_SEPARATOR + url.getCategory(DEFAULT_CATEGORY)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String toCategoryPath(URL url) {
         return toServicePath(url) + PATH_SEPARATOR + url.getCategory(DEFAULT_CATEGORY);
     }
 
+    /**
+     * 转换为URL路径。
+     * 结果取自 {@code toCategoryPath(url) + PATH_SEPARATOR + URL.encode(url.toFullString())}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String toUrlPath(URL url) {
         return toCategoryPath(url) + PATH_SEPARATOR + URL.encode(url.toFullString());
     }
 
     /**
+     * 相关处理委托给 {@code recoverSubscribed.keySet}。
+     *
      * When zookeeper connection recovered from a connection loss, it needs to fetch the latest provider list.
      * re-register watcher is only a side effect and is not mandate.
      */
@@ -392,29 +483,59 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
         }
     }
 
+    /**
+     * 判断匹配条件是否成立。判定条件为 {@code UrlUtils.isMatch(subscribeUrl, providerUrl)}。
+     *
+     * @param subscribeUrl 订阅URL
+     * @param providerUrl 提供者URL
+     * @return 条件是否成立
+     * @see org.apache.dubbo.registry.support.CacheableFailbackRegistry#isMatch
+     */
     @Override
     protected boolean isMatch(URL subscribeUrl, URL providerUrl) {
         return UrlUtils.isMatch(subscribeUrl, providerUrl);
     }
 
     /**
+     * ZooKeeper 注册与订阅中的 {@code RegistryChildListenerImpl}。
+     * 承接 {@link org.apache.dubbo.remoting.zookeeper.curator5.ChildListener} 的约定。
+     *
      * Triggered when children get changed. It will be invoked by implementation of CuratorWatcher.
      * <p>
      * 'org.apache.dubbo.remoting.zookeeper.curator5.Curator5ZookeeperClient.CuratorWatcherImpl' (Curator 5)
      */
     private class RegistryChildListenerImpl implements ChildListener {
+        /** 在 {@link #childChanged} 中通过 {@code notify} 访问的 {@code ZookeeperRegistryNotifier}。 */
         private final ZookeeperRegistryNotifier notifier;
+
+        /** 由 {@link #setLatch} 更新的状态。 */
         private volatile CountDownLatch latch;
 
+        /**
+         * 构造时保存{@code latch}。
+         *
+         * @param consumerUrl 消费者URL
+         * @param listener 监听器
+         */
         public RegistryChildListenerImpl(URL consumerUrl, NotifyListener listener, CountDownLatch latch) {
             this.latch = latch;
             this.notifier = new ZookeeperRegistryNotifier(consumerUrl, listener, ZookeeperRegistry.this.getDelay());
         }
 
+        /**
+         * 将 {@code latch} 保存到字段 {@code latch}。
+         */
         public void setLatch(CountDownLatch latch) {
             this.latch = latch;
         }
 
+        /**
+         * 相关处理委托给 {@code notifier.notify}。
+         *
+         * @param path 路径
+         * @param children 子节点
+         * @see org.apache.dubbo.remoting.zookeeper.curator5.ChildListener#childChanged
+         */
         @Override
         public void childChanged(String path, List<String> children) {
             // Notify 'notifiers' one by one.
@@ -433,20 +554,41 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
     }
 
     /**
+     * 保存ZooKeeper 注册与订阅所需的{@code lastExecuteTime}、消费者URL、监听器。
+     *
      * Customized Registry Notifier for zookeeper registry.
      */
     public class ZookeeperRegistryNotifier {
         private long lastExecuteTime;
+
+        /** 消费者URL。 */
         private final URL consumerUrl;
+
+        /** 监听器。 */
         private final NotifyListener listener;
+
+        /** 延迟时间。 */
         private final long delayTime;
 
+        /**
+         * 构造时保存消费者URL、监听器、延迟时间。
+         *
+         * @param consumerUrl 消费者URL
+         * @param listener 监听器
+         * @param delayTime 延迟时间
+         */
         public ZookeeperRegistryNotifier(URL consumerUrl, NotifyListener listener, long delayTime) {
             this.consumerUrl = consumerUrl;
             this.listener = listener;
             this.delayTime = delayTime;
         }
 
+        /**
+         * 内部调用 {@link #doNotify}。
+         *
+         * @param path 路径
+         * @param rawAddresses 原始内容地址集合
+         */
         public void notify(String path, Object rawAddresses) {
             // notify immediately if it's notification of governance rules.
             if (path.endsWith(CONFIGURATORS_CATEGORY) || path.endsWith(ROUTERS_CATEGORY)) {
@@ -470,6 +612,12 @@ public class ZookeeperRegistry extends CacheableFailbackRegistry {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code ZookeeperRegistry.this.notify}。
+         *
+         * @param path 路径
+         * @param rawAddresses 原始内容地址集合
+         */
         protected void doNotify(String path, Object rawAddresses) {
             ZookeeperRegistry.this.notify(
                     consumerUrl, listener, ZookeeperRegistry.this.toUrlsWithEmpty(consumerUrl, path, (List<String>)

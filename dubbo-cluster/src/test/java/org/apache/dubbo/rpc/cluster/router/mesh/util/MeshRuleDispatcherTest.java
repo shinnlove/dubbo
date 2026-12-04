@@ -25,8 +25,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.util.MeshRuleDispatcher} 的测试。
+ * 可从 {@code post} 查看测试输入和断言。
+ */
 class MeshRuleDispatcherTest {
 
+    /**
+     * 核对 {@code count.get()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void post() {
         MeshRuleDispatcher meshRuleDispatcher = new MeshRuleDispatcher("TestApp");
@@ -101,6 +108,9 @@ class MeshRuleDispatcherTest {
         Assertions.assertEquals(3, count.get());
     }
 
+    /**
+     * 验证 {@code meshRuleDispatcher.getListenerMap().get("Type1").contains(listener1)} 为真。
+     */
     @Test
     void register() {
         MeshRuleDispatcher meshRuleDispatcher = new MeshRuleDispatcher("TestApp");
@@ -126,6 +136,9 @@ class MeshRuleDispatcherTest {
         Assertions.assertTrue(meshRuleDispatcher.getListenerMap().get("Type1").contains(listener1));
     }
 
+    /**
+     * 验证 {@code meshRuleDispatcher.getListenerMap().get("Type2")} 为空。
+     */
     @Test
     void unregister() {
         MeshRuleDispatcher meshRuleDispatcher = new MeshRuleDispatcher("TestApp");

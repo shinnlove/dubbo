@@ -23,18 +23,44 @@ import io.netty.channel.ChannelPromise;
 import io.netty.handler.codec.http2.DefaultHttp2ResetFrame;
 import io.netty.handler.codec.http2.Http2Error;
 
+/**
+ * Triple 协议调用中的 {@code CancelQueueCommand}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.command.StreamQueueCommand} 的约定。
+ * 主要处理入口为 {@code createCommand}。
+ */
 public class CancelQueueCommand extends StreamQueueCommand {
+    /** 错误。 */
     private final Http2Error error;
 
+    /**
+     * 构造时保存错误。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     * @param error 错误
+     */
     public CancelQueueCommand(TripleStreamChannelFuture streamChannelFuture, Http2Error error) {
         super(streamChannelFuture);
         this.error = error;
     }
 
+    /**
+     * 新建并返回 {@code CancelQueueCommand}。
+     *
+     * @param streamChannelFuture 流通道异步结果
+     * @param error 错误
+     */
     public static CancelQueueCommand createCommand(TripleStreamChannelFuture streamChannelFuture, Http2Error error) {
         return new CancelQueueCommand(streamChannelFuture, error);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code ctx.write(new DefaultHttp2ResetFrame(error), promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     * @see org.apache.dubbo.rpc.protocol.tri.command.QueuedCommand#doSend
+     */
     @Override
     public void doSend(ChannelHandlerContext ctx, ChannelPromise promise) {
         ctx.write(new DefaultHttp2ResetFrame(error), promise);

@@ -64,21 +64,50 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIME_COUNTDOWN_K
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsDeadline} 的测试。
+ * 可从 {@code realUnaryAsyncAndStreamingCallsRespectTheSameRouteDeadline} 查看测试输入和断言。
+ */
 class XdsDeadlineTest {
     private static final String CLUSTER = "outbound|7070||echo.test.svc.cluster.local";
 
     public interface Business {
+        /**
+         * 测试服务的 {@code slow} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param millis 毫秒
+         */
         String slow(long millis);
 
+        /**
+         * 测试服务的 {@code observedTimeout} 契约。调用方接收 {@code long} 类型的结果。
+         */
         long observedTimeout();
 
+        /**
+         * 测试服务的 {@code slowAsync} 契约。调用方接收 {@code CompletableFuture<String>} 类型的结果。
+         *
+         * @param millis 毫秒
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<String> slowAsync(long millis);
 
+        /**
+         * 测试服务的 {@code watch} 契约。
+         *
+         * @param value 值
+         */
         void watch(String value, StreamObserver<String> observer);
 
+        /**
+         * 测试服务的 {@code chat} 契约。调用方接收 {@code StreamObserver<String>} 类型的结果。
+         */
         StreamObserver<String> chat(StreamObserver<String> observer);
     }
 
+    /**
+     * 本例涉及 {@code immediate.events.poll}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void realUnaryAsyncAndStreamingCallsRespectTheSameRouteDeadline() throws Exception {
         try (Fixture fixture = new Fixture()) {
@@ -119,6 +148,9 @@ class XdsDeadlineTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code fixture.directory.getAllInvokers}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void explicitBudgetsZeroOverridesAndHcmDefaultsAreAppliedOnLiveInvokers() throws Exception {
         try (Fixture fixture = new Fixture()) {
@@ -152,6 +184,10 @@ class XdsDeadlineTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code fixture.implementation.cancelled.await}。
+     * 同时涉及 {@code fixture.routes}。
+     */
     @Test
     void cancellingAnAsyncFutureResetsTheRealProviderCallBeforeItsDeadline() throws Exception {
         try (Fixture fixture = new Fixture()) {
@@ -166,6 +202,11 @@ class XdsDeadlineTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #duration}。
+     *
+     * @param millis 毫秒
+     */
     private static RouteAction.Builder limit(long millis) {
         return RouteAction.newBuilder()
                 .setCluster(CLUSTER)
@@ -173,6 +214,11 @@ class XdsDeadlineTest {
                         RouteAction.MaxStreamDuration.newBuilder().setMaxStreamDuration(duration(millis)));
     }
 
+    /**
+     * 相关处理委托给 {@code Duration.newBuilder}。
+     *
+     * @param millis 毫秒
+     */
     private static Duration duration(long millis) {
         return Duration.newBuilder()
                 .setSeconds(millis / 1000)
@@ -180,21 +226,51 @@ class XdsDeadlineTest {
                 .build();
     }
 
+    /**
+     * 测试使用的 {@code Fixture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class Fixture implements AutoCloseable {
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel framework = new FrameworkModel();
+
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel providerFramework = new FrameworkModel();
+
+        /** 测试使用的应用。 */
         final ApplicationModel application = framework.newApplication();
+
+        /** 测试使用的提供者。 */
         final ApplicationModel provider = providerFramework.newApplication();
+
         final List<Exporter<?>> exporters = new ArrayList<>();
+
+        /** 测试中创建并持有的 {@code Ads} 实例。 */
         final Ads ads = new Ads();
+
+        /** 测试使用的协议。 */
         final Protocol protocol;
+
+        /** 测试使用的提供者协议。 */
         final Protocol providerProtocol;
+
+        /** 测试使用的注册中心。 */
         final XdsRegistry registry;
+
+        /** 测试使用的调用目录。 */
         final ServiceDiscoveryRegistryDirectory<Business> directory;
+
+        /** 测试使用的消费者。 */
         final Invoker<Business> consumer;
+
+        /** 测试使用的远端。 */
         final Business remote;
+
+        /** 测试中创建并持有的 {@code Implementation} 实例。 */
         final Implementation implementation = new Implementation();
 
+        /**
+         * 初始化 {@code Fixture}。通过 {@code exporters} 追加条目。
+         */
         Fixture() throws Exception {
             application.getApplicationConfigManager().setApplication(new ApplicationConfig("deadline-test"));
             provider.getApplicationConfigManager().setApplication(new ApplicationConfig("provider-app"));
@@ -263,6 +339,11 @@ class XdsDeadlineTest {
                     .getProxy(consumer);
         }
 
+        /**
+         * 通过 {@code ads} 发送消息。
+         *
+         * @param action 操作
+         */
         void routes(RouteAction.Builder action) throws Exception {
             RouteConfiguration route = RouteConfiguration.newBuilder()
                     .setName("routes")
@@ -282,6 +363,9 @@ class XdsDeadlineTest {
                     .equals(route));
         }
 
+        /**
+         * 执行期间释放 {@code consumer}。
+         */
         @Override
         public void close() throws Exception {
             consumer.destroy();
@@ -296,15 +380,31 @@ class XdsDeadlineTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Implementation}，以 {@link org.apache.dubbo.xds.registry.XdsDeadlineTest.Business} 作为协作契约。
+     */
     private static final class Implementation implements Business {
+        /** 由 {@link #watch} 更新的状态。 */
         volatile long streamTimeout;
+
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch asyncStarted = new CountDownLatch(1);
+
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch cancelled = new CountDownLatch(1);
 
+        /**
+         * 相关处理委托给 {@code RpcContext.getServiceContext}。
+         */
         public long observedTimeout() {
             return (Long) RpcContext.getServiceContext().getInvocation().get(TIMEOUT_KEY);
         }
 
+        /**
+         * 相关处理委托给 {@code Thread.sleep}。
+         *
+         * @param millis 毫秒
+         */
         public String slow(long millis) {
             try {
                 Thread.sleep(millis);
@@ -315,6 +415,12 @@ class XdsDeadlineTest {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code cancellation.addListener}。
+         *
+         * @param millis 毫秒
+         * @return 表示后续完成结果的 Future
+         */
         public CompletableFuture<String> slowAsync(long millis) {
             CancellationContext cancellation = RpcContext.getCancellationContext();
             cancellation.addListener(ignored -> {
@@ -326,11 +432,19 @@ class XdsDeadlineTest {
             return CompletableFuture.supplyAsync(() -> slow(millis));
         }
 
+        /**
+         * 将 {@code observedTimeout()} 保存到字段 {@code streamTimeout}。
+         *
+         * @param value 值
+         */
         public void watch(String value, StreamObserver<String> observer) {
             streamTimeout = observedTimeout();
             observer.onNext(value);
         }
 
+        /**
+         * 构造 {@code StreamObserver} 并返回给调用方。
+         */
         public StreamObserver<String> chat(StreamObserver<String> observer) {
             return new StreamObserver<String>() {
                 public void onNext(String value) {
@@ -346,22 +460,42 @@ class XdsDeadlineTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code RecordingObserver}，以 {@link org.apache.dubbo.common.stream.StreamObserver} 作为协作契约。
+     */
     private static final class RecordingObserver implements StreamObserver<String> {
+        /** 测试使用的事件集合。 */
         final BlockingQueue<Object> events = new LinkedBlockingQueue<>();
 
+        /**
+         * 处理下一项。具体调用 {@code events.add(value)}。
+         *
+         * @param value 值
+         */
         public void onNext(String value) {
             events.add(value);
         }
 
+        /**
+         * 处理错误。具体调用 {@code events.add(error)}。
+         *
+         * @param error 错误
+         */
         public void onError(Throwable error) {
             events.add(error);
         }
 
+        /**
+         * 处理完成状态。具体调用 {@code events.add("completed")}。
+         */
         public void onCompleted() {
             events.add("completed");
         }
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) {

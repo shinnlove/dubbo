@@ -23,6 +23,8 @@ import static org.apache.dubbo.common.utils.StringUtils.isBlank;
 import static org.apache.dubbo.metadata.MetadataConstants.KEY_SEPARATOR;
 
 /**
+ * 服务元数据使用的枚举。可选值包括 {@code PATH}、{@code UNIQUE_KEY}。
+ *
  * 2019-08-15
  */
 public enum KeyTypeEnum {
@@ -42,13 +44,21 @@ public enum KeyTypeEnum {
         }
     };
 
+    /** 分隔符。 */
     final String separator;
 
+    /**
+     * 构造时保存分隔符。
+     *
+     * @param separator 分隔符
+     */
     KeyTypeEnum(String separator) {
         this.separator = separator;
     }
 
     /**
+     * 实现 {@code build} 时以{@code one}、{@code others}为输入，返回 {@code String} 类型的结果。
+     *
      * Build Key
      *
      * @param one    one

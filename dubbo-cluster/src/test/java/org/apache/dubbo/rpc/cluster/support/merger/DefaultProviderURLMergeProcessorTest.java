@@ -46,15 +46,26 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMESTAMP_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.merger.DefaultProviderURLMergeProcessor} 的测试。
+ * 可从 {@code testMergeUrl} 查看测试输入和断言。
+ */
 class DefaultProviderURLMergeProcessorTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ProviderURLMergeProcessor providerURLMergeProcessor;
 
+    /**
+     * 将 {@code new DefaultProviderURLMergeProcessor()} 保存到字段 {@code providerURLMergeProcessor}。
+     */
     @BeforeEach
     public void setup() {
         providerURLMergeProcessor = new DefaultProviderURLMergeProcessor();
     }
 
+    /**
+     * 核对 {@code url.getParameter(TAG_KEY)} 的结果，预期为 {@code "TTT"}。
+     */
     @Test
     void testMergeUrl() {
         URL providerURL = URL.valueOf("dubbo://localhost:55555");
@@ -120,6 +131,9 @@ class DefaultProviderURLMergeProcessorTest {
         Assertions.assertEquals("TTT", url.getParameter(TAG_KEY));
     }
 
+    /**
+     * 核对 {@code mergedUrl.getParameter(LOADBALANCE_KEY)} 的结果，预期为 {@code localURL.getParameter(LOADBALANCE_KEY)}。
+     */
     @Test
     void testUseProviderParams() {
         // present in both local and remote, but uses remote value.

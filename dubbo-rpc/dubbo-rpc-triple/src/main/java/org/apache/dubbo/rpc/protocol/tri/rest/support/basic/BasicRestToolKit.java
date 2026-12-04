@@ -23,20 +23,43 @@ import org.apache.dubbo.rpc.protocol.tri.rest.RestConstants;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta;
 import org.apache.dubbo.rpc.protocol.tri.rest.util.AbstractRestToolKit;
 
+/**
+ * Triple 协议调用中的 {@code BasicRestToolKit}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.util.AbstractRestToolKit} 的约定。
+ */
 final class BasicRestToolKit extends AbstractRestToolKit {
 
+    /** 在 {@link #bind} 中通过 {@code bind} 访问的 {@code BeanArgumentBinder}。 */
     private final BeanArgumentBinder binder;
 
+    /**
+     * 使用框架作用域模型 创建 {@code BasicRestToolKit}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public BasicRestToolKit(FrameworkModel frameworkModel) {
         super(frameworkModel);
         binder = new BeanArgumentBinder(argumentResolver);
     }
 
+    /**
+     * 返回路径中使用 {@code RestConstants.DIALECT_BASIC} 作为结果。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getDialect
+     */
     @Override
     public int getDialect() {
         return RestConstants.DIALECT_BASIC;
     }
 
+    /**
+     * 结果取自 {@code binder.bind(parameter, request, response)}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#bind
+     */
     @Override
     public Object bind(ParameterMeta parameter, HttpRequest request, HttpResponse response) {
         return binder.bind(parameter, request, response);

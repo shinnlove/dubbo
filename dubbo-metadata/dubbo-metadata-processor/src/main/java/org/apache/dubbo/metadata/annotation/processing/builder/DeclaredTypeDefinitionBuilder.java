@@ -23,12 +23,21 @@ import javax.lang.model.type.TypeMirror;
 import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.ofDeclaredType;
 
 /**
+ * 服务元数据的接口。
+ * 承接 {@link org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder} 的约定。
+ *
  * An interface of {@link TypeBuilder} for {@link DeclaredType}
  *
  * @since 2.7.6
  */
 public interface DeclaredTypeDefinitionBuilder extends TypeBuilder<DeclaredType> {
 
+    /**
+     * 声明的类型为空时返回 {@code false}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#accept
+     */
     @Override
     default boolean accept(ProcessingEnvironment processingEnv, TypeMirror type) {
         DeclaredType declaredType = ofDeclaredType(type);
@@ -39,6 +48,8 @@ public interface DeclaredTypeDefinitionBuilder extends TypeBuilder<DeclaredType>
     }
 
     /**
+     * 实现 {@code accept} 时以{@code processingEnv}、类型为输入，返回 {@code boolean} 类型的结果。
+     *
      * Test the specified {@link DeclaredType type} is accepted or not
      *
      * @param processingEnv {@link ProcessingEnvironment}

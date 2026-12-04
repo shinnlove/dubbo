@@ -24,9 +24,21 @@ import org.apache.dubbo.remoting.http12.message.HttpMessageEncoderFactory;
 import org.apache.dubbo.remoting.http12.message.MediaType;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code plaintext} 登记到 {@link org.apache.dubbo.remoting.http12.message.HttpMessageDecoderFactory}。
+ * 所在模块负责HTTP 消息与传输。
+ */
 @Activate(order = 10000)
 public final class PlainTextCodecFactory implements HttpMessageEncoderFactory, HttpMessageDecoderFactory {
 
+    /**
+     * 创建编解码器。相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param mediaType 媒体类型
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoderFactory#createCodec
+     */
     @Override
     public HttpMessageCodec createCodec(URL url, FrameworkModel frameworkModel, String mediaType) {
         return frameworkModel == FrameworkModel.defaultModel()
@@ -34,11 +46,22 @@ public final class PlainTextCodecFactory implements HttpMessageEncoderFactory, H
                 : new PlainTextCodec(frameworkModel);
     }
 
+    /**
+     * 返回路径中使用 {@code MediaType.TEXT_PLAIN} 作为结果。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return MediaType.TEXT_PLAIN;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code mediaType.startsWith("text/")}。
+     *
+     * @param mediaType 媒体类型
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#supports
+     */
     @Override
     public boolean supports(String mediaType) {
         return mediaType.startsWith("text/");

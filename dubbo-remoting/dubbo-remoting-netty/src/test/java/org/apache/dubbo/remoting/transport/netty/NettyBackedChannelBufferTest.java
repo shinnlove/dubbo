@@ -25,22 +25,36 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code NettyBackedChannelBuffer} 的测试。
+ * 可从 {@code testBufferTransfer} 查看测试输入和断言。
+ */
 class NettyBackedChannelBufferTest {
 
     private static final int CAPACITY = 4096;
 
+    /** 由 {@link #dispose} 更新的状态。 */
     private ChannelBuffer buffer;
 
+    /**
+     * 执行用例前调用 {@code ChannelBuffers.dynamicBuffer}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         buffer = new NettyBackedChannelBuffer(ChannelBuffers.dynamicBuffer(CAPACITY));
     }
 
+    /**
+     * 将 {@code null} 保存到字段 {@code buffer}。
+     */
     @AfterEach
     public void dispose() {
         buffer = null;
     }
 
+    /**
+     * 核对 {@code actual[1]} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testBufferTransfer() {
         byte[] tmp1 = {1, 2};

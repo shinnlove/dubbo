@@ -16,6 +16,12 @@
  */
 package org.apache.dubbo.registry.client.migration;
 
+/**
+ * 服务发现模式迁移的接口。调用方可通过 {@code onChange} 使用这一契约。
+ */
 public interface InvokersChangedListener {
+    /**
+     * 处理变更。
+     */
     void onChange();
 }

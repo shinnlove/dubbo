@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.registry.integration;
 
+/**
+ * 供注册中心与协议的衔接测试使用的 {@code DemoService}。
+ */
 public interface DemoService {}

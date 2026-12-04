@@ -16,12 +16,17 @@
  */
 package org.apache.dubbo.metadata;
 
+/**
+ * 服务元数据的接口。承接 {@code com.google.protobuf.MessageOrBuilder} 的约定。
+ */
 public interface OpenAPIRequestOrBuilder
         extends
         // @@protoc_insertion_point(interface_extends:org.apache.dubbo.metadata.OpenAPIRequest)
         com.google.protobuf.MessageOrBuilder {
 
     /**
+     * 读取分组。
+     *
      * <pre>
      * The openAPI group.
      * </pre>
@@ -32,6 +37,8 @@ public interface OpenAPIRequestOrBuilder
     String getGroup();
 
     /**
+     * 读取分组字节数据。
+     *
      * <pre>
      * The openAPI group.
      * </pre>
@@ -42,6 +49,8 @@ public interface OpenAPIRequestOrBuilder
     com.google.protobuf.ByteString getGroupBytes();
 
     /**
+     * 读取版本。
+     *
      * <pre>
      * The openAPI version, using a major.minor.patch versioning scheme
      * e.g. 1.0.1
@@ -53,6 +62,8 @@ public interface OpenAPIRequestOrBuilder
     String getVersion();
 
     /**
+     * 读取版本字节数据。
+     *
      * <pre>
      * The openAPI version, using a major.minor.patch versioning scheme
      * e.g. 1.0.1
@@ -64,6 +75,8 @@ public interface OpenAPIRequestOrBuilder
     com.google.protobuf.ByteString getVersionBytes();
 
     /**
+     * 读取标签列表。
+     *
      * <pre>
      * The openAPI tags. Each tag is an or condition.
      * </pre>
@@ -74,6 +87,8 @@ public interface OpenAPIRequestOrBuilder
     java.util.List<String> getTagList();
 
     /**
+     * 读取标签数量。
+     *
      * <pre>
      * The openAPI tags. Each tag is an or condition.
      * </pre>
@@ -84,6 +99,8 @@ public interface OpenAPIRequestOrBuilder
     int getTagCount();
 
     /**
+     * 读取标签。
+     *
      * <pre>
      * The openAPI tags. Each tag is an or condition.
      * </pre>
@@ -95,6 +112,8 @@ public interface OpenAPIRequestOrBuilder
     String getTag(int index);
 
     /**
+     * 读取标签字节数据。
+     *
      * <pre>
      * The openAPI tags. Each tag is an or condition.
      * </pre>
@@ -106,6 +125,8 @@ public interface OpenAPIRequestOrBuilder
     com.google.protobuf.ByteString getTagBytes(int index);
 
     /**
+     * 读取服务列表。
+     *
      * <pre>
      * The openAPI services. Each service is an or condition.
      * </pre>
@@ -116,6 +137,8 @@ public interface OpenAPIRequestOrBuilder
     java.util.List<String> getServiceList();
 
     /**
+     * 读取服务数量。
+     *
      * <pre>
      * The openAPI services. Each service is an or condition.
      * </pre>
@@ -126,6 +149,8 @@ public interface OpenAPIRequestOrBuilder
     int getServiceCount();
 
     /**
+     * 读取服务。
+     *
      * <pre>
      * The openAPI services. Each service is an or condition.
      * </pre>
@@ -137,6 +162,8 @@ public interface OpenAPIRequestOrBuilder
     String getService(int index);
 
     /**
+     * 读取服务字节数据。
+     *
      * <pre>
      * The openAPI services. Each service is an or condition.
      * </pre>
@@ -148,6 +175,8 @@ public interface OpenAPIRequestOrBuilder
     com.google.protobuf.ByteString getServiceBytes(int index);
 
     /**
+     * 读取OpenAPI。
+     *
      * <pre>
      * The openAPI specification version, using a major.minor.patch versioning scheme
      * e.g. 3.0.1, 3.1.0
@@ -160,6 +189,8 @@ public interface OpenAPIRequestOrBuilder
     String getOpenapi();
 
     /**
+     * 读取OpenAPI字节数据。
+     *
      * <pre>
      * The openAPI specification version, using a major.minor.patch versioning scheme
      * e.g. 3.0.1, 3.1.0
@@ -172,6 +203,8 @@ public interface OpenAPIRequestOrBuilder
     com.google.protobuf.ByteString getOpenapiBytes();
 
     /**
+     * 实现 {@code hasFormat} 时返回 {@code boolean} 类型的结果。
+     *
      * <pre>
      * The format of the response.
      * The default value is 'JSON'.
@@ -183,6 +216,8 @@ public interface OpenAPIRequestOrBuilder
     boolean hasFormat();
 
     /**
+     * 实现 {@code getFormatValue} 时返回 {@code int} 类型的结果。
+     *
      * <pre>
      * The format of the response.
      * The default value is 'JSON'.
@@ -194,6 +229,8 @@ public interface OpenAPIRequestOrBuilder
     int getFormatValue();
 
     /**
+     * 实现 {@code getFormat} 时返回 {@code OpenAPIFormat} 类型的结果。
+     *
      * <pre>
      * The format of the response.
      * The default value is 'JSON'.
@@ -205,6 +242,8 @@ public interface OpenAPIRequestOrBuilder
     OpenAPIFormat getFormat();
 
     /**
+     * 实现 {@code hasPretty} 时返回 {@code boolean} 类型的结果。
+     *
      * <pre>
      * Whether to pretty print for json.
      * The default value is 'false'.
@@ -216,6 +255,8 @@ public interface OpenAPIRequestOrBuilder
     boolean hasPretty();
 
     /**
+     * 实现 {@code getPretty} 时返回 {@code boolean} 类型的结果。
+     *
      * <pre>
      * Whether to pretty print for json.
      * The default value is 'false'.

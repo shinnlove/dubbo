@@ -25,11 +25,23 @@ import org.apache.dubbo.qos.api.CommandContext;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_PROFILER_ENABLED;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code enableSimpleProfiler} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(name = "enableSimpleProfiler", summary = "Enable Dubbo Invocation Profiler.")
 public class EnableSimpleProfiler implements BaseCommand {
+    /** 记录 EnableSimpleProfiler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(EnableSimpleProfiler.class);
 
+    /**
+     * 相关处理委托给 {@code ProfilerSwitch.enableSimpleProfiler}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         ProfilerSwitch.enableSimpleProfiler();

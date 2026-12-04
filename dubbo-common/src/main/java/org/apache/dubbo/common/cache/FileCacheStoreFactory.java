@@ -39,20 +39,27 @@ import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.U
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_CACHE_PATH_INACCESSIBLE;
 
 /**
+ * 调用结果缓存中的工厂。
+ *
  * ClassLoader Level static share.
  * Prevent FileCacheStore being operated in multi-application
  */
 public final class FileCacheStoreFactory {
 
     /**
+     * 初始化 {@code FileCacheStoreFactory}。
+     *
      * Forbids instantiation.
      */
     private FileCacheStoreFactory() {
         throw new UnsupportedOperationException("No instance of 'FileCacheStoreFactory' for you! ");
     }
 
+    /** 记录 FileCacheStoreFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(FileCacheStoreFactory.class);
+
+    /** 缓存映射表的索引，映射类型为 {@code ConcurrentMap<String, FileCacheStore>}。 */
     private static final ConcurrentMap<String, FileCacheStore> cacheMap = new ConcurrentHashMap<>();
 
     private static final String SUFFIX = ".dubbo.cache";
@@ -76,10 +83,25 @@ public final class FileCacheStoreFactory {
         }
     });
 
+    /**
+     * 读取实例。结果取自 {@code getInstance(basePath, cacheName, true)}。
+     *
+     * @param basePath 基础路径
+     * @param cacheName 缓存名称
+     * @return 实例
+     */
     public static FileCacheStore getInstance(String basePath, String cacheName) {
         return getInstance(basePath, cacheName, true);
     }
 
+    /**
+     * 读取实例。内部调用 {@link #safeName}。
+     *
+     * @param basePath 基础路径
+     * @param cacheName 缓存名称
+     * @param enableFileCache 启用开关文件缓存
+     * @return 实例
+     */
     public static FileCacheStore getInstance(String basePath, String cacheName, boolean enableFileCache) {
         if (basePath == null) {
             // default case: ~/.dubbo
@@ -121,6 +143,8 @@ public final class FileCacheStoreFactory {
     }
 
     /**
+     * 相关处理委托给 {@code name.length}。
+     *
      * sanitize a name for valid file or directory name
      *
      * @param name origin file name
@@ -142,10 +166,14 @@ public final class FileCacheStoreFactory {
     }
 
     /**
+     * 读取文件。
+     * {@code !enableFileCache} 成立时返回 {@code FileCacheStore.Empty.getInstance(name)}。
+     *
      * Get a file object for the given name
      *
      * @param name the file name
      * @return a file object
+     * @param enableFileCache 启用开关文件缓存
      */
     private static FileCacheStore getFile(String name, boolean enableFileCache) {
         if (!enableFileCache) {
@@ -178,6 +206,13 @@ public final class FileCacheStoreFactory {
         }
     }
 
+    /**
+     * {@code dirLock}为空时抛出 {@code PathNotExclusiveException}。
+     * 相关处理委托给 {@code lockFile.createNewFile}。
+     *
+     * @param builder 构建器
+     * @param fileName 文件名称
+     */
     private static void tryFileLock(FileCacheStore.Builder builder, String fileName) throws PathNotExclusiveException {
         File lockFile = new File(fileName + ".lock");
 
@@ -204,11 +239,24 @@ public final class FileCacheStoreFactory {
         builder.directoryLock(dirLock).lockFile(lockFile);
     }
 
+    /**
+     * 移除缓存。具体调用 {@code cacheMap.remove(cacheFileName)}。
+     *
+     * @param cacheFileName 缓存文件名称
+     */
     static void removeCache(String cacheFileName) {
         cacheMap.remove(cacheFileName);
     }
 
+    /**
+     * 调用结果缓存中传递的异常类型。
+     */
     private static class PathNotExclusiveException extends Exception {
+        /**
+         * 将 {@code msg} 传给父类构造器。
+         *
+         * @param msg 消息
+         */
         public PathNotExclusiveException(String msg) {
             super(msg);
         }

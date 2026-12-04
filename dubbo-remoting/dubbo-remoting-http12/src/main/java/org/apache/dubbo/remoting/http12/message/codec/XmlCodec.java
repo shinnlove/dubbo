@@ -39,8 +39,19 @@ import java.nio.charset.Charset;
 
 import org.xml.sax.InputSource;
 
+/**
+ * HTTP 消息与传输中的编解码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageCodec} 的约定。
+ */
 public class XmlCodec implements HttpMessageCodec {
 
+    /**
+     * 相关处理委托给 {@code JAXBContext.newInstance}。
+     *
+     * @param data 数据
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#encode(java.io.OutputStream,Object,java.nio.charset.Charset)
+     */
     @Override
     public void encode(OutputStream os, Object data, Charset charset) throws EncodeException {
         try {
@@ -55,6 +66,13 @@ public class XmlCodec implements HttpMessageCodec {
         }
     }
 
+    /**
+     * 内部调用 {@link #newSAXParser}。
+     *
+     * @param targetType 目标类型
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageDecoder#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object decode(InputStream is, Class<?> targetType, Charset charset) throws DecodeException {
         try {
@@ -73,6 +91,9 @@ public class XmlCodec implements HttpMessageCodec {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code spf.setFeature}。
+     */
     private SAXParser newSAXParser() throws Exception {
         SAXParserFactory spf = SAXParserFactory.newInstance();
         spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
@@ -84,6 +105,11 @@ public class XmlCodec implements HttpMessageCodec {
         return spf.newSAXParser();
     }
 
+    /**
+     * 返回路径中使用 {@code MediaType.APPLICATION_XML} 作为结果。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return MediaType.APPLICATION_XML;

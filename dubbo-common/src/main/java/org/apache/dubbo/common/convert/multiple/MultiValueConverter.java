@@ -27,6 +27,8 @@ import java.util.Collection;
 import static org.apache.dubbo.common.utils.TypeUtils.findActualTypeArgument;
 
 /**
+ * 配置值类型转换的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * An interface to convert the source-typed value to multiple value, e.g , Java array, {@link Collection} or
  * sub-interfaces
  *
@@ -37,6 +39,8 @@ import static org.apache.dubbo.common.utils.TypeUtils.findActualTypeArgument;
 public interface MultiValueConverter<S> extends Prioritized {
 
     /**
+     * 实现 {@code accept} 时以源类型、{@code multiValueType}为输入，返回 {@code boolean} 类型的结果。
+     *
      * Accept the source type and target type or not
      *
      * @param sourceType     the source type
@@ -46,6 +50,8 @@ public interface MultiValueConverter<S> extends Prioritized {
     boolean accept(Class<S> sourceType, Class<?> multiValueType);
 
     /**
+     * 实现 {@code convert} 时以来源、{@code multiValueType}为输入，返回 {@code Object} 类型的结果。
+     *
      * Convert the source to be the multiple value
      *
      * @param source         the source-typed value
@@ -56,6 +62,9 @@ public interface MultiValueConverter<S> extends Prioritized {
     Object convert(S source, Class<?> multiValueType, Class<?> elementType);
 
     /**
+     * 读取源类型。
+     * 结果取自 {@code findActualTypeArgument(getClass(), MultiValueConverter.class, 0)}。
+     *
      * Get the source type
      *
      * @return non-null
@@ -65,6 +74,8 @@ public interface MultiValueConverter<S> extends Prioritized {
     }
 
     /**
+     * 相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
      * Find the {@link MultiValueConverter} instance from {@link ExtensionLoader} with the specified source and target type
      *
      * @param sourceType the source type
@@ -86,7 +97,11 @@ public interface MultiValueConverter<S> extends Prioritized {
     }
 
     /**
+     * 转换器有值时返回 {@code (T) converter.convert(source, multiValueType, elementType)}。
+     * 内部调用 {@link #find}。
+     *
      * @deprecated will be removed in 3.3.0
+     * @param source 来源
      */
     @Deprecated
     static <T> T convertIfPossible(Object source, Class<?> multiValueType, Class<?> elementType) {

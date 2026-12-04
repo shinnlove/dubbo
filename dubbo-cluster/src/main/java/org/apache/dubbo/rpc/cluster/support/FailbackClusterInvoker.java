@@ -46,6 +46,10 @@ import static org.apache.dubbo.rpc.cluster.Constants.DEFAULT_FAILBACK_TASKS;
 import static org.apache.dubbo.rpc.cluster.Constants.FAIL_BACK_TASKS_KEY;
 
 /**
+ * 集群调用与容错中的 {@code FailbackClusterInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * When fails, record failure requests and schedule for retry on a regular interval.
  * Especially useful for services of notification.
  *
@@ -53,20 +57,29 @@ import static org.apache.dubbo.rpc.cluster.Constants.FAIL_BACK_TASKS_KEY;
  */
 public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
+    /** 记录 FailbackClusterInvoker 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(FailbackClusterInvoker.class);
 
     private static final long RETRY_FAILED_PERIOD = 5;
 
     /**
+     * 重试次数。
+     *
      * Number of retries obtained from the configuration, don't contain the first invoke.
      */
     private final int retries;
 
     private final int failbackTasks;
 
+    /** 失败定时器。 */
     private volatile Timer failTimer;
 
+    /**
+     * 使用调用目录 创建 {@code FailbackClusterInvoker}。
+     *
+     * @param directory 调用目录
+     */
     public FailbackClusterInvoker(Directory<T> directory) {
         super(directory);
 
@@ -82,6 +95,15 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
         failbackTasks = failbackTasksConfig;
     }
 
+    /**
+     * 添加失败。相关处理委托给 {@code failTimer.newTimeout}。
+     *
+     * @param loadbalance 负载均衡策略
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param lastInvoker 末项调用器
+     * @param consumerUrl 消费者URL
+     */
     private void addFailed(
             LoadBalance loadbalance,
             Invocation invocation,
@@ -114,6 +136,14 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
         }
     }
 
+    /**
+     * 其中添加失败的步骤交给 {@link #addFailed}。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+     */
     @Override
     protected Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
             throws RpcException {
@@ -140,6 +170,11 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
         }
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#destroy
+     */
     @Override
     public void destroy() {
         super.destroy();
@@ -149,17 +184,31 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
     }
 
     /**
+     * 集群调用与容错中的任务。承接 {@link org.apache.dubbo.common.timer.TimerTask} 的约定。
+     *
      * RetryTimerTask
      */
     private class RetryTimerTask implements TimerTask {
+        /** 本次调用描述。 */
         private final Invocation invocation;
+
+        /** 负载均衡策略。 */
         private final LoadBalance loadbalance;
+
+        /** 候选调用器集合。 */
         private final List<Invoker<T>> invokers;
+
         private final long tick;
+
+        /** 末项调用器。 */
         private Invoker<T> lastInvoker;
+
+        /** 消费者URL。 */
         private URL consumerUrl;
 
         /**
+         * 重试次数。
+         *
          * Number of retries obtained from the configuration, don't contain the first invoke.
          */
         private final int retries;
@@ -169,6 +218,9 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
          */
         private int retriedTimes = 0;
 
+        /**
+         * 构造时保存负载均衡策略、本次调用描述、候选调用器集合。
+         */
         RetryTimerTask(
                 LoadBalance loadbalance,
                 Invocation invocation,
@@ -186,6 +238,12 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
             this.consumerUrl = consumerUrl;
         }
 
+        /**
+         * 内部调用 {@link #rePut}。
+         *
+         * @param timeout 超时时间
+         * @see org.apache.dubbo.common.timer.TimerTask#run
+         */
         @Override
         public void run(Timeout timeout) {
             try {
@@ -217,6 +275,11 @@ public class FailbackClusterInvoker<T> extends AbstractClusterInvoker<T> {
             }
         }
 
+        /**
+         * 超时时间为空时直接结束处理。相关处理委托给 {@code timeout.timer}。
+         *
+         * @param timeout 超时时间
+         */
         private void rePut(Timeout timeout) {
             if (timeout == null) {
                 return;

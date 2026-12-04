@@ -41,16 +41,31 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.common.utils.JsonUtils} 的测试。
+ * 可从 {@code testIsJson} 查看测试输入和断言。
+ */
 class JsonUtilsTest {
+    /** 测试中创建并持有的 {@code AtomicBoolean} 实例。 */
     private AtomicBoolean allowFastjson2 = new AtomicBoolean(true);
+
+    /** 测试中创建并持有的 {@code AtomicBoolean} 实例。 */
     private AtomicBoolean allowFastjson = new AtomicBoolean(true);
+
+    /** 测试中创建并持有的 {@code AtomicBoolean} 实例。 */
     private AtomicBoolean allowGson = new AtomicBoolean(true);
+
+    /** 测试中创建并持有的 {@code AtomicBoolean} 实例。 */
     private AtomicBoolean allowJackson = new AtomicBoolean(true);
+
     private MockedConstruction<FastJson2Impl> fastjson2Mock;
     private MockedConstruction<FastJsonImpl> fastjsonMock;
     private MockedConstruction<GsonImpl> gsonMock;
     private MockedConstruction<JacksonImpl> jacksonMock;
 
+    /**
+     * 用例结束后调用 {@code fastjsonMock.close}，完成测试清理。
+     */
     @AfterEach
     void teardown() {
         if (fastjsonMock != null) {
@@ -67,6 +82,9 @@ class JsonUtilsTest {
         }
     }
 
+    /**
+     * 验证 {@code JsonUtils.getJson().isJson("This is not a JSON string")} 为假。
+     */
     @Test
     void testIsJson() {
         JsonUtils.setJson(null);
@@ -110,6 +128,9 @@ class JsonUtilsTest {
         System.clearProperty("dubbo.json-framework.prefer");
     }
 
+    /**
+     * 核对 {@code JsonUtils.getJson()} 的结果，预期为 {@code JsonUtils.getJson()}。
+     */
     @Test
     void testGetJson1() {
         Assertions.assertNotNull(JsonUtils.getJson());
@@ -165,6 +186,9 @@ class JsonUtilsTest {
         setJson(null);
     }
 
+    /**
+     * 本用例执行 {@code om.readTree}。同时涉及 {@code objs.add}。
+     */
     @Test
     void consistentTest() throws Exception {
         ObjectMapper om = new ObjectMapper();
@@ -271,6 +295,9 @@ class JsonUtilsTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testGetJson2() {
         fastjson2Mock = Mockito.mockConstruction(FastJson2Impl.class, (mock, context) -> {
@@ -396,9 +423,12 @@ class JsonUtilsTest {
         setJson(null);
     }
 
+    /** 测试使用的JSON字段缓存。 */
     private static Field jsonFieldCache;
 
     /**
+     * 验证 {@code mapResult.get(1).containsKey("b")} 为真。
+     *
      * Test for JDK 21+ compatibility with SequencedCollection.
      * Verifies that toJavaList() works correctly with Jackson on JDK 25.
      * This test ensures that the fix using ArrayList.class instead of List.class
@@ -451,6 +481,11 @@ class JsonUtilsTest {
         setJson(null);
     }
 
+    /**
+     * 设置JSON。相关处理委托给 {@code jsonFieldCache.setAccessible}。
+     *
+     * @param json JSON
+     */
     private static void setJson(JsonUtil json) {
         try {
             if (jsonFieldCache == null) {

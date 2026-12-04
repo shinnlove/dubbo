@@ -33,13 +33,22 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.loadbalance.AdaptiveLoadBalance} 的测试。
+ * 可从 {@code testSelectByWeight} 查看测试输入和断言。
+ */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AdaptiveLoadBalanceTest extends LoadBalanceBaseTest {
 
+    /** 由 {@link #testSelectByAdaptive} 更新的状态。 */
     private ApplicationModel scopeModel;
 
+    /** 保存 {@link #getAdaptiveMetricsInstance} 返回的值。 */
     private AdaptiveMetrics adaptiveMetrics;
 
+    /**
+     * 本用例执行 {@code selected.getUrl}。同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     @Order(0)
     void testSelectByWeight() {
@@ -71,11 +80,19 @@ class AdaptiveLoadBalanceTest extends LoadBalanceBaseTest {
         Assertions.assertEquals(sumInvoker1 + sumInvoker2 + sumInvoker3, loop, "select failed!");
     }
 
+    /**
+     * 构造服务键。相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     */
     private String buildServiceKey(Invoker invoker) {
         URL url = invoker.getUrl();
         return url.getAddress() + ":" + invocation.getProtocolServiceKey();
     }
 
+    /**
+     * 相关处理委托给 {@code scopeModel.getBeanFactory}。
+     */
     private AdaptiveMetrics getAdaptiveMetricsInstance() {
         if (adaptiveMetrics == null) {
             adaptiveMetrics = scopeModel.getBeanFactory().getBean(AdaptiveMetrics.class);
@@ -83,6 +100,9 @@ class AdaptiveLoadBalanceTest extends LoadBalanceBaseTest {
         return adaptiveMetrics;
     }
 
+    /**
+     * 本用例执行 {@code weightMap.get}。同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     @Order(1)
     void testSelectByAdaptive() {

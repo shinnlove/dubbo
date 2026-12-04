@@ -20,11 +20,15 @@ import org.apache.dubbo.remoting.RemotingException;
 import org.apache.dubbo.remoting.exchange.ExchangeChannel;
 
 /**
+ * 请求与应答的关联的接口。调用方可通过 {@code reply} 使用这一契约。
+ *
  * Replier. (API, Prototype, ThreadSafe)
  */
 public interface Replier<T> {
 
     /**
+     * 实现 {@code reply} 时以通道、请求为输入，返回 {@code Object} 类型的结果。
+     *
      * reply.
      *
      * @param channel

@@ -22,11 +22,22 @@ import org.apache.dubbo.qos.api.BaseCommand;
 import org.apache.dubbo.qos.api.Cmd;
 import org.apache.dubbo.qos.api.CommandContext;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code loggerInfo} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "loggerInfo",
         summary = "Print logger info",
         example = {"loggerInfo"})
 public class LoggerInfo implements BaseCommand {
+    /**
+     * 相关处理委托给 {@code LoggerFactory.getAvailableAdapter}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         String availableAdapters =

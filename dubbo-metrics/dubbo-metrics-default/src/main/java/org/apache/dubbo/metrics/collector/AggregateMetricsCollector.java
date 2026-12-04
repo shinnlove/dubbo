@@ -53,6 +53,9 @@ import static org.apache.dubbo.metrics.model.MetricsCategory.REQUESTS;
 import static org.apache.dubbo.metrics.model.MetricsCategory.RT;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code aggregateMetricsCollector} 登记到 {@link org.apache.dubbo.metrics.collector.MetricsCollector}。
+ * 所在模块负责运行指标采集。
+ *
  * Aggregation metrics collector implementation of {@link MetricsCollector}.
  * This collector only enabled when metrics aggregation config is enabled.
  */
@@ -60,11 +63,20 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
     private int bucketNum = DEFAULT_BUCKET_NUM;
     private int timeWindowSeconds = DEFAULT_TIME_WINDOW_SECONDS;
     private int qpsTimeWindowMillSeconds = DEFAULT_QPS_TIME_WINDOW_MILL_SECONDS;
+
+    /** {@code methodTypeCounter}的索引，映射类型为 {@code ConcurrentHashMap<MetricsKeyWrapper, ConcurrentHashMap<MethodMetric, TimeWindowCounter>>}。 */
     private final ConcurrentHashMap<MetricsKeyWrapper, ConcurrentHashMap<MethodMetric, TimeWindowCounter>>
             methodTypeCounter = new ConcurrentHashMap<>();
+
+    /** {@code rt}的索引，映射类型为 {@code ConcurrentMap<MethodMetric, TimeWindowQuantile>}。 */
     private final ConcurrentMap<MethodMetric, TimeWindowQuantile> rt = new ConcurrentHashMap<>();
+
+    /** {@code qps}的索引，映射类型为 {@code ConcurrentHashMap<MethodMetric, TimeWindowCounter>}。 */
     private final ConcurrentHashMap<MethodMetric, TimeWindowCounter> qps = new ConcurrentHashMap<>();
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
     private static final Integer DEFAULT_COMPRESSION = 100;
     private static final Integer DEFAULT_BUCKET_NUM = 10;
     private static final Integer DEFAULT_TIME_WINDOW_SECONDS = 120;
@@ -73,13 +85,24 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
     private boolean enableQps;
     private boolean enableRtPxx;
     private boolean enableRt;
+
+    /** 启用开关请求。 */
     private boolean enableRequest;
+
+    /** 由 {@link #onEvent} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /** {@code rtAgr}的索引，映射类型为 {@code ConcurrentMap<MethodMetric, TimeWindowAggregator>}。 */
     private final ConcurrentMap<MethodMetric, TimeWindowAggregator> rtAgr = new ConcurrentHashMap<>();
 
+    /** 服务级别。 */
     private boolean serviceLevel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public AggregateMetricsCollector(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         ConfigManager configManager = applicationModel.getApplicationConfigManager();
@@ -111,6 +134,11 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#isCollectEnabled
+     */
     @Override
     public boolean isCollectEnabled() {
         if (collectEnabled == null) {
@@ -123,11 +151,23 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         return Optional.ofNullable(collectEnabled).orElse(false);
     }
 
+    /**
+     * 判断支持工具条件是否成立。判定条件为 {@code event instanceof RequestEvent}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsListener#isSupport
+     */
     @Override
     public boolean isSupport(MetricsEvent event) {
         return event instanceof RequestEvent;
     }
 
+    /**
+     * 处理事件。内部调用 {@link #calcWindowCounter}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsListener#onEvent
+     */
     @Override
     public void onEvent(RequestEvent event) {
         if (enableQps) {
@@ -145,6 +185,12 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         }
     }
 
+    /**
+     * 内部调用 {@link #calcWindowCounter}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsLifeListener#onEventFinish
+     */
     @Override
     public void onEventFinish(RequestEvent event) {
         MetricsKey targetKey = MetricsKey.METRIC_REQUESTS_SUCCEED;
@@ -156,6 +202,12 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         onRTEvent(event);
     }
 
+    /**
+     * 处理事件错误。内部调用 {@link #calcWindowCounter}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.listener.MetricsLifeListener#onEventError
+     */
     @Override
     public void onEventError(RequestEvent event) {
         if (enableRequest) {
@@ -171,6 +223,11 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         }
     }
 
+    /**
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param event 事件
+     */
     private void onRTEvent(RequestEvent event) {
         MethodMetric metric =
                 new MethodMetric(applicationModel, event.getAttachmentValue(MetricsConstants.INVOCATION), serviceLevel);
@@ -196,6 +253,12 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         }
     }
 
+    /**
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param event 事件
+     * @param targetKey 目标键
+     */
     private MethodMetric calcWindowCounter(RequestEvent event, MetricsKey targetKey) {
         MetricsPlaceValue placeType =
                 MetricsPlaceValue.of(event.getAttachmentValue(MetricsConstants.INVOCATION_SIDE), MetricsLevel.SERVICE);
@@ -216,6 +279,12 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         return metric;
     }
 
+    /**
+     * {@code !isCollectEnabled()} 成立时返回 {@code list}。
+     * 内部调用 {@link #isCollectEnabled}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#collect
+     */
     @Override
     public List<MetricSample> collect() {
         List<MetricSample> list = new ArrayList<>();
@@ -229,11 +298,21 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         return list;
     }
 
+    /**
+     * 内部调用 {@link #collectBySide}。
+     *
+     * @param list 列表
+     */
     private void collectRequests(List<MetricSample> list) {
         collectBySide(list, PROVIDER_SIDE);
         collectBySide(list, CONSUMER_SIDE);
     }
 
+    /**
+     * 其中收集方法的步骤交给 {@link #collectMethod}。
+     *
+     * @param list 列表
+     */
     private void collectBySide(List<MetricSample> list, String side) {
         collectMethod(list, side, MetricsKey.METRIC_REQUESTS_TOTAL_AGG);
         collectMethod(list, side, MetricsKey.METRIC_REQUESTS_SUCCEED_AGG);
@@ -247,6 +326,12 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         collectMethod(list, side, MetricsKey.METRIC_REQUESTS_TOTAL_SERVICE_UNAVAILABLE_FAILED_AGG);
     }
 
+    /**
+     * 收集方法。相关处理委托给 {@code windowCounter.forEach}。
+     *
+     * @param list 列表
+     * @param metricsKey 指标键
+     */
     private void collectMethod(List<MetricSample> list, String side, MetricsKey metricsKey) {
         MetricsKeyWrapper metricsKeyWrapper =
                 new MetricsKeyWrapper(metricsKey, MetricsPlaceValue.of(side, MetricsLevel.SERVICE));
@@ -262,6 +347,11 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         }
     }
 
+    /**
+     * 相关处理委托给 {@code qps.forEach}。
+     *
+     * @param list 列表
+     */
     private void collectQPS(List<MetricSample> list) {
         qps.forEach((k, v) -> list.add(new GaugeMetricSample<>(
                 MetricsKey.METRIC_QPS.getNameByType(k.getSide()),
@@ -276,6 +366,11 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
                 })));
     }
 
+    /**
+     * 相关处理委托给 {@code rt.forEach}。
+     *
+     * @param list 列表
+     */
     private void collectRT(List<MetricSample> list) {
         rt.forEach((k, v) -> {
             list.add(new GaugeMetricSample<>(
@@ -335,6 +430,9 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         });
     }
 
+    /**
+     * 注册监听器。
+     */
     private void registerListener() {
         applicationModel
                 .getBeanFactory()
@@ -343,6 +441,12 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
                 .addListener(this);
     }
 
+    /**
+     * 初始化指标。其中初始化方法指标的步骤交给 {@link #initMethodMetric}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#initMetrics
+     */
     @Override
     public void initMetrics(MetricsEvent event) {
         MethodMetric metric =
@@ -359,28 +463,55 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         }
     }
 
+    /**
+     * 初始化方法指标。
+     * 具体调用 {@code INIT_AGG_METHOD_KEYS.stream().forEach(key -> initWindowCounter(event, key))}。
+     *
+     * @param event 事件
+     */
     public void initMethodMetric(MetricsEvent event) {
         INIT_AGG_METHOD_KEYS.stream().forEach(key -> initWindowCounter(event, key));
     }
 
+    /**
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param metric 指标
+     */
     public void initQpsMetric(MethodMetric metric) {
         ConcurrentHashMapUtils.computeIfAbsent(
                 qps, metric, methodMetric -> new TimeWindowCounter(bucketNum, timeWindowSeconds));
         samplesChanged.set(true);
     }
 
+    /**
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param metric 指标
+     */
     public void initRtMetric(MethodMetric metric) {
         ConcurrentHashMapUtils.computeIfAbsent(
                 rt, metric, k -> new TimeWindowQuantile(DEFAULT_COMPRESSION, bucketNum, timeWindowSeconds));
         samplesChanged.set(true);
     }
 
+    /**
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param metric 指标
+     */
     public void initRtAgrMetric(MethodMetric metric) {
         ConcurrentHashMapUtils.computeIfAbsent(
                 rtAgr, metric, k -> new TimeWindowAggregator(bucketNum, timeWindowSeconds));
         samplesChanged.set(true);
     }
 
+    /**
+     * 相关处理委托给 {@code samplesChanged.set}。
+     *
+     * @param event 事件
+     * @param targetKey 目标键
+     */
     public void initWindowCounter(MetricsEvent event, MetricsKey targetKey) {
 
         MetricsKeyWrapper metricsKeyWrapper = new MetricsKeyWrapper(
@@ -398,6 +529,11 @@ public class AggregateMetricsCollector implements MetricsCollector<RequestEvent>
         samplesChanged.set(true);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.collector.MetricsCollector#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

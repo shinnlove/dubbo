@@ -16,6 +16,14 @@
  */
 package com.service;
 
+/**
+ * 供com.service测试使用的 {@code Service}。可从 {@code get} 访问这个对象。
+ */
 public interface Service<P, V> {
+    /**
+     * 测试服务的 {@code get} 契约。调用方接收 {@code V} 类型的结果。
+     *
+     * @param params 参数集合
+     */
     V get(P params);
 }

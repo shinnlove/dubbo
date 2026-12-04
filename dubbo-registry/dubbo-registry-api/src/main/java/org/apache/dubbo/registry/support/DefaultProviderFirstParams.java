@@ -29,6 +29,10 @@ import static org.apache.dubbo.common.constants.CommonConstants.RELEASE_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TAG_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMESTAMP_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.registry.ProviderFirstParams}。
+ * 所在模块负责服务注册与发现。
+ */
 public class DefaultProviderFirstParams implements ProviderFirstParams {
     private static final Set<String> PARAMS = Collections.unmodifiableSet(new HashSet<String>() {
         {
@@ -36,6 +40,11 @@ public class DefaultProviderFirstParams implements ProviderFirstParams {
         }
     });
 
+    /**
+     * 读取参数集合。
+     *
+     * @see org.apache.dubbo.registry.ProviderFirstParams#params
+     */
     @Override
     public Set<String> params() {
         return PARAMS;

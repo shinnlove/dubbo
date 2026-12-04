@@ -34,7 +34,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.registry.nacos.NacosNamingServiceWrapper} 的测试。
+ * 可从 {@code testSubscribe} 查看测试输入和断言。
+ */
 class NacosNamingServiceWrapperTest {
+    /**
+     * 本用例执行 {@code nacosNamingServiceWrapper.subscribe}。
+     * 同时涉及 {@code connectionManager.getNamingService}。
+     */
     @Test
     void testSubscribe() throws NacosException {
         NacosConnectionManager connectionManager = Mockito.mock(NacosConnectionManager.class);
@@ -60,6 +68,10 @@ class NacosNamingServiceWrapperTest {
         Mockito.verify(namingService, Mockito.times(0)).unsubscribe("service_name", "mock", eventListener);
     }
 
+    /**
+     * 本用例执行 {@code nacosNamingServiceWrapper.subscribe}。
+     * 同时涉及 {@code connectionManager.getNamingService}。
+     */
     @Test
     void testSubscribeMultiManager() throws NacosException {
         NacosConnectionManager connectionManager = Mockito.mock(NacosConnectionManager.class);
@@ -88,6 +100,9 @@ class NacosNamingServiceWrapperTest {
         Mockito.verify(namingService2, Mockito.times(0)).unsubscribe("service_name", "mock", eventListener);
     }
 
+    /**
+     * 核对 {@code namingServiceList.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRegisterNacos2_0_x() throws NacosException {
         List<NamingService> namingServiceList = new LinkedList<>();
@@ -141,6 +156,9 @@ class NacosNamingServiceWrapperTest {
                 .deregisterInstance("service_name", "test", instance3);
     }
 
+    /**
+     * 核对 {@code namingServiceList.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRegisterNacos2_1_xClient2_0_xServer() throws NacosException {
         List<NamingService> namingServiceList = new LinkedList<>();
@@ -215,6 +233,9 @@ class NacosNamingServiceWrapperTest {
                 .deregisterInstance("service_name", "test", instance3);
     }
 
+    /**
+     * 核对 {@code namingServiceList.size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRegisterNacos2_1_xClient2_1_xServer() throws NacosException {
         List<NamingService> namingServiceList = new LinkedList<>();
@@ -385,6 +406,9 @@ class NacosNamingServiceWrapperTest {
                 .deregisterInstance("service_name", "test", instance3);
     }
 
+    /**
+     * 核对 {@code namingServiceList.size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testUnregister() throws NacosException {
         List<NamingService> namingServiceList = new LinkedList<>();
@@ -553,6 +577,9 @@ class NacosNamingServiceWrapperTest {
                 .deregisterInstance("service_name", "test", instance3);
     }
 
+    /**
+     * 验证{@code instancesInfoNew} 与 {@code instancesInfo} 取值不同。
+     */
     @Test
     void testConcurrency() throws NacosException, InterruptedException {
         NacosConnectionManager connectionManager = Mockito.mock(NacosConnectionManager.class);
@@ -654,6 +681,10 @@ class NacosNamingServiceWrapperTest {
         Assertions.assertNotEquals(instancesInfo, instancesInfoNew);
     }
 
+    /**
+     * 本用例执行 {@code nacosNamingServiceWrapper.getAllInstancesWithoutSubscription}。
+     * 同时涉及 {@code nacosNamingServiceWrapper.registerInstance}。
+     */
     @Test
     void testSuccess() {
         NamingService namingService = new MockNamingService() {
@@ -680,6 +711,9 @@ class NacosNamingServiceWrapperTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code NacosException.class} 对应的异常。
+     */
     @Test
     void testFailNoRetry() {
         NamingService namingService = new MockNamingService() {
@@ -705,6 +739,9 @@ class NacosNamingServiceWrapperTest {
                 () -> nacosNamingServiceWrapper.getAllInstancesWithoutSubscription("Test", "Test"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NacosException.class} 对应的异常。
+     */
     @Test
     void testFailRetry() {
         NamingService namingService = new MockNamingService() {

@@ -49,19 +49,38 @@ import io.modelcontextprotocol.server.McpServerFeatures;
 import io.modelcontextprotocol.spec.McpSchema;
 import reactor.core.publisher.Mono;
 
+/**
+ * MCP 服务适配中的注册中心。处理入口为 {@code createMethodToolSpecification}。
+ */
 public class DubboServiceToolRegistry {
 
+    /** 记录 DubboServiceToolRegistry 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboServiceToolRegistry.class);
 
+    /** 在 {@link #unregisterService} 中通过 {@code removeTool} 访问的 {@code McpAsyncServer}。 */
     private final McpAsyncServer mcpServer;
+
+    /** 在 {@link #registerServiceLevelTools} 中通过 {@code convertToTools} 访问的 {@code DubboOpenApiToolConverter}。 */
     private final DubboOpenApiToolConverter toolConverter;
+
     private final DubboMcpGenericCaller genericCaller;
+
+    /** 在 {@link #registerService} 中通过 {@code shouldExposeAsMcpTool} 访问的 {@code McpServiceFilter}。 */
     private final McpServiceFilter mcpServiceFilter;
+
+    /** {@code registeredTools}的索引，映射类型为 {@code Map<String, McpServerFeatures.AsyncToolSpecification>}。 */
     private final Map<String, McpServerFeatures.AsyncToolSpecification> registeredTools = new ConcurrentHashMap<>();
+
+    /** {@code serviceToToolsMapping}的索引，映射类型为 {@code Map<String, Set<String>>}。 */
     private final Map<String, Set<String>> serviceToToolsMapping = new ConcurrentHashMap<>();
+
+    /** 对象映射器。 */
     private final ObjectMapper objectMapper;
 
+    /**
+     * 构造时保存{@code mcpServer}、{@code toolConverter}、{@code genericCaller}。
+     */
     public DubboServiceToolRegistry(
             McpAsyncServer mcpServer,
             DubboOpenApiToolConverter toolConverter,
@@ -74,6 +93,11 @@ public class DubboServiceToolRegistry {
         this.objectMapper = new ObjectMapper();
     }
 
+    /**
+     * 注册服务。{@code statedURLs == null || statedURLs.isEmpty()} 成立时返回 {@code 0}。
+     *
+     * @param providerModel 提供者模型
+     */
     public int registerService(ProviderModel providerModel) {
         ServiceDescriptor serviceDescriptor = providerModel.getServiceModel();
         List<URL> statedURLs = providerModel.getServiceUrls();
@@ -136,6 +160,11 @@ public class DubboServiceToolRegistry {
         }
     }
 
+    /**
+     * 撤销注册服务。{@code toolNames == null || toolNames.isEmpty()} 成立时直接结束处理。
+     *
+     * @param providerModel 提供者模型
+     */
     public void unregisterService(ProviderModel providerModel) {
         String serviceKey = getServiceKey(providerModel);
         Set<String> toolNames = serviceToToolsMapping.remove(serviceKey);
@@ -170,10 +199,23 @@ public class DubboServiceToolRegistry {
         }
     }
 
+    /**
+     * 读取服务键。结果取自 {@code providerModel.getServiceKey()}。
+     *
+     * @param providerModel 提供者模型
+     * @return 服务键
+     */
     private String getServiceKey(ProviderModel providerModel) {
         return providerModel.getServiceKey();
     }
 
+    /**
+     * 其中生成默认描述的步骤交给 {@link #generateDefaultDescription}。
+     *
+     * @param providerModel 提供者模型
+     * @param method 方法
+     * @param url 本次操作使用的 URL
+     */
     private String registerMethodAsTool(
             ProviderModel providerModel, Method method, URL url, McpServiceFilter.McpToolConfig toolConfig) {
         try {
@@ -212,6 +254,13 @@ public class DubboServiceToolRegistry {
         }
     }
 
+    /**
+     * {@code tools.isEmpty()} 成立时返回 {@code toolNames}。
+     * 内部调用 {@link #createServiceToolSpecification}。
+     *
+     * @param providerModel 提供者模型
+     * @param url 本次操作使用的 URL
+     */
     private Set<String> registerServiceLevelTools(ProviderModel providerModel, URL url) {
         ServiceDescriptor serviceDescriptor = providerModel.getServiceModel();
         Set<String> toolNames = new HashSet<>();
@@ -262,6 +311,13 @@ public class DubboServiceToolRegistry {
         return toolNames;
     }
 
+    /**
+     * 其中读取字符串集合的步骤交给 {@link #getStrings}。
+     *
+     * @param providerModel 提供者模型
+     * @param method 方法
+     * @param url 本次操作使用的 URL
+     */
     private McpServerFeatures.AsyncToolSpecification createMethodToolSpecification(
             McpSchema.Tool mcpTool, ProviderModel providerModel, Method method, URL url) {
 
@@ -276,6 +332,9 @@ public class DubboServiceToolRegistry {
                 mcpTool, interfaceName, methodName, parameterClasses, orderedJavaParameterNames, group, version);
     }
 
+    /**
+     * 构造 {@code McpServerFeatures.AsyncToolSpecification} 并返回给调用方。
+     */
     private McpServerFeatures.AsyncToolSpecification getAsyncToolSpecification(
             McpSchema.Tool mcpTool,
             String interfaceName,
@@ -314,6 +373,12 @@ public class DubboServiceToolRegistry {
         return new McpServerFeatures.AsyncToolSpecification(mcpTool, callFunction);
     }
 
+    /**
+     * 读取字符串集合。通过 {@code orderedJavaParameterNames} 追加条目。
+     *
+     * @param method 方法
+     * @return 字符串集合
+     */
     private static List<String> getStrings(Method method) {
         final List<String> orderedJavaParameterNames = new ArrayList<>();
         java.lang.reflect.Parameter[] parameters = method.getParameters();
@@ -333,6 +398,12 @@ public class DubboServiceToolRegistry {
         return orderedJavaParameterNames;
     }
 
+    /**
+     * {@code methodMeta}为空时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #getAsyncToolSpecification}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private McpServerFeatures.AsyncToolSpecification createServiceToolSpecification(
             McpSchema.Tool mcpTool, Operation operation, URL url) {
 
@@ -362,6 +433,12 @@ public class DubboServiceToolRegistry {
                 mcpTool, interfaceName, methodName, parameterClasses, orderedJavaParameterNames, group, version);
     }
 
+    /**
+     * 生成默认描述。相关处理委托给 {@code providerModel.getServiceModel}。
+     *
+     * @param method 方法
+     * @param providerModel 提供者模型
+     */
     private String generateDefaultDescription(Method method, ProviderModel providerModel) {
         return String.format(
                 McpConstant.DEFAULT_TOOL_DESCRIPTION_TEMPLATE,
@@ -369,6 +446,11 @@ public class DubboServiceToolRegistry {
                 providerModel.getServiceModel().getInterfaceName());
     }
 
+    /**
+     * 内部调用 {@link #generateSchemaFromMethodSignature}。
+     *
+     * @param method 方法
+     */
     private String generateToolSchema(Method method) {
         Map<String, Object> schemaMap = new HashMap<>();
         schemaMap.put(McpConstant.SCHEMA_PROPERTY_TYPE, JsonSchemaType.OBJECT_SCHEMA.getJsonSchemaType());
@@ -397,6 +479,13 @@ public class DubboServiceToolRegistry {
         }
     }
 
+    /**
+     * 其中读取参数名称的步骤交给 {@link #getParameterName}。
+     *
+     * @param method 方法
+     * @param properties 属性集合
+     * @param requiredParams 必填标志参数集合
+     */
     private void generateSchemaFromMethodSignature(
             Method method, Map<String, Object> properties, List<String> requiredParams) {
         Class<?>[] paramTypes = method.getParameterTypes();
@@ -444,6 +533,14 @@ public class DubboServiceToolRegistry {
         }
     }
 
+    /**
+     * 读取参数名称。
+     * {@code method.getParameters().length > index} 成立时返回 {@code method.getParameters()[index].getName()}。
+     *
+     * @param method 方法
+     * @param index 下标
+     * @return 参数名称
+     */
     private String getParameterName(Method method, int index) {
         if (method.getParameters().length > index) {
             return method.getParameters()[index].getName();
@@ -451,6 +548,9 @@ public class DubboServiceToolRegistry {
         return null;
     }
 
+    /**
+     * 清除注册中心。相关处理委托给 {@code mcpServer.removeTool}。
+     */
     public void clearRegistry() {
         for (String toolId : registeredTools.keySet()) {
             try {

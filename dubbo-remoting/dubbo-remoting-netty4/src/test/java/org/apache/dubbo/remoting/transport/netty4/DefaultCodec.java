@@ -22,10 +22,26 @@ import org.apache.dubbo.remoting.buffer.ChannelBuffer;
 
 import java.io.IOException;
 
+/**
+ * 测试使用的 {@code DefaultCodec}，以 {@link org.apache.dubbo.remoting.Codec2} 作为协作契约。
+ */
 public class DefaultCodec implements Codec2 {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param message 消息
+     */
     @Override
     public void encode(Channel channel, ChannelBuffer buffer, Object message) throws IOException {}
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     */
     @Override
     public Object decode(Channel channel, ChannelBuffer buffer) throws IOException {
         return null;

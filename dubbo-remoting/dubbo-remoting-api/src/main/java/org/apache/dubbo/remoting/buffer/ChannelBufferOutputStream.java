@@ -19,11 +19,23 @@ package org.apache.dubbo.remoting.buffer;
 import java.io.IOException;
 import java.io.OutputStream;
 
+/**
+ * 远程通信中的 {@code ChannelBufferOutputStream}。承接 {@code OutputStream} 的约定。
+ * 主要处理入口为 {@code write}。
+ */
 public class ChannelBufferOutputStream extends OutputStream {
 
+    /** 缓冲区。保存 {@link #buffer} 返回的值。 */
     private final ChannelBuffer buffer;
+
+    /** 启动下标。 */
     private final int startIndex;
 
+    /**
+     * 构造时保存缓冲区。
+     *
+     * @param buffer 缓冲区
+     */
     public ChannelBufferOutputStream(ChannelBuffer buffer) {
         if (buffer == null) {
             throw new NullPointerException("buffer");
@@ -32,10 +44,16 @@ public class ChannelBufferOutputStream extends OutputStream {
         startIndex = buffer.writerIndex();
     }
 
+    /**
+     * 相关处理委托给 {@code buffer.writerIndex}。
+     */
     public int writtenBytes() {
         return buffer.writerIndex() - startIndex;
     }
 
+    /**
+     * {@code len == 0} 成立时直接结束处理。相关处理委托给 {@code buffer.writeBytes}。
+     */
     @Override
     public void write(byte[] b, int off, int len) throws IOException {
         if (len == 0) {
@@ -45,16 +63,25 @@ public class ChannelBufferOutputStream extends OutputStream {
         buffer.writeBytes(b, off, len);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code buffer.writeBytes(b)}。
+     */
     @Override
     public void write(byte[] b) throws IOException {
         buffer.writeBytes(b);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code buffer.writeByte((byte) b)}。
+     */
     @Override
     public void write(int b) throws IOException {
         buffer.writeByte((byte) b);
     }
 
+    /**
+     * 读取缓冲区。
+     */
     public ChannelBuffer buffer() {
         return buffer;
     }

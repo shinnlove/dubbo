@@ -38,6 +38,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 
 /**
+ * {@code JavaConfigAnnotationReferenceBeanConditional} 的测试。
+ * 可从 {@code testConsumer} 查看测试输入和断言。
+ *
  * issue: https://github.com/apache/dubbo-spring-boot-project/issues/779
  */
 @SpringBootTest(
@@ -54,22 +57,33 @@ import org.springframework.core.annotation.Order;
 @EnableDubbo
 class JavaConfigAnnotationReferenceBeanConditionalTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService helloService;
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
     @Autowired
     private ApplicationContext applicationContext;
 
+    /**
+     * 验证 {@code helloServiceMap.get("myHelloService")} 为空。
+     */
     @Test
     void testConsumer() {
 
@@ -79,10 +93,17 @@ class JavaConfigAnnotationReferenceBeanConditionalTest {
         Assertions.assertNull(helloServiceMap.get("myHelloService"));
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code AnnotationBeanConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Order(Integer.MAX_VALUE - 2)
     @Configuration
     public static class AnnotationBeanConfiguration {
 
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(group = "${myapp.group}", init = false)
         public ReferenceBean<HelloService> helloService() {
@@ -90,11 +111,18 @@ class JavaConfigAnnotationReferenceBeanConditionalTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConditionalBeanConfiguration}。
+     * 可从 {@code myHelloService} 访问这个对象。
+     */
     @Order(Integer.MAX_VALUE - 1)
     @Configuration
     public static class ConditionalBeanConfiguration {
 
         // TEST Conditional, this bean should be ignored
+        /**
+         * 新建并返回 {@code HelloServiceImpl}。
+         */
         @Bean
         @ConditionalOnMissingBean
         public HelloService myHelloService() {

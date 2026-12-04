@@ -25,6 +25,11 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
  */
 public class DemoServiceProviderXmlBootstrap {
 
+    /**
+     * 相关处理委托给 {@code context.setConfigLocation}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws IOException {
         ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext();
         context.setConfigLocation("/META-INF/spring/dubbo-nacos-provider-context.xml");

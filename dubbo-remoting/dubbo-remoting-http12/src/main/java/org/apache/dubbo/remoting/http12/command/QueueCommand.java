@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.remoting.http12.command;
 
+/**
+ * HTTP 消息与传输的接口。用于标记具备这一角色的对象。
+ */
 public interface QueueCommand extends Runnable {}

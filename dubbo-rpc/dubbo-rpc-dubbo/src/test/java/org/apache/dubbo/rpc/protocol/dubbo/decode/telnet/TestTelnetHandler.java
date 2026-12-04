@@ -22,12 +22,20 @@ import org.apache.dubbo.remoting.telnet.TelnetHandler;
 import org.apache.dubbo.remoting.telnet.support.Help;
 
 /**
+ * 测试使用的 {@code TestTelnetHandler}，以 {@link org.apache.dubbo.remoting.telnet.TelnetHandler} 作为协作契约。
+ *
  * ListTelnetHandler handler list services and its methods details.
  */
 @Activate
 @Help(summary = "test telnet command.", detail = "test telnet command.")
 public class TestTelnetHandler implements TelnetHandler {
 
+    /**
+     * 该实现固定返回 {@code "TestTelnetHandler"}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @Override
     public String telnet(Channel channel, String message) {
         return "TestTelnetHandler";

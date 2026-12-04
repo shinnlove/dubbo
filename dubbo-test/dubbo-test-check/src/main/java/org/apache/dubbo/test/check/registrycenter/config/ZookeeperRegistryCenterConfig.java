@@ -19,6 +19,9 @@ package org.apache.dubbo.test.check.registrycenter.config;
 import org.apache.dubbo.test.check.registrycenter.Config;
 
 /**
+ * 服务注册与发现中的 {@code ZookeeperRegistryCenterConfig}。
+ * 可从 {@code getConnectionAddress} 查看具体处理。
+ *
  * Define the zookeeper global config for registry center.
  */
 public class ZookeeperRegistryCenterConfig {
@@ -29,13 +32,19 @@ public class ZookeeperRegistryCenterConfig {
     private static final Config CONFIG = new ZookeeperConfig();
 
     /**
+     * 读取连接地址。结果取自 {@code CONFIG.getConnectionAddress()}。
+     *
      * Returns the connection address in single registry center.
+     *
+     * @return 连接地址
      */
     public static String getConnectionAddress() {
         return CONFIG.getConnectionAddress();
     }
 
     /**
+     * 结果取自 {@code CONFIG.getConnectionAddress1()}。
+     *
      * Returns the first connection address in multiple registry centers.
      */
     public static String getConnectionAddress1() {
@@ -43,6 +52,8 @@ public class ZookeeperRegistryCenterConfig {
     }
 
     /**
+     * 结果取自 {@code CONFIG.getConnectionAddress2()}。
+     *
      * Returns the second connection address in multiple registry centers.
      */
     public static String getConnectionAddress2() {
@@ -50,17 +61,23 @@ public class ZookeeperRegistryCenterConfig {
     }
 
     /**
+     * 读取连接地址键。结果取自 {@code CONFIG.getConnectionAddressKey()}。
+     *
      * Returns the default connection address key in single registry center.
      * <h3>How to use</h3>
      * <pre>
      * System.getProperty({@link ZookeeperRegistryCenterConfig#getConnectionAddressKey()})
      * </pre>
+     *
+     * @return 连接地址键
      */
     public static String getConnectionAddressKey() {
         return CONFIG.getConnectionAddressKey();
     }
 
     /**
+     * 结果取自 {@code CONFIG.getConnectionAddressKey1()}。
+     *
      * Returns the first connection address key in multiple registry center.
      * <h3>How to use</h3>
      * <pre>
@@ -72,6 +89,8 @@ public class ZookeeperRegistryCenterConfig {
     }
 
     /**
+     * 结果取自 {@code CONFIG.getConnectionAddressKey2()}。
+     *
      * Returns the second connection address key in multiple registry center.
      * <h3>How to use</h3>
      * <pre>

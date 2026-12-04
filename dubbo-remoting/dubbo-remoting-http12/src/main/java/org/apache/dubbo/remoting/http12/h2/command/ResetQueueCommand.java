@@ -19,10 +19,20 @@ package org.apache.dubbo.remoting.http12.h2.command;
 import org.apache.dubbo.remoting.http12.command.HttpChannelQueueCommand;
 import org.apache.dubbo.remoting.http12.h2.H2StreamChannel;
 
+/**
+ * HTTP 消息与传输中的 {@code ResetQueueCommand}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.command.HttpChannelQueueCommand} 的约定。
+ */
 public class ResetQueueCommand extends HttpChannelQueueCommand {
 
+    /** 错误代码。 */
     private final long errorCode;
 
+    /**
+     * 构造时保存错误代码。
+     *
+     * @param errorCode 错误代码
+     */
     public ResetQueueCommand(long errorCode) {
         this.errorCode = errorCode;
     }

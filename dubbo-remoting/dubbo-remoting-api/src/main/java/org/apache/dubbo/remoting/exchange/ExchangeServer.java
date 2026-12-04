@@ -22,11 +22,15 @@ import java.net.InetSocketAddress;
 import java.util.Collection;
 
 /**
+ * 请求与应答的关联的接口。承接 {@link org.apache.dubbo.remoting.RemotingServer} 的约定。
+ *
  * ExchangeServer. (API/SPI, Prototype, ThreadSafe)
  */
 public interface ExchangeServer extends RemotingServer {
 
     /**
+     * 读取交换通道集合。
+     *
      * get channels.
      *
      * @return channels
@@ -34,6 +38,8 @@ public interface ExchangeServer extends RemotingServer {
     Collection<ExchangeChannel> getExchangeChannels();
 
     /**
+     * 读取交换通道。
+     *
      * get channel.
      *
      * @param remoteAddress

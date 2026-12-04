@@ -51,12 +51,22 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsFaultPolicy} 的测试。
+ * 可从 {@code eachDenominatorHasTheSameBoundaryAndUnknownDenominatorsAreRejected} 查看测试输入和断言。
+ */
 class XdsFaultPolicyTest {
+    /**
+     * 用例结束后调用 {@code assertEquals}，完成测试清理。
+     */
     @AfterEach
     void permitsAreReleased() {
         assertEquals(0, XdsFaultPolicy.activeFaults());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void eachDenominatorHasTheSameBoundaryAndUnknownDenominatorsAreRejected() {
         for (FractionalPercent.DenominatorType denominator : Arrays.asList(
@@ -88,6 +98,9 @@ class XdsFaultPolicyTest {
         assertThrows(IllegalArgumentException.class, () -> XdsFaultPolicy.parse(unknown));
     }
 
+    /**
+     * 本用例执行 {@code none.isInjected}。同时涉及 {@code HTTPFault.newBuilder}。
+     */
     @Test
     void independentDelayAndAbortSamplesUseFractionBoundariesAndUnsignedClamping() {
         HTTPFault config = HTTPFault.newBuilder()
@@ -117,6 +130,9 @@ class XdsFaultPolicyTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code Duration.newBuilder}。同时涉及 {@code HTTPFault.newBuilder}。
+     */
     @Test
     void headersOnlyApplyToExplicitHeaderPoliciesAndPercentagesCannotRaiseTheCap() {
         HTTPFault header = HTTPFault.newBuilder()
@@ -156,6 +172,9 @@ class XdsFaultPolicyTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code selected.getAbort}。同时涉及 {@code HTTPFault.newBuilder}。
+     */
     @Test
     void invalidHeadersDisableOnlyTheirFeatureAndHttpStatusOverridesGrpcAsInGrpcJava() {
         HTTPFault config = HTTPFault.newBuilder()
@@ -182,6 +201,9 @@ class XdsFaultPolicyTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code mappings.forEach}。同时涉及 {@code XdsFaultPolicy.parse}。
+     */
     @Test
     void grpcOkIsARealAbortAndHttpOkOrInvalidGrpcCodesMapToUnknown() {
         for (int code : Arrays.asList(0, 999, -1)) {
@@ -207,6 +229,9 @@ class XdsFaultPolicyTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code workers.shutdownNow}。同时涉及 {@code UInt32Value.of}。
+     */
     @Test
     void maximumIsGlobalAcrossPoliciesAndConcurrentAdmissionReleasesExactlyOnce() throws Exception {
         HTTPFault config =
@@ -247,6 +272,9 @@ class XdsFaultPolicyTest {
         }
     }
 
+    /**
+     * 核对 {@code new ArrayList<>(filters.effective(host, route, cluster).keySet())} 的结果，预期为 {@code Arrays.asList("fault-1", "fault-2")}。
+     */
     @Test
     void filterInstanceOrderAndMostSpecificOverridesArePreserved() {
         HttpConnectionManager hcm = HttpConnectionManager.newBuilder()
@@ -276,6 +304,9 @@ class XdsFaultPolicyTest {
         assertCode(2, filters.effective(host, route, cluster).get("fault-2"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void optionalUnknownTypesAreIgnoredButMalformedKnownAndMandatoryFiltersAreRejected() {
         Any unknown = Any.newBuilder()
@@ -335,6 +366,9 @@ class XdsFaultPolicyTest {
                         abort(14).toBuilder().setUpstreamCluster("select").build()));
     }
 
+    /**
+     * 核对 {@code overrides.keySet()} 的结果，预期为 {@code Collections.singleton("envoy.filters.http.fault")}。
+     */
     @Test
     void realIstioRouteFaultParsesWithoutLosingItsPercentagesOrStatus() throws Exception {
         RouteConfiguration.Builder routes = RouteConfiguration.newBuilder();
@@ -353,26 +387,50 @@ class XdsFaultPolicyTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code policy.decide}。
+     *
+     * @param code 代码
+     */
     private static void assertCode(int code, XdsFaultPolicy policy) {
         try (Decision selected = policy.decide(Collections.emptyMap(), ignored -> 0)) {
             assertEquals(TriRpcStatus.fromCode(code).code, selected.getAbort().code);
         }
     }
 
+    /**
+     * 结果取自 {@code XdsFaultFilters.overrides(Collections.singletonMap(name, Any.pack(policy)))}。
+     *
+     * @param name 名称
+     */
     private static Map<String, XdsFaultPolicy> override(String name, HTTPFault policy) {
         return XdsFaultFilters.overrides(Collections.singletonMap(name, Any.pack(policy)));
     }
 
+    /**
+     * 结果取自 {@code HttpFilter.newBuilder().setName(name).setTypedConfig(config).build()}。
+     *
+     * @param name 名称
+     * @param config 配置
+     */
     private static HttpFilter filter(String name, Any config) {
         return HttpFilter.newBuilder().setName(name).setTypedConfig(config).build();
     }
 
+    /**
+     * 内部调用 {@link #percent}。
+     *
+     * @param grpc gRPC
+     */
     private static HTTPFault abort(int grpc) {
         return HTTPFault.newBuilder()
                 .setAbort(FaultAbort.newBuilder().setGrpcStatus(grpc).setPercentage(percent(100)))
                 .build();
     }
 
+    /**
+     * 结果取自 {@code FractionalPercent.newBuilder().setNumerator(numerator).build()}。
+     */
     private static FractionalPercent percent(int numerator) {
         return FractionalPercent.newBuilder().setNumerator(numerator).build();
     }

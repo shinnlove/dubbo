@@ -40,11 +40,21 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.transport_sockets.tls.v
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.StringMatcher;
 import io.netty.handler.ssl.util.SimpleTrustManagerFactory;
 
-/** Validates PKIX first, then the control plane's SAN constraints instead of DNS host-name guessing. */
+/**
+ * xDS 配置与流量管理中的管理器。承接 {@code X509ExtendedTrustManager} 的约定。
+ *
+ * Validates PKIX first, then the control plane's SAN constraints instead of DNS host-name guessing.
+ */
 public final class XdsTrustManager extends X509ExtendedTrustManager {
+    /** 委托对象。 */
     private final X509TrustManager delegate;
+
+    /** 由 构造函数 添加元素的{@code List<SanMatch>}。 */
     private final List<SanMatch> matchers = new ArrayList<>();
 
+    /**
+     * 使用{@code roots}、{@code validation} 创建 {@code XdsTrustManager}。
+     */
     public XdsTrustManager(byte[] roots, CertificateValidationContext validation) {
         try {
             if (roots == null || roots.length == 0) {
@@ -102,6 +112,9 @@ public final class XdsTrustManager extends X509ExtendedTrustManager {
         }
     }
 
+    /**
+     * 构造 {@code SimpleTrustManagerFactory} 并返回给调用方。
+     */
     public TrustManagerFactory factory() {
         return new SimpleTrustManagerFactory() {
             @Override
@@ -117,6 +130,10 @@ public final class XdsTrustManager extends X509ExtendedTrustManager {
         };
     }
 
+    /**
+     * {@code matchers.isEmpty()} 成立时直接结束处理。
+     * 相关处理委托给 {@code certificate.getSubjectAlternativeNames}。
+     */
     private void checkSans(X509Certificate certificate) throws CertificateException {
         if (matchers.isEmpty()) {
             return;
@@ -144,51 +161,94 @@ public final class XdsTrustManager extends X509ExtendedTrustManager {
         throw new CertificateException("Peer certificate does not match xDS subject alternative names");
     }
 
+    /**
+     * 内部调用 {@link #checkSans}。
+     *
+     * @param chain 链
+     */
     @Override
     public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
         delegate.checkClientTrusted(chain, authType);
         checkSans(chain[0]);
     }
 
+    /**
+     * 内部调用 {@link #checkSans}。
+     *
+     * @param chain 链
+     */
     @Override
     public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
         delegate.checkServerTrusted(chain, authType);
         checkSans(chain[0]);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code checkClientTrusted(chain, authType)}。
+     *
+     * @param chain 链
+     */
     @Override
     public void checkClientTrusted(X509Certificate[] chain, String authType, Socket socket)
             throws CertificateException {
         checkClientTrusted(chain, authType);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code checkServerTrusted(chain, authType)}。
+     *
+     * @param chain 链
+     */
     @Override
     public void checkServerTrusted(X509Certificate[] chain, String authType, Socket socket)
             throws CertificateException {
         checkServerTrusted(chain, authType);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code checkClientTrusted(chain, authType)}。
+     *
+     * @param chain 链
+     */
     @Override
     public void checkClientTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
             throws CertificateException {
         checkClientTrusted(chain, authType);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code checkServerTrusted(chain, authType)}。
+     *
+     * @param chain 链
+     */
     @Override
     public void checkServerTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
             throws CertificateException {
         checkServerTrusted(chain, authType);
     }
 
+    /**
+     * 结果取自 {@code delegate.getAcceptedIssuers()}。
+     */
     @Override
     public X509Certificate[] getAcceptedIssuers() {
         return delegate.getAcceptedIssuers();
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的类型、{@code predicate}。
+     */
     private static final class SanMatch {
+        /** 类型。 */
         final int type;
+
         final Predicate<String> predicate;
 
+        /**
+         * 构造时保存类型、{@code predicate}。
+         *
+         * @param type 类型
+         */
         SanMatch(int type, Predicate<String> predicate) {
             this.type = type;
             this.predicate = predicate;

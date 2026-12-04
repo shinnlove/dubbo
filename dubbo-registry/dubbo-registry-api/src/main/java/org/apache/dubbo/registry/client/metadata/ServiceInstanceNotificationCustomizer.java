@@ -21,8 +21,16 @@ import org.apache.dubbo.registry.client.ServiceInstance;
 
 import java.util.List;
 
+/**
+ * 应用实例元数据的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface ServiceInstanceNotificationCustomizer {
 
+    /**
+     * 实现 {@code customize} 时以服务实例为输入。
+     *
+     * @param serviceInstance 服务实例
+     */
     void customize(List<ServiceInstance> serviceInstance);
 }

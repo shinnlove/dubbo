@@ -17,12 +17,16 @@
 package org.apache.dubbo.common.extension;
 
 /**
+ * Dubbo SPI 扩展加载的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * An injector to provide resources for SPI extension.
  */
 @SPI(scope = ExtensionScope.SELF)
 public interface ExtensionInjector extends ExtensionAccessorAware {
 
     /**
+     * 读取实例。
+     *
      * Get instance of specify type and name.
      *
      * @param type object type.
@@ -31,6 +35,11 @@ public interface ExtensionInjector extends ExtensionAccessorAware {
      */
     <T> T getInstance(final Class<T> type, final String name);
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.extension.ExtensionAccessorAware#setExtensionAccessor
+     */
     @Override
     default void setExtensionAccessor(final ExtensionAccessor extensionAccessor) {}
 }

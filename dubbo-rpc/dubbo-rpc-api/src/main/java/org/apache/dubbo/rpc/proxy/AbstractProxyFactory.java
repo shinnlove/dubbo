@@ -38,17 +38,34 @@ import static org.apache.dubbo.common.constants.CommonConstants.COMMA_SPLIT_PATT
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_UNSUPPORTED_INVOKER;
 import static org.apache.dubbo.rpc.Constants.INTERFACES;
 
+/**
+ * 业务接口代理中的工厂。承接 {@link org.apache.dubbo.rpc.ProxyFactory} 的约定。
+ */
 public abstract class AbstractProxyFactory implements ProxyFactory {
     private static final Class<?>[] INTERNAL_INTERFACES = new Class<?>[] {EchoService.class, Destroyable.class};
 
+    /** 记录 AbstractProxyFactory 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbstractProxyFactory.class);
 
+    /**
+     * 读取代理对象。结果取自 {@code getProxy(invoker, false)}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.ProxyFactory#getProxy(org.apache.dubbo.rpc.Invoker)
+     */
     @Override
     public <T> T getProxy(Invoker<T> invoker) throws RpcException {
         return getProxy(invoker, false);
     }
 
+    /**
+     * 读取代理对象。其中读取类加载器的步骤交给 {@link #getClassLoader}。
+     *
+     * @param invoker 调用器
+     * @param generic 泛化调用标记
+     * @see org.apache.dubbo.rpc.ProxyFactory#getProxy(org.apache.dubbo.rpc.Invoker,boolean)
+     */
     @Override
     public <T> T getProxy(Invoker<T> invoker, boolean generic) throws RpcException {
         // when compiling with native image, ensure that the order of the interfaces remains unchanged
@@ -117,6 +134,12 @@ public abstract class AbstractProxyFactory implements ProxyFactory {
         }
     }
 
+    /**
+     * 读取类加载器。相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invoker 调用器
+     * @return 类加载器
+     */
     private <T> ClassLoader getClassLoader(Invoker<T> invoker) {
         ServiceModel serviceModel = invoker.getUrl().getServiceModel();
         ClassLoader classLoader = null;
@@ -129,9 +152,21 @@ public abstract class AbstractProxyFactory implements ProxyFactory {
         return classLoader;
     }
 
+    /**
+     * 结果取自 {@code INTERNAL_INTERFACES.clone()}。
+     *
+     * @return 对应的 Java 类型
+     */
     public static Class<?>[] getInternalInterfaces() {
         return INTERNAL_INTERFACES.clone();
     }
 
+    /**
+     * 读取代理对象。
+     *
+     * @param invoker 调用器
+     * @param types 类型集合
+     * @return 供消费者按业务接口调用的代理对象
+     */
     public abstract <T> T getProxy(Invoker<T> invoker, Class<?>[] types);
 }

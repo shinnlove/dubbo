@@ -16,4 +16,7 @@
  */
 package com.service;
 
+/**
+ * 测试使用的 {@code DemoService2}，以 {@link com.service.DemoService1} 作为协作契约。
+ */
 public interface DemoService2 extends DemoService1 {}

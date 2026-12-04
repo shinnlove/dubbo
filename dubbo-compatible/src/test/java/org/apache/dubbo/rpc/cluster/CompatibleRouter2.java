@@ -24,17 +24,35 @@ import com.alibaba.dubbo.rpc.Invoker;
 import com.alibaba.dubbo.rpc.RpcException;
 import com.alibaba.dubbo.rpc.cluster.Router;
 
+/**
+ * 测试使用的 {@code CompatibleRouter2}，以 {@link com.alibaba.dubbo.rpc.cluster.Router} 作为协作契约。
+ */
 public class CompatibleRouter2 implements Router {
+    /**
+     * 读取URL。该实现固定返回 {@code null}。
+     *
+     * @return URL
+     */
     @Override
     public URL getUrl() {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     @Override
     public <T> List<Invoker<T>> route(List<Invoker<T>> invokers, URL url, Invocation invocation) throws RpcException {
         return null;
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。该实现固定返回 {@code 0}。
+     */
     @Override
     public int compareTo(Router o) {
         return 0;

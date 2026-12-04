@@ -20,9 +20,19 @@ import org.apache.dubbo.common.URL;
 
 import org.mockito.Mockito;
 
+/**
+ * 测试使用的 {@code SimpleRegistryFactory}，以 {@link org.apache.dubbo.registry.RegistryFactory} 作为协作契约。
+ */
 public class SimpleRegistryFactory implements RegistryFactory {
+    /** 测试替身，用于控制 {@code Registry} 的返回行为或验证调用。 */
     static Registry registry = Mockito.mock(Registry.class);
 
+    /**
+     * 读取注册中心。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心
+     */
     @Override
     public Registry getRegistry(URL url) {
         return registry;

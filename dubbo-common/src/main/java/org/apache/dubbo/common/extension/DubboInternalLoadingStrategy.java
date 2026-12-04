@@ -17,22 +17,40 @@
 package org.apache.dubbo.common.extension;
 
 /**
+ * Dubbo SPI 扩展加载中的 {@code DubboInternalLoadingStrategy}。
+ * 承接 {@link org.apache.dubbo.common.extension.LoadingStrategy} 的约定。
+ *
  * Dubbo internal {@link LoadingStrategy}
  *
  * @since 2.7.7
  */
 public class DubboInternalLoadingStrategy implements LoadingStrategy {
 
+    /**
+     * 该实现固定返回 {@code "META-INF/dubbo/internal/"}。
+     *
+     * @see org.apache.dubbo.common.extension.LoadingStrategy#directory
+     */
     @Override
     public String directory() {
         return "META-INF/dubbo/internal/";
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MAX_PRIORITY;
     }
 
+    /**
+     * 读取名称。该实现固定返回 {@code "DUBBO_INTERNAL"}。
+     *
+     * @see org.apache.dubbo.common.extension.LoadingStrategy#getName
+     */
     @Override
     public String getName() {
         return "DUBBO_INTERNAL";

@@ -17,6 +17,8 @@
 package org.apache.dubbo.registry.support;
 
 /**
+ * 服务注册与发现中传递的异常类型。
+ *
  * Wrapper Exception, it is used to indicate that {@link FailbackRegistry} skips Failback.
  * <p>
  * NOTE: Expect to find other more conventional ways of instruction.
@@ -24,10 +26,18 @@ package org.apache.dubbo.registry.support;
  * @see FailbackRegistry
  */
 public class SkipFailbackWrapperException extends RuntimeException {
+    /**
+     * 将 {@code cause} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     */
     public SkipFailbackWrapperException(Throwable cause) {
         super(cause);
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public synchronized Throwable fillInStackTrace() {
         // do nothing

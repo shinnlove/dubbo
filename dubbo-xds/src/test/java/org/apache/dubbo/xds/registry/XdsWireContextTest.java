@@ -81,6 +81,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsWireContext} 的测试。
+ * 可从 {@code generatedClientStreamQueuesBeforeDelayAndRejectsOkAbortWithoutAResponse} 查看测试输入和断言。
+ */
 class XdsWireContextTest {
     private static final String BLUE = "outbound|7070|blue|echo.test.svc.cluster.local";
     private static final String GREEN = "outbound|7070|green|echo.test.svc.cluster.local";
@@ -88,17 +92,34 @@ class XdsWireContextTest {
     private static final String POJO_PATH = "custom.pojo.Wire";
 
     public interface Pojo {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String hello(String value);
 
+        /**
+         * 测试服务的 {@code asyncHello} 契约。调用方接收 {@code CompletableFuture<String>} 类型的结果。
+         *
+         * @param value 值
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<String> asyncHello(String value);
     }
 
+    /**
+     * 用例结束后调用 {@code RpcContext.removeContext}，完成测试清理。
+     */
     @AfterEach
     void clearRequestContext() {
         // Completing a provider Future on this thread restores its filter callback context.
         RpcContext.removeContext();
     }
 
+    /**
+     * 本用例执行 {@code aborted.terminals.get}。同时涉及 {@code f.reference}。
+     */
     @Test
     void generatedClientStreamQueuesBeforeDelayAndRejectsOkAbortWithoutAResponse() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -136,6 +157,9 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code capture.received}。同时涉及 {@code f.reference}。
+     */
     @Test
     void deniedClientStreamDoesNotCancelAnAlreadyDispatchedAsyncUnary() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -172,6 +196,9 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code capture.received}。同时涉及 {@code f.reference}。
+     */
     @Test
     void deniedClientStreamDoesNotCancelAnAlreadyDispatchedPojoAsyncUnary() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -207,36 +234,70 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code WireRecording}，以 {@link org.apache.dubbo.common.stream.ClientResponseObserver} 作为协作契约。
+     */
     private static final class WireRecording implements ClientResponseObserver<WireMessage, WireMessage> {
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch done = new CountDownLatch(1);
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger before = new AtomicInteger();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger terminals = new AtomicInteger();
+
         final List<String> messages = new CopyOnWriteArrayList<>();
+
+        /** 由 {@link #beforeStart} 更新的状态。 */
         volatile ClientCallStreamObserver<WireMessage> writer;
+
+        /** 由 {@link #onError} 更新的状态。 */
         volatile Throwable error;
 
+        /**
+         * 在执行前处理启动。相关处理委托给 {@code before.incrementAndGet}。
+         *
+         * @param writer 写入器
+         */
         public void beforeStart(ClientCallStreamObserver<WireMessage> writer) {
             this.writer = writer;
             before.incrementAndGet();
             writer.disableAutoRequestWithInitial(1);
         }
 
+        /**
+         * 处理下一项。具体调用 {@code messages.add(value.getValue())}。
+         *
+         * @param value 值
+         */
         public void onNext(WireMessage value) {
             messages.add(value.getValue());
         }
 
+        /**
+         * 处理错误。相关处理委托给 {@code terminals.incrementAndGet}。
+         *
+         * @param error 错误
+         */
         public void onError(Throwable error) {
             this.error = error;
             terminals.incrementAndGet();
             done.countDown();
         }
 
+        /**
+         * 处理完成状态。相关处理委托给 {@code terminals.incrementAndGet}。
+         */
         public void onCompleted() {
             terminals.incrementAndGet();
             done.countDown();
         }
     }
 
+    /**
+     * 验证{@code WireEcho.SERVICE_NAME} 与 {@code WireEcho.JAVA_SERVICE_NAME} 取值不同。
+     */
     @Test
     void generatedIdlUsesProtoServiceAndMethodNamesForSyncAndAsyncCalls() throws Exception {
         assertNotEquals(WireEcho.JAVA_SERVICE_NAME, WireEcho.SERVICE_NAME);
@@ -265,6 +326,9 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code capture.received}。同时涉及 {@code fixture.reference}。
+     */
     @Test
     void pojoUsesExportedWirePathAndKeepsGroupAndVersionSeparate() throws Exception {
         try (Fixture fixture = new Fixture()) {
@@ -285,6 +349,9 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code fixture.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void unpublishedGroupOrVersionCannotUseAnotherReferencesInvokers() throws Exception {
         try (Fixture fixture = new Fixture()) {
@@ -302,6 +369,11 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code WireHeaderRecorder.capture}。
+     *
+     * @param name 名称
+     */
     private static Capture tagged(String name) {
         Capture capture = WireHeaderRecorder.capture(name);
         RpcContext.getClientAttachment().setAttachment(WireHeaderRecorder.HEADER, name);
@@ -318,6 +390,9 @@ class XdsWireContextTest {
         assertEquals(version, actual.get("tri-service-version"));
     }
 
+    /**
+     * 内部调用 {@link #route}。
+     */
     private static RouteConfiguration routes() {
         VirtualHost.Builder host = VirtualHost.newBuilder().setName("wire").addDomains(AUTHORITY);
         for (String path : Arrays.asList(
@@ -335,6 +410,14 @@ class XdsWireContextTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code Route.newBuilder}。
+     *
+     * @param path 路径
+     * @param group 分组
+     * @param version 版本
+     * @param cluster 集群
+     */
     private static Route route(String path, String group, String version, String cluster) {
         return Route.newBuilder()
                 .setMatch(RouteMatch.newBuilder()
@@ -349,26 +432,53 @@ class XdsWireContextTest {
                 .build();
     }
 
+    /**
+     * 测试使用的 {@code Fixture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class Fixture implements AutoCloseable {
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel framework = new FrameworkModel();
+
+        /** 测试使用的应用。 */
         final ApplicationModel application = application(framework, "wire-consumer");
+
+        /** 测试使用的协议。 */
         final Protocol protocol = application.getExtensionLoader(Protocol.class).getExtension("tri");
+
+        /** 测试使用的代理对象。 */
         final ProxyFactory proxy =
                 application.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
+
+        /** 测试中创建并持有的 {@code Ads} 实例。 */
         final Ads ads = new Ads();
+
         final List<Exporter<?>> exports = new ArrayList<>();
         final List<AutoCloseable> providers = new ArrayList<>();
         final List<Invoker<?>> consumers = new ArrayList<>();
         final List<ServiceDiscoveryRegistryDirectory<?>> directories = new ArrayList<>();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger calls = new AtomicInteger();
+
         final CompletableFuture<WireMessage> heldResponse = new CompletableFuture<>();
+
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch heldStarted = new CountDownLatch(1);
+
         volatile CancellationContext heldContext;
         final CompletableFuture<String> heldPojoResponse = new CompletableFuture<>();
+
+        /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
         final CountDownLatch heldPojoStarted = new CountDownLatch(1);
+
         volatile CancellationContext heldPojoContext;
+
+        /** 测试使用的注册中心。 */
         final XdsRegistry registry;
 
+        /**
+         * 初始化 {@code Fixture}。内部调用 {@link #publish}。
+         */
         Fixture() throws Exception {
             int blue = NetUtils.getAvailablePort();
             int green = NetUtils.getAvailablePort();
@@ -383,6 +493,13 @@ class XdsWireContextTest {
             ads.endpoints("127.0.0.1");
         }
 
+        /**
+         * 相关处理委托给 {@code reference.setServiceModel}。
+         *
+         * @param type 类型
+         * @param group 分组
+         * @param version 版本
+         */
         <T> T reference(Class<T> type, String group, String version, boolean absent) throws Exception {
             boolean stub = type == WireEcho.class;
             String service = stub ? WireEcho.SERVICE_NAME : type.getName();
@@ -429,6 +546,11 @@ class XdsWireContextTest {
             return proxy.getProxy(consumer);
         }
 
+        /**
+         * 通过 {@code ads.listenerOverrides} 记录键值映射。
+         *
+         * @param config 配置
+         */
         void fault(HTTPFault config) throws Exception {
             XdsEndpoint endpoint = NativeTlsAdapter.endpoint(
                     directories.get(0).getAllInvokers().get(0).getUrl());
@@ -449,6 +571,12 @@ class XdsWireContextTest {
             await(() -> endpoint.getSnapshot().getListener().equals(listener));
         }
 
+        /**
+         * 内部调用 {@link #exportStub}。
+         *
+         * @param port 端口
+         * @param endpoint 端点
+         */
         void publish(int port, String endpoint) {
             FrameworkModel providerFramework = new FrameworkModel();
             ApplicationModel provider = application(providerFramework, "provider-app");
@@ -542,6 +670,14 @@ class XdsWireContextTest {
                             .addParameter("filter", "-default")));
         }
 
+        /**
+         * 相关处理委托给 {@code url.setScopeModel}。
+         *
+         * @param provider 提供者
+         * @param providerProtocol 提供者协议
+         * @param service 服务
+         * @param url 本次操作使用的 URL
+         */
         void exportStub(
                 ApplicationModel provider, Protocol providerProtocol, ServerService<WireEcho> service, URL url) {
             ServiceDescriptor descriptor = service.getServiceDescriptor();
@@ -557,6 +693,9 @@ class XdsWireContextTest {
             exports.add(providerProtocol.export(service.getInvoker(url)));
         }
 
+        /**
+         * 相关处理委托给 {@code RpcContext.removeClientAttachment}。
+         */
         public void close() throws Exception {
             RpcContext.removeClientAttachment();
             consumers.forEach(Invoker::destroy);
@@ -569,18 +708,36 @@ class XdsWireContextTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code framework.newApplication}。
+     *
+     * @param framework 框架
+     * @param name 名称
+     */
     private static ApplicationModel application(FrameworkModel framework, String name) {
         ApplicationModel application = framework.newApplication();
         application.getApplicationConfigManager().setApplication(new ApplicationConfig(name));
         return application;
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param port 端口
+     * @param path 路径
+     * @param group 分组
+     * @param version 版本
+     * @return 本次操作得到的 URL
+     */
     private static URL providerUrl(int port, String path, String group, String version) {
         return URL.valueOf("tri://127.0.0.1:" + port + "/" + path)
                 .addParameter("group", group)
                 .addParameter("version", version);
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {

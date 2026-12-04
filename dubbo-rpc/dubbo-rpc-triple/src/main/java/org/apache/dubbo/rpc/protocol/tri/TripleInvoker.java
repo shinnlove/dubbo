@@ -91,27 +91,57 @@ import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 import static org.apache.dubbo.rpc.model.MethodDescriptor.RpcType.UNARY;
 
 /**
+ * Triple 消费端的调用器，根据方法描述和调用类型构造流或一元调用，使用 Triple 连接发送请求。
+ *
  * TripleInvoker
  */
 public class TripleInvoker<T> extends AbstractInvoker<T> {
-    /** Local-only lifecycle context for owners of streaming call resources. */
+    /**
+     * 字符串常量，取值为 {@code "dubbo.triple.stream-cancellation"}。
+     *
+     * Local-only lifecycle context for owners of streaming call resources.
+     */
     public static final String STREAM_CANCELLATION_ATTRIBUTE = "dubbo.triple.stream-cancellation";
 
+    /** 记录 TripleInvoker 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(TripleInvoker.class);
 
+    /** 连接客户端。 */
     private final AbstractConnectionClient connectionClient;
+
+    /** 由 {@link #destroy} 加锁的{@code ReentrantLock}。 */
     private final ReentrantLock destroyLock = new ReentrantLock();
+
+    /** 候选调用器集合。 */
     private final Set<Invoker<?>> invokers;
+
+    /** 流执行器。 */
     private final ExecutorService streamExecutor;
+
     private final String acceptEncodings;
+
+    /** 写队列。 */
     private final TripleWriteQueue writeQueue = new TripleWriteQueue(256);
 
     private static final boolean setFutureWhenSync = Boolean.parseBoolean(SystemPropertyConfigUtils.getSystemProperty(
             CommonConstants.ThirdPartyProperty.SET_FUTURE_IN_SYNC_MODE, "true"));
     private final PackableMethodFactory packableMethodFactory;
+
+    /** {@code packableMethodCache}的索引，映射类型为 {@code ConcurrentHashMap<MethodDescriptor, PackableMethod>}。 */
     private final ConcurrentHashMap<MethodDescriptor, PackableMethod> packableMethodCache = new ConcurrentHashMap<>();
+
+    /** 压缩器。保存 {@link #getCompressorFromEnv} 返回的值。 */
     private static Compressor compressor;
 
+    /**
+     * 构造时保存候选调用器集合、连接客户端、{@code acceptEncodings}。
+     *
+     * @param serviceType 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @param connectionClient 连接客户端
+     * @param invokers 候选调用器集合
+     * @param streamExecutor 流执行器
+     */
     public TripleInvoker(
             Class<T> serviceType,
             URL url,
@@ -132,12 +162,20 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
                         .getString(DUBBO_PACKABLE_METHOD_FACTORY, DEFAULT_KEY));
     }
 
+    /**
+     * 相关处理委托给 {@code url.getAttribute}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static AsciiString getSchemeFromUrl(URL url) {
         Boolean connectionSsl = (Boolean) url.getAttribute(CommonConstants.SSL_ENABLED_KEY);
         boolean ssl = connectionSsl != null ? connectionSsl : url.getParameter(CommonConstants.SSL_ENABLED_KEY, false);
         return ssl ? TripleConstants.HTTPS_SCHEME : TripleConstants.HTTP_SCHEME;
     }
 
+    /**
+     * 相关处理委托给 {@code ApplicationModel.defaultModel}。
+     */
     private static Compressor getCompressorFromEnv() {
         Compressor compressor = TripleInvoker.compressor;
         if (compressor == null) {
@@ -150,6 +188,13 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return compressor;
     }
 
+    /**
+     * 其中解析方法描述符的步骤交给 {@link #resolveMethodDescriptor}。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#doInvoke
+     */
     @Override
     protected Result doInvoke(final Invocation invocation) {
         RpcDiagnostics.stage(
@@ -222,6 +267,14 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         }
     }
 
+    /**
+     * 判断同步条件是否成立。
+     * {@code !(invocation instanceof RpcInvocation)} 成立时返回 {@code false}。
+     *
+     * @param methodDescriptor 方法描述符
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private static boolean isSync(MethodDescriptor methodDescriptor, Invocation invocation) {
         if (!(invocation instanceof RpcInvocation)) {
             return false;
@@ -231,6 +284,12 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return UNARY.equals(rpcType) && InvokeMode.SYNC.equals(rpcInvocation.getInvokeMode());
     }
 
+    /**
+     * 其中创建请求的步骤交给 {@link #createRequest}。
+     *
+     * @param methodDescriptor 方法描述符
+     * @param invocation 本次调用描述
+     */
     AsyncRpcResult invokeServerStream(MethodDescriptor methodDescriptor, Invocation invocation, ClientCall call) {
         RequestMetadata request = createRequest(methodDescriptor, invocation, null);
         Object[] arguments = invocation.getArguments();
@@ -251,6 +310,12 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return new AsyncRpcResult(CompletableFuture.completedFuture(new AppResponse()), invocation);
     }
 
+    /**
+     * 其中创建请求的步骤交给 {@link #createRequest}。
+     *
+     * @param methodDescriptor 方法描述符
+     * @param invocation 本次调用描述
+     */
     AsyncRpcResult invokeBiOrClientStream(MethodDescriptor methodDescriptor, Invocation invocation, ClientCall call) {
         final AsyncRpcResult result;
         RequestMetadata request = createRequest(methodDescriptor, invocation, null);
@@ -262,6 +327,8 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
     }
 
     /**
+     * 相关处理委托给 {@code listener.setRequestAdapter}。
+     *
      * Start a streaming call
      * <p>
      * The call sequence is:
@@ -278,6 +345,8 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
      *   <li>{@link CancelableStreamObserver} - Dubbo's extended interface with cancellation and startRequest()
      * </ul>
      * An observer can implement both interfaces (e.g., ClientTripleReactorPublisher).
+     *
+     * @param metadata 元数据
      */
     @SuppressWarnings("unchecked")
     StreamObserver<Object> streamCall(
@@ -325,6 +394,14 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return adapter;
     }
 
+    /**
+     * {@code future.isDone()} 成立时返回 {@code result}。
+     * 其中创建请求的步骤交给 {@link #createRequest}。
+     *
+     * @param methodDescriptor 方法描述符
+     * @param invocation 本次调用描述
+     * @param callbackExecutor 回调执行器
+     */
     AsyncRpcResult invokeUnary(
             MethodDescriptor methodDescriptor,
             Invocation invocation,
@@ -391,6 +468,12 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return result;
     }
 
+    /**
+     * 解析方法描述符。相关处理委托给 {@code invocation.getServiceModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     public static MethodDescriptor resolveMethodDescriptor(URL url, Invocation invocation) {
         ConsumerModel consumerModel = (ConsumerModel)
                 (invocation.getServiceModel() != null ? invocation.getServiceModel() : url.getServiceModel());
@@ -412,7 +495,14 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return methodDescriptor;
     }
 
-    /** The header projection used by routers shares the real Triple metadata builder. */
+    /**
+     * 其中创建请求元数据的步骤交给 {@link #createRequestMetadata}。
+     *
+     * The header projection used by routers shares the real Triple metadata builder.
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     public static DefaultHttp2Headers createRoutingHeaders(URL url, Invocation invocation) {
         String encodings =
                 String.join(",", url.getOrDefaultFrameworkModel().getSupportedExtensions(DeCompressor.class));
@@ -420,6 +510,13 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
                 .toHeaders();
     }
 
+    /**
+     * 创建请求。其中创建请求元数据的步骤交给 {@link #createRequestMetadata}。
+     *
+     * @param methodDescriptor 方法描述符
+     * @param invocation 本次调用描述
+     * @param timeout 超时时间
+     */
     RequestMetadata createRequest(MethodDescriptor methodDescriptor, Invocation invocation, Integer timeout) {
         final URL url = getUrl();
         RequestMetadata meta = createRequestMetadata(url, methodDescriptor, invocation, timeout, acceptEncodings);
@@ -445,6 +542,14 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return meta;
     }
 
+    /**
+     * 创建请求元数据。内部调用 {@link #getSchemeFromUrl}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param methodDescriptor 方法描述符
+     * @param invocation 本次调用描述
+     * @param timeout 超时时间
+     */
     private static RequestMetadata createRequestMetadata(
             URL url,
             MethodDescriptor methodDescriptor,
@@ -485,6 +590,12 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return meta;
     }
 
+    /**
+     * 判断可用状态条件是否成立。{@code !super.isAvailable()} 成立时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         if (!super.isAvailable()) {
@@ -499,6 +610,11 @@ public class TripleInvoker<T> extends AbstractInvoker<T> {
         return true;
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.AbstractInvoker#destroy
+     */
     @Override
     public void destroy() {
         // in order to avoid closing a client multiple times, a counter is used in case of connection per jvm, every

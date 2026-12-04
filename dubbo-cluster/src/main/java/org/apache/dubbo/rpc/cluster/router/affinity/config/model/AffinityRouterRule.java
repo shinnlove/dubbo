@@ -26,12 +26,27 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAIL
 import static org.apache.dubbo.rpc.cluster.Constants.AFFINITY_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.DefaultAffinityRatio;
 
+/**
+ * 消费者的候选地址路由中的 {@code AffinityRouterRule}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.AbstractRouterRule} 的约定。
+ * 主要处理入口为 {@code parseFromMap}。
+ */
 public class AffinityRouterRule extends AbstractRouterRule {
 
+    /** 记录 AffinityRouterRule 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AffinityRouterRule.class);
+
+    /** 由 {@link #setAffinityKey} 更新，{@link #getAffinityKey} 读取。 */
     private String affinityKey;
+
+    /** 由 {@link #setRatio} 更新，{@link #getRatio} 读取。 */
     private Double ratio;
 
+    /**
+     * 相关处理委托给 {@code affinityRouterRule.setAffinityKey}。
+     *
+     * @param map 映射表
+     */
     @SuppressWarnings("unchecked")
     public static AffinityRouterRule parseFromMap(Map<String, Object> map) {
         AffinityRouterRule affinityRouterRule = new AffinityRouterRule();
@@ -56,18 +71,30 @@ public class AffinityRouterRule extends AbstractRouterRule {
 
     public AffinityRouterRule() {}
 
+    /**
+     * 返回字段 {@code affinityKey}。
+     */
     public String getAffinityKey() {
         return affinityKey;
     }
 
+    /**
+     * 将 {@code affinityKey} 保存到字段 {@code affinityKey}。
+     */
     public void setAffinityKey(String affinityKey) {
         this.affinityKey = affinityKey;
     }
 
+    /**
+     * 返回字段 {@code ratio}。
+     */
     public Double getRatio() {
         return ratio;
     }
 
+    /**
+     * 将 {@code ratio} 保存到字段 {@code ratio}。
+     */
     public void setRatio(Double ratio) {
         this.ratio = ratio;
     }

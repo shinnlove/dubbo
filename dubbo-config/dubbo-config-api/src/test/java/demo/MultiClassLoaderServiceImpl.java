@@ -18,10 +18,16 @@ package demo;
 
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * 测试使用的 {@code MultiClassLoaderServiceImpl}，以 {@link demo.MultiClassLoaderService} 作为协作契约。
+ */
 public class MultiClassLoaderServiceImpl implements MultiClassLoaderService {
     private AtomicReference<MultiClassLoaderServiceRequest> innerRequestReference;
     private AtomicReference<MultiClassLoaderServiceResult> innerResultReference;
 
+    /**
+     * 构造时保存{@code innerRequestReference}、{@code innerResultReference}。
+     */
     public MultiClassLoaderServiceImpl(
             AtomicReference<MultiClassLoaderServiceRequest> innerRequestReference,
             AtomicReference<MultiClassLoaderServiceResult> innerResultReference) {
@@ -29,6 +35,9 @@ public class MultiClassLoaderServiceImpl implements MultiClassLoaderService {
         this.innerResultReference = innerResultReference;
     }
 
+    /**
+     * 相关处理委托给 {@code innerRequestReference.set}。
+     */
     @Override
     public MultiClassLoaderServiceResult call(MultiClassLoaderServiceRequest innerRequest) {
         innerRequestReference.set(innerRequest);

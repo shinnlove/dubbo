@@ -33,6 +33,8 @@ import org.apache.dubbo.config.spring.ConfigCenterBean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboConfigConfiguration}。
+ *
  * Dubbo {@link AbstractConfig Config} {@link Configuration}
  *
  * @revised 2.7.5
@@ -52,6 +54,8 @@ import org.springframework.context.annotation.Configuration;
 public class DubboConfigConfiguration {
 
     /**
+     * Spring 容器中的服务配置中的 {@code Single}。
+     *
      * Single Dubbo {@link AbstractConfig Config} Bean Binding
      */
     @EnableConfigurationBeanBindings({
@@ -71,6 +75,8 @@ public class DubboConfigConfiguration {
     public static class Single {}
 
     /**
+     * Spring 容器中的服务配置中的 {@code Multiple}。
+     *
      * Multiple Dubbo {@link AbstractConfig Config} Bean Binding
      */
     @EnableConfigurationBeanBindings({

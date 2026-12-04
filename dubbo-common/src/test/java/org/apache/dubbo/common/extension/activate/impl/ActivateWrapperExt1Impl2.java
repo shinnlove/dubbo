@@ -19,10 +19,18 @@ package org.apache.dubbo.common.extension.activate.impl;
 import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.common.extension.activate.ActivateWrapperExt1;
 
+/**
+ * 测试使用的 {@code ActivateWrapperExt1Impl2}，以 {@link org.apache.dubbo.common.extension.activate.ActivateWrapperExt1} 作为协作契约。
+ */
 @Activate(
         order = 2,
         group = {"order"})
 public class ActivateWrapperExt1Impl2 implements ActivateWrapperExt1 {
+    /**
+     * 返回路径中使用 {@code msg} 作为结果。
+     *
+     * @param msg 消息
+     */
     public String echo(String msg) {
         return msg;
     }

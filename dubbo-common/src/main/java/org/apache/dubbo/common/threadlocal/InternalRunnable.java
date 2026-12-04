@@ -17,19 +17,27 @@
 package org.apache.dubbo.common.threadlocal;
 
 /**
+ * 保存Dubbo 公共组件所需的{@code runnable}。
+ *
  * InternalRunnable
  * There is a risk of memory leak when using {@link InternalThreadLocal} without calling
  * {@link InternalThreadLocal#removeAll()}.
  * This design is learning from {@see io.netty.util.concurrent.FastThreadLocalRunnable} which is in Netty.
  */
 public class InternalRunnable implements Runnable {
+    /** 在 {@link #run} 中通过 {@code run} 访问的 {@code Runnable}。 */
     private final Runnable runnable;
 
+    /**
+     * 构造时保存{@code runnable}。
+     */
     public InternalRunnable(Runnable runnable) {
         this.runnable = runnable;
     }
 
     /**
+     * 相关处理委托给 {@code InternalThreadLocal.removeAll}。
+     *
      * After the task execution is completed, it will call {@link InternalThreadLocal#removeAll()} to clear
      * unnecessary variables in the thread.
      */
@@ -43,6 +51,8 @@ public class InternalRunnable implements Runnable {
     }
 
     /**
+     * 返回路径中使用 {@code runnable instanceof InternalRunnable ? runnable : new InternalRunnable(runnable)} 作为结果。
+     *
      * Wrap ordinary Runnable into {@link InternalThreadLocal}.
      */
     public static Runnable Wrap(Runnable runnable) {

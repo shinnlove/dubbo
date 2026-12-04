@@ -32,18 +32,25 @@ import java.nio.file.Paths;
 import java.util.Properties;
 
 /**
+ * 服务注册与发现中的 {@code ConfigZookeeperInitializer}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.initializer.ZookeeperInitializer} 的约定。
+ *
  * Update the config file of zookeeper.
  */
 public class ConfigZookeeperInitializer extends ZookeeperInitializer {
 
+    /** 记录 ConfigZookeeperInitializer 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ConfigZookeeperInitializer.class);
 
     /**
+     * 更新配置。内部调用 {@link #propertiesToString}。
+     *
      * Update the config file with the given client port and admin server port.
      *
      * @param clientPort      the client port
      * @param adminServerPort the admin server port
      * @throws DubboTestException when an exception occurred
+     * @param context 上下文
      */
     private void updateConfig(ZookeeperContext context, int clientPort, int adminServerPort) throws DubboTestException {
         Path zookeeperConf = Paths.get(
@@ -133,6 +140,8 @@ public class ConfigZookeeperInitializer extends ZookeeperInitializer {
     }
 
     /**
+     * 相关处理委托给 {@code properties.keySet}。
+     *
      * Convert the {@link Properties} instance to {@link String}.
      *
      * @param properties the properties to convert.
@@ -149,6 +158,12 @@ public class ConfigZookeeperInitializer extends ZookeeperInitializer {
         return builder.toString();
     }
 
+    /**
+     * 其中更新配置的步骤交给 {@link #updateConfig}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.initializer.ZookeeperInitializer#doInitialize
+     */
     @Override
     protected void doInitialize(ZookeeperContext context) throws DubboTestException {
         for (int i = 0; i < context.getClientPorts().length; i++) {

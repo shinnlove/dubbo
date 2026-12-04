@@ -27,20 +27,45 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Locally enforces a streaming call deadline and serializes terminal delivery with response messages. */
+/**
+ * Triple 协议调用中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener} 的约定。
+ *
+ * Locally enforces a streaming call deadline and serializes terminal delivery with response messages.
+ */
 public final class DeadlineClientCallListener implements ClientCall.Listener {
+    /** 在 {@link #expire} 中通过 {@code cancelByLocal} 访问的 {@code ClientCall}。 */
     private final ClientCall call;
+
+    /** 委托对象。 */
     private final ClientCall.Listener delegate;
+
+    /** 关闭标志。 */
     private final AtomicBoolean closed = new AtomicBoolean();
+
+    /** 由 {@link #arm} 更新的状态。 */
     private ExecutorService deliveryExecutor;
+
+    /** 定时器。 */
     private DeadlineFuture timer;
 
+    /**
+     * 构造时保存{@code call}、委托对象。
+     *
+     * @param delegate 委托对象
+     */
     public DeadlineClientCallListener(ClientCall call, ClientCall.Listener delegate) {
         this.call = call;
         this.delegate = delegate;
     }
 
-    /** Arm after start() has installed the stream; completion before arming creates no timer. */
+    /**
+     * {@code closed.get()} 成立时直接结束处理。内部调用 {@link #expire}。
+     *
+     * Arm after start() has installed the stream; completion before arming creates no timer.
+     *
+     * @param executor 执行器
+     */
     public synchronized void arm(TimeoutCountDown deadline, ExecutorService executor) {
         if (closed.get()) {
             return;
@@ -59,6 +84,10 @@ public final class DeadlineClientCallListener implements ClientCall.Listener {
         });
     }
 
+    /**
+     * {@code !closed.compareAndSet(false, true)} 成立时直接结束处理。
+     * 相关处理委托给 {@code call.cancelByLocal}。
+     */
     private void expire() {
         if (!closed.compareAndSet(false, true)) {
             return;
@@ -81,11 +110,21 @@ public final class DeadlineClientCallListener implements ClientCall.Listener {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code delegate.streamingResponse()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#streamingResponse
+     */
     @Override
     public boolean streamingResponse() {
         return delegate.streamingResponse();
     }
 
+    /**
+     * 处理启动。相关处理委托给 {@code delegate.onStart}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onStart
+     */
     @Override
     public synchronized void onStart(ClientCall call) {
         if (!closed.get()) {
@@ -93,6 +132,13 @@ public final class DeadlineClientCallListener implements ClientCall.Listener {
         }
     }
 
+    /**
+     * 处理消息。相关处理委托给 {@code delegate.onMessage}。
+     *
+     * @param message 消息
+     * @param length 长度
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onMessage
+     */
     @Override
     public synchronized void onMessage(Object message, int length) {
         if (!closed.get()) {
@@ -100,6 +146,12 @@ public final class DeadlineClientCallListener implements ClientCall.Listener {
         }
     }
 
+    /**
+     * 处理关闭。{@code !closed.compareAndSet(false, true)} 成立时直接结束处理。
+     *
+     * @param status 状态
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onClose
+     */
     @Override
     public void onClose(TriRpcStatus status, Map<String, Object> trailers, boolean triException) {
         if (!closed.compareAndSet(false, true)) {
@@ -113,6 +165,11 @@ public final class DeadlineClientCallListener implements ClientCall.Listener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code delegate.onReady}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onReady
+     */
     @Override
     public synchronized void onReady() {
         if (!closed.get()) {

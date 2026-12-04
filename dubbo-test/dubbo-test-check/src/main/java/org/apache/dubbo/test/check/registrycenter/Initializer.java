@@ -19,11 +19,15 @@ package org.apache.dubbo.test.check.registrycenter;
 import org.apache.dubbo.test.check.exception.DubboTestException;
 
 /**
+ * 服务注册与发现的接口。实现者通过 {@code initialize} 参与处理。
+ *
  * The purpose of this class is to do initialization when we build {@link RegistryCenter}.
  */
 public interface Initializer {
 
     /**
+     * 实现 {@code initialize} 时以上下文为输入。
+     *
      * Initialize the global context.
      * @param context the global context to be initialized.
      * @throws DubboTestException when any exception occurred.

@@ -41,13 +41,22 @@ import static org.apache.dubbo.common.constants.RegistryConstants.REGISTRY_CLUST
 import static org.apache.dubbo.rpc.Constants.LOCAL_PROTOCOL;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code listener} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责RPC 协议适配。
+ *
  * ListenerProtocol
  */
 @Activate(order = 200)
 public class ProtocolListenerWrapper implements Protocol {
 
+    /** 协议。 */
     private final Protocol protocol;
 
+    /**
+     * 构造时保存协议。
+     *
+     * @param protocol 协议
+     */
     public ProtocolListenerWrapper(Protocol protocol) {
         if (protocol == null) {
             throw new IllegalArgumentException("protocol == null");
@@ -55,11 +64,23 @@ public class ProtocolListenerWrapper implements Protocol {
         this.protocol = protocol;
     }
 
+    /**
+     * 读取默认端口。结果取自 {@code protocol.getDefaultPort()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return protocol.getDefaultPort();
     }
 
+    /**
+     * {@code UrlUtils.isRegistry(invoker.getUrl())} 成立时返回 {@code protocol.export(invoker)}。
+     * 通过 {@code exporterListeners} 追加条目。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         if (UrlUtils.isRegistry(invoker.getUrl())) {
@@ -77,6 +98,14 @@ public class ProtocolListenerWrapper implements Protocol {
         return new ListenerExporterWrapper<>(protocol.export(invoker), Collections.unmodifiableList(exporterListeners));
     }
 
+    /**
+     * {@code UrlUtils.isRegistry(url)} 成立时返回 {@code protocol.refer(type, url)}。
+     * 相关处理委托给 {@code UrlUtils.isRegistry}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.Protocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
         if (UrlUtils.isRegistry(url)) {
@@ -94,11 +123,21 @@ public class ProtocolListenerWrapper implements Protocol {
         return invoker;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code protocol.destroy()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#destroy
+     */
     @Override
     public void destroy() {
         protocol.destroy();
     }
 
+    /**
+     * 结果取自 {@code protocol.getServers()}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getServers
+     */
     @Override
     public List<ProtocolServer> getServers() {
         return protocol.getServers();

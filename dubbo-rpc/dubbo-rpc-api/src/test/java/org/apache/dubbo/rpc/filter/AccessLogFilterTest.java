@@ -38,15 +38,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.rpc.filter.AccessLogFilter} 的测试。
+ * 可从 {@code testDefault} 查看测试输入和断言。
+ *
  * AccessLogFilterTest.java
  */
 class AccessLogFilterTest {
 
+    /** 记录 AccessLogFilterTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger("mock.dubbo.access.log");
 
+    /** 测试中创建并持有的 {@code AccessLogFilter} 实例。 */
     AccessLogFilter accessLogFilter = new AccessLogFilter();
 
     // TODO how to assert thread action
+    /**
+     * 核对 {@code log.getServiceName()} 的结果，预期为 {@code "org.apache.dubbo.rpc.support.DemoService"}。
+     */
     @Test
     @SuppressWarnings("unchecked")
     public void testDefault() throws NoSuchFieldException, IllegalAccessException {
@@ -67,6 +75,10 @@ class AccessLogFilterTest {
         assertEquals("org.apache.dubbo.rpc.support.DemoService", log.getServiceName());
     }
 
+    /**
+     * 本用例执行 {@code customAccessLogFilter.invoke}。
+     * 同时涉及 {@code DubboAppender.doStart}。
+     */
     @Test
     void testCustom() {
         DubboAppender.doStart();
@@ -108,6 +120,9 @@ class AccessLogFilterTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Thread.sleep}。
+     */
     private void sleep() {
         try {
             Thread.sleep(600);

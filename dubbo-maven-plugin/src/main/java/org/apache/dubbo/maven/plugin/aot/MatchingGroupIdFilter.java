@@ -20,6 +20,8 @@ import org.apache.maven.artifact.Artifact;
 import org.apache.maven.shared.artifact.filter.collection.AbstractArtifactFeatureFilter;
 
 /**
+ * 预编译元数据中的过滤器。承接 {@code AbstractArtifactFeatureFilter} 的约定。
+ *
  * An {@link org.apache.maven.shared.artifact.filter.collection.ArtifactsFilter
  * ArtifactsFilter} that filters by matching groupId.
  *
@@ -30,6 +32,8 @@ import org.apache.maven.shared.artifact.filter.collection.AbstractArtifactFeatur
 public class MatchingGroupIdFilter extends AbstractArtifactFeatureFilter {
 
 	/**
+	 * 将 {@code "", exclude} 传给父类构造器。
+	 *
 	 * Create a new instance with the CSV groupId values that should be excluded.
 	 * @param exclude the group values to exclude
 	 */
@@ -37,6 +41,9 @@ public class MatchingGroupIdFilter extends AbstractArtifactFeatureFilter {
 		super("", exclude);
 	}
 
+	/**
+	 * 结果取自 {@code artifact.getGroupId()}。
+	 */
 	@Override
 	protected String getArtifactFeature(Artifact artifact) {
 		return artifact.getGroupId();

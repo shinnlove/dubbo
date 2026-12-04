@@ -47,19 +47,32 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_STOP_
 import static org.springframework.util.ObjectUtils.nullSafeEquals;
 
 /**
+ * 订阅当前 Spring 上下文的刷新与关闭事件，将 Spring 生命周期连接到 Dubbo 模块的启动与销毁。
+ *
  * An ApplicationListener to control Dubbo application.
  */
 public class DubboDeployApplicationListener
         implements ApplicationListener<ApplicationContextEvent>, ApplicationContextAware, Ordered {
 
+    /** 记录 DubboDeployApplicationListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboDeployApplicationListener.class);
 
+    /** Spring应用上下文。由 {@link #setApplicationContext} 更新的状态。 */
     private ApplicationContext applicationContext;
 
+    /** 应用作用域模型。由 {@link #setApplicationContext} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 模块作用域模型。由 {@link #setApplicationContext} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 设置Spring应用上下文。相关处理委托给 {@code DubboBeanUtils.getApplicationModel}。
+     *
+     * @param applicationContext Spring应用上下文
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
@@ -130,22 +143,54 @@ public class DubboDeployApplicationListener
         });
     }
 
+    /**
+     * 发布应用事件。
+     * 具体调用 {@code applicationContext.publishEvent(new DubboApplicationStateEvent(applicationModel, state))}。
+     *
+     * @param state 状态
+     */
     private void publishApplicationEvent(DeployState state) {
         applicationContext.publishEvent(new DubboApplicationStateEvent(applicationModel, state));
     }
 
+    /**
+     * 发布应用事件。
+     * 具体调用 {@code applicationContext.publishEvent(new DubboApplicationStateEvent(applicationModel, state, cause))}。
+     *
+     * @param state 状态
+     * @param cause 异常原因
+     */
     private void publishApplicationEvent(DeployState state, Throwable cause) {
         applicationContext.publishEvent(new DubboApplicationStateEvent(applicationModel, state, cause));
     }
 
+    /**
+     * 发布模块事件。
+     * 具体调用 {@code applicationContext.publishEvent(new DubboModuleStateEvent(moduleModel, state))}。
+     *
+     * @param state 状态
+     */
     private void publishModuleEvent(DeployState state) {
         applicationContext.publishEvent(new DubboModuleStateEvent(moduleModel, state));
     }
 
+    /**
+     * 发布模块事件。
+     * 具体调用 {@code applicationContext.publishEvent(new DubboModuleStateEvent(moduleModel, state, cause))}。
+     *
+     * @param state 状态
+     * @param cause 异常原因
+     */
     private void publishModuleEvent(DeployState state, Throwable cause) {
         applicationContext.publishEvent(new DubboModuleStateEvent(moduleModel, state, cause));
     }
 
+    /**
+     * 先核对事件来源，防止同一父子上下文树中其他容器的事件重复触发部署，再区分刷新与关闭。
+     *
+     * @param event 事件
+     * @see org.springframework.context.ApplicationListener#onApplicationEvent
+     */
     @Override
     public void onApplicationEvent(ApplicationContextEvent event) {
         if (nullSafeEquals(applicationContext, event.getSource())) {
@@ -157,12 +202,18 @@ public class DubboDeployApplicationListener
         }
     }
 
+    /**
+     * 在 Spring 单例互斥区内调用模块启动方法。前台启动在离开互斥区后等待 Future，后台启动则允许刷新继续。
+     *
+     * @param event 事件
+     */
     private void onContextRefreshedEvent(ContextRefreshedEvent event) {
         ModuleDeployer deployer = moduleModel.getDeployer();
         Assert.notNull(deployer, "Module deployer is null");
         Object singletonMutex = LockUtils.getSingletonMutex(applicationContext);
         // start module
         Future future = null;
+        // 在容器锁中发起部署，但把可能阻塞的 Future.get 放到锁外。
         synchronized (singletonMutex) {
             future = deployer.start();
         }
@@ -188,6 +239,11 @@ public class DubboDeployApplicationListener
         }
     }
 
+    /**
+     * 读取关闭 Spring 时是否继续运行模块的配置，按需销毁模块，并移除 Spring 上下文绑定。
+     *
+     * @param event 事件
+     */
     private void onContextClosedEvent(ContextClosedEvent event) {
         try {
             Object value = moduleModel.getAttribute(ModelConstants.KEEP_RUNNING_ON_SPRING_CLOSED);
@@ -210,6 +266,11 @@ public class DubboDeployApplicationListener
         DubboSpringInitializer.remove(event.getApplicationContext());
     }
 
+    /**
+     * 读取顺序。
+     *
+     * @return 顺序
+     */
     @Override
     public int getOrder() {
         return LOWEST_PRECEDENCE;

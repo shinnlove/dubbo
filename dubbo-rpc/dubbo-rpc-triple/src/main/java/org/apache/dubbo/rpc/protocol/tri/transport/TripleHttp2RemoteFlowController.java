@@ -23,6 +23,9 @@ import io.netty.handler.codec.http2.StreamByteDistributor;
 import io.netty.handler.codec.http2.WeightedFairQueueByteDistributor;
 
 /**
+ * Triple 协议调用中的 {@code TripleHttp2RemoteFlowController}。
+ * 承接 {@code DefaultHttp2RemoteFlowController} 的约定。
+ *
  * Triple-specific implementation of {@link Http2RemoteFlowController}.
  *
  * <p>This class extends the {@link DefaultHttp2RemoteFlowController} to provide
@@ -40,6 +43,8 @@ import io.netty.handler.codec.http2.WeightedFairQueueByteDistributor;
 public class TripleHttp2RemoteFlowController extends DefaultHttp2RemoteFlowController {
 
     /**
+     * 将 {@code connection, streamByteDistributor} 传给父类构造器。
+     *
      * Constructs a new TripleHttp2RemoteFlowController.
      *
      * @param connection the {@link Http2Connection} to be managed.
@@ -51,6 +56,8 @@ public class TripleHttp2RemoteFlowController extends DefaultHttp2RemoteFlowContr
     }
 
     /**
+     * 相关处理委托给 {@code dist.allocationQuantum}。
+     *
      * Factory method to create a pre-configured flow controller optimized for Triple performance.
      *
      * <p>Configuration details:

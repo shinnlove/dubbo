@@ -18,12 +18,21 @@ package org.apache.dubbo.metadata;
 
 import org.apache.dubbo.common.utils.MD5Utils;
 
+/**
+ * 服务元数据中的解析器。
+ */
 public class RevisionResolver {
 
     public static final String EMPTY_REVISION = "0";
 
+    /** 在 {@link #calRevision} 中通过 {@code getMd5} 访问的 {@code MD5Utils}。 */
     private static MD5Utils md5Utils = new MD5Utils();
 
+    /**
+     * 结果取自 {@code md5Utils.getMd5(metadata)}。
+     *
+     * @param metadata 元数据
+     */
     public static String calRevision(String metadata) {
         return md5Utils.getMd5(metadata);
     }

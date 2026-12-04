@@ -21,15 +21,34 @@ import org.apache.dubbo.remoting.http12.HttpChannel;
 import org.apache.dubbo.remoting.http12.HttpMetadata;
 import org.apache.dubbo.remoting.http12.HttpResponse;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.remoting.http12.message.HttpMessageAdapterFactory}。
+ * 所在模块负责HTTP 消息与传输。
+ */
 @Activate
 public final class DefaultHttpMessageAdapterFactory
         implements HttpMessageAdapterFactory<DefaultHttpRequest, HttpMetadata, Void> {
 
+    /**
+     * 新建并返回 {@code DefaultHttpRequest}。
+     *
+     * @param rawRequest 原始内容请求
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageAdapterFactory#adaptRequest
+     */
     @Override
     public DefaultHttpRequest adaptRequest(HttpMetadata rawRequest, HttpChannel channel) {
         return new DefaultHttpRequest(rawRequest, channel);
     }
 
+    /**
+     * 新建并返回 {@code DefaultHttpResponse}。
+     *
+     * @param request 请求
+     * @param rawRequest 原始内容请求
+     * @param rawResponse 原始内容响应
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageAdapterFactory
+     */
     @Override
     public HttpResponse adaptResponse(DefaultHttpRequest request, HttpMetadata rawRequest, Void rawResponse) {
         return new DefaultHttpResponse();

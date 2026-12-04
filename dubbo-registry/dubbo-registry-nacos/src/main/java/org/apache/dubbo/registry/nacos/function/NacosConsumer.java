@@ -21,6 +21,8 @@ import java.util.function.Function;
 import com.alibaba.nacos.api.exception.NacosException;
 
 /**
+ * Nacos 注册与订阅的接口。调用方可通过 {@code accept} 使用这一契约。
+ *
  * A function interface for action with {@link NacosException}
  *
  * @see Function

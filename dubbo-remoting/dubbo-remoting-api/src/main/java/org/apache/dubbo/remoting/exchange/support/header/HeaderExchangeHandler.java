@@ -44,15 +44,25 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UNSUPPORTED_MESSAGE;
 
 /**
+ * 把 Request、Response 和事件分开处理。
+ * 服务端双向业务请求委托上层 reply 并回写，客户端收到 Response 后按请求 ID 完成相应 Future。
+ *
  * ExchangeReceiver
  */
 public class HeaderExchangeHandler implements ChannelHandlerDelegate {
 
+    /** 记录 HeaderExchangeHandler 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(HeaderExchangeHandler.class);
 
+    /** 处理器。保存 {@link #getHandler} 返回的值。 */
     private final ExchangeHandler handler;
 
+    /**
+     * 构造时保存处理器。
+     *
+     * @param handler 处理器
+     */
     public HeaderExchangeHandler(ExchangeHandler handler) {
         if (handler == null) {
             throw new IllegalArgumentException("handler == null");
@@ -60,12 +70,25 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         this.handler = handler;
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code response.isHeartbeat}。
+     *
+     * @param channel 通道
+     * @param response 响应
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     static void handleResponse(Channel channel, Response response) throws RemotingException {
         if (response != null && !response.isHeartbeat()) {
             DefaultFuture.received(channel, response);
         }
     }
 
+    /**
+     * 相关处理委托给 {@code channel.getRemoteAddress}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     private static boolean isClientSide(Channel channel) {
         InetSocketAddress address = channel.getRemoteAddress();
         URL url = channel.getUrl();
@@ -74,6 +97,13 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
                         .equals(NetUtils.filterLocalHost(address.getAddress().getHostAddress()));
     }
 
+    /**
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     * @param req 请求
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     void handlerEvent(Channel channel, Request req) throws RemotingException {
         if (req.getData() != null && req.getData().equals(READONLY_EVENT)) {
             channel.setAttribute(Constants.CHANNEL_ATTRIBUTE_READONLY_KEY, Boolean.TRUE);
@@ -85,6 +115,14 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 为双向请求建立同 ID 的 Response。解码失败直接应答错误。
+     * 正常请求交给上层 reply，待 CompletionStage 完成后写回结果或错误状态。
+     *
+     * @param channel 通道
+     * @param req 请求
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     void handleRequest(final ExchangeChannel channel, Request req) throws RemotingException {
         Response res = new Response(req.getId(), req.getVersion());
         res.setDiagnosticSpan(req.getDiagnosticSpan());
@@ -108,6 +146,7 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         // find handler by message class.
         Object msg = req.getData();
         try {
+            // reply 可能返回尚未完成的业务结果，交换层把回包安排在完成回调里。
             CompletionStage<Object> future = handler.reply(channel, msg);
             future.whenComplete((appResult, t) -> {
                 try {
@@ -135,6 +174,13 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.ChannelHandler#connected
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {
         ExchangeChannel exchangeChannel = HeaderExchangeChannel.getOrAddChannel(channel);
@@ -144,6 +190,13 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
                 ConfigurationUtils.getServerShutdownTimeout(channel.getUrl().getOrDefaultApplicationModel()));
     }
 
+    /**
+     * 相关处理委托给 {@code DefaultFuture.closeChannel}。
+     *
+     * @param channel 通道
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.ChannelHandler#disconnected
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         ExchangeChannel exchangeChannel = HeaderExchangeChannel.getOrAddChannel(channel);
@@ -160,6 +213,14 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code HeaderExchangeChannel.removeChannelIfDisconnected}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.ChannelHandler#sent
+     */
     @Override
     public void sent(Channel channel, Object message) throws RemotingException {
         Throwable exception = null;
@@ -194,6 +255,14 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 从底层 Channel 取得 ExchangeChannel，按消息类型区分控制事件、双向请求、单向通知和应答。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.ChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         final ExchangeChannel exchangeChannel = HeaderExchangeChannel.getOrAddChannel(channel);
@@ -227,6 +296,14 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code res.setStatus}。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.ChannelHandler#caught
+     */
     @Override
     public void caught(Channel channel, Throwable exception) throws RemotingException {
         if (exception instanceof ExecutionException) {
@@ -251,6 +328,13 @@ public class HeaderExchangeHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 读取处理器。
+     * {@code handler instanceof ChannelHandlerDelegate} 成立时返回 {@code ((ChannelHandlerDelegate) handler).getHandler()}。
+     *
+     * @return 处理器
+     * @see org.apache.dubbo.remoting.transport.ChannelHandlerDelegate#getHandler
+     */
     @Override
     public ChannelHandler getHandler() {
         if (handler instanceof ChannelHandlerDelegate) {

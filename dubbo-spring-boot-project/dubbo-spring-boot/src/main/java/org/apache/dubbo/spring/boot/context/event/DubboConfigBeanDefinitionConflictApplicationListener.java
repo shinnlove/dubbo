@@ -41,6 +41,8 @@ import static org.springframework.beans.factory.BeanFactoryUtils.beanNamesForTyp
 import static org.springframework.context.ConfigurableApplicationContext.ENVIRONMENT_BEAN_NAME;
 
 /**
+ * Spring Boot 集成中的监听器。承接 {@code ApplicationListener} 的约定。
+ *
  * The {@link ApplicationListener} class for Dubbo Config {@link BeanDefinition Bean Definition} to resolve conflict
  *
  * @see BeanDefinition
@@ -50,8 +52,14 @@ import static org.springframework.context.ConfigurableApplicationContext.ENVIRON
 public class DubboConfigBeanDefinitionConflictApplicationListener
         implements ApplicationListener<ContextRefreshedEvent>, Ordered {
 
+    /** 记录 DubboConfigBeanDefinitionConflictApplicationListener 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /**
+     * 处理应用事件。其中读取Spring的Bean定义注册表的步骤交给 {@link #getBeanDefinitionRegistry}。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(ContextRefreshedEvent event) {
         ApplicationContext applicationContext = event.getApplicationContext();
@@ -59,6 +67,13 @@ public class DubboConfigBeanDefinitionConflictApplicationListener
         resolveUniqueApplicationConfigBean(registry, applicationContext);
     }
 
+    /**
+     * 读取Spring的Bean定义注册表。
+     * {@code beanFactory instanceof BeanDefinitionRegistry} 成立时返回 {@code (BeanDefinitionRegistry) beanFactory}。
+     *
+     * @param applicationContext Spring应用上下文
+     * @return Spring的Bean定义注册表
+     */
     private BeanDefinitionRegistry getBeanDefinitionRegistry(ApplicationContext applicationContext) {
         AutowireCapableBeanFactory beanFactory = applicationContext.getAutowireCapableBeanFactory();
         if (beanFactory instanceof BeanDefinitionRegistry) {
@@ -69,6 +84,8 @@ public class DubboConfigBeanDefinitionConflictApplicationListener
     }
 
     /**
+     * 解析唯一应用配置Bean对象。{@code beansNames.length < 2} 成立时直接结束处理。
+     *
      * Resolve the unique {@link ApplicationConfig} Bean
      *
      * @param registry    {@link BeanDefinitionRegistry} instance
@@ -100,6 +117,13 @@ public class DubboConfigBeanDefinitionConflictApplicationListener
         }
     }
 
+    /**
+     * 相关处理委托给 {@code BeanFactoryUtils.isGeneratedBeanName}。
+     *
+     * @param environment 配置环境
+     * @param beanName Bean名称
+     * @return 条件是否成立
+     */
     private boolean isConfiguredApplicationConfigBeanName(Environment environment, String beanName) {
         boolean removed = BeanFactoryUtils.isGeneratedBeanName(beanName)
                 // Dubbo ApplicationConfig id as bean name
@@ -113,6 +137,11 @@ public class DubboConfigBeanDefinitionConflictApplicationListener
         return removed;
     }
 
+    /**
+     * 读取顺序。
+     *
+     * @return 顺序
+     */
     @Override
     public int getOrder() {
         return LOWEST_PRECEDENCE;

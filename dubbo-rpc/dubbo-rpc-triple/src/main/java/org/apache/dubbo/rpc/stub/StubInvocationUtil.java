@@ -23,12 +23,29 @@ import org.apache.dubbo.rpc.TriRpcStatus;
 import org.apache.dubbo.rpc.model.MethodDescriptor;
 import org.apache.dubbo.rpc.proxy.InvocationUtil;
 
+/**
+ * RPC 调用中的 {@code StubInvocationUtil}。可从 {@code unaryCall} 查看具体处理。
+ */
 public class StubInvocationUtil {
 
+    /**
+     * 内部调用 {@link #call}。
+     *
+     * @param invoker 调用器
+     * @param methodDescriptor 方法描述符
+     * @param request 请求
+     */
     public static <T, R> R unaryCall(Invoker<?> invoker, MethodDescriptor methodDescriptor, T request) {
         return (R) call(invoker, methodDescriptor, new Object[] {request});
     }
 
+    /**
+     * 相关处理委托给 {@code responseObserver.onNext}。
+     *
+     * @param invoker 调用器
+     * @param method 方法
+     * @param request 请求
+     */
     public static <T, R> void unaryCall(
             Invoker<?> invoker, MethodDescriptor method, T request, StreamObserver<R> responseObserver) {
         try {
@@ -40,16 +57,36 @@ public class StubInvocationUtil {
         responseObserver.onCompleted();
     }
 
+    /**
+     * 内部调用 {@link #call}。
+     *
+     * @param invoker 调用器
+     * @param method 方法
+     */
     public static <T, R> StreamObserver<T> biOrClientStreamCall(
             Invoker<?> invoker, MethodDescriptor method, StreamObserver<R> responseObserver) {
         return (StreamObserver<T>) call(invoker, method, new Object[] {responseObserver});
     }
 
+    /**
+     * 内部调用 {@link #call}。
+     *
+     * @param invoker 调用器
+     * @param method 方法
+     * @param request 请求
+     */
     public static <T, R> void serverStreamCall(
             Invoker<?> invoker, MethodDescriptor method, T request, StreamObserver<R> responseObserver) {
         call(invoker, method, new Object[] {request, responseObserver});
     }
 
+    /**
+     * 相关处理委托给 {@code rpcInvocation.setReturnType}。
+     *
+     * @param invoker 调用器
+     * @param methodDescriptor 方法描述符
+     * @param arguments 实参数组
+     */
     private static Object call(Invoker<?> invoker, MethodDescriptor methodDescriptor, Object[] arguments) {
         RpcInvocation rpcInvocation = new RpcInvocation(
                 invoker.getUrl().getServiceModel(),

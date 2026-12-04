@@ -19,11 +19,27 @@ package com.alibaba.dubbo.registry;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.registry.Registry;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.registry.RegistryFactory}。
+ */
 @Deprecated
 public interface RegistryFactory extends org.apache.dubbo.registry.RegistryFactory {
 
+    /**
+     * 读取注册中心。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心
+     */
     com.alibaba.dubbo.registry.Registry getRegistry(com.alibaba.dubbo.common.URL url);
 
+    /**
+     * 读取注册中心。
+     * 结果取自 {@code this.getRegistry(new com.alibaba.dubbo.common.DelegateURL(url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.RegistryFactory#getRegistry
+     */
     @Override
     default Registry getRegistry(URL url) {
         return this.getRegistry(new com.alibaba.dubbo.common.DelegateURL(url));

@@ -34,8 +34,16 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.AbstractCodec} 的测试。
+ * 可从 {@code testCheckPayloadDefault8M} 查看测试输入和断言。
+ */
 class AbstractCodecTest {
 
+    /**
+     * 本用例执行 {@code VerificationModeFactory.atLeastOnce}。
+     * 同时涉及 {@code channel.getUrl}。
+     */
     @Test
     void testCheckPayloadDefault8M() throws Exception {
         Channel channel = mock(Channel.class);
@@ -56,6 +64,10 @@ class AbstractCodecTest {
         verify(channel, VerificationModeFactory.atLeastOnce()).getUrl();
     }
 
+    /**
+     * 本用例执行 {@code VerificationModeFactory.atLeastOnce}。
+     * 同时涉及 {@code channel.getUrl}。
+     */
     @Test
     void testCheckProviderPayload() throws Exception {
         Channel channel = mock(Channel.class);
@@ -84,6 +96,10 @@ class AbstractCodecTest {
         verify(channel, VerificationModeFactory.atLeastOnce()).getUrl();
     }
 
+    /**
+     * 本用例执行 {@code VerificationModeFactory.atLeastOnce}。
+     * 同时涉及 {@code channel.getUrl}。
+     */
     @Test
     void tesCheckPayloadMinusPayloadNoLimit() throws Exception {
         Channel channel = mock(Channel.class);
@@ -94,6 +110,9 @@ class AbstractCodecTest {
         verify(channel, VerificationModeFactory.atLeastOnce()).getUrl();
     }
 
+    /**
+     * 本用例执行 {@code codec.isServerSide}。同时涉及 {@code channel.getRemoteAddress}。
+     */
     @Test
     void testIsClientSide() {
         AbstractCodec codec = getAbstractCodec();
@@ -110,6 +129,11 @@ class AbstractCodecTest {
         assertThat(codec.isServerSide(channel), is(true));
     }
 
+    /**
+     * 读取抽象编解码器。
+     *
+     * @return 抽象编解码器
+     */
     private AbstractCodec getAbstractCodec() {
         AbstractCodec codec = new AbstractCodec() {
             @Override

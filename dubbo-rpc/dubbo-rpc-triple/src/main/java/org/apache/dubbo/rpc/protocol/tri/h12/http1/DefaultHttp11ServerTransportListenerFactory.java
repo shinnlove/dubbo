@@ -22,11 +22,23 @@ import org.apache.dubbo.remoting.http12.h1.Http1ServerTransportListener;
 import org.apache.dubbo.remoting.http12.h1.Http1ServerTransportListenerFactory;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * Triple 协议调用中的工厂。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h1.Http1ServerTransportListenerFactory} 的约定。
+ */
 public class DefaultHttp11ServerTransportListenerFactory implements Http1ServerTransportListenerFactory {
 
     public static final Http1ServerTransportListenerFactory INSTANCE =
             new DefaultHttp11ServerTransportListenerFactory();
 
+    /**
+     * 新建并返回 {@code DefaultHttp11ServerTransportListener}。
+     *
+     * @param httpChannel HTTP通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.remoting.http12.h1.Http1ServerTransportListenerFactory#newInstance
+     */
     @Override
     public Http1ServerTransportListener newInstance(HttpChannel httpChannel, URL url, FrameworkModel frameworkModel) {
         return new DefaultHttp11ServerTransportListener(httpChannel, url, frameworkModel);

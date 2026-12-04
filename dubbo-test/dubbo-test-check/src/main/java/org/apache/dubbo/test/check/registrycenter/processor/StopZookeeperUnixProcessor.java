@@ -29,10 +29,14 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.processor.ZookeeperUnixProcessor} 的约定。
+ *
  * Create {@link Process} to stop zookeeper on Unix OS.
  */
 public class StopZookeeperUnixProcessor extends ZookeeperUnixProcessor {
 
+    /** 记录 StopZookeeperUnixProcessor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(StopZookeeperUnixProcessor.class);
 
     /**
@@ -40,6 +44,13 @@ public class StopZookeeperUnixProcessor extends ZookeeperUnixProcessor {
      */
     private static final Pattern PATTERN_STOPPED = Pattern.compile(".*STOPPED.*");
 
+    /**
+     * 通过 {@code commands} 追加条目。
+     *
+     * @param context 上下文
+     * @param clientPort 客户端端口
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperUnixProcessor#doProcess
+     */
     @Override
     protected Process doProcess(ZookeeperContext context, int clientPort) throws DubboTestException {
         logger.info(String.format("The zookeeper-%d is stopping...", clientPort));
@@ -65,6 +76,11 @@ public class StopZookeeperUnixProcessor extends ZookeeperUnixProcessor {
         }
     }
 
+    /**
+     * 读取模式已停止。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperUnixProcessor#getPattern
+     */
     @Override
     protected Pattern getPattern() {
         return PATTERN_STOPPED;

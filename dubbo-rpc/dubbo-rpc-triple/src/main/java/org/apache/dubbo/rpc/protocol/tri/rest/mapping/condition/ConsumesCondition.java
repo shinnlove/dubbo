@@ -26,16 +26,29 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * REST 请求到处理方法的映射中的 {@code ConsumesCondition}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition} 的约定。
+ */
 public final class ConsumesCondition implements Condition<ConsumesCondition, HttpRequest> {
 
     public static final MediaTypeExpression DEFAULT = MediaTypeExpression.parse("application/octet-stream");
 
+    /** 由 构造函数 添加元素的{@code List<MediaTypeExpression>}。 */
     private final List<MediaTypeExpression> expressions;
 
+    /**
+     * 沿用本类的构造流程，以 {@code consumes, null} 作为委托参数。
+     */
     public ConsumesCondition(String... consumes) {
         this(consumes, null);
     }
 
+    /**
+     * 使用{@code consumes}、首部集合 创建 {@code ConsumesCondition}。
+     *
+     * @param headers 首部集合
+     */
     public ConsumesCondition(String[] consumes, String[] headers) {
         Set<MediaTypeExpression> expressions = null;
         if (headers != null) {
@@ -73,15 +86,30 @@ public final class ConsumesCondition implements Condition<ConsumesCondition, Htt
         }
     }
 
+    /**
+     * 构造时保存{@code expressions}。
+     */
     private ConsumesCondition(List<MediaTypeExpression> expressions) {
         this.expressions = expressions;
     }
 
+    /**
+     * 返回路径中使用 {@code other.expressions.isEmpty() ? this : other} 作为结果。
+     *
+     * @param other 比较对象
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#combine
+     */
     @Override
     public ConsumesCondition combine(ConsumesCondition other) {
         return other.expressions.isEmpty() ? this : other;
     }
 
+    /**
+     * {@code expressions.isEmpty()} 成立时返回 {@code null}。通过 {@code result} 追加条目。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#match
+     */
     @Override
     public ConsumesCondition match(HttpRequest request) {
         if (expressions.isEmpty()) {
@@ -103,6 +131,14 @@ public final class ConsumesCondition implements Condition<ConsumesCondition, Htt
         return result == null ? null : new ConsumesCondition(result);
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。
+     * {@code expressions.isEmpty()} 成立时返回 {@code other.expressions.isEmpty() ? 0 : 1}。
+     *
+     * @param other 比较对象
+     * @param request 请求
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#compareTo
+     */
     @Override
     public int compareTo(ConsumesCondition other, HttpRequest request) {
         if (expressions.isEmpty()) {
@@ -114,15 +150,27 @@ public final class ConsumesCondition implements Condition<ConsumesCondition, Htt
         return expressions.get(0).compareTo(other.expressions.get(0));
     }
 
+    /**
+     * 结果取自 {@code MediaTypeExpression.toMediaTypes(expressions)}。
+     */
     public List<MediaType> getMediaTypes() {
         return MediaTypeExpression.toMediaTypes(expressions);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code expressions.hashCode()}。
+     */
     @Override
     public int hashCode() {
         return expressions.hashCode();
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -134,6 +182,9 @@ public final class ConsumesCondition implements Condition<ConsumesCondition, Htt
         return expressions.equals(((ConsumesCondition) obj).expressions);
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "ConsumesCondition{mediaTypes=" + expressions + '}';

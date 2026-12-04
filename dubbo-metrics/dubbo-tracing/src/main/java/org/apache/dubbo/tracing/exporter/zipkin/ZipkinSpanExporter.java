@@ -24,10 +24,18 @@ import zipkin2.reporter.BytesEncoder;
 import zipkin2.reporter.SpanBytesEncoder;
 
 /**
+ * 分布式追踪中的 {@code ZipkinSpanExporter}。可从 {@code getSpanExporter} 查看具体处理。
+ *
  * Zipkin span exporter for OTel.
  */
 public class ZipkinSpanExporter {
 
+    /**
+     * 读取跨度导出句柄。其中读取跨度字节数据编码器的步骤交给 {@link #getSpanBytesEncoder}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 跨度导出句柄
+     */
     public static io.opentelemetry.sdk.trace.export.SpanExporter getSpanExporter(
             ApplicationModel applicationModel, ExporterConfig.ZipkinConfig zipkinConfig) {
         BytesEncoder<Span> spanBytesEncoder = getSpanBytesEncoder(applicationModel);
@@ -38,6 +46,12 @@ public class ZipkinSpanExporter {
                 .build();
     }
 
+    /**
+     * 读取跨度字节数据编码器。相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 跨度字节数据编码器
+     */
     private static BytesEncoder<Span> getSpanBytesEncoder(ApplicationModel applicationModel) {
         BytesEncoder<zipkin2.Span> encoder = applicationModel.getBeanFactory().getBean(BytesEncoder.class);
         return encoder == null ? SpanBytesEncoder.JSON_V2 : encoder;

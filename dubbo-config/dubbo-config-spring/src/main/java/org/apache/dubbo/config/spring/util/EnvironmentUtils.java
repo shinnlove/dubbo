@@ -31,6 +31,9 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.util.ObjectUtils;
 
 /**
+ * Spring 容器中的服务配置中的 {@code EnvironmentUtils}。
+ * 可从 {@code extractProperties} 查看具体处理。
+ *
  * The utilities class for {@link Environment}
  *
  * @see Environment
@@ -44,11 +47,16 @@ public abstract class EnvironmentUtils {
     public static final String PROPERTY_NAME_SEPARATOR = ".";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo"}。
+     *
      * The prefix of property name of Dubbo
      */
     public static final String DUBBO_PREFIX = "dubbo";
 
     /**
+     * 提取属性集合。
+     * 结果取自 {@code Collections.unmodifiableMap(doExtraProperties(environment))}。
+     *
      * Extras The properties from {@link ConfigurableEnvironment}
      *
      * @param environment {@link ConfigurableEnvironment}
@@ -58,6 +66,11 @@ public abstract class EnvironmentUtils {
         return Collections.unmodifiableMap(doExtraProperties(environment));
     }
 
+    /**
+     * 内部调用 {@link #doGetPropertySources}。
+     *
+     * @param environment 配置环境
+     */
     private static Map<String, Object> doExtraProperties(ConfigurableEnvironment environment) {
 
         Map<String, Object> properties = new LinkedHashMap<>(); // orderly
@@ -88,6 +101,11 @@ public abstract class EnvironmentUtils {
         return properties;
     }
 
+    /**
+     * 内部调用 {@link #extract}。
+     *
+     * @param environment 配置环境
+     */
     private static Map<String, PropertySource<?>> doGetPropertySources(ConfigurableEnvironment environment) {
         Map<String, PropertySource<?>> map = new LinkedHashMap<>();
         MutablePropertySources sources = environment.getPropertySources();
@@ -97,6 +115,13 @@ public abstract class EnvironmentUtils {
         return map;
     }
 
+    /**
+     * 通过 {@code map} 记录键值映射。
+     *
+     * @param root 根节点
+     * @param map 映射表
+     * @param source 来源
+     */
     private static void extract(String root, Map<String, PropertySource<?>> map, PropertySource<?> source) {
         if (source instanceof CompositePropertySource) {
             for (PropertySource<?> nest : ((CompositePropertySource) source).getPropertySources()) {
@@ -108,6 +133,8 @@ public abstract class EnvironmentUtils {
     }
 
     /**
+     * 筛选Dubbo属性集合。其中提取属性集合的步骤交给 {@link #extractProperties}。
+     *
      * Filters Dubbo Properties from {@link ConfigurableEnvironment}
      *
      * @param environment {@link ConfigurableEnvironment}

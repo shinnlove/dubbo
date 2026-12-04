@@ -32,6 +32,9 @@ import static javax.lang.model.util.ElementFilter.typesIn;
 import static org.apache.dubbo.metadata.annotation.processing.builder.ServiceDefinitionBuilder.build;
 
 /**
+ * 服务元数据中的处理器。
+ * 承接 {@link org.apache.dubbo.metadata.annotation.processing.AbstractServiceAnnotationProcessor} 的约定。
+ *
  * The {@link Processor} class to generate the metadata of {@link ServiceDefinition} whose classes are annotated by Dubbo's @Service
  *
  * @see Processor
@@ -39,8 +42,15 @@ import static org.apache.dubbo.metadata.annotation.processing.builder.ServiceDef
  */
 public class ServiceDefinitionMetadataAnnotationProcessor extends AbstractServiceAnnotationProcessor {
 
+    /** 由 {@code process} 添加元素的列表服务定义。 */
     private List<ServiceDefinition> serviceDefinitions = new LinkedList<>();
 
+    /**
+     * 相关处理委托给 {@code writer.write}。
+     *
+     * @param annotations 注解集合
+     * @return 条件是否成立
+     */
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
 
@@ -54,6 +64,13 @@ public class ServiceDefinitionMetadataAnnotationProcessor extends AbstractServic
         return false;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code serviceDefinitions.add(build(processingEnv, serviceType))}。
+     *
+     * @param serviceType 服务接口类型
+     * @param annotations 注解集合
+     */
     private void process(
             ProcessingEnvironment processingEnv, TypeElement serviceType, Set<? extends TypeElement> annotations) {
         serviceDefinitions.add(build(processingEnv, serviceType));

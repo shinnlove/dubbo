@@ -28,17 +28,33 @@ import java.util.Map;
 import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.isArrayType;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code array-type} 登记到 {@link org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ *
  * {@link TypeBuilder} for Java {@link Array}
  *
  * @since 2.7.6
  */
 public class ArrayTypeDefinitionBuilder implements TypeBuilder<ArrayType> {
 
+    /**
+     * 检查当前状态。判定条件为 {@code isArrayType(type)}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#accept
+     */
     @Override
     public boolean accept(ProcessingEnvironment processingEnv, TypeMirror type) {
         return isArrayType(type);
     }
 
+    /**
+     * 相关处理委托给 {@code type.getComponentType}。
+     *
+     * @param type 类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(
             ProcessingEnvironment processingEnv, ArrayType type, Map<String, TypeDefinition> typeCache) {
@@ -49,6 +65,11 @@ public class ArrayTypeDefinitionBuilder implements TypeBuilder<ArrayType> {
         return typeDefinition;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MIN_PRIORITY - 4;

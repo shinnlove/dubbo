@@ -39,7 +39,13 @@ import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEM
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@code NettyTransporter} 的测试。可从 {@code shouldAbleToBindNetty4} 查看测试输入和断言。
+ */
 class NettyTransporterTest {
+    /**
+     * 验证{@code NetUtils.getAvailablePort(port)} 与 {@code port} 取值不同。
+     */
     @Test
     void shouldAbleToBindNetty4() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -63,6 +69,9 @@ class NettyTransporterTest {
         Assertions.assertNotEquals(port, NetUtils.getAvailablePort(port));
     }
 
+    /**
+     * 本用例执行 {@code lock.await}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void shouldConnectToNetty4Server() throws Exception {
         final CountDownLatch lock = new CountDownLatch(1);

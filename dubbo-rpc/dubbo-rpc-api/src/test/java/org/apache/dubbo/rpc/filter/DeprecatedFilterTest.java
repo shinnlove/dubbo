@@ -29,12 +29,19 @@ import static org.apache.dubbo.rpc.Constants.DEPRECATED_KEY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.rpc.filter.DeprecatedFilter} 的测试。
+ * 可从 {@code testDeprecatedFilter} 查看测试输入和断言。
+ *
  * DeprecatedFilterTest.java
  */
 class DeprecatedFilterTest {
 
+    /** 测试中创建并持有的 {@code Filter} 实例。 */
     Filter deprecatedFilter = new DeprecatedFilter();
 
+    /**
+     * 本用例执行 {@code LogUtil.start}。
+     */
     @Test
     void testDeprecatedFilter() {
         URL url = URL.valueOf("test://test:11/test?group=dubbo&version=1.1&echo." + DEPRECATED_KEY + "=true");

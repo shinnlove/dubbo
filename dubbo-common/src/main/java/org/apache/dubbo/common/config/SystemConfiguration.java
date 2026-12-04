@@ -19,15 +19,29 @@ package org.apache.dubbo.common.config;
 import java.util.Map;
 
 /**
+ * Dubbo 配置中的 {@code SystemConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.Configuration} 的约定。
+ *
  * Configuration from system properties
  */
 public class SystemConfiguration implements Configuration {
 
+    /**
+     * 读取内部属性。结果取自 {@code System.getProperty(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.Configuration#getInternalProperty
+     */
     @Override
     public Object getInternalProperty(String key) {
         return System.getProperty(key);
     }
 
+    /**
+     * 读取属性集合。
+     *
+     * @return 属性集合
+     */
     public Map<String, String> getProperties() {
         return (Map) System.getProperties();
     }

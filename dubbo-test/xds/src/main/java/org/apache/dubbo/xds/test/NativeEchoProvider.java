@@ -37,17 +37,37 @@ import com.alibaba.fastjson2.JSON;
 
 import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 
-/** Bounded, secured business fixture for native deadline/retry/fault acceptance. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeEchoProvider}。
+ * 承接 {@link org.apache.dubbo.xds.test.NativeEcho} 的约定。
+ *
+ * Bounded, secured business fixture for native deadline/retry/fault acceptance.
+ */
 final class NativeEchoProvider implements NativeEcho {
     private final String identity;
+
+    /** 在 {@link #asyncEcho} 中通过 {@code unary} 访问的 {@code NativeInFlightProbe}。 */
     private final NativeInFlightProbe held;
+
+    /** {@code counters}的索引，映射类型为 {@code Map<String, Counters>}。 */
     private final Map<String, Counters> counters = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存{@code identity}。
+     *
+     * @param runtime 运行时
+     */
     NativeEchoProvider(String identity, Path runtime) {
         this.identity = identity;
         this.held = new NativeInFlightProbe(runtime, identity);
     }
 
+    /**
+     * {@code message.startsWith("stats:")} 成立时返回 {@code stats(token(message.substring(6)))}。
+     * 内部调用 {@link #stats}。
+     *
+     * @param message 消息
+     */
     public String echo(String message) {
         if (message.startsWith("stats:")) return stats(token(message.substring(6)));
         if (message.startsWith("reset:")) {
@@ -64,6 +84,13 @@ final class NativeEchoProvider implements NativeEcho {
         return probe == null ? ordinary(message) : respond(message, probe);
     }
 
+    /**
+     * {@code message.startsWith("hold:")} 成立时返回 {@code held.unary(message)}。
+     * 内部调用 {@link #echo}。
+     *
+     * @param message 消息
+     * @return 表示后续完成结果的 Future
+     */
     public CompletableFuture<String> asyncEcho(String message) {
         if (message.startsWith("hold:")) return held.unary(message);
         if (!message.startsWith("probe:")) return CompletableFuture.completedFuture(echo(message));
@@ -71,6 +98,11 @@ final class NativeEchoProvider implements NativeEcho {
         return CompletableFuture.supplyAsync(() -> respond(message, probe));
     }
 
+    /**
+     * 内部调用 {@link #record}。
+     *
+     * @param message 消息
+     */
     public void watch(String message, StreamObserver<String> observer) {
         if (message.startsWith("hold:")) {
             held.stream(message, observer);
@@ -91,11 +123,22 @@ final class NativeEchoProvider implements NativeEcho {
         else CompletableFuture.runAsync(response);
     }
 
+    /**
+     * 相关处理委托给 {@code message.startsWith}。
+     *
+     * @param message 消息
+     */
     private String ordinary(String message) {
         if (message.startsWith("unavailable:")) throw TriRpcStatus.UNAVAILABLE.asException();
         return identity + ":" + message;
     }
 
+    /**
+     * {@code !message.startsWith("probe:")} 成立时返回 {@code null}。
+     * 内部调用 {@link #token}。
+     *
+     * @param message 消息
+     */
     private Probe record(String message) {
         if (!message.startsWith("probe:")) return null;
         String[] fields = message.split(":", -1);
@@ -137,6 +180,11 @@ final class NativeEchoProvider implements NativeEcho {
         return probe;
     }
 
+    /**
+     * 相关处理委托给 {@code probe.finished.set}。
+     *
+     * @param message 消息
+     */
     private String respond(String message, Probe probe) {
         try {
             Thread.sleep(probe.delay);
@@ -151,6 +199,11 @@ final class NativeEchoProvider implements NativeEcho {
         }
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param key 键
+     */
     private String stats(String key) {
         Counters state = counters.get(key);
         Map<String, Object> result = new LinkedHashMap<>();
@@ -163,29 +216,54 @@ final class NativeEchoProvider implements NativeEcho {
         return identity + ":" + JSON.toJSONString(result);
     }
 
+    /**
+     * 相关处理委托给 {@code value.matches}。
+     *
+     * @param value 值
+     */
     private static String token(String value) {
         if (!value.matches("[A-Za-z0-9_-]{1,64}"))
             throw TriRpcStatus.fromCode(Code.INVALID_ARGUMENT).asException();
         return value;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code attempts}、活跃状态、{@code cancelled}。
+     */
     private static final class Counters {
         final AtomicInteger attempts = new AtomicInteger();
+
+        /** 活跃状态。 */
         final AtomicInteger active = new AtomicInteger();
         final AtomicInteger cancelled = new AtomicInteger();
         final AtomicInteger cancelledWhileRunning = new AtomicInteger();
         final List<Long> timeouts = new CopyOnWriteArrayList<>();
+
+        /** 上一个。 */
         final List<String> previous = new CopyOnWriteArrayList<>();
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code counters}、上下文、{@code attempt}。
+     */
     private static final class Probe {
         final Counters counters;
+
+        /** 上下文。 */
         final CancellationContext context;
         final int attempt;
+
+        /** 延迟。 */
         final int delay;
         final int failures;
         final AtomicBoolean finished = new AtomicBoolean();
 
+        /**
+         * 构造时保存{@code counters}、上下文、{@code attempt}。
+         *
+         * @param context 上下文
+         * @param delay 延迟
+         */
         Probe(Counters counters, CancellationContext context, int attempt, int delay, int failures) {
             this.counters = counters;
             this.context = context;

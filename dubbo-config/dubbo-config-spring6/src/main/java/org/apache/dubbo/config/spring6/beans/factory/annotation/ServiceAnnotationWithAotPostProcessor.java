@@ -36,6 +36,9 @@ import org.springframework.beans.factory.support.RegisteredBean;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 
 /**
+ * Spring 容器中的服务配置中的处理器。
+ * 承接 {@link org.apache.dubbo.config.spring.beans.factory.annotation.ServiceAnnotationPostProcessor} 的约定。
+ *
  * The purpose of implementing {@link BeanRegistrationAotProcessor} is to
  * supplement for {@link ServiceAnnotationPostProcessor} ability of AOT.
  *
@@ -46,16 +49,32 @@ import org.springframework.beans.factory.support.RootBeanDefinition;
 public class ServiceAnnotationWithAotPostProcessor extends ServiceAnnotationPostProcessor
         implements BeanRegistrationAotProcessor {
 
+    /** 记录 ServiceAnnotationWithAotPostProcessor 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /**
+     * 将 {@code packagesToScan} 传给父类构造器。
+     *
+     * @param packagesToScan 待扫描的包名集合
+     */
     public ServiceAnnotationWithAotPostProcessor(String... packagesToScan) {
         super(packagesToScan);
     }
 
+    /**
+     * 将 {@code packagesToScan} 传给父类构造器。
+     *
+     * @param packagesToScan 待扫描的包名集合
+     */
     public ServiceAnnotationWithAotPostProcessor(Collection<?> packagesToScan) {
         super(packagesToScan);
     }
 
+    /**
+     * 相关处理委托给 {@code registeredBean.getBeanClass}。
+     *
+     * @param registeredBean 已注册Bean对象
+     */
     @Override
     public BeanRegistrationAotContribution processAheadOfTime(RegisteredBean registeredBean) {
         Class<?> beanClass = registeredBean.getBeanClass();
@@ -75,14 +94,24 @@ public class ServiceAnnotationWithAotPostProcessor extends ServiceAnnotationPost
         return null;
     }
 
+    /**
+     * Spring 容器中的服务配置中的 {@code DubboServiceBeanRegistrationAotContribution}。
+     * 承接 {@code BeanRegistrationAotContribution} 的约定。
+     */
     private static class DubboServiceBeanRegistrationAotContribution implements BeanRegistrationAotContribution {
 
         private final Class<?> cl;
 
+        /**
+         * 构造时保存{@code cl}。
+         */
         public DubboServiceBeanRegistrationAotContribution(Class<?> cl) {
             this.cl = cl;
         }
 
+        /**
+         * 相关处理委托给 {@code AotUtils.registerSerializationForService}。
+         */
         @Override
         public void applyTo(GenerationContext generationContext, BeanRegistrationCode beanRegistrationCode) {
             generationContext

@@ -16,12 +16,20 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.support;
 
+/**
+ * 测试使用的 {@code IGreeter2Impl}，以 {@link org.apache.dubbo.rpc.protocol.tri.support.IGreeter2} 作为协作契约。
+ */
 public class IGreeter2Impl implements IGreeter2 {
     @Override
     public String echo(String request) throws IGreeterException {
         throw new IGreeterException("I am self define exception");
     }
 
+    /**
+     * 新建并返回 {@code IGreeterException}。
+     *
+     * @param request 请求
+     */
     @Override
     public Exception echoException(String request) {
         return new IGreeterException("I am self define exception");

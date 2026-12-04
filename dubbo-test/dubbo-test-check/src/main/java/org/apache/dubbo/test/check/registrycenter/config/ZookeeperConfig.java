@@ -19,36 +19,51 @@ package org.apache.dubbo.test.check.registrycenter.config;
 import org.apache.dubbo.test.check.registrycenter.Config;
 
 /**
+ * 服务注册与发现中的 {@code ZookeeperConfig}。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.Config} 的约定。
+ *
  * The zookeeper config in registry center.
  */
 public class ZookeeperConfig implements Config {
 
     /**
+     * 参数键，取值为 {@code "zookeeper.port"}。
+     *
      * The system properties config key with zookeeper port.
      */
     private static final String ZOOKEEPER_PORT_KEY = "zookeeper.port";
 
     /**
+     * 参数键，取值为 {@code "zookeeper.port.1"}。
+     *
      * The system properties config key with first zookeeper port.
      */
     private static final String ZOOKEEPER_PORT_1_KEY = "zookeeper.port.1";
 
     /**
+     * 参数键，取值为 {@code "zookeeper.port.2"}。
+     *
      * The system properties config key with second zookeeper port.
      */
     private static final String ZOOKEEPER_PORT_2_KEY = "zookeeper.port.2";
 
     /**
+     * 参数键，取值为 {@code "zookeeper.connection.address"}。
+     *
      * The system properties config key with zookeeper connection address.
      */
     private static final String ZOOKEEPER_CONNECTION_ADDRESS_KEY = "zookeeper.connection.address";
 
     /**
+     * 参数键，取值为 {@code "zookeeper.connection.address.1"}。
+     *
      * The system properties config key with first zookeeper connection address.
      */
     private static final String ZOOKEEPER_CONNECTION_ADDRESS_1_KEY = "zookeeper.connection.address.1";
 
     /**
+     * 参数键，取值为 {@code "zookeeper.connection.address.2"}。
+     *
      * The system properties config key with second zookeeper connection address.
      */
     private static final String ZOOKEEPER_CONNECTION_ADDRESS_2_KEY = "zookeeper.connection.address.2";
@@ -131,39 +146,70 @@ public class ZookeeperConfig implements Config {
                 ZOOKEEPER_CONNECTION_ADDRESS_2_KEY, String.format(CONNECTION_ADDRESS_FORMAT, CLIENT_PORTS[1]));
     }
 
+    /**
+     * 结果取自 {@code String.format(CONNECTION_ADDRESS_FORMAT, CLIENT_PORTS[0])}。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.Config#getConnectionAddress1
+     */
     @Override
     public String getConnectionAddress1() {
         return String.format(CONNECTION_ADDRESS_FORMAT, CLIENT_PORTS[0]);
     }
 
+    /**
+     * 结果取自 {@code String.format(CONNECTION_ADDRESS_FORMAT, CLIENT_PORTS[1])}。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.Config#getConnectionAddress2
+     */
     @Override
     public String getConnectionAddress2() {
         return String.format(CONNECTION_ADDRESS_FORMAT, CLIENT_PORTS[1]);
     }
 
+    /**
+     * 读取ZooKeeper连接地址键。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.Config#getConnectionAddressKey
+     */
     @Override
     public String getConnectionAddressKey() {
         return ZOOKEEPER_CONNECTION_ADDRESS_KEY;
     }
 
+    /**
+     * 返回字段 {@code ZOOKEEPER_CONNECTION_ADDRESS_1_KEY}。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.Config#getConnectionAddressKey1
+     */
     @Override
     public String getConnectionAddressKey1() {
         return ZOOKEEPER_CONNECTION_ADDRESS_1_KEY;
     }
 
+    /**
+     * 返回字段 {@code ZOOKEEPER_CONNECTION_ADDRESS_2_KEY}。
+     *
+     * @see org.apache.dubbo.test.check.registrycenter.Config#getConnectionAddressKey2
+     */
     @Override
     public String getConnectionAddressKey2() {
         return ZOOKEEPER_CONNECTION_ADDRESS_2_KEY;
     }
 
     /**
+     * 读取默认ZooKeeper版本。
+     *
      * Returns the zookeeper's version.
+     *
+     * @return 版本
      */
     public String getVersion() {
         return DEFAULT_ZOOKEEPER_VERSION;
     }
 
     /**
+     * 返回字段 {@code CLIENT_PORTS}。
+     *
      * Returns the client ports of zookeeper.
      */
     public int[] getClientPorts() {
@@ -171,6 +217,8 @@ public class ZookeeperConfig implements Config {
     }
 
     /**
+     * 返回字段 {@code DEFAULT_ADMIN_SERVER_PORTS}。
+     *
      * Returns the admin server ports of zookeeper.
      */
     public int[] getAdminServerPorts() {

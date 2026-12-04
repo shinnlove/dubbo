@@ -21,10 +21,21 @@ import org.apache.dubbo.rpc.cluster.Directory;
 import org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker;
 import org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code zone-aware} 登记到 {@link org.apache.dubbo.rpc.cluster.Cluster}。
+ * 所在模块负责集群调用与容错。
+ */
 public class ZoneAwareCluster extends AbstractCluster {
 
+    /** 字符串常量，取值为 {@code "zone-aware"}。 */
     public static final String NAME = "zone-aware";
 
+    /**
+     * 新建并返回 {@code ZoneAwareClusterInvoker}。
+     *
+     * @param directory 调用目录
+     * @see org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster#doJoin
+     */
     @Override
     protected <T> AbstractClusterInvoker<T> doJoin(Directory<T> directory) throws RpcException {
         return new ZoneAwareClusterInvoker<>(directory);

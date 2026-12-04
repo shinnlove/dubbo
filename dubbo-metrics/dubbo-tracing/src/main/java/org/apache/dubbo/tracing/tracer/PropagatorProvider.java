@@ -18,9 +18,14 @@ package org.apache.dubbo.tracing.tracer;
 
 import io.micrometer.tracing.propagation.Propagator;
 
+/**
+ * 分布式追踪的接口。调用方可通过 {@code getPropagator} 使用这一契约。
+ */
 public interface PropagatorProvider {
 
     /**
+     * 实现 {@code getPropagator} 时返回 {@code Propagator} 类型的结果。
+     *
      * The real propagator will come from tracer implementation (OTel / Brave)
      *
      * @return Propagator

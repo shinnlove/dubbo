@@ -23,6 +23,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 调用结果缓存中的 {@code ThreadLocalCache}。
+ * 承接 {@link org.apache.dubbo.cache.Cache} 的约定。
+ *
  * This class store the cache value per thread. If a service,method,consumer or provided is configured with key <b>cache</b>
  * with value <b>threadlocal</b>, dubbo initialize the instance of this class using {@link ThreadLocalCacheFactory} to store method's returns value
  * to server from store without making method call.
@@ -41,11 +44,15 @@ import java.util.Map;
 public class ThreadLocalCache implements Cache {
 
     /**
+     * 由 {@link #put} 查询的线程本地映射表对象对象。
+     *
      * Thread local variable to store cached data.
      */
     private final ThreadLocal<Map<Object, Object>> store;
 
     /**
+     * 使用URL 创建 {@code ThreadLocalCache}。
+     *
      * Taken URL as an argument to create an instance of ThreadLocalCache. In this version of implementation constructor
      * argument is not getting used in the scope of this class.
      * @param url
@@ -55,9 +62,12 @@ public class ThreadLocalCache implements Cache {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code store.get().put(key, value)}。
+     *
      * API to store value against a key in the calling thread scope.
      * @param key  Unique identifier for the object being store.
      * @param value Value getting store
+     * @see org.apache.dubbo.cache.Cache#put
      */
     @Override
     public void put(Object key, Object value) {
@@ -65,9 +75,12 @@ public class ThreadLocalCache implements Cache {
     }
 
     /**
+     * 结果取自 {@code store.get().get(key)}。
+     *
      * API to return stored value using a key against the calling thread specific store.
      * @param key Unique identifier for cache lookup
      * @return Return stored object against key
+     * @see org.apache.dubbo.cache.Cache#get
      */
     @Override
     public Object get(Object key) {

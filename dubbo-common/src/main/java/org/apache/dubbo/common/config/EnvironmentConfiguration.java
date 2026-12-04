@@ -25,10 +25,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * Dubbo 配置中的 {@code EnvironmentConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.Configuration} 的约定。
+ *
  * Configuration from system environment
  */
 public class EnvironmentConfiguration implements Configuration {
 
+    /**
+     * 读取内部属性。{@code StringUtils.isEmpty(key)} 成立时返回 {@code null}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.Configuration#getInternalProperty
+     */
     @Override
     public Object getInternalProperty(String key) {
         if (StringUtils.isEmpty(key)) {
@@ -50,6 +59,11 @@ public class EnvironmentConfiguration implements Configuration {
         return value;
     }
 
+    /**
+     * 通过 {@code candidates} 追加条目。
+     *
+     * @param originalKey 原始键
+     */
     private Set<String> generateCandidateEnvironmentKeys(String originalKey) {
         Set<String> candidates = new LinkedHashSet<>();
 
@@ -73,10 +87,18 @@ public class EnvironmentConfiguration implements Configuration {
         return candidates;
     }
 
+    /**
+     * 读取属性集合。结果取自 {@code getenv()}。
+     *
+     * @return 属性集合
+     */
     public Map<String, String> getProperties() {
         return getenv();
     }
 
+    /**
+     * 结果取自 {@code System.getenv()}。
+     */
     protected Map<String, String> getenv() {
         return System.getenv();
     }

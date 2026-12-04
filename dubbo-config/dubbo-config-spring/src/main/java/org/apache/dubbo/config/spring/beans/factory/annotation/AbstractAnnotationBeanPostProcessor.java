@@ -60,6 +60,8 @@ import static org.springframework.core.BridgeMethodResolver.findBridgedMethod;
 import static org.springframework.core.BridgeMethodResolver.isVisibilityBridgeMethodPair;
 
 /**
+ * Spring 容器中的服务配置中的处理器。承接 {@code InstantiationAwareBeanPostProcessor} 的约定。
+ *
  * Abstract common {@link BeanPostProcessor} implementation for customized annotation that annotated injected-object.
  */
 @SuppressWarnings("unchecked")
@@ -71,24 +73,34 @@ public abstract class AbstractAnnotationBeanPostProcessor
                 EnvironmentAware,
                 DisposableBean {
 
+    /** 缓存大小的取值为 {@code Integer.getInteger("", 32)}。 */
     private static final int CACHE_SIZE = Integer.getInteger("", 32);
 
+    /** 记录 AbstractAnnotationBeanPostProcessor 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 注解类型集合。保存 {@link #getAnnotationTypes} 返回的值。 */
     private final Class<? extends Annotation>[] annotationTypes;
 
+    /** {@code injectionMetadataCache}的索引，映射类型为 {@code ConcurrentMap<String, AbstractAnnotationBeanPostProcessor.AnnotatedInjectionMetadata>}。 */
     private final ConcurrentMap<String, AbstractAnnotationBeanPostProcessor.AnnotatedInjectionMetadata>
             injectionMetadataCache = new ConcurrentHashMap<>(CACHE_SIZE);
 
+    /** Spring容器。由 {@link #setBeanFactory} 更新，{@link #getBeanFactory} 读取。 */
     private ConfigurableListableBeanFactory beanFactory;
 
+    /** 配置环境。由 {@link #setEnvironment} 更新，{@link #getEnvironment} 读取。 */
     private Environment environment;
 
+    /** 类加载器。由 {@link #setBeanClassLoader} 更新，{@link #getClassLoader} 读取。 */
     private ClassLoader classLoader;
 
+    /** 顺序。 */
     private int order = Ordered.LOWEST_PRECEDENCE;
 
     /**
+     * 构造时保存注解类型集合。
+     *
      * @param annotationTypes the multiple types of {@link Annotation annotations}
      */
     public AbstractAnnotationBeanPostProcessor(Class<? extends Annotation>... annotationTypes) {
@@ -96,6 +108,9 @@ public abstract class AbstractAnnotationBeanPostProcessor
         this.annotationTypes = annotationTypes;
     }
 
+    /**
+     * 相关处理委托给 {@code allElements.addAll}。
+     */
     private static <T> Collection<T> combine(Collection<? extends T>... elements) {
         List<T> allElements = new ArrayList<>();
         for (Collection<? extends T> e : elements) {
@@ -105,6 +120,8 @@ public abstract class AbstractAnnotationBeanPostProcessor
     }
 
     /**
+     * 读取注解类型。
+     *
      * Annotation type
      *
      * @return non-null
@@ -115,10 +132,20 @@ public abstract class AbstractAnnotationBeanPostProcessor
         return annotationTypes[0];
     }
 
+    /**
+     * 读取注解类型集合。
+     *
+     * @return 注解类型集合
+     */
     protected final Class<? extends Annotation>[] getAnnotationTypes() {
         return annotationTypes;
     }
 
+    /**
+     * 将 {@code (ConfigurableListableBeanFactory) beanFactory} 保存到字段 {@code beanFactory}。
+     *
+     * @param beanFactory Spring容器
+     */
     @Override
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         Assert.isInstanceOf(
@@ -129,6 +156,8 @@ public abstract class AbstractAnnotationBeanPostProcessor
     }
 
     /**
+     * 查找字段注解元数据。相关处理委托给 {@code ReflectionUtils.doWithFields}。
+     *
      * Finds {@link InjectionMetadata.InjectedElement} Metadata from annotated fields
      *
      * @param beanClass The {@link Class} of Bean
@@ -167,6 +196,8 @@ public abstract class AbstractAnnotationBeanPostProcessor
     }
 
     /**
+     * 查找带注解的方法元数据。相关处理委托给 {@code ReflectionUtils.doWithMethods}。
+     *
      * Finds {@link InjectionMetadata.InjectedElement} Metadata from annotated methods
      *
      * @param beanClass The {@link Class} of Bean
@@ -212,6 +243,11 @@ public abstract class AbstractAnnotationBeanPostProcessor
         return elements;
     }
 
+    /**
+     * 构造带注解的元数据。其中查找字段注解元数据的步骤交给 {@link #findFieldAnnotationMetadata}。
+     *
+     * @param beanClass Bean类型
+     */
     private AbstractAnnotationBeanPostProcessor.AnnotatedInjectionMetadata buildAnnotatedMetadata(
             final Class<?> beanClass) {
         Collection<AbstractAnnotationBeanPostProcessor.AnnotatedFieldElement> fieldElements =
@@ -221,6 +257,12 @@ public abstract class AbstractAnnotationBeanPostProcessor
         return new AnnotatedInjectionMetadata(beanClass, fieldElements, methodElements);
     }
 
+    /**
+     * 内部调用 {@link #needsRefreshInjectionMetadata}。
+     *
+     * @param beanName Bean名称
+     * @param clazz Java类型
+     */
     protected AnnotatedInjectionMetadata findInjectionMetadata(String beanName, Class<?> clazz, PropertyValues pvs) {
         // Fall back to class name as cache key, for backwards compatibility with custom callers.
         String cacheKey = (StringUtils.hasLength(beanName) ? beanName : clazz.getName());
@@ -251,10 +293,20 @@ public abstract class AbstractAnnotationBeanPostProcessor
     }
 
     // Use custom check method to compatible with Spring 4.x
+    /**
+     * 检查当前状态。判定条件为 {@code (metadata == null || metadata.needsRefresh(clazz))}。
+     *
+     * @param metadata 元数据
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     private boolean needsRefreshInjectionMetadata(AnnotatedInjectionMetadata metadata, Class<?> clazz) {
         return (metadata == null || metadata.needsRefresh(clazz));
     }
 
+    /**
+     * 执行期间清空 {@code injectionMetadataCache}。
+     */
     @Override
     public void destroy() throws Exception {
 
@@ -265,29 +317,56 @@ public abstract class AbstractAnnotationBeanPostProcessor
         }
     }
 
+    /**
+     * 设置类加载器。
+     *
+     * @param classLoader 类加载器
+     */
     @Override
     public void setBeanClassLoader(ClassLoader classLoader) {
         this.classLoader = classLoader;
     }
 
+    /**
+     * 设置配置环境。
+     *
+     * @param environment 配置环境
+     */
     @Override
     public void setEnvironment(Environment environment) {
         this.environment = environment;
     }
 
+    /**
+     * 读取配置环境。
+     *
+     * @return 配置环境
+     */
     protected Environment getEnvironment() {
         return environment;
     }
 
+    /**
+     * 读取类加载器。
+     *
+     * @return 类加载器
+     */
     protected ClassLoader getClassLoader() {
         return classLoader;
     }
 
+    /**
+     * 读取Spring容器。
+     *
+     * @return Spring容器
+     */
     protected ConfigurableListableBeanFactory getBeanFactory() {
         return beanFactory;
     }
 
     /**
+     * 结果取自 {@code doGetInjectedBean(attributes, bean, beanName, injectedType, injectedElement)}。
+     *
      * Get injected-object from specified {@link AnnotationAttributes annotation attributes} and Bean Class
      *
      * @param attributes      {@link AnnotationAttributes the annotation attributes}
@@ -309,6 +388,8 @@ public abstract class AbstractAnnotationBeanPostProcessor
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Prepare injection data after found injection elements
      *
      * @param metadata
@@ -317,6 +398,8 @@ public abstract class AbstractAnnotationBeanPostProcessor
     protected void prepareInjection(AnnotatedInjectionMetadata metadata) throws Exception {}
 
     /**
+     * 实现 {@code doGetInjectedBean} 时以属性集合、Bean对象为输入，返回 {@code Object} 类型的结果。
+     *
      * Subclass must implement this method to get injected-object. The context objects could help this method if
      * necessary :
      * <ul>
@@ -341,36 +424,73 @@ public abstract class AbstractAnnotationBeanPostProcessor
             AnnotatedInjectElement injectedElement)
             throws Exception;
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param beanClass Bean类型
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessBeforeInstantiation(Class<?> beanClass, String beanName) throws BeansException {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     * @return 条件是否成立
+     */
     @Override
     public boolean postProcessAfterInstantiation(Object bean, String beanName) throws BeansException {
         return true;
     }
 
+    /**
+     * 返回路径中使用 {@code bean} 作为结果。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
         return bean;
     }
 
+    /**
+     * 返回路径中使用 {@code bean} 作为结果。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
         return bean;
     }
 
     /**
+     * Spring 容器中的服务配置中的 {@code AnnotatedInjectionMetadata}。
+     * 承接 {@code InjectionMetadata} 的约定。
+     *
      * {@link Annotation Annotated} {@link InjectionMetadata} implementation
      */
     protected static class AnnotatedInjectionMetadata extends InjectionMetadata {
 
+        /** 目标类。 */
         private Class<?> targetClass;
+
+        /** 保存 {@link #getFieldElements} 返回的值。 */
         private final Collection<AbstractAnnotationBeanPostProcessor.AnnotatedFieldElement> fieldElements;
 
+        /** 保存 {@link #getMethodElements} 返回的值。 */
         private final Collection<AbstractAnnotationBeanPostProcessor.AnnotatedMethodElement> methodElements;
 
+        /**
+         * 构造时保存目标类、{@code fieldElements}、{@code methodElements}。
+         *
+         * @param targetClass 目标类
+         */
         public AnnotatedInjectionMetadata(
                 Class<?> targetClass,
                 Collection<AbstractAnnotationBeanPostProcessor.AnnotatedFieldElement> fieldElements,
@@ -381,15 +501,28 @@ public abstract class AbstractAnnotationBeanPostProcessor
             this.methodElements = methodElements;
         }
 
+        /**
+         * 返回字段 {@code fieldElements}。
+         */
         public Collection<AbstractAnnotationBeanPostProcessor.AnnotatedFieldElement> getFieldElements() {
             return fieldElements;
         }
 
+        /**
+         * 返回字段 {@code methodElements}。
+         */
         public Collection<AbstractAnnotationBeanPostProcessor.AnnotatedMethodElement> getMethodElements() {
             return methodElements;
         }
 
         // @Override // since Spring 5.2.4
+        /**
+         * {@code this.targetClass == clazz} 成立时返回 {@code false}。
+         * 相关处理委托给 {@code targetClass.isAssignableFrom}。
+         *
+         * @param clazz Java类型
+         * @return 条件是否成立
+         */
         protected boolean needsRefresh(Class<?> clazz) {
             if (this.targetClass == clazz) {
                 return false;
@@ -408,21 +541,36 @@ public abstract class AbstractAnnotationBeanPostProcessor
     }
 
     /**
+     * 保存Spring 容器中的服务配置所需的属性集合、{@code injectedObject}、{@code injectedType}。
+     *
      * {@link Annotation Annotated} {@link Method} {@link InjectionMetadata.InjectedElement}
      */
     protected class AnnotatedInjectElement extends InjectionMetadata.InjectedElement {
 
+        /** 属性集合。 */
         public final AnnotationAttributes attributes;
 
         public volatile Object injectedObject;
 
+        /** 保存 {@link #getInjectedType} 返回的值。 */
         public Class<?> injectedType;
 
+        /**
+         * 构造时保存属性集合。
+         *
+         * @param attributes 属性集合
+         */
         protected AnnotatedInjectElement(Member member, PropertyDescriptor pd, AnnotationAttributes attributes) {
             super(member, pd);
             this.attributes = attributes;
         }
 
+        /**
+         * 内部调用 {@link #getInjectedType}。
+         *
+         * @param bean Bean对象
+         * @param beanName Bean名称
+         */
         @Override
         protected void inject(Object bean, String beanName, PropertyValues pvs) throws Throwable {
 
@@ -439,6 +587,11 @@ public abstract class AbstractAnnotationBeanPostProcessor
             }
         }
 
+        /**
+         * 相关处理委托给 {@code this.pd.getPropertyType}。
+         *
+         * @return 对应的 Java 类型
+         */
         public Class<?> getInjectedType() throws ClassNotFoundException {
             if (injectedType == null) {
                 if (this.isField) {
@@ -457,6 +610,11 @@ public abstract class AbstractAnnotationBeanPostProcessor
             return injectedType;
         }
 
+        /**
+         * 读取属性名称。
+         *
+         * @return 属性名称
+         */
         public String getPropertyName() {
             if (member instanceof Field) {
                 Field field = (Field) member;
@@ -471,20 +629,42 @@ public abstract class AbstractAnnotationBeanPostProcessor
         }
     }
 
+    /**
+     * Spring 容器中的服务配置中的 {@code AnnotatedMethodElement}。
+     * 承接 {@link org.apache.dubbo.config.spring.beans.factory.annotation.AbstractAnnotationBeanPostProcessor.AnnotatedInjectElement} 的约定。
+     */
     protected class AnnotatedMethodElement extends AnnotatedInjectElement {
 
+        /** 方法。 */
         public final Method method;
 
+        /**
+         * 构造时保存方法。
+         *
+         * @param method 方法
+         * @param attributes 属性集合
+         */
         protected AnnotatedMethodElement(Method method, PropertyDescriptor pd, AnnotationAttributes attributes) {
             super(method, pd, attributes);
             this.method = method;
         }
     }
 
+    /**
+     * Spring 容器中的服务配置中的 {@code AnnotatedFieldElement}。
+     * 承接 {@link org.apache.dubbo.config.spring.beans.factory.annotation.AbstractAnnotationBeanPostProcessor.AnnotatedInjectElement} 的约定。
+     */
     public class AnnotatedFieldElement extends AnnotatedInjectElement {
 
+        /** 字段。 */
         public final Field field;
 
+        /**
+         * 构造时保存字段。
+         *
+         * @param field 字段
+         * @param attributes 属性集合
+         */
         protected AnnotatedFieldElement(Field field, AnnotationAttributes attributes) {
             super(field, null, attributes);
             this.field = field;

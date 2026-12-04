@@ -75,6 +75,10 @@ import static org.apache.commons.io.FileUtils.readFileToString;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_ERROR_PROCESS_LISTENER;
 
 /**
+ * Dubbo 配置中的 {@code FileSystemDynamicConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration} 的约定。
+ * 主要处理入口为 {@code processWatchEvents}。
+ *
  * File-System based {@link DynamicConfiguration} implementation
  *
  * @since 2.7.5
@@ -89,20 +93,27 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
             SystemPropertyConfigUtils.getSystemProperty(CommonConstants.SystemProperty.USER_HOME) + File.separator
                     + ".dubbo" + File.separator + "config-center";
 
+    /** 默认线程池大小的取值为 {@code 1}。 */
     public static final int DEFAULT_THREAD_POOL_SIZE = 1;
 
+    /** 字符串常量，取值为 {@code "UTF-8"}。 */
     public static final String DEFAULT_CONFIG_CENTER_ENCODING = "UTF-8";
 
     private static final WatchEvent.Kind[] INTEREST_PATH_KINDS = of(ENTRY_CREATE, ENTRY_DELETE, ENTRY_MODIFY);
 
     /**
+     * 字符串常量，取值为 {@code "sun.nio.fs.PollingWatchService"}。
+     *
      * The class name of {@linkplain sun.nio.fs.PollingWatchService}
      */
     private static final String POLLING_WATCH_SERVICE_CLASS_NAME = "sun.nio.fs.PollingWatchService";
 
+    /** 线程池大小的取值为 {@code 1}。 */
     private static final int THREAD_POOL_SIZE = 1;
 
     /**
+     * 记录 FileSystemDynamicConfiguration 的运行日志。
+     *
      * Logger
      */
     private static final ErrorTypeAwareLogger logger =
@@ -122,6 +133,7 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
                 }
             });
 
+    /** 保存 {@link #newWatchService} 返回的值。 */
     private static final Optional<WatchService> watchService;
 
     /**
@@ -156,13 +168,18 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
     }
 
     /**
+     * 根节点调用目录。保存 {@link #getRootDirectory} 返回的值。
+     *
      * The Root Directory for config center
      */
     private final File rootDirectory;
 
+    /** 编码方式。保存 {@code getEncoding} 返回的值。 */
     private final String encoding;
 
     /**
+     * 由 {@link #removeProcessingDirectory} 移除条目的集合文件。
+     *
      * The {@link Set} of {@link #groupDirectory(String) directories} that may be processing,
      * <p>
      * if {@link #isBasedPoolingWatchService()} is <code>false</code>, this properties will be
@@ -172,31 +189,73 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
      */
     private final Set<File> processingDirectories;
 
+    /** 监听器集合仓库的索引，映射类型为 {@code Map<File, List<ConfigurationListener>>}。 */
     private final Map<File, List<ConfigurationListener>> listenersRepository;
+
+    /** 当前作用域模型。 */
     private ScopeModel scopeModel;
+
+    /** 由 {@link #registerDubboShutdownHook} 原子更新的{@code AtomicBoolean}。 */
     private AtomicBoolean hasRegisteredShutdownHook = new AtomicBoolean();
 
+    /**
+     * 沿用本类的构造流程，以 {@code new File(DEFAULT_CONFIG_CENTER_DIR_PATH)} 作为委托参数。
+     */
     public FileSystemDynamicConfiguration() {
         this(new File(DEFAULT_CONFIG_CENTER_DIR_PATH));
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code rootDirectory, DEFAULT_CONFIG_CENTER_ENCODING} 作为委托参数。
+     *
+     * @param rootDirectory 根节点调用目录
+     */
     public FileSystemDynamicConfiguration(File rootDirectory) {
         this(rootDirectory, DEFAULT_CONFIG_CENTER_ENCODING);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code rootDirectory, encoding, DEFAULT_THREAD_POOL_PREFIX} 作为委托参数。
+     *
+     * @param rootDirectory 根节点调用目录
+     * @param encoding 编码方式
+     */
     public FileSystemDynamicConfiguration(File rootDirectory, String encoding) {
         this(rootDirectory, encoding, DEFAULT_THREAD_POOL_PREFIX);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code rootDirectory, encoding, threadPoolPrefixName, DEFAULT_THREAD_POOL_SIZE} 作为委托参数。
+     *
+     * @param rootDirectory 根节点调用目录
+     * @param encoding 编码方式
+     * @param threadPoolPrefixName 线程池前缀名称
+     */
     public FileSystemDynamicConfiguration(File rootDirectory, String encoding, String threadPoolPrefixName) {
         this(rootDirectory, encoding, threadPoolPrefixName, DEFAULT_THREAD_POOL_SIZE);
     }
 
+    /**
+     * 将初始化委托给另一构造重载。
+     *
+     * @param rootDirectory 根节点调用目录
+     * @param encoding 编码方式
+     * @param threadPoolPrefixName 线程池前缀名称
+     * @param threadPoolSize 线程池大小
+     */
     public FileSystemDynamicConfiguration(
             File rootDirectory, String encoding, String threadPoolPrefixName, int threadPoolSize) {
         this(rootDirectory, encoding, threadPoolPrefixName, threadPoolSize, DEFAULT_THREAD_POOL_KEEP_ALIVE_TIME);
     }
 
+    /**
+     * 构造时保存根节点调用目录、编码方式。
+     *
+     * @param rootDirectory 根节点调用目录
+     * @param encoding 编码方式
+     * @param threadPoolPrefixName 线程池前缀名称
+     * @param threadPoolSize 线程池大小
+     */
     public FileSystemDynamicConfiguration(
             File rootDirectory, String encoding, String threadPoolPrefixName, int threadPoolSize, long keepAliveTime) {
         super(rootDirectory.getAbsolutePath(), threadPoolPrefixName, threadPoolSize, keepAliveTime, DEFAULT_GROUP, -1L);
@@ -207,6 +266,9 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         registerDubboShutdownHook();
     }
 
+    /**
+     * 构造时保存根节点调用目录、编码方式、当前作用域模型。
+     */
     public FileSystemDynamicConfiguration(
             File rootDirectory,
             String encoding,
@@ -223,6 +285,11 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         registerDubboShutdownHook();
     }
 
+    /**
+     * 将初始化委托给另一构造重载。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public FileSystemDynamicConfiguration(URL url) {
         this(
                 initDirectory(url),
@@ -233,14 +300,29 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
                 url.getScopeModel());
     }
 
+    /**
+     * 结果取自 {@code isBasedPoolingWatchService() ? new LinkedHashSet<>() : emptySet()}。
+     */
     private Set<File> initProcessingDirectories() {
         return isBasedPoolingWatchService() ? new LinkedHashSet<>() : emptySet();
     }
 
+    /**
+     * 新建并返回 {@code File}。
+     *
+     * @param key 键
+     * @param group 分组
+     */
     public File configFile(String key, String group) {
         return new File(buildPathKey(group, key));
     }
 
+    /**
+     * 相关处理委托给 {@code watchService.ifPresent}。
+     *
+     * @param configFilePath 配置文件路径
+     * @param consumer 消费者
+     */
     private void doInListener(String configFilePath, BiConsumer<File, List<ConfigurationListener>> consumer) {
         watchService.ifPresent(watchService -> {
             File configFile = new File(configFilePath);
@@ -260,6 +342,9 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
     }
 
     /**
+     * {@code !hasRegisteredShutdownHook.compareAndSet(false, true)} 成立时直接结束处理。
+     * 相关处理委托给 {@code shutdownHookCallbacks.addCallback}。
+     *
      * Register the Dubbo ShutdownHook
      *
      * @since 2.7.8
@@ -282,11 +367,18 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         });
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code getWatchEventsLoopThreadPool().getActiveCount() > 0}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isProcessingWatchEvents() {
         return getWatchEventsLoopThreadPool().getActiveCount() > 0;
     }
 
     /**
+     * 内部调用 {@link #getWatchEventsLoopThreadPool}。
+     *
      * Process the {@link WatchEvent WatchEvents} loop in async execution
      *
      * @param watchService {@link WatchService}
@@ -338,6 +430,11 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
                         });
     }
 
+    /**
+     * 内部调用 {@link #isBasedPoolingWatchService}。
+     *
+     * @param configDirectory 配置调用目录
+     */
     private void signalConfigDirectory(File configDirectory) {
         if (isBasedPoolingWatchService()) {
             // remove configDirectory from processing set because it's done
@@ -350,18 +447,42 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code processingDirectories.remove(configDirectory)}。
+     *
+     * @param configDirectory 配置调用目录
+     */
     private void removeProcessingDirectory(File configDirectory) {
         processingDirectories.remove(configDirectory);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code configDirectory.notifyAll()}。
+     *
+     * @param configDirectory 配置调用目录
+     */
     private void notifyProcessingDirectory(File configDirectory) {
         configDirectory.notifyAll();
     }
 
+    /**
+     * 读取监听器集合。
+     * 结果取自 {@code listenersRepository.computeIfAbsent(configFile, p -> new LinkedList<>())}。
+     *
+     * @param configFile 配置文件
+     * @return 监听器集合
+     */
     private List<ConfigurationListener> getListeners(File configFile) {
         return listenersRepository.computeIfAbsent(configFile, p -> new LinkedList<>());
     }
 
+    /**
+     * 其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param configDirectory 配置调用目录
+     * @param configFile 配置文件
+     * @param configChangeType 配置变更类型
+     */
     private void fireConfigChangeEvent(File configDirectory, File configFile, ConfigChangeType configChangeType) {
         String key = configFile.getName();
         String value = getConfig(configFile);
@@ -377,15 +498,34 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         });
     }
 
+    /**
+     * 判断能否读。判定条件为 {@code file.exists() && file.canRead()}。
+     *
+     * @param file 文件
+     * @return 条件是否成立
+     */
     private boolean canRead(File file) {
         return file.exists() && file.canRead();
     }
 
+    /**
+     * 读取内部属性。该实现固定返回 {@code null}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfiguration#getInternalProperty
+     */
     @Override
     public Object getInternalProperty(String key) {
         return null;
     }
 
+    /**
+     * 发布配置。内部调用 {@link #delay}。
+     *
+     * @param pathKey 路径键
+     * @param content 内容
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doPublishConfig
+     */
     @Override
     protected boolean doPublishConfig(String pathKey, String content) throws Exception {
         return delay(pathKey, configFile -> {
@@ -394,12 +534,24 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         });
     }
 
+    /**
+     * 读取配置。其中读取配置的步骤交给 {@link #getConfig}。
+     *
+     * @param pathKey 路径键
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doGetConfig(String)
+     */
     @Override
     protected String doGetConfig(String pathKey) throws Exception {
         File configFile = new File(pathKey);
         return getConfig(configFile);
     }
 
+    /**
+     * 移除配置。内部调用 {@link #delay}。
+     *
+     * @param pathKey 路径键
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doRemoveConfig(String)
+     */
     @Override
     protected boolean doRemoveConfig(String pathKey) throws Exception {
         delay(pathKey, configFile -> {
@@ -410,6 +562,12 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return true;
     }
 
+    /**
+     * 读取配置键集合。{@code files}为空时返回 {@code new TreeSet<>()}。
+     *
+     * @param groupPath 分组路径
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doGetConfigKeys
+     */
     @Override
     protected Collection<String> doGetConfigKeys(String groupPath) {
         File[] files = new File(groupPath).listFiles(File::isFile);
@@ -420,6 +578,15 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         }
     }
 
+    /**
+     * 添加监听器。内部调用 {@link #doInListener}。
+     *
+     * @param pathKey 路径键
+     * @param listener 监听器
+     * @param key 键
+     * @param group 分组
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doAddListener
+     */
     @Override
     protected void doAddListener(String pathKey, ConfigurationListener listener, String key, String group) {
         doInListener(pathKey, (configFilePath, listeners) -> {
@@ -439,6 +606,13 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         });
     }
 
+    /**
+     * 移除监听器。内部调用 {@link #doInListener}。
+     *
+     * @param pathKey 路径键
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doRemoveListener
+     */
     @Override
     protected void doRemoveListener(String pathKey, ConfigurationListener listener) {
         doInListener(pathKey, (file, listeners) -> {
@@ -448,6 +622,8 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
     }
 
     /**
+     * 内部调用 {@link #isBasedPoolingWatchService}。
+     *
      * Delay action for {@link #configFile(String, String) config file}
      *
      * @param configFilePath the key to represent a configuration
@@ -491,11 +667,19 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return value;
     }
 
+    /**
+     * 检查当前对象是否包含监听器集合。判定条件为 {@code getListeners(configFile).size() > 0}。
+     *
+     * @param configFile 配置文件
+     * @return 条件是否成立
+     */
     private boolean hasListeners(File configFile) {
         return getListeners(configFile).size() > 0;
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code processingDirectories.contains(configDirectory)}。
+     *
      * Is processing on {@link #buildGroupPath(String) config rootDirectory}
      *
      * @param configDirectory {@link #buildGroupPath(String) config rootDirectory}
@@ -505,10 +689,18 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return processingDirectories.contains(configDirectory);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code processingDirectories.add(configDirectory)}。
+     *
+     * @param configDirectory 配置调用目录
+     */
     private void addProcessing(File configDirectory) {
         processingDirectories.add(configDirectory);
     }
 
+    /**
+     * 其中读取根节点调用目录的步骤交给 {@link #getRootDirectory}。
+     */
     public Set<String> getConfigGroups() {
         return Stream.of(getRootDirectory().listFiles())
                 .filter(File::isDirectory)
@@ -516,27 +708,55 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * 读取配置。相关处理委托给 {@code ThrowableFunction.execute}。
+     *
+     * @param configFile 配置文件
+     * @return 配置
+     */
     protected String getConfig(File configFile) {
         return ThrowableFunction.execute(
                 configFile, file -> canRead(configFile) ? readFileToString(configFile, getEncoding()) : null);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfiguration#doClose
+     */
     @Override
     protected void doClose() throws Exception {}
 
+    /**
+     * 读取根节点调用目录。
+     *
+     * @return 根节点调用目录
+     */
     public File getRootDirectory() {
         return rootDirectory;
     }
 
+    /**
+     * 读取编码方式。
+     *
+     * @return 编码方式
+     */
     public String getEncoding() {
         return encoding;
     }
 
+    /**
+     * 读取延迟。
+     *
+     * @return 延迟
+     */
     protected Integer getDelay() {
         return DELAY;
     }
 
     /**
+     * 返回字段 {@code BASED_POOLING_WATCH_SERVICE}。
+     *
      * It's whether the implementation of {@link WatchService} is based on {@linkplain sun.nio.fs.PollingWatchService}
      * or not.
      * <p>
@@ -548,14 +768,23 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return BASED_POOLING_WATCH_SERVICE;
     }
 
+    /**
+     * 返回字段 {@code WATCH_EVENTS_LOOP_THREAD_POOL}。
+     */
     protected static ThreadPoolExecutor getWatchEventsLoopThreadPool() {
         return WATCH_EVENTS_LOOP_THREAD_POOL;
     }
 
+    /**
+     * 结果取自 {@code super.getWorkersThreadPool()}。
+     */
     protected ThreadPoolExecutor getWorkersThreadPool() {
         return super.getWorkersThreadPool();
     }
 
+    /**
+     * 相关处理委托给 {@code callable.call}。
+     */
     private <V> V executeMutually(final Object mutex, Callable<V> callable) {
         V value = null;
         synchronized (mutex) {
@@ -570,10 +799,18 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return value;
     }
 
+    /**
+     * 返回路径中使用 {@code values} 作为结果。
+     *
+     * @param values 多个值
+     */
     private static <T> T[] of(T... values) {
         return values;
     }
 
+    /**
+     * 初始化延迟。{@code isBasedPoolingWatchService()} 成立时返回 {@code 2}。
+     */
     private static Integer initDelay(WatchEvent.Modifier[] modifiers) {
         if (isBasedPoolingWatchService()) {
             return 2;
@@ -582,11 +819,16 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         }
     }
 
+    /**
+     * 结果取自 {@code of()}。
+     */
     private static WatchEvent.Modifier[] initWatchEventModifiers() {
         return of();
     }
 
     /**
+     * 相关处理委托给 {@code watchService.map}。
+     *
      * Detect the argument of {@link WatchService} is based on {@linkplain sun.nio.fs.PollingWatchService}
      * or not.
      * <p>
@@ -602,6 +844,9 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return POLLING_WATCH_SERVICE_CLASS_NAME.equals(className);
     }
 
+    /**
+     * 相关处理委托给 {@code FileSystems.getDefault}。
+     */
     private static Optional<WatchService> newWatchService() {
         Optional<WatchService> watchService = null;
         FileSystem fileSystem = FileSystems.getDefault();
@@ -616,6 +861,12 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return watchService;
     }
 
+    /**
+     * 初始化调用目录。
+     * {@code !rootDirectory.exists() && !rootDirectory.mkdirs()} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected static File initDirectory(URL url) {
         String directoryPath = getParameter(url, CONFIG_CENTER_DIR_PARAM_NAME, url == null ? null : url.getPath());
         File rootDirectory = null;
@@ -634,10 +885,19 @@ public class FileSystemDynamicConfiguration extends TreePathDynamicConfiguration
         return rootDirectory;
     }
 
+    /**
+     * 读取编码方式。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 编码方式
+     */
     protected static String getEncoding(URL url) {
         return getParameter(url, CONFIG_CENTER_ENCODING_PARAM_NAME, DEFAULT_CONFIG_CENTER_ENCODING);
     }
 
+    /**
+     * 构造 {@code ThreadPoolExecutor} 并返回给调用方。
+     */
     private static ThreadPoolExecutor newWatchEventsLoopThreadPool() {
         return new ThreadPoolExecutor(
                 THREAD_POOL_SIZE,

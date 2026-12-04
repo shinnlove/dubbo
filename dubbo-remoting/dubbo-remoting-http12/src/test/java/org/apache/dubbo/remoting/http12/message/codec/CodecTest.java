@@ -28,15 +28,25 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code Codec} 的测试。可从 {@code testXml} 查看测试输入和断言。
+ */
 public class CodecTest {
 
+    /** 测试使用的编解码器工具。 */
     CodecUtils codecUtils;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     void beforeAll() {
         codecUtils = FrameworkModel.defaultModel().getBeanFactory().getOrRegisterBean(CodecUtils.class);
     }
 
+    /**
+     * 核对 {@code res} 的结果，预期为 {@code content}。
+     */
     @Test
     void testXml() {
         String content = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
@@ -53,6 +63,9 @@ public class CodecTest {
         Assertions.assertEquals(content, res);
     }
 
+    /**
+     * 核对 {@code res} 的结果，预期为 {@code "你好，世界"}。
+     */
     @Test
     void testPlainText() {
         byte[] asciiBytes = new byte[] {

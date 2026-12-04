@@ -32,24 +32,37 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.GeneralTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link GeneralTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class GeneralTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private GeneralTypeDefinitionBuilder builder;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(Model.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(Model.class);
     }
 
+    /**
+     * 将 {@code new GeneralTypeDefinitionBuilder()} 保存到字段 {@code builder}。
+     */
     @Override
     protected void beforeEach() {
         builder = new GeneralTypeDefinitionBuilder();
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, getType(Color.class).asType())} 为假。
+     */
     @Test
     void testAccept() {
         assertTrue(builder.accept(processingEnv, getType(Model.class).asType()));

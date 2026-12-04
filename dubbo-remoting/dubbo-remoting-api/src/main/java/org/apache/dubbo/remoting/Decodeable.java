@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.remoting;
 
+/**
+ * 远程通信的接口。实现者通过 {@code decode} 参与处理。
+ */
 public interface Decodeable {
 
     void decode() throws Exception;

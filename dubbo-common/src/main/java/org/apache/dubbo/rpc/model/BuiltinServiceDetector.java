@@ -19,8 +19,16 @@ package org.apache.dubbo.rpc.model;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * 服务运行时模型的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface BuiltinServiceDetector {
 
+    /**
+     * 读取服务。
+     *
+     * @return 服务
+     */
     Class<?> getService();
 }

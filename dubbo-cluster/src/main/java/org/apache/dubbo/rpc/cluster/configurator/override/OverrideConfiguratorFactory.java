@@ -21,11 +21,20 @@ import org.apache.dubbo.rpc.cluster.Configurator;
 import org.apache.dubbo.rpc.cluster.ConfiguratorFactory;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code override} 登记到 {@link org.apache.dubbo.rpc.cluster.ConfiguratorFactory}。
+ * 所在模块负责消费端集群调用。
+ *
  * OverrideConfiguratorFactory
  *
  */
 public class OverrideConfiguratorFactory implements ConfiguratorFactory {
 
+    /**
+     * 新建并返回 {@code OverrideConfigurator}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.ConfiguratorFactory#getConfigurator
+     */
     @Override
     public Configurator getConfigurator(URL url) {
         return new OverrideConfigurator(url);

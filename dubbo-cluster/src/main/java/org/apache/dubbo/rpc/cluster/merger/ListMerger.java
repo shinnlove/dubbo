@@ -26,8 +26,18 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code list} 登记到 {@link org.apache.dubbo.rpc.cluster.Merger}。
+ * 所在模块负责多个调用结果的合并。
+ */
 public class ListMerger implements Merger<List<?>> {
 
+    /**
+     * {@code ArrayUtils.isEmpty(items)} 成立时返回 {@code Collections.emptyList()}。
+     * 相关处理委托给 {@code Collectors.toList}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.Merger#merge
+     */
     @Override
     public List<Object> merge(List<?>... items) {
         if (ArrayUtils.isEmpty(items)) {

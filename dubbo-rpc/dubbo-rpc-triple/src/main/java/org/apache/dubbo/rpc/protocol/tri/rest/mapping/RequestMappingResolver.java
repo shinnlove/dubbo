@@ -23,22 +23,47 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.MethodMeta;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ServiceMeta;
 import org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit;
 
+/**
+ * REST 请求到处理方法的映射的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface RequestMappingResolver {
 
+    /**
+     * 实现 {@code getRestToolKit} 时返回 {@code RestToolKit} 类型的结果。
+     */
     RestToolKit getRestToolKit();
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     default void setRestConfig(RestConfig restConfig) {}
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     default boolean accept(ServiceMeta serviceMeta) {
         return true;
     }
 
+    /**
+     * 实现 {@code resolve} 时以{@code serviceMeta}为输入，返回 {@code RequestMapping} 类型的结果。
+     */
     RequestMapping resolve(ServiceMeta serviceMeta);
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     default boolean accept(MethodMeta methodMeta) {
         return true;
     }
 
+    /**
+     * 实现 {@code resolve} 时以{@code methodMeta}为输入，返回 {@code RequestMapping} 类型的结果。
+     */
     RequestMapping resolve(MethodMeta methodMeta);
 }

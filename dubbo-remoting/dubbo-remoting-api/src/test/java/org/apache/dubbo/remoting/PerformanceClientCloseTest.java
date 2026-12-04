@@ -31,14 +31,21 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_UNDEFINED_ARGUMENT;
 
 /**
+ * {@code PerformanceClientClose} 的测试。可从 {@code testClient} 查看测试输入和断言。
+ *
  * ProformanceClient
  * The test class will report abnormal thread pool, because the judgment on the thread pool concurrency problems produced in DefaultChannelHandler (connected event has been executed asynchronously, judgment, then closed the thread pool, thread pool and execution error, this problem can be specified through the Constants.CHANNEL_HANDLER_KEY=connection.)
  */
 class PerformanceClientCloseTest {
 
+    /** 记录 PerformanceClientCloseTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(PerformanceClientCloseTest.class);
 
+    /**
+     * 本用例执行 {@code PerformanceServerTest.class.wait}。
+     * 同时涉及 {@code PerformanceUtils.getProperty}。
+     */
     @Test
     void testClient() throws Throwable {
         // read server info from property

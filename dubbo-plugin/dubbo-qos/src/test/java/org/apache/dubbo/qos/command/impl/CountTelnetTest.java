@@ -43,17 +43,32 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.CountTelnet} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class CountTelnetTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private BaseCommand count;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockNettyChannel mockChannel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Invoker<DemoService> mockInvoker;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private CommandContext mockCommandContext;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private CountDownLatch latch;
+
+    /** 测试场景使用的端点及参数。 */
     private final URL url = URL.valueOf("dubbo://127.0.0.1:20884/demo?group=g&version=1.0.0");
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         count = new CountTelnet(FrameworkModel.defaultModel());
@@ -66,6 +81,9 @@ class CountTelnetTest {
         given(mockInvoker.getUrl()).willReturn(url);
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         FrameworkModel.destroyAll();
@@ -74,6 +92,9 @@ class CountTelnetTest {
         reset(mockInvoker, mockCommandContext);
     }
 
+    /**
+     * 本用例执行 {@code sb.toString}。同时涉及 {@code RpcStatus.removeStatus}。
+     */
     @Test
     void test() throws Exception {
         String methodName = "sayHello";
@@ -96,6 +117,9 @@ class CountTelnetTest {
         assertThat(sb.toString(), containsString(buildTable(methodName, 10, 10, "1", "0", "0")));
     }
 
+    /**
+     * 本用例执行 {@code sb.toString}。同时涉及 {@code RpcStatus.removeStatus}。
+     */
     @Test
     void testCountByServiceKey() throws Exception {
         String methodName = "sayHello";
@@ -118,6 +142,9 @@ class CountTelnetTest {
         assertThat(sb.toString(), containsString(buildTable(methodName, 10, 10, "1", "0", "0")));
     }
 
+    /**
+     * 构造表。通过 {@code header} 追加条目。
+     */
     public static String buildTable(
             String methodName, long averageElapsed, long maxElapsed, String total, String failed, String active) {
         List<String> header = new LinkedList<>();

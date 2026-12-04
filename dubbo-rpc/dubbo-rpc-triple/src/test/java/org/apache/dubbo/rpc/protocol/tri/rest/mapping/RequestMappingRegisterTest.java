@@ -37,13 +37,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@code RequestMappingRegister} 的测试。可从 {@code testServiceLookup} 查看测试输入和断言。
+ *
  * Tests for the RequestMapping registration process.
  */
 public class RequestMappingRegisterTest {
+    /** 测试使用的应用作用域模型。 */
     ApplicationModel applicationModel = ApplicationModel.defaultModel();
+
+    /** 由 {@link #setup} 更新的状态。 */
     Invoker<IGreeter> invoker = null;
 
     /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     *
      * Setup method, initializes the testing environment.
      * Registers a service provider and creates an Invoker instance for subsequent tests.
      */
@@ -83,6 +90,8 @@ public class RequestMappingRegisterTest {
     }
 
     /**
+     * 验证 {@code registry} 有值。
+     *
      * Tests whether the service lookup mechanism is functioning properly.
      * Ensures that the DefaultRequestMappingRegistry instance can be obtained.
      */

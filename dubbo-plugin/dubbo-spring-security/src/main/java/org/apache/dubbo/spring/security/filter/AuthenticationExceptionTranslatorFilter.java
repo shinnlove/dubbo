@@ -34,6 +34,10 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.OBJECT_MAPPER
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SECURITY_CONTEXT_HOLDER_CLASS_NAME;
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE_CLASS_NAME;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code authenticationExceptionTranslator} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责Spring Security 集成。
+ */
 @Activate(
         group = CommonConstants.PROVIDER,
         order = Integer.MAX_VALUE,
@@ -46,11 +50,25 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE
         })
 public class AuthenticationExceptionTranslatorFilter implements Filter, Filter.Listener {
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。内部调用 {@link #isTranslate}。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result result, Invoker<?> invoker, Invocation invocation) {
         if (this.isTranslate(result)) {
@@ -62,9 +80,21 @@ public class AuthenticationExceptionTranslatorFilter implements Filter, Filter.L
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {}
 
+    /**
+     * 相关处理委托给 {@code result.getException}。
+     *
+     * @param result 结果
+     * @return 条件是否成立
+     */
     private boolean isTranslate(Result result) {
 
         Throwable exception = result.getException();

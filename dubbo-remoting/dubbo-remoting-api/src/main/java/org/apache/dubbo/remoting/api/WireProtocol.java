@@ -22,13 +22,29 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.remoting.api.pu.ChannelOperator;
 import org.apache.dubbo.remoting.api.ssl.ContextOperator;
 
+/**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface WireProtocol {
 
+    /**
+     * 实现 {@code detector} 时返回 {@code ProtocolDetector} 类型的结果。
+     */
     ProtocolDetector detector();
 
+    /**
+     * 实现 {@code configServerProtocolHandler} 时以URL、{@code operator}为输入。
+     *
+     * @param url 本次操作使用的 URL
+     */
     void configServerProtocolHandler(URL url, ChannelOperator operator);
 
+    /**
+     * 实现 {@code configClientPipeline} 时以URL、{@code operator}为输入。
+     *
+     * @param url 本次操作使用的 URL
+     */
     void configClientPipeline(URL url, ChannelOperator operator, ContextOperator contextOperator);
 
     void close();

@@ -27,7 +27,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.io.UnsafeByteArrayInputStream} 的测试。
+ * 可从 {@code testMark} 查看测试输入和断言。
+ */
 class UnsafeByteArrayInputStreamTest {
+    /**
+     * 本用例执行 {@code stream.reset}。同时涉及 {@code stream.markSupported}。
+     */
     @Test
     void testMark() {
         UnsafeByteArrayInputStream stream = new UnsafeByteArrayInputStream("abc".getBytes(), 1);
@@ -40,6 +47,9 @@ class UnsafeByteArrayInputStreamTest {
         assertThat(stream.position(), is(1));
     }
 
+    /**
+     * 本用例执行 {@code stream.size}。同时涉及 {@code stream.read}。
+     */
     @Test
     void testRead() throws IOException {
         UnsafeByteArrayInputStream stream = new UnsafeByteArrayInputStream("abc".getBytes());
@@ -62,6 +72,9 @@ class UnsafeByteArrayInputStreamTest {
         assertThat(stream.read(), is((int) 'b'));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testWrongLength() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -70,6 +83,9 @@ class UnsafeByteArrayInputStreamTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testWrongOffset() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -78,6 +94,9 @@ class UnsafeByteArrayInputStreamTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testReadEmptyByteArray() {
         Assertions.assertThrows(NullPointerException.class, () -> {
@@ -86,6 +105,13 @@ class UnsafeByteArrayInputStreamTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code stream.available}。同时涉及 {@code stream.skip}。
+     *
+     * @param size 大小
+     * @param offset 偏移量
+     * @param length 长度
+     */
     @ParameterizedTest
     @CsvSource({"0, 0, 0", "3, 0, 0", "3, 0, 3", "3, 1, 1", "3, 3, 0"})
     void testZeroLengthReadAtEndOfStream(int size, int offset, int length) throws IOException {
@@ -104,6 +130,9 @@ class UnsafeByteArrayInputStreamTest {
         assertThat(stream.read(), is(-1));
     }
 
+    /**
+     * 本用例执行 {@code stream.available}。同时涉及 {@code stream.read}。
+     */
     @Test
     void testZeroLengthReadDoesNotConsumeInput() {
         UnsafeByteArrayInputStream stream = new UnsafeByteArrayInputStream(new byte[] {1, 2, 3});
@@ -116,6 +145,11 @@ class UnsafeByteArrayInputStreamTest {
         assertThat(stream.read(), is(1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     *
+     * @param offset 偏移量
+     */
     @ParameterizedTest
     @ValueSource(ints = {-1, 4, Integer.MAX_VALUE})
     void testZeroLengthReadValidatesOffsetAtEndOfStream(int offset) {
@@ -124,6 +158,9 @@ class UnsafeByteArrayInputStreamTest {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> stream.read(new byte[3], offset, 0));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testZeroLengthReadValidatesBufferAtEndOfStream() {
         UnsafeByteArrayInputStream stream = new UnsafeByteArrayInputStream(new byte[0]);
@@ -131,6 +168,9 @@ class UnsafeByteArrayInputStreamTest {
         Assertions.assertThrows(NullPointerException.class, () -> stream.read(null, 0, 0));
     }
 
+    /**
+     * 本用例执行 {@code stream.position}。同时涉及 {@code stream.skip}。
+     */
     @Test
     void testSkipZero() {
         UnsafeByteArrayInputStream stream = new UnsafeByteArrayInputStream("abc".getBytes());

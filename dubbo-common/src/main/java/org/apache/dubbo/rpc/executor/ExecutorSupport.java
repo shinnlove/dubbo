@@ -18,6 +18,15 @@ package org.apache.dubbo.rpc.executor;
 
 import java.util.concurrent.Executor;
 
+/**
+ * RPC 调用的接口。调用方可通过 {@code getExecutor} 使用这一契约。
+ */
 public interface ExecutorSupport {
+    /**
+     * 读取执行器。
+     *
+     * @param data 数据
+     * @return 执行器
+     */
     Executor getExecutor(Object data);
 }

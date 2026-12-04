@@ -18,8 +18,17 @@ package org.apache.dubbo.rpc.protocol.tri;
 
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code rest2} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责Triple 协议调用。
+ */
 public class RestProtocol extends TripleProtocol {
 
+    /**
+     * 将 {@code frameworkModel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public RestProtocol(FrameworkModel frameworkModel) {
         super(frameworkModel);
     }

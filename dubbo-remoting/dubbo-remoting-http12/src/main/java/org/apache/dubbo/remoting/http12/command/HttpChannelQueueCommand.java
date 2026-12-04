@@ -21,15 +21,30 @@ import org.apache.dubbo.remoting.http12.HttpChannelHolder;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * HTTP 消息与传输中的 {@code HttpChannelQueueCommand}。
+ * 承接 {@code CompletableFuture} 的约定。
+ */
 public abstract class HttpChannelQueueCommand extends CompletableFuture<Void>
         implements QueueCommand, HttpChannelHolder {
 
+    /** HTTP通道持有者。由 {@link #setHttpChannel} 更新的状态。 */
     private HttpChannelHolder httpChannelHolder;
 
+    /**
+     * 设置HTTP通道持有者。
+     *
+     * @param httpChannelHolder HTTP通道持有者
+     */
     public void setHttpChannel(HttpChannelHolder httpChannelHolder) {
         this.httpChannelHolder = httpChannelHolder;
     }
 
+    /**
+     * 读取HTTP通道。结果取自 {@code httpChannelHolder.getHttpChannel()}。
+     *
+     * @return HTTP通道
+     */
     public HttpChannel getHttpChannel() {
         return httpChannelHolder.getHttpChannel();
     }

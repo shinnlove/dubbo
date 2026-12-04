@@ -32,10 +32,17 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
+ * 预编译元数据中的处理器。
+ *
  * generate related self-adaptive code (native image does not support dynamic code generation. Therefore, code needs to be generated before compilation)
  */
 public class AotProcessor {
 
+    /**
+     * 内部调用 {@link #getResourcePatternDescribers}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         String generatedSources = args[1];
 
@@ -75,6 +82,11 @@ public class AotProcessor {
         writer.writeProxyConfig(proxyRepository);
     }
 
+    /**
+     * 读取类型集合。相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
+     * @return 类型集合
+     */
     private static List<TypeDescriber> getTypes() {
         List<TypeDescriber> typeDescribers = new ArrayList<>();
         FrameworkModel.defaultModel()
@@ -98,6 +110,9 @@ public class AotProcessor {
         return typeDescribers;
     }
 
+    /**
+     * 相关处理委托给 {@code FrameworkModel.defaultModel}。
+     */
     private static List<ResourcePatternDescriber> getResourcePatternDescribers() {
         List<ResourcePatternDescriber> resourcePatternDescribers = new ArrayList<>();
         FrameworkModel.defaultModel()
@@ -121,6 +136,9 @@ public class AotProcessor {
         return resourcePatternDescribers;
     }
 
+    /**
+     * 相关处理委托给 {@code FrameworkModel.defaultModel}。
+     */
     private static List<ResourceBundleDescriber> getResourceBundleDescribers() {
         List<ResourceBundleDescriber> resourceBundleDescribers = new ArrayList<>();
         FrameworkModel.defaultModel()
@@ -144,6 +162,9 @@ public class AotProcessor {
         return resourceBundleDescribers;
     }
 
+    /**
+     * 相关处理委托给 {@code FrameworkModel.defaultModel}。
+     */
     private static List<JdkProxyDescriber> getProxyDescribers() {
         List<JdkProxyDescriber> jdkProxyDescribers = new ArrayList<>();
         FrameworkModel.defaultModel()
@@ -157,6 +178,9 @@ public class AotProcessor {
         return jdkProxyDescribers;
     }
 
+    /**
+     * 构造 {@code ArrayList} 并返回给调用方。
+     */
     private static List<Class<?>> getCustomClasses() {
         Class<?>[] configClasses = new Class[] {
             CommonConstants.SystemProperty.class,

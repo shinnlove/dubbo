@@ -45,13 +45,22 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code GenericService} 的测试。可从 {@code testGeneric} 查看测试输入和断言。
+ */
 class GenericServiceTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code res} 的结果，预期为 {@code "hello hehe"}。
+     */
     @Test
     void testGeneric() {
         DemoService server = new DemoServiceImpl();
@@ -74,6 +83,9 @@ class GenericServiceTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code result2} 的结果，预期为 {@code "hello haha"}。
+     */
     @Test
     void testGeneric2() {
         DemoService server = new DemoServiceImpl();
@@ -99,6 +111,9 @@ class GenericServiceTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "hello haha"}。
+     */
     @Test
     void testGenericCompatible() {
         DubboBootstrap.getInstance().application("test-app").initialize();
@@ -127,6 +142,9 @@ class GenericServiceTest {
         exporter.unexport();
     }
 
+    /**
+     * 验证 {@code r2.contains("v1_k2=v1_v2")} 为真。
+     */
     @Test
     void testGenericComplexCompute4FullServiceMetadata() {
         DemoService server = new DemoServiceImpl();
@@ -174,6 +192,9 @@ class GenericServiceTest {
         exporter.unexport();
     }
 
+    /**
+     * 核对 {@code createComplexObject(var1, var2, l, var3, var4, testEnum)} 的结果，预期为 {@code r}。
+     */
     @Test
     void testGenericFindComplexObject4FullServiceMetadata() {
         DemoService server = new DemoServiceImpl();
@@ -214,6 +235,13 @@ class GenericServiceTest {
         exporter.unexport();
     }
 
+    /**
+     * 读取方法。
+     *
+     * @param methodName 方法名
+     * @param list 列表
+     * @return 方法
+     */
     MethodDefinition getMethod(String methodName, List<MethodDefinition> list) {
         for (MethodDefinition methodDefinition : list) {
             if (methodDefinition.getName().equals(methodName)) {
@@ -223,6 +251,9 @@ class GenericServiceTest {
         return null;
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     */
     Map<String, Object> createComplexObject(
             FullServiceDefinition fullServiceDefinition,
             String var1,
@@ -317,14 +348,25 @@ class GenericServiceTest {
         return result;
     }
 
+    /**
+     * 结果取自 {@code JsonUtils.toJavaObject(JsonUtils.toJson(complexObject), Map.class)}。
+     */
     Map<String, Object> bean2Map(ComplexObject complexObject) {
         return JsonUtils.toJavaObject(JsonUtils.toJson(complexObject), Map.class);
     }
 
+    /**
+     * 结果取自 {@code JsonUtils.toJavaObject(JsonUtils.toJson(map), ComplexObject.class)}。
+     *
+     * @param map 映射表
+     */
     ComplexObject map2bean(Map<String, Object> map) {
         return JsonUtils.toJavaObject(JsonUtils.toJson(map), ComplexObject.class);
     }
 
+    /**
+     * 新建并返回 {@code ComplexObject}。
+     */
     ComplexObject createComplexObject(
             String var1, int var2, long l, String[] var3, List<Integer> var4, ComplexObject.TestEnum testEnum) {
         return new ComplexObject(var1, var2, l, var3, var4, testEnum);

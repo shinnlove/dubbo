@@ -16,7 +16,12 @@
  */
 package org.apache.dubbo.common.diagnostics;
 
-/** Fixed metric dimensions. Identifiers, methods, addresses and trace IDs are never metric labels. */
+/**
+ * 调用过程诊断使用的枚举。
+ * 可选值包括 {@code CONSUMER_CALL_SUCCESS}、{@code CONSUMER_CALL_FAILURE}、{@code PROVIDER_CALL_SUCCESS}、{@code PROVIDER_CALL_FAILURE}。
+ *
+ * Fixed metric dimensions. Identifiers, methods, addresses and trace IDs are never metric labels.
+ */
 public enum DiagnosticMetric {
     CONSUMER_CALL_SUCCESS,
     CONSUMER_CALL_FAILURE,

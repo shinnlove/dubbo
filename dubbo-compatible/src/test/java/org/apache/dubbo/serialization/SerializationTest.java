@@ -36,13 +36,24 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@code Serialization} 的测试。可从 {@code testContentType} 查看测试输入和断言。
+ */
 class SerializationTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MySerialization mySerialization;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MyObjectOutput myObjectOutput;
+
+    /** 由 {@link #flushToInput} 更新的状态。 */
     private MyObjectInput myObjectInput;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ByteArrayOutputStream byteArrayOutputStream;
+
+    /** 由 {@link #flushToInput} 更新的状态。 */
     private ByteArrayInputStream byteArrayInputStream;
 
     @BeforeEach
@@ -53,28 +64,43 @@ class SerializationTest {
         this.myObjectOutput = new MyObjectOutput(byteArrayOutputStream);
     }
 
+    /**
+     * 本用例执行 {@code mySerialization.getContentType}。
+     */
     @Test
     void testContentType() {
         assertThat(mySerialization.getContentType(), is("x-application/my"));
     }
 
+    /**
+     * 本用例执行 {@code mySerialization.getContentTypeId}。
+     */
     @Test
     void testContentTypeId() {
         assertThat(mySerialization.getContentTypeId(), is((byte) 101));
     }
 
+    /**
+     * 本用例执行 {@code mySerialization.serialize}。
+     */
     @Test
     void testObjectOutput() throws IOException {
         ObjectOutput objectOutput = mySerialization.serialize(null, mock(OutputStream.class));
         assertThat(objectOutput, Matchers.<ObjectOutput>instanceOf(MyObjectOutput.class));
     }
 
+    /**
+     * 本用例执行 {@code mySerialization.deserialize}。
+     */
     @Test
     void testObjectInput() throws IOException {
         ObjectInput objectInput = mySerialization.deserialize(null, mock(InputStream.class));
         assertThat(objectInput, Matchers.<ObjectInput>instanceOf(MyObjectInput.class));
     }
 
+    /**
+     * 本用例执行 {@code CoreMatchers.is}。同时涉及 {@code myObjectOutput.writeUTF}。
+     */
     @Test
     @DisabledOnOs(OS.WINDOWS) // Charset maynot UTF-8 on Windows JDK 8 ~ 17
     void testWriteUTF() throws IOException {
@@ -88,6 +114,9 @@ class SerializationTest {
         assertThat(myObjectInput.readUTF(), CoreMatchers.is(" Мир"));
     }
 
+    /**
+     * 相关处理委托给 {@code this.myObjectOutput.flushBuffer}。
+     */
     private void flushToInput() throws IOException {
         this.myObjectOutput.flushBuffer();
         this.byteArrayInputStream = new ByteArrayInputStream(byteArrayOutputStream.toByteArray());

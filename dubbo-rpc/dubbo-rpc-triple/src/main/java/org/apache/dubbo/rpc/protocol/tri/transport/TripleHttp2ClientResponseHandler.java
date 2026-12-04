@@ -31,17 +31,33 @@ import io.netty.handler.codec.http2.Http2StreamFrame;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_SERIALIZE_TRIPLE;
 
+/**
+ * Triple 协议调用中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 public final class TripleHttp2ClientResponseHandler extends SimpleChannelInboundHandler<Http2StreamFrame> {
 
+    /** 记录 TripleHttp2ClientResponseHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(TripleHttp2ClientResponseHandler.class);
+
+    /** 传输监听器。 */
     private final H2TransportListener transportListener;
 
+    /**
+     * 构造时保存传输监听器。
+     *
+     * @param listener 监听器
+     */
     public TripleHttp2ClientResponseHandler(H2TransportListener listener) {
         super(false);
         this.transportListener = listener;
     }
 
+    /**
+     * 内部调用 {@link #onResetRead}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         super.userEventTriggered(ctx, evt);
@@ -55,6 +71,12 @@ public final class TripleHttp2ClientResponseHandler extends SimpleChannelInbound
         }
     }
 
+    /**
+     * 相关处理委托给 {@code transportListener.onHeader}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Http2StreamFrame msg) throws Exception {
         if (msg instanceof Http2HeadersFrame) {
@@ -68,6 +90,11 @@ public final class TripleHttp2ClientResponseHandler extends SimpleChannelInbound
         }
     }
 
+    /**
+     * 相关处理委托给 {@code transportListener.cancelByRemote}。
+     *
+     * @param ctx 当前上下文
+     */
     private void onResetRead(ChannelHandlerContext ctx, Http2ResetFrame resetFrame) {
         LOGGER.warn(
                 PROTOCOL_FAILED_SERIALIZE_TRIPLE,
@@ -78,12 +105,23 @@ public final class TripleHttp2ClientResponseHandler extends SimpleChannelInbound
         ctx.close();
     }
 
+    /**
+     * 处理底层通道失效的事件。执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelInactive(ChannelHandlerContext ctx) {
         transportListener.onClose();
         ctx.close();
     }
 
+    /**
+     * 处理通道流水线传入的异常。相关处理委托给 {@code transportListener.cancelByRemote}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
         final TriRpcStatus status = TriRpcStatus.INTERNAL.withCause(cause);
@@ -97,6 +135,11 @@ public final class TripleHttp2ClientResponseHandler extends SimpleChannelInbound
         ctx.close();
     }
 
+    /**
+     * 相关处理委托给 {@code transportListener.onWritabilityChanged}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void channelWritabilityChanged(ChannelHandlerContext ctx) throws Exception {
         // Notify the transport listener when writability changes

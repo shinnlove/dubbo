@@ -27,10 +27,18 @@ import zipkin2.reporter.SpanBytesEncoder;
 import zipkin2.reporter.urlconnection.URLConnectionSender;
 
 /**
+ * 分布式追踪中的处理器。
+ *
  * Zipkin span handler for Brave.
  */
 public class ZipkinSpanHandler {
 
+    /**
+     * 读取跨度处理器。其中读取跨度字节数据编码器的步骤交给 {@link #getSpanBytesEncoder}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 跨度处理器
+     */
     public static SpanHandler getSpanHandler(
             ApplicationModel applicationModel, ExporterConfig.ZipkinConfig zipkinConfig) {
         URLConnectionSender sender = applicationModel.getBeanFactory().getBean(URLConnectionSender.class);
@@ -48,6 +56,12 @@ public class ZipkinSpanHandler {
         return zipkin2.reporter.brave.ZipkinSpanHandler.newBuilder(spanReporter).build();
     }
 
+    /**
+     * 读取跨度字节数据编码器。相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 跨度字节数据编码器
+     */
     private static BytesEncoder<zipkin2.Span> getSpanBytesEncoder(ApplicationModel applicationModel) {
         BytesEncoder<zipkin2.Span> encoder = applicationModel.getBeanFactory().getBean(BytesEncoder.class);
         return encoder == null ? SpanBytesEncoder.JSON_V2 : encoder;

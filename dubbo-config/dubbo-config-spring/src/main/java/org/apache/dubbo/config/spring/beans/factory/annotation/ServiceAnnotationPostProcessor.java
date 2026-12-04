@@ -96,6 +96,9 @@ import static org.springframework.context.annotation.AnnotationConfigUtils.CONFI
 import static org.springframework.util.ClassUtils.resolveClassName;
 
 /**
+ * 把服务提供者的注解转换成两种 Spring 定义，实现类作为业务 Bean，另一个 {@link org.apache.dubbo.config.spring.ServiceBean} 用 ref 引用它并携带接口、分组、版本等发布参数。
+ * <p>从 {@link org.apache.dubbo.config.spring.beans.factory.annotation.ServiceAnnotationPostProcessor#postProcessBeanDefinitionRegistry} 跟进扫描，到 {@link org.apache.dubbo.config.spring.ServiceBean#afterPropertiesSet} 可以看到配置如何进入 Dubbo 的模块。
+ *
  * A {@link BeanFactoryPostProcessor} used for processing of {@link Service @Service} annotated classes and annotated bean in java config classes.
  * It's also the infrastructure class of XML {@link BeanDefinitionParser} on &lt;dubbo:annotation /&gt;
  *
@@ -111,10 +114,15 @@ public class ServiceAnnotationPostProcessor
                 ApplicationContextAware,
                 InitializingBean {
 
+    /** 字符串常量，取值为 {@code "dubboServiceAnnotationPostProcessor"}。 */
     public static final String BEAN_NAME = "dubboServiceAnnotationPostProcessor";
 
+    /** 服务注解类型集合。 */
     private static final List<Class<? extends Annotation>> serviceAnnotationTypes = loadServiceAnnotationTypes();
 
+    /**
+     * 加载服务注解类型集合。相关处理委托给 {@code Dubbo2CompactUtils.isEnabled}。
+     */
     private static List<Class<? extends Annotation>> loadServiceAnnotationTypes() {
         if (Dubbo2CompactUtils.isEnabled() && Dubbo2CompactUtils.isServiceClassLoaded()) {
             return asList(
@@ -134,43 +142,79 @@ public class ServiceAnnotationPostProcessor
         }
     }
 
+    /** 记录 ServiceAnnotationPostProcessor 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 待扫描的包名集合。 */
     protected final Set<String> packagesToScan;
 
+    /** 解析后的扫描包集合。由 {@link #afterPropertiesSet} 更新，{@link #resolvePackagesToScan} 读取。 */
     private Set<String> resolvedPackagesToScan;
 
+    /** 配置环境。由 {@link #setEnvironment} 更新的状态。 */
     private Environment environment;
 
+    /** 资源加载器。由 {@link #setResourceLoader} 更新的状态。 */
     private ResourceLoader resourceLoader;
 
+    /** 类加载器。由 {@link #setBeanClassLoader} 更新的状态。 */
     private ClassLoader classLoader;
 
+    /** 注册中心。由 {@link #postProcessBeanDefinitionRegistry} 更新的状态。 */
     private BeanDefinitionRegistry registry;
 
+    /** 记录容器已经处理过的包和实现类，避免重叠扫描重复登记。 */
     protected ServicePackagesHolder servicePackagesHolder;
 
+    /** 标记本处理器是否执行过服务类扫描，供 BeanFactory 回调决定是否需要补扫。 */
     private volatile boolean scanned = false;
 
+    /**
+     * 沿用本类的构造流程，以 {@code asList(packagesToScan)} 作为委托参数。
+     *
+     * @param packagesToScan 待扫描的包名集合
+     */
     public ServiceAnnotationPostProcessor(String... packagesToScan) {
         this(asList(packagesToScan));
     }
 
+    /**
+     * 使用待扫描的包名集合 创建 {@code ServiceAnnotationPostProcessor}。
+     *
+     * @param packagesToScan 待扫描的包名集合
+     */
     public ServiceAnnotationPostProcessor(Collection<?> packagesToScan) {
         this.packagesToScan = (Set<String>) packagesToScan.stream().collect(Collectors.toSet());
     }
 
+    /**
+     * 将 {@code resolvePackagesToScan(packagesToScan)} 保存到字段 {@code resolvedPackagesToScan}。
+     */
     @Override
     public void afterPropertiesSet() throws Exception {
         this.resolvedPackagesToScan = resolvePackagesToScan(packagesToScan);
     }
 
+    /**
+     * 在 Bean 实例化前取得注册表，用已经解析的包集合启动提供者扫描。
+     *
+     * @param registry 用于登记业务实现和 ServiceBean 的 Spring 定义注册表
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     * @see org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor#postProcessBeanDefinitionRegistry
+     */
     @Override
     public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) throws BeansException {
         this.registry = registry;
         scanServiceBeans(resolvedPackagesToScan, registry);
     }
 
+    /**
+     * 补充处理 Java 配置类的 @Bean 工厂方法。若注册表回调没有执行，再补走一次包扫描。
+     *
+     * @param beanFactory Spring容器
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     * @see org.springframework.beans.factory.config.BeanFactoryPostProcessor#postProcessBeanFactory
+     */
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
         if (this.registry == null) {
@@ -197,6 +241,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 给扫描器安装服务注解过滤器，跳过已扫描包。先注册实现 Bean，再遍历候选定义，为每个服务生成发布配置。
+     *
      * Scan and registers service beans whose classes was annotated {@link Service}
      *
      * @param packagesToScan The base packages to scan
@@ -242,6 +288,7 @@ public class ServiceAnnotationPostProcessor
                 scanner.setIncludeAnnotationConfig(false);
             }
             // Registers @Service Bean first
+            // 这一步登记的是业务实现 Bean。下面还要为它建立负责发布的 ServiceBean。
             scanner.scan(packageToScan);
 
             // Finds all BeanDefinitionHolders of @Service whether @ComponentScan scans or not.
@@ -261,6 +308,7 @@ public class ServiceAnnotationPostProcessor
                 }
 
                 for (BeanDefinitionHolder beanDefinitionHolder : beanDefinitionHolders) {
+                    // 为每个候选实现分别推导服务身份，并挂上指向原 Bean 的引用。
                     processScannedBeanDefinition(beanDefinitionHolder);
                     servicePackagesHolder.addScannedClass(
                             beanDefinitionHolder.getBeanDefinition().getBeanClassName());
@@ -282,6 +330,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 解析Bean对象名称生成器。相关处理委托给 {@code SingletonBeanRegistry.class.cast}。
+     *
      * It'd be better to use BeanNameGenerator instance that should reference
      * {@link ConfigurationClassPostProcessor#componentScanBeanNameGenerator},
      * thus it maybe a potential problem on bean name generation.
@@ -320,6 +370,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 通过 {@code beanDefinitionHolders} 追加条目。
+     *
      * Finds a {@link Set} of {@link BeanDefinitionHolder BeanDefinitionHolders} whose bean type annotated
      * {@link Service} Annotation.
      *
@@ -328,6 +380,7 @@ public class ServiceAnnotationPostProcessor
      * @param registry      {@link BeanDefinitionRegistry}
      * @return non-null
      * @since 2.5.8
+     * @param beanNameGenerator Bean对象名称生成器
      */
     private Set<BeanDefinitionHolder> findServiceBeanDefinitionHolders(
             ClassPathBeanDefinitionScanner scanner,
@@ -350,6 +403,9 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 从候选定义确定实现类、服务接口和实现 Bean 名。
+     * 用服务身份生成发布 Bean 的名字，再构造并登记 {@link org.apache.dubbo.config.spring.ServiceBean} 定义。
+     *
      * Registers {@link ServiceBean} from new annotated {@link Service} {@link BeanDefinition}
      *
      * @param beanDefinitionHolder
@@ -367,6 +423,7 @@ public class ServiceAnnotationPostProcessor
 
         String serviceInterface = resolveInterfaceName(serviceAnnotationAttributes, beanClass);
 
+        // 保留实现对象自己的 Bean 名，发布配置的 Bean 名需要按服务身份另外生成。
         String annotatedServiceBeanName = beanDefinitionHolder.getBeanName();
 
         // ServiceBean Bean name
@@ -379,6 +436,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 查找服务注解。相关处理委托给 {@code serviceAnnotationTypes.stream}。
+     *
      * Find the {@link Annotation annotation} of @Service
      *
      * @param beanClass the {@link Class class} of Bean
@@ -402,6 +461,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 生成发布配置的Bean名。相关处理委托给 {@code builder.build}。
+     *
      * Generates the bean name of {@link ServiceBean}
      *
      * @param serviceAnnotationAttributes
@@ -416,6 +477,12 @@ public class ServiceAnnotationPostProcessor
         return builder.build();
     }
 
+    /**
+     * 解析类。相关处理委托给 {@code beanDefinitionHolder.getBeanDefinition}。
+     *
+     * @param beanDefinitionHolder 候选Bean定义
+     * @return 对应的 Java 类型
+     */
     private Class<?> resolveClass(BeanDefinitionHolder beanDefinitionHolder) {
 
         BeanDefinition beanDefinition = beanDefinitionHolder.getBeanDefinition();
@@ -423,6 +490,12 @@ public class ServiceAnnotationPostProcessor
         return resolveClass(beanDefinition);
     }
 
+    /**
+     * 解析类。相关处理委托给 {@code beanDefinition.getBeanClassName}。
+     *
+     * @param beanDefinition Bean定义
+     * @return 对应的 Java 类型
+     */
     private Class<?> resolveClass(BeanDefinition beanDefinition) {
 
         String beanClassName = beanDefinition.getBeanClassName();
@@ -430,6 +503,11 @@ public class ServiceAnnotationPostProcessor
         return resolveClassName(beanClassName, classLoader);
     }
 
+    /**
+     * 解析待扫描的包名集合。通过 {@code resolvedPackagesToScan} 追加条目。
+     *
+     * @param packagesToScan 待扫描的包名集合
+     */
     private Set<String> resolvePackagesToScan(Set<String> packagesToScan) {
         Set<String> resolvedPackagesToScan = new LinkedHashSet<>(packagesToScan.size());
         for (String packageToScan : packagesToScan) {
@@ -442,6 +520,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 把注解属性转换成 Spring 属性值或 Bean 引用。ref 指向业务 Bean。接口、协议及注册中心配置留给后续发布使用。
+     *
      * Build the {@link AbstractBeanDefinition Bean Definition}
      *
      * @param serviceAnnotationAttributes
@@ -540,6 +620,9 @@ public class ServiceAnnotationPostProcessor
         return builder.getBeanDefinition();
     }
 
+    /**
+     * 解析字符串数组。{@code strs}为空时返回 {@code null}。
+     */
     private String[] resolveStringArray(String[] strs) {
         if (strs == null) {
             return null;
@@ -550,6 +633,11 @@ public class ServiceAnnotationPostProcessor
         return strs;
     }
 
+    /**
+     * 转换方法配置集合。方法集合注解为空时返回 {@code Collections.EMPTY_LIST}。
+     *
+     * @param methodsAnnotation 方法集合注解
+     */
     private List convertMethodConfigs(Object methodsAnnotation) {
         if (methodsAnnotation == null) {
             return Collections.EMPTY_LIST;
@@ -557,20 +645,37 @@ public class ServiceAnnotationPostProcessor
         return MethodConfig.constructMethodConfig((Method[]) methodsAnnotation);
     }
 
+    /**
+     * 添加属性服务引用。相关处理委托给 {@code builder.addPropertyReference}。
+     *
+     * @param builder 构建器
+     * @param propertyName 属性名称
+     * @param beanName Bean名称
+     */
     private void addPropertyReference(BeanDefinitionBuilder builder, String propertyName, String beanName) {
         String resolvedBeanName = environment.resolvePlaceholders(beanName);
         builder.addPropertyReference(propertyName, resolvedBeanName);
     }
 
+    /**
+     * 添加属性值。相关处理委托给 {@code builder.addPropertyValue}。
+     *
+     * @param builder 构建器
+     * @param propertyName 属性名称
+     * @param value 值
+     */
     private void addPropertyValue(BeanDefinitionBuilder builder, String propertyName, String value) {
         String resolvedBeanName = environment.resolvePlaceholders(value);
         builder.addPropertyValue(propertyName, resolvedBeanName);
     }
 
     /**
+     * 读取服务注解的属性集合。相关处理委托给 {@code SpringCompatUtils.getFactoryMethodMetadata}。
+     *
      * Get dubbo service annotation class at java-config @bean method
      *
      * @return return service annotation attributes map if found, or return null if not found.
+     * @param beanDefinition Bean定义
      */
     private Map<String, Object> getServiceAnnotationAttributes(BeanDefinition beanDefinition) {
         if (beanDefinition instanceof AnnotatedBeanDefinition) {
@@ -595,6 +700,8 @@ public class ServiceAnnotationPostProcessor
     }
 
     /**
+     * 处理带注解的Bean对象定义。其中生成发布配置的Bean名的步骤交给 {@link #generateServiceBeanName}。
+     *
      * process @DubboService at java-config @bean method
      * <pre class="code">
      * &#064;Configuration
@@ -638,6 +745,13 @@ public class ServiceAnnotationPostProcessor
         registerServiceBeanDefinition(serviceBeanName, serviceBeanDefinition, serviceInterface);
     }
 
+    /**
+     * 按名称检查已有定义。等价的重复定义直接复用，同名但内容冲突会抛出 BeanDefinitionStoreException。通过检查才修改注册表。
+     *
+     * @param serviceBeanName 发布配置的Bean名
+     * @param serviceBeanDefinition 发布配置的Bean定义
+     * @param serviceInterface 服务接口
+     */
     private void registerServiceBeanDefinition(
             String serviceBeanName, AbstractBeanDefinition serviceBeanDefinition, String serviceInterface) {
         // check service bean
@@ -656,37 +770,70 @@ public class ServiceAnnotationPostProcessor
                     serviceBeanDefinition.getResourceDescription(), serviceBeanName, msg);
         }
 
+        // 走到这里说明未与已有定义冲突。服务依然处于 Spring 定义阶段。
         registry.registerBeanDefinition(serviceBeanName, serviceBeanDefinition);
         if (logger.isInfoEnabled()) {
             logger.info("Register ServiceBean[" + serviceBeanName + "]: " + serviceBeanDefinition);
         }
     }
 
+    /**
+     * 设置配置环境。
+     *
+     * @param environment 配置环境
+     */
     @Override
     public void setEnvironment(Environment environment) {
         this.environment = environment;
     }
 
+    /**
+     * 设置资源加载器。
+     *
+     * @param resourceLoader 资源加载器
+     */
     @Override
     public void setResourceLoader(ResourceLoader resourceLoader) {
         this.resourceLoader = resourceLoader;
     }
 
+    /**
+     * 设置类加载器。
+     *
+     * @param classLoader 类加载器
+     */
     @Override
     public void setBeanClassLoader(ClassLoader classLoader) {
         this.classLoader = classLoader;
     }
 
+    /**
+     * 设置Spring应用上下文。相关处理委托给 {@code applicationContext.getBean}。
+     *
+     * @param applicationContext Spring应用上下文
+     * @throws BeansException Spring 容器处理 Bean 时发生错误
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.servicePackagesHolder =
                 applicationContext.getBean(ServicePackagesHolder.BEAN_NAME, ServicePackagesHolder.class);
     }
 
+    /**
+     * Spring 容器中的服务配置中的过滤器。承接 {@code TypeFilter} 的约定。
+     */
     private class ScanExcludeFilter implements TypeFilter {
 
+        /** 保存 {@link #getExcludedCount} 返回的值。 */
         private int excludedCount;
 
+        /**
+         * 相关处理委托给 {@code metadataReader.getClassMetadata}。
+         *
+         * @param metadataReader 元数据读取器
+         * @param metadataReaderFactory 元数据读取器工厂
+         * @return 条件是否成立
+         */
         @Override
         public boolean match(MetadataReader metadataReader, MetadataReaderFactory metadataReaderFactory)
                 throws IOException {
@@ -698,6 +845,9 @@ public class ServiceAnnotationPostProcessor
             return excluded;
         }
 
+        /**
+         * 返回字段 {@code excludedCount}。
+         */
         public int getExcludedCount() {
             return excludedCount;
         }

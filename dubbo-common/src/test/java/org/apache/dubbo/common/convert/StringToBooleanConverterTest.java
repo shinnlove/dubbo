@@ -25,25 +25,38 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToBooleanConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToBooleanConverter} Test
  *
  * @since 2.7.6
  */
 class StringToBooleanConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToBooleanConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter =
                 (StringToBooleanConverter) getExtensionLoader(Converter.class).getExtension("string-to-boolean");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, Boolean.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, Boolean.class));
     }
 
+    /**
+     * 验证 {@code converter.convert(null)} 为空。
+     */
     @Test
     void testConvert() {
         assertTrue(converter.convert("true"));

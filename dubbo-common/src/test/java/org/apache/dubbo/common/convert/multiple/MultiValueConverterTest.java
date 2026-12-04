@@ -31,12 +31,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.common.convert.multiple.MultiValueConverter} 的测试。
+ * 可从 {@code testFind} 查看测试输入和断言。
+ *
  * {@link MultiValueConverter} Test
  *
  * @since 2.7.8
  */
 class MultiValueConverterTest {
 
+    /**
+     * 核对 {@code converter.getClass()} 的结果，预期为 {@code StringToTransferQueueConverter.class}。
+     */
     @Test
     void testFind() {
         MultiValueConverter converter = MultiValueConverter.find(String.class, String[].class);

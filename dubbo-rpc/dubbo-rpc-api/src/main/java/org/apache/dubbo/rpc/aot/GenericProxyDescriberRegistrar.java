@@ -25,8 +25,17 @@ import org.apache.dubbo.rpc.service.GenericService;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code generic} 登记到 {@link org.apache.dubbo.aot.api.ProxyDescriberRegistrar}。
+ * 所在模块负责RPC 调用。
+ */
 public class GenericProxyDescriberRegistrar implements ProxyDescriberRegistrar {
 
+    /**
+     * 通过 {@code proxiedInterfaces} 追加条目。
+     *
+     * @see org.apache.dubbo.aot.api.ProxyDescriberRegistrar#getJdkProxyDescribers
+     */
     @Override
     public List<JdkProxyDescriber> getJdkProxyDescribers() {
         List<JdkProxyDescriber> describers = new ArrayList<>();

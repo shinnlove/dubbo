@@ -21,10 +21,18 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * Dubbo 配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * The factory interface to create the instance of {@link DynamicConfiguration}
  */
 @SPI(value = "nop", scope = ExtensionScope.APPLICATION) // 2.7.5 change the default SPI implementation
 public interface DynamicConfigurationFactory {
 
+    /**
+     * 读取动态配置。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 动态配置
+     */
     DynamicConfiguration getDynamicConfiguration(URL url);
 }

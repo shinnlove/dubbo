@@ -34,17 +34,31 @@ import static org.apache.dubbo.common.constants.RegistryConstants.EMPTY_PROTOCOL
 import static org.apache.dubbo.common.constants.RegistryConstants.ENABLE_EMPTY_PROTECTION_KEY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.registry.support.CacheableFailbackRegistry} 的测试。
+ * 可从 {@code testFullURLCache} 查看测试输入和断言。
+ */
 class CacheableFailbackRegistryTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     static String service;
+
+    /** 测试使用的服务URL。 */
     static URL serviceUrl;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static URL registryUrl;
+
     static String urlStr;
     static String urlStr2;
     static String urlStr3;
 
+    /** 由 {@link #testFullURLCache} 更新的状态。 */
     MockCacheableRegistryImpl registry;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeAll
     static void setProperty() {
         System.setProperty("dubbo.application.url.cache.task.interval", "0");
@@ -52,6 +66,9 @@ class CacheableFailbackRegistryTest {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         service = "org.apache.dubbo.test.DemoService";
@@ -65,6 +82,9 @@ class CacheableFailbackRegistryTest {
                 "dubbo%3A%2F%2F172.19.4.115%3A20880%2Forg.apache.dubbo.demo.DemoService%3Fside%3Dprovider%26timeout%3D3000";
     }
 
+    /**
+     * 用例结束后调用 {@code registry.getStringUrls}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         registry.getStringUrls().clear();
@@ -72,6 +92,9 @@ class CacheableFailbackRegistryTest {
         registry.getStringParam().clear();
     }
 
+    /**
+     * 核对 {@code resCount.get()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testFullURLCache() {
         final AtomicReference<Integer> resCount = new AtomicReference<>(0);
@@ -103,6 +126,9 @@ class CacheableFailbackRegistryTest {
         assertEquals(3, resCount.get());
     }
 
+    /**
+     * 核对 {@code resCount.get()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testURLAddressCache() {
         final AtomicReference<Integer> resCount = new AtomicReference<>(0);
@@ -129,6 +155,9 @@ class CacheableFailbackRegistryTest {
         assertEquals(3, resCount.get());
     }
 
+    /**
+     * 核对 {@code resCount.get()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testURLParamCache() {
         final AtomicReference<Integer> resCount = new AtomicReference<>(0);
@@ -155,6 +184,9 @@ class CacheableFailbackRegistryTest {
         assertEquals(3, resCount.get());
     }
 
+    /**
+     * 核对 {@code registry.getStringParam().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRemove() {
         final AtomicReference<Integer> resCount = new AtomicReference<>(0);
@@ -195,6 +227,9 @@ class CacheableFailbackRegistryTest {
         assertEquals(0, registry.getStringParam().size());
     }
 
+    /**
+     * 核对 {@code currentUrls.get()} 的结果，预期为 {@code EMPTY_LIST}。
+     */
     @Test
     void testEmptyProtection() {
         final AtomicReference<Integer> resCount = new AtomicReference<>(0);
@@ -242,6 +277,9 @@ class CacheableFailbackRegistryTest {
         assertEquals(EMPTY_LIST, currentUrls.get());
     }
 
+    /**
+     * 核对 {@code currentUrls.get().size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testNoEmptyProtection() {
         final AtomicReference<Integer> resCount = new AtomicReference<>(0);

@@ -28,15 +28,30 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.config.listener.v3.Listener;
 public final class NativeSecurityTestSupport {
     private NativeSecurityTestSupport() {}
 
+    /**
+     * 相关处理委托给 {@code InboundSecurityTest.writeIdentity}。
+     *
+     * @param directory 调用目录
+     */
     public static void writeIdentity(Path directory) throws Exception {
         XdsSecurityTest.Authority authority = new XdsSecurityTest.Authority();
         InboundSecurityTest.writeIdentity(directory, authority.identity(InboundSecurityTest.PRINCIPAL), authority);
     }
 
+    /**
+     * 结果取自 {@code InboundSecurityTest.bootstrapJson(directory, adsPort, "metadata-port-test")}。
+     *
+     * @param directory 调用目录
+     */
     public static String bootstrap(Path directory, int adsPort) {
         return InboundSecurityTest.bootstrapJson(directory, adsPort, "metadata-port-test");
     }
 
+    /**
+     * 相关处理委托给 {@code XdsSecurityTest.cluster}。
+     *
+     * @param name 名称
+     */
     public static Cluster cluster(String name, boolean wrongSan) {
         return XdsSecurityTest.cluster(XdsSecurityTest.common(
                         wrongSan ? "spiffe://cluster.local/ns/test/sa/other" : InboundSecurityTest.PRINCIPAL))
@@ -50,6 +65,11 @@ public final class NativeSecurityTestSupport {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code InboundSecurityTest.listener}。
+     *
+     * @param port 端口
+     */
     public static Listener listener(int port, boolean denied) {
         return InboundSecurityTest.listener(port, denied ? InboundSecurityTest.deny() : InboundSecurityTest.allow());
     }

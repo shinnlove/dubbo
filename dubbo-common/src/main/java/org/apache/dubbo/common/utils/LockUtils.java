@@ -24,11 +24,22 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.Lock;
 
+/**
+ * 框架公共工具中的 {@code LockUtils}。可从 {@code safeLock} 查看具体处理。
+ */
 public class LockUtils {
+    /** 记录 LockUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(LockUtils.class);
 
+    /** 默认超时时间的取值为 {@code 60_000}。 */
     public static final int DEFAULT_TIMEOUT = 60_000;
 
+    /**
+     * 相关处理委托给 {@code lock.tryLock}。
+     *
+     * @param lock 锁
+     * @param timeout 超时时间
+     */
     public static void safeLock(Lock lock, int timeout, Runnable runnable) {
         try {
             boolean interrupted = false;

@@ -46,6 +46,9 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.RELAXED_DUBBO_CONFIG_
 import static org.springframework.beans.factory.config.ConfigurableBeanFactory.SCOPE_PROTOTYPE;
 
 /**
+ * Spring Boot 集成中的 {@code DubboRelaxedBinding2AutoConfiguration}。
+ * 可从 {@code dubboScanBasePackagesPropertyResolver} 查看具体处理。
+ *
  * Dubbo Relaxed Binding Auto-{@link Configuration} for Spring Boot 2.0
  *
  * @see DubboRelaxedBindingAutoConfiguration
@@ -57,6 +60,11 @@ import static org.springframework.beans.factory.config.ConfigurableBeanFactory.S
 @AutoConfigureBefore(DubboRelaxedBindingAutoConfiguration.class)
 public class DubboRelaxedBinding2AutoConfiguration {
 
+    /**
+     * 相关处理委托给 {@code ConfigurationPropertySources.attach}。
+     *
+     * @param environment 配置环境
+     */
     public PropertyResolver dubboScanBasePackagesPropertyResolver(ConfigurableEnvironment environment) {
         ConfigurableEnvironment propertyResolver = new AbstractEnvironment() {
             @Override
@@ -71,6 +79,8 @@ public class DubboRelaxedBinding2AutoConfiguration {
     }
 
     /**
+     * 内部调用 {@link #dubboScanBasePackagesPropertyResolver}。
+     *
      * The bean is used to scan the packages of Dubbo Service classes
      *
      * @param environment {@link Environment} instance
@@ -84,6 +94,9 @@ public class DubboRelaxedBinding2AutoConfiguration {
         return propertyResolver.getProperty(BASE_PACKAGES_PROPERTY_NAME, Set.class, emptySet());
     }
 
+    /**
+     * 新建并返回 {@code BinderDubboConfigBinder}。
+     */
     @ConditionalOnMissingBean(name = RELAXED_DUBBO_CONFIG_BINDER_BEAN_NAME, value = ConfigurationBeanBinder.class)
     @Bean(RELAXED_DUBBO_CONFIG_BINDER_BEAN_NAME)
     @Scope(scopeName = SCOPE_PROTOTYPE)

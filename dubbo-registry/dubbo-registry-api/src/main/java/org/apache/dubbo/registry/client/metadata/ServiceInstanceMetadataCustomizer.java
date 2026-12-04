@@ -31,6 +31,9 @@ import java.util.Set;
 import static org.apache.dubbo.common.constants.CommonConstants.APPLICATION_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code instance-metadata} 登记到 {@link org.apache.dubbo.registry.client.ServiceInstanceCustomizer}。
+ * 所在模块负责应用实例元数据。
+ *
  * <p>Intercepting instance to load instance-level params from different sources before being registered into registry.</p>
  *
  * The sources can be one or both of the following:
@@ -49,6 +52,13 @@ import static org.apache.dubbo.common.constants.CommonConstants.APPLICATION_KEY;
  */
 public class ServiceInstanceMetadataCustomizer implements ServiceInstanceCustomizer {
 
+    /**
+     * 通过 {@code inputParameters} 记录键值映射。
+     *
+     * @param serviceInstance 服务实例
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.registry.client.ServiceInstanceCustomizer#customize
+     */
     @Override
     public void customize(ServiceInstance serviceInstance, ApplicationModel applicationModel) {
         MetadataInfo metadataInfo = serviceInstance.getServiceMetadata();

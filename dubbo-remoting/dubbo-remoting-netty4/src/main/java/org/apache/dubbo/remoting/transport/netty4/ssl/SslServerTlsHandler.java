@@ -38,8 +38,14 @@ import io.netty.util.AttributeKey;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
+/**
+ * Netty 4 传输中的处理器。承接 {@code ByteToMessageDecoder} 的约定。
+ */
 public class SslServerTlsHandler extends ByteToMessageDecoder {
+    /** 记录 SslServerTlsHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(SslServerTlsHandler.class);
+
+    /** 在 {@link #exceptionCaught} 中通过 {@code log} 访问的 {@code TlsHandshakeFailureLogger}。 */
     private static final TlsHandshakeFailureLogger failures = new TlsHandshakeFailureLogger(logger);
 
     private final URL url;
@@ -47,16 +53,32 @@ public class SslServerTlsHandler extends ByteToMessageDecoder {
     private final boolean sslDetected;
     private static final AttributeKey<SSLSession> SSL_SESSION_KEY = AttributeKey.valueOf(Constants.SSL_SESSION_KEY);
 
+    /**
+     * 构造时保存URL。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public SslServerTlsHandler(URL url) {
         this.url = url;
         this.sslDetected = false;
     }
 
+    /**
+     * 构造时保存URL、{@code sslDetected}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public SslServerTlsHandler(URL url, boolean sslDetected) {
         this.url = url;
         this.sslDetected = sslDetected;
     }
 
+    /**
+     * 处理通道流水线传入的异常。执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     * @param cause 异常原因
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         failures.log(INTERNAL_ERROR, "TLS server negotiation failed", cause);
@@ -64,6 +86,11 @@ public class SslServerTlsHandler extends ByteToMessageDecoder {
         ctx.close();
     }
 
+    /**
+     * 执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if (evt instanceof SslHandshakeCompletionEvent) {
@@ -83,6 +110,14 @@ public class SslServerTlsHandler extends ByteToMessageDecoder {
         super.userEventTriggered(ctx, evt);
     }
 
+    /**
+     * {@code byteBuf.readableBytes() < 5} 成立时直接结束处理。
+     * 其中判断SSL条件是否成立的步骤交给 {@link #isSsl}。
+     *
+     * @param channelHandlerContext 通道处理器上下文
+     * @param byteBuf 字节缓冲区
+     * @param list 列表
+     */
     @Override
     protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list)
             throws Exception {
@@ -127,10 +162,22 @@ public class SslServerTlsHandler extends ByteToMessageDecoder {
         channelHandlerContext.close();
     }
 
+    /**
+     * 判断SSL条件是否成立。判定条件为 {@code SslHandler.isEncrypted(buf)}。
+     *
+     * @param buf 缓冲区
+     * @return 条件是否成立
+     */
     private boolean isSsl(ByteBuf buf) {
         return SslHandler.isEncrypted(buf);
     }
 
+    /**
+     * 启用SSL。相关处理委托给 {@code p.addAfter}。
+     *
+     * @param ctx 当前上下文
+     * @param sslContext SSL上下文
+     */
     private void enableSsl(ChannelHandlerContext ctx, SslContext sslContext) {
         ChannelPipeline p = ctx.pipeline();
         p.addAfter(ctx.name(), null, SslContexts.newServerSslHandler(url, sslContext, ctx.alloc()));

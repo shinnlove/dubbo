@@ -18,10 +18,19 @@ package org.apache.dubbo.common.utils;
 
 import org.apache.dubbo.common.logger.Logger;
 
+/**
+ * 框架公共工具中的 {@code LogHelper}。可从 {@code trace} 查看具体处理。
+ */
 public class LogHelper {
 
     private LogHelper() {}
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void trace(Logger logger, String msg) {
         if (logger == null) {
             return;
@@ -32,6 +41,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param throwable 异常对象
+     */
     public static void trace(Logger logger, Throwable throwable) {
         if (logger == null) {
             return;
@@ -42,6 +57,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void trace(Logger logger, String msg, Throwable e) {
         if (logger == null) {
             return;
@@ -52,6 +73,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void debug(Logger logger, String msg) {
         if (logger == null) {
             return;
@@ -62,6 +89,11 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     */
     public static void debug(Logger logger, Throwable e) {
         if (logger == null) {
             return;
@@ -72,6 +104,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void debug(Logger logger, String msg, Throwable e) {
         if (logger == null) {
             return;
@@ -82,6 +120,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void info(Logger logger, String msg) {
         if (logger == null) {
             return;
@@ -92,6 +136,11 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     */
     public static void info(Logger logger, Throwable e) {
         if (logger == null) {
             return;
@@ -102,6 +151,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void info(Logger logger, String msg, Throwable e) {
         if (logger == null) {
             return;
@@ -112,6 +167,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void warn(Logger logger, String msg, Throwable e) {
         if (logger == null) {
             return;
@@ -122,6 +183,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void warn(Logger logger, String msg) {
         if (logger == null) {
             return;
@@ -132,6 +199,11 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     */
     public static void warn(Logger logger, Throwable e) {
         if (logger == null) {
             return;
@@ -142,6 +214,11 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     */
     public static void error(Logger logger, Throwable e) {
         if (logger == null) {
             return;
@@ -152,6 +229,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void error(Logger logger, String msg) {
         if (logger == null) {
             return;
@@ -162,6 +245,12 @@ public class LogHelper {
         }
     }
 
+    /**
+     * 日志记录器为空时直接结束处理。
+     *
+     * @param logger 日志记录器
+     * @param msg 消息
+     */
     public static void error(Logger logger, String msg, Throwable e) {
         if (logger == null) {
             return;

@@ -22,19 +22,40 @@ import org.apache.dubbo.registry.Registry;
 import com.alibaba.dubbo.registry.RegistryFactory;
 
 /**
+ * 旧包名下的兼容入口。
+ * 对应的新包类型为 {@link org.apache.dubbo.registry.support.AbstractRegistryFactory}。
+ *
  * 2019-04-16
  */
 @Deprecated
 public abstract class AbstractRegistryFactory extends org.apache.dubbo.registry.support.AbstractRegistryFactory
         implements RegistryFactory {
 
+    /**
+     * 读取注册中心。相关处理委托给 {@code super.getRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#getRegistry
+     */
     @Override
     public com.alibaba.dubbo.registry.Registry getRegistry(com.alibaba.dubbo.common.URL url) {
         return (com.alibaba.dubbo.registry.Registry) super.getRegistry(url.getOriginalURL());
     }
 
+    /**
+     * 创建注册中心。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract com.alibaba.dubbo.registry.Registry createRegistry(com.alibaba.dubbo.common.URL url);
 
+    /**
+     * 创建注册中心。
+     * 结果取自 {@code createRegistry(new com.alibaba.dubbo.common.DelegateURL(url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#createRegistry
+     */
     @Override
     protected Registry createRegistry(URL url) {
         return createRegistry(new com.alibaba.dubbo.common.DelegateURL(url));

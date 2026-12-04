@@ -16,16 +16,29 @@
  */
 package org.apache.dubbo.spring.security.utils;
 
+/**
+ * Spring Security 集成中的 {@code SecurityNames}。
+ */
 public final class SecurityNames {
 
+    /** 参数键，取值为 {@code "security_authentication_context"}。 */
     public static final String SECURITY_AUTHENTICATION_CONTEXT_KEY = "security_authentication_context";
 
+    /** 字符串常量，取值为 {@code "org.springframework.security.core.context.SecurityContextHolder"}。 */
     public static final String SECURITY_CONTEXT_HOLDER_CLASS_NAME =
             "org.springframework.security.core.context.SecurityContextHolder";
+
+    /** 字符串常量，取值为 {@code "org.springframework.security.jackson2.CoreJackson2Module"}。 */
     public static final String CORE_JACKSON_2_MODULE_CLASS_NAME =
             "org.springframework.security.jackson2.CoreJackson2Module";
+
+    /** 字符串常量，取值为 {@code "com.fasterxml.jackson.databind.ObjectMapper"}。 */
     public static final String OBJECT_MAPPER_CLASS_NAME = "com.fasterxml.jackson.databind.ObjectMapper";
+
+    /** 字符串常量，取值为 {@code "com.fasterxml.jackson.datatype.jsr310.JavaTimeModule"}。 */
     public static final String JAVA_TIME_MODULE_CLASS_NAME = "com.fasterxml.jackson.datatype.jsr310.JavaTimeModule";
+
+    /** 字符串常量，取值为 {@code "com.fasterxml.jackson.databind.module.SimpleModule"}。 */
     public static final String SIMPLE_MODULE_CLASS_NAME = "com.fasterxml.jackson.databind.module.SimpleModule";
 
     private SecurityNames() {}

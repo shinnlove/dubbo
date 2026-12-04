@@ -23,6 +23,8 @@ import org.apache.dubbo.common.utils.LRU2Cache;
 import java.util.Map;
 
 /**
+ * 调用结果缓存中的 {@code LruCache}。承接 {@link org.apache.dubbo.cache.Cache} 的约定。
+ *
  * This class store the cache value per thread. If a service,method,consumer or provided is configured with key <b>cache</b>
  * with value <b>lru</b>, dubbo initialize the instance of this class using {@link LruCacheFactory} to store method's returns value
  * to server from store without making method call.
@@ -43,11 +45,15 @@ import java.util.Map;
 public class LruCache implements Cache {
 
     /**
+     * {@code store}的索引，映射类型为 {@code Map<Object, Object>}。
+     *
      * This is used to store cache records
      */
     private final Map<Object, Object> store;
 
     /**
+     * 使用URL 创建 {@code LruCache}。
+     *
      * Initialize LruCache, it uses constructor argument <b>cache.size</b> value as its storage max size.
      *  If nothing is provided then it will use 1000 as default value.
      * @param url A valid URL instance
@@ -58,9 +64,12 @@ public class LruCache implements Cache {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code store.put(key, value)}。
+     *
      * API to store value against a key in the calling thread scope.
      * @param key  Unique identifier for the object being store.
      * @param value Value getting store
+     * @see org.apache.dubbo.cache.Cache#put
      */
     @Override
     public void put(Object key, Object value) {
@@ -68,9 +77,12 @@ public class LruCache implements Cache {
     }
 
     /**
+     * 结果取自 {@code store.get(key)}。
+     *
      * API to return stored value using a key against the calling thread specific store.
      * @param key Unique identifier for cache lookup
      * @return Return stored object against key
+     * @see org.apache.dubbo.cache.Cache#get
      */
     @Override
     public Object get(Object key) {

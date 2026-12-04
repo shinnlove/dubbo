@@ -20,11 +20,26 @@ import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.InvokerListener;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * RPC 调用中的适配器。承接 {@link org.apache.dubbo.rpc.InvokerListener} 的约定。
+ */
 public abstract class InvokerListenerAdapter implements InvokerListener {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.InvokerListener#referred
+     */
     @Override
     public void referred(Invoker<?> invoker) throws RpcException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.InvokerListener#destroyed
+     */
     @Override
     public void destroyed(Invoker<?> invoker) {}
 }

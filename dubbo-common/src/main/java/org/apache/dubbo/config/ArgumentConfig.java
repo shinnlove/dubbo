@@ -22,59 +22,103 @@ import org.apache.dubbo.config.support.Parameter;
 import java.io.Serializable;
 
 /**
+ * Dubbo 配置中的 {@code ArgumentConfig}。承接 {@code Serializable} 的约定。
+ *
  * The method arguments configuration
  *
  * @export
  */
 public class ArgumentConfig implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -2165482463925213595L;
 
     /**
+     * 下标。由 {@link #setIndex} 更新，{@link #getIndex} 读取。
+     *
      * The argument index: index -1 represents not set
      */
     private Integer index = -1;
 
     /**
+     * 类型。由 {@link #setType} 更新，{@link #getType} 读取。
+     *
      * Argument type
      */
     private String type;
 
     /**
+     * 回调。由 {@link #setCallback} 更新，{@link #isCallback} 读取。
+     *
      * Whether the argument is the callback interface
      */
     private Boolean callback;
 
     public ArgumentConfig() {}
 
+    /**
+     * 使用实参 创建 {@code ArgumentConfig}。
+     *
+     * @param argument 实参
+     */
     public ArgumentConfig(Argument argument) {
         this.index = argument.index();
         this.type = argument.type();
         this.callback = argument.callback();
     }
 
+    /**
+     * 读取下标。
+     *
+     * @return 下标
+     */
     @Parameter(excluded = true)
     public Integer getIndex() {
         return index;
     }
 
+    /**
+     * 设置下标。
+     *
+     * @param index 下标
+     */
     public void setIndex(Integer index) {
         this.index = index;
     }
 
+    /**
+     * 读取类型。
+     *
+     * @return 类型
+     */
     @Parameter(excluded = true)
     public String getType() {
         return type;
     }
 
+    /**
+     * 设置类型。
+     *
+     * @param type 类型
+     */
     public void setType(String type) {
         this.type = type;
     }
 
+    /**
+     * 设置回调。
+     *
+     * @param callback 回调
+     */
     public void setCallback(Boolean callback) {
         this.callback = callback;
     }
 
+    /**
+     * 读取回调。
+     *
+     * @return 布尔结果
+     */
     public Boolean isCallback() {
         return callback;
     }

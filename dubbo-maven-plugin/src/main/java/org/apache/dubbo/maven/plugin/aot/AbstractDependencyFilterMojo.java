@@ -37,17 +37,23 @@ import java.util.Set;
 import java.util.StringTokenizer;
 
 /**
+ * 预编译元数据中的 {@code AbstractDependencyFilterMojo}。承接 {@code AbstractMojo} 的约定。
+ *
  * A base mojo filtering the dependencies of the project.
  */
 public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
 
     /**
+     * 在 {@link #getDependencyURLs} 中通过 {@code getArtifacts} 访问的 {@code MavenProject}。
+     *
      * The Maven project.
      */
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     protected MavenProject project;
 
     /**
+     * 由 {@link #setIncludes} 更新的状态。
+     *
      * Collection of artifact definitions to include. The {@link Include} element defines
      * mandatory {@code groupId} and {@code artifactId} properties and an optional
      * mandatory {@code groupId} and {@code artifactId} properties and an optional
@@ -57,6 +63,8 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
     private List<Include> includes;
 
     /**
+     * 由 {@link #setExcludes} 更新的状态。
+     *
      * Collection of artifact definitions to exclude. The {@link Exclude} element defines
      * mandatory {@code groupId} and {@code artifactId} properties and an optional
      * {@code classifier} property.
@@ -65,23 +73,37 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
     private List<Exclude> excludes;
 
     /**
+     * 由 {@link #setExcludeGroupIds} 更新的状态。
+     *
      * Comma separated list of groupId names to exclude (exact match).
      */
     @Parameter(property = "dubbo.excludeGroupIds", defaultValue = "")
     private String excludeGroupIds;
 
+    /**
+     * 将 {@code excludes} 保存到字段 {@code excludes}。
+     */
     protected void setExcludes(List<Exclude> excludes) {
         this.excludes = excludes;
     }
 
+    /**
+     * 将 {@code includes} 保存到字段 {@code includes}。
+     */
     protected void setIncludes(List<Include> includes) {
         this.includes = includes;
     }
 
+    /**
+     * 将 {@code excludeGroupIds} 保存到字段 {@code excludeGroupIds}。
+     */
     protected void setExcludeGroupIds(String excludeGroupIds) {
         this.excludeGroupIds = excludeGroupIds;
     }
 
+    /**
+     * 内部调用 {@link #filterDependencies}。
+     */
     protected List<URL> getDependencyURLs(ArtifactsFilter... additionalFilters) throws MojoExecutionException {
         Set<Artifact> artifacts = filterDependencies(this.project.getArtifacts(), additionalFilters);
         List<URL> urls = new ArrayList<>();
@@ -93,6 +115,9 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
         return urls;
     }
 
+    /**
+     * 内部调用 {@link #getFilters}。
+     */
     protected final Set<Artifact> filterDependencies(Set<Artifact> dependencies, ArtifactsFilter... additionalFilters)
         throws MojoExecutionException {
         try {
@@ -105,6 +130,12 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
         }
     }
 
+    /**
+     * 转换为URL。相关处理委托给 {@code file.toURI}。
+     *
+     * @param file 文件
+     * @return 本次操作得到的 URL
+     */
     protected URL toURL(File file) {
         try {
             return file.toURI().toURL();
@@ -115,6 +146,8 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
     }
 
     /**
+     * 内部调用 {@link #cleanFilterConfig}。
+     *
      * Return artifact filters configured for this MOJO.
      * @param additionalFilters optional additional filters to apply
      * @return the filters
@@ -134,6 +167,12 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
         return filters;
     }
 
+    /**
+     * {@code content == null || content.trim().isEmpty()} 成立时返回 {@code ""}。
+     * 相关处理委托给 {@code content.trim}。
+     *
+     * @param content 内容
+     */
     private String cleanFilterConfig(String content) {
         if (content == null || content.trim().isEmpty()) {
             return "";
@@ -150,14 +189,22 @@ public abstract class AbstractDependencyFilterMojo extends AbstractMojo {
     }
 
     /**
+     * 预编译元数据中的过滤器。承接 {@code AbstractArtifactFeatureFilter} 的约定。
+     *
      * {@link ArtifactFilter} to exclude test scope dependencies.
      */
     protected static class ExcludeTestScopeArtifactFilter extends AbstractArtifactFeatureFilter {
 
+        /**
+         * 将 {@code "", Artifact.SCOPE_TEST} 传给父类构造器。
+         */
         ExcludeTestScopeArtifactFilter() {
             super("", Artifact.SCOPE_TEST);
         }
 
+        /**
+         * 结果取自 {@code artifact.getScope()}。
+         */
         @Override
         protected String getArtifactFeature(Artifact artifact) {
             return artifact.getScope();

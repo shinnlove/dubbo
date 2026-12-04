@@ -41,13 +41,24 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.header.HeartbeatHandler} 的测试。
+ * 可从 {@code testServerHeartbeat} 查看测试输入和断言。
+ */
 class HeartbeatHandlerTest {
 
+    /** 记录 HeartbeatHandlerTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(HeartbeatHandlerTest.class);
 
+    /** 由 {@link #testServerHeartbeat} 更新的状态。 */
     private ExchangeServer server;
+
+    /** 由 {@link #testServerHeartbeat} 更新的状态。 */
     private ExchangeClient client;
 
+    /**
+     * 用例结束后调用 {@code client.close}，完成测试清理。
+     */
     @AfterEach
     public void after() throws Exception {
         if (client != null) {
@@ -66,6 +77,9 @@ class HeartbeatHandlerTest {
         Thread.sleep(2000);
     }
 
+    /**
+     * 验证 {@code handler.disconnectCount > 0} 为真。
+     */
     @Test
     void testServerHeartbeat() throws Exception {
         FakeChannelHandlers.resetChannelHandlers();
@@ -96,6 +110,9 @@ class HeartbeatHandlerTest {
         Assertions.assertTrue(handler.disconnectCount > 0);
     }
 
+    /**
+     * 核对 {@code handler.connectCount} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testHeartbeat() throws Exception {
         URL serverURL = URL.valueOf("telnet://localhost:" + NetUtils.getAvailablePort(56785))
@@ -119,6 +136,9 @@ class HeartbeatHandlerTest {
         Assertions.assertEquals(1, handler.connectCount);
     }
 
+    /**
+     * 验证 {@code handler.connectCount > 0} 为真。
+     */
     @Test
     void testClientHeartbeat() throws Exception {
         FakeChannelHandlers.setTestingChannelHandlers();
@@ -143,6 +163,9 @@ class HeartbeatHandlerTest {
         Assertions.assertTrue(handler.connectCount > 0);
     }
 
+    /**
+     * 测试使用的 {@code TestHeartbeatHandler}，以 {@link org.apache.dubbo.remoting.exchange.ExchangeHandler} 作为协作契约。
+     */
     class TestHeartbeatHandler implements ExchangeHandler {
 
         public int disconnectCount = 0;
@@ -150,40 +173,85 @@ class HeartbeatHandlerTest {
         private CountDownLatch connectCountDownLatch;
         private CountDownLatch disconnectCountDownLatch;
 
+        /**
+         * 构造时保存{@code connectCountDownLatch}、{@code disconnectCountDownLatch}。
+         */
         public TestHeartbeatHandler(CountDownLatch connectCountDownLatch, CountDownLatch disconnectCountDownLatch) {
             this.connectCountDownLatch = connectCountDownLatch;
             this.disconnectCountDownLatch = disconnectCountDownLatch;
         }
 
+        /**
+         * 结果取自 {@code CompletableFuture.completedFuture(request)}。
+         *
+         * @param channel 通道
+         * @param request 请求
+         * @return 表示后续完成结果的 Future
+         */
         public CompletableFuture<Object> reply(ExchangeChannel channel, Object request) throws RemotingException {
             return CompletableFuture.completedFuture(request);
         }
 
+        /**
+         * 相关处理委托给 {@code connectCountDownLatch.countDown}。
+         *
+         * @param channel 通道
+         */
         @Override
         public void connected(Channel channel) throws RemotingException {
             ++connectCount;
             connectCountDownLatch.countDown();
         }
 
+        /**
+         * 相关处理委托给 {@code disconnectCountDownLatch.countDown}。
+         *
+         * @param channel 通道
+         */
         @Override
         public void disconnected(Channel channel) throws RemotingException {
             ++disconnectCount;
             disconnectCountDownLatch.countDown();
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param channel 通道
+         * @param message 消息
+         */
         @Override
         public void sent(Channel channel, Object message) throws RemotingException {}
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code logger.error(this.getClass().getSimpleName() + message.toString())}。
+         *
+         * @param channel 通道
+         * @param message 消息
+         */
         @Override
         public void received(Channel channel, Object message) throws RemotingException {
             logger.error(this.getClass().getSimpleName() + message.toString());
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code exception.printStackTrace()}。
+         *
+         * @param channel 通道
+         * @param exception 异常
+         */
         @Override
         public void caught(Channel channel, Throwable exception) throws RemotingException {
             exception.printStackTrace();
         }
 
+        /**
+         * 返回路径中使用 {@code message} 作为结果。
+         *
+         * @param channel 通道
+         * @param message 消息
+         */
         public String telnet(Channel channel, String message) throws RemotingException {
             return message;
         }

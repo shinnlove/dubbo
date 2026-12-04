@@ -35,6 +35,8 @@ import static org.apache.dubbo.common.constants.CommonConstants.COMMA_SEPARATOR;
 import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 
 /**
+ * 维护业务接口到提供者应用名集合的映射。消费者先定位哪些应用实现接口，再向服务发现后端订阅这些应用的实例。
+ *
  * This will interact with remote metadata center to find the interface-app mapping and will cache the data locally.
  *
  * Call variants of getCachedMapping() methods whenever need to use the mapping data.
@@ -42,34 +44,63 @@ import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 @SPI(value = "metadata", scope = APPLICATION)
 public interface ServiceNameMapping extends Destroyable {
 
+    /** 字符串常量，取值为 {@code "mapping"}。 */
     String DEFAULT_MAPPING_GROUP = "mapping";
 
     /**
+     * 实现 {@code map} 时以URL为输入，返回 {@code boolean} 类型的结果。
+     *
      * Map the specified Dubbo service interface, group, version and protocol to current Dubbo service name
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
      */
     boolean map(URL url);
 
+    /**
+     * 实现 {@code hasValidMetadataCenter} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     boolean hasValidMetadataCenter();
 
     /**
+     * 读取默认扩展。相关处理委托给 {@code ScopeModelUtil.getApplicationModel}。
+     *
      * Get the default extension of {@link ServiceNameMapping}
      *
      * @return non-null {@link ServiceNameMapping}
+     * @param scopeModel 当前作用域模型
      */
     static ServiceNameMapping getDefaultExtension(ScopeModel scopeModel) {
         return ScopeModelUtil.getApplicationModel(scopeModel).getDefaultExtension(ServiceNameMapping.class);
     }
 
+    /**
+     * 构造映射键。结果取自 {@code buildGroup(url.getServiceInterface())}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     static String buildMappingKey(URL url) {
         return buildGroup(url.getServiceInterface());
     }
 
+    /**
+     * 构造分组。
+     *
+     * @param serviceInterface 服务接口
+     */
     static String buildGroup(String serviceInterface) {
         // the issue : https://github.com/apache/dubbo/issues/4671
         //        return DEFAULT_MAPPING_GROUP + SLASH + serviceInterface;
         return serviceInterface;
     }
 
+    /**
+     * 转换为字符串键集合。{@code CollectionUtils.isEmpty(serviceNames)} 成立时返回 {@code ""}。
+     *
+     * @param serviceNames 应用服务名集合
+     */
     static String toStringKeys(Set<String> serviceNames) {
         if (CollectionUtils.isEmpty(serviceNames)) {
             return "";
@@ -85,6 +116,12 @@ public interface ServiceNameMapping extends Destroyable {
         return builder.toString();
     }
 
+    /**
+     * 读取应用名称集合。{@code StringUtils.isBlank(content)} 成立时返回 {@code emptySet()}。
+     *
+     * @param content 内容
+     * @return 应用名称集合
+     */
     static Set<String> getAppNames(String content) {
         if (StringUtils.isBlank(content)) {
             return emptySet();
@@ -95,6 +132,12 @@ public interface ServiceNameMapping extends Destroyable {
                 .collect(toSet()));
     }
 
+    /**
+     * {@code StringUtils.isBlank(providedBy)} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code consumerURL.getParameter}。
+     *
+     * @param consumerURL 消费者URL
+     */
     static Set<String> getMappingByUrl(URL consumerURL) {
         String providedBy = consumerURL.getParameter(RegistryConstants.PROVIDED_BY);
         if (StringUtils.isBlank(providedBy)) {
@@ -104,20 +147,52 @@ public interface ServiceNameMapping extends Destroyable {
     }
 
     /**
+     * 实现 {@code getAndListen} 时以注册中心URL、订阅URL为输入，返回 {@code Set<String>} 类型的结果。
+     *
      * Get the latest mapping result from remote center and register listener at the same time to get notified once mapping changes.
      *
      * @param listener listener that will be notified on mapping change
      * @return the latest mapping result from remote center
+     * @param registryURL 注册中心URL
+     * @param subscribedURL 订阅URL
      */
     Set<String> getAndListen(URL registryURL, URL subscribedURL, MappingListener listener);
 
+    /**
+     * 实现 {@code stopListen} 时以订阅URL、监听器为输入，返回 {@code MappingListener} 类型的结果。
+     *
+     * @param subscribeURL 订阅URL
+     * @param listener 监听器
+     */
     MappingListener stopListen(URL subscribeURL, MappingListener listener);
 
+    /**
+     * 写入缓存的映射。
+     *
+     * @param serviceKey 服务键
+     */
     void putCachedMapping(String serviceKey, Set<String> apps);
 
+    /**
+     * 读取映射。
+     *
+     * @param consumerURL 消费者URL
+     * @return 映射
+     */
     Set<String> getMapping(URL consumerURL);
 
+    /**
+     * 读取远端映射。
+     *
+     * @param consumerURL 消费者URL
+     * @return 远端映射
+     */
     Set<String> getRemoteMapping(URL consumerURL);
 
+    /**
+     * 移除缓存的映射。
+     *
+     * @param serviceKey 服务键
+     */
     Set<String> removeCachedMapping(String serviceKey);
 }

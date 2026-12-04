@@ -32,16 +32,35 @@ import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DU
 import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DUBBO_META_CACHE_MAXFILESIZE;
 
 /**
+ * 应用实例元数据中的管理器。
+ * 承接 {@link org.apache.dubbo.metadata.AbstractCacheManager} 的约定。
+ *
  * Metadata cache with limited size that uses LRU expiry policy.
  */
 public class MetaCacheManager extends AbstractCacheManager<MetadataInfo> {
     private static final String DEFAULT_FILE_NAME = ".metadata";
+
+    /** 默认条目大小的取值为 {@code 100}。 */
     private static final int DEFAULT_ENTRY_SIZE = 100;
 
+    /**
+     * 读取实例。
+     * 结果取自 {@code scopeModel.getBeanFactory().getOrRegisterBean(MetaCacheManager.class)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @return 实例
+     */
     public static MetaCacheManager getInstance(ScopeModel scopeModel) {
         return scopeModel.getBeanFactory().getOrRegisterBean(MetaCacheManager.class);
     }
 
+    /**
+     * 使用启用开关文件缓存、注册中心名称、线程池 创建 {@code MetaCacheManager}。
+     *
+     * @param enableFileCache 启用开关文件缓存
+     * @param registryName 注册中心名称
+     * @param executorService 线程池
+     */
     public MetaCacheManager(boolean enableFileCache, String registryName, ScheduledExecutorService executorService) {
         String filePath = SystemPropertyConfigUtils.getSystemProperty(DUBBO_META_CACHE_FILEPATH);
         String fileName = SystemPropertyConfigUtils.getSystemProperty(DUBBO_META_CACHE_FILENAME);
@@ -64,20 +83,42 @@ public class MetaCacheManager extends AbstractCacheManager<MetadataInfo> {
     }
 
     // for unit test only
+    /**
+     * 沿用本类的构造流程，以 {@code true, "", null} 作为委托参数。
+     */
     public MetaCacheManager() {
         this(true, "", null);
     }
 
+    /**
+     * 转换为值类型。结果取自 {@code JsonUtils.toJavaObject(value, MetadataInfo.class)}。
+     *
+     * @param value 值
+     * @see org.apache.dubbo.metadata.AbstractCacheManager#toValueType
+     */
     @Override
     protected MetadataInfo toValueType(String value) {
         return JsonUtils.toJavaObject(value, MetadataInfo.class);
     }
 
+    /**
+     * 读取名称。该实现固定返回 {@code "meta"}。
+     *
+     * @see org.apache.dubbo.metadata.AbstractCacheManager#getName
+     */
     @Override
     protected String getName() {
         return "meta";
     }
 
+    /**
+     * {@code !super.validate(key, value)} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code super.validate}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.metadata.AbstractCacheManager#validate
+     */
     @Override
     protected boolean validate(String key, MetadataInfo value) {
         if (!super.validate(key, value)) {

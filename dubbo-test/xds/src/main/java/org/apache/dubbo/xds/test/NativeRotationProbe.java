@@ -43,18 +43,38 @@ import java.util.concurrent.TimeUnit;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 
-/** Public certificate observations and explicitly shortened bootstrap polling in owned test Pods only. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeRotationProbe}。可从 {@code prepare} 查看具体处理。
+ *
+ * Public certificate observations and explicitly shortened bootstrap polling in owned test Pods only.
+ */
 final class NativeRotationProbe {
     private NativeRotationProbe() {}
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code prepare(runtime, false)}。
+     *
+     * @param runtime 运行时
+     */
     static void prepare(Path runtime) throws Exception {
         prepare(runtime, false);
     }
 
+    /**
+     * 准备根节点。具体调用 {@code prepare(runtime, true)}。
+     *
+     * @param runtime 运行时
+     */
     static void prepareRoot(Path runtime) throws Exception {
         prepare(runtime, true);
     }
 
+    /**
+     * {@code source == null || source.isEmpty()} 成立时抛出 {@code IllegalStateException}。
+     * 通过 {@code interval} 记录键值映射。
+     *
+     * @param runtime 运行时
+     */
     private static void prepare(Path runtime, boolean testRoots) throws Exception {
         String source = System.getenv("GRPC_XDS_BOOTSTRAP");
         if (source == null || source.isEmpty()) throw new IllegalStateException("Missing agent bootstrap file");
@@ -112,6 +132,11 @@ final class NativeRotationProbe {
         Files.write(runtime.resolve("rotation-tuning.json"), JSON.toJSONBytes(report));
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param application 应用
+     */
     static Map<String, Object> snapshot(ApplicationModel application) throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", "OBSERVED");
@@ -191,6 +216,11 @@ final class NativeRotationProbe {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code observer.setDaemon}。
+     *
+     * @param runtime 运行时
+     */
     static void watchProvider(Path runtime) {
         Thread observer = new Thread(
                 () -> {

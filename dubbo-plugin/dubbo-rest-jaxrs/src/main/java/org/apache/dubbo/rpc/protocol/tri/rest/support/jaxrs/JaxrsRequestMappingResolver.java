@@ -30,27 +30,55 @@ import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.MethodMeta;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ServiceMeta;
 import org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jaxrs} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(onClass = {"javax.ws.rs.Path", "javax.ws.rs.container.ContainerRequestContext"})
 public class JaxrsRequestMappingResolver implements RequestMappingResolver {
 
+    /** 保存 {@link #getRestToolKit} 返回的值。 */
     private final RestToolKit toolKit;
+
+    /** 由 {@link #setRestConfig} 更新的状态。 */
     private RestConfig restConfig;
+
     private CorsMeta globalCorsMeta;
 
+    /**
+     * 使用框架作用域模型 创建 {@code JaxrsRequestMappingResolver}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public JaxrsRequestMappingResolver(FrameworkModel frameworkModel) {
         toolKit = new JaxrsRestToolKit(frameworkModel);
     }
 
+    /**
+     * 返回字段 {@code toolKit}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#getRestToolKit
+     */
     @Override
     public RestToolKit getRestToolKit() {
         return toolKit;
     }
 
+    /**
+     * 将 {@code restConfig} 保存到字段 {@code restConfig}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#setRestConfig
+     */
     @Override
     public void setRestConfig(RestConfig restConfig) {
         this.restConfig = restConfig;
     }
 
+    /**
+     * 路径为空时返回 {@code null}。内部调用 {@link #builder}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ServiceMeta)
+     */
     @Override
     public RequestMapping resolve(ServiceMeta serviceMeta) {
         AnnotationMeta<?> path = serviceMeta.findAnnotation(Annotations.Path);
@@ -63,6 +91,11 @@ public class JaxrsRequestMappingResolver implements RequestMappingResolver {
                 .build();
     }
 
+    /**
+     * 路径为空时返回 {@code null}。内部调用 {@link #builder}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.MethodMeta)
+     */
     @Override
     public RequestMapping resolve(MethodMeta methodMeta) {
         AnnotationMeta<?> path = methodMeta.findAnnotation(Annotations.Path);
@@ -85,6 +118,12 @@ public class JaxrsRequestMappingResolver implements RequestMappingResolver {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code RequestMapping.builder}。
+     *
+     * @param path 路径
+     * @param httpMethod HTTP请求方法
+     */
     private Builder builder(AnnotationSupport meta, AnnotationMeta<?> path, AnnotationMeta<?> httpMethod) {
         Builder builder = RequestMapping.builder().path(path.getValue());
         if (httpMethod == null) {

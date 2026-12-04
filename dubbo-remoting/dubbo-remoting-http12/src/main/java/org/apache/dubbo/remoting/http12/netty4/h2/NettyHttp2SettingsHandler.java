@@ -27,21 +27,33 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http2.Http2SettingsFrame;
 
 /**
+ * HTTP 消息与传输中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ *
  * Add NettyHttp2SettingsHandler to pipeline because NettyHttp2FrameCodec could not receive Http2SettingsFrame.
  * Http2SettingsFrame does not belong to Http2StreamFrame or Http2GoAwayFrame that Http2MultiplexHandler
  * could process, NettyHttp2FrameCodec is wrapped in Http2MultiplexHandler as a child handler.
  */
 public class NettyHttp2SettingsHandler extends SimpleChannelInboundHandler<Http2SettingsFrame> {
 
+    /** 记录 NettyHttp2SettingsHandler 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(NettyHttp2SettingsHandler.class);
 
     /**
+     * 由 {@link #channelRead0} 清空的{@code Set<NettyHttp2FrameCodec>}。
+     *
      * Http2SettingsFrame arrival notification subscribers.
      */
     private final Set<NettyHttp2FrameCodec> settingsFrameArrivalSubscribers = new HashSet<>();
 
+    /** 由 {@link #channelRead0} 更新的状态。 */
     private boolean settingsFrameArrived;
 
+    /**
+     * 相关处理委托给 {@code nettyHttp2FrameCodec.notifySettingsFrameArrival}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Http2SettingsFrame msg) throws Exception {
         if (logger.isDebugEnabled()) {
@@ -60,6 +72,8 @@ public class NettyHttp2SettingsHandler extends SimpleChannelInboundHandler<Http2
     }
 
     /**
+     * 通过 {@code settingsFrameArrivalSubscribers} 追加条目。
+     *
      * Save Http2SettingsFrame arrival notification subscriber if Http2SettingsFrame is not arrived.
      * @param nettyHttp2FrameCodec the netty HTTP2 frame codec that will be notified.
      * @return true: subscribe successful, false: Http2SettingsFrame arrived.
@@ -72,6 +86,10 @@ public class NettyHttp2SettingsHandler extends SimpleChannelInboundHandler<Http2
         return false;
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code settingsFrameArrivalSubscribers.remove(nettyHttp2FrameCodec)}。
+     */
     public void unsubscribeSettingsFrameArrival(NettyHttp2FrameCodec nettyHttp2FrameCodec) {
         settingsFrameArrivalSubscribers.remove(nettyHttp2FrameCodec);
     }

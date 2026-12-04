@@ -28,8 +28,15 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.tracing.exporter.zipkin.ZipkinSpanHandler} 的测试。
+ * 可从 {@code getSpanHandler} 查看测试输入和断言。
+ */
 class ZipkinSpanHandlerTest {
 
+    /**
+     * 验证 {@code spanHandler} 有值。
+     */
     @Test
     void getSpanHandler() {
         ExporterConfig.ZipkinConfig zipkinConfig = mock(ExporterConfig.ZipkinConfig.class);

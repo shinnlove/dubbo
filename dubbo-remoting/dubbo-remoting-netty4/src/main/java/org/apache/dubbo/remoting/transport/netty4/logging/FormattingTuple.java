@@ -19,20 +19,38 @@ package org.apache.dubbo.remoting.transport.netty4.logging;
 import org.apache.dubbo.common.utils.ArrayUtils;
 
 /**
+ * 保存Netty 4 传输所需的消息、异常对象、{@code argArray}。
+ *
  * Holds the results of formatting done by {@link MessageFormatter}.
  */
 class FormattingTuple {
 
     static final FormattingTuple NULL = new FormattingTuple(null);
 
+    /** 消息。保存 {@link #getMessage} 返回的值。 */
     private final String message;
+
+    /** 异常对象。保存 {@link #getThrowable} 返回的值。 */
     private final Throwable throwable;
+
+    /** 保存 {@link #getArgArray} 返回的值。 */
     private final Object[] argArray;
 
+    /**
+     * 沿用本类的构造流程，以 {@code message, null, null} 作为委托参数。
+     *
+     * @param message 消息
+     */
     FormattingTuple(String message) {
         this(message, null, null);
     }
 
+    /**
+     * 构造时保存消息、异常对象。
+     *
+     * @param message 消息
+     * @param throwable 异常对象
+     */
     FormattingTuple(String message, Object[] argArray, Throwable throwable) {
         this.message = message;
         this.throwable = throwable;
@@ -43,6 +61,9 @@ class FormattingTuple {
         }
     }
 
+    /**
+     * {@code ArrayUtils.isEmpty(argArray)} 成立时抛出 {@code IllegalStateException}。
+     */
     static Object[] trimmedCopy(Object[] argArray) {
         if (ArrayUtils.isEmpty(argArray)) {
             throw new IllegalStateException("non-sensical empty or null argument array");
@@ -53,14 +74,27 @@ class FormattingTuple {
         return trimmed;
     }
 
+    /**
+     * 读取消息。
+     *
+     * @return 消息
+     */
     public String getMessage() {
         return message;
     }
 
+    /**
+     * 返回字段 {@code argArray}。
+     */
     public Object[] getArgArray() {
         return argArray;
     }
 
+    /**
+     * 读取异常对象。
+     *
+     * @return 异常对象
+     */
     public Throwable getThrowable() {
         return throwable;
     }

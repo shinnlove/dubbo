@@ -34,12 +34,16 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
+ * 保存Dubbo SPI 扩展加载所需的类型、{@code defaultExtName}。
+ *
  * Code generator for Adaptive class
  */
 public class AdaptiveClassCodeGenerator {
 
+    /** 记录 AdaptiveClassCodeGenerator 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(AdaptiveClassCodeGenerator.class);
 
+    /** 字符串常量，取值为 {@code "org.apache.dubbo.rpc.Invocation"}。 */
     private static final String CLASS_NAME_INVOCATION = "org.apache.dubbo.rpc.Invocation";
 
     private static final String CODE_PACKAGE = "package %s;\n";
@@ -76,23 +80,35 @@ public class AdaptiveClassCodeGenerator {
 
     private static final String CODE_EXTENSION_METHOD_INVOKE_ARGUMENT = "arg%d";
 
+    /** 类型。 */
     private final Class<?> type;
 
     private final String defaultExtName;
 
+    /**
+     * 构造时保存类型、{@code defaultExtName}。
+     *
+     * @param type 类型
+     */
     public AdaptiveClassCodeGenerator(Class<?> type, String defaultExtName) {
         this.type = type;
         this.defaultExtName = defaultExtName;
     }
 
     /**
+     * 相关处理委托给 {@code type.getMethods}。
+     *
      * test if given type has at least one method annotated with <code>Adaptive</code>
+     *
+     * @return 条件是否成立
      */
     private boolean hasAdaptiveMethod() {
         return Arrays.stream(type.getMethods()).anyMatch(m -> m.isAnnotationPresent(Adaptive.class));
     }
 
     /**
+     * 结果取自 {@code this.generate(false)}。
+     *
      * generate and return class code
      */
     public String generate() {
@@ -100,6 +116,9 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * {@code !hasAdaptiveMethod()} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #hasAdaptiveMethod}。
+     *
      * generate and return class code
      * @param sort - whether sort methods
      */
@@ -131,6 +150,8 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 结果取自 {@code String.format(CODE_PACKAGE, type.getPackage().getName())}。
+     *
      * generate package info
      */
     private String generatePackageInfo() {
@@ -138,6 +159,8 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 相关处理委托给 {@code builder.append}。
+     *
      * generate imports
      */
     private String generateImports() {
@@ -148,6 +171,8 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 相关处理委托给 {@code type.getSimpleName}。
+     *
      * generate class declaration
      */
     private String generateClassDeclaration() {
@@ -155,14 +180,23 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 结果取自 {@code String.format(CODE_UNSUPPORTED, method, type.getName())}。
+     *
      * generate method not annotated with Adaptive with throwing unsupported exception
+     *
+     * @param method 方法
      */
     private String generateUnsupported(Method method) {
         return String.format(CODE_UNSUPPORTED, method, type.getName());
     }
 
     /**
+     * 读取URL类型下标。相关处理委托给 {@code method.getParameterTypes}。
+     *
      * get index of parameter with type URL
+     *
+     * @param method 方法
+     * @return URL类型下标
      */
     private int getUrlTypeIndex(Method method) {
         int urlTypeIndex = -1;
@@ -177,7 +211,11 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 生成方法。其中生成方法内容的步骤交给 {@link #generateMethodContent}。
+     *
      * generate method declaration
+     *
+     * @param method 方法
      */
     private String generateMethod(Method method) {
         String methodReturnType = method.getReturnType().getCanonicalName();
@@ -190,7 +228,11 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 生成方法实参数组。相关处理委托给 {@code method.getParameterTypes}。
+     *
      * generate method arguments
+     *
+     * @param method 方法
      */
     private String generateMethodArguments(Method method) {
         Class<?>[] pts = method.getParameterTypes();
@@ -200,7 +242,11 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 相关处理委托给 {@code method.getExceptionTypes}。
+     *
      * generate method throws
+     *
+     * @param method 方法
      */
     private String generateMethodThrows(Method method) {
         Class<?>[] ets = method.getExceptionTypes();
@@ -213,14 +259,23 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 结果取自 {@code String.format(CODE_URL_NULL_CHECK, index, URL.class.getName(), index)}。
+     *
      * generate method URL argument null check
+     *
+     * @param index 下标
      */
     private String generateUrlNullCheck(int index) {
         return String.format(CODE_URL_NULL_CHECK, index, URL.class.getName(), index);
     }
 
     /**
+     * 生成方法内容。
+     * {@code adaptiveAnnotation}为空时返回 {@code generateUnsupported(method)}。
+     *
      * generate method content
+     *
+     * @param method 方法
      */
     private String generateMethodContent(Method method) {
         Adaptive adaptiveAnnotation = method.getAnnotation(Adaptive.class);
@@ -259,14 +314,22 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 结果取自 {@code String.format(CODE_EXT_NAME_NULL_CHECK, type.getName(), Arrays.toString(value))}。
+     *
      * generate code for variable extName null check
+     *
+     * @param value 值
      */
     private String generateExtNameNullCheck(String[] value) {
         return String.format(CODE_EXT_NAME_NULL_CHECK, type.getName(), Arrays.toString(value));
     }
 
     /**
+     * 返回路径中使用 {@code String.format(CODE_EXT_NAME_ASSIGNMENT, getNameCode)} 作为结果。
+     *
      * generate extName assignment code
+     *
+     * @param value 值
      */
     private String generateExtNameAssignment(String[] value, boolean hasInvocation) {
         // TODO: refactor it
@@ -315,18 +378,27 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 结果取自 {@code String.format(CODE_SCOPE_MODEL_ASSIGNMENT, type.getName())}。
+     *
      * @return
      */
     private String generateScopeModelAssignment() {
         return String.format(CODE_SCOPE_MODEL_ASSIGNMENT, type.getName());
     }
 
+    /**
+     * 结果取自 {@code String.format(CODE_EXTENSION_ASSIGNMENT, type.getName(), type.getName())}。
+     */
     private String generateExtensionAssignment() {
         return String.format(CODE_EXTENSION_ASSIGNMENT, type.getName(), type.getName());
     }
 
     /**
+     * 相关处理委托给 {@code method.getReturnType}。
+     *
      * generate method invocation statement and return it if necessary
+     *
+     * @param method 方法
      */
     private String generateReturnAndInvocation(Method method) {
         String returnStatement = method.getReturnType().equals(void.class) ? "" : "return ";
@@ -339,7 +411,12 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 检查当前对象是否包含本次调用描述实参。相关处理委托给 {@code method.getParameterTypes}。
+     *
      * test if method has argument of type <code>Invocation</code>
+     *
+     * @param method 方法
+     * @return 条件是否成立
      */
     private boolean hasInvocationArgument(Method method) {
         Class<?>[] pts = method.getParameterTypes();
@@ -347,7 +424,11 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 相关处理委托给 {@code method.getParameterTypes}。
+     *
      * generate code to test argument of type <code>Invocation</code> is null
+     *
+     * @param method 方法
      */
     private String generateInvocationArgumentNullCheck(Method method) {
         Class<?>[] pts = method.getParameterTypes();
@@ -359,6 +440,8 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 相关处理委托给 {@code adaptiveAnnotation.value}。
+     *
      * get value of adaptive annotation or if empty return splitted simple name
      */
     private String[] getMethodAdaptiveValue(Adaptive adaptiveAnnotation) {
@@ -372,11 +455,16 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * {@code getterReturnUrl.size() <= 0} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #generateGetUrlNullCheck}。
+     *
      * get parameter with type <code>URL</code> from method parameter:
      * <p>
      * test if parameter has method which returns type <code>URL</code>
      * <p>
      * if not found, throws IllegalStateException
+     *
+     * @param method 方法
      */
     private String generateUrlAssignmentIndirectly(Method method) {
         Class<?>[] pts = method.getParameterTypes();
@@ -413,9 +501,15 @@ public class AdaptiveClassCodeGenerator {
     }
 
     /**
+     * 相关处理委托给 {@code code.append}。
+     *
      * 1, test if argi is null
      * 2, test if argi.getXX() returns null
      * 3, assign url with argi.getXX()
+     *
+     * @param index 下标
+     * @param type 类型
+     * @param method 方法
      */
     private String generateGetUrlNullCheck(int index, Class<?> type, String method) {
         // Null point check

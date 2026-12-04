@@ -24,17 +24,23 @@ import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_ERROR_CLOSE_CLIENT;
 
 /**
+ * 保存Dubbo 公共组件所需的{@code counter}。
+ *
  * inspired by Netty
  */
 public abstract class ReferenceCountedResource implements AutoCloseable {
+    /** 记录 ReferenceCountedResource 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ReferenceCountedResource.class);
+
     private static final AtomicLongFieldUpdater<ReferenceCountedResource> COUNTER_UPDATER =
             AtomicLongFieldUpdater.newUpdater(ReferenceCountedResource.class, "counter");
 
     private volatile long counter = 1;
 
     /**
+     * 执行期间递增 {@code COUNTER_UPDATER}。
+     *
      * Increments the reference count by 1.
      */
     public final ReferenceCountedResource retain() {
@@ -47,7 +53,11 @@ public abstract class ReferenceCountedResource implements AutoCloseable {
     }
 
     /**
+     * 内部调用 {@link #destroy}。
+     *
      * Decreases the reference count by 1 and calls {@link this#destroy} if the reference count reaches 0.
+     *
+     * @return 条件是否成立
      */
     public final boolean release() {
         long remainingCount = COUNTER_UPDATER.decrementAndGet(this);
@@ -64,6 +74,8 @@ public abstract class ReferenceCountedResource implements AutoCloseable {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code release()}。
+     *
      * Useful when used together with try-with-resources pattern
      */
     @Override

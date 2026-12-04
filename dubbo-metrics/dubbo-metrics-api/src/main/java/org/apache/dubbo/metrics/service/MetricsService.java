@@ -27,6 +27,8 @@ import java.util.Map;
 import static org.apache.dubbo.metrics.service.MetricsService.DEFAULT_EXTENSION_NAME;
 
 /**
+ * 运行指标采集的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Metrics Service.
  * Provide an interface to get metrics from {@link MetricsCollector}
  */
@@ -34,6 +36,8 @@ import static org.apache.dubbo.metrics.service.MetricsService.DEFAULT_EXTENSION_
 public interface MetricsService {
 
     /**
+     * 字符串常量，取值为 {@code "default"}。
+     *
      * Default {@link MetricsService} extension name.
      */
     String DEFAULT_EXTENSION_NAME = "default";
@@ -44,6 +48,8 @@ public interface MetricsService {
     String VERSION = "1.0.0";
 
     /**
+     * 实现 {@code getMetricsByCategories} 时以{@code categories}为输入，返回 {@code Map<MetricsCategory, List<MetricsEntity>>} 类型的结果。
+     *
      * Get metrics by prefixes
      *
      * @param categories categories
@@ -52,6 +58,8 @@ public interface MetricsService {
     Map<MetricsCategory, List<MetricsEntity>> getMetricsByCategories(List<MetricsCategory> categories);
 
     /**
+     * 实现 {@code getMetricsByCategories} 时以服务唯一名称、{@code categories}为输入，返回 {@code Map<MetricsCategory, List<MetricsEntity>>} 类型的结果。
+     *
      * Get metrics by interface and prefixes
      *
      * @param serviceUniqueName serviceUniqueName (eg.group/interfaceName:version)
@@ -62,6 +70,8 @@ public interface MetricsService {
             String serviceUniqueName, List<MetricsCategory> categories);
 
     /**
+     * 实现 {@code getMetricsByCategories} 时以服务唯一名称、方法名为输入，返回 {@code Map<MetricsCategory, List<MetricsEntity>>} 类型的结果。
+     *
      * Get metrics by interface、method and prefixes
      *
      * @param serviceUniqueName serviceUniqueName (eg.group/interfaceName:version)

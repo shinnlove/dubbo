@@ -28,10 +28,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.PenetrateAttachmentSelector} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link PenetrateAttachmentSelector}
  */
 class PenetrateAttachmentSelectorTest {
 
+    /**
+     * 核对 {@code "testVal"} 的结果，预期为 {@code allSelected.get("testKey")}。
+     */
     @Test
     void test() {
         ExtensionLoader<PenetrateAttachmentSelector> selectorExtensionLoader =
@@ -48,6 +54,9 @@ class PenetrateAttachmentSelectorTest {
         Assertions.assertEquals(allSelected.get("testKey"), "testVal");
     }
 
+    /**
+     * 核对 {@code "reverseVal"} 的结果，预期为 {@code allSelected.get("reverseKey")}。
+     */
     @Test
     public void testSelectReverse() {
         ExtensionLoader<PenetrateAttachmentSelector> selectorExtensionLoader =

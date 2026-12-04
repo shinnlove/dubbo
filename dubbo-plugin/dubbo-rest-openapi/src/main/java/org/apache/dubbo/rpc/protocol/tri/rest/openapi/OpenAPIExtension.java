@@ -19,9 +19,15 @@ package org.apache.dubbo.rpc.protocol.tri.rest.openapi;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * REST 接口的 OpenAPI 描述的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface OpenAPIExtension {
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     default String[] getGroups() {
         return null;
     }

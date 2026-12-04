@@ -41,8 +41,16 @@ import javax.websocket.Session;
 
 import static org.apache.dubbo.rpc.protocol.tri.websocket.WebSocketConstants.TRIPLE_WEBSOCKET_LISTENER;
 
+/**
+ * Triple 协议调用中的 {@code TripleEndpoint}。承接 {@code Endpoint} 的约定。
+ */
 public class TripleEndpoint extends Endpoint {
 
+    /**
+     * 处理打开。相关处理委托给 {@code httpHeaders.set}。
+     *
+     * @param config 配置
+     */
     @Override
     public void onOpen(Session session, EndpointConfig config) {
         String path = session.getRequestURI().getPath();
@@ -64,6 +72,9 @@ public class TripleEndpoint extends Endpoint {
         session.getUserProperties().put(TRIPLE_WEBSOCKET_LISTENER, webSocketTransportListener);
     }
 
+    /**
+     * 处理关闭。{@code webSocketTransportListener}为空时直接结束处理。
+     */
     @Override
     public void onClose(Session session, CloseReason closeReason) {
         super.onClose(session, closeReason);
@@ -80,6 +91,9 @@ public class TripleEndpoint extends Endpoint {
         webSocketTransportListener.cancelByRemote(closeReason.getCloseCode().getCode());
     }
 
+    /**
+     * 处理错误。{@code webSocketTransportListener}为空时直接结束处理。
+     */
     @Override
     public void onError(Session session, Throwable thr) {
         super.onError(session, thr);

@@ -32,8 +32,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+/**
+ * {@link org.apache.dubbo.config.spring.context.DubboSpringInitCustomizer} 的测试。
+ * 可从 {@code testReloadSpringContext} 查看测试输入和断言。
+ */
 class DubboSpringInitCustomizerTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
@@ -43,12 +50,19 @@ class DubboSpringInitCustomizerTest {
         SysProps.setProperty("dubbo.registry.address", ZookeeperRegistryCenterConfig.getConnectionAddress());
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code applicationModel.destroy}。
+     * 同时涉及 {@code applicationModel.getDefaultModule}。
+     */
     @Test
     void testReloadSpringContext() {
 

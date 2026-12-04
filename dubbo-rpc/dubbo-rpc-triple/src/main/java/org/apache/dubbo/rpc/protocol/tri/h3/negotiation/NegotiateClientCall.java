@@ -45,16 +45,34 @@ import io.netty.handler.codec.http2.Http2StreamChannelBootstrap;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.util.concurrent.Future;
 
+/**
+ * 保存Triple 协议调用所需的连接客户端、执行器。相关操作从 {@code start} 进入。
+ */
 public class NegotiateClientCall {
 
+    /** 连接客户端。 */
     private final AbstractConnectionClient connectionClient;
+
+    /** 执行器。 */
     private final Executor executor;
 
+    /**
+     * 构造时保存连接客户端、执行器。
+     *
+     * @param connectionClient 连接客户端
+     * @param executor 执行器
+     */
     public NegotiateClientCall(AbstractConnectionClient connectionClient, Executor executor) {
         this.connectionClient = connectionClient;
         this.executor = executor;
     }
 
+    /**
+     * 通过 {@code future} 将等待结果以异常结束。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 表示后续完成结果的 Future
+     */
     public CompletableFuture<String> start(URL url) {
         CompletableFuture<String> future = new CompletableFuture<>();
         try {
@@ -92,6 +110,11 @@ public class NegotiateClientCall {
         return future;
     }
 
+    /**
+     * 构造首部集合。相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private Http2HeadersFrame buildHeaders(URL url) {
         Http2Headers headers = new DefaultHttp2Headers(false);
         boolean ssl = url.getParameter(CommonConstants.SSL_ENABLED_KEY, false);
@@ -104,16 +127,35 @@ public class NegotiateClientCall {
         return new DefaultHttp2HeadersFrame(headers, true);
     }
 
+    /**
+     * Triple 协议调用中的监听器。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener} 的约定。
+     */
     private static final class Listener implements H2TransportListener {
 
+        /** 执行器。 */
         private final Executor executor;
+
+        /** 异步结果。 */
         private final CompletableFuture<String> future;
 
+        /**
+         * 构造时保存执行器、异步结果。
+         *
+         * @param executor 执行器
+         * @param future 异步结果
+         */
         Listener(Executor executor, CompletableFuture<String> future) {
             this.executor = executor;
             this.future = future;
         }
 
+        /**
+         * 处理首部。{@code endStream} 成立时直接结束处理。
+         *
+         * @param headers 首部集合
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onHeader
+         */
         @Override
         public void onHeader(Http2Headers headers, boolean endStream) {
             CharSequence line = headers.status();
@@ -131,14 +173,32 @@ public class NegotiateClientCall {
             executor.execute(() -> future.completeExceptionally(new RuntimeException("Status: " + line)));
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param data 数据
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onData
+         */
         @Override
         public void onData(ByteBuf data, boolean endStream) {}
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code executor.execute(() -> future.completeExceptionally(new RuntimeException("Canceled by remote")))}。
+         *
+         * @param errorCode 错误代码
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#cancelByRemote
+         */
         @Override
         public void cancelByRemote(long errorCode) {
             executor.execute(() -> future.completeExceptionally(new RuntimeException("Canceled by remote")));
         }
 
+        /**
+         * 处理关闭。{@code future.isDone()} 成立时直接结束处理。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onClose
+         */
         @Override
         public void onClose() {
             if (future.isDone()) {

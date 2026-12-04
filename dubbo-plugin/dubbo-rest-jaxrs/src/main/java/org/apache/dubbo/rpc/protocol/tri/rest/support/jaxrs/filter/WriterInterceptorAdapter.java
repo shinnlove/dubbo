@@ -27,25 +27,59 @@ import org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener;
 
 import javax.ws.rs.ext.WriterInterceptor;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jaxrs-writer-interceptor} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtensionAdapter}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(onClass = "javax.ws.rs.ext.WriterInterceptor")
 public final class WriterInterceptorAdapter implements RestExtensionAdapter<WriterInterceptor> {
 
+    /**
+     * 检查当前状态。判定条件为 {@code extension instanceof WriterInterceptor}。
+     *
+     * @param extension 扩展
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtensionAdapter#accept
+     */
     @Override
     public boolean accept(Object extension) {
         return extension instanceof WriterInterceptor;
     }
 
+    /**
+     * 新建并返回 {@code Filter}。
+     *
+     * @param extension 扩展
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtensionAdapter#adapt
+     */
     @Override
     public RestFilter adapt(WriterInterceptor extension) {
         return new Filter(extension);
     }
 
+    /**
+     * JAX-RS 注解适配中的过滤器。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.AbstractRestFilter} 的约定。
+     */
     private static final class Filter extends AbstractRestFilter<WriterInterceptor> implements Listener {
 
+        /**
+         * 将 {@code extension} 传给父类构造器。
+         *
+         * @param extension 扩展
+         */
         public Filter(WriterInterceptor extension) {
             super(extension);
         }
 
+        /**
+         * 处理响应。
+         * 具体调用 {@code extension.aroundWriteTo(new WriterInterceptorContextImpl(request, response, result))}。
+         *
+         * @param result 结果
+         * @param request 请求
+         * @param response 响应
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener#onResponse
+         */
         @Override
         public void onResponse(Result result, HttpRequest request, HttpResponse response) throws Exception {
             extension.aroundWriteTo(new WriterInterceptorContextImpl(request, response, result));

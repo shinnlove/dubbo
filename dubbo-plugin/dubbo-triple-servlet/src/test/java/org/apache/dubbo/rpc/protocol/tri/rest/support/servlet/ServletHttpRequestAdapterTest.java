@@ -42,8 +42,15 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.rest.support.servlet.ServletHttpRequestAdapter} 的测试。
+ * 可从 {@code contextPathOfRootContextIsEmpty} 查看测试输入和断言。
+ */
 class ServletHttpRequestAdapterTest {
 
+    /**
+     * 核对 {@code servletContext.getContextPath()} 的结果，预期为 {@code ""}。
+     */
     @Test
     void contextPathOfRootContextIsEmpty() {
         DummyServletContext servletContext = new DummyServletContext(FrameworkModel.defaultModel());
@@ -54,6 +61,9 @@ class ServletHttpRequestAdapterTest {
         assertEquals("", servletContext.getContextPath());
     }
 
+    /**
+     * 核对 {@code request.getRemotePort()} 的结果，预期为 {@code 54321}。
+     */
     @Test
     void remoteHostReturnsRemoteHostNameInsteadOfPort() {
         InetSocketAddress remoteAddress = InetSocketAddress.createUnresolved("client.example.com", 54321);
@@ -65,6 +75,14 @@ class ServletHttpRequestAdapterTest {
         assertEquals(54321, request.getRemotePort());
     }
 
+    /**
+     * 核对 {@code request.getRequestURL().toString()} 的结果，预期为 {@code expectedUrl}。
+     *
+     * @param scheme 协议方案
+     * @param host 主机名
+     * @param expectedPort 期望值端口
+     * @param expectedUrl 期望值URL
+     */
     @ParameterizedTest
     @CsvSource({
         "http, example.com, 80, http://example.com/orders/1",
@@ -86,6 +104,9 @@ class ServletHttpRequestAdapterTest {
         assertEquals(expectedUrl, request.getRequestURL().toString());
     }
 
+    /**
+     * 核对 {@code inputStream.readLine(buf, 0, buf.length)} 的结果，预期为 {@code -1}。
+     */
     @Test
     void inputStreamReadLineStopsAtNewline() throws IOException {
         ServletHttpRequestAdapter request = new ServletHttpRequestAdapter(
@@ -106,6 +127,9 @@ class ServletHttpRequestAdapterTest {
         assertEquals(-1, inputStream.readLine(buf, 0, buf.length));
     }
 
+    /**
+     * 核对 {@code singleByteReadCalls.get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void inputStreamReadWithOffsetDelegatesToUnderlyingStream() throws IOException {
         AtomicInteger bulkReadCalls = new AtomicInteger();
@@ -137,40 +161,76 @@ class ServletHttpRequestAdapterTest {
         assertEquals(0, singleByteReadCalls.get());
     }
 
+    /**
+     * 测试使用的 {@code StubHttpChannel}，以 {@link org.apache.dubbo.remoting.http12.HttpChannel} 作为协作契约。
+     */
     private static final class StubHttpChannel implements HttpChannel {
+        /** 保存 {@link #remoteAddress} 返回的值。 */
         private final SocketAddress remoteAddress;
+
+        /** 保存 {@link #localAddress} 返回的值。 */
         private final SocketAddress localAddress;
 
+        /**
+         * 构造时保存对端地址、本地地址。
+         *
+         * @param remoteAddress 对端地址
+         * @param localAddress 本地地址
+         */
         private StubHttpChannel(SocketAddress remoteAddress, SocketAddress localAddress) {
             this.remoteAddress = remoteAddress;
             this.localAddress = localAddress;
         }
 
+        /**
+         * 写入首部。结果取自 {@code CompletableFuture.completedFuture(null)}。
+         *
+         * @param httpMetadata HTTP元数据
+         * @return 表示后续完成结果的 Future
+         */
         @Override
         public CompletableFuture<Void> writeHeader(HttpMetadata httpMetadata) {
             return CompletableFuture.completedFuture(null);
         }
 
+        /**
+         * 写入消息。结果取自 {@code CompletableFuture.completedFuture(null)}。
+         *
+         * @param httpOutputMessage HTTP输出消息
+         * @return 表示后续完成结果的 Future
+         */
         @Override
         public CompletableFuture<Void> writeMessage(HttpOutputMessage httpOutputMessage) {
             return CompletableFuture.completedFuture(null);
         }
 
+        /**
+         * 新建输出消息。该实现固定返回 {@code null}。
+         */
         @Override
         public HttpOutputMessage newOutputMessage() {
             return null;
         }
 
+        /**
+         * 读取对端地址。
+         */
         @Override
         public SocketAddress remoteAddress() {
             return remoteAddress;
         }
 
+        /**
+         * 读取本地地址。
+         */
         @Override
         public SocketAddress localAddress() {
             return localAddress;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void flush() {}
     }

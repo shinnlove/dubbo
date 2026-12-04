@@ -35,33 +35,55 @@ import java.util.concurrent.TimeUnit;
 import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_SERVER_SHUTDOWN_TIMEOUT;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXECUTORS_SHUTDOWN;
 
+/**
+ * 线程池与任务调度中的 {@code FrameworkExecutorRepository}。
+ * 承接 {@link org.apache.dubbo.common.resource.Disposable} 的约定。
+ */
 public class FrameworkExecutorRepository implements Disposable {
+    /** 记录 FrameworkExecutorRepository 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(FrameworkExecutorRepository.class);
 
+    /** 共享执行器。保存 {@link #getSharedExecutor} 返回的值。 */
     private final ExecutorService sharedExecutor;
+
+    /** 共享定时调度执行器。保存 {@link #getSharedScheduledExecutor} 返回的值。 */
     private final ScheduledExecutorService sharedScheduledExecutor;
 
+    /** 在 构造函数 中通过 {@code addItem} 访问的 {@code Ring}。 */
     private final Ring<ScheduledExecutorService> scheduledExecutors = new Ring<>();
 
+    /** 保存 {@link #getConnectivityScheduledExecutor} 返回的值。 */
     private final ScheduledExecutorService connectivityScheduledExecutor;
 
+    /** 保存 {@link #getCacheRefreshingScheduledExecutor} 返回的值。 */
     private final ScheduledExecutorService cacheRefreshingScheduledExecutor;
 
+    /** 保存 {@link #getMappingRefreshingExecutor} 返回的值。 */
     private final ExecutorService mappingRefreshingExecutor;
 
+    /** 在 构造函数 中通过 {@code addItem} 访问的 {@code Ring}。 */
     public final Ring<ScheduledExecutorService> registryNotificationExecutorRing = new Ring<>();
 
+    /** 在 构造函数 中通过 {@code addItem} 访问的 {@code Ring}。 */
     private final Ring<ScheduledExecutorService> serviceDiscoveryAddressNotificationExecutorRing = new Ring<>();
 
+    /** 元数据重试执行器。保存 {@link #getMetadataRetryExecutor} 返回的值。 */
     private final ScheduledExecutorService metadataRetryExecutor;
 
+    /** 池路由器执行器。保存 {@link #getPoolRouterExecutor} 返回的值。 */
     private final ExecutorService poolRouterExecutor;
 
+    /** 在 构造函数 中通过 {@code addItem} 访问的 {@code Ring}。 */
     private final Ring<ExecutorService> executorServiceRing = new Ring<>();
 
+    /** 内部服务执行器。保存 {@link #getInternalServiceExecutor} 返回的值。 */
     private final ExecutorService internalServiceExecutor;
 
+    /**
+     * 初始化 {@code FrameworkExecutorRepository}。
+     * 相关处理委托给 {@code scheduledExecutors.addItem}。
+     */
     public FrameworkExecutorRepository() {
         sharedExecutor = Executors.newCachedThreadPool(new NamedThreadFactory("Dubbo-framework-shared-handler", true));
         sharedScheduledExecutor =
@@ -122,6 +144,8 @@ public class FrameworkExecutorRepository implements Disposable {
     }
 
     /**
+     * 结果取自 {@code scheduledExecutors.pollItem()}。
+     *
      * Returns a scheduler from the scheduler list, call this method whenever you need a scheduler for a cron job.
      * If your cron cannot burden the possible schedule delay caused by sharing the same scheduler, please consider define a dedicated one.
      *
@@ -131,11 +155,16 @@ public class FrameworkExecutorRepository implements Disposable {
         return scheduledExecutors.pollItem();
     }
 
+    /**
+     * 结果取自 {@code executorServiceRing.pollItem()}。
+     */
     public ExecutorService nextExecutorExecutor() {
         return executorServiceRing.pollItem();
     }
 
     /**
+     * 结果取自 {@code registryNotificationExecutorRing.pollItem()}。
+     *
      * Scheduled executor handle registry notification.
      *
      * @return ScheduledExecutorService
@@ -144,19 +173,34 @@ public class FrameworkExecutorRepository implements Disposable {
         return registryNotificationExecutorRing.pollItem();
     }
 
+    /**
+     * 结果取自 {@code serviceDiscoveryAddressNotificationExecutorRing.pollItem()}。
+     */
     public ScheduledExecutorService getServiceDiscoveryAddressNotificationExecutor() {
         return serviceDiscoveryAddressNotificationExecutorRing.pollItem();
     }
 
+    /**
+     * 读取元数据重试执行器。
+     *
+     * @return 元数据重试执行器
+     */
     public ScheduledExecutorService getMetadataRetryExecutor() {
         return metadataRetryExecutor;
     }
 
+    /**
+     * 读取内部服务执行器。
+     *
+     * @return 内部服务执行器
+     */
     public ExecutorService getInternalServiceExecutor() {
         return internalServiceExecutor;
     }
 
     /**
+     * 读取共享执行器。
+     *
      * Get the default shared thread pool.
      *
      * @return ExecutorService
@@ -166,6 +210,8 @@ public class FrameworkExecutorRepository implements Disposable {
     }
 
     /**
+     * 读取共享定时调度执行器。
+     *
      * Get the shared schedule executor
      *
      * @return ScheduledExecutorService
@@ -174,11 +220,18 @@ public class FrameworkExecutorRepository implements Disposable {
         return sharedScheduledExecutor;
     }
 
+    /**
+     * 读取池路由器执行器。
+     *
+     * @return 池路由器执行器
+     */
     public ExecutorService getPoolRouterExecutor() {
         return poolRouterExecutor;
     }
 
     /**
+     * 返回字段 {@code connectivityScheduledExecutor}。
+     *
      * Scheduled executor handle connectivity check task
      *
      * @return ScheduledExecutorService
@@ -188,6 +241,8 @@ public class FrameworkExecutorRepository implements Disposable {
     }
 
     /**
+     * 返回字段 {@code cacheRefreshingScheduledExecutor}。
+     *
      * Scheduler used to refresh file based caches from memory to disk.
      *
      * @return ScheduledExecutorService
@@ -197,6 +252,8 @@ public class FrameworkExecutorRepository implements Disposable {
     }
 
     /**
+     * 返回字段 {@code mappingRefreshingExecutor}。
+     *
      * Executor used to run async mapping tasks
      *
      * @return ExecutorService
@@ -205,6 +262,11 @@ public class FrameworkExecutorRepository implements Disposable {
         return mappingRefreshingExecutor;
     }
 
+    /**
+     * 内部调用 {@link #shutdownExecutorService}。
+     *
+     * @see org.apache.dubbo.common.resource.Disposable#destroy
+     */
     @Override
     public void destroy() {
         logger.info("destroying framework executor repository ..");
@@ -238,12 +300,24 @@ public class FrameworkExecutorRepository implements Disposable {
         shutdownExecutorService(mappingRefreshingExecutor, "mappingRefreshingExecutor");
     }
 
+    /**
+     * 内部调用 {@link #shutdownExecutorService}。
+     *
+     * @param executorServices 执行器服务集合
+     * @param msg 消息
+     */
     private void shutdownExecutorServices(List<? extends ExecutorService> executorServices, String msg) {
         for (ExecutorService executorService : executorServices) {
             shutdownExecutorService(executorService, msg);
         }
     }
 
+    /**
+     * 相关处理委托给 {@code executorService.shutdownNow}。
+     *
+     * @param executorService 线程池
+     * @param name 名称
+     */
     private void shutdownExecutorService(ExecutorService executorService, String name) {
         try {
             executorService.shutdownNow();

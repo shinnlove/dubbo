@@ -26,10 +26,18 @@ import org.apache.dubbo.rpc.RpcException;
 
 import org.mockito.Mockito;
 
+/**
+ * 测试使用的 {@code MockProtocol}，以 {@link org.apache.dubbo.rpc.Protocol} 作为协作契约。
+ */
 public class MockProtocol implements Protocol {
 
     /* (non-Javadoc)
      * @see org.apache.dubbo.rpc.Protocol#getDefaultPort()
+     */
+    /**
+     * 读取默认端口。该实现固定返回 {@code 0}。
+     *
+     * @return 默认端口
      */
     @Override
     public int getDefaultPort() {
@@ -40,6 +48,12 @@ public class MockProtocol implements Protocol {
     /* (non-Javadoc)
      * @see org.apache.dubbo.rpc.Protocol#export(org.apache.dubbo.rpc.Invoker)
      */
+    /**
+     * 结果取自 {@code Mockito.mock(Exporter.class)}。
+     *
+     * @param invoker 调用器
+     * @return 对应协议端点的导出句柄
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         return Mockito.mock(Exporter.class);
@@ -47,6 +61,13 @@ public class MockProtocol implements Protocol {
 
     /* (non-Javadoc)
      * @see org.apache.dubbo.rpc.Protocol#refer(java.lang.Class, org.apache.dubbo.common.URL)
+     */
+    /**
+     * 构造 {@code Invoker} 并返回给调用方。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
      */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
@@ -80,6 +101,9 @@ public class MockProtocol implements Protocol {
 
     /* (non-Javadoc)
      * @see org.apache.dubbo.rpc.Protocol#destroy()
+     */
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
      */
     @Override
     public void destroy() {}

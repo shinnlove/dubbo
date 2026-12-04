@@ -35,12 +35,18 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
 
+/**
+ * 供Spring 容器中的服务配置测试使用的 {@code ProviderConfiguration}。
+ * 可从 {@code applicationConfig} 访问这个对象。
+ */
 @DubboComponentScan(basePackages = "org.apache.dubbo.config.spring.context.annotation.provider")
 @PropertySource("classpath:/META-INF/default.properties")
 @EnableTransactionManagement
 public class ProviderConfiguration {
 
     /**
+     * 相关处理委托给 {@code applicationConfig.setName}。
+     *
      * Current application configuration, to replace XML config:
      * <prev>
      * &lt;dubbo:application name="dubbo-demo-application"/&gt;
@@ -56,6 +62,8 @@ public class ProviderConfiguration {
     }
 
     /**
+     * 相关处理委托给 {@code registryConfig.setAddress}。
+     *
      * Current registry center configuration, to replace XML config:
      * <prev>
      * &lt;dubbo:registry id="my-registry" address="N/A"/&gt;
@@ -71,6 +79,8 @@ public class ProviderConfiguration {
     }
 
     /**
+     * 相关处理委托给 {@code protocolConfig.setName}。
+     *
      * Current protocol configuration, to replace XML config:
      * <prev>
      * &lt;dubbo:protocol name="dubbo" port="12345"/&gt;
@@ -86,6 +96,9 @@ public class ProviderConfiguration {
         return protocolConfig;
     }
 
+    /**
+     * 构造 {@code AbstractPlatformTransactionManager} 并返回给调用方。
+     */
     @Primary
     @Bean
     public PlatformTransactionManager platformTransactionManager() {

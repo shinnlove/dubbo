@@ -30,6 +30,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UN
 // Joern Huxhorn: pointed out double[] omission, suggested deep array copy
 
 /**
+ * Netty 4 传输中的 {@code MessageFormatter}。可从 {@code format} 查看具体处理。
+ *
  * Formats messages according to very simple substitution rules. Substitutions
  * can be made 1, 2 or more arguments.
  * <p/>
@@ -92,13 +94,17 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_UN
  * {@link #arrayFormat(String, Object[])} methods for more details.
  */
 final class MessageFormatter {
+    /** 记录 MessageFormatter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MessageFormatter.class);
+
     static final char DELIM_START = '{';
     static final char DELIM_STOP = '}';
     static final String DELIM_STR = "{}";
     private static final char ESCAPE_CHAR = '\\';
 
     /**
+     * 内部调用 {@link #arrayFormat}。
+     *
      * Performs single argument substitution for the 'messagePattern' passed as
      * parameter.
      * <p/>
@@ -120,6 +126,8 @@ final class MessageFormatter {
     }
 
     /**
+     * 内部调用 {@link #arrayFormat}。
+     *
      * Performs a two argument substitution for the 'messagePattern' passed as
      * parameter.
      * <p/>
@@ -142,6 +150,9 @@ final class MessageFormatter {
         return arrayFormat(messagePattern, new Object[] {argA, argB});
     }
 
+    /**
+     * {@code ArrayUtils.isEmpty(argArray)} 成立时返回 {@code null}。
+     */
     static Throwable getThrowableCandidate(Object[] argArray) {
         if (ArrayUtils.isEmpty(argArray)) {
             return null;
@@ -155,6 +166,9 @@ final class MessageFormatter {
     }
 
     /**
+     * 消息模式为空时返回 {@code new FormattingTuple(null, argArray, throwableCandidate)}。
+     * 内部调用 {@link #getThrowableCandidate}。
+     *
      * Same principle as the {@link #format(String, Object)} and
      * {@link #format(String, Object, Object)} methods except that any number of
      * arguments can be passed in an array.
@@ -226,6 +240,13 @@ final class MessageFormatter {
         }
     }
 
+    /**
+     * {@code delimeterStartIndex == 0} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code messagePattern.charAt}。
+     *
+     * @param messagePattern 消息模式
+     * @return 条件是否成立
+     */
     static boolean isEscapedDelimeter(String messagePattern, int delimeterStartIndex) {
 
         if (delimeterStartIndex == 0) {
@@ -234,11 +255,20 @@ final class MessageFormatter {
         return messagePattern.charAt(delimeterStartIndex - 1) == ESCAPE_CHAR;
     }
 
+    /**
+     * 相关处理委托给 {@code messagePattern.charAt}。
+     *
+     * @param messagePattern 消息模式
+     * @return 条件是否成立
+     */
     static boolean isDoubleEscaped(String messagePattern, int delimeterStartIndex) {
         return delimeterStartIndex >= 2 && messagePattern.charAt(delimeterStartIndex - 2) == ESCAPE_CHAR;
     }
 
     // special treatment of array values was suggested by 'lizongbo'
+    /**
+     * 内部调用 {@link #safeObjectAppend}。
+     */
     private static void deeplyAppendParameter(StringBuffer sbuf, Object o, Map<Object[], Void> seenMap) {
         if (o == null) {
             sbuf.append("null");
@@ -271,6 +301,9 @@ final class MessageFormatter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void safeObjectAppend(StringBuffer sbuf, Object o) {
         try {
             String oAsString = o.toString();
@@ -283,6 +316,9 @@ final class MessageFormatter {
         }
     }
 
+    /**
+     * 内部调用 {@link #deeplyAppendParameter}。
+     */
     private static void objectArrayAppend(StringBuffer sbuf, Object[] a, Map<Object[], Void> seenMap) {
         sbuf.append('[');
         if (!seenMap.containsKey(a)) {
@@ -302,6 +338,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void booleanArrayAppend(StringBuffer sbuf, boolean[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -314,6 +353,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void byteArrayAppend(StringBuffer sbuf, byte[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -326,6 +368,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void charArrayAppend(StringBuffer sbuf, char[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -338,6 +383,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void shortArrayAppend(StringBuffer sbuf, short[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -350,6 +398,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void intArrayAppend(StringBuffer sbuf, int[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -362,6 +413,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void longArrayAppend(StringBuffer sbuf, long[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -374,6 +428,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void floatArrayAppend(StringBuffer sbuf, float[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -386,6 +443,9 @@ final class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void doubleArrayAppend(StringBuffer sbuf, double[] a) {
         sbuf.append('[');
         final int len = a.length;

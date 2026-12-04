@@ -46,10 +46,17 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
-/** Bounded attempt execution, a single total deadline and cancellation, owned by the native Cluster. */
+/**
+ * 保存xDS 配置与流量管理所需的定时器、{@code workers}、{@code calls}。
+ *
+ * Bounded attempt execution, a single total deadline and cancellation, owned by the native Cluster.
+ */
 final class XdsRetryExecutor implements AutoCloseable {
+    /** 定时器。 */
     private final ScheduledThreadPoolExecutor timer =
             new ScheduledThreadPoolExecutor(1, new NamedThreadFactory("dubbo-xds-retry-timer", true));
+
+    /** 在 {@link #close} 中通过 {@code shutdownNow} 访问的 {@code ThreadPoolExecutor}。 */
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(
             2,
             4,
@@ -57,13 +64,26 @@ final class XdsRetryExecutor implements AutoCloseable {
             TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(1024),
             new NamedThreadFactory("dubbo-xds-retry", true));
+
+    /** 由 {@link #newCall} 添加元素的{@code Set<Call>}。 */
     private final Set<Call> calls = ConcurrentHashMap.newKeySet();
+
+    /** 关闭标志。由 {@link #close} 更新的状态。 */
     private volatile boolean closed;
 
+    /**
+     * 初始化 {@code XdsRetryExecutor}。
+     * 相关处理委托给 {@code timer.setRemoveOnCancelPolicy}。
+     */
     XdsRetryExecutor() {
         timer.setRemoveOnCancelPolicy(true);
     }
 
+    /**
+     * 通过 {@code calls} 追加条目。
+     *
+     * @param invocation 本次调用描述
+     */
     Call newCall(Invocation invocation, XdsRetryPolicy policy, Function<RpcInvocation, Result> attempt) {
         Call call = new Call(invocation, policy, attempt);
         calls.add(call);
@@ -73,6 +93,9 @@ final class XdsRetryExecutor implements AutoCloseable {
         return call;
     }
 
+    /**
+     * 相关处理委托给 {@code calls.forEach}。
+     */
     @Override
     public void close() {
         closed = true;
@@ -81,20 +104,49 @@ final class XdsRetryExecutor implements AutoCloseable {
         workers.shutdownNow();
     }
 
+    /**
+     * xDS 配置与流量管理中的 {@code Call}。承接 {@code CompletableFuture} 的约定。
+     * 主要处理入口为 {@code start}。
+     */
     final class Call extends CompletableFuture<AppResponse> {
+        /** 由 {@link #start} 查询的{@code AtomicBoolean}。 */
         private final AtomicBoolean finished = new AtomicBoolean();
+
+        /** 本次调用描述。 */
         private final Invocation invocation;
+
+        /** 在 构造函数 中通过 {@code getInitialBackoff} 访问的 {@code XdsRetryPolicy}。 */
         private final XdsRetryPolicy policy;
+
+        /** 在 {@link #attempt} 中通过 {@code apply} 访问的 {@code Function}。 */
         private final Function<RpcInvocation, Result> invoke;
+
+        /** 在 {@link #start} 中通过 {@code timeRemaining} 访问的 {@code TimeoutCountDown}。 */
         private final TimeoutCountDown deadline;
+
+        /** 请求。 */
         private final UnaryRetryState request = new UnaryRetryState();
+
+        /** 活跃状态。由 {@link #received} 更新的状态。 */
         private CompletableFuture<AppResponse> active;
+
+        /** 由 {@link #cleanup} 取消任务的定时调度异步结果。 */
         private ScheduledFuture<?> expiry;
+
+        /** 由 {@link #cleanup} 取消任务的定时调度异步结果。 */
         private ScheduledFuture<?> backoff;
+
+        /** 由 {@link #cleanup} 取消任务的异步结果。 */
         private Future<?> queued;
+
         private int attempts;
         private long nextBackoff;
 
+        /**
+         * 构造时保存本次调用描述、{@code policy}、{@code invoke}。
+         *
+         * @param invocation 本次调用描述
+         */
         Call(Invocation invocation, XdsRetryPolicy policy, Function<RpcInvocation, Result> invoke) {
             this.invocation = invocation;
             this.policy = policy;
@@ -103,6 +155,9 @@ final class XdsRetryExecutor implements AutoCloseable {
             nextBackoff = policy.getInitialBackoff();
         }
 
+        /**
+         * {@code finished.get()} 成立时直接结束处理。内部调用 {@link #dispatch}。
+         */
         synchronized void start() {
             if (finished.get()) {
                 return;
@@ -122,6 +177,9 @@ final class XdsRetryExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * {@code finished.get()} 成立时直接结束处理。内部调用 {@link #finish}。
+         */
         private synchronized void dispatch() {
             if (finished.get()) {
                 return;
@@ -139,6 +197,9 @@ final class XdsRetryExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 内部调用 {@link #expired}。
+         */
         private void attempt() {
             UnaryRetryState.Attempt state = new UnaryRetryState.Attempt(request);
             RpcInvocation copy;
@@ -195,6 +256,13 @@ final class XdsRetryExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * {@code finished.get()} 成立时直接结束处理。内部调用 {@link #expired}。
+         *
+         * @param state 状态
+         * @param response 响应
+         * @param error 错误
+         */
         private synchronized void received(UnaryRetryState.Attempt state, AppResponse response, Throwable error) {
             if (finished.get()) {
                 return;
@@ -240,6 +308,9 @@ final class XdsRetryExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 内部调用 {@link #finish}。
+         */
         private void expired() {
             finish(
                     new AppResponse(TriRpcStatus.DEADLINE_EXCEEDED
@@ -249,6 +320,13 @@ final class XdsRetryExecutor implements AutoCloseable {
                     true);
         }
 
+        /**
+         * {@code !finished.compareAndSet(false, true)} 成立时直接结束处理。
+         * 内部调用 {@link #cleanup}。
+         *
+         * @param response 响应
+         * @param error 错误
+         */
         private synchronized void finish(AppResponse response, Throwable error, boolean cancelActive) {
             if (!finished.compareAndSet(false, true)) {
                 return;
@@ -261,6 +339,9 @@ final class XdsRetryExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 相关处理委托给 {@code expiry.cancel}。
+         */
         private void cleanup(boolean cancelActive) {
             if (expiry != null) {
                 expiry.cancel(false);
@@ -278,6 +359,12 @@ final class XdsRetryExecutor implements AutoCloseable {
             calls.remove(this);
         }
 
+        /**
+         * {@code !finished.compareAndSet(false, true)} 成立时返回 {@code false}。
+         * 内部调用 {@link #cleanup}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public synchronized boolean cancel(boolean mayInterruptIfRunning) {
             if (!finished.compareAndSet(false, true)) {
@@ -288,6 +375,11 @@ final class XdsRetryExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code response.setException}。
+     *
+     * @param result 结果
+     */
     private static AppResponse asResponse(Result result) {
         AppResponse response = new AppResponse(result.getValue());
         response.setException(result.getException());
@@ -295,6 +387,11 @@ final class XdsRetryExecutor implements AutoCloseable {
         return response;
     }
 
+    /**
+     * 相关处理委托给 {@code error.getCause}。
+     *
+     * @param error 错误
+     */
     private static Throwable unwrap(Throwable error) {
         while ((error instanceof CompletionException || error instanceof ExecutionException)
                 && error.getCause() != null) {

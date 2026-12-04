@@ -24,12 +24,27 @@ import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.protocol.InvokerWrapper;
 
-/** Starts evidence before Filters and observes asynchronous completion without changing the result. */
+/**
+ * RPC 调用中的 {@code DiagnosticInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.InvokerWrapper} 的约定。
+ * 主要处理入口为 {@code createAttempt}。
+ *
+ * Starts evidence before Filters and observes asynchronous completion without changing the result.
+ */
 public class DiagnosticInvoker<T> extends InvokerWrapper<T> {
+    /** 在 {@link #createAttempt} 中通过 {@code equals} 访问的 {@code String}。 */
     private final String side;
+
     private final DiagnosticRecorder recorder;
+
+    /** 服务。 */
     private final String service;
 
+    /**
+     * 构造时保存{@code side}。
+     *
+     * @param invoker 调用器
+     */
     public DiagnosticInvoker(Invoker<T> invoker, String side) {
         super(invoker, invoker.getUrl());
         this.side = side;
@@ -37,14 +52,30 @@ public class DiagnosticInvoker<T> extends InvokerWrapper<T> {
         this.service = invoker.getUrl().getServiceKey();
     }
 
+    /**
+     * 读取委托对象。
+     *
+     * @return 委托对象
+     */
     public Invoker<T> getDelegate() {
         return invoker;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code side.equals("consumer")}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean createAttempt() {
         return side.equals("consumer");
     }
 
+    /**
+     * 内部调用 {@link #createAttempt}。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.protocol.InvokerWrapper#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         RpcDiagnostics.Call previous = RpcDiagnostics.call(invocation);

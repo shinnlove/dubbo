@@ -22,10 +22,24 @@ import org.apache.dubbo.rpc.cluster.ClusterInvoker;
 
 import java.util.Map;
 
+/**
+ * 服务发现模式迁移的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface MigrationAddressComparator {
 
+    /**
+     * 实现 {@code shouldMigrate} 时以{@code newInvoker}、{@code oldInvoker}为输入，返回 {@code boolean} 类型的结果。
+     *
+     * @param rule 规则
+     * @return 条件是否成立
+     */
     <T> boolean shouldMigrate(ClusterInvoker<T> newInvoker, ClusterInvoker<T> oldInvoker, MigrationRule rule);
 
+    /**
+     * 读取地址大小。
+     *
+     * @return 地址大小
+     */
     Map<String, Integer> getAddressSize(String displayServiceKey);
 }

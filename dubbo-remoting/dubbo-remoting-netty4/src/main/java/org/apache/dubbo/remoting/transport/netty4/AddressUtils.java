@@ -26,17 +26,31 @@ import io.netty.channel.Channel;
 
 import static org.apache.dubbo.common.utils.NetUtils.toAddressString;
 
+/**
+ * Netty 4 传输中的 {@code AddressUtils}。可从 {@code getRemoteAddress} 查看具体处理。
+ */
 public final class AddressUtils {
 
     private static final List<ChannelAddressAccessor> ACCESSORS =
             FrameworkModel.defaultModel().getActivateExtensions(ChannelAddressAccessor.class);
 
+    /** 参数键，取值为 {@code "NETTY_LOCAL_ADDRESS_KEY"}。 */
     private static final String LOCAL_ADDRESS_KEY = "NETTY_LOCAL_ADDRESS_KEY";
+
+    /** 参数键，取值为 {@code "NETTY_REMOTE_ADDRESS_KEY"}。 */
     private static final String REMOTE_ADDRESS_KEY = "NETTY_REMOTE_ADDRESS_KEY";
+
+    /** 参数键，取值为 {@code "NETTY_PROTOCOL_KEY"}。 */
     private static final String PROTOCOL_KEY = "NETTY_PROTOCOL_KEY";
 
     private AddressUtils() {}
 
+    /**
+     * 读取对端地址。相关处理委托给 {@code channel.remoteAddress}。
+     *
+     * @param channel 通道
+     * @return 对端地址
+     */
     public static InetSocketAddress getRemoteAddress(Channel channel) {
         InetSocketAddress address;
         for (int i = 0, size = ACCESSORS.size(); i < size; i++) {
@@ -48,6 +62,12 @@ public final class AddressUtils {
         return (InetSocketAddress) channel.remoteAddress();
     }
 
+    /**
+     * 读取本地地址。相关处理委托给 {@code channel.localAddress}。
+     *
+     * @param channel 通道
+     * @return 本地地址
+     */
     public static InetSocketAddress getLocalAddress(Channel channel) {
         InetSocketAddress address;
         for (int i = 0, size = ACCESSORS.size(); i < size; i++) {
@@ -59,6 +79,12 @@ public final class AddressUtils {
         return (InetSocketAddress) channel.localAddress();
     }
 
+    /**
+     * {@code address instanceof InetSocketAddress} 成立时直接结束处理。
+     * 相关处理委托给 {@code nettyChannel.setAttribute}。
+     *
+     * @param nettyChannel Netty通道
+     */
     static void initAddressIfNecessary(NettyChannel nettyChannel) {
         Channel channel = nettyChannel.getNioChannel();
         SocketAddress address = channel.localAddress();
@@ -78,16 +104,34 @@ public final class AddressUtils {
         }
     }
 
+    /**
+     * 读取本地地址。相关处理委托给 {@code channel.getAttribute}。
+     *
+     * @param channel 通道
+     * @return 本地地址
+     */
     static InetSocketAddress getLocalAddress(NettyChannel channel) {
         InetSocketAddress address = (InetSocketAddress) channel.getAttribute(LOCAL_ADDRESS_KEY);
         return address == null ? (InetSocketAddress) (channel.getNioChannel().localAddress()) : address;
     }
 
+    /**
+     * 读取对端地址。相关处理委托给 {@code channel.getAttribute}。
+     *
+     * @param channel 通道
+     * @return 对端地址
+     */
     static InetSocketAddress getRemoteAddress(NettyChannel channel) {
         InetSocketAddress address = (InetSocketAddress) channel.getAttribute(REMOTE_ADDRESS_KEY);
         return address == null ? (InetSocketAddress) (channel.getNioChannel().remoteAddress()) : address;
     }
 
+    /**
+     * 读取本地地址键。地址为空时返回 {@code "UNKNOWN"}。
+     *
+     * @param channel 通道
+     * @return 本地地址键
+     */
     static String getLocalAddressKey(NettyChannel channel) {
         InetSocketAddress address = getLocalAddress(channel);
         if (address == null) {
@@ -97,6 +141,12 @@ public final class AddressUtils {
         return protocol == null ? toAddressString(address) : protocol + ' ' + toAddressString(address);
     }
 
+    /**
+     * 读取远端地址键。地址为空时返回 {@code "UNKNOWN"}。
+     *
+     * @param channel 通道
+     * @return 远端地址键
+     */
     static String getRemoteAddressKey(NettyChannel channel) {
         InetSocketAddress address = getRemoteAddress(channel);
         if (address == null) {

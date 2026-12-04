@@ -19,12 +19,21 @@ package org.apache.dubbo.common.convert;
 import static org.apache.dubbo.common.utils.StringUtils.length;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-character} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ *
  * The class to convert {@link String} to {@link Character}
  *
  * @since 2.7.6
  */
 public class StringToCharacterConverter implements StringConverter<Character> {
 
+    /**
+     * {@code length == 0} 成立时返回 {@code null}。相关处理委托给 {@code source.charAt}。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public Character convert(String source) {
         int length = length(source);
@@ -37,6 +46,11 @@ public class StringToCharacterConverter implements StringConverter<Character> {
         return source.charAt(0);
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return NORMAL_PRIORITY + 8;

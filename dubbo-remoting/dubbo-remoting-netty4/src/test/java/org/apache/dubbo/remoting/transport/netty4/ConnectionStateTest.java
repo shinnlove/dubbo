@@ -49,7 +49,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code ConnectionState} 的测试。
+ * 可从 {@code refusedTcpAttemptReleasesTheConnectLockBeforeItsTimeout} 查看测试输入和断言。
+ */
 class ConnectionStateTest {
+    /**
+     * 本用例执行 {@code framework.destroy}。
+     * 同时涉及 {@code Executors.newSingleThreadExecutor}。
+     */
     @Test
     void refusedTcpAttemptReleasesTheConnectLockBeforeItsTimeout() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -80,6 +88,10 @@ class ConnectionStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。
+     * 同时涉及 {@code Executors.newSingleThreadScheduledExecutor}。
+     */
     @Test
     void queuedReconnectCannotReplaceAConnectionThatHasAlreadyRecovered() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -106,6 +118,10 @@ class ConnectionStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。
+     * 同时涉及 {@code TimeUnit.NANOSECONDS.toMillis}。
+     */
     @Test
     void asyncInitialConnectReturnsAndCloseReleasesAnUnfinishedAttemptWithoutWaitingForTimeout() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -144,6 +160,9 @@ class ConnectionStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。同时涉及 {@code client.getConnectivityState}。
+     */
     @Test
     void repeatedSubscriptionsUnsubscribeIndependentlyAndStaleLossCannotClearAReplacement() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -187,6 +206,10 @@ class ConnectionStateTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code framework.destroy}。
+     * 同时涉及 {@code client.addConnectivityListener}。
+     */
     @Test
     void throwingListenerCannotStopOtherListenersOrConnectionRecovery() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -213,6 +236,9 @@ class ConnectionStateTest {
         }
     }
 
+    /**
+     * 核对 {@code AbstractNettyConnectionClient.reconnectDelayMillis(Integer.MAX_VALUE, 1)} 的结果，预期为 {@code 144000}。
+     */
     @Test
     void nativeBackoffUsesBoundedGrowthAndTwentyPercentJitter() {
         assertEquals(800, AbstractNettyConnectionClient.reconnectDelayMillis(0, 0));
@@ -224,12 +250,21 @@ class ConnectionStateTest {
         assertEquals(144000, AbstractNettyConnectionClient.reconnectDelayMillis(Integer.MAX_VALUE, 1));
     }
 
+    /**
+     * 相关处理委托给 {@code framework.newApplication}。
+     *
+     * @param framework 框架
+     * @return 本次操作得到的 URL
+     */
     private static URL url(FrameworkModel framework) {
         ApplicationModel application = framework.newApplication();
         application.getApplicationConfigManager().setApplication(new ApplicationConfig("connection-state-test"));
         return URL.valueOf("empty://127.0.0.1:17070").setScopeModel(application);
     }
 
+    /**
+     * 执行期间关闭 {@code channel}。
+     */
     private static Channel channel() {
         Channel channel = mock(Channel.class);
         DefaultAttributeMap attributes = new DefaultAttributeMap();
@@ -245,11 +280,22 @@ class ConnectionStateTest {
         return channel;
     }
 
+    /**
+     * 测试使用的 {@code TestClient}，以 {@link org.apache.dubbo.remoting.transport.netty4.AbstractNettyConnectionClient} 作为协作契约。
+     */
     private static final class TestClient extends AbstractNettyConnectionClient {
+        /**
+         * 将 {@code url, new ChannelHandlerAdapter()} 传给父类构造器。
+         *
+         * @param url 本次操作使用的 URL
+         */
         TestClient(URL url) throws RemotingException {
             super(url, new ChannelHandlerAdapter());
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         protected void initBootstrap() {}
 

@@ -33,7 +33,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.TriplePathResolver} 的测试。
+ * 可从 {@code testResolve} 查看测试输入和断言。
+ */
 class TriplePathResolverTest {
+    /** 由 {@link #init} 更新的状态。 */
     private boolean originalFallback;
 
     private static final PathResolver PATH_RESOLVER =
@@ -74,6 +79,9 @@ class TriplePathResolverTest {
         }
     };
 
+    /**
+     * 执行用例前调用 {@code PATH_RESOLVER.add}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         originalFallback = TripleProtocol.RESOLVE_FALLBACK_TO_DEFAULT;
@@ -81,17 +89,26 @@ class TriplePathResolverTest {
         PATH_RESOLVER.register(INVOKER);
     }
 
+    /**
+     * 用例结束后调用 {@code PATH_RESOLVER.destroy}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         PATH_RESOLVER.destroy();
         TripleProtocol.RESOLVE_FALLBACK_TO_DEFAULT = originalFallback;
     }
 
+    /**
+     * 核对 {@code getInvokerByPath("/abc")} 的结果，预期为 {@code INVOKER}。
+     */
     @Test
     void testResolve() {
         Assertions.assertEquals(INVOKER, getInvokerByPath("/abc"));
     }
 
+    /**
+     * 验证 {@code PATH_RESOLVER.resolve(path, "g2", "1.0.2")} 为空。
+     */
     @Test
     void testResolveWithContextPath() {
         String path = "demo/" + SERVICE_NAME;
@@ -108,6 +125,9 @@ class TriplePathResolverTest {
         Assertions.assertNull(PATH_RESOLVER.resolve(path, "g2", "1.0.2"));
     }
 
+    /**
+     * 验证 {@code getInvokerByPath("/abc")} 为空。
+     */
     @Test
     void testRemove() {
         Assertions.assertEquals(INVOKER, getInvokerByPath("/abc"));
@@ -115,6 +135,9 @@ class TriplePathResolverTest {
         Assertions.assertNull(getInvokerByPath("/abc"));
     }
 
+    /**
+     * 验证 {@code PATH_RESOLVER.hasNativeStub(path)} 为真。
+     */
     @Test
     void testNative() {
         String path = "path";
@@ -123,6 +146,9 @@ class TriplePathResolverTest {
         Assertions.assertTrue(PATH_RESOLVER.hasNativeStub(path));
     }
 
+    /**
+     * 验证 {@code getInvokerByPath("/bcd")} 为空。
+     */
     @Test
     void testDestroy() {
         Assertions.assertEquals(INVOKER, getInvokerByPath("/abc"));
@@ -135,6 +161,9 @@ class TriplePathResolverTest {
         Assertions.assertNull(getInvokerByPath("/bcd"));
     }
 
+    /**
+     * 验证 {@code resolver.resolve("java.WireEcho", "blue", "2.0.0")} 为空。
+     */
     @Test
     void protoAliasesKeepExactGroupAndVersionAndUnregisterOnlyTheirOwner() {
         TriplePathResolver resolver = new TriplePathResolver();
@@ -161,6 +190,9 @@ class TriplePathResolverTest {
         Assertions.assertNull(resolver.resolve("java.WireEcho", "blue", "2.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code resolver.register}。
+     */
     @Test
     void customWirePathsAndContextFallbacksAreRemovedWhenUnexported() {
         for (String path : new String[] {"custom.Wire", "ctx/custom.Wire"}) {
@@ -176,6 +208,15 @@ class TriplePathResolverTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code descriptor.getInterfaceName}。
+     *
+     * @param descriptorName 描述符名称
+     * @param path 路径
+     * @param group 分组
+     * @param version 版本
+     * @return 供上层发起调用的 Invoker
+     */
     private static Invoker<?> alias(String javaName, String descriptorName, String path, String group, String version) {
         ServiceDescriptor descriptor = Mockito.mock(ServiceDescriptor.class);
         Mockito.when(descriptor.getInterfaceName()).thenReturn(descriptorName);
@@ -191,6 +232,12 @@ class TriplePathResolverTest {
         return invoker;
     }
 
+    /**
+     * 结果取自 {@code PATH_RESOLVER.resolve(path, null, null)}。
+     *
+     * @param path 路径
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<?> getInvokerByPath(String path) {
         return PATH_RESOLVER.resolve(path, null, null);
     }

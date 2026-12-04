@@ -25,8 +25,16 @@ import com.google.protobuf.ByteString;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.TripleCustomerProtocolWrapper} 的测试。
+ * 可从 {@code testVarInt} 查看测试输入和断言。
+ */
 public class TripleCustomerProtocolWrapperTest {
 
+    /**
+     * 本用例执行 {@code TripleCustomerProtocolWrapper.readRawVarint32}。
+     * 同时涉及 {@code TripleCustomerProtocolWrapper.varIntEncode}。
+     */
     @Test
     void testVarInt() {
         int seed = 3;
@@ -39,6 +47,10 @@ public class TripleCustomerProtocolWrapperTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code TripleCustomerProtocolWrapper.readRawVarint32}。
+     * 同时涉及 {@code TripleCustomerProtocolWrapper.varIntEncode}。
+     */
     @Test
     void testRangeViaInt() {
         for (int index = 0; index < 100000; index++) {
@@ -49,6 +61,9 @@ public class TripleCustomerProtocolWrapperTest {
         }
     }
 
+    /**
+     * 核对 {@code pbbuilder.build().toByteArray()} 的结果，预期为 {@code tripleRequestWrapper.toByteArray()}。
+     */
     @Test
     void testTripleRequestWrapperWithOnlySerializeType() {
         String serialize = "hession";
@@ -62,6 +77,9 @@ public class TripleCustomerProtocolWrapperTest {
                 tripleRequestWrapper.toByteArray(), pbbuilder.build().toByteArray());
     }
 
+    /**
+     * 核对 {@code pbbuilder.build().toByteArray()} 的结果，预期为 {@code tripleRequestWrapper.toByteArray()}。
+     */
     @Test
     void testTripleRequestWrapperBuild() {
 
@@ -89,6 +107,9 @@ public class TripleCustomerProtocolWrapperTest {
                 tripleRequestWrapper.toByteArray(), pbbuilder.build().toByteArray());
     }
 
+    /**
+     * 核对 {@code tripleRequestWrapper.getArgTypes().toArray()} 的结果，预期为 {@code parseFrom.getArgTypes().toArray()}。
+     */
     @Test
     void testTripleRequestWrapperParseFrom() {
         byte[] firstArg = "i am first arg".getBytes(StandardCharsets.UTF_8);
@@ -121,6 +142,9 @@ public class TripleCustomerProtocolWrapperTest {
                 tripleRequestWrapper.getArgTypes().toArray());
     }
 
+    /**
+     * 核对 {@code tripleResponseWrapper.toByteArray()} 的结果，预期为 {@code pbBuilder.build().toByteArray()}。
+     */
     @Test
     void testTripleResponseWrapperWithNullData() {
         String serializeType = "hession4";
@@ -134,6 +158,9 @@ public class TripleCustomerProtocolWrapperTest {
         Assertions.assertArrayEquals(pbBuilder.build().toByteArray(), tripleResponseWrapper.toByteArray());
     }
 
+    /**
+     * 核对 {@code tripleResponseWrapper.toByteArray()} 的结果，预期为 {@code pbBuilder.build().toByteArray()}。
+     */
     @Test
     void testTripleResponseWrapper() {
         String serializeType = "hession4";
@@ -169,6 +196,9 @@ public class TripleCustomerProtocolWrapperTest {
         Assertions.assertArrayEquals(pbBuilder.build().toByteArray(), tripleResponseWrapper.toByteArray());
     }
 
+    /**
+     * 核对 {@code tripleResponseWrapper.getType()} 的结果，预期为 {@code type}。
+     */
     @Test
     void testTripleResponseParseFrom() {
         String serializeType = "hession4";

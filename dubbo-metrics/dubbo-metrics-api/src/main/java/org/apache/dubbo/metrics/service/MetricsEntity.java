@@ -22,17 +22,33 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 保存运行指标采集所需的名称、标签集合、{@code category}。
+ *
  * Metrics response entity.
  */
 public class MetricsEntity {
 
+    /** 名称。由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
+
+    /** 标签集合的索引，映射类型为 {@code Map<String, String>}。 */
     private Map<String, String> tags;
+
+    /** 由 {@link #setCategory} 更新，{@link #getCategory} 读取。 */
     private MetricsCategory category;
+
+    /** 值。由 {@link #setValue} 更新，{@link #getValue} 读取。 */
     private Object value;
 
     public MetricsEntity() {}
 
+    /**
+     * 构造时保存名称、标签集合、{@code category}。
+     *
+     * @param name 名称
+     * @param tags 标签集合
+     * @param value 值
+     */
     public MetricsEntity(String name, Map<String, String> tags, MetricsCategory category, Object value) {
         this.name = name;
         this.tags = tags;
@@ -40,38 +56,79 @@ public class MetricsEntity {
         this.value = value;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 读取标签集合。
+     *
+     * @return 标签集合
+     */
     public Map<String, String> getTags() {
         return tags;
     }
 
+    /**
+     * 设置标签集合。
+     *
+     * @param tags 标签集合
+     */
     public void setTags(Map<String, String> tags) {
         this.tags = tags;
     }
 
+    /**
+     * 返回字段 {@code category}。
+     */
     public MetricsCategory getCategory() {
         return category;
     }
 
+    /**
+     * 将 {@code category} 保存到字段 {@code category}。
+     */
     public void setCategory(MetricsCategory category) {
         this.category = category;
     }
 
+    /**
+     * 读取值。
+     *
+     * @return 值
+     */
     public Object getValue() {
         return value;
     }
 
+    /**
+     * 设置值。
+     *
+     * @param value 值
+     */
     public void setValue(Object value) {
         this.value = value;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -83,6 +140,9 @@ public class MetricsEntity {
                 && Objects.equals(value, entity.value);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(name, tags, category, value)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(name, tags, category, value);

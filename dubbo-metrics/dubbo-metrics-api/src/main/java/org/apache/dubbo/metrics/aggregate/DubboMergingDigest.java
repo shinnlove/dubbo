@@ -36,6 +36,9 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 运行指标采集中的 {@code DubboMergingDigest}。
+ * 承接 {@link org.apache.dubbo.metrics.aggregate.DubboAbstractTDigest} 的约定。
+ *
  * Maintains a t-digest by collecting new points in a buffer that is then sorted occasionally and merged
  * into a sorted array that contains previously computed centroids.
  * <p>
@@ -74,39 +77,52 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class DubboMergingDigest extends DubboAbstractTDigest {
     private int mergeCount = 0;
 
+    /** 保存 {@link #compression} 返回的值。 */
     private final double publicCompression;
     private final double compression;
 
     // points to the first unused centroid
+    /** 由 构造函数 更新的{@code AtomicInteger}。 */
     private final AtomicInteger lastUsedCell = new AtomicInteger(0);
 
     // sum_i weight[i]  See also unmergedWeight
+    /** 总数权重。 */
     private double totalWeight = 0;
 
     // number of points that have been added to each merged centroid
+    /** 权重。 */
     private final double[] weight;
     // mean of points added to each merged centroid
     private final double[] mean;
 
     // history of all data added to centroids (for testing purposes)
+    /** 数据。由 {@link #recordAllData} 更新的状态。 */
     private List<List<Double>> data = null;
 
+    /** 最小值。由 {@link #setMinMax} 更新，{@link #getMin} 读取。 */
     double min = Double.POSITIVE_INFINITY;
+
+    /** 最大值。由 {@link #setMinMax} 更新，{@link #getMax} 读取。 */
     double max = Double.NEGATIVE_INFINITY;
 
     // sum_i tempWeight[i]
+    /** 由 {@code mergeNewValues} 查询的{@code AtomicInteger}。 */
     private AtomicInteger unmergedWeight = new AtomicInteger(0);
 
     // this is the index of the next temporary centroid
     // this is a more Java-like convention than lastUsedCell uses
+    /** 由 {@code add} 查询的{@code AtomicInteger}。 */
     private final AtomicInteger tempUsed = new AtomicInteger(0);
     private final double[] tempWeight;
     private final double[] tempMean;
+
+    /** 由 {@link #recordAllData} 更新的状态。 */
     private List<List<Double>> tempData = null;
 
 
     // array used for sorting the temp centroids.  This is a field
     // to avoid allocations during operation
+    /** 顺序。 */
     private final int[] order;
 
     // if true, alternate upward and downward merge passes
@@ -121,6 +137,8 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
     public static boolean useWeightLimit = true;
 
     /**
+     * 沿用本类的构造流程，以 {@code compression, -1} 作为委托参数。
+     *
      * Allocates a buffer merging t-digest.  This is the normally used constructor that
      * allocates default sized internal arrays.  Other versions are available, but should
      * only be used for special cases.
@@ -133,6 +151,8 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
     }
 
     /**
+     * 沿用本类的构造流程，以 {@code compression, bufferSize, -1} 作为委托参数。
+     *
      * If you know the size of the temporary buffer for incoming points, you can use this entry point.
      *
      * @param compression Compression factor for t-digest.  Same as 1/\delta in the paper.
@@ -145,6 +165,8 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
     }
 
     /**
+     * 构造时保存{@code publicCompression}。
+     *
      * Fully specified constructor.  Normally only used for deserializing a buffer t-digest.
      *
      * @param compression Compression factor
@@ -243,16 +265,31 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         lastUsedCell.set(0);
     }
 
+    /**
+     * 读取最小值。
+     *
+     * @return 最小值
+     */
     public double getMin() {
         return min;
     }
 
+    /**
+     * 读取最大值。
+     *
+     * @return 最大值
+     */
     public double getMax() {
         return max;
     }
 
     /**
+     * 设置最小值最大值。
+     *
      * Over-ride the min and max values for testing purposes
+     *
+     * @param min 最小值
+     * @param max 最大值
      */
     @SuppressWarnings("SameParameterValue")
     void setMinMax(double min, double max) {
@@ -261,7 +298,11 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
     }
 
     /**
+     * 相关处理委托给 {@code super.recordAllData}。
+     *
      * Turns on internal data recording.
+     *
+     * @see org.apache.dubbo.metrics.aggregate.DubboAbstractTDigest#recordAllData
      */
     @Override
     public TDigest recordAllData() {
@@ -271,16 +312,28 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         return this;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code add(x, w, base.data())}。
+     *
+     * @param base 基础
+     * @see org.apache.dubbo.metrics.aggregate.DubboAbstractTDigest#add(double,int,com.tdunning.math.stats.Centroid)
+     */
     @Override
     void add(double x, int w, Centroid base) {
         add(x, w, base.data());
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code add(x, w, (List<Double>) null)}。
+     */
     @Override
     public void add(double x, int w) {
         add(x, w, (List<Double>) null);
     }
 
+    /**
+     * {@code Double.isNaN(x)} 成立时直接结束处理。内部调用 {@code mergeNewValues}。
+     */
     private void add(double x, int w, List<Double> history) {
         if (Double.isNaN(x)) {
             return;
@@ -323,10 +376,17 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         throw new MetricsNeverHappenException("Method not used");
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code mergeNewValues(false, compression)}。
+     */
     private void mergeNewValues() {
         mergeNewValues(false, compression);
     }
 
+    /**
+     * {@code totalWeight == 0 && unmergedWeight.get() == 0} 成立时直接结束处理。
+     * 内部调用 {@link #merge}。
+     */
     private void mergeNewValues(boolean force, double compression) {
         if (totalWeight == 0 && unmergedWeight.get() == 0) {
             // seriously nothing to do
@@ -345,6 +405,9 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         }
     }
 
+    /**
+     * 通过 {@code incomingData} 追加条目。
+     */
     private void merge(double[] incomingMean, double[] incomingWeight, int incomingCount,
                        List<List<Double>> incomingData, int[] incomingOrder,
                        double unmergedWeight, boolean runBackwards, double compression) {
@@ -470,6 +533,8 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code mergeNewValues(true, publicCompression)}。
+     *
      * Merges any pending inputs and compresses the data down to the public setting.
      * Note that this typically loses a bit of precision and thus isn't a thing to
      * be doing all the time. It is best done only when we want to show results to
@@ -480,11 +545,18 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         mergeNewValues(true, publicCompression);
     }
 
+    /**
+     * 返回路径中使用 {@code (long) (totalWeight + unmergedWeight.get())} 作为结果。
+     */
     @Override
     public long size() {
         return (long) (totalWeight + unmergedWeight.get());
     }
 
+    /**
+     * {@code Double.isNaN(x) || Double.isInfinite(x)} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@code mergeNewValues}。
+     */
     @Override
     public double cdf(double x) {
         if (Double.isNaN(x) || Double.isInfinite(x)) {
@@ -623,6 +695,10 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         }
     }
 
+    /**
+     * {@code q < 0 || q > 1} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@code mergeNewValues}。
+     */
     @Override
     public double quantile(double q) {
         if (q < 0 || q > 1) {
@@ -711,12 +787,18 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         return weightedAverage(mean[n - 1], z1, max, z2);
     }
 
+    /**
+     * 内部调用 {@code mergeNewValues}。
+     */
     @Override
     public int centroidCount() {
         mergeNewValues();
         return lastUsedCell.get();
     }
 
+    /**
+     * 内部调用 {@link #compress}。
+     */
     @Override
     public Collection<Centroid> centroids() {
         // we don't actually keep centroid structures around so we have to fake it
@@ -760,11 +842,17 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         };
     }
 
+    /**
+     * 返回字段 {@code publicCompression}。
+     */
     @Override
     public double compression() {
         return publicCompression;
     }
 
+    /**
+     * 内部调用 {@link #compress}。
+     */
     @Override
     public int byteSize() {
         compress();
@@ -773,6 +861,9 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         return lastUsedCell.get() * 16 + 32;
     }
 
+    /**
+     * 内部调用 {@link #compress}。
+     */
     @Override
     public int smallByteSize() {
         compress();
@@ -781,26 +872,46 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         return lastUsedCell.get() * 8 + 30;
     }
 
+    /**
+     * 返回路径中使用 {@code scale} 作为结果。
+     */
     @SuppressWarnings("WeakerAccess")
     public ScaleFunction getScaleFunction() {
         return scale;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code super.setScaleFunction(scaleFunction)}。
+     */
     @Override
     public void setScaleFunction(ScaleFunction scaleFunction) {
         super.setScaleFunction(scaleFunction);
     }
 
+    /**
+     * 运行指标采集使用的枚举。可选值包括 {@code VERBOSE_ENCODING}、{@code SMALL_ENCODING}。
+     */
     public enum Encoding {
         VERBOSE_ENCODING(1), SMALL_ENCODING(2);
 
+        /** 代码。 */
         private final int code;
 
+        /**
+         * 构造时保存代码。
+         *
+         * @param code 代码
+         */
         Encoding(int code) {
             this.code = code;
         }
     }
 
+    /**
+     * 内部调用 {@link #compress}。
+     *
+     * @param buf 缓冲区
+     */
     @Override
     public void asBytes(ByteBuffer buf) {
         compress();
@@ -815,6 +926,11 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         }
     }
 
+    /**
+     * 内部调用 {@link #compress}。
+     *
+     * @param buf 缓冲区
+     */
     @Override
     public void asSmallBytes(ByteBuffer buf) {
         compress();
@@ -831,6 +947,9 @@ public class DubboMergingDigest extends DubboAbstractTDigest {
         }
     }
 
+    /**
+     * 转换为字符串。内部调用 {@link #getScaleFunction}。
+     */
     @Override
     public String toString() {
         return "MergingDigest"

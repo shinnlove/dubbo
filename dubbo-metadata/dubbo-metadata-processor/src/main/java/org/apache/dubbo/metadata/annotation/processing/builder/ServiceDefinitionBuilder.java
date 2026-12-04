@@ -31,6 +31,8 @@ import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.get
 import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.getResourceName;
 
 /**
+ * 服务元数据的接口。实现者通过 {@code build} 参与处理。
+ *
  * A Builder for {@link ServiceDefinition}
  *
  * @see ServiceDefinition
@@ -38,6 +40,11 @@ import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.get
  */
 public interface ServiceDefinitionBuilder {
 
+    /**
+     * 相关处理委托给 {@code serviceDefinition.setCanonicalName}。
+     *
+     * @param type 类型
+     */
     static ServiceDefinition build(ProcessingEnvironment processingEnv, TypeElement type) {
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setCanonicalName(type.toString());

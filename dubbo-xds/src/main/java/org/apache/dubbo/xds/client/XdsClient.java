@@ -54,31 +54,76 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.service.discovery.v3.DiscoveryResp
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAILED_NOTIFY_EVENT;
 
-/** A shared SotW ADS session. All protocol state is confined to one executor; user callbacks run separately. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code loadStats}、启动、{@code fetchTimeoutMillis}。
+ *
+ * A shared SotW ADS session. All protocol state is confined to one executor; user callbacks run separately.
+ */
 public final class XdsClient implements AutoCloseable {
+    /** 记录 XdsClient 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(XdsClient.class);
+
+    /** 保存 {@link #getLoadStats} 返回的值。 */
     private final XdsLoadStats loadStats = new XdsLoadStats();
+
+    /** 启动。 */
     private final BootstrapInfo bootstrap;
+
     private final long fetchTimeoutMillis;
+
+    /** 在 {@link #getLoadReportingStates} 中通过 {@code getStates} 访问的 {@code XdsLoadReportClient}。 */
     private final XdsLoadReportClient loadReporting;
+
+    /** 状态执行器。 */
     private final ScheduledExecutorService stateExecutor =
             Executors.newSingleThreadScheduledExecutor(r -> daemon(r, "Dubbo-xds-state"));
+
+    /** 由 {@link #dispatch} 提交任务的线程池。 */
     private final ExecutorService callbacks = Executors.newSingleThreadExecutor(r -> daemon(r, "Dubbo-xds-callback"));
+
+    /** 类型集合的索引，映射类型为 {@code Map<String, TypeState<?>>}。 */
     private final Map<String, TypeState<?>> types = new LinkedHashMap<>();
+
+    /** 关闭标志。 */
     private final AtomicBoolean closed = new AtomicBoolean();
+
+    /** 传输。 */
     private XdsTransport transport;
+
+    /** 流。由 {@link #stopStream} 更新的状态。 */
     private StreamObserver<DiscoveryRequest> stream;
+
+    /** 重连。 */
     private ScheduledFuture<?> reconnect;
+
     private long streamGeneration;
+
+    /** 服务端下标。 */
     private int serverIndex;
+
+    /** 由 {@link #response} 更新的状态。 */
     private int failures;
+
+    /** 连接状态。由 {@link #connect} 更新，{@link #getConnectionState} 读取。 */
     private volatile String connectionState = "IDLE";
+
+    /** 资源元数据的索引，映射类型为 {@code Map<String, ResourceMetadata>}。 */
     private volatile Map<String, ResourceMetadata> resourceMetadata = Collections.emptyMap();
 
+    /**
+     * 沿用本类的构造流程，以 {@code bootstrap, Duration.ofSeconds(15)} 作为委托参数。
+     *
+     * @param bootstrap 启动
+     */
     public XdsClient(BootstrapInfo bootstrap) {
         this(bootstrap, Duration.ofSeconds(15));
     }
 
+    /**
+     * 使用启动、{@code fetchTimeout} 创建 {@code XdsClient}。
+     *
+     * @param bootstrap 启动
+     */
     public XdsClient(BootstrapInfo bootstrap, Duration fetchTimeout) {
         this.bootstrap = Objects.requireNonNull(bootstrap, "bootstrap");
         fetchTimeoutMillis = fetchTimeout.toMillis();
@@ -89,23 +134,50 @@ public final class XdsClient implements AutoCloseable {
         loadStats.getReports().setChangeListener(() -> enqueue(loadReporting::refresh));
     }
 
+    /**
+     * 结果取自 {@code loadReporting.getStates()}。
+     */
     public Map<String, String> getLoadReportingStates() {
         return loadReporting.getStates();
     }
 
+    /**
+     * 返回字段 {@code loadStats}。
+     */
     public XdsLoadStats getLoadStats() {
         return loadStats;
     }
 
+    /**
+     * xDS 配置与流量管理的接口。调用方可通过 {@code onChanged} 使用这一契约。
+     */
     public interface ResourceWatcher<T> {
+        /**
+         * 处理变化。
+         *
+         * @param resource 资源
+         */
         void onChanged(T resource);
 
         void onAbsent();
 
+        /**
+         * 处理错误。
+         *
+         * @param error 错误
+         */
         void onError(Throwable error);
     }
 
-    /** Validators run on the protocol executor before accepting or ACKing a response. */
+    /**
+     * 添加校验器。
+     * 具体调用 {@code submit(() -> state(type).validators.add(Objects.requireNonNull(validator, "validator")))}。
+     *
+     * Validators run on the protocol executor before accepting or ACKing a response.
+     *
+     * @param type 类型
+     * @param validator 校验器
+     */
     public <T extends Message> void addValidator(XdsResourceType<T> type, Consumer<T> validator) {
         submit(() -> state(type).validators.add(Objects.requireNonNull(validator, "validator")));
     }
@@ -114,7 +186,16 @@ public final class XdsClient implements AutoCloseable {
         return watch(type, name, watcher, ignored -> {});
     }
 
-    /** A subscription may require execution semantics that a diagnostic/discovery watch does not. */
+    /**
+     * {@code name == null || name.isEmpty()} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #submit}。
+     *
+     * A subscription may require execution semantics that a diagnostic/discovery watch does not.
+     *
+     * @param type 类型
+     * @param name 名称
+     * @param validator 校验器
+     */
     public <T extends Message> AutoCloseable watch(
             XdsResourceType<T> type, String name, ResourceWatcher<T> watcher, Consumer<T> validator) {
         Objects.requireNonNull(watcher, "watcher");
@@ -182,14 +263,30 @@ public final class XdsClient implements AutoCloseable {
         };
     }
 
+    /**
+     * 读取连接状态。
+     *
+     * @return 连接状态
+     */
     public String getConnectionState() {
         return connectionState;
     }
 
+    /**
+     * 读取资源元数据。
+     *
+     * @return 资源元数据
+     */
     public Map<String, ResourceMetadata> getResourceMetadata() {
         return resourceMetadata;
     }
 
+    /**
+     * 内部调用 {@link #submit}。
+     *
+     * @param type 类型
+     * @return 表示后续完成结果的 Future
+     */
     public <T extends Message> CompletableFuture<Map<String, T>> snapshot(XdsResourceType<T> type) {
         CompletableFuture<Map<String, T>> result = new CompletableFuture<>();
         try {
@@ -200,6 +297,10 @@ public final class XdsClient implements AutoCloseable {
         return result;
     }
 
+    /**
+     * {@code closed.get() || !hasSubscriptions()} 成立时直接结束处理。
+     * 内部调用 {@link #hasSubscriptions}。
+     */
     private void connect() {
         if (closed.get() || !hasSubscriptions()) {
             return;
@@ -244,6 +345,12 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * {@code closed.get() || generation != streamGeneration} 成立时直接结束处理。
+     * 其中停止流的步骤交给 {@link #stopStream}。
+     *
+     * @param error 错误
+     */
     private void failed(long generation, Throwable error) {
         if (closed.get() || generation != streamGeneration) {
             return;
@@ -271,6 +378,12 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * {@code type == null || type.subscriptions.isEmpty()} 成立时直接结束处理。
+     * 内部调用 {@link #receive}。
+     *
+     * @param response 响应
+     */
     private void response(DiscoveryResponse response) {
         TypeState<?> type = types.get(response.getTypeUrl());
         if (type == null || type.subscriptions.isEmpty()) {
@@ -281,6 +394,12 @@ public final class XdsClient implements AutoCloseable {
         receive(type, response);
     }
 
+    /**
+     * 内部调用 {@link #request}。
+     *
+     * @param state 状态
+     * @param response 响应
+     */
     private <T extends Message> void receive(TypeState<T> state, DiscoveryResponse response) {
         state.nonce = response.getNonce();
         Map<String, T> parsed = new LinkedHashMap<>();
@@ -355,6 +474,12 @@ public final class XdsClient implements AutoCloseable {
         refreshMetadata();
     }
 
+    /**
+     * 流为空时直接结束处理。内部调用 {@link #failed}。
+     *
+     * @param state 状态
+     * @param error 错误
+     */
     private void request(TypeState<?> state, com.google.rpc.Status error) {
         if (stream == null) {
             return;
@@ -375,6 +500,13 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code stateExecutor.schedule}。
+     *
+     * @param state 状态
+     * @param name 名称
+     * @param subscription 订阅
+     */
     private <T extends Message> void armTimer(TypeState<T> state, String name, Subscription<T> subscription) {
         if (subscription.timer == null) {
             subscription.timer = stateExecutor.schedule(
@@ -393,6 +525,11 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 取消定时器。相关处理委托给 {@code subscription.timer.cancel}。
+     *
+     * @param subscription 订阅
+     */
     private static void cancelTimer(Subscription<?> subscription) {
         if (subscription.timer != null) {
             subscription.timer.cancel(false);
@@ -400,6 +537,9 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 刷新元数据。通过 {@code result} 记录键值映射。
+     */
     private void refreshMetadata() {
         Map<String, ResourceMetadata> result = new LinkedHashMap<>();
         for (TypeState<?> type : types.values()) {
@@ -419,6 +559,12 @@ public final class XdsClient implements AutoCloseable {
         resourceMetadata = Collections.unmodifiableMap(result);
     }
 
+    /**
+     * 通知错误。内部调用 {@link #dispatch}。
+     *
+     * @param type 类型
+     * @param error 错误
+     */
     private <T extends Message> void notifyError(TypeState<T> type, Throwable error) {
         for (Subscription<T> subscription : type.subscriptions.values()) {
             for (Registration<T> registration : subscription.registrations) {
@@ -427,6 +573,11 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code callbacks.execute}。
+     *
+     * @param callback 回调
+     */
     private <T extends Message> void dispatch(Registration<T> registration, Runnable callback) {
         try {
             callbacks.execute(() -> {
@@ -443,15 +594,29 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code types.computeIfAbsent}。
+     *
+     * @param type 类型
+     */
     @SuppressWarnings("unchecked")
     private <T extends Message> TypeState<T> state(XdsResourceType<T> type) {
         return (TypeState<T>) types.computeIfAbsent(type.getTypeUrl(), key -> new TypeState<>(type));
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code types.values().stream().anyMatch(type -> !type.subscriptions.isEmpty())}。
+     *
+     * @return 条件是否成立
+     */
     private boolean hasSubscriptions() {
         return types.values().stream().anyMatch(type -> !type.subscriptions.isEmpty());
     }
 
+    /**
+     * 停止流。相关处理委托给 {@code reconnect.cancel}。
+     */
     private void stopStream() {
         ++streamGeneration;
         if (reconnect != null) {
@@ -474,6 +639,12 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * {@code closed.get()} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code stateExecutor.execute}。
+     *
+     * @param task 任务
+     */
     private void submit(Runnable task) {
         if (closed.get()) {
             throw new IllegalStateException("xDS client is closed");
@@ -485,6 +656,11 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code stateExecutor.execute}。
+     *
+     * @param task 任务
+     */
     private void enqueue(Runnable task) {
         if (!closed.get()) {
             try {
@@ -495,12 +671,21 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code thread.setDaemon}。
+     *
+     * @param task 任务
+     * @param name 名称
+     */
     private static Thread daemon(Runnable task, String name) {
         Thread thread = new Thread(task, name);
         thread.setDaemon(true);
         return thread;
     }
 
+    /**
+     * 相关处理委托给 {@code stateExecutor.execute}。
+     */
     @Override
     public void close() {
         if (closed.compareAndSet(false, true)) {
@@ -520,39 +705,81 @@ public final class XdsClient implements AutoCloseable {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的类型、资源集合、{@code origins}。
+     */
     private static final class TypeState<T extends Message> {
+        /** 类型。 */
         final XdsResourceType<T> type;
+
+        /** 资源集合的索引，映射类型为 {@code Map<String, T>}。 */
         final Map<String, T> resources = new LinkedHashMap<>();
+
+        /** {@code origins}的索引，映射类型为 {@code Map<String, ServerInfo>}。 */
         final Map<String, ServerInfo> origins = new LinkedHashMap<>();
+
+        /** {@code acceptedAt}的索引，映射类型为 {@code Map<String, Long>}。 */
         final Map<String, Long> acceptedAt = new LinkedHashMap<>();
+
+        /** {@code subscriptions}的索引，映射类型为 {@code Map<String, Subscription<T>>}。 */
         final Map<String, Subscription<T>> subscriptions = new LinkedHashMap<>();
+
         final List<Consumer<T>> validators = new ArrayList<>();
+
+        /** 版本。 */
         String version = "";
+
         String nonce = "";
         String rejection;
 
+        /**
+         * 构造时保存类型。
+         *
+         * @param type 类型
+         */
         TypeState(XdsResourceType<T> type) {
             this.type = type;
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code registrations}、定时器、{@code absent}。
+     */
     private static final class Subscription<T extends Message> {
         final Set<Registration<T>> registrations = new LinkedHashSet<>();
+
+        /** 定时器。 */
         ScheduledFuture<?> timer;
+
         boolean absent;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code watcher}、校验器、{@code cancelled}。
+     */
     private static final class Registration<T extends Message> {
         final ResourceWatcher<T> watcher;
+
+        /** 校验器。 */
         final Consumer<T> validator;
+
         final AtomicBoolean cancelled = new AtomicBoolean();
 
+        /**
+         * 构造时保存{@code watcher}、校验器。
+         *
+         * @param validator 校验器
+         */
         Registration(ResourceWatcher<T> watcher, Consumer<T> validator) {
             this.watcher = watcher;
             this.validator = validator;
         }
     }
 
+    /**
+     * xDS 配置与流量管理使用的枚举。
+     * 可选值包括 {@code REQUESTED}、{@code ACKED}、{@code ABSENT}、{@code NACKED_WITH_LAST_GOOD}。
+     */
     public enum ResourceStatus {
         REQUESTED,
         ACKED,
@@ -561,14 +788,31 @@ public final class XdsClient implements AutoCloseable {
         NACKED_WITHOUT_RESOURCE
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的版本、{@code nonce}、存在标志。
+     */
     public static final class ResourceMetadata {
+        /** 版本。保存 {@link #getVersion} 返回的值。 */
         private final String version;
+
+        /** 保存 {@link #getNonce} 返回的值。 */
         private final String nonce;
+
+        /** 存在标志。保存 {@link #isPresent} 返回的值。 */
         private final boolean present;
+
+        /** 保存 {@link #isAbsent} 返回的值。 */
         private final boolean absent;
+
+        /** 保存 {@link #getAcceptedAt} 返回的值。 */
         private final long acceptedAt;
+
+        /** 保存 {@link #getRejection} 返回的值。 */
         private final String rejection;
 
+        /**
+         * 构造时保存版本、{@code nonce}、存在标志。
+         */
         ResourceMetadata(
                 String version, String nonce, boolean present, boolean absent, long acceptedAt, String rejection) {
             this.version = version;
@@ -579,7 +823,13 @@ public final class XdsClient implements AutoCloseable {
             this.rejection = rejection;
         }
 
-        /** Distinguishes a rejected update with a usable prior resource from an unresolved subscription. */
+        /**
+         * 读取状态。{@code present} 成立时返回 {@code ResourceStatus.ACKED}。
+         *
+         * Distinguishes a rejected update with a usable prior resource from an unresolved subscription.
+         *
+         * @return 状态
+         */
         public ResourceStatus getStatus() {
             if (rejection != null) {
                 return present ? ResourceStatus.NACKED_WITH_LAST_GOOD : ResourceStatus.NACKED_WITHOUT_RESOURCE;
@@ -588,26 +838,50 @@ public final class XdsClient implements AutoCloseable {
             return absent ? ResourceStatus.ABSENT : ResourceStatus.REQUESTED;
         }
 
+        /**
+         * 读取版本。
+         *
+         * @return 版本
+         */
         public String getVersion() {
             return version;
         }
 
+        /**
+         * 返回字段 {@code nonce}。
+         */
         public String getNonce() {
             return nonce;
         }
 
+        /**
+         * 读取存在标志。
+         *
+         * @return 条件是否成立
+         */
         public boolean isPresent() {
             return present;
         }
 
+        /**
+         * 返回字段 {@code absent}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isAbsent() {
             return absent;
         }
 
+        /**
+         * 返回字段 {@code acceptedAt}。
+         */
         public long getAcceptedAt() {
             return acceptedAt;
         }
 
+        /**
+         * 返回字段 {@code rejection}。
+         */
         public String getRejection() {
             return rejection;
         }

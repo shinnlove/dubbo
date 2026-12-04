@@ -26,16 +26,29 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 
+/**
+ * HTTP 消息与传输中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 public class NettyHttp1ConnectionHandler extends SimpleChannelInboundHandler<Http1Request> {
 
     private final URL url;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /** 在 {@link #channelRead0} 中通过 {@code newInstance} 访问的 {@code Http1ServerTransportListenerFactory}。 */
     private final Http1ServerTransportListenerFactory http1ServerTransportListenerFactory;
 
+    /** Triple配置。 */
     private final TripleConfig tripleConfig;
 
+    /**
+     * 构造时保存URL、框架作用域模型、Triple配置。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param tripleConfig Triple配置
+     */
     public NettyHttp1ConnectionHandler(
             URL url,
             FrameworkModel frameworkModel,
@@ -48,7 +61,11 @@ public class NettyHttp1ConnectionHandler extends SimpleChannelInboundHandler<Htt
     }
 
     /**
+     * 相关处理委托给 {@code http1ServerTransportListenerFactory.newInstance}。
+     *
      * process h1 request
+     *
+     * @param ctx 当前上下文
      */
     protected void channelRead0(ChannelHandlerContext ctx, Http1Request http1Request) {
         Http1ServerTransportListener http1TransportListener = http1ServerTransportListenerFactory.newInstance(

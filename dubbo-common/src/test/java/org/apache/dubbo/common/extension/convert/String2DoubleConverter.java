@@ -20,6 +20,8 @@ import org.apache.dubbo.common.convert.Converter;
 import org.apache.dubbo.common.convert.StringToDoubleConverter;
 
 /**
+ * 测试使用的 {@code String2DoubleConverter}，以 {@link org.apache.dubbo.common.convert.StringToDoubleConverter} 作为协作契约。
+ *
  * A {@link Converter} implementation of {@link String} to {@link Double}
  *
  * @since 2.7.7

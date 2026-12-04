@@ -28,6 +28,9 @@ import java.lang.annotation.Target;
 import org.springframework.core.annotation.AliasFor;
 
 /**
+ * Spring 配置入口。把 Dubbo 配置绑定和组件扫描引入当前容器。
+ * 沿 {@link org.apache.dubbo.config.spring.context.annotation.DubboComponentScanRegistrar#registerBeanDefinitions} 可以看到扫描包怎样变成后置处理器的构造参数。
+ *
  * Enables Dubbo components as Spring Beans, equals
  * {@link DubboComponentScan} and {@link EnableDubboConfig} combination.
  * <p>
@@ -46,6 +49,8 @@ import org.springframework.core.annotation.AliasFor;
 public @interface EnableDubbo {
 
     /**
+     * 声明注解属性 {@code scanBasePackages}。缺省值为 {}。
+     *
      * Base packages to scan for annotated @Service classes.
      * <p>
      * Use {@link #scanBasePackageClasses()} for a type-safe alternative to String-based
@@ -58,6 +63,8 @@ public @interface EnableDubbo {
     String[] scanBasePackages() default {};
 
     /**
+     * 声明注解属性 {@code scanBasePackageClasses}。缺省值为 {}。
+     *
      * Type-safe alternative to {@link #scanBasePackages()} for specifying the packages to
      * scan for annotated @Service classes. The package of each class specified will be
      * scanned.
@@ -69,6 +76,8 @@ public @interface EnableDubbo {
     Class<?>[] scanBasePackageClasses() default {};
 
     /**
+     * 声明注解属性 {@code multipleConfig}。缺省值为 {@code true}。
+     *
      * It indicates whether {@link AbstractConfig} binding to multiple Spring Beans.
      *
      * @return the default value is <code>true</code>

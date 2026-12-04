@@ -17,35 +17,63 @@
 package org.apache.dubbo.common.config.configcenter;
 
 /**
+ * 保存Dubbo 配置所需的内容、{@code ticket}。
+ *
  * Hold content and version information
  */
 public class ConfigItem {
 
     /**
+     * 内容。由 {@link #setContent} 更新，{@link #getContent} 读取。
+     *
      * configure item content.
      */
     private String content;
+
     /**
+     * 由 {@link #setTicket} 更新，{@link #getTicket} 读取。
+     *
      * version information corresponding to the current configure item.
      */
     private Object ticket;
 
+    /**
+     * 读取内容。
+     *
+     * @return 内容
+     */
     public String getContent() {
         return content;
     }
 
+    /**
+     * 设置内容。
+     *
+     * @param content 内容
+     */
     public void setContent(String content) {
         this.content = content;
     }
 
+    /**
+     * 返回字段 {@code ticket}。
+     */
     public Object getTicket() {
         return ticket;
     }
 
+    /**
+     * 将 {@code ticket} 保存到字段 {@code ticket}。
+     */
     public void setTicket(Object ticket) {
         this.ticket = ticket;
     }
 
+    /**
+     * 构造时保存内容、{@code ticket}。
+     *
+     * @param content 内容
+     */
     public ConfigItem(String content, Object ticket) {
         this.content = content;
         this.ticket = ticket;

@@ -51,6 +51,9 @@ import static org.springframework.util.ReflectionUtils.invokeMethod;
 import static org.springframework.util.StringUtils.trimWhitespace;
 
 /**
+ * Spring 容器中的服务配置中的 {@code AnnotationUtils}。
+ * 可从 {@code resolvePlaceholders} 查看具体处理。
+ *
  * {@link Annotation} Utilities
  * @see Annotation
  */
@@ -58,12 +61,16 @@ import static org.springframework.util.StringUtils.trimWhitespace;
 public abstract class AnnotationUtils {
 
     /**
+     * 字符串常量，取值为 {@code "org.springframework.core.annotation.AnnotatedElementUtils"}。
+     *
      * The class name of AnnotatedElementUtils that is introduced since Spring Framework 4
      */
     public static final String ANNOTATED_ELEMENT_UTILS_CLASS_NAME =
             "org.springframework.core.annotation.AnnotatedElementUtils";
 
     /**
+     * 判断存在条件是否成立。其中查找注解集合的步骤交给 {@link #findAnnotations}。
+     *
      * Is specified {@link Annotation} present on {@link Method}'s declaring class or parameters or itself.
      *
      * @param method          {@link Method}
@@ -79,6 +86,9 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 查找注解集合。
+     * {@code !RetentionPolicy.RUNTIME.equals(retentionPolicy)} 成立时返回 {@code Collections.emptyMap()}。
+     *
      * Find specified {@link Annotation} type maps from {@link Method}
      *
      * @param method          {@link Method}
@@ -160,6 +170,9 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性集合。
+     * 结果取自 {@code getAttributes(annotation, null, ignoreDefaultValue, ignoreAttributeNames)}。
+     *
      * Get the {@link Annotation} attributes
      *
      * @param annotation           specified {@link Annotation}
@@ -174,6 +187,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性集合。
+     *
      * Get the {@link Annotation} attributes
      *
      * @param annotation           specified {@link Annotation}
@@ -192,6 +207,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性集合。内部调用 {@link #resolvePlaceholders}。
+     *
      * Get the {@link Annotation} attributes
      *
      * @param annotationAttributes the attributes of specified {@link Annotation}
@@ -235,6 +252,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性集合。通过 {@code attributeNamesToIgnore} 追加条目。
+     *
      * @param annotation             specified {@link Annotation}
      * @param propertyResolver       {@link PropertyResolver} instance, e.g {@link Environment}
      * @param classValuesAsString    whether to turn Class references into Strings (for
@@ -281,6 +300,12 @@ public abstract class AnnotationUtils {
         return getAttributes(annotationAttributes, propertyResolver, actualIgnoreAttributeNames);
     }
 
+    /**
+     * 相关处理委托给 {@code propertyResolver.resolvePlaceholders}。
+     *
+     * @param attributeValue 属性值
+     * @param propertyResolver 属性解析器
+     */
     private static String resolvePlaceholders(String attributeValue, PropertyResolver propertyResolver) {
         String resolvedValue = attributeValue;
         if (propertyResolver != null) {
@@ -291,6 +316,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性。
+     *
      * Get the attribute value
      *
      * @param annotation    {@link Annotation annotation}
@@ -305,6 +332,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性。结果取自 {@code getAttribute(attributes, attributeName, false)}。
+     *
      * Get the attribute value
      *
      * @param attributes    {@link Map the annotation attributes} or {@link AnnotationAttributes}
@@ -318,6 +347,9 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性。
+     * {@code required && value == null} 成立时抛出 {@code IllegalStateException}。
+     *
      * Get the attribute value the will
      *
      * @param attributes    {@link Map the annotation attributes} or {@link AnnotationAttributes}
@@ -337,6 +369,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取属性。
+     *
      * Get the attribute value with default value
      *
      * @param attributes    {@link Map the annotation attributes} or {@link AnnotationAttributes}
@@ -352,6 +386,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取必填标志属性。结果取自 {@code getAttribute(attributes, attributeName, true)}。
+     *
      * Get the required attribute value
      *
      * @param attributes    {@link Map the annotation attributes} or {@link AnnotationAttributes}
@@ -366,6 +402,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。
+     *
      * Get the {@link AnnotationAttributes}
      *
      * @param annotation           specified {@link Annotation}
@@ -381,6 +419,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。其中读取属性集合的步骤交给 {@code getAttributes}。
+     *
      * Get the {@link AnnotationAttributes}
      *
      * @param annotation             specified {@link Annotation}
@@ -416,6 +456,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。
+     *
      * Get the {@link AnnotationAttributes}
      *
      * @param annotation           specified {@link Annotation}
@@ -437,6 +479,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。
+     *
      * Get the {@link AnnotationAttributes}
      *
      * @param annotatedElement     {@link AnnotatedElement the annotated element}
@@ -464,6 +508,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。相关处理委托给 {@code annotatedElement.getAnnotation}。
+     *
      * Get the {@link AnnotationAttributes}
      *
      * @param annotatedElement     {@link AnnotatedElement the annotated element}
@@ -495,6 +541,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。
+     *
      * Get the {@link AnnotationAttributes}, if the argument <code>tryMergedAnnotation</code> is <code>true</code>,
      * the {@link AnnotationAttributes} will be got from
      * {@link #tryGetMergedAnnotationAttributes(AnnotatedElement, Class, PropertyResolver, boolean, String...) merged annotation} first,
@@ -529,6 +577,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 读取注解属性集合。内部调用 {@code tryGetMergedAnnotationAttributes}。
+     *
      * Get the {@link AnnotationAttributes}, if the argument <code>tryMergedAnnotation</code> is <code>true</code>,
      * the {@link AnnotationAttributes} will be got from
      * {@link #tryGetMergedAnnotationAttributes(AnnotatedElement, Class, PropertyResolver, boolean, String...) merged annotation} first,
@@ -589,6 +639,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 结果取自 {@code tryGetMergedAnnotation(annotatedElement, annotationType, false, false)}。
+     *
      * Try to get the merged {@link Annotation annotation}
      *
      * @param annotatedElement {@link AnnotatedElement the annotated element}
@@ -602,6 +654,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 相关处理委托给 {@code annotationType.getClassLoader}。
+     *
      * Try to get the merged {@link Annotation annotation}
      *
      * @param annotatedElement       {@link AnnotatedElement the annotated element}
@@ -686,6 +740,8 @@ public abstract class AnnotationUtils {
     }
 
     /**
+     * 内部调用 {@code tryGetMergedAnnotation}。
+     *
      * Try to get {@link AnnotationAttributes the annotation attributes} after merging and resolving the placeholders
      *
      * @param annotatedElement       {@link AnnotatedElement the annotated element}

@@ -16,4 +16,7 @@
  */
 package com.pojo;
 
+/**
+ * 测试使用的 {@code Demo4}，以 {@link com.pojo.Demo3} 作为协作契约。
+ */
 public class Demo4 extends Demo3 {}

@@ -67,42 +67,83 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的测试。
+ * 可从 {@code testBindingAttachment} 查看测试输入和断言。
+ */
 @SuppressWarnings("rawtypes")
 class AbstractClusterInvokerTest {
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<IHelloService>> invokers = new ArrayList<Invoker<IHelloService>>();
+
     List<Invoker<IHelloService>> selectedInvokers = new ArrayList<Invoker<IHelloService>>();
+
+    /** 测试使用的集群。 */
     AbstractClusterInvoker<IHelloService> cluster;
+
     AbstractClusterInvoker<IHelloService> cluster_nocheck;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     StaticDirectory<IHelloService> dic;
+
+    /** 测试中创建并持有的 {@code RpcInvocation} 实例。 */
     RpcInvocation invocation = new RpcInvocation();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     URL url = URL.valueOf(
             "registry://localhost:9090/org.apache.dubbo.rpc.cluster.support.AbstractClusterInvokerTest.IHelloService?refer="
                     + URL.encode("application=abstractClusterInvokerTest"));
+
+    /** 测试场景使用的端点及参数。 */
     URL consumerUrl = URL.valueOf(
             "dubbo://localhost?application=abstractClusterInvokerTest&refer=application%3DabstractClusterInvokerTest");
 
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker3;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker4;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> invoker5;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Invoker<IHelloService> mockedInvoker1;
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code System.setProperty(ENABLE_CONNECTIVITY_VALIDATION, "false")}。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {
         System.setProperty(ENABLE_CONNECTIVITY_VALIDATION, "false");
     }
 
+    /**
+     * 用例结束后调用 {@code RpcContext.removeContext}，完成测试清理。
+     */
     @AfterEach
     public void teardown() throws Exception {
         RpcContext.removeContext();
     }
 
+    /**
+     * 在完成后处理类。具体调用 {@code System.clearProperty(ENABLE_CONNECTIVITY_VALIDATION)}。
+     */
     @AfterAll
     public static void afterClass() {
         System.clearProperty(ENABLE_CONNECTIVITY_VALIDATION);
     }
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @SuppressWarnings({"unchecked"})
     @BeforeEach
     public void setUp() throws Exception {
@@ -167,6 +208,9 @@ class AbstractClusterInvokerTest {
                 };
     }
 
+    /**
+     * 验证 {@code attachments != null && attachments.size() == 1} 为真。
+     */
     @Disabled(
             "RpcContext attachments will be set to Invocation twice, first in ConsumerContextFilter, second AbstractInvoker")
     @Test
@@ -195,6 +239,9 @@ class AbstractClusterInvokerTest {
         cluster.invoke(invocation);
     }
 
+    /**
+     * 验证 {@code l} 有值。
+     */
     @Test
     void testSelect_Invokersize0() {
         LoadBalance l = cluster.initLoadBalance(invokers, invocation);
@@ -211,6 +258,9 @@ class AbstractClusterInvokerTest {
         }
     }
 
+    /**
+     * 核对 {@code invocation.getInvokedInvokers()} 的结果，预期为 {@code Collections.singletonList(invoker1)}。
+     */
     @Test
     void testSelectedInvokers() {
         cluster = new AbstractClusterInvoker(dic) {
@@ -229,6 +279,9 @@ class AbstractClusterInvokerTest {
         Assertions.assertEquals(Collections.singletonList(invoker1), invocation.getInvokedInvokers());
     }
 
+    /**
+     * 核对 {@code invoker} 的结果，预期为 {@code invoker1}。
+     */
     @Test
     void testSelect_Invokersize1() {
         invokers.clear();
@@ -239,6 +292,9 @@ class AbstractClusterInvokerTest {
         Assertions.assertEquals(invoker1, invoker);
     }
 
+    /**
+     * 验证 {@code l} 有值。
+     */
     @Test
     void testSelect_Invokersize2AndselectNotNull() {
         invokers.clear();
@@ -267,6 +323,9 @@ class AbstractClusterInvokerTest {
         testSelect_multiInvokers(RandomLoadBalance.NAME);
     }
 
+    /**
+     * 核对 {@code sinvoker} 的结果，预期为 {@code invoker1}。
+     */
     @Test
     void testCloseAvailablecheck() {
         LoadBalance lb = mock(LoadBalance.class);
@@ -281,6 +340,13 @@ class AbstractClusterInvokerTest {
         Assertions.assertEquals(invoker1, sinvoker);
     }
 
+    /**
+     * 相关处理委托给 {@code consumerUrlFrom.addParameters}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param queryMap 查询参数表
+     * @return 本次操作得到的 URL
+     */
     private URL turnRegistryUrlToConsumerUrl(URL url, Map<String, String> queryMap) {
         String host =
                 StringUtils.isNotEmpty(queryMap.get("register.ip")) ? queryMap.get("register.ip") : this.url.getHost();
@@ -295,6 +361,10 @@ class AbstractClusterInvokerTest {
         return consumerUrlFrom.addParameters(queryMap).removeParameter(MONITOR_KEY);
     }
 
+    /**
+     * 本用例执行 {@code invokers.contains}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testDonotSelectAgainAndNoCheckAvailable() {
 
@@ -353,6 +423,10 @@ class AbstractClusterInvokerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code cluster.select}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testSelectAgainAndCheckAvailable() {
 
@@ -412,6 +486,9 @@ class AbstractClusterInvokerTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #initlistsize5}。
+     */
     public void testSelect_multiInvokers(String lbname) {
 
         int min = 100, max = 500;
@@ -475,6 +552,8 @@ class AbstractClusterInvokerTest {
     }
 
     /**
+     * 核对 {@code counter.get(invoker2).get() + counter.get(invoker4).get()} 的结果，预期为 {@code runs}。
+     *
      * Test balance.
      */
     @Test
@@ -504,6 +583,9 @@ class AbstractClusterInvokerTest {
                 runs, counter.get(invoker2).get() + counter.get(invoker4).get());
     }
 
+    /**
+     * 执行期间清空 {@code invokers}。
+     */
     private void initlistsize5() {
         invokers.clear();
         selectedInvokers
@@ -515,11 +597,17 @@ class AbstractClusterInvokerTest {
         invokers.add(invoker5);
     }
 
+    /**
+     * 相关处理委托给 {@code dic.notify}。
+     */
     private void initDic() {
         dic.notify(invokers);
         dic.buildRouterChain();
     }
 
+    /**
+     * 本用例执行 {@code failoverClusterInvoker.invoke}。同时涉及 {@code invokers.add}。
+     */
     @Test
     void testTimeoutExceptionCode() {
         List<Invoker<DemoService>> invokers = new ArrayList<Invoker<DemoService>>();
@@ -575,5 +663,8 @@ class AbstractClusterInvokerTest {
         }
     }
 
+    /**
+     * 供集群调用与容错测试使用的 {@code IHelloService}。
+     */
     public static interface IHelloService {}
 }

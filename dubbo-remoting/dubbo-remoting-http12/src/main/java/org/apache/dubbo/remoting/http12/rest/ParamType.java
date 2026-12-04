@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.remoting.http12.rest;
 
+/**
+ * HTTP 消息与传输使用的枚举。
+ */
 public enum ParamType {
     PathVariable,
     MatrixVariable,

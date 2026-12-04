@@ -16,38 +16,74 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.compatible.rest;
 
+/**
+ * 测试使用的 {@code HttpMethodServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.compatible.rest.HttpMethodService} 作为协作契约。
+ */
 public class HttpMethodServiceImpl implements HttpMethodService {
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHelloPost(String name) {
         return name;
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHelloDelete(String name) {
         return name;
     }
 
+    /**
+     * 该实现固定返回 {@code "hello"}。
+     */
     @Override
     public String sayHelloHead() {
         return "hello";
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHelloGet(String name) {
         return name;
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHelloPut(String name) {
         return name;
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHelloPatch(String name) {
         return name;
     }
 
+    /**
+     * 返回路径中使用 {@code name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHelloOptions(String name) {
         return name;

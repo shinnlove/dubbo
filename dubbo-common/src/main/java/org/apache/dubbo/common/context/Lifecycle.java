@@ -19,6 +19,8 @@ package org.apache.dubbo.common.context;
 import org.apache.dubbo.common.resource.Disposable;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code initialize} 参与处理。
+ *
  * The Lifecycle of Dubbo component
  *
  * @since 2.7.5

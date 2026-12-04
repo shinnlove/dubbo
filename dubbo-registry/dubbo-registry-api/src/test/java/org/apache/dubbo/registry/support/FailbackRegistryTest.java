@@ -44,17 +44,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code FailbackRegistry} 的测试。可从 {@code testDoRetry} 查看测试输入和断言。
+ */
 class FailbackRegistryTest {
+    /** 记录 FailbackRegistryTest 的运行日志。 */
     protected final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /** 测试使用的服务URL。 */
     private URL serviceUrl;
+
+    /** 测试场景使用的端点及参数。 */
     private URL registryUrl;
+
+    /** 由 {@link #testDoRetry} 更新的状态。 */
     private MockRegistry registry;
+
     private final int FAILED_PERIOD = 200;
     private final int sleepTime = 100;
     private final int tryTimes = 5;
 
     /**
+     * 执行用例前调用 {@code String.valueOf}，准备测试环境。
+     *
      * @throws java.lang.Exception
      */
     @BeforeEach
@@ -67,6 +79,8 @@ class FailbackRegistryTest {
     }
 
     /**
+     * 核对 {@code notified.get()} 的结果，预期为 {@code false}。
+     *
      * Test method for retry
      *
      * @throws Exception
@@ -105,6 +119,9 @@ class FailbackRegistryTest {
         assertEquals(false, notified.get());
     }
 
+    /**
+     * 核对 {@code latch.getCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testDoRetryRegister() throws Exception {
 
@@ -124,6 +141,9 @@ class FailbackRegistryTest {
         assertEquals(0, latch.getCount());
     }
 
+    /**
+     * 核对 {@code notified.get()} 的结果，预期为 {@code true}。
+     */
     @Test
     void testDoRetrySubscribe() throws Exception {
 
@@ -153,6 +173,9 @@ class FailbackRegistryTest {
         assertEquals(true, notified.get());
     }
 
+    /**
+     * 核对 {@code 0} 的结果，预期为 {@code countDownLatch.getCount()}。
+     */
     @Test
     void testRecover() throws Exception {
         CountDownLatch countDownLatch = new CountDownLatch(6);
@@ -172,6 +195,9 @@ class FailbackRegistryTest {
         Assertions.assertEquals(countDownLatch.getCount(), 0);
     }
 
+    /**
+     * 本用例执行 {@code remote.register}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void diagnosticRegistrationStateAdvancesOnlyAfterRemoteReturnIncludingRetry() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -213,12 +239,21 @@ class FailbackRegistryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code MockRegistry}，以 {@link org.apache.dubbo.registry.support.FailbackRegistry} 作为协作契约。
+     */
     private static class MockRegistry extends FailbackRegistry {
+        /** 测试使用的服务URL。 */
         private final URL serviceUrl;
+
         CountDownLatch latch;
+
+        /** 由 {@link #setBad} 更新的状态。 */
         private volatile boolean bad = false;
 
         /**
+         * 构造时保存服务URL、{@code latch}。
+         *
          * @param url
          * @param serviceUrl
          */
@@ -229,12 +264,20 @@ class FailbackRegistryTest {
         }
 
         /**
+         * 将 {@code bad} 保存到字段 {@code bad}。
+         *
          * @param bad the bad to set
          */
         public void setBad(boolean bad) {
             this.bad = bad;
         }
 
+        /**
+         * {@code bad} 成立时抛出 {@code RuntimeException}。
+         * 相关处理委托给 {@code latch.countDown}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void doRegister(URL url) {
             if (bad) {
@@ -243,6 +286,12 @@ class FailbackRegistryTest {
             latch.countDown();
         }
 
+        /**
+         * {@code bad} 成立时抛出 {@code RuntimeException}。
+         * 相关处理委托给 {@code latch.countDown}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void doUnregister(URL url) {
             if (bad) {
@@ -251,6 +300,12 @@ class FailbackRegistryTest {
             latch.countDown();
         }
 
+        /**
+         * {@code bad} 成立时抛出 {@code RuntimeException}。相关处理委托给 {@code super.notify}。
+         *
+         * @param url 本次操作使用的 URL
+         * @param listener 监听器
+         */
         @Override
         public void doSubscribe(URL url, NotifyListener listener) {
             if (bad) {
@@ -260,6 +315,13 @@ class FailbackRegistryTest {
             latch.countDown();
         }
 
+        /**
+         * {@code bad} 成立时抛出 {@code RuntimeException}。
+         * 相关处理委托给 {@code latch.countDown}。
+         *
+         * @param url 本次操作使用的 URL
+         * @param listener 监听器
+         */
         @Override
         public void doUnsubscribe(URL url, NotifyListener listener) {
             if (bad) {
@@ -268,11 +330,21 @@ class FailbackRegistryTest {
             latch.countDown();
         }
 
+        /**
+         * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isAvailable() {
             return true;
         }
 
+        /**
+         * 移除失败已注册任务。{@code bad} 成立时抛出 {@code RuntimeException}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void removeFailedRegisteredTask(URL url) {
             if (bad) {
@@ -282,6 +354,12 @@ class FailbackRegistryTest {
             latch.countDown();
         }
 
+        /**
+         * 移除失败已订阅任务。{@code bad} 成立时抛出 {@code RuntimeException}。
+         *
+         * @param url 本次操作使用的 URL
+         * @param listener 监听器
+         */
         @Override
         public void removeFailedSubscribedTask(URL url, NotifyListener listener) {
             if (bad) {

@@ -22,8 +22,18 @@ import org.apache.dubbo.tracing.tracer.brave.BraveProvider;
 import org.apache.dubbo.tracing.tracer.otel.OpenTelemetryProvider;
 import org.apache.dubbo.tracing.utils.ObservationSupportUtil;
 
+/**
+ * 分布式追踪中的工厂。
+ */
 public class TracerProviderFactory {
 
+    /**
+     * 读取提供者。
+     * {@code ObservationSupportUtil.isSupportOTelTracer()} 成立时返回 {@code new OpenTelemetryProvider(applicationModel, tracingConfig)}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 提供者
+     */
     public static TracerProvider getProvider(ApplicationModel applicationModel, TracingConfig tracingConfig) {
         // If support OTel firstly, return OTel, then Brave.
         if (ObservationSupportUtil.isSupportOTelTracer()) {

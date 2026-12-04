@@ -28,6 +28,10 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code misc} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责REST 方法参数解析。
+ */
 @Activate
 public class MiscArgumentResolver implements ArgumentResolver {
 
@@ -42,11 +46,26 @@ public class MiscArgumentResolver implements ArgumentResolver {
         SUPPORTED_TYPES.add(OutputStream.class);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code SUPPORTED_TYPES.contains(parameter.getActualType())}。
+     *
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#accept
+     */
     @Override
     public boolean accept(ParameterMeta parameter) {
         return SUPPORTED_TYPES.contains(parameter.getActualType());
     }
 
+    /**
+     * {@code type == HttpRequest.class} 成立时返回 {@code request}。
+     * 相关处理委托给 {@code parameter.getActualType}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#resolve
+     */
     @Override
     public Object resolve(ParameterMeta parameter, HttpRequest request, HttpResponse response) {
         Class<?> type = parameter.getActualType();

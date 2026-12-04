@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.config.utils.service;
 
+/**
+ * 供Dubbo 配置测试使用的 {@code XxxService}。
+ */
 public interface XxxService {}

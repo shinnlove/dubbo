@@ -28,8 +28,16 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
+/**
+ * {@code NettyClientToServer} 的测试。
+ */
 class NettyClientToServerTest extends ClientToServerTest {
 
+    /**
+     * 新建服务端。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param port 端口
+     */
     protected ExchangeServer newServer(int port, Replier<?> receiver) throws RemotingException {
         // add heartbeat cycle to avoid unstable ut.
         URL url = URL.valueOf("exchange://localhost:" + port + "?server=netty3&codec=exchange");
@@ -42,6 +50,11 @@ class NettyClientToServerTest extends ClientToServerTest {
         return Exchangers.bind(url, receiver);
     }
 
+    /**
+     * 新建客户端。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param port 端口
+     */
     protected ExchangeChannel newClient(int port) throws RemotingException {
         // add heartbeat cycle to avoid unstable ut.
         URL url = URL.valueOf("exchange://localhost:" + port + "?client=netty3&timeout=3000&codec=exchange");

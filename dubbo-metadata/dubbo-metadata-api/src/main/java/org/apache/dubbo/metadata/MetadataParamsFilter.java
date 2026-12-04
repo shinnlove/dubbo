@@ -19,6 +19,8 @@ package org.apache.dubbo.metadata;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 服务元数据的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * This filter applies an either 'include' or 'exclude' policy with 'include' having higher priority.
  * That means if 'include' is specified then params specified in 'exclude' will be ignored
  *
@@ -33,6 +35,8 @@ import org.apache.dubbo.common.extension.SPI;
 public interface MetadataParamsFilter {
 
     /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     *
      * params that need to be sent to metadata center
      *
      * @return arrays of keys
@@ -42,6 +46,8 @@ public interface MetadataParamsFilter {
     }
 
     /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     *
      * params that need to be excluded before sending to metadata center
      *
      * @return arrays of keys
@@ -51,6 +57,8 @@ public interface MetadataParamsFilter {
     }
 
     /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     *
      * params that need to be sent to registry center
      *
      * @return arrays of keys
@@ -60,6 +68,8 @@ public interface MetadataParamsFilter {
     }
 
     /**
+     * 返回路径中使用 {@code new String[0]} 作为结果。
+     *
      * params that need to be excluded before sending to registry center
      *
      * @return arrays of keys

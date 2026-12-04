@@ -19,6 +19,8 @@ package org.apache.dubbo.common.logger;
 import org.apache.dubbo.common.constants.LoggerCodeConstants;
 
 /**
+ * 框架日志的接口。承接 {@link org.apache.dubbo.common.logger.Logger} 的约定。
+ *
  * Logger interface with the ability of displaying solution of different types of error.
  *
  * <p>
@@ -37,6 +39,8 @@ import org.apache.dubbo.common.constants.LoggerCodeConstants;
 public interface ErrorTypeAwareLogger extends Logger {
 
     /**
+     * 实现 {@code warn} 时以代码、异常原因为输入。
+     *
      * Logs a message with warn log level.
      *
      * @param code error code
@@ -47,6 +51,8 @@ public interface ErrorTypeAwareLogger extends Logger {
     void warn(String code, String cause, String extendedInformation, String msg);
 
     /**
+     * 实现 {@code warn} 时以代码、异常原因为输入。
+     *
      * Logs a message with warn log level.
      *
      * @param code error code
@@ -58,6 +64,8 @@ public interface ErrorTypeAwareLogger extends Logger {
     void warn(String code, String cause, String extendedInformation, String msg, Throwable e);
 
     /**
+     * 实现 {@code error} 时以代码、异常原因为输入。
+     *
      * Logs a message with error log level.
      *
      * @param code error code
@@ -68,6 +76,8 @@ public interface ErrorTypeAwareLogger extends Logger {
     void error(String code, String cause, String extendedInformation, String msg);
 
     /**
+     * 实现 {@code error} 时以代码、异常原因为输入。
+     *
      * Logs a message with error log level.
      *
      * @param code error code

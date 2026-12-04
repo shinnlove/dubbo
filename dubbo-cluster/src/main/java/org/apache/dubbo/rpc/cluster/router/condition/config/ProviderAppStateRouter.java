@@ -30,20 +30,42 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_TAG_
 import static org.apache.dubbo.common.utils.StringUtils.isEmpty;
 
 /**
+ * 消费者的候选地址路由中的 {@code ProviderAppStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.config.ListenableStateRouter} 的约定。
+ *
  * Application level router, "application.condition-router"
  */
 public class ProviderAppStateRouter<T> extends ListenableStateRouter<T> {
+    /** 记录 ProviderAppStateRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ListenableStateRouter.class);
+
+    /** 字符串常量，取值为 {@code "PROVIDER_APP_ROUTER"}。 */
     public static final String NAME = "PROVIDER_APP_ROUTER";
+
+    /** 应用。 */
     private String application;
+
+    /** 当前应用。 */
     private final String currentApplication;
 
+    /**
+     * 使用URL 创建 {@code ProviderAppStateRouter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ProviderAppStateRouter(URL url) {
         super(url, url.getApplication());
         this.currentApplication = url.getApplication();
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(invokers)} 成立时直接结束处理。
+     * 相关处理委托给 {@code invoker.getUrl}。
+     *
+     * @param invokers 候选调用器集合
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#notify
+     */
     @Override
     public void notify(BitList<Invoker<T>> invokers) {
         if (CollectionUtils.isEmpty(invokers)) {

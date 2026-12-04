@@ -47,6 +47,10 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code exportDiagnostics} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "exportDiagnostics",
         summary = "Export a bounded diagnostic report asynchronously or query its job status.",
@@ -60,10 +64,21 @@ import java.util.concurrent.TimeUnit;
 public class ExportDiagnostics implements BaseCommand {
     private static final Semaphore EXPORT_PERMITS = new Semaphore(2);
     private static final Object FILE_RETENTION_LOCK = new Object();
+
+    /** {@code jobs}的索引，映射类型为 {@code Map<String, Job>}。 */
     private final Map<String, Job> jobs = new LinkedHashMap<>();
+
+    /** 框架。 */
     private final FrameworkModel framework;
+
+    /** 执行器。 */
     private final Executor executor;
 
+    /**
+     * 将初始化委托给另一构造重载。
+     *
+     * @param framework 框架
+     */
     public ExportDiagnostics(FrameworkModel framework) {
         this(
                 framework,
@@ -73,11 +88,24 @@ public class ExportDiagnostics implements BaseCommand {
                         .getSharedExecutor());
     }
 
+    /**
+     * 构造时保存框架、执行器。
+     *
+     * @param framework 框架
+     * @param executor 执行器
+     */
     ExportDiagnostics(FrameworkModel framework, Executor executor) {
         this.framework = framework;
         this.executor = executor;
     }
 
+    /**
+     * 内部调用 {@link #pruneJobs}。
+     *
+     * @param context 上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext context, String[] args) {
         if (args != null && args.length > 0 && args[0].equals("status")) {
@@ -178,6 +206,9 @@ public class ExportDiagnostics implements BaseCommand {
         return JsonUtils.toJson(job.snapshot());
     }
 
+    /**
+     * 相关处理委托给 {@code bytes.write}。
+     */
     private void export(Job job) throws IOException {
         job.status = "RUNNING";
         DiagnosticPaths.createPrivateDirectories(job.directory);
@@ -258,6 +289,11 @@ public class ExportDiagnostics implements BaseCommand {
         job.status = "COMPLETE";
     }
 
+    /**
+     * 相关处理委托给 {@code configuration.getInt}。
+     *
+     * @param configuration 配置
+     */
     private int reportLimit(Configuration configuration) {
         try {
             return Math.max(
@@ -270,26 +306,62 @@ public class ExportDiagnostics implements BaseCommand {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code jobs.values}。
+     */
     private void pruneJobs() {
         long now = System.nanoTime();
         jobs.values().removeIf(job -> job.finished != 0 && now - job.finished > TimeUnit.HOURS.toNanos(1));
     }
 
+    /**
+     * 保存QoS 管理命令所需的标识、应用标识、服务。
+     */
     private static final class Job {
+        /** 标识。 */
         private final String id = DiagnosticRecorder.newId("export");
+
+        /** 应用标识。 */
         private final String applicationId;
+
+        /** 服务。 */
         private final String service;
+
+        /** 对象标识。 */
         private final String objectId;
+
+        /** 调用目录。 */
         private final Path directory;
+
+        /** 最大值字节数据。 */
         private final int maxBytes;
+
+        /** 状态。 */
         private volatile String status = "QUEUED";
+
+        /** 路径。 */
         private volatile String path;
+
+        /** 错误。 */
         private volatile String error;
+
         private volatile String retentionError;
+
+        /** 字节数据。 */
         private volatile int bytes;
+
         private volatile boolean truncated;
         private volatile long finished;
 
+        /**
+         * 构造时保存应用标识、服务、对象标识。
+         *
+         * @param applicationId 应用标识
+         * @param service 服务
+         * @param objectId 对象标识
+         * @param directory 调用目录
+         * @param maxBytes 最大值字节数据
+         */
         private Job(String applicationId, String service, String objectId, Path directory, int maxBytes) {
             this.applicationId = applicationId;
             this.service = service;
@@ -298,6 +370,9 @@ public class ExportDiagnostics implements BaseCommand {
             this.maxBytes = maxBytes;
         }
 
+        /**
+         * 通过 {@code result} 记录键值映射。
+         */
         private Map<String, Object> snapshot() {
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("jobId", id);

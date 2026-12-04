@@ -21,13 +21,30 @@ import org.apache.dubbo.common.logger.Logger;
 import org.apache.dubbo.common.logger.LoggerFactory;
 import org.apache.dubbo.rpc.cluster.configurator.AbstractConfigurator;
 
+/**
+ * 消费端集群调用中的 {@code OverrideConfigurator}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.configurator.AbstractConfigurator} 的约定。
+ */
 public class OverrideConfigurator extends AbstractConfigurator {
+    /** 记录 OverrideConfigurator 的运行日志。 */
     public static final Logger logger = LoggerFactory.getLogger(OverrideConfigurator.class);
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public OverrideConfigurator(URL url) {
         super(url);
     }
 
+    /**
+     * 相关处理委托给 {@code currentUrl.addParameters}。
+     *
+     * @param currentUrl 当前URL
+     * @param configUrl 配置URL
+     * @see org.apache.dubbo.rpc.cluster.configurator.AbstractConfigurator#doConfigure
+     */
     @Override
     public URL doConfigure(URL currentUrl, URL configUrl) {
         logger.info("Start overriding url " + currentUrl + " with override url " + configUrl);

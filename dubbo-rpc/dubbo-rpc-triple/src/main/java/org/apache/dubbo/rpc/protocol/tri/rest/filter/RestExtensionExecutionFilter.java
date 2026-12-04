@@ -56,23 +56,49 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code rest-extension} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(group = CommonConstants.PROVIDER, order = 1000)
 public class RestExtensionExecutionFilter extends RestFilterAdapter {
 
+    /** 记录 RestExtensionExecutionFilter 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(RestExtensionExecutionFilter.class);
+
     private static final String KEY = RestExtensionExecutionFilter.class.getSimpleName();
+
+    /** 字符串常量，取值为 {@code "REST_FILTER_CACHE"}。 */
     private static final String REST_FILTER_CACHE = "REST_FILTER_CACHE";
 
+    /** {@code filterTreeCache}的索引，映射类型为 {@code Map<RestFilter, RadixTree<Boolean>>}。 */
     private final Map<RestFilter, RadixTree<Boolean>> filterTreeCache = CollectionUtils.newConcurrentHashMap();
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
     private final List<RestExtensionAdapter<Object>> extensionAdapters;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public RestExtensionExecutionFilter(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         extensionAdapters = (List) applicationModel.getActivateExtensions(RestExtensionAdapter.class);
     }
 
+    /**
+     * 内部调用 {@link #matchFilters}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilterAdapter#invoke(org.apache.dubbo.rpc.Invoker,org.apache.dubbo.rpc.Invocation,org.apache.dubbo.remoting.http12.HttpRequest,org.apache.dubbo.remoting.http12.HttpResponse)
+     */
     @Override
     protected Result invoke(Invoker<?> invoker, Invocation invocation, HttpRequest request, HttpResponse response)
             throws RpcException {
@@ -111,6 +137,16 @@ public class RestExtensionExecutionFilter extends RestFilterAdapter {
         }
     }
 
+    /**
+     * 处理响应。链为空时直接结束处理。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilterAdapter#onResponse(org.apache.dubbo.rpc.Result,org.apache.dubbo.rpc.Invoker,org.apache.dubbo.rpc.Invocation,org.apache.dubbo.remoting.http12.HttpRequest,org.apache.dubbo.remoting.http12.HttpResponse)
+     */
     @Override
     protected void onResponse(
             Result result, Invoker<?> invoker, Invocation invocation, HttpRequest request, HttpResponse response) {
@@ -133,6 +169,15 @@ public class RestExtensionExecutionFilter extends RestFilterAdapter {
         }
     }
 
+    /**
+     * 处理错误。链为空时直接结束处理。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilterAdapter#onError(Throwable,org.apache.dubbo.rpc.Invoker,org.apache.dubbo.rpc.Invocation,org.apache.dubbo.remoting.http12.HttpRequest,org.apache.dubbo.remoting.http12.HttpResponse)
+     */
     @Override
     protected void onError(
             Throwable t, Invoker<?> invoker, Invocation invocation, HttpRequest request, HttpResponse response) {
@@ -143,6 +188,11 @@ public class RestExtensionExecutionFilter extends RestFilterAdapter {
         chain.onError(t, request, response);
     }
 
+    /**
+     * {@code bitSet.isEmpty()} 成立时返回 {@code filters}。相关处理委托给 {@code bitSet.set}。
+     *
+     * @param path 路径
+     */
     private RestFilter[] matchFilters(RestFilter[] filters, String path) {
         int len = filters.length;
         BitSet bitSet = new BitSet(len);
@@ -194,10 +244,20 @@ public class RestExtensionExecutionFilter extends RestFilterAdapter {
         return matched;
     }
 
+    /**
+     * 相关处理委托给 {@code UrlUtils.computeServiceAttribute}。
+     *
+     * @param invoker 调用器
+     */
     private RestFilter[] getFilters(Invoker<?> invoker) {
         return UrlUtils.computeServiceAttribute(invoker.getUrl(), REST_FILTER_CACHE, this::loadFilters);
     }
 
+    /**
+     * 内部调用 {@link #adaptExtension}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private RestFilter[] loadFilters(URL url) {
         List<RestFilter> extensions = new ArrayList<>();
 
@@ -231,6 +291,12 @@ public class RestExtensionExecutionFilter extends RestFilterAdapter {
         return extensions.toArray(new RestFilter[0]);
     }
 
+    /**
+     * 内部调用 {@link #addRestFilter}。
+     *
+     * @param extension 扩展
+     * @param extensions 扩展集合
+     */
     private void adaptExtension(Object extension, List<RestFilter> extensions) {
         if (extension instanceof Supplier) {
             extension = ((Supplier<?>) extension).get();
@@ -246,6 +312,13 @@ public class RestExtensionExecutionFilter extends RestFilterAdapter {
         }
     }
 
+    /**
+     * {@code !LOGGER.isInfoEnabled()} 成立时直接结束处理。通过 {@code extensions} 追加条目。
+     *
+     * @param extension 扩展
+     * @param filter 过滤器
+     * @param extensions 扩展集合
+     */
     private void addRestFilter(Object extension, RestFilter filter, List<RestFilter> extensions) {
         extensions.add(filter);
         if (!LOGGER.isInfoEnabled()) {

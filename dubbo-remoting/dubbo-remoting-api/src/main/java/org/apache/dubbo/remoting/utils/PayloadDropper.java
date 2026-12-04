@@ -21,10 +21,17 @@ import org.apache.dubbo.common.logger.LoggerFactory;
 import org.apache.dubbo.remoting.exchange.Request;
 import org.apache.dubbo.remoting.exchange.Response;
 
+/**
+ * 远程通信中的 {@code PayloadDropper}。可从 {@code getRequestWithoutData} 查看具体处理。
+ */
 public class PayloadDropper {
+    /** 记录 PayloadDropper 的运行日志。 */
     private static Logger logger = LoggerFactory.getLogger(PayloadDropper.class);
 
     /**
+     * {@code logger.isDebugEnabled()} 成立时返回 {@code message}。
+     * 相关处理委托给 {@code request.setData}。
+     *
      * only log body in debugger mode for size & security consideration.
      *
      * @param message

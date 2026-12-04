@@ -29,7 +29,13 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code CommandContext} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 class CommandContextTest {
+    /**
+     * 验证 {@code context.isHttp()} 为假。
+     */
     @Test
     void test() {
         CommandContext context = new CommandContext("test", new String[] {"hello"}, true);

@@ -45,6 +45,9 @@ import static org.apache.dubbo.registry.Constants.DEFAULT_REGISTRY_RETRY_PERIOD;
 import static org.apache.dubbo.registry.Constants.REGISTRY_RETRY_PERIOD_KEY;
 
 /**
+ * 为注册中心操作管理失败任务与重试。是否启动即报错取决于操作及检查配置。
+ * 这里的重试属于注册或订阅操作，业务 RPC 重试见 {@link org.apache.dubbo.rpc.cluster.support.FailoverClusterInvoker}。
+ *
  * A template implementation of registry service that provides auto-retry ability.
  * (SPI, Prototype, ThreadSafe)
  */
@@ -52,12 +55,16 @@ public abstract class FailbackRegistry extends AbstractRegistry {
 
     /*  retry task map */
 
+    /** 失败已注册的索引，映射类型为 {@code ConcurrentMap<URL, FailedRegisteredTask>}。 */
     private final ConcurrentMap<URL, FailedRegisteredTask> failedRegistered = new ConcurrentHashMap<>();
 
+    /** {@code failedUnregistered}的索引，映射类型为 {@code ConcurrentMap<URL, FailedUnregisteredTask>}。 */
     private final ConcurrentMap<URL, FailedUnregisteredTask> failedUnregistered = new ConcurrentHashMap<>();
 
+    /** 失败已订阅的索引，映射类型为 {@code ConcurrentMap<Holder, FailedSubscribedTask>}。 */
     private final ConcurrentMap<Holder, FailedSubscribedTask> failedSubscribed = new ConcurrentHashMap<>();
 
+    /** {@code failedUnsubscribed}的索引，映射类型为 {@code ConcurrentMap<Holder, FailedUnsubscribedTask>}。 */
     private final ConcurrentMap<Holder, FailedUnsubscribedTask> failedUnsubscribed = new ConcurrentHashMap<>();
 
     /**
@@ -66,8 +73,14 @@ public abstract class FailbackRegistry extends AbstractRegistry {
     private final int retryPeriod;
 
     // Timer for failure retry, regular check if there is a request for failure, and if there is, an unlimited retry
+    /** 重试定时器。 */
     private final HashedWheelTimer retryTimer;
 
+    /**
+     * 使用URL 创建 {@code FailbackRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public FailbackRegistry(URL url) {
         super(url);
         this.retryPeriod = url.getParameter(REGISTRY_RETRY_PERIOD_KEY, DEFAULT_REGISTRY_RETRY_PERIOD);
@@ -77,24 +90,51 @@ public abstract class FailbackRegistry extends AbstractRegistry {
                 new NamedThreadFactory("DubboRegistryRetryTimer", true), retryPeriod, TimeUnit.MILLISECONDS, 128);
     }
 
+    /**
+     * 移除失败已注册任务。具体调用 {@code failedRegistered.remove(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public void removeFailedRegisteredTask(URL url) {
         failedRegistered.remove(url);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code failedUnregistered.remove(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public void removeFailedUnregisteredTask(URL url) {
         failedUnregistered.remove(url);
     }
 
+    /**
+     * 移除失败已订阅任务。通过 {@code failedSubscribed} 移除相应条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     public void removeFailedSubscribedTask(URL url, NotifyListener listener) {
         Holder h = new Holder(url, listener);
         failedSubscribed.remove(h);
     }
 
+    /**
+     * 通过 {@code failedUnsubscribed} 移除相应条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     public void removeFailedUnsubscribedTask(URL url, NotifyListener listener) {
         Holder h = new Holder(url, listener);
         failedUnsubscribed.remove(h);
     }
 
+    /**
+     * 添加失败已注册。{@code oldOne}有值时直接结束处理。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void addFailedRegistered(URL url) {
         FailedRegisteredTask oldOne = failedRegistered.get(url);
         if (oldOne != null) {
@@ -108,6 +148,11 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 移除失败已注册。通过 {@code failedRegistered} 移除相应条目。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void removeFailedRegistered(URL url) {
         FailedRegisteredTask f = failedRegistered.remove(url);
         if (f != null) {
@@ -115,6 +160,11 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * {@code oldOne}有值时直接结束处理。通过 {@code failedUnregistered} 保留先前已登记的值。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void addFailedUnregistered(URL url) {
         FailedUnregisteredTask oldOne = failedUnregistered.get(url);
         if (oldOne != null) {
@@ -128,6 +178,11 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 通过 {@code failedUnregistered} 移除相应条目。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void removeFailedUnregistered(URL url) {
         FailedUnregisteredTask f = failedUnregistered.remove(url);
         if (f != null) {
@@ -135,6 +190,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 添加失败已订阅。{@code oldOne}有值时直接结束处理。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     protected void addFailedSubscribed(URL url, NotifyListener listener) {
         Holder h = new Holder(url, listener);
         FailedSubscribedTask oldOne = failedSubscribed.get(h);
@@ -149,6 +210,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 移除失败已订阅。内部调用 {@link #removeFailedUnsubscribed}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     public void removeFailedSubscribed(URL url, NotifyListener listener) {
         Holder h = new Holder(url, listener);
         FailedSubscribedTask f = failedSubscribed.remove(h);
@@ -158,6 +225,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         removeFailedUnsubscribed(url, listener);
     }
 
+    /**
+     * {@code oldOne}有值时直接结束处理。通过 {@code failedUnsubscribed} 保留先前已登记的值。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     private void addFailedUnsubscribed(URL url, NotifyListener listener) {
         Holder h = new Holder(url, listener);
         FailedUnsubscribedTask oldOne = failedUnsubscribed.get(h);
@@ -172,6 +245,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 通过 {@code failedUnsubscribed} 移除相应条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     private void removeFailedUnsubscribed(URL url, NotifyListener listener) {
         Holder h = new Holder(url, listener);
         FailedUnsubscribedTask f = failedUnsubscribed.remove(h);
@@ -180,6 +259,13 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(providerFirstParams)} 成立时返回 {@code consumer}。
+     * 相关处理委托给 {@code consumer.removeParameters}。
+     *
+     * @param consumer 消费者
+     * @return 本次操作得到的 URL
+     */
     protected URL removeParamsFromConsumer(URL consumer) {
         Set<ProviderFirstParams> providerFirstParams = consumer.getOrDefaultApplicationModel()
                 .getExtensionLoader(ProviderFirstParams.class)
@@ -194,22 +280,45 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         return consumer;
     }
 
+    /**
+     * 读取失败已注册。
+     *
+     * @return 失败已注册
+     */
     ConcurrentMap<URL, FailedRegisteredTask> getFailedRegistered() {
         return failedRegistered;
     }
 
+    /**
+     * 返回字段 {@code failedUnregistered}。
+     */
     ConcurrentMap<URL, FailedUnregisteredTask> getFailedUnregistered() {
         return failedUnregistered;
     }
 
+    /**
+     * 读取失败已订阅。
+     *
+     * @return 失败已订阅
+     */
     ConcurrentMap<Holder, FailedSubscribedTask> getFailedSubscribed() {
         return failedSubscribed;
     }
 
+    /**
+     * 返回字段 {@code failedUnsubscribed}。
+     */
     ConcurrentMap<Holder, FailedUnsubscribedTask> getFailedUnsubscribed() {
         return failedUnsubscribed;
     }
 
+    /**
+     * {@code !shouldRegister(url)} 成立时直接结束处理。
+     * 其中判断是否应注册的步骤交给 {@link #shouldRegister}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#register
+     */
     @Override
     public void register(URL url) {
         if (!shouldRegister(url)) {
@@ -264,6 +373,13 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 判断是否应注册。
+     * {@code providerURL.getParameter(IS_EXTRA, false)} 成立时返回 {@code false}。
+     *
+     * @param providerURL 提供者URL
+     * @return 条件是否成立
+     */
     protected boolean shouldRegister(URL providerURL) {
         // extra protocol url must not be registered for interface based service discovery
         if (providerURL.getParameter(IS_EXTRA, false)) {
@@ -277,6 +393,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         return true;
     }
 
+    /**
+     * 其中移除失败已注册的步骤交给 {@link #removeFailedRegistered}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.Registry#reExportRegister
+     */
     @Override
     public void reExportRegister(URL url) {
         if (!acceptable(url)) {
@@ -300,6 +422,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 其中移除失败已注册的步骤交给 {@link #removeFailedRegistered}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#unregister
+     */
     @Override
     public void unregister(URL url) {
         super.unregister(url);
@@ -338,6 +466,12 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 其中移除失败已注册的步骤交给 {@link #removeFailedRegistered}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.Registry#reExportUnregister
+     */
     @Override
     public void reExportUnregister(URL url) {
         super.unregister(url);
@@ -356,6 +490,13 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 其中移除失败已订阅的步骤交给 {@link #removeFailedSubscribed}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#subscribe
+     */
     @Override
     public void subscribe(URL url, NotifyListener listener) {
         super.subscribe(url, listener);
@@ -421,6 +562,13 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 其中移除失败已订阅的步骤交给 {@link #removeFailedSubscribed}。
+     *
+     * @param url 描述本次注册或订阅对象的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#unsubscribe
+     */
     @Override
     public void unsubscribe(URL url, NotifyListener listener) {
         super.unsubscribe(url, listener);
@@ -457,6 +605,14 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。内部调用 {@link #doNotify}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @param urls URL集合
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#notify(org.apache.dubbo.common.URL,org.apache.dubbo.registry.NotifyListener,java.util.List)
+     */
     @Override
     protected void notify(URL url, NotifyListener listener, List<URL> urls) {
         if (url == null) {
@@ -478,10 +634,22 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code super.notify(url, listener, urls)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @param urls URL集合
+     */
     protected void doNotify(URL url, NotifyListener listener, List<URL> urls) {
         super.notify(url, listener, urls);
     }
 
+    /**
+     * 其中移除失败已注册的步骤交给 {@link #removeFailedRegistered}。
+     *
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#recover
+     */
     @Override
     protected void recover() throws Exception {
         // register
@@ -514,6 +682,11 @@ public abstract class FailbackRegistry extends AbstractRegistry {
         }
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#destroy
+     */
     @Override
     public void destroy() {
         super.destroy();
@@ -522,20 +695,52 @@ public abstract class FailbackRegistry extends AbstractRegistry {
 
     // ==== Template method ====
 
+    /**
+     * 实现 {@code doRegister} 时以URL为输入。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public abstract void doRegister(URL url);
 
+    /**
+     * 实现 {@code doUnregister} 时以URL为输入。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public abstract void doUnregister(URL url);
 
+    /**
+     * 实现 {@code doSubscribe} 时以URL、监听器为输入。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     public abstract void doSubscribe(URL url, NotifyListener listener);
 
+    /**
+     * 实现 {@code doUnsubscribe} 时以URL、监听器为输入。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     public abstract void doUnsubscribe(URL url, NotifyListener listener);
 
+    /**
+     * 保存服务注册与发现所需的URL、地址通知监听器。
+     */
     static class Holder {
 
         private final URL url;
 
+        /** 地址通知监听器。 */
         private final NotifyListener notifyListener;
 
+        /**
+         * 构造时保存URL、地址通知监听器。
+         *
+         * @param url 本次操作使用的 URL
+         * @param notifyListener 地址通知监听器
+         */
         Holder(URL url, NotifyListener notifyListener) {
             if (url == null || notifyListener == null) {
                 throw new IllegalArgumentException();
@@ -544,11 +749,21 @@ public abstract class FailbackRegistry extends AbstractRegistry {
             this.notifyListener = notifyListener;
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         * 结果取自 {@code url.hashCode() + notifyListener.hashCode()}。
+         */
         @Override
         public int hashCode() {
             return url.hashCode() + notifyListener.hashCode();
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object obj) {
             if (obj instanceof Holder) {

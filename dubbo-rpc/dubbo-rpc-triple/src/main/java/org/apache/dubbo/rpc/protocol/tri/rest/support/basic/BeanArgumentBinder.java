@@ -42,16 +42,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * 保存Triple 协议调用所需的实参解析器。相关操作从 {@code resolveParam} 进入。
+ */
 final class BeanArgumentBinder {
 
     private static final Map<Class<?>, BeanMeta> CACHE = CollectionUtils.newConcurrentHashMap();
 
+    /** 实参解析器。 */
     private final CompositeArgumentResolver argumentResolver;
 
+    /**
+     * 构造时保存实参解析器。
+     *
+     * @param argumentResolver 实参解析器
+     */
     public BeanArgumentBinder(CompositeArgumentResolver argumentResolver) {
         this.argumentResolver = argumentResolver;
     }
 
+    /**
+     * 内部调用 {@link #getBeanMeta}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     public Object bind(ParameterMeta paramMeta, HttpRequest request, HttpResponse response) {
         try {
             BeanMeta beanMeta = getBeanMeta(paramMeta);
@@ -132,6 +147,14 @@ final class BeanArgumentBinder {
         }
     }
 
+    /**
+     * 解析参数。
+     * {@code param == null || param.getAnnotation().type() == ParamType.Param} 成立时直接结束处理。
+     *
+     * @param bean Bean对象
+     * @param request 请求
+     * @param response 响应
+     */
     private void resolveParam(NestableParameterMeta meta, Object bean, HttpRequest request, HttpResponse response) {
         AnnotationMeta<Param> param = meta.getAnnotation(Param.class);
         if (param == null || param.getAnnotation().type() == ParamType.Param) {
@@ -140,6 +163,10 @@ final class BeanArgumentBinder {
         meta.setValue(bean, argumentResolver.resolve(meta, request, response));
     }
 
+    /**
+     * {@code paramMeta.isSimple() || Modifier.isAbstract(type.getModifiers())} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code paramMeta.getActualType}。
+     */
     private static BeanMeta getBeanMeta(ParameterMeta paramMeta) {
         Class<?> type = paramMeta.getActualType();
         if (paramMeta.isSimple() || Modifier.isAbstract(type.getModifiers())) {
@@ -149,9 +176,13 @@ final class BeanArgumentBinder {
     }
 
     /**
+     * 解析键参数。相关处理委托给 {@code name.length}。
+     *
      * See
      * <p>
      * <a href="https://docs.spring.io/spring-framework/reference/core/validation/beans-beans.html#beans-binding">Spring beans-binding</a>
+     *
+     * @param name 名称
      */
     private static Pair<String, String> parseKeyParam(String name) {
         int len = name.length();
@@ -164,27 +195,59 @@ final class BeanArgumentBinder {
         return null;
     }
 
+    /**
+     * 保存Triple 协议调用所需的名称、{@code paramMeta}、{@code setter}。
+     * 相关操作从 {@code createChild} 进入。
+     */
     private static final class Node {
 
+        /** 名称。 */
         public final String name;
+
+        /** 在 {@code getChild} 中通过 {@code getType} 访问的 {@code NestableParameterMeta}。 */
         public NestableParameterMeta paramMeta;
+
+        /** 在 {@link #setValue} 中通过 {@code accept} 访问的 {@code Consumer}。 */
         public Consumer<Object> setter;
+
+        /** 值。 */
         public Object value;
+
+        /** 子节点的索引，映射类型为 {@code Map<Object, Node>}。 */
         public Map<Object, Node> children;
+
+        /** 在 {@code getChild} 中通过 {@code getProperty} 访问的 {@code BeanMeta}。 */
         public BeanMeta beanMeta;
 
+        /**
+         * 构造时保存名称、{@code paramMeta}、{@code setter}。
+         *
+         * @param name 名称
+         */
         public Node(String name, NestableParameterMeta paramMeta, Consumer<Object> setter) {
             this.name = name;
             this.paramMeta = paramMeta;
             this.setter = setter;
         }
 
+        /**
+         * 构造时保存名称、值、{@code beanMeta}。
+         *
+         * @param name 名称
+         * @param value 值
+         */
         public Node(String name, Object value, BeanMeta beanMeta) {
             this.name = name;
             this.value = value;
             this.beanMeta = beanMeta;
         }
 
+        /**
+         * 读取子级。其中创建子级的步骤交给 {@link #createChild}。
+         *
+         * @param name 名称
+         * @return 子级
+         */
         @SuppressWarnings({"rawtypes", "unchecked"})
         public Node getChild(String name) {
             if (children != null) {
@@ -210,6 +273,12 @@ final class BeanArgumentBinder {
             return null;
         }
 
+        /**
+         * 读取子级。其中创建值的步骤交给 {@link #createValue}。
+         *
+         * @param num 数量
+         * @return 子级
+         */
         @SuppressWarnings({"rawtypes", "unchecked", "SuspiciousSystemArraycopy"})
         public Node getChild(long num) {
             if (children != null) {
@@ -288,10 +357,20 @@ final class BeanArgumentBinder {
             return child;
         }
 
+        /**
+         * 设置值。具体调用 {@code setter.accept(value)}。
+         *
+         * @param value 值
+         */
         public void setValue(Object value) {
             setter.accept(value);
         }
 
+        /**
+         * 创建子级。其中创建值的步骤交给 {@link #createValue}。
+         *
+         * @param name 名称
+         */
         private Node createChild(String name, NestableParameterMeta paramMeta, Consumer<Object> setter) {
             Class<?> type = paramMeta.getType();
             if (type.isArray()) {
@@ -340,6 +419,12 @@ final class BeanArgumentBinder {
             return child;
         }
 
+        /**
+         * 创建值。
+         * {@code Map.class.isAssignableFrom(type)} 成立时返回 {@code TypeUtils.createMap(type)}。
+         *
+         * @param type 类型
+         */
         private Object createValue(Class<?> type) {
             if (Map.class.isAssignableFrom(type)) {
                 return TypeUtils.createMap(type);
@@ -353,6 +438,13 @@ final class BeanArgumentBinder {
             return null;
         }
 
+        /**
+         * 写入子级。通过 {@code children} 记录键值映射。
+         *
+         * @param child 子级
+         * @param name 名称
+         * @param value 值
+         */
         private void putChild(Node child, Object name, Object value) {
             child.value = value;
             if (children == null) {

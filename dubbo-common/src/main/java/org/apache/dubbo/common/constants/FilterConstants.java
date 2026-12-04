@@ -16,8 +16,13 @@
  */
 package org.apache.dubbo.common.constants;
 
+/**
+ * 框架常量使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface FilterConstants {
+    /** 参数键，取值为 {@code "cache"}。 */
     String CACHE_KEY = "cache";
 
+    /** 参数键，取值为 {@code "validation"}。 */
     String VALIDATION_KEY = "validation";
 }

@@ -38,41 +38,58 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 /**
+ * 框架级作用域，容纳多个应用模型并共享框架范围的基础设施。
+ *
  * Model of dubbo framework, it can be shared with multiple applications.
  */
 public class FrameworkModel extends ScopeModel {
 
     // ========================= Static Fields Start ===================================
 
+    /** 记录 FrameworkModel 的运行日志。 */
     protected static final Logger LOGGER = LoggerFactory.getLogger(FrameworkModel.class);
 
+    /** 字符串常量，取值为 {@code "FrameworkModel"}。 */
     public static final String NAME = "FrameworkModel";
+
+    /** 下标。 */
     private static final AtomicLong index = new AtomicLong(1);
 
     private static final Object globalLock = new Object();
 
+    /** 默认实例。 */
     private static volatile FrameworkModel defaultInstance;
 
+    /** 由 构造函数 添加元素的列表框架模型。 */
     private static final List<FrameworkModel> allInstances = new CopyOnWriteArrayList<>();
 
     // ========================= Static Fields End ===================================
 
     // internal app index is 0, default app index is 1
+    /** 应用下标。 */
     private final AtomicLong appIndex = new AtomicLong(0);
 
+    /** 默认应用模型。保存 {@link #getDefaultAppModel} 返回的值。 */
     private volatile ApplicationModel defaultAppModel;
 
+    /** 由 {@link #addApplication} 添加元素的列表应用模型。 */
     private final List<ApplicationModel> applicationModels = new CopyOnWriteArrayList<>();
 
+    /** 由 {@link #addApplication} 添加元素的列表应用模型。 */
     private final List<ApplicationModel> pubApplicationModels = new CopyOnWriteArrayList<>();
 
+    /** 服务仓库。保存 {@link #getServiceRepository} 返回的值。 */
     private final FrameworkServiceRepository serviceRepository;
 
+    /** 内部应用模型。保存 {@link #getInternalApplicationModel} 返回的值。 */
     private final ApplicationModel internalApplicationModel;
 
+    /** 保存 {@link #acquireDestroyLock} 返回的值。 */
     private final ReentrantLock destroyLock = new ReentrantLock();
 
     /**
+     * 初始化 {@code FrameworkModel}。相关处理委托给 {@code this.setInternalId}。
+     *
      * Use {@link FrameworkModel#newModel()} to create a new model
      */
     public FrameworkModel() {
@@ -108,6 +125,11 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 内部调用 {@link #checkApplicationDestroy}。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModel#onDestroy
+     */
     @Override
     protected void onDestroy() {
         synchronized (instLock) {
@@ -150,6 +172,9 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModels.stream}。
+     */
     private void checkApplicationDestroy() {
         synchronized (instLock) {
             if (applicationModels.size() > 0) {
@@ -162,6 +187,9 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code GlobalResourcesRepository.getInstance}。
+     */
     private void destroyGlobalResources() {
         synchronized (globalLock) {
             if (allInstances.isEmpty()) {
@@ -171,6 +199,8 @@ public class FrameworkModel extends ScopeModel {
     }
 
     /**
+     * 其中重置默认框架模型的步骤交给 {@link #resetDefaultFrameworkModel}。
+     *
      * During destroying the default FrameworkModel, the FrameworkModel.defaultModel() or ApplicationModel.defaultModel()
      * will return a broken model, maybe cause unpredictable problem.
      * Recommendation: Avoid using the default model as much as possible.
@@ -192,6 +222,8 @@ public class FrameworkModel extends ScopeModel {
     }
 
     /**
+     * 返回路径中使用 {@code Collections.unmodifiableList(new ArrayList<>(allInstances))} 作为结果。
+     *
      * Get all framework model instances
      * @return
      */
@@ -202,6 +234,8 @@ public class FrameworkModel extends ScopeModel {
     }
 
     /**
+     * 执行期间释放 {@code frameworkModel}。
+     *
      * Destroy all framework model instances, shutdown dubbo engine completely.
      */
     public static void destroyAll() {
@@ -212,6 +246,9 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 新建应用。
+     */
     public ApplicationModel newApplication() {
         synchronized (instLock) {
             return new ApplicationModel(this);
@@ -219,6 +256,8 @@ public class FrameworkModel extends ScopeModel {
     }
 
     /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
      * Get or create default application model
      * @return
      */
@@ -241,10 +280,20 @@ public class FrameworkModel extends ScopeModel {
         return appModel;
     }
 
+    /**
+     * 读取默认应用模型。
+     *
+     * @return 默认应用模型
+     */
     ApplicationModel getDefaultAppModel() {
         return defaultAppModel;
     }
 
+    /**
+     * 添加应用。其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     void addApplication(ApplicationModel applicationModel) {
         // can not add new application if it's destroying
         checkDestroyed();
@@ -259,6 +308,11 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 移除应用。其中重置默认应用模型的步骤交给 {@link #resetDefaultAppModel}。
+     *
+     * @param model 模型
+     */
     void removeApplication(ApplicationModel model) {
         synchronized (instLock) {
             this.applicationModels.remove(model);
@@ -290,12 +344,18 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 检查销毁标志。{@code isDestroyed()} 成立时抛出 {@code IllegalStateException}。
+     */
     private void checkDestroyed() {
         if (isDestroyed()) {
             throw new IllegalStateException("FrameworkModel is destroyed");
         }
     }
 
+    /**
+     * 重置默认应用模型。内部调用 {@link #safeGetModelDesc}。
+     */
     private void resetDefaultAppModel() {
         synchronized (instLock) {
             if (this.defaultAppModel != null && !this.defaultAppModel.isDestroyed()) {
@@ -316,6 +376,9 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 重置默认框架模型。内部调用 {@link #safeGetModelDesc}。
+     */
     private static void resetDefaultFrameworkModel() {
         synchronized (globalLock) {
             if (defaultInstance != null && !defaultInstance.isDestroyed()) {
@@ -336,11 +399,18 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code scopeModel.getDesc}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     private static String safeGetModelDesc(ScopeModel scopeModel) {
         return scopeModel != null ? scopeModel.getDesc() : null;
     }
 
     /**
+     * 返回路径中使用 {@code Collections.unmodifiableList(pubApplicationModels)} 作为结果。
+     *
      * Get all application models except for the internal application model.
      */
     public List<ApplicationModel> getApplicationModels() {
@@ -350,6 +420,8 @@ public class FrameworkModel extends ScopeModel {
     }
 
     /**
+     * 返回路径中使用 {@code Collections.unmodifiableList(applicationModels)} 作为结果。
+     *
      * Get all application models including the internal application model.
      */
     public List<ApplicationModel> getAllApplicationModels() {
@@ -358,14 +430,29 @@ public class FrameworkModel extends ScopeModel {
         }
     }
 
+    /**
+     * 读取内部应用模型。
+     *
+     * @return 内部应用模型
+     */
     public ApplicationModel getInternalApplicationModel() {
         return internalApplicationModel;
     }
 
+    /**
+     * 读取服务仓库。
+     *
+     * @return 服务仓库
+     */
     public FrameworkServiceRepository getServiceRepository() {
         return serviceRepository;
     }
 
+    /**
+     * 返回字段 {@code destroyLock}。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModel#acquireDestroyLock
+     */
     @Override
     protected Lock acquireDestroyLock() {
         return destroyLock;
@@ -376,6 +463,13 @@ public class FrameworkModel extends ScopeModel {
         throw new UnsupportedOperationException("Environment is inaccessible for FrameworkModel");
     }
 
+    /**
+     * 相关处理委托给 {@code super.checkIfClassLoaderCanRemoved}。
+     *
+     * @param classLoader 类加载器
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.model.ScopeModel#checkIfClassLoaderCanRemoved
+     */
     @Override
     protected boolean checkIfClassLoaderCanRemoved(ClassLoader classLoader) {
         return super.checkIfClassLoaderCanRemoved(classLoader)

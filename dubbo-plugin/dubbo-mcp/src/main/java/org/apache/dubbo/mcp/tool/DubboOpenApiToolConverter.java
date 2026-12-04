@@ -45,18 +45,37 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.modelcontextprotocol.spec.McpSchema;
 
+/**
+ * MCP 服务适配中的转换器。处理入口为 {@code convertToTools}。
+ */
 public class DubboOpenApiToolConverter {
 
+    /** 记录 DubboOpenApiToolConverter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboOpenApiToolConverter.class);
+
+    /** 打开API服务。 */
     private final DefaultOpenAPIService openApiService;
+
+    /** 对象映射器。 */
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    /** {@code opCache}的索引，映射类型为 {@code Map<String, Operation>}。 */
     private final Map<String, Operation> opCache = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存打开API服务。
+     *
+     * @param openApiService 打开API服务
+     */
     public DubboOpenApiToolConverter(DefaultOpenAPIService openApiService) {
         this.openApiService = openApiService;
     }
 
+    /**
+     * {@code openApiDef == null || openApiDef.getPaths() == null} 成立时返回 {@code new HashMap<>()}。
+     * 其中读取方法配置的步骤交给 {@link #getMethodConfig}。
+     */
     public Map<String, McpSchema.Tool> convertToTools(
             ServiceDescriptor svcDesc, URL svcUrl, McpServiceFilter.McpToolConfig toolConfig) {
         opCache.clear();
@@ -96,10 +115,19 @@ public class DubboOpenApiToolConverter {
         return mcpTools;
     }
 
+    /**
+     * 结果取自 {@code opCache.get(toolName)}。
+     */
     public Operation getOperationByToolName(String toolName) {
         return opCache.get(toolName);
     }
 
+    /**
+     * 内部调用 {@link #generateToolName}。
+     *
+     * @param path 路径
+     * @param method 方法
+     */
     private McpSchema.Tool convertOperationToMcpTool(
             String path, HttpMethods method, Operation op, McpServiceFilter.McpToolConfig toolConfig) {
         String opId = op.getOperationId();
@@ -123,6 +151,9 @@ public class DubboOpenApiToolConverter {
         return new McpSchema.Tool(toolName, desc, schemaJson);
     }
 
+    /**
+     * 相关处理委托给 {@code op.getOperationId}。
+     */
     private String generateToolName(Operation op, McpServiceFilter.McpToolConfig toolConfig) {
         String opId = op.getOperationId();
 
@@ -135,6 +166,12 @@ public class DubboOpenApiToolConverter {
         return opId;
     }
 
+    /**
+     * 相关处理委托给 {@code toolConfig.getDescription}。
+     *
+     * @param path 路径
+     * @param method 方法
+     */
     private String generateToolDescription(
             Operation op, McpServiceFilter.McpToolConfig toolConfig, String path, HttpMethods method) {
         if (toolConfig != null
@@ -155,6 +192,9 @@ public class DubboOpenApiToolConverter {
         return desc;
     }
 
+    /**
+     * 提取参数模式定义。内部调用 {@code convertOpenApiSchemaToMcpMap}。
+     */
     private Map<String, Object> extractParameterSchema(Operation op) {
         Map<String, Object> schema = new HashMap<>();
         Map<String, Object> props = new HashMap<>();
@@ -317,10 +357,21 @@ public class DubboOpenApiToolConverter {
         return schema;
     }
 
+    /**
+     * 结果取自 {@code convertOpenApiSchemaToMcpMap(openApiSchema, null)}。
+     *
+     * @param openApiSchema 打开API模式定义
+     */
     private Map<String, Object> convertOpenApiSchemaToMcpMap(Schema openApiSchema) {
         return convertOpenApiSchemaToMcpMap(openApiSchema, null);
     }
 
+    /**
+     * 打开API模式定义为空时返回 {@code mcpMap}。内部调用 {@link #getParamDesc}。
+     *
+     * @param openApiSchema 打开API模式定义
+     * @param propertyName 属性名称
+     */
     private Map<String, Object> convertOpenApiSchemaToMcpMap(Schema openApiSchema, String propertyName) {
         Map<String, Object> mcpMap = new HashMap<>();
         if (openApiSchema == null) {
@@ -373,6 +424,12 @@ public class DubboOpenApiToolConverter {
         return mcpMap;
     }
 
+    /**
+     * 相关处理委托给 {@code openApiSchema.getRef}。
+     *
+     * @param openApiSchema 打开API模式定义
+     * @param propertyName 属性名称
+     */
     private static String getParamDesc(Schema openApiSchema, String propertyName) {
         String typeOrRefString = "";
         if (openApiSchema.getRef() != null && !openApiSchema.getRef().isEmpty()) {
@@ -401,6 +458,12 @@ public class DubboOpenApiToolConverter {
         return namePrefix + typeOrRefString + ".";
     }
 
+    /**
+     * 相关处理委托给 {@code param.getType}。
+     *
+     * @param methodParams 方法参数集合
+     * @return 条件是否成立
+     */
     private boolean allParamsArePrimitive(ParameterMeta[] methodParams) {
         for (ParameterMeta param : methodParams) {
             Class<?> paramType = param.getType();
@@ -411,6 +474,12 @@ public class DubboOpenApiToolConverter {
         return true;
     }
 
+    /**
+     * 读取方法配置。
+     *
+     * @param defaultConfig 默认配置
+     * @return 方法配置
+     */
     private McpServiceFilter.McpToolConfig getMethodConfig(Operation op, McpServiceFilter.McpToolConfig defaultConfig) {
         // Try to get method-specific configuration from operation metadata
         // This would need integration with the service filter to get method-level config

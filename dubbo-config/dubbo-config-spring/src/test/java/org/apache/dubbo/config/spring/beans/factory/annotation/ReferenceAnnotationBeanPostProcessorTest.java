@@ -61,6 +61,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
 /**
+ * {@link org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor} 的测试。
+ * 可从 {@code testAop} 查看测试输入和断言。
+ *
  * {@link ReferenceAnnotationBeanPostProcessor} Test
  *
  * @since 2.5.7
@@ -90,17 +93,28 @@ class ReferenceAnnotationBeanPostProcessorTest {
     private static final String HELLO_URL = PROVIDER_URL + "?version=2";
     static final String DEMO_URL = PROVIDER_URL + "?version=2.5.7";
 
+    /**
+     * 通过 {@code properties} 追加条目。
+     *
+     * @param properties 属性集合
+     */
     @DynamicPropertySource
     static void protocolPort(DynamicPropertyRegistry properties) {
         int port = NetUtils.getAvailablePort();
         properties.add(ServiceAnnotationTestConfiguration.TEST_PORT_PROPERTY, () -> port);
     }
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
@@ -112,12 +126,18 @@ class ReferenceAnnotationBeanPostProcessorTest {
     @Component
     public static class TestAspect {
 
+        /**
+         * 相关处理委托给 {@code pjp.proceed}。
+         */
         @Around("execution(* org.apache.dubbo.config.spring.context.annotation.provider.DemoServiceImpl.*(..))")
         public Object aroundDemoService(ProceedingJoinPoint pjp) throws Throwable {
             return pjp.proceed() + AOP_SUFFIX + " from "
                     + RpcContext.getContext().getLocalAddress();
         }
 
+        /**
+         * 相关处理委托给 {@code pjp.proceed}。
+         */
         @Around("execution(* org.apache.dubbo.config.spring.context.annotation.provider.*HelloService*.*(..))")
         public Object aroundHelloService(ProceedingJoinPoint pjp) throws Throwable {
             return pjp.proceed() + AOP_SUFFIX + " from "
@@ -125,15 +145,19 @@ class ReferenceAnnotationBeanPostProcessorTest {
         }
     }
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurableApplicationContext}。 */
     @Autowired
     private ConfigurableApplicationContext context;
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService defaultHelloService;
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService helloServiceImpl;
 
+    /** 从测试用 Spring 容器注入的 {@code DemoService}。 */
     @Autowired
     private DemoService demoServiceImpl;
 
@@ -152,6 +176,9 @@ class ReferenceAnnotationBeanPostProcessorTest {
     private HelloService helloService3;
 
     // #8 ReferenceBean (Method Injection #3)
+    /**
+     * 将 {@code helloService2} 保存到字段 {@code renamedHelloService2}。
+     */
     @DubboReference(version = "3", url = HELLO_URL, tag = "demo_tag")
     public void setHelloService2(HelloService helloService2) {
         // The helloService2 beanName is the same as above(#6 ReferenceBean (Field Injection #4)), and this will rename
@@ -160,6 +187,9 @@ class ReferenceAnnotationBeanPostProcessorTest {
     }
 
     // #9 ReferenceBean (Method Injection #4)
+    /**
+     * 将 {@code helloService3} 保存到字段 {@code renamedHelloService3}。
+     */
     @DubboReference(version = "4", url = HELLO_URL)
     public void setHelloService3(DemoService helloService3) {
         // The helloService3 beanName is the same as above(#7 ReferenceBean (Field Injection #5) is an alias),
@@ -168,10 +198,15 @@ class ReferenceAnnotationBeanPostProcessorTest {
         this.renamedHelloService3 = helloService3;
     }
 
+    /** 由 {@link #setHelloService2} 更新的状态。 */
     private HelloService renamedHelloService2;
 
+    /** 由 {@link #setHelloService3} 更新的状态。 */
     private DemoService renamedHelloService3;
 
+    /**
+     * 核对 {@code myDemoService.sayName("Mercy")} 的结果，预期为 {@code demoServiceResult + callSuffix}。
+     */
     @Test
     void testAop() throws Exception {
 
@@ -222,6 +257,9 @@ class ReferenceAnnotationBeanPostProcessorTest {
         Assertions.assertEquals(demoServiceResult + callSuffix, myDemoService.sayName("Mercy"));
     }
 
+    /**
+     * 核对 {@code referenceBeanMap.size()} 的结果，预期为 {@code 5}。
+     */
     @Test
     void testGetInjectedFieldReferenceBeanMap() {
 
@@ -262,10 +300,16 @@ class ReferenceAnnotationBeanPostProcessorTest {
         }
     }
 
+    /**
+     * 结果取自 {@code DubboBeanUtils.getReferenceAnnotationBeanPostProcessor(context)}。
+     */
     private ReferenceAnnotationBeanPostProcessor getReferenceAnnotationBeanPostProcessor() {
         return DubboBeanUtils.getReferenceAnnotationBeanPostProcessor(context);
     }
 
+    /**
+     * 核对 {@code referenceBeanMap.size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testGetInjectedMethodReferenceBeanMap() {
 
@@ -297,6 +341,9 @@ class ReferenceAnnotationBeanPostProcessorTest {
         }
     }
 
+    /**
+     * 验证 {@code referenceBeanManager.getById("helloService2#2")} 有值。
+     */
     @Test
     void testReferenceBeansMethodAnnotation() {
 
@@ -335,60 +382,99 @@ class ReferenceAnnotationBeanPostProcessorTest {
         Assertions.assertNotNull(referenceBeanManager.getById("helloService2#2"));
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code AncestorBean}。
+     * 可从 {@code getDemoServiceFromAncestor} 访问这个对象。
+     */
     private static class AncestorBean {
 
+        /** 由 {@link #setDemoServiceFromAncestor} 更新，{@link #getDemoServiceFromAncestor} 读取。 */
         private DemoService demoServiceFromAncestor;
 
+        /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
         @Autowired
         private ApplicationContext applicationContext;
 
+        /**
+         * 返回字段 {@code demoServiceFromAncestor}。
+         */
         public DemoService getDemoServiceFromAncestor() {
             return demoServiceFromAncestor;
         }
 
         // #4 ReferenceBean (Method Injection #2)
+        /**
+         * 将 {@code demoServiceFromAncestor} 保存到字段 {@code demoServiceFromAncestor}。
+         */
         @Reference(id = "myDemoService", version = "2.5.7", url = DEMO_URL)
         public void setDemoServiceFromAncestor(DemoService demoServiceFromAncestor) {
             this.demoServiceFromAncestor = demoServiceFromAncestor;
         }
 
+        /**
+         * 读取Spring应用上下文。
+         *
+         * @return Spring应用上下文
+         */
         public ApplicationContext getApplicationContext() {
             return applicationContext;
         }
     }
 
+    /**
+     * 测试使用的 {@code ParentBean}，以 {@link org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessorTest.AncestorBean} 作为协作契约。
+     */
     private static class ParentBean extends AncestorBean {
 
         // #2 ReferenceBean (Field Injection #2)
+        /** 保存 {@link #getDemoServiceFromParent} 返回的值。 */
         @Reference(version = "${consumer.version}", url = "${consumer.url}")
         private DemoService demoServiceFromParent;
 
+        /**
+         * 返回字段 {@code demoServiceFromParent}。
+         */
         public DemoService getDemoServiceFromParent() {
             return demoServiceFromParent;
         }
     }
 
+    /**
+     * 测试使用的 {@code TestBean}，以 {@link org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessorTest.ParentBean} 作为协作契约。
+     */
     static class TestBean extends ParentBean {
 
+        /** 由 {@link #setDemoService} 更新，{@link #getDemoService} 读取。 */
         private DemoService demoService;
 
+        /** 从测试用 Spring 容器注入的 {@code DemoService}。 */
         @Autowired
         private DemoService myDemoService;
 
+        /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
         @Autowired
         private ApplicationContext applicationContext;
 
+        /**
+         * 返回字段 {@code demoService}。
+         */
         public DemoService getDemoService() {
             return demoService;
         }
 
         // #3 ReferenceBean (Method Injection #1)
+        /**
+         * 将 {@code demoService} 保存到字段 {@code demoService}。
+         */
         @Reference(version = "2.5.7", url = DEMO_URL)
         public void setDemoService(DemoService demoService) {
             this.demoService = demoService;
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code MyConfiguration}。可从 {@code testBean} 访问这个对象。
+     */
     @Configuration
     static class MyConfiguration {
 
@@ -396,6 +482,9 @@ class ReferenceAnnotationBeanPostProcessorTest {
         @Reference(methods = @Method(name = "sayHello", timeout = 100))
         private HelloService helloService;
 
+        /**
+         * 新建并返回 {@code TestBean}。
+         */
         @Bean
         public TestBean testBean() {
             return new TestBean();

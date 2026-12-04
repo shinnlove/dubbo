@@ -18,10 +18,20 @@ package org.apache.dubbo.remoting.http12.command;
 
 import org.apache.dubbo.remoting.http12.HttpMetadata;
 
+/**
+ * HTTP 消息与传输中的 {@code HeaderQueueCommand}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.command.HttpChannelQueueCommand} 的约定。
+ */
 public class HeaderQueueCommand extends HttpChannelQueueCommand {
 
+    /** HTTP元数据。 */
     private final HttpMetadata httpMetadata;
 
+    /**
+     * 构造时保存HTTP元数据。
+     *
+     * @param httpMetadata HTTP元数据
+     */
     public HeaderQueueCommand(HttpMetadata httpMetadata) {
         this.httpMetadata = httpMetadata;
     }

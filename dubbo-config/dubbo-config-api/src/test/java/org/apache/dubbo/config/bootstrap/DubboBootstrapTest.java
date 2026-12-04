@@ -86,15 +86,24 @@ import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.is;
 
 /**
+ * {@link org.apache.dubbo.config.bootstrap.DubboBootstrap} 的测试。
+ * 可从 {@code checkApplication} 查看测试输入和断言。
+ *
  * {@link DubboBootstrap} Test
  *
  * @since 2.7.5
  */
 class DubboBootstrapTest {
 
+    /** 测试使用的Dubbo属性集合。 */
     private static File dubboProperties;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private static String zkServerAddress;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp(@TempDir Path folder) {
         DubboBootstrap.reset();
@@ -105,11 +114,17 @@ class DubboBootstrapTest {
                 CommonConstants.DubboProperty.DUBBO_PROPERTIES_KEY, dubboProperties.getAbsolutePath());
     }
 
+    /**
+     * 用例结束后调用 {@code SystemPropertyConfigUtils.clearSystemProperty}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() {
         SystemPropertyConfigUtils.clearSystemProperty(CommonConstants.DubboProperty.DUBBO_PROPERTIES_KEY);
     }
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void beforeEach() {
         DubboBootstrap.reset();
@@ -118,6 +133,9 @@ class DubboBootstrapTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() throws IOException {
         DubboBootstrap.reset();
@@ -125,6 +143,9 @@ class DubboBootstrapTest {
         SysProps.clear();
     }
 
+    /**
+     * 核对 {@code applicationConfig.getName()} 的结果，预期为 {@code "demo"}。
+     */
     @Test
     void checkApplication() {
         SysProps.setProperty("dubbo.application.name", "demo");
@@ -133,6 +154,10 @@ class DubboBootstrapTest {
         Assertions.assertEquals("demo", applicationConfig.getName());
     }
 
+    /**
+     * 本用例执行 {@code ConfigValidationUtils.validateApplicationConfig}。
+     * 同时涉及 {@code ApplicationModel.defaultModel}。
+     */
     @Test
     void compatibleApplicationShutdown() {
         try {
@@ -162,6 +187,9 @@ class DubboBootstrapTest {
         }
     }
 
+    /**
+     * 核对 {@code urlsMap.get("polaris").size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testLoadRegistries() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -224,6 +252,9 @@ class DubboBootstrapTest {
         }
     }
 
+    /**
+     * 核对 {@code urls.size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     void testRegistryWithMetadataReport() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -295,6 +326,9 @@ class DubboBootstrapTest {
         }
     }
 
+    /**
+     * 验证 {@code url.getParameter("timestamp")} 有值。
+     */
     @Test
     void testLoadUserMonitor_address_only() {
         // -Ddubbo.monitor.address=monitor-addr:12080
@@ -308,6 +342,9 @@ class DubboBootstrapTest {
         Assertions.assertNotNull(url.getParameter("timestamp"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("protocol")} 的结果，预期为 {@code "registry"}。
+     */
     @Test
     void testLoadUserMonitor_registry() {
         // dubbo.monitor.protocol=registry
@@ -321,6 +358,9 @@ class DubboBootstrapTest {
         Assertions.assertEquals("registry", url.getParameter("protocol"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("protocol")} 的结果，预期为 {@code "service-discovery-registry"}。
+     */
     @Test
     void testLoadUserMonitor_service_discovery() {
         // dubbo.monitor.protocol=service-discovery-registry
@@ -334,6 +374,9 @@ class DubboBootstrapTest {
         Assertions.assertEquals("service-discovery-registry", url.getParameter("protocol"));
     }
 
+    /**
+     * 验证 {@code url} 为空。
+     */
     @Test
     void testLoadUserMonitor_no_monitor() {
         URL url = ConfigValidationUtils.loadMonitor(
@@ -341,6 +384,9 @@ class DubboBootstrapTest {
         Assertions.assertNull(url);
     }
 
+    /**
+     * 核对 {@code url.getProtocol()} 的结果，预期为 {@code "user"}。
+     */
     @Test
     void testLoadUserMonitor_user() {
         // dubbo.monitor.protocol=user
@@ -353,6 +399,9 @@ class DubboBootstrapTest {
         Assertions.assertEquals("user", url.getProtocol());
     }
 
+    /**
+     * 核对 {@code url.getParameter("param1")} 的结果，预期为 {@code "value1"}。
+     */
     @Test
     void testLoadUserMonitor_user_address() {
         // dubbo.monitor.address=user://1.2.3.4:5678?k=v
@@ -366,6 +415,11 @@ class DubboBootstrapTest {
         Assertions.assertEquals("value1", url.getParameter("param1"));
     }
 
+    /**
+     * 相关处理委托给 {@code interfaceConfig.setApplication}。
+     *
+     * @param monitorConfig 监控器配置
+     */
     private InterfaceConfig getTestInterfaceConfig(MonitorConfig monitorConfig) {
         InterfaceConfig interfaceConfig = new InterfaceConfig();
         interfaceConfig.setApplication(new ApplicationConfig("testLoadMonitor"));
@@ -375,6 +429,9 @@ class DubboBootstrapTest {
         return interfaceConfig;
     }
 
+    /**
+     * 验证 {@code ReflectUtils.getFieldValue(applicationDeployer, "asyncMetadataFuture")} 有值。
+     */
     @Test
     void testBootstrapStart() {
         ServiceConfig<DemoService> service = new ServiceConfig<>();
@@ -404,10 +461,19 @@ class DubboBootstrapTest {
                 > 0);
     }
 
+    /**
+     * 返回路径中使用 {@code (DefaultApplicationDeployer) DefaultApplicationDeployer.get(applicationModel)} 作为结果。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     private DefaultApplicationDeployer getApplicationDeployer(ApplicationModel applicationModel) {
         return (DefaultApplicationDeployer) DefaultApplicationDeployer.get(applicationModel);
     }
 
+    /**
+     * 本用例执行 {@code DubboBootstrap.getInstance}。
+     * 同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testLocalMetadataServiceExporter() {
         ServiceConfig<DemoService> service = new ServiceConfig<>();
@@ -429,6 +495,10 @@ class DubboBootstrapTest {
         assertMetadataService(bootstrap, availablePort, true);
     }
 
+    /**
+     * 本用例执行 {@code DubboBootstrap.getInstance}。
+     * 同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testRemoteMetadataServiceExporter() {
         ServiceConfig<DemoService> service = new ServiceConfig<>();
@@ -483,6 +553,9 @@ class DubboBootstrapTest {
         });
     }
 
+    /**
+     * 核对 {@code tripleConfig.getMaxHeaderListSizeOrDefault()} 的结果，预期为 {@code 1 << 15}。
+     */
     @Test
     void testDefaultTriple() {
         ServiceConfig<DemoService> service = new ServiceConfig<>();
@@ -528,11 +601,24 @@ class DubboBootstrapTest {
         Assertions.assertEquals(1 << 15, tripleConfig.getMaxHeaderListSizeOrDefault());
     }
 
+    /**
+     * 读取监听器。相关处理委托给 {@code model.getExtensionLoader}。
+     *
+     * @param model 模型
+     * @return 监听器
+     */
     private ExporterDeployListener getListener(ApplicationModel model) {
         return (ExporterDeployListener)
                 model.getExtensionLoader(ApplicationDeployListener.class).getExtension("exporter");
     }
 
+    /**
+     * 其中读取监听器的步骤交给 {@link #getListener}。
+     *
+     * @param bootstrap 启动
+     * @param availablePort 可用状态端口
+     * @param metadataExported 元数据导出标志
+     */
     private void assertMetadataService(DubboBootstrap bootstrap, int availablePort, boolean metadataExported) {
         ExporterDeployListener listener = getListener(bootstrap.getApplicationModel());
         ConfigurableMetadataServiceExporter metadataServiceExporter = listener.getMetadataServiceExporter();
@@ -554,6 +640,12 @@ class DubboBootstrapTest {
         }
     }
 
+    /**
+     * 写入Dubbo属性集合。通过 {@code properties} 记录键值映射。
+     *
+     * @param key 键
+     * @param value 值
+     */
     private void writeDubboProperties(String key, String value) {
         OutputStream os = null;
         try {
@@ -573,5 +665,8 @@ class DubboBootstrapTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code InterfaceConfig}，以 {@link org.apache.dubbo.config.AbstractInterfaceConfig} 作为协作契约。
+     */
     public static class InterfaceConfig extends AbstractInterfaceConfig {}
 }

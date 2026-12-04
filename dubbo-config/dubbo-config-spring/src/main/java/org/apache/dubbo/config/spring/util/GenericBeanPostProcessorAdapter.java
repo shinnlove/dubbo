@@ -24,6 +24,8 @@ import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.util.ClassUtils;
 
 /**
+ * Spring 容器中的服务配置中的适配器。承接 {@code BeanPostProcessor} 的约定。
+ *
  * Generic {@link BeanPostProcessor} Adapter
  *
  * @see BeanPostProcessor
@@ -31,14 +33,26 @@ import org.springframework.util.ClassUtils;
 @SuppressWarnings("unchecked")
 public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProcessor {
 
+    /** Bean类型。保存 {@link #getBeanType} 返回的值。 */
     private final Class<T> beanType;
 
+    /**
+     * 初始化 {@code GenericBeanPostProcessorAdapter}。
+     * 相关处理委托给 {@code parameterizedType.getActualTypeArguments}。
+     */
     public GenericBeanPostProcessorAdapter() {
         ParameterizedType parameterizedType = (ParameterizedType) getClass().getGenericSuperclass();
         Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
         this.beanType = (Class<T>) actualTypeArguments[0];
     }
 
+    /**
+     * {@code ClassUtils.isAssignableValue(beanType, bean)} 成立时返回 {@code doPostProcessBeforeInitialization((T) bean, beanName)}。
+     * 内部调用 {@link #doPostProcessBeforeInitialization}。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public final Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
         if (ClassUtils.isAssignableValue(beanType, bean)) {
@@ -47,6 +61,13 @@ public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProc
         return bean;
     }
 
+    /**
+     * {@code ClassUtils.isAssignableValue(beanType, bean)} 成立时返回 {@code doPostProcessAfterInitialization((T) bean, beanName)}。
+     * 内部调用 {@link #doPostProcessAfterInitialization}。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public final Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
         if (ClassUtils.isAssignableValue(beanType, bean)) {
@@ -56,6 +77,8 @@ public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProc
     }
 
     /**
+     * 读取Bean类型。
+     *
      * Bean Type
      *
      * @return Bean Type
@@ -65,6 +88,8 @@ public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProc
     }
 
     /**
+     * 内部调用 {@link #processBeforeInitialization}。
+     *
      * Adapter BeanPostProcessor#postProcessBeforeInitialization(Object, String) method , sub-type
      * could override this method.
      *
@@ -81,6 +106,8 @@ public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProc
     }
 
     /**
+     * 内部调用 {@link #processAfterInitialization}。
+     *
      * Adapter BeanPostProcessor#postProcessAfterInitialization(Object, String) method , sub-type
      * could override this method.
      *
@@ -97,6 +124,8 @@ public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProc
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Process {@link T Bean} with name without return value before initialization,
      * <p>
      * This method will be invoked by BeanPostProcessor#postProcessBeforeInitialization(Object, String)
@@ -108,6 +137,8 @@ public abstract class GenericBeanPostProcessorAdapter<T> implements BeanPostProc
     protected void processBeforeInitialization(T bean, String beanName) throws BeansException {}
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Process {@link T Bean} with name without return value after initialization,
      * <p>
      * This method will be invoked by BeanPostProcessor#postProcessAfterInitialization(Object, String)

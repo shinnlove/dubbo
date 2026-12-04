@@ -49,22 +49,33 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.nacos.NacosRegistry} 的测试。
+ * 可从 {@code testRegister} 查看测试输入和断言。
+ *
  * Test for NacosRegistry
  */
 class NacosRegistryTest {
 
+    /** 测试使用的服务接口。 */
     private static final String serviceInterface = "org.apache.dubbo.registry.nacos.NacosService";
 
+    /** 测试使用的服务URL。 */
     private final URL serviceUrl =
             URL.valueOf("nacos://127.0.0.1:3333/" + serviceInterface + "?interface=" + serviceInterface
                     + "&notify=false&methods=test1,test2&category=providers&version=1.0.0&group=default&side=provider");
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private NacosRegistryFactory nacosRegistryFactory;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private NacosRegistry nacosRegistry;
 
+    /** 测试场景使用的端点及参数。 */
     private URL registryUrl;
 
+    /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
 
@@ -77,9 +88,15 @@ class NacosRegistryTest {
         this.nacosRegistry = (NacosRegistry) nacosRegistryFactory.createRegistry(registryUrl);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach
     public void tearDown() throws Exception {}
 
+    /**
+     * 核对 {@code registered.size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRegister() {
         NamingService namingService = mock(NacosNamingService.class);
@@ -116,6 +133,9 @@ class NacosRegistryTest {
         Assertions.assertEquals(1, registered.size());
     }
 
+    /**
+     * 核对 {@code registered.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testUnRegister() {
         NamingService namingService = mock(NacosNamingService.class);
@@ -155,6 +175,9 @@ class NacosRegistryTest {
         Assertions.assertEquals(0, registered.size());
     }
 
+    /**
+     * 核对 {@code subscribed.get(serviceUrl).size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testSubscribe() {
         NamingService namingService = mock(NacosNamingService.class);
@@ -194,6 +217,9 @@ class NacosRegistryTest {
         Assertions.assertEquals(1, subscribed.get(serviceUrl).size());
     }
 
+    /**
+     * 核对 {@code subscribed.get(serviceUrl).size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testUnSubscribe() {
         NamingService namingService = mock(NacosNamingService.class);
@@ -239,6 +265,9 @@ class NacosRegistryTest {
         Assertions.assertEquals(0, subscribed.get(serviceUrl).size());
     }
 
+    /**
+     * 核对 {@code subscribed.get(serviceUrlWithWildcard).size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testIsConformRules() {
         NamingService namingService = mock(NacosNamingService.class);

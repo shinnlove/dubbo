@@ -25,14 +25,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Spring Boot 集成中的 {@code DubboSpringBoot3DependencyCheckAutoConfiguration}。
+ */
 @Configuration(proxyBeanMethods = false)
 @Conditional(SpringBoot3Condition.class)
 public class DubboSpringBoot3DependencyCheckAutoConfiguration {
 
+    /** 字符串常量，取值为 {@code "dubbo.protocol.triple.servlet"}。 */
     public static final String SERVLET_PREFIX = "dubbo.protocol.triple.servlet";
 
+    /** 字符串常量，取值为 {@code "dubbo.protocol.triple.websocket"}。 */
     public static final String WEBSOCKET_PREFIX = "dubbo.protocol.triple.websocket";
 
+    /** 字符串常量，取值为 {@code "jakarta.servlet.Filter"}。 */
     public static final String JAKARATA_SERVLET_FILTER = "jakarta.servlet.Filter";
 
     public static final String DUBBO_TRIPLE_3_AUTOCONFIGURATION =
@@ -41,6 +47,10 @@ public class DubboSpringBoot3DependencyCheckAutoConfiguration {
     private static final String SPRING_BOOT_3_DEPENDENCY_CHECK_WARNING =
             "Couldn't enable servlet support for triple at SpringBoot3: Missing dubbo-spring-boot-3-autoconfigure";
 
+    /**
+     * Spring Boot 集成中的 {@code tripleProtocolFilterDependencyCheckConfiguration}。
+     * 可从 {@code tripleProtocolFilterDependencyCheck} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = JAKARATA_SERVLET_FILTER)
     @ConditionalOnWebApplication(type = Type.SERVLET)
@@ -53,6 +63,10 @@ public class DubboSpringBoot3DependencyCheckAutoConfiguration {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code tripleWebSocketFilterDependencyCheckConfiguration}。
+     * 可从 {@code tripleWebSocketFilterDependencyCheck} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = JAKARATA_SERVLET_FILTER)
     @ConditionalOnWebApplication(type = Type.SERVLET)

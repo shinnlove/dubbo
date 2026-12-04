@@ -74,6 +74,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.nacos.NacosServiceDiscovery} 的测试。
+ * 可从 {@code testDoRegister} 查看测试输入和断言。
+ *
  * Test for NacosServiceDiscovery
  */
 class NacosServiceDiscoveryTest {
@@ -84,20 +87,37 @@ class NacosServiceDiscoveryTest {
 
     private static final String LOCALHOST = "127.0.0.1";
 
+    /** 测试场景使用的端点及参数。 */
     protected URL registryUrl = URL.valueOf("nacos://127.0.0.1:" + NetUtils.getAvailablePort() + "?nacos.check=false");
 
+    /** 由 {@link #init} 更新的状态。 */
     private NacosServiceDiscovery nacosServiceDiscovery;
 
+    /** 由 {@link #init} 更新的状态。 */
     private NacosNamingServiceWrapper namingServiceWrapper;
 
+    /** 测试使用的分组。 */
     protected String group = DEFAULT_GROUP;
 
+    /**
+     * 新建并返回 {@code DefaultServiceInstance}。
+     *
+     * @param serviceName 服务名
+     * @param host 主机名
+     * @param port 端口
+     */
     private DefaultServiceInstance createServiceInstance(String serviceName, String host, int port) {
         return new DefaultServiceInstance(
                 serviceName, host, port, ScopeModelUtil.getApplicationModel(registryUrl.getScopeModel()));
     }
 
+    /**
+     * 测试使用的 {@code NacosServiceDiscoveryGroupTest1}，以 {@link org.apache.dubbo.registry.nacos.NacosServiceDiscoveryTest} 作为协作契约。
+     */
     public static class NacosServiceDiscoveryGroupTest1 extends NacosServiceDiscoveryTest {
+        /**
+         * 初始化 {@code NacosServiceDiscoveryGroupTest1}。相关处理委托给 {@code URL.valueOf}。
+         */
         public NacosServiceDiscoveryGroupTest1() {
             super();
             group = "test-group1";
@@ -106,7 +126,13 @@ class NacosServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code NacosServiceDiscoveryGroupTest2}，以 {@link org.apache.dubbo.registry.nacos.NacosServiceDiscoveryTest} 作为协作契约。
+     */
     public static class NacosServiceDiscoveryGroupTest2 extends NacosServiceDiscoveryTest {
+        /**
+         * 初始化 {@code NacosServiceDiscoveryGroupTest2}。相关处理委托给 {@code URL.valueOf}。
+         */
         public NacosServiceDiscoveryGroupTest2() {
             super();
             group = "test-group2";
@@ -115,7 +141,13 @@ class NacosServiceDiscoveryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code NacosServiceDiscoveryGroupTest3}，以 {@link org.apache.dubbo.registry.nacos.NacosServiceDiscoveryTest} 作为协作契约。
+     */
     public static class NacosServiceDiscoveryGroupTest3 extends NacosServiceDiscoveryTest {
+        /**
+         * 初始化 {@code NacosServiceDiscoveryGroupTest3}。相关处理委托给 {@code URL.valueOf}。
+         */
         public NacosServiceDiscoveryGroupTest3() {
             super();
             group = DEFAULT_GROUP;
@@ -123,17 +155,28 @@ class NacosServiceDiscoveryTest {
                     .addParameter("group", "test-group3");
         }
 
+        /**
+         * 在执行前处理类。
+         * 具体调用 {@code System.setProperty("dubbo.nacos-service-discovery.use-default-group", "true")}。
+         */
         @BeforeAll
         public static void beforeClass() {
             System.setProperty("dubbo.nacos-service-discovery.use-default-group", "true");
         }
 
+        /**
+         * 在完成后处理类。
+         * 具体调用 {@code System.clearProperty("dubbo.nacos-service-discovery.use-default-group")}。
+         */
         @AfterAll
         public static void afterClass() {
             System.clearProperty("dubbo.nacos-service-discovery.use-default-group");
         }
     }
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void init() throws Exception {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();
@@ -149,12 +192,18 @@ class NacosServiceDiscoveryTest {
         namingService.set(nacosServiceDiscovery, namingServiceWrapper);
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void destroy() throws Exception {
         ApplicationModel.defaultModel().destroy();
         nacosServiceDiscovery.destroy();
     }
 
+    /**
+     * 核对 {@code capture.getPort()} 的结果，预期为 {@code serviceInstance.getPort()}。
+     */
     @Test
     void testDoRegister() throws NacosException {
         DefaultServiceInstance serviceInstance =
@@ -171,6 +220,9 @@ class NacosServiceDiscoveryTest {
         assertEquals(serviceInstance.getPort(), capture.getPort());
     }
 
+    /**
+     * 核对 {@code capture.getPort()} 的结果，预期为 {@code serviceInstance.getPort()}。
+     */
     @Test
     void testDoUnRegister() throws NacosException {
         // register
@@ -191,6 +243,9 @@ class NacosServiceDiscoveryTest {
         assertEquals(serviceInstance.getPort(), capture.getPort());
     }
 
+    /**
+     * 核对 {@code services.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testGetServices() throws NacosException {
         DefaultServiceInstance serviceInstance =
@@ -214,6 +269,9 @@ class NacosServiceDiscoveryTest {
         assertEquals(2, services.size());
     }
 
+    /**
+     * 验证 {@code serviceInstances.isEmpty()} 为真。
+     */
     @Test
     void testAddServiceInstancesChangedListener() {
         List<ServiceInstance> serviceInstances = new LinkedList<>();
@@ -233,6 +291,9 @@ class NacosServiceDiscoveryTest {
         assertTrue(serviceInstances.isEmpty());
     }
 
+    /**
+     * 验证 {@code slowEventDelivered.await(5, TimeUnit.SECONDS)} 为真。
+     */
     @Test
     void slowMetadataFetchDoesNotBlockNacosEventDispatch() throws Exception {
         CountDownLatch fetchingMetadata = new CountDownLatch(1);
@@ -281,6 +342,9 @@ class NacosServiceDiscoveryTest {
         assertTrue(slowEventDelivered.await(5, TimeUnit.SECONDS));
     }
 
+    /**
+     * 验证{@code callbackThreads.get(1)} 与 {@code callbackThreads.get(0)} 引用同一对象。
+     */
     @Test
     void nacosSubscriptionProcessesAddressSnapshotsInOrder() throws Exception {
         CountDownLatch firstSnapshotStarted = new CountDownLatch(1);
@@ -321,6 +385,12 @@ class NacosServiceDiscoveryTest {
         assertSame(callbackThreads.get(0), callbackThreads.get(1));
     }
 
+    /**
+     * 相关处理委托给 {@code nacosServiceDiscovery.addServiceInstancesChangedListener}。
+     *
+     * @param serviceName 服务名
+     * @param listener 监听器
+     */
     private NamingListenerInvoker subscribeWithNacos(String serviceName, ServiceInstancesChangedListener listener)
             throws NacosException {
         nacosServiceDiscovery.addServiceInstancesChangedListener(listener);
@@ -329,6 +399,12 @@ class NacosServiceDiscoveryTest {
         return new NamingListenerInvoker(callback.getValue());
     }
 
+    /**
+     * 相关处理委托给 {@code instance.setServiceName}。
+     *
+     * @param serviceName 服务名
+     * @param port 端口
+     */
     private static NamingEvent namingEvent(String serviceName, int port) {
         Instance instance = new Instance();
         instance.setServiceName(serviceName);
@@ -338,6 +414,9 @@ class NacosServiceDiscoveryTest {
         return new NamingEvent(serviceName, Collections.singletonList(instance));
     }
 
+    /**
+     * 验证 {@code RegistryPushTrace.current()} 为空。
+     */
     @Test
     void namesTheNacosPushBeforeDispatchingAnApplicationEvent() {
         AtomicReference<RegistryPushTrace> trace = new AtomicReference<>();

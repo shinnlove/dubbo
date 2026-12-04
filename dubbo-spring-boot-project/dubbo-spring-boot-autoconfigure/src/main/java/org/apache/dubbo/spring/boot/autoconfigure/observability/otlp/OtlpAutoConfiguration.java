@@ -38,6 +38,9 @@ import static org.apache.dubbo.spring.boot.autoconfigure.observability.Observabi
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code OtlpAutoConfiguration}。
+ * 可从 {@code otlpGrpcSpanExporter} 查看具体处理。
+ *
  * @since 3.2.2
  */
 @ConditionalOnProperty(prefix = DUBBO_PREFIX, name = "enabled", matchIfMissing = true)
@@ -47,6 +50,11 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 @EnableConfigurationProperties(DubboConfigurationProperties.class)
 public class OtlpAutoConfiguration {
 
+    /**
+     * 相关处理委托给 {@code builder.addHeader}。
+     *
+     * @param properties 属性集合
+     */
     @Bean
     @ConditionalOnProperty(prefix = DUBBO_TRACING_OTLP_CONFIG_PREFIX, name = "endpoint")
     @ConditionalOnMissingBean(

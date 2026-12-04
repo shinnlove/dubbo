@@ -19,12 +19,16 @@ package org.apache.dubbo.common.timer;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code run} 使用这一契约。
+ *
  * A task which is executed after the delay specified with
  * {@link Timer#newTimeout(TimerTask, long, TimeUnit)} (TimerTask, long, TimeUnit)}.
  */
 public interface TimerTask {
 
     /**
+     * 实现 {@code run} 时以超时时间为输入。
+     *
      * Executed after the delay specified with
      * {@link Timer#newTimeout(TimerTask, long, TimeUnit)}.
      *

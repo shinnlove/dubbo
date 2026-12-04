@@ -29,18 +29,32 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * 运行指标采集中的{@code MetricsNameCountSampler}。
+ * 承接 {@link org.apache.dubbo.metrics.collector.sample.SimpleMetricsCountSampler} 的约定。
+ */
 public abstract class MetricsNameCountSampler<S, K, M extends Metric> extends SimpleMetricsCountSampler<S, K, M> {
 
+    /** 采集器。 */
     protected final DefaultMetricsCollector collector;
 
+    /** 由 {@link #addMetricName} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /** 指标名称集合。 */
     protected final Set<K> metricNames = new ConcurrentHashSet<>();
 
     protected final MetricsCategory metricsCategory;
 
+    /** 指标键。 */
     protected final MetricsKey metricsKey;
 
+    /**
+     * 构造时保存{@code metricsCategory}、指标键、采集器。
+     *
+     * @param collector 采集器
+     * @param metricsKey 指标键
+     */
     public MetricsNameCountSampler(
             DefaultMetricsCollector collector, MetricsCategory metricsCategory, MetricsKey metricsKey) {
         this.metricsCategory = metricsCategory;
@@ -49,11 +63,21 @@ public abstract class MetricsNameCountSampler<S, K, M extends Metric> extends Si
         this.collector.addSampler(this);
     }
 
+    /**
+     * 添加指标名称。通过 {@code this.metricNames} 追加条目。
+     *
+     * @param name 名称
+     */
     public void addMetricName(K name) {
         this.metricNames.add(name);
         this.samplesChanged.set(true);
     }
 
+    /**
+     * 相关处理委托给 {@code metricNames.forEach}。
+     *
+     * @see org.apache.dubbo.metrics.collector.sample.MetricsSampler#sample
+     */
     @Override
     public List<MetricSample> sample() {
         List<MetricSample> metricSamples = new ArrayList<>();
@@ -68,9 +92,21 @@ public abstract class MetricsNameCountSampler<S, K, M extends Metric> extends Si
                         map.forEach((k, v) -> samples.add(provideMetricsSample(k, v, metricsKey, metricsCategory))));
     }
 
+    /**
+     * 实现 {@code provideMetricsSample} 时以指标、数量为输入，返回 {@code MetricSample} 类型的结果。
+     *
+     * @param metric 指标
+     * @param count 数量
+     * @param metricsKey 指标键
+     */
     protected abstract MetricSample provideMetricsSample(
             M metric, AtomicLong count, MetricsKey metricsKey, MetricsCategory metricsCategory);
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.collector.sample.MetricsSampler#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

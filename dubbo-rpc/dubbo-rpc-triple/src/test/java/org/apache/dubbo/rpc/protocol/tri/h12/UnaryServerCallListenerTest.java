@@ -31,7 +31,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.h12.UnaryServerCallListener} 的测试。
+ * 可从 {@code errorAttachmentsReachTransportForImmediateAndAsynchronousResults} 查看测试输入和断言。
+ */
 class UnaryServerCallListenerTest {
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code invocation.setInvokeMode}。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void errorAttachmentsReachTransportForImmediateAndAsynchronousResults() {

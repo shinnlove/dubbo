@@ -32,10 +32,16 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.status.ServerStatusChecker} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ServerStatusChecker}
  */
 class ServerStatusCheckerTest {
 
+    /**
+     * 核对 {@code Status.Level.UNKNOWN} 的结果，预期为 {@code status.getLevel()}。
+     */
     @Test
     void test() {
         ServerStatusChecker serverStatusChecker = new ServerStatusChecker();

@@ -19,7 +19,15 @@ package org.apache.dubbo.common.extension.ext8_add.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ext8_add.AddExt2;
 
+/**
+ * 测试使用的 {@code AddExt2Impl1}，以 {@link org.apache.dubbo.common.extension.ext8_add.AddExt2} 作为协作契约。
+ */
 public class AddExt2Impl1 implements AddExt2 {
+    /**
+     * 结果取自 {@code this.getClass().getSimpleName()}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return this.getClass().getSimpleName();
     }

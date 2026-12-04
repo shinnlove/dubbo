@@ -43,7 +43,11 @@ import com.alibaba.nacos.api.naming.listener.EventListener;
 import com.alibaba.nacos.api.naming.pojo.Instance;
 import com.alibaba.nacos.api.naming.pojo.ListView;
 
+/**
+ * Nacos 注册与订阅中的包装器。处理入口为 {@code handleInnerSymbol}。
+ */
 public class NacosNamingServiceWrapper {
+    /** 记录 NacosNamingServiceWrapper 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(NacosNamingServiceWrapper.class);
 
@@ -51,17 +55,28 @@ public class NacosNamingServiceWrapper {
 
     private static final String INNERCLASS_COMPATIBLE_SYMBOL = "___";
 
+    /** Nacos连接管理器。 */
     private final NacosConnectionManager nacosConnectionManager;
 
+    /** 重试次数。 */
     private final int retryTimes;
 
     private final int sleepMsBetweenRetries;
 
     private final boolean isSupportBatchRegister;
 
+    /** 注册状态的索引，映射类型为 {@code ConcurrentMap<InstanceId, InstancesInfo>}。 */
     private final ConcurrentMap<InstanceId, InstancesInfo> registerStatus = new ConcurrentHashMap<>();
+
+    /** 订阅状态的索引，映射类型为 {@code ConcurrentMap<SubscribeInfo, NamingService>}。 */
     private final ConcurrentMap<SubscribeInfo, NamingService> subscribeStatus = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存Nacos连接管理器、{@code sleepMsBetweenRetries}。
+     *
+     * @param nacosConnectionManager Nacos连接管理器
+     * @param retryTimes 重试次数
+     */
     public NacosNamingServiceWrapper(
             NacosConnectionManager nacosConnectionManager, int retryTimes, int sleepMsBetweenRetries) {
         this.nacosConnectionManager = nacosConnectionManager;
@@ -74,7 +89,11 @@ public class NacosNamingServiceWrapper {
     }
 
     /**
+     * 构造时保存Nacos连接管理器、{@code isSupportBatchRegister}、{@code sleepMsBetweenRetries}。
+     *
      * @deprecated for uts only
+     * @param nacosConnectionManager Nacos连接管理器
+     * @param retryTimes 重试次数
      */
     @Deprecated
     protected NacosNamingServiceWrapper(
@@ -88,10 +107,23 @@ public class NacosNamingServiceWrapper {
         this.sleepMsBetweenRetries = sleepMsBetweenRetries;
     }
 
+    /**
+     * 读取服务端状态。
+     * 结果取自 {@code nacosConnectionManager.getNamingService().getServerStatus()}。
+     *
+     * @return 服务端状态
+     */
     public String getServerStatus() {
         return nacosConnectionManager.getNamingService().getServerStatus();
     }
 
+    /**
+     * 内部调用 {@link #handleInnerSymbol}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     * @param eventListener 事件监听器
+     */
     public void subscribe(String serviceName, String group, EventListener eventListener) throws NacosException {
         String nacosServiceName = handleInnerSymbol(serviceName);
         SubscribeInfo subscribeInfo = new SubscribeInfo(nacosServiceName, group, eventListener);
@@ -100,6 +132,13 @@ public class NacosNamingServiceWrapper {
         accept(() -> namingService.subscribe(nacosServiceName, group, eventListener));
     }
 
+    /**
+     * 内部调用 {@link #handleInnerSymbol}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     * @param eventListener 事件监听器
+     */
     public void unsubscribe(String serviceName, String group, EventListener eventListener) throws NacosException {
         String nacosServiceName = handleInnerSymbol(serviceName);
         SubscribeInfo subscribeInfo = new SubscribeInfo(nacosServiceName, group, eventListener);
@@ -110,12 +149,25 @@ public class NacosNamingServiceWrapper {
         }
     }
 
+    /**
+     * 内部调用 {@link #apply}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     */
     public List<Instance> getAllInstancesWithoutSubscription(String serviceName, String group) throws NacosException {
         return apply(() -> nacosConnectionManager
                 .getNamingService()
                 .getAllInstances(handleInnerSymbol(serviceName), group, false));
     }
 
+    /**
+     * 注册实例。内部调用 {@link #handleInnerSymbol}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     * @param instance 实例
+     */
     public void registerInstance(String serviceName, String group, Instance instance) throws NacosException {
         String nacosServiceName = handleInnerSymbol(serviceName);
         InstancesInfo instancesInfo = ConcurrentHashMapUtils.computeIfAbsent(
@@ -180,6 +232,12 @@ public class NacosNamingServiceWrapper {
         }
     }
 
+    /**
+     * 更新实例。内部调用 {@link #handleInnerSymbol}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     */
     public void updateInstance(String serviceName, String group, Instance oldInstance, Instance newInstance)
             throws NacosException {
         String nacosServiceName = handleInnerSymbol(serviceName);
@@ -221,6 +279,13 @@ public class NacosNamingServiceWrapper {
         }
     }
 
+    /**
+     * 内部调用 {@link #handleInnerSymbol}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     * @param port 端口
+     */
     public void deregisterInstance(String serviceName, String group, String ip, int port) throws NacosException {
         String nacosServiceName = handleInnerSymbol(serviceName);
         InstancesInfo instancesInfo = ConcurrentHashMapUtils.computeIfAbsent(
@@ -241,6 +306,13 @@ public class NacosNamingServiceWrapper {
         }
     }
 
+    /**
+     * 内部调用 {@link #handleInnerSymbol}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     * @param instance 实例
+     */
     public void deregisterInstance(String serviceName, String group, Instance instance) throws NacosException {
         String nacosServiceName = handleInnerSymbol(serviceName);
         InstancesInfo instancesInfo = ConcurrentHashMapUtils.computeIfAbsent(
@@ -288,23 +360,42 @@ public class NacosNamingServiceWrapper {
         }
     }
 
+    /**
+     * 内部调用 {@link #apply}。
+     *
+     * @param group 分组
+     */
     public ListView<String> getServicesOfServer(int pageNo, int pageSize, String group) throws NacosException {
         return apply(() -> nacosConnectionManager.getNamingService().getServicesOfServer(pageNo, pageSize, group));
     }
 
+    /**
+     * 选择实例集合。内部调用 {@link #apply}。
+     *
+     * @param serviceName 服务名
+     * @param group 分组
+     */
     public List<Instance> selectInstances(String serviceName, String group, boolean healthy) throws NacosException {
         return apply(() -> nacosConnectionManager
                 .getNamingService()
                 .selectInstances(handleInnerSymbol(serviceName), group, healthy));
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code this.nacosConnectionManager.shutdownAll()}。
+     */
     public void shutdown() throws NacosException {
         this.nacosConnectionManager.shutdownAll();
     }
 
     /**
+     * {@code StringUtils.isEmpty(serviceName)} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code serviceName.replace}。
+     *
      * see https://github.com/apache/dubbo/issues/7129
      * nacos service name just support `0-9a-zA-Z-._:`, grpc interface is inner interface, need compatible.
+     *
+     * @param serviceName 服务名
      */
     private String handleInnerSymbol(String serviceName) {
         if (StringUtils.isEmpty(serviceName)) {
@@ -313,23 +404,50 @@ public class NacosNamingServiceWrapper {
         return serviceName.replace(INNERCLASS_SYMBOL, INNERCLASS_COMPATIBLE_SYMBOL);
     }
 
+    /**
+     * 保存Nacos 注册与订阅所需的服务名、分组。
+     */
     protected static class InstanceId {
+        /** 服务名。保存 {@link #getServiceName} 返回的值。 */
         private final String serviceName;
+
+        /** 分组。保存 {@link #getGroup} 返回的值。 */
         private final String group;
 
+        /**
+         * 构造时保存服务名、分组。
+         *
+         * @param serviceName 服务名
+         * @param group 分组
+         */
         public InstanceId(String serviceName, String group) {
             this.serviceName = serviceName;
             this.group = group;
         }
 
+        /**
+         * 读取服务名。
+         *
+         * @return 服务名
+         */
         public String getServiceName() {
             return serviceName;
         }
 
+        /**
+         * 读取分组。
+         *
+         * @return 分组
+         */
         public String getGroup() {
             return group;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -342,76 +460,157 @@ public class NacosNamingServiceWrapper {
             return Objects.equals(serviceName, that.serviceName) && Objects.equals(group, that.group);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(serviceName, group)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(serviceName, group);
         }
     }
 
+    /**
+     * 保存Nacos 注册与订阅所需的锁、实例集合、{@code batchRegistered}。
+     */
     protected static class InstancesInfo {
+        /** 锁。 */
         private final Lock lock = new ReentrantLock();
+
+        /** 实例集合。保存 {@link #getInstances} 返回的值。 */
         private final List<InstanceInfo> instances = new ArrayList<>();
+
+        /** 由 {@link #setBatchRegistered} 更新，{@link #isBatchRegistered} 读取。 */
         private volatile boolean batchRegistered = false;
+
+        /** 有效。由 {@link #setValid} 更新，{@link #isValid} 读取。 */
         private volatile boolean valid = true;
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code lock.lock()}。
+         */
         public void lock() {
             lock.lock();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code lock.unlock()}。
+         */
         public void unlock() {
             lock.unlock();
         }
 
+        /**
+         * 读取实例集合。
+         *
+         * @return 实例集合
+         */
         public List<InstanceInfo> getInstances() {
             return instances;
         }
 
+        /**
+         * 返回字段 {@code batchRegistered}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isBatchRegistered() {
             return batchRegistered;
         }
 
+        /**
+         * 将 {@code batchRegistered} 保存到字段 {@code batchRegistered}。
+         */
         public void setBatchRegistered(boolean batchRegistered) {
             this.batchRegistered = batchRegistered;
         }
 
+        /**
+         * 读取有效。
+         *
+         * @return 条件是否成立
+         */
         public boolean isValid() {
             return valid;
         }
 
+        /**
+         * 设置有效。
+         *
+         * @param valid 有效
+         */
         public void setValid(boolean valid) {
             this.valid = valid;
         }
     }
 
+    /**
+     * 保存Nacos 注册与订阅所需的实例、{@code namingService}。
+     */
     protected static class InstanceInfo {
+        /** 实例。保存 {@link #getInstance} 返回的值。 */
         private final Instance instance;
+
+        /** 保存 {@link #getNamingService} 返回的值。 */
         private final NamingService namingService;
 
+        /**
+         * 构造时保存实例、{@code namingService}。
+         *
+         * @param instance 实例
+         */
         public InstanceInfo(Instance instance, NamingService namingService) {
             this.instance = instance;
             this.namingService = namingService;
         }
 
+        /**
+         * 读取实例。
+         *
+         * @return 实例
+         */
         public Instance getInstance() {
             return instance;
         }
 
+        /**
+         * 返回字段 {@code namingService}。
+         */
         public NamingService getNamingService() {
             return namingService;
         }
     }
 
+    /**
+     * 保存Nacos 注册与订阅所需的服务名、分组、事件监听器。
+     */
     private static class SubscribeInfo {
+        /** 服务名。 */
         private final String serviceName;
+
+        /** 分组。 */
         private final String group;
+
+        /** 事件监听器。 */
         private final EventListener eventListener;
 
+        /**
+         * 构造时保存服务名、分组、事件监听器。
+         *
+         * @param serviceName 服务名
+         * @param group 分组
+         * @param eventListener 事件监听器
+         */
         public SubscribeInfo(String serviceName, String group, EventListener eventListener) {
             this.serviceName = serviceName;
             this.group = group;
             this.eventListener = eventListener;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -426,6 +625,10 @@ public class NacosNamingServiceWrapper {
                     && Objects.equals(eventListener, that.eventListener);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         * 结果取自 {@code Objects.hash(serviceName, group, eventListener)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(serviceName, group, eventListener);
@@ -433,13 +636,21 @@ public class NacosNamingServiceWrapper {
     }
 
     /**
+     * 读取注册状态。
+     *
      * @deprecated for uts only
+     * @return 注册状态
      */
     @Deprecated
     protected Map<InstanceId, InstancesInfo> getRegisterStatus() {
         return registerStatus;
     }
 
+    /**
+     * 相关处理委托给 {@code command.apply}。
+     *
+     * @param command 命令
+     */
     private <R> R apply(NacosFunction<R> command) throws NacosException {
         NacosException le = null;
         R result = null;
@@ -487,6 +698,11 @@ public class NacosNamingServiceWrapper {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code command.accept}。
+     *
+     * @param command 命令
+     */
     private void accept(NacosConsumer command) throws NacosException {
         NacosException le = null;
         int times = 0;

@@ -44,18 +44,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Unit test for nacos config center support
  */
 // FIXME: waiting for embedded Nacos support, then we can open the switch.
+/**
+ * {@link org.apache.dubbo.configcenter.support.nacos.NacosDynamicConfiguration} 的测试。
+ * 可从 {@code testGetConfig} 查看测试输入和断言。
+ */
 @Disabled("https://github.com/alibaba/nacos/issues/1188")
 class NacosDynamicConfigurationTest {
+    /** 记录 NacosDynamicConfigurationTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(NacosDynamicConfigurationTest.class);
+
     private static final String SESSION_TIMEOUT_KEY = "session";
 
+    /** 测试使用的配置。 */
     private static NacosDynamicConfiguration config;
 
     /**
+     * 测试使用的Nacos客户端。
+     *
      * A test client to put data to Nacos server for testing purpose
      */
     private static ConfigService nacosClient;
 
+    /**
+     * 核对 {@code config.getConfig("dubbo.properties", "test")} 的结果，预期为 {@code "aaa=bbb"}。
+     */
     @Test
     void testGetConfig() throws Exception {
         put("org.apache.dubbo.nacos.testService.configurators", "hello");
@@ -76,6 +88,9 @@ class NacosDynamicConfigurationTest {
                         DynamicConfiguration.DEFAULT_GROUP));
     }
 
+    /**
+     * 核对 {@code listener4.getValue()} 的结果，预期为 {@code "new value2"}。
+     */
     @Test
     void testAddListener() throws Exception {
         CountDownLatch latch = new CountDownLatch(4);
@@ -121,10 +136,24 @@ class NacosDynamicConfigurationTest {
     //
     //    }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code put(key, DynamicConfiguration.DEFAULT_GROUP, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     */
     private void put(String key, String value) {
         put(key, DynamicConfiguration.DEFAULT_GROUP, value);
     }
 
+    /**
+     * 相关处理委托给 {@code nacosClient.publishConfig}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param value 值
+     */
     private void put(String key, String group, String value) {
         try {
             nacosClient.publishConfig(key, group, value);
@@ -133,6 +162,9 @@ class NacosDynamicConfigurationTest {
         }
     }
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         String urlForDubbo = "nacos://" + "127.0.0.1:8848" + "/org.apache.dubbo.nacos.testService";
@@ -147,6 +179,9 @@ class NacosDynamicConfigurationTest {
         }
     }
 
+    /**
+     * 核对 {@code config.getProperties(key, group)} 的结果，预期为 {@code "test"}。
+     */
     @Test
     void testPublishConfig() {
         String key = "user-service";
@@ -157,18 +192,36 @@ class NacosDynamicConfigurationTest {
         assertEquals("test", config.getProperties(key, group));
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterAll
     public static void tearDown() {}
 
+    /**
+     * 测试使用的 {@code TestListener}，以 {@link org.apache.dubbo.common.config.configcenter.ConfigurationListener} 作为协作契约。
+     */
     private class TestListener implements ConfigurationListener {
         private CountDownLatch latch;
+
+        /** 由 {@link #process} 更新，{@link #getValue} 读取。 */
         private String value;
+
+        /** 测试使用的数量映射表。 */
         private Map<String, Integer> countMap = new HashMap<>();
 
+        /**
+         * 构造时保存{@code latch}。
+         */
         public TestListener(CountDownLatch latch) {
             this.latch = latch;
         }
 
+        /**
+         * 通过 {@code countMap} 记录键值映射。
+         *
+         * @param event 事件
+         */
         @Override
         public void process(ConfigChangedEvent event) {
             logger.info("{}: {}", this, event);
@@ -178,10 +231,21 @@ class NacosDynamicConfigurationTest {
             latch.countDown();
         }
 
+        /**
+         * 读取数量。结果取自 {@code countMap.get(key)}。
+         *
+         * @param key 键
+         * @return 数量
+         */
         public int getCount(String key) {
             return countMap.get(key);
         }
 
+        /**
+         * 读取值。
+         *
+         * @return 值
+         */
         public String getValue() {
             return value;
         }

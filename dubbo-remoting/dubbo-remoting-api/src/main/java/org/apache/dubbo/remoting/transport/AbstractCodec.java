@@ -35,20 +35,40 @@ import java.net.InetSocketAddress;
 import static org.apache.dubbo.common.constants.CommonConstants.SIDE_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_EXCEED_PAYLOAD_LIMIT;
 
+/**
+ * 网络传输与通道事件中的编解码器。承接 {@link org.apache.dubbo.remoting.Codec2} 的约定。
+ */
 public abstract class AbstractCodec implements Codec2, ScopeModelAware {
 
+    /** 记录 AbstractCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractCodec.class);
 
+    /** 字符串常量，取值为 {@code "client"}。 */
     private static final String CLIENT_SIDE = "client";
 
+    /** 字符串常量，取值为 {@code "server"}。 */
     private static final String SERVER_SIDE = "server";
+
+    /** 框架作用域模型。由 {@link #setFrameworkModel} 更新的状态。 */
     protected FrameworkModel frameworkModel;
 
+    /**
+     * 设置框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setFrameworkModel
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 内部调用 {@link #getPayload}。
+     *
+     * @param channel 通道
+     * @param size 大小
+     */
     protected static void checkPayload(Channel channel, long size) throws IOException {
         int payload = getPayload(channel);
         boolean overPayload = isOverPayload(payload, size);
@@ -60,6 +80,12 @@ public abstract class AbstractCodec implements Codec2, ScopeModelAware {
         }
     }
 
+    /**
+     * 内部调用 {@link #getPayload}。
+     *
+     * @param channel 通道
+     * @param size 大小
+     */
     protected static void checkPayload(Channel channel, int payload, long size) throws IOException {
         if (payload <= 0) {
             payload = getPayload(channel);
@@ -73,6 +99,11 @@ public abstract class AbstractCodec implements Codec2, ScopeModelAware {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code channel.getUrl}。
+     *
+     * @param channel 通道
+     */
     protected static int getPayload(Channel channel) {
         if (channel != null && channel.getUrl() != null) {
             return channel.getUrl().getParameter(Constants.PAYLOAD_KEY, Constants.DEFAULT_PAYLOAD);
@@ -80,22 +111,55 @@ public abstract class AbstractCodec implements Codec2, ScopeModelAware {
         return Constants.DEFAULT_PAYLOAD;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code payload > 0 && size > payload}。
+     *
+     * @param size 大小
+     * @return 条件是否成立
+     */
     protected static boolean isOverPayload(int payload, long size) {
         return payload > 0 && size > payload;
     }
 
+    /**
+     * 读取序列化方式。结果取自 {@code CodecSupport.getSerialization(channel.getUrl())}。
+     *
+     * @param channel 通道
+     * @param req 请求
+     * @return 序列化方式
+     */
     protected Serialization getSerialization(Channel channel, Request req) {
         return CodecSupport.getSerialization(channel.getUrl());
     }
 
+    /**
+     * 读取序列化方式。结果取自 {@code CodecSupport.getSerialization(channel.getUrl())}。
+     *
+     * @param channel 通道
+     * @param res 响应
+     * @return 序列化方式
+     */
     protected Serialization getSerialization(Channel channel, Response res) {
         return CodecSupport.getSerialization(channel.getUrl());
     }
 
+    /**
+     * 读取序列化方式。结果取自 {@code CodecSupport.getSerialization(channel.getUrl())}。
+     *
+     * @param channel 通道
+     * @return 序列化方式
+     */
     protected Serialization getSerialization(Channel channel) {
         return CodecSupport.getSerialization(channel.getUrl());
     }
 
+    /**
+     * {@code CLIENT_SIDE.equals(side)} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     protected boolean isClientSide(Channel channel) {
         String side = (String) channel.getAttribute(SIDE_KEY);
         if (CLIENT_SIDE.equals(side)) {
@@ -114,6 +178,12 @@ public abstract class AbstractCodec implements Codec2, ScopeModelAware {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code !isClientSide(channel)}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     protected boolean isServerSide(Channel channel) {
         return !isClientSide(channel);
     }

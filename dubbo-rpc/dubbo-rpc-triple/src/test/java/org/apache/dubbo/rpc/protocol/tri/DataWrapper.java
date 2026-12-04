@@ -17,5 +17,6 @@
 package org.apache.dubbo.rpc.protocol.tri;
 
 public class DataWrapper<T> {
+    /** 测试使用的数据。 */
     public T data;
 }

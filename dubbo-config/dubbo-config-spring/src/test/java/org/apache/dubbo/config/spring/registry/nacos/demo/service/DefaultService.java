@@ -22,6 +22,8 @@ import org.apache.dubbo.rpc.RpcContext;
 import org.springframework.beans.factory.annotation.Value;
 
 /**
+ * 测试使用的 {@code DefaultService}，以 {@link org.apache.dubbo.config.spring.registry.nacos.demo.service.DemoService} 作为协作契约。
+ *
  * Default {@link DemoService}
  *
  * @since 2.6.5
@@ -29,9 +31,15 @@ import org.springframework.beans.factory.annotation.Value;
 @Service(version = "${demo.service.version}")
 public class DefaultService implements DemoService {
 
+    /** 测试使用的服务名。 */
     @Value("${demo.service.name}")
     private String serviceName;
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getServiceContext}。
+     *
+     * @param name 名称
+     */
     public String sayName(String name) {
         RpcContext rpcContext = RpcContext.getServiceContext();
         return String.format(

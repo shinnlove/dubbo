@@ -22,19 +22,36 @@ import org.apache.dubbo.rpc.RpcException;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * 测试使用的 {@code CountInvokerListener}，以 {@link org.apache.dubbo.rpc.InvokerListener} 作为协作契约。
+ */
 public class CountInvokerListener implements InvokerListener {
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static final AtomicInteger counter = new AtomicInteger(0);
 
+    /**
+     * 相关处理委托给 {@code counter.set}。
+     *
+     * @param invoker 调用器
+     */
     @Override
     public void referred(Invoker<?> invoker) throws RpcException {
         counter.set(0);
         counter.incrementAndGet();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     */
     @Override
     public void destroyed(Invoker<?> invoker) {}
 
+    /**
+     * 结果取自 {@code counter.get()}。
+     */
     public static int getCounter() {
         return counter.get();
     }

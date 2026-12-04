@@ -46,6 +46,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_PERMISSI
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_UNEXPECTED_EXCEPTION;
 
 /**
+ * QoS 管理命令中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ *
  * Parse HttpRequest for uri and parameters
  * <p>
  * <ul>
@@ -58,16 +60,30 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_UNEXPECT
  */
 public class HttpProcessHandler extends SimpleChannelInboundHandler<HttpRequest> {
 
+    /** 记录 HttpProcessHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger log = LoggerFactory.getErrorTypeAwareLogger(HttpProcessHandler.class);
+
+    /** 命令执行器。 */
     private final CommandExecutor commandExecutor;
 
     private final QosConfiguration qosConfiguration;
 
+    /**
+     * 构造时保存{@code qosConfiguration}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public HttpProcessHandler(FrameworkModel frameworkModel, QosConfiguration qosConfiguration) {
         this.commandExecutor = new DefaultCommandExecutor(frameworkModel);
         this.qosConfiguration = qosConfiguration;
     }
 
+    /**
+     * 相关处理委托给 {@code httpHeaders.set}。
+     *
+     * @param httpCode HTTP代码
+     * @param result 结果
+     */
     private static FullHttpResponse http(int httpCode, String result) {
         FullHttpResponse response = new DefaultFullHttpResponse(
                 HttpVersion.HTTP_1_1,
@@ -79,6 +95,11 @@ public class HttpProcessHandler extends SimpleChannelInboundHandler<HttpRequest>
         return response;
     }
 
+    /**
+     * 相关处理委托给 {@code httpHeaders.set}。
+     *
+     * @param httpCode HTTP代码
+     */
     private static FullHttpResponse http(int httpCode) {
         FullHttpResponse response =
                 new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.valueOf(httpCode));
@@ -88,6 +109,12 @@ public class HttpProcessHandler extends SimpleChannelInboundHandler<HttpRequest>
         return response;
     }
 
+    /**
+     * 内部调用 {@code http}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, HttpRequest msg) throws Exception {
         CommandContext commandContext = HttpCommandDecoder.decode(msg);

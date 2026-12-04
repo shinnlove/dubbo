@@ -18,10 +18,19 @@ package org.apache.dubbo.common.compiler.support;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * {@code JavaCode} 的测试。
+ */
 class JavaCodeTest {
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     public static final AtomicInteger SUBFIX = new AtomicInteger(8);
 
+    /**
+     * 相关处理委托给 {@code Integer.parseInt}。
+     *
+     * @return 条件是否成立
+     */
     boolean shouldIgnoreWithoutPackage() {
         String jdkVersion = System.getProperty("java.specification.version");
         try {
@@ -31,6 +40,11 @@ class JavaCodeTest {
         }
     }
 
+    /**
+     * 读取简单代码。相关处理委托给 {@code code.append}。
+     *
+     * @return 简单代码
+     */
     String getSimpleCode() {
         StringBuilder code = new StringBuilder();
         code.append("package org.apache.dubbo.common.compiler.support;");
@@ -43,6 +57,9 @@ class JavaCodeTest {
         return code.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code code.append}。
+     */
     String getSimpleCodeWithoutPackage() {
         StringBuilder code = new StringBuilder();
         code.append("public class HelloServiceImpl" + SUBFIX.getAndIncrement()
@@ -54,6 +71,9 @@ class JavaCodeTest {
         return code.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code code.append}。
+     */
     String getSimpleCodeWithSyntax() {
         StringBuilder code = new StringBuilder();
         code.append("package org.apache.dubbo.common.compiler.support;");
@@ -67,6 +87,9 @@ class JavaCodeTest {
     }
 
     // only used for javassist
+    /**
+     * 相关处理委托给 {@code code.append}。
+     */
     String getSimpleCodeWithSyntax0() {
         StringBuilder code = new StringBuilder();
         code.append("package org.apache.dubbo.common.compiler.support;");
@@ -79,6 +102,9 @@ class JavaCodeTest {
         return code.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code code.append}。
+     */
     String getSimpleCodeWithImports() {
         StringBuilder code = new StringBuilder();
         code.append("package org.apache.dubbo.common.compiler.support;");
@@ -94,6 +120,9 @@ class JavaCodeTest {
         return code.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code code.append}。
+     */
     String getSimpleCodeWithWithExtends() {
         StringBuilder code = new StringBuilder();
         code.append("package org.apache.dubbo.common.compiler.support;");

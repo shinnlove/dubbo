@@ -26,25 +26,55 @@ import java.util.Arrays;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.context.ApplicationContext;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring} 登记到 {@link org.apache.dubbo.common.extension.ExtensionInjector}。
+ * 所在模块负责Spring 容器中的服务配置。
+ */
 public class SpringExtensionInjector implements ExtensionInjector {
 
+    /** 上下文。由 {@link #init} 更新，{@link #getContext} 读取。 */
     private ApplicationContext context;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param context 上下文
+     */
     @Deprecated
     public static void addApplicationContext(final ApplicationContext context) {}
 
+    /**
+     * 相关处理委托给 {@code extensionAccessor.getExtension}。
+     */
     public static SpringExtensionInjector get(final ExtensionAccessor extensionAccessor) {
         return (SpringExtensionInjector) extensionAccessor.getExtension(ExtensionInjector.class, "spring");
     }
 
+    /**
+     * 读取上下文。
+     *
+     * @return 上下文
+     */
     public ApplicationContext getContext() {
         return context;
     }
 
+    /**
+     * 设置上下文。
+     *
+     * @param context 上下文
+     */
     public void init(final ApplicationContext context) {
         this.context = context;
     }
 
+    /**
+     * 读取实例。上下文为空时返回 {@code null}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @see org.apache.dubbo.common.extension.ExtensionInjector#getInstance
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getInstance(Class<T> type, String name) {
@@ -68,6 +98,15 @@ public class SpringExtensionInjector implements ExtensionInjector {
         return null;
     }
 
+    /**
+     * 读取可选值Bean对象。
+     * {@code StringUtils.isEmpty(name)} 成立时返回 {@code getOptionalBeanByType(beanFactory, type)}。
+     *
+     * @param beanFactory Spring容器
+     * @param name 名称
+     * @param type 类型
+     * @return 可选值Bean对象
+     */
     private <T> T getOptionalBean(final ListableBeanFactory beanFactory, final String name, final Class<T> type) {
         if (StringUtils.isEmpty(name)) {
             return getOptionalBeanByType(beanFactory, type);
@@ -78,6 +117,13 @@ public class SpringExtensionInjector implements ExtensionInjector {
         return null;
     }
 
+    /**
+     * {@code beanNamesForType}为空时返回 {@code null}。
+     * 相关处理委托给 {@code beanFactory.getBeanNamesForType}。
+     *
+     * @param beanFactory Spring容器
+     * @param type 类型
+     */
     private <T> T getOptionalBeanByType(final ListableBeanFactory beanFactory, final Class<T> type) {
         String[] beanNamesForType = beanFactory.getBeanNamesForType(type, true, false);
         if (beanNamesForType == null) {

@@ -20,7 +20,17 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.executor.ExecutorSupport;
 import org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code tri} 登记到 {@link org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 public class TripleIsolationExecutorSupportFactory implements IsolationExecutorSupportFactory {
+    /**
+     * 新建并返回 {@code TripleIsolationExecutorSupport}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory#createIsolationExecutorSupport
+     */
     @Override
     public ExecutorSupport createIsolationExecutorSupport(URL url) {
         return new TripleIsolationExecutorSupport(url);

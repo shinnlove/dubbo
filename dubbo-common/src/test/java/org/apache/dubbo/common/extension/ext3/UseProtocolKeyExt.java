@@ -23,10 +23,20 @@ import org.apache.dubbo.common.extension.SPI;
 @SPI("impl1")
 public interface UseProtocolKeyExt {
     // protocol key is the second
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Adaptive({"key1", "protocol"})
     String echo(URL url, String s);
 
     // protocol key is the first
+    /**
+     * 测试服务的 {@code yell} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Adaptive({"protocol", "key2"})
     String yell(URL url, String s);
 }

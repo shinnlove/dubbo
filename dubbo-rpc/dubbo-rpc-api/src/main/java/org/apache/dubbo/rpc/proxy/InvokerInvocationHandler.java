@@ -29,17 +29,29 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
 /**
+ * 消费端接口代理的 InvocationHandler。
+ * 拦截业务接口方法，组装 {@link org.apache.dubbo.rpc.RpcInvocation}，再由 {@link org.apache.dubbo.rpc.proxy.InvocationUtil#invoke} 进入集群或协议调用器。
+ *
  * InvokerHandler
  */
 public class InvokerInvocationHandler implements InvocationHandler {
+    /** 记录 InvokerInvocationHandler 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(InvokerInvocationHandler.class);
 
+    /** 调用器。 */
     private final Invoker<?> invoker;
 
+    /** 服务模型。 */
     private final ServiceModel serviceModel;
 
+    /** 带协议的服务键。 */
     private final String protocolServiceKey;
 
+    /**
+     * 构造时保存调用器。
+     *
+     * @param handler 处理器
+     */
     public InvokerInvocationHandler(Invoker<?> handler) {
         this.invoker = handler;
         URL url = invoker.getUrl();
@@ -47,6 +59,15 @@ public class InvokerInvocationHandler implements InvocationHandler {
         this.serviceModel = url.getServiceModel();
     }
 
+    /**
+     * 先在本地处理 Object 方法和销毁等特殊方法。
+     * 普通调用保留 Method 提供的名字、形参类型与 args，并绑定消费者或方法模型，交给统一调用入口。
+     *
+     * @param proxy 代理对象
+     * @param method 方法
+     * @param args 实参数组
+     * @see java.lang.reflect.InvocationHandler#invoke
+     */
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         if (method.getDeclaringClass() == Object.class) {
@@ -66,6 +87,7 @@ public class InvokerInvocationHandler implements InvocationHandler {
         } else if (parameterTypes.length == 1 && "equals".equals(methodName)) {
             return invoker.equals(args[0]);
         }
+        // 方法名和形参类型一起传递，提供端才能区分同名重载。
         RpcInvocation rpcInvocation = new RpcInvocation(
                 serviceModel,
                 method.getName(),

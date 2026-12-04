@@ -62,12 +62,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code AnnotationUtils} 的测试。可从 {@code testIsType} 查看测试输入和断言。
+ *
  * {@link AnnotationUtils} Test
  *
  * @since 2.7.6
  */
 class AnnotationUtilsTest {
 
+    /**
+     * 验证 {@code isType(A.class)} 为真。
+     */
     @Test
     void testIsType() {
         // null checking
@@ -78,6 +83,9 @@ class AnnotationUtilsTest {
         assertTrue(isType(A.class));
     }
 
+    /**
+     * 验证 {@code isSameType(null, null)} 为假。
+     */
     @Test
     void testIsSameType() {
         assertTrue(isSameType(A.class.getAnnotation(Service.class), Service.class));
@@ -87,12 +95,18 @@ class AnnotationUtilsTest {
         assertFalse(isSameType(null, null));
     }
 
+    /**
+     * 验证 {@code excludedType(Service.class).test(A.class.getAnnotation(Deprecated.class))} 为真。
+     */
     @Test
     void testExcludedType() {
         assertFalse(excludedType(Service.class).test(A.class.getAnnotation(Service.class)));
         assertTrue(excludedType(Service.class).test(A.class.getAnnotation(Deprecated.class)));
     }
 
+    /**
+     * 核对 {@code getAttribute(annotation, "deprecated")} 的结果，预期为 {@code false}。
+     */
     @Test
     void testGetAttribute() {
         Annotation annotation = A.class.getAnnotation(Service.class);
@@ -105,6 +119,9 @@ class AnnotationUtilsTest {
         assertEquals(false, getAttribute(annotation, "deprecated"));
     }
 
+    /**
+     * 核对 {@code filteredAttributes} 的结果，预期为 {@code nonDefaultAttributes}。
+     */
     @Test
     void testGetAttributesMap() {
         Annotation annotation = A.class.getAnnotation(Service.class);
@@ -125,6 +142,9 @@ class AnnotationUtilsTest {
         assertEquals(nonDefaultAttributes, filteredAttributes);
     }
 
+    /**
+     * 核对 {@code asList(value)} 的结果，预期为 {@code asList("a", "b", "c")}。
+     */
     @Test
     void testGetValue() {
         Adaptive adaptive = A.class.getAnnotation(Adaptive.class);
@@ -132,6 +152,9 @@ class AnnotationUtilsTest {
         assertEquals(asList("a", "b", "c"), asList(value));
     }
 
+    /**
+     * 核对 {@code service.interfaceClass()} 的结果，预期为 {@code CharSequence.class}。
+     */
     @Test
     void testGetDeclaredAnnotations() {
         List<Annotation> annotations = getDeclaredAnnotations(A.class);
@@ -144,6 +167,9 @@ class AnnotationUtilsTest {
         assertEquals(CharSequence.class, service.interfaceClass());
     }
 
+    /**
+     * 验证 {@code isSameType(annotations.get(1), Service5.class)} 为真。
+     */
     @Test
     void testGetAllDeclaredAnnotations() {
         List<Annotation> annotations = getAllDeclaredAnnotations(A.class);
@@ -167,6 +193,9 @@ class AnnotationUtilsTest {
         assertArrayEquals(new String[] {"f"}, adaptive.value());
     }
 
+    /**
+     * 核对 {@code set2} 的结果，预期为 {@code set1}。
+     */
     @Test
     void testGetMetaAnnotations() {
         List<Annotation> metaAnnotations = getMetaAnnotations(Service.class, a -> isSameType(a, Inherited.class));
@@ -183,6 +212,9 @@ class AnnotationUtilsTest {
         assertEquals(set1, set2);
     }
 
+    /**
+     * 核对 {@code set4} 的结果，预期为 {@code set3}。
+     */
     @Test
     void testGetAllMetaAnnotations() {
         List<Annotation> metaAnnotations = getAllMetaAnnotations(Service5.class);
@@ -210,6 +242,9 @@ class AnnotationUtilsTest {
         assertEquals(set3, set4);
     }
 
+    /**
+     * 验证 {@code isAnnotationPresent(A.class, Deprecated.class)} 为真。
+     */
     @Test
     void testIsAnnotationPresent() {
         assertTrue(isAnnotationPresent(A.class, true, Service.class));
@@ -222,6 +257,9 @@ class AnnotationUtilsTest {
         assertTrue(isAnnotationPresent(A.class, Deprecated.class));
     }
 
+    /**
+     * 验证 {@code isAnyAnnotationPresent(A.class, Deprecated.class)} 为真。
+     */
     @Test
     void testIsAnyAnnotationPresent() {
         assertTrue(isAnyAnnotationPresent(
@@ -235,6 +273,9 @@ class AnnotationUtilsTest {
         assertTrue(isAnyAnnotationPresent(A.class, Deprecated.class));
     }
 
+    /**
+     * 验证 {@code getAnnotation(A.class, "NotExistedClass")} 为空。
+     */
     @Test
     void testGetAnnotation() {
         assertNotNull(getAnnotation(A.class, "org.apache.dubbo.config.annotation.Service"));
@@ -245,6 +286,9 @@ class AnnotationUtilsTest {
         assertNull(getAnnotation(A.class, "NotExistedClass"));
     }
 
+    /**
+     * 核对 {@code service.interfaceClass()} 的结果，预期为 {@code CharSequence.class}。
+     */
     @Test
     void testFindAnnotation() {
         Service service = findAnnotation(A.class, Service.class);
@@ -255,6 +299,9 @@ class AnnotationUtilsTest {
         assertEquals(CharSequence.class, service.interfaceClass());
     }
 
+    /**
+     * 核对 {@code service.interfaceClass()} 的结果，预期为 {@code Cloneable.class}。
+     */
     @Test
     void testFindMetaAnnotations() {
         List<DubboService> services = findMetaAnnotations(B.class, DubboService.class);
@@ -272,6 +319,9 @@ class AnnotationUtilsTest {
         assertEquals(Cloneable.class, service.interfaceClass());
     }
 
+    /**
+     * 核对 {@code service.interfaceClass()} 的结果，预期为 {@code Cloneable.class}。
+     */
     @Test
     void testFindMetaAnnotation() {
         DubboService service = findMetaAnnotation(B.class, DubboService.class);
@@ -291,6 +341,9 @@ class AnnotationUtilsTest {
     @Adaptive(value = {"a", "b", "c"})
     static class A {
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @MyAdaptive("e")
         public void execute() {}
     }
@@ -330,17 +383,29 @@ class AnnotationUtilsTest {
     @Adaptive
     @interface MyAdaptive {
 
+        /**
+         * 测试服务的 {@code value} 契约。调用方接收 {@code String[]} 类型的结果。
+         */
         String[] value() default {};
     }
 
+    /**
+     * 测试使用的 {@code B}，以 {@link org.apache.dubbo.common.utils.AnnotationUtilsTest.A} 作为协作契约。
+     */
     @Service5
     static class B extends A {
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Adaptive("f")
         @Override
         public void execute() {}
     }
 
+    /**
+     * 测试使用的 {@code C}，以 {@link org.apache.dubbo.common.utils.AnnotationUtilsTest.B} 作为协作契约。
+     */
     @MyAdaptive
     static class C extends B {}
 

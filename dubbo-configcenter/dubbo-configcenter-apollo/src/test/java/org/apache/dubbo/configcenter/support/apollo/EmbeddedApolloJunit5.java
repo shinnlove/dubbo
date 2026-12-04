@@ -44,7 +44,11 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_CLOSE_CONNECT_APOLLO;
 
+/**
+ * 测试使用的 {@code EmbeddedApolloJunit5}，以 {@code BeforeAllCallback} 作为协作契约。
+ */
 public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback {
+    /** 记录 EmbeddedApolloJunit5 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(EmbeddedApolloJunit5.class);
 
@@ -54,6 +58,7 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
     private final Map<String, Map<String, String>> addedOrModifiedPropertiesOfNamespace = Maps.newConcurrentMap();
     private final Map<String, Set<String>> deletedKeysOfNamespace = Maps.newConcurrentMap();
 
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private MockWebServer server;
 
     static {
@@ -67,16 +72,29 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code resetOverriddenProperties()}。
+     */
     private void clear() throws Exception {
         resetOverriddenProperties();
     }
 
+    /**
+     * 通过 {@code CONFIG_SERVICE_LOCATOR_CLEAR} 委托执行调用。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void mockConfigServiceUrl(String url) throws Exception {
         System.setProperty("apollo.configService", url);
 
         CONFIG_SERVICE_LOCATOR_CLEAR.invoke(CONFIG_SERVICE_LOCATOR);
     }
 
+    /**
+     * 内部调用 {@link #mergeOverriddenProperties}。
+     *
+     * @param namespace 命名空间
+     */
     private String loadConfigFor(String namespace) {
         String filename = String.format("mockdata-%s.properties", namespace);
         final Properties prop = ResourceUtils.readConfigFile(filename, new Properties());
@@ -91,6 +109,9 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
         return JsonUtils.toJson(apolloConfig);
     }
 
+    /**
+     * 通过 {@code newNotifications} 追加条目。
+     */
     private String mockLongPollBody(String notificationsStr) {
         List<ApolloConfigNotification> oldNotifications =
                 JsonUtils.toJavaList(notificationsStr, ApolloConfigNotification.class);
@@ -103,7 +124,11 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
     }
 
     /**
+     * 相关处理委托给 {@code configurations.putAll}。
+     *
      * Incorporate user modifications to namespace
+     *
+     * @param namespace 命名空间
      */
     private Map<String, String> mergeOverriddenProperties(String namespace, Map<String, String> configurations) {
         if (addedOrModifiedPropertiesOfNamespace.containsKey(namespace)) {
@@ -118,7 +143,11 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
     }
 
     /**
+     * 通过 {@code m} 记录键值映射。
+     *
      * Add new property or update existed property
+     *
+     * @param namespace 命名空间
      */
     public void addOrModifyProperty(String namespace, String someKey, String someValue) {
         if (addedOrModifiedPropertiesOfNamespace.containsKey(namespace)) {
@@ -131,7 +160,11 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
     }
 
     /**
+     * 删除属性。通过 {@code m} 追加条目。
+     *
      * Delete existed property
+     *
+     * @param namespace 命名空间
      */
     public void deleteProperty(String namespace, String someKey) {
         if (deletedKeysOfNamespace.containsKey(namespace)) {
@@ -144,6 +177,8 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
     }
 
     /**
+     * 执行期间清空 {@code addedOrModifiedPropertiesOfNamespace}。
+     *
      * reset overridden properties
      */
     public void resetOverriddenProperties() {
@@ -151,6 +186,11 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
         deletedKeysOfNamespace.clear();
     }
 
+    /**
+     * 内部调用 {@link #clear}。
+     *
+     * @param extensionContext 扩展上下文
+     */
     @Override
     public void afterAll(ExtensionContext extensionContext) throws Exception {
         try {
@@ -161,6 +201,11 @@ public class EmbeddedApolloJunit5 implements BeforeAllCallback, AfterAllCallback
         }
     }
 
+    /**
+     * 内部调用 {@link #clear}。
+     *
+     * @param extensionContext 扩展上下文
+     */
     @Override
     public void beforeAll(ExtensionContext extensionContext) throws Exception {
         clear();

@@ -17,6 +17,8 @@
 package org.apache.dubbo.metrics.aggregate;
 
 /**
+ * 保存运行指标采集所需的{@code intervalInMs}、{@code startInMs}、{@code endInMs}。
+ *
  * The pane represents a window over a period of time.
  *
  * @param <T> The type of value the pane statistics.
@@ -24,16 +26,22 @@ package org.apache.dubbo.metrics.aggregate;
 public class Pane<T> {
 
     /**
+     * 保存 {@link #getIntervalInMs} 返回的值。
+     *
      * Time interval of the pane in milliseconds.
      */
     private final long intervalInMs;
 
     /**
+     * 由 {@link #setStartInMs} 更新，{@link #getStartInMs} 读取。
+     *
      * Start timestamp of the pane in milliseconds.
      */
     private volatile long startInMs;
 
     /**
+     * 由 {@link #setStartInMs} 更新，{@link #getEndInMs} 读取。
+     *
      * End timestamp of the pane in milliseconds.
      * <p>
      * endInMs = startInMs + intervalInMs
@@ -41,11 +49,15 @@ public class Pane<T> {
     private volatile long endInMs;
 
     /**
+     * 值。由 {@link #setValue} 更新，{@link #getValue} 读取。
+     *
      * Pane statistics value.
      */
     private T value;
 
     /**
+     * 构造时保存{@code intervalInMs}、{@code startInMs}、值。
+     *
      * @param intervalInMs interval of the pane in milliseconds.
      * @param startInMs    start timestamp of the pane in milliseconds.
      * @param value        the pane value.
@@ -58,6 +70,8 @@ public class Pane<T> {
     }
 
     /**
+     * 返回字段 {@code intervalInMs}。
+     *
      * Get the interval of the pane in milliseconds.
      *
      * @return the interval of the pane in milliseconds.
@@ -67,6 +81,8 @@ public class Pane<T> {
     }
 
     /**
+     * 返回字段 {@code startInMs}。
+     *
      * Get start timestamp of the pane in milliseconds.
      *
      * @return the start timestamp of the pane in milliseconds.
@@ -76,6 +92,8 @@ public class Pane<T> {
     }
 
     /**
+     * 返回字段 {@code endInMs}。
+     *
      * Get end timestamp of the pane in milliseconds.
      *
      * @return the end timestamp of the pane in milliseconds.
@@ -85,6 +103,8 @@ public class Pane<T> {
     }
 
     /**
+     * 读取值。
+     *
      * Get the pane statistics value.
      *
      * @return the pane statistics value.
@@ -104,6 +124,8 @@ public class Pane<T> {
     }
 
     /**
+     * 将 {@code newData} 保存到字段 {@code value}。
+     *
      * Set new value to the pane, for reset the instance.
      *
      * @param newData the new value.
@@ -113,6 +135,8 @@ public class Pane<T> {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code startInMs <= timeMillis && timeMillis < endInMs}。
+     *
      * Check whether given timestamp is in current pane.
      *
      * @param timeMillis timestamp in milliseconds.

@@ -29,6 +29,9 @@ import org.springframework.boot.actuate.endpoint.annotation.Selector;
 import org.springframework.lang.Nullable;
 
 /**
+ * 保存Spring Boot 集成所需的应用作用域模型、Dubbo元数据、{@code dubboActuatorProperties}。
+ * 相关操作从 {@code invoke} 进入。
+ *
  * Dubbo Actuator {@link Endpoint}
  *
  * @see Endpoint
@@ -37,20 +40,32 @@ import org.springframework.lang.Nullable;
 @Endpoint(id = "dubbo")
 public class DubboQosEndpoints {
 
+    /** 应用作用域模型。 */
     @Autowired
     private ApplicationModel applicationModel;
 
+    /** Dubbo元数据。 */
     @Autowired
     private DubboMetadata dubboMetadata;
 
+    /** 在 {@link #handleCommand} 中通过 {@code isEnabled} 访问的 {@code DubboActuatorProperties}。 */
     @Autowired
     private DubboActuatorProperties dubboActuatorProperties;
 
+    /**
+     * 结果取自 {@code dubboMetadata.invoke()}。
+     */
     @ReadOperation
     public Map<String, Object> invoke() {
         return dubboMetadata.invoke();
     }
 
+    /**
+     * 处理命令。相关处理委托给 {@code actuatorExecutor.execute}。
+     *
+     * @param command 命令
+     * @param args 实参数组
+     */
     @ReadOperation
     public String handleCommand(@Selector String command, @Nullable String[] args) {
         if (dubboActuatorProperties.isEnabled(command.toLowerCase())) {

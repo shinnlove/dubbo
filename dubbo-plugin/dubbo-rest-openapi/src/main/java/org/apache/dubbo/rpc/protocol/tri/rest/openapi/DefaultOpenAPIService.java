@@ -59,25 +59,59 @@ import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code DefaultOpenAPIService}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIRequestHandler} 的约定。
+ * 主要处理入口为 {@code handle}。
+ */
 public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIService {
 
+    /** 记录 DefaultOpenAPIService 的运行日志。 */
     private static final FluentLogger LOG = FluentLogger.of(DefaultOpenAPIService.class);
+
     private static final String API_DOCS = "/api-docs";
 
+    /** 缓存。 */
     private final LRUCache<String, SoftReference<String>> cache = new LRUCache<>(64);
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 配置工厂。 */
     private final ConfigFactory configFactory;
+
+    /** 扩展工厂。 */
     private final ExtensionFactory extensionFactory;
+
+    /** 定义解析器。 */
     private final DefinitionResolver definitionResolver;
+
+    /** 在 {@link #getOpenAPI} 中通过 {@code merge} 访问的 {@code DefinitionMerger}。 */
     private final DefinitionMerger definitionMerger;
+
+    /** 定义过滤器。 */
     private final DefinitionFilter definitionFilter;
+
+    /** 定义编码器。 */
     private final DefinitionEncoder definitionEncoder;
+
+    /** 保存 {@link #initRequestHandlers} 返回的值。 */
     private final RadixTree<OpenAPIRequestHandler> tree;
 
+    /** 由 {@link #refresh} 更新，{@link #getOpenAPIs} 读取。 */
     private volatile List<OpenAPI> openAPIs;
+
+    /** 导出标志。 */
     private boolean exported;
+
+    /** 导出异步结果。由 {@link #doExport} 更新的状态。 */
     private ScheduledFuture<?> exportFuture;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DefaultOpenAPIService(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         configFactory = frameworkModel.getOrRegisterBean(ConfigFactory.class);
@@ -89,6 +123,9 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         tree = initRequestHandlers();
     }
 
+    /**
+     * 相关处理委托给 {@code tree.addPath}。
+     */
     private RadixTree<OpenAPIRequestHandler> initRequestHandlers() {
         RadixTree<OpenAPIRequestHandler> tree = new RadixTree<>(false);
         for (OpenAPIRequestHandler handler : extensionFactory.getExtensions(OpenAPIRequestHandler.class)) {
@@ -100,6 +137,14 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         return tree;
     }
 
+    /**
+     * 内部调用 {@link #handleDocument}。
+     *
+     * @param path 路径
+     * @param httpRequest HTTP请求
+     * @param httpResponse HTTP响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIRequestHandler#handle
+     */
     @Override
     public HttpResult<?> handle(String path, HttpRequest httpRequest, HttpResponse httpResponse) {
         OpenAPIRequest request = httpRequest.attribute(OpenAPIRequest.class.getName());
@@ -113,6 +158,11 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #getOpenAPIs}。
+     *
+     * @see org.apache.dubbo.remoting.http12.rest.OpenAPIService#getOpenAPIGroups
+     */
     @Override
     public Collection<String> getOpenAPIGroups() {
         Set<String> groups = new LinkedHashSet<>();
@@ -129,10 +179,19 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         return groups;
     }
 
+    /**
+     * 读取打开API。内部调用 {@link #getOpenAPIs}。
+     *
+     * @param request 请求
+     * @return 打开API
+     */
     public OpenAPI getOpenAPI(OpenAPIRequest request) {
         return definitionFilter.filter(definitionMerger.merge(getOpenAPIs(), request), request);
     }
 
+    /**
+     * 内部调用 {@link #resolveOpenAPIs}。
+     */
     private List<OpenAPI> getOpenAPIs() {
         if (openAPIs == null) {
             synchronized (this) {
@@ -144,6 +203,9 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         return openAPIs;
     }
 
+    /**
+     * 注册中心为空时返回 {@code Collections.emptyList()}。通过 {@code openAPIs} 追加条目。
+     */
     private List<OpenAPI> resolveOpenAPIs() {
         RequestMappingRegistry registry = frameworkModel.getBean(RequestMappingRegistry.class);
         if (registry == null) {
@@ -172,6 +234,12 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         return openAPIs;
     }
 
+    /**
+     * 内部调用 {@link #handleDocument}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.remoting.http12.rest.OpenAPIService#getDocument
+     */
     @Override
     public String getDocument(OpenAPIRequest request) {
         String path = null;
@@ -213,6 +281,13 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         }
     }
 
+    /**
+     * {@code Boolean.FALSE.equals(configFactory.getGlobalConfig().getCache())} 成立时返回 {@code definitionEncoder.encode(getOpenAPI(request), request)}。
+     * 其中读取打开API的步骤交给 {@link #getOpenAPI}。
+     *
+     * @param request 请求
+     * @param httpRequest HTTP请求
+     */
     private String handleDocument(OpenAPIRequest request, HttpRequest httpRequest) {
         if (Boolean.FALSE.equals(configFactory.getGlobalConfig().getCache())) {
             return definitionEncoder.encode(getOpenAPI(request), request);
@@ -241,6 +316,11 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         return value;
     }
 
+    /**
+     * 内部调用 {@link #export}。
+     *
+     * @see org.apache.dubbo.remoting.http12.rest.OpenAPIService#refresh
+     */
     @Override
     public void refresh() {
         LOG.debug("Refreshing OpenAPI documents");
@@ -251,6 +331,12 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         }
     }
 
+    /**
+     * {@code !extensionFactory.hasExtensions(OpenAPIDocumentPublisher.class)} 成立时直接结束处理。
+     * 相关处理委托给 {@code exportFuture.cancel}。
+     *
+     * @see org.apache.dubbo.remoting.http12.rest.OpenAPIService#export
+     */
     @Override
     public void export() {
         if (!extensionFactory.hasExtensions(OpenAPIDocumentPublisher.class)) {
@@ -271,6 +357,9 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         }
     }
 
+    /**
+     * 将 {@code null} 保存到字段 {@code exportFuture}。
+     */
     private void doExport() {
         for (OpenAPIDocumentPublisher publisher : extensionFactory.getExtensions(OpenAPIDocumentPublisher.class)) {
             try {
@@ -286,20 +375,37 @@ public class DefaultOpenAPIService implements OpenAPIRequestHandler, OpenAPIServ
         exportFuture = null;
     }
 
+    /**
+     * 保存REST 接口的 OpenAPI 描述所需的{@code serviceMeta}。
+     */
     private static final class Key {
 
+        /** 在 {@link #equals} 中通过 {@code getType} 访问的 {@code ServiceMeta}。 */
         private final ServiceMeta serviceMeta;
 
+        /**
+         * 构造时保存{@code serviceMeta}。
+         */
         public Key(ServiceMeta serviceMeta) {
             this.serviceMeta = serviceMeta;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         * 判定条件为 {@code serviceMeta.getType() == ((Key) obj).serviceMeta.getType()}。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @SuppressWarnings({"EqualsWhichDoesntCheckParameterClass", "EqualsDoesntCheckParameterClass"})
         @Override
         public boolean equals(Object obj) {
             return serviceMeta.getType() == ((Key) obj).serviceMeta.getType();
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code serviceMeta.getType().hashCode()}。
+         */
         @Override
         public int hashCode() {
             return serviceMeta.getType().hashCode();

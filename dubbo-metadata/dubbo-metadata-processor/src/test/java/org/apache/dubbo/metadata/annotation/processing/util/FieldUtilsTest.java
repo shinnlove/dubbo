@@ -54,22 +54,34 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code FieldUtils} 的测试。可从 {@code testGetDeclaredFields} 查看测试输入和断言。
+ *
  * {@link FieldUtils} Test
  *
  * @since 2.7.6
  */
 class FieldUtilsTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private TypeElement testType;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {}
 
+    /**
+     * 将 {@code getType(TestServiceImpl.class)} 保存到字段 {@code testType}。
+     */
     @Override
     protected void beforeEach() {
         testType = getType(TestServiceImpl.class);
     }
 
+    /**
+     * 核对 {@code fields.get(0).getSimpleName().toString()} 的结果，预期为 {@code "f"}。
+     */
     @Test
     void testGetDeclaredFields() {
         TypeElement type = getType(Model.class);
@@ -87,6 +99,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals("f", fields.get(0).getSimpleName().toString());
     }
 
+    /**
+     * 核对 {@code fields.get(0).getSimpleName().toString()} 的结果，预期为 {@code "f"}。
+     */
     @Test
     void testGetAllDeclaredFields() {
         TypeElement type = getType(Model.class);
@@ -103,6 +118,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals("f", fields.get(0).getSimpleName().toString());
     }
 
+    /**
+     * 验证 {@code getDeclaredField((TypeMirror) null, "z")} 为空。
+     */
     @Test
     void testGetDeclaredField() {
         TypeElement type = getType(Model.class);
@@ -123,6 +141,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(getDeclaredField((TypeMirror) null, "z"));
     }
 
+    /**
+     * 验证 {@code findField(type.asType(), null)} 为空。
+     */
     @Test
     void testFindField() {
         TypeElement type = getType(Model.class);
@@ -148,6 +169,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(findField(type.asType(), null));
     }
 
+    /**
+     * 验证 {@code isEnumMemberField(null)} 为假。
+     */
     @Test
     void testIsEnumField() {
         TypeElement type = getType(Color.class);
@@ -167,6 +191,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isEnumMemberField(null));
     }
 
+    /**
+     * 验证 {@code isNonStaticField(findField(type, "BLUE"))} 为假。
+     */
     @Test
     void testIsNonStaticField() {
         TypeElement type = getType(Model.class);
@@ -176,6 +203,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isNonStaticField(findField(type, "BLUE")));
     }
 
+    /**
+     * 验证 {@code isField(null, PUBLIC, STATIC, FINAL)} 为假。
+     */
     @Test
     void testIsField() {
         TypeElement type = getType(Model.class);
@@ -189,6 +219,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isField(null, PUBLIC, STATIC, FINAL));
     }
 
+    /**
+     * 验证 {@code getAllNonStaticFields((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testGetNonStaticFields() {
         TypeElement type = getType(Model.class);
@@ -203,6 +236,9 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getAllNonStaticFields((TypeMirror) null).isEmpty());
     }
 
+    /**
+     * 验证 {@code getAllNonStaticFields((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testGetAllNonStaticFields() {
         TypeElement type = getType(Model.class);
@@ -241,16 +277,37 @@ class FieldUtilsTest extends AbstractAnnotationProcessingTest {
         assertEquals("z", fields.get(10).getSimpleName().toString());
     }
 
+    /**
+     * 内部调用 {@code assertField}。
+     *
+     * @param type 类型
+     * @param fieldName 字段名称
+     * @param fieldType 字段类型
+     */
     private void testGetDeclaredField(TypeElement type, String fieldName, Type fieldType) {
         VariableElement field = getDeclaredField(type, fieldName);
         assertField(field, fieldName, fieldType);
     }
 
+    /**
+     * 内部调用 {@code assertField}。
+     *
+     * @param type 类型
+     * @param fieldName 字段名称
+     * @param fieldType 字段类型
+     */
     private void testFindField(TypeElement type, String fieldName, Type fieldType) {
         VariableElement field = findField(type, fieldName);
         assertField(field, fieldName, fieldType);
     }
 
+    /**
+     * 相关处理委托给 {@code field.getSimpleName}。
+     *
+     * @param field 字段
+     * @param fieldName 字段名称
+     * @param fieldType 字段类型
+     */
     private void assertField(VariableElement field, String fieldName, Type fieldType) {
         assertEquals(fieldName, field.getSimpleName().toString());
         assertEquals(fieldType.getTypeName(), field.asType().toString());

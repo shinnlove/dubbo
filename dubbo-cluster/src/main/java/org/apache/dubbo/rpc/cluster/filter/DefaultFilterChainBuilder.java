@@ -35,11 +35,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * 按作用域获取激活的过滤器并包装原始 Invoker。构造时确定顺序，调用时通过下一节点进入目标，响应阶段可触发回调。
+ */
 @Activate
 public class DefaultFilterChainBuilder implements FilterChainBuilder {
 
     /**
+     * 按作用域和分组取得激活的 Filter，从列表尾部向前包装原始 Invoker。首个过滤器先接到请求，内部通过 next 进入后继节点。
+     *
      * build consumer/provider filter chain
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param originalInvoker 原始调用器
+     * @param key 键
+     * @param group 分组
+     * @return 供上层发起调用的 Invoker
+     * @see org.apache.dubbo.rpc.cluster.filter.FilterChainBuilder#buildInvokerChain
      */
     @Override
     public <T> Invoker<T> buildInvokerChain(final Invoker<T> originalInvoker, String key, String group) {
@@ -78,7 +90,15 @@ public class DefaultFilterChainBuilder implements FilterChainBuilder {
     }
 
     /**
+     * 构造集群调用器链。内部调用 {@link #getModuleModelsFromUrl}。
+     *
      * build consumer cluster filter chain
+     *
+     * @param <T> 此方法使用的类型参数
+     * @param originalInvoker 原始调用器
+     * @param key 键
+     * @param group 分组
+     * @see org.apache.dubbo.rpc.cluster.filter.FilterChainBuilder#buildClusterInvokerChain
      */
     @Override
     public <T> ClusterInvoker<T> buildClusterInvokerChain(
@@ -119,6 +139,11 @@ public class DefaultFilterChainBuilder implements FilterChainBuilder {
         return new DiagnosticClusterInvoker<>(last);
     }
 
+    /**
+     * 通过 {@code filtersSet} 保留先前已登记的值。
+     *
+     * @param <T> 此方法使用的类型参数
+     */
     private <T> List<T> sortingAndDeduplication(List<T> filters, List<ExtensionDirector> directors) {
         Map<Class<?>, T> filtersSet = new TreeMap<>(new ActivateComparator(directors));
         for (T filter : filters) {
@@ -128,6 +153,8 @@ public class DefaultFilterChainBuilder implements FilterChainBuilder {
     }
 
     /**
+     * 通过 {@code moduleModels} 追加条目。
+     *
      * When the application-level service registration and discovery strategy is adopted, the URL will be of type InstanceAddressURL,
      * and InstanceAddressURL belongs to the application layer and holds the ApplicationModel,
      * but the filter is at the module layer and holds the ModuleModel,

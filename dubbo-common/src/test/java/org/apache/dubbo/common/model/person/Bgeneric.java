@@ -18,20 +18,41 @@ package org.apache.dubbo.common.model.person;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code Bgeneric}，以 {@code Serializable} 作为协作契约。
+ */
 public class Bgeneric<T> implements Serializable {
     public static String NAME = "B";
 
+    /** 保存 {@link #getName} 返回的值。 */
     private String name = NAME;
+
+    /** 由 {@link #setData} 更新，{@link #getData} 读取。 */
     private T data;
 
+    /**
+     * 读取数据。
+     *
+     * @return 数据
+     */
     public T getData() {
         return data;
     }
 
+    /**
+     * 设置数据。
+     *
+     * @param data 数据
+     */
     public void setData(T data) {
         this.data = data;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }

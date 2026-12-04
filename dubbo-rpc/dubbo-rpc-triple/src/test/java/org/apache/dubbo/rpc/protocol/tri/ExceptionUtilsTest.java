@@ -41,15 +41,26 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.ExceptionUtils} 的测试。
+ * 可从 {@code getStackTrace} 查看测试输入和断言。
+ */
 class ExceptionUtilsTest {
 
+    /** 测试中创建并持有的 {@code IllegalStateException} 实例。 */
     private IllegalStateException exception = new IllegalStateException("Exception0");
 
+    /**
+     * 验证 {@code ExceptionUtils.getStackTrace(exception).contains("Exception0")} 为真。
+     */
     @Test
     void getStackTrace() {
         Assertions.assertTrue(ExceptionUtils.getStackTrace(exception).contains("Exception0"));
     }
 
+    /**
+     * 验证 {@code str.contains("ExceptionUtilsTest")} 为真。
+     */
     @Test
     void getStackFrameString() {
         String str = ExceptionUtils.getStackFrameString(Arrays.stream(exception.getStackTrace())
@@ -58,6 +69,9 @@ class ExceptionUtilsTest {
         Assertions.assertTrue(str.contains("ExceptionUtilsTest"));
     }
 
+    /**
+     * 核对 {@code stackFrames} 的结果，预期为 {@code frames}。
+     */
     @Test
     void getStackFrames() {
         StackTraceElement[] traces = exception.getStackTrace();
@@ -69,24 +83,36 @@ class ExceptionUtilsTest {
         Assertions.assertEquals(frames, stackFrames);
     }
 
+    /**
+     * 验证{@code stackFrames.length} 与 {@code 0} 取值不同。
+     */
     @Test
     void testGetStackFrames() {
         String[] stackFrames = ExceptionUtils.getStackFrames(exception);
         Assertions.assertNotEquals(0, stackFrames.length);
     }
 
+    /**
+     * 核对 {@code stackFrameList.size()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void getStackFrameList() {
         List<String> stackFrameList = ExceptionUtils.getStackFrameList(exception, 10);
         Assertions.assertEquals(10, stackFrameList.size());
     }
 
+    /**
+     * 验证{@code stackFrameList.size()} 与 {@code 10} 取值不同。
+     */
     @Test
     void testGetStackFrameList() {
         List<String> stackFrameList = ExceptionUtils.getStackFrameList(exception);
         Assertions.assertNotEquals(10, stackFrameList.size());
     }
 
+    /**
+     * 核对 {@code e.getMessage()} 的结果，预期为 {@code EXPECT_RESPONSE_MSG}。
+     */
     @Test
     void testSelfDefineException() throws Exception {
         IGreeter2 serviceImpl = new IGreeter2Impl();

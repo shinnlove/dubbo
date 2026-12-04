@@ -18,5 +18,10 @@ package org.apache.dubbo.config.spring.api;
 
 public interface Box {
 
+    /**
+     * 测试服务的 {@code getName} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @return 名称
+     */
     String getName();
 }

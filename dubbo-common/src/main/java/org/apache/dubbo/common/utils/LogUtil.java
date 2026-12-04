@@ -23,18 +23,34 @@ import org.apache.dubbo.common.logger.LoggerFactory;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * 框架公共工具中的 {@code LogUtil}。可从 {@code start} 查看具体处理。
+ */
 public class LogUtil {
 
+    /** 记录 LogUtil 的运行日志。 */
     private static final Logger Log = LoggerFactory.getLogger(LogUtil.class);
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboAppender.doStart()}。
+     */
     public static void start() {
         DubboAppender.doStart();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboAppender.doStop()}。
+     */
     public static void stop() {
         DubboAppender.doStop();
     }
 
+    /**
+     * {@code findLevel(Level.ERROR) == 0} 成立时返回 {@code true}。
+     * 其中查找级别的步骤交给 {@link #findLevel}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean checkNoError() {
         if (findLevel(Level.ERROR) == 0) {
             return true;
@@ -43,6 +59,9 @@ public class LogUtil {
         }
     }
 
+    /**
+     * 查找名称。相关处理委托给 {@code logName.contains}。
+     */
     public static int findName(String expectedLogName) {
         int count = 0;
         List<Log> logList = DubboAppender.logList;
@@ -55,6 +74,11 @@ public class LogUtil {
         return count;
     }
 
+    /**
+     * 查找级别。
+     *
+     * @param expectedLevel 期望值级别
+     */
     public static int findLevel(Level expectedLevel) {
         int count = 0;
         List<Log> logList = DubboAppender.logList;
@@ -67,6 +91,12 @@ public class LogUtil {
         return count;
     }
 
+    /**
+     * 返回路径中使用 {@code count} 作为结果。
+     *
+     * @param expectedLevel 期望值级别
+     * @param threadName 线程名
+     */
     public static int findLevelWithThreadName(Level expectedLevel, String threadName) {
         int count = 0;
         List<Log> logList = DubboAppender.logList;
@@ -79,6 +109,11 @@ public class LogUtil {
         return count;
     }
 
+    /**
+     * 查找线程。相关处理委托给 {@code logThread.contains}。
+     *
+     * @param expectedThread 期望值线程
+     */
     public static int findThread(String expectedThread) {
         int count = 0;
         List<Log> logList = DubboAppender.logList;
@@ -91,6 +126,11 @@ public class LogUtil {
         return count;
     }
 
+    /**
+     * 查找消息。相关处理委托给 {@code logMessage.contains}。
+     *
+     * @param expectedMessage 期望值消息
+     */
     public static int findMessage(String expectedMessage) {
         int count = 0;
         List<Log> logList = DubboAppender.logList;
@@ -103,6 +143,12 @@ public class LogUtil {
         return count;
     }
 
+    /**
+     * 查找消息。相关处理委托给 {@code logMessage.contains}。
+     *
+     * @param expectedLevel 期望值级别
+     * @param expectedMessage 期望值消息
+     */
     public static int findMessage(Level expectedLevel, String expectedMessage) {
         int count = 0;
         List<Log> logList = DubboAppender.logList;
@@ -118,6 +164,11 @@ public class LogUtil {
         return count;
     }
 
+    /**
+     * 相关处理委托给 {@code Log.info}。
+     *
+     * @param list 列表
+     */
     public static <T> void printList(List<T> list) {
         Log.info("PrintList:");
         Iterator<T> it = list.iterator();

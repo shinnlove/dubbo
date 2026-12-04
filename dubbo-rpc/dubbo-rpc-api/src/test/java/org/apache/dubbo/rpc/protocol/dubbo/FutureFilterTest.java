@@ -35,13 +35,22 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.filter.FutureFilter} 的测试。
+ * 可从 {@code testSyncCallback} 查看测试输入和断言。
+ *
  * EventFilterTest.java
  * TODO rely on callback integration test for now
  */
 class FutureFilterTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private static RpcInvocation invocation;
+
+    /** 测试中创建并持有的 {@code ClusterFilter} 实例。 */
     private ClusterFilter eventFilter = new FutureFilter();
 
+    /**
+     * 执行用例前调用 {@code invocation.setMethodName}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         invocation = new RpcInvocation();
@@ -50,6 +59,9 @@ class FutureFilterTest {
         invocation.setArguments(new Object[] {"hello"});
     }
 
+    /**
+     * 核对 {@code filterResult.getValue()} 的结果，预期为 {@code "High"}。
+     */
     @Test
     void testSyncCallback() {
         @SuppressWarnings("unchecked")
@@ -66,6 +78,9 @@ class FutureFilterTest {
         assertEquals("High", filterResult.getValue());
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testSyncCallbackHasException() throws RpcException, Throwable {
         Assertions.assertThrows(RuntimeException.class, () -> {

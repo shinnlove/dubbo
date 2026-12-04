@@ -30,6 +30,8 @@ import static org.apache.dubbo.metadata.annotation.processing.util.AnnotationUti
 import static org.apache.dubbo.metadata.annotation.processing.util.AnnotationUtils.isAnnotationPresent;
 
 /**
+ * 服务元数据的接口。实现者通过 {@code resolveServiceInterfaceName} 参与处理。
+ *
  * The utilities class for @Service annotation
  *
  * @since 2.7.6
@@ -37,6 +39,8 @@ import static org.apache.dubbo.metadata.annotation.processing.util.AnnotationUti
 public interface ServiceAnnotationUtils {
 
     /**
+     * 字符串常量，取值为 {@code "org.apache.dubbo.config.annotation.Service"}。
+     *
      * The class name of @Service
      *
      * @deprecated Recommend {@link #DUBBO_SERVICE_ANNOTATION_TYPE}
@@ -45,6 +49,8 @@ public interface ServiceAnnotationUtils {
     String SERVICE_ANNOTATION_TYPE = "org.apache.dubbo.config.annotation.Service";
 
     /**
+     * 字符串常量，取值为 {@code "com.alibaba.dubbo.config.annotation.Service"}。
+     *
      * The class name of the legacy @Service
      *
      * @deprecated Recommend {@link #DUBBO_SERVICE_ANNOTATION_TYPE}
@@ -53,6 +59,8 @@ public interface ServiceAnnotationUtils {
     String LEGACY_SERVICE_ANNOTATION_TYPE = "com.alibaba.dubbo.config.annotation.Service";
 
     /**
+     * 字符串常量，取值为 {@code "org.apache.dubbo.config.annotation.DubboService"}。
+     *
      * The class name of @DubboService
      *
      * @since 2.7.9
@@ -60,21 +68,29 @@ public interface ServiceAnnotationUtils {
     String DUBBO_SERVICE_ANNOTATION_TYPE = "org.apache.dubbo.config.annotation.DubboService";
 
     /**
+     * 字符串常量，取值为 {@code "interfaceClass"}。
+     *
      * the attribute name of @Service.interfaceClass()
      */
     String INTERFACE_CLASS_ATTRIBUTE_NAME = "interfaceClass";
 
     /**
+     * 字符串常量，取值为 {@code "interfaceName"}。
+     *
      * the attribute name of @Service.interfaceName()
      */
     String INTERFACE_NAME_ATTRIBUTE_NAME = "interfaceName";
 
     /**
+     * 字符串常量，取值为 {@code "group"}。
+     *
      * the attribute name of @Service.group()
      */
     String GROUP_ATTRIBUTE_NAME = "group";
 
     /**
+     * 字符串常量，取值为 {@code "version"}。
+     *
      * the attribute name of @Service.version()
      */
     String VERSION_ATTRIBUTE_NAME = "version";
@@ -82,6 +98,12 @@ public interface ServiceAnnotationUtils {
     Set<String> SUPPORTED_ANNOTATION_TYPES = unmodifiableSet(new LinkedHashSet<>(
             asList(DUBBO_SERVICE_ANNOTATION_TYPE, SERVICE_ANNOTATION_TYPE, LEGACY_SERVICE_ANNOTATION_TYPE)));
 
+    /**
+     * 判断服务注解存在条件是否成立。相关处理委托给 {@code SUPPORTED_ANNOTATION_TYPES.stream}。
+     *
+     * @param annotatedType 带注解的类型
+     * @return 条件是否成立
+     */
     static boolean isServiceAnnotationPresent(TypeElement annotatedType) {
         return SUPPORTED_ANNOTATION_TYPES.stream()
                 .filter(type -> isAnnotationPresent(annotatedType, type))
@@ -89,10 +111,22 @@ public interface ServiceAnnotationUtils {
                 .isPresent();
     }
 
+    /**
+     * 读取注解。结果取自 {@code getAnnotation(annotatedClass.getAnnotationMirrors())}。
+     *
+     * @param annotatedClass 带注解的类
+     * @return 注解
+     */
     static AnnotationMirror getAnnotation(TypeElement annotatedClass) {
         return getAnnotation(annotatedClass.getAnnotationMirrors());
     }
 
+    /**
+     * 读取注解。
+     * {@code matchedAnnotationMirror}为空时抛出 {@code IllegalArgumentException}。
+     *
+     * @return 注解
+     */
     static AnnotationMirror getAnnotation(Iterable<? extends AnnotationMirror> annotationMirrors) {
         AnnotationMirror matchedAnnotationMirror = null;
 
@@ -115,6 +149,12 @@ public interface ServiceAnnotationUtils {
         return matchedAnnotationMirror;
     }
 
+    /**
+     * 解析服务接口名称。
+     *
+     * @param annotatedClass 带注解的类
+     * @param serviceAnnotation 服务注解
+     */
     static String resolveServiceInterfaceName(TypeElement annotatedClass, AnnotationMirror serviceAnnotation) {
         Object interfaceClass = getAttribute(serviceAnnotation, INTERFACE_CLASS_ATTRIBUTE_NAME);
 
@@ -130,10 +170,22 @@ public interface ServiceAnnotationUtils {
         return valueOf(interfaceClass);
     }
 
+    /**
+     * 读取分组。结果取自 {@code getAttribute(serviceAnnotation, GROUP_ATTRIBUTE_NAME)}。
+     *
+     * @param serviceAnnotation 服务注解
+     * @return 分组
+     */
     static String getGroup(AnnotationMirror serviceAnnotation) {
         return getAttribute(serviceAnnotation, GROUP_ATTRIBUTE_NAME);
     }
 
+    /**
+     * 读取版本。结果取自 {@code getAttribute(serviceAnnotation, VERSION_ATTRIBUTE_NAME)}。
+     *
+     * @param serviceAnnotation 服务注解
+     * @return 版本
+     */
     static String getVersion(AnnotationMirror serviceAnnotation) {
         return getAttribute(serviceAnnotation, VERSION_ATTRIBUTE_NAME);
     }

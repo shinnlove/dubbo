@@ -34,7 +34,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsHashPolicy} 的测试。
+ * 可从 {@code resourceRefreshKeepsTheOriginalRequestHash} 查看测试输入和断言。
+ */
 class XdsHashPolicyTest {
+    /**
+     * 核对 {@code selected.updated(XdsRingHashTest.snapshot()).getRequestHash()} 的结果，预期为 {@code hash}。
+     */
     @Test
     void resourceRefreshKeepsTheOriginalRequestHash() {
         long hash = Long.MIN_VALUE + 123;
@@ -43,6 +50,9 @@ class XdsHashPolicyTest {
         assertEquals(hash, selected.updated(XdsRingHashTest.snapshot()).getRequestHash());
     }
 
+    /**
+     * 核对 {@code XdsHash64.bytes(new byte[0])} 的结果，预期为 {@code 0xef46db3751d8e999L}。
+     */
     @Test
     void xxh64MatchesGrpcJavaForByteTailsBlocksAsciiAndChannelIds() throws Exception {
         Class<?> type = Class.forName("io.grpc.xds.XxHash64");
@@ -71,6 +81,9 @@ class XdsHashPolicyTest {
         }
     }
 
+    /**
+     * 核对 {@code new XdsHashPolicy(Arrays.asList(first, second, last)).hash(headers, 42)} 的结果，预期为 {@code XdsHash64.string("last")}。
+     */
     @Test
     void headerOrderTerminalAndMissingHeadersFollowTheA42Combination() {
         HashPolicy first = header("x-first", false);
@@ -89,6 +102,9 @@ class XdsHashPolicyTest {
         assertEquals(XdsHash64.string("last"), new XdsHashPolicy(Arrays.asList(first, second, last)).hash(headers, 42));
     }
 
+    /**
+     * 验证该场景会抛出 {@code PatternSyntaxException.class} 对应的异常。
+     */
     @Test
     void regexRewriteNormalizesTheHeaderBeforeHashingAndRejectsInvalidRe2() {
         HashPolicy policy = header("X-User", true).toBuilder()
@@ -110,6 +126,9 @@ class XdsHashPolicyTest {
         assertThrows(PatternSyntaxException.class, () -> new XdsHashPolicy(Collections.singletonList(invalid)));
     }
 
+    /**
+     * 验证{@code policy.hash(Collections.emptyMap(), 43)} 与 {@code policy.hash(Collections.emptyMap(), 42)} 取值不同。
+     */
     @Test
     void channelIdIsStablePerReferenceAndBinaryHeadersDoNotContribute() {
         HashPolicy channel = HashPolicy.newBuilder()
@@ -124,6 +143,9 @@ class XdsHashPolicyTest {
                         .hash(Collections.singletonMap("content-type", "application/grpc+proto"), 1));
     }
 
+    /**
+     * 验证 {@code seen.size() > 95} 为真。
+     */
     @Test
     void unsupportedAndAbsentPoliciesUseRandomFallbackWithoutPretendingToHashCookiesOrSourceIp() {
         XdsHashPolicy policy = new XdsHashPolicy(Arrays.asList(
@@ -147,6 +169,11 @@ class XdsHashPolicyTest {
         assertTrue(seen.size() > 95);
     }
 
+    /**
+     * 相关处理委托给 {@code HashPolicy.newBuilder}。
+     *
+     * @param name 名称
+     */
     static HashPolicy header(String name, boolean terminal) {
         return HashPolicy.newBuilder()
                 .setHeader(HashPolicy.Header.newBuilder().setHeaderName(name))

@@ -43,6 +43,12 @@ import static org.apache.dubbo.common.constants.RegistryConstants.ROUTE_PROTOCOL
  * 2019-05-13
  */
 public class MultipleRegistryTestUtil {
+    /**
+     * 读取ZooKeeper注册中心。
+     *
+     * @param registryCollection 注册中心集合
+     * @return ZooKeeper注册中心
+     */
     public static ZookeeperRegistry getZookeeperRegistry(Collection<Registry> registryCollection) {
         for (Registry registry : registryCollection) {
             if (registry instanceof ListenerRegistryWrapper) {
@@ -56,6 +62,8 @@ public class MultipleRegistryTestUtil {
     }
 
     /**
+     * 相关处理委托给 {@code urls.stream}。
+     *
      * copy from @org.apache.dubbo.registry.integration.RegistryDirectory#notify(java.util.List)
      *
      * @param urls
@@ -82,6 +90,12 @@ public class MultipleRegistryTestUtil {
         return providerURLs;
     }
 
+    /**
+     * 相关处理委托给 {@code url.getCategory}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private static boolean isValidCategory(URL url) {
         String category = url.getCategory(DEFAULT_CATEGORY);
         if ((ROUTERS_CATEGORY.equals(category) || ROUTE_PROTOCOL.equals(url.getProtocol()))
@@ -94,6 +108,13 @@ public class MultipleRegistryTestUtil {
         return false;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code StringUtils.isEmpty(url.getParameter(COMPATIBLE_CONFIG_KEY))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private static boolean isNotCompatibleFor26x(URL url) {
         return StringUtils.isEmpty(url.getParameter(COMPATIBLE_CONFIG_KEY));
     }

@@ -16,4 +16,7 @@
  */
 package com.pojo;
 
+/**
+ * 测试使用的 {@code DemoException2}，以 {@code Exception} 作为协作契约。
+ */
 public class DemoException2 extends Exception {}

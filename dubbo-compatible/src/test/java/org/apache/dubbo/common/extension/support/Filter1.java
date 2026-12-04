@@ -18,5 +18,8 @@ package org.apache.dubbo.common.extension.support;
 
 import org.apache.dubbo.common.extension.Activate;
 
+/**
+ * 测试使用的 {@code Filter1}，以 {@link org.apache.dubbo.common.extension.support.Filter0} 作为协作契约。
+ */
 @Activate
 public class Filter1 implements Filter0 {}

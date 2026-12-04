@@ -21,8 +21,15 @@ import org.apache.dubbo.config.ConsumerConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ConsumerBuilder} 的测试。
+ * 可从 {@code isDefault} 查看测试输入和断言。
+ */
 class ConsumerBuilderTest {
 
+    /**
+     * 验证 {@code builder.build().isDefault()} 为假。
+     */
     @Test
     void isDefault() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -30,6 +37,9 @@ class ConsumerBuilderTest {
         Assertions.assertFalse(builder.build().isDefault());
     }
 
+    /**
+     * 核对 {@code builder.build().getClient()} 的结果，预期为 {@code "client"}。
+     */
     @Test
     void client() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -37,6 +47,9 @@ class ConsumerBuilderTest {
         Assertions.assertEquals("client", builder.build().getClient());
     }
 
+    /**
+     * 核对 {@code builder.build().getThreadpool()} 的结果，预期为 {@code "threadPool"}。
+     */
     @Test
     void threadPool() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -44,6 +57,9 @@ class ConsumerBuilderTest {
         Assertions.assertEquals("threadPool", builder.build().getThreadpool());
     }
 
+    /**
+     * 核对 {@code builder.build().getCorethreads()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void coreThreads() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -51,6 +67,9 @@ class ConsumerBuilderTest {
         Assertions.assertEquals(10, builder.build().getCorethreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getThreads()} 的结果，预期为 {@code 100}。
+     */
     @Test
     void threads() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -58,6 +77,9 @@ class ConsumerBuilderTest {
         Assertions.assertEquals(100, builder.build().getThreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getQueues()} 的结果，预期为 {@code 200}。
+     */
     @Test
     void queues() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -65,6 +87,9 @@ class ConsumerBuilderTest {
         Assertions.assertEquals(200, builder.build().getQueues());
     }
 
+    /**
+     * 核对 {@code builder.build().getShareconnections()} 的结果，预期为 {@code 300}。
+     */
     @Test
     void shareConnections() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();
@@ -72,6 +97,9 @@ class ConsumerBuilderTest {
         Assertions.assertEquals(300, builder.build().getShareconnections());
     }
 
+    /**
+     * 核对 {@code config.getShareconnections()} 的结果，预期为 {@code 300}。
+     */
     @Test
     void build() {
         ConsumerBuilder builder = ConsumerBuilder.newBuilder();

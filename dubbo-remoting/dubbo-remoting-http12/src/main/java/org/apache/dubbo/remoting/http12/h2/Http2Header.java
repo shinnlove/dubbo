@@ -18,8 +18,17 @@ package org.apache.dubbo.remoting.http12.h2;
 
 import org.apache.dubbo.remoting.http12.RequestMetadata;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.RequestMetadata} 的约定。
+ */
 public interface Http2Header extends RequestMetadata, Http2StreamFrame {
 
+    /**
+     * 该实现固定返回 {@code "HEADER"}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.Http2StreamFrame#name
+     */
     @Override
     default String name() {
         return "HEADER";

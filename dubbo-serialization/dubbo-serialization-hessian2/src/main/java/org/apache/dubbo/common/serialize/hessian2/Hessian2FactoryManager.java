@@ -34,20 +34,40 @@ import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DU
 import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DUBBO_HESSIAN_DENY;
 import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DUBBO_HESSIAN_WHITELIST;
 
+/**
+ * 对象序列化中的管理器。处理入口为 {@code createSerializerFactory}。
+ */
 public class Hessian2FactoryManager {
     private volatile SerializerFactory SYSTEM_SERIALIZER_FACTORY;
+
+    /** 由 {@link #getSerializerFactory} 更新的状态。 */
     private volatile SerializerFactory stickySerializerFactory = null;
+
     private final ConcurrentHashMap<ClassLoader, SerializerFactory> CL_2_SERIALIZER_FACTORY = new ConcurrentHashMap<>();
 
+    /** 在 {@link #createWhiteListSerializerFactory} 中通过 {@code addToAlwaysAllowed} 访问的 {@code SerializeSecurityManager}。 */
     private final SerializeSecurityManager serializeSecurityManager;
+
     private final DefaultSerializeClassChecker defaultSerializeClassChecker;
 
+    /**
+     * 使用框架作用域模型 创建 {@code Hessian2FactoryManager}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Hessian2FactoryManager(FrameworkModel frameworkModel) {
         serializeSecurityManager = frameworkModel.getBeanFactory().getOrRegisterBean(SerializeSecurityManager.class);
         defaultSerializeClassChecker =
                 frameworkModel.getBeanFactory().getOrRegisterBean(DefaultSerializeClassChecker.class);
     }
 
+    /**
+     * 读取序列化器工厂。
+     * {@code sticky != null && Objects.equals(sticky.getClassLoader(), classLoader)} 成立时返回 {@code sticky}。
+     *
+     * @param classLoader 类加载器
+     * @return 序列化器工厂
+     */
     public SerializerFactory getSerializerFactory(ClassLoader classLoader) {
         SerializerFactory sticky = stickySerializerFactory;
         if (sticky != null && Objects.equals(sticky.getClassLoader(), classLoader)) {
@@ -73,6 +93,12 @@ public class Hessian2FactoryManager {
         return factory;
     }
 
+    /**
+     * 创建序列化器工厂。
+     * {@code StringUtils.isNotEmpty(whitelist)} 成立时返回 {@code createWhiteListSerializerFactory(classLoader)}。
+     *
+     * @param classLoader 类加载器
+     */
     private SerializerFactory createSerializerFactory(ClassLoader classLoader) {
         String whitelist = SystemPropertyConfigUtils.getSystemProperty(DUBBO_HESSIAN_WHITELIST);
         if (StringUtils.isNotEmpty(whitelist)) {
@@ -82,6 +108,12 @@ public class Hessian2FactoryManager {
         return createDefaultSerializerFactory(classLoader);
     }
 
+    /**
+     * 创建默认序列化器工厂。
+     * 相关处理委托给 {@code hessian2SerializerFactory.setAllowNonSerializable}。
+     *
+     * @param classLoader 类加载器
+     */
     private SerializerFactory createDefaultSerializerFactory(ClassLoader classLoader) {
         Hessian2SerializerFactory hessian2SerializerFactory =
                 new Hessian2SerializerFactory(classLoader, defaultSerializeClassChecker);
@@ -91,6 +123,11 @@ public class Hessian2FactoryManager {
         return hessian2SerializerFactory;
     }
 
+    /**
+     * 相关处理委托给 {@code serializeSecurityManager.addToAlwaysAllowed}。
+     *
+     * @param classLoader 类加载器
+     */
     public SerializerFactory createWhiteListSerializerFactory(ClassLoader classLoader) {
         SerializerFactory serializerFactory = new Hessian2SerializerFactory(classLoader, defaultSerializeClassChecker);
         String whiteList = SystemPropertyConfigUtils.getSystemProperty(DUBBO_HESSIAN_WHITELIST);
@@ -120,6 +157,11 @@ public class Hessian2FactoryManager {
         return serializerFactory;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code CL_2_SERIALIZER_FACTORY.remove(classLoader)}。
+     *
+     * @param classLoader 类加载器
+     */
     public void onRemoveClassLoader(ClassLoader classLoader) {
         CL_2_SERIALIZER_FACTORY.remove(classLoader);
     }

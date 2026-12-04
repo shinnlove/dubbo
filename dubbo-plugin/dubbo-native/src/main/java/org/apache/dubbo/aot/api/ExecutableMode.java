@@ -18,6 +18,8 @@ package org.apache.dubbo.aot.api;
 import java.lang.reflect.Executable;
 
 /**
+ * 预编译元数据使用的枚举。可选值包括 {@code INTROSPECT}、{@code INVOKE}。
+ *
  * Represent the need of reflection for a given {@link Executable}.
  */
 public enum ExecutableMode {
@@ -34,6 +36,8 @@ public enum ExecutableMode {
     INVOKE;
 
     /**
+     * 检查当前状态。判定条件为 {@code (other == null || this.ordinal() >= other.ordinal())}。
+     *
      * Specify if this mode already includes the specified {@code other} mode.
      * @param other the other mode to check
      * @return {@code true} if this mode includes the other mode

@@ -16,9 +16,21 @@
  */
 package org.apache.dubbo.metadata.report.identifier;
 
+/**
+ * 服务元数据的接口。调用方可通过 {@code getUniqueKey} 使用这一契约。
+ */
 public interface BaseMetadataIdentifier {
 
+    /**
+     * 读取唯一键。
+     *
+     * @param keyType 键类型
+     * @return 唯一键
+     */
     String getUniqueKey(KeyTypeEnum keyType);
 
+    /**
+     * 实现 {@code getIdentifierKey} 时返回 {@code String} 类型的结果。
+     */
     String getIdentifierKey();
 }

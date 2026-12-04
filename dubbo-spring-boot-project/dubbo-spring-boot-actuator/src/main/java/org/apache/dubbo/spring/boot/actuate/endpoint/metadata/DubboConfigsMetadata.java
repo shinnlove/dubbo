@@ -37,6 +37,9 @@ import org.springframework.stereotype.Component;
 import static org.springframework.beans.factory.BeanFactoryUtils.beansOfTypeIncludingAncestors;
 
 /**
+ * Spring Boot 集成中的 {@code DubboConfigsMetadata}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ *
  * Dubbo Configs Metadata
  *
  * @since 2.7.0
@@ -44,6 +47,9 @@ import static org.springframework.beans.factory.BeanFactoryUtils.beansOfTypeIncl
 @Component
 public class DubboConfigsMetadata extends AbstractDubboMetadata {
 
+    /**
+     * 内部调用 {@link #addDubboConfigBeans}。
+     */
     public Map<String, Map<String, Map<String, Object>>> configs() {
 
         Map<String, Map<String, Map<String, Object>>> configsMap = new LinkedHashMap<>();
@@ -62,6 +68,12 @@ public class DubboConfigsMetadata extends AbstractDubboMetadata {
         return configsMap;
     }
 
+    /**
+     * 通过 {@code beansMetadata} 记录键值映射。
+     *
+     * @param dubboConfigClass Dubbo配置类
+     * @param configsMap 配置集合映射表
+     */
     private void addDubboConfigBeans(
             Class<? extends AbstractConfig> dubboConfigClass,
             Map<String, Map<String, Map<String, Object>>> configsMap) {

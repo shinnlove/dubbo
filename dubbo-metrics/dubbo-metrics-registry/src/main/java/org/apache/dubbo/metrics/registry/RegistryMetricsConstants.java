@@ -44,9 +44,15 @@ import static org.apache.dubbo.metrics.model.key.MetricsKey.SUBSCRIBE_METRIC_NUM
 import static org.apache.dubbo.metrics.model.key.MetricsKey.SUBSCRIBE_METRIC_NUM_FAILED;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.SUBSCRIBE_METRIC_NUM_SUCCEED;
 
+/**
+ * 服务注册与发现使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface RegistryMetricsConstants {
 
+    /** 参数键，取值为 {@code "registryKey"}。 */
     String ATTACHMENT_REGISTRY_KEY = "registryKey";
+
+    /** 参数键，取值为 {@code "registrySingleKey"}。 */
     String ATTACHMENT_REGISTRY_SINGLE_KEY = "registrySingleKey";
 
     MetricsPlaceValue OP_TYPE_REGISTER = MetricsPlaceValue.of("register", MetricsLevel.APP);

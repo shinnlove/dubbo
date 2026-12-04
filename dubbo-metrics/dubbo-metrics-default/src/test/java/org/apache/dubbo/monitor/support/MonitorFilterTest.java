@@ -55,12 +55,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.monitor.support.MonitorFilter} 的测试。
+ * 可从 {@code testFilter} 查看测试输入和断言。
+ */
 class MonitorFilterTest {
 
     private volatile URL lastStatistics;
 
+    /** 测试使用的末项本次调用描述。 */
     private volatile Invocation lastInvocation;
 
+    /** 测试使用的服务调用器。 */
     private final Invoker<MonitorService> serviceInvoker = new Invoker<MonitorService>() {
         @Override
         public Class<MonitorService> getInterface() {
@@ -88,6 +94,7 @@ class MonitorFilterTest {
         public void destroy() {}
     };
 
+    /** 测试使用的监控器工厂。 */
     private MonitorFactory monitorFactory = url -> new Monitor() {
         public URL getUrl() {
             return url;
@@ -110,6 +117,9 @@ class MonitorFilterTest {
         }
     };
 
+    /**
+     * 核对 {@code lastInvocation} 的结果，预期为 {@code invocation}。
+     */
     @Test
     void testFilter() throws Exception {
         MonitorFilter monitorFilter = new MonitorFilter();
@@ -142,6 +152,10 @@ class MonitorFilterTest {
         Assertions.assertEquals(invocation, lastInvocation);
     }
 
+    /**
+     * 本用例执行 {@code monitorFilter.invoke}。
+     * 同时涉及 {@code monitorFilter.setMonitorFactory}。
+     */
     @Test
     void testSkipMonitorIfNotHasKey() {
         MonitorFilter monitorFilter = new MonitorFilter();
@@ -159,6 +173,9 @@ class MonitorFilterTest {
         verify(mockMonitorFactory, never()).getMonitor(any(URL.class));
     }
 
+    /**
+     * 核对 {@code lastInvocation} 的结果，预期为 {@code invocation}。
+     */
     @Test
     void testGenericFilter() throws Exception {
         MonitorFilter monitorFilter = new MonitorFilter();
@@ -195,6 +212,10 @@ class MonitorFilterTest {
         Assertions.assertEquals(invocation, lastInvocation);
     }
 
+    /**
+     * 本用例执行 {@code monitorFilter.invoke}。
+     * 同时涉及 {@code monitorFilter.setMonitorFactory}。
+     */
     @Test
     void testSafeFailForMonitorCollectFail() {
         MonitorFilter monitorFilter = new MonitorFilter();
@@ -210,6 +231,10 @@ class MonitorFilterTest {
         monitorFilter.invoke(serviceInvoker, invocation);
     }
 
+    /**
+     * 本用例执行 {@code monitorFilter.invoke}。
+     * 同时涉及 {@code monitorFilter.setMonitorFactory}。
+     */
     @Test
     void testOnResponseWithoutStartTime() {
         MonitorFilter monitorFilter = new MonitorFilter();
@@ -226,6 +251,10 @@ class MonitorFilterTest {
         monitorFilter.onResponse(result, serviceInvoker, invocation);
     }
 
+    /**
+     * 本用例执行 {@code monitorFilter.onError}。
+     * 同时涉及 {@code monitorFilter.setMonitorFactory}。
+     */
     @Test
     void testOnErrorWithoutStartTime() {
         MonitorFilter monitorFilter = new MonitorFilter();
@@ -240,6 +269,9 @@ class MonitorFilterTest {
         monitorFilter.onError(rpcException, serviceInvoker, invocation);
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         ApplicationModel applicationModel = ApplicationModel.defaultModel();

@@ -30,14 +30,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.CommonScopeModelInitializer} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link CommonScopeModelInitializer}
  */
 class CommonScopeModelInitializerTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = new FrameworkModel();
@@ -45,11 +56,17 @@ class CommonScopeModelInitializerTest {
         moduleModel = applicationModel.newModule();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code moduleModelBeanFactory.getBean(ConfigurationCache.class)} 有值。
+     */
     @Test
     void test() {
         ScopeBeanFactory applicationModelBeanFactory = applicationModel.getBeanFactory();

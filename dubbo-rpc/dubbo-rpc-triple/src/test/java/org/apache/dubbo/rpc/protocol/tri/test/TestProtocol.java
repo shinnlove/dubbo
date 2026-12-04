@@ -26,24 +26,46 @@ import org.apache.dubbo.rpc.protocol.AbstractProtocol;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.DefaultRequestMappingRegistry;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry;
 
+/**
+ * 测试使用的 {@code TestProtocol}，以 {@link org.apache.dubbo.rpc.protocol.AbstractProtocol} 作为协作契约。
+ */
 public class TestProtocol extends AbstractProtocol {
 
     public static final String NAME = "test";
     public static final String HOST = "127.0.0.1";
+
+    /** 保存 {@link #getDefaultPort} 返回的值。 */
     public static final int PORT = 8081;
 
+    /** 测试使用的映射注册中心。 */
     private final RequestMappingRegistry mappingRegistry;
 
+    /**
+     * 使用框架作用域模型 创建 {@code TestProtocol}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public TestProtocol(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         mappingRegistry = frameworkModel.getBeanFactory().getOrRegisterBean(DefaultRequestMappingRegistry.class);
     }
 
+    /**
+     * 读取端口。
+     *
+     * @return 默认端口
+     */
     @Override
     public int getDefaultPort() {
         return PORT;
     }
 
+    /**
+     * 通过 {@code invokers} 追加条目。
+     *
+     * @param invoker 调用器
+     * @return 对应协议端点的导出句柄
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         AbstractExporter<T> exporter = new AbstractExporter<T>(invoker) {

@@ -24,9 +24,19 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 对象序列化中的 {@code PreferSerializationProviderImpl}。
+ * 承接 {@link org.apache.dubbo.common.serialization.PreferSerializationProvider} 的约定。
+ */
 public class PreferSerializationProviderImpl implements PreferSerializationProvider {
+    /** 保存 {@link #getPreferSerialization} 返回的值。 */
     private final String preferSerialization;
 
+    /**
+     * 使用框架作用域模型 创建 {@code PreferSerializationProviderImpl}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public PreferSerializationProviderImpl(FrameworkModel frameworkModel) {
         List<String> defaultSerializations = Arrays.asList("hessian2", "fastjson2");
         this.preferSerialization = defaultSerializations.stream()
@@ -35,6 +45,11 @@ public class PreferSerializationProviderImpl implements PreferSerializationProvi
                 .collect(Collectors.joining(","));
     }
 
+    /**
+     * 返回字段 {@code preferSerialization}。
+     *
+     * @see org.apache.dubbo.common.serialization.PreferSerializationProvider#getPreferSerialization
+     */
     @Override
     public String getPreferSerialization() {
         return preferSerialization;

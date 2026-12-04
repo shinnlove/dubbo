@@ -37,7 +37,11 @@ import java.util.regex.Pattern;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
+/**
+ * Dubbo 公共组件中的 {@code Version}。可从 {@code parseInt} 查看具体处理。
+ */
 public final class Version {
+    /** 记录 Version 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(Version.class);
 
     private static final Pattern PREFIX_DIGITS_PATTERN = Pattern.compile("^([0-9]*).*");
@@ -81,6 +85,9 @@ public final class Version {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Version.class.getClassLoader}。
+     */
     private static void tryLoadVersionFromResource() throws IOException {
         Enumeration<URL> configLoader =
                 Version.class.getClassLoader().getResources(CommonConstants.DUBBO_VERSIONS_KEY + "/dubbo-common");
@@ -102,19 +109,34 @@ public final class Version {
 
     private Version() {}
 
+    /**
+     * 读取默认Dubbo协议版本。
+     *
+     * @return 协议版本
+     */
     public static String getProtocolVersion() {
         return DEFAULT_DUBBO_PROTOCOL_VERSION;
     }
 
+    /**
+     * 读取版本。
+     *
+     * @return 版本
+     */
     public static String getVersion() {
         return VERSION;
     }
 
+    /**
+     * 返回字段 {@code LATEST_COMMIT_ID}。
+     */
     public static String getLastCommitId() {
         return LATEST_COMMIT_ID;
     }
 
     /**
+     * 结果取自 {@code Integer.compare(getIntVersion(version1), getIntVersion(version2))}。
+     *
      * Compare versions
      *
      * @return the value {@code 0} if {@code version1 == version2};
@@ -126,7 +148,13 @@ public final class Version {
     }
 
     /**
+     * {@code StringUtils.isEmpty(version)} 成立时返回 {@code false}。
+     * 其中读取整数版本的步骤交给 {@link #getIntVersion}。
+     *
      * Check the framework release version number to decide if it's 2.7.0 or higher
+     *
+     * @param version 版本
+     * @return 条件是否成立
      */
     public static boolean isRelease270OrHigher(String version) {
         if (StringUtils.isEmpty(version)) {
@@ -137,15 +165,21 @@ public final class Version {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code getIntVersion(version) >= 2060300}。
+     *
      * Check the framework release version number to decide if it's 2.6.3 or higher
      *
      * @param version, the sdk version
+     * @return 条件是否成立
      */
     public static boolean isRelease263OrHigher(String version) {
         return getIntVersion(version) >= 2060300;
     }
 
     /**
+     * 判断支持工具响应调用附加项条件是否成立。
+     * {@code StringUtils.isEmpty(version)} 成立时返回 {@code false}。
+     *
      * Dubbo 2.x protocol version numbers are limited to 2.0.2/2000200 ~ 2.0.99/2009900, other versions are consider as
      * invalid or not from official release.
      *
@@ -164,6 +198,12 @@ public final class Version {
         return false;
     }
 
+    /**
+     * 读取整数版本。其中解析整数的步骤交给 {@link #parseInt}。
+     *
+     * @param version 版本
+     * @return 整数版本
+     */
     public static int getIntVersion(String version) {
         Integer v = VERSION2INT.get(version);
         if (v == null) {
@@ -188,6 +228,11 @@ public final class Version {
         return v;
     }
 
+    /**
+     * 解析整数。内部调用 {@link #getPrefixDigits}。
+     *
+     * @param version 版本
+     */
     private static int parseInt(String version) {
         int v = 0;
         String[] vArr = version.split("\\.");
@@ -202,6 +247,9 @@ public final class Version {
     }
 
     /**
+     * {@code matcher.find()} 成立时返回 {@code matcher.group(1)}。
+     * 相关处理委托给 {@code PREFIX_DIGITS_PATTERN.matcher}。
+     *
      * get prefix digits from given version string
      */
     private static String getPrefixDigits(String v) {
@@ -212,6 +260,12 @@ public final class Version {
         return "";
     }
 
+    /**
+     * 读取版本。内部调用 {@link #getFromFile}。
+     *
+     * @param defaultVersion 默认版本
+     * @return 版本
+     */
     public static String getVersion(Class<?> cls, String defaultVersion) {
         try {
             // find version info from MANIFEST.MF first
@@ -263,7 +317,11 @@ public final class Version {
     }
 
     /**
+     * 相关处理委托给 {@code file.substring}。
+     *
      * get version from file: path/to/group-module-x.y.z.jar, returns x.y.z
+     *
+     * @param file 文件
      */
     private static String getFromFile(String file) {
         // remove suffix ".jar": "path/to/group-module-x.y.z"
@@ -293,6 +351,9 @@ public final class Version {
         return file;
     }
 
+    /**
+     * 内部调用 {@link #checkArtifacts}。
+     */
     private static void checkDuplicate() {
         try {
             checkArtifacts(loadArtifactIds());
@@ -301,6 +362,9 @@ public final class Version {
         }
     }
 
+    /**
+     * 内部调用 {@link #checkArtifact}。
+     */
     private static void checkArtifacts(Set<String> artifactIds) throws IOException {
         if (!artifactIds.isEmpty()) {
             for (String artifactId : artifactIds) {
@@ -309,6 +373,9 @@ public final class Version {
         }
     }
 
+    /**
+     * 其中检查版本的步骤交给 {@link #checkVersion}。
+     */
     private static void checkArtifact(String artifactId) throws IOException {
         Enumeration<URL> artifactEnumeration =
                 Version.class.getClassLoader().getResources(CommonConstants.DUBBO_VERSIONS_KEY + artifactId);
@@ -332,6 +399,13 @@ public final class Version {
         }
     }
 
+    /**
+     * 检查版本。相关处理委托给 {@code url.getPath}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param key 键
+     * @param value 值
+     */
     private static void checkVersion(String artifactId, URL url, String key, String value) {
         if ("revision".equals(key) && !value.equals(VERSION)) {
             String error = "Inconsistent version " + value + " found in " + artifactId + " from " + url.getPath() + ", "
@@ -345,6 +419,9 @@ public final class Version {
         }
     }
 
+    /**
+     * 通过 {@code artifactIds} 追加条目。
+     */
     private static Set<String> loadArtifactIds() throws IOException {
         Enumeration<URL> artifactsEnumeration =
                 Version.class.getClassLoader().getResources(CommonConstants.DUBBO_VERSIONS_KEY + "/.artifacts");

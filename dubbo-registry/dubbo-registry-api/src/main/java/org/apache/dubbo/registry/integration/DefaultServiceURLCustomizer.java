@@ -55,6 +55,10 @@ import static org.apache.dubbo.remoting.Constants.BIND_IP_KEY;
 import static org.apache.dubbo.remoting.Constants.BIND_PORT_KEY;
 import static org.apache.dubbo.rpc.Constants.INTERFACES;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.registry.integration.ServiceURLCustomizer}。
+ * 所在模块负责注册中心与协议的衔接。
+ */
 public class DefaultServiceURLCustomizer implements ServiceURLCustomizer {
 
     private static final String[] excludedParameters = new String[] {
@@ -83,6 +87,13 @@ public class DefaultServiceURLCustomizer implements ServiceURLCustomizer {
 
     private static final String[] excludedPrefixes = new String[] {HIDE_KEY_PREFIX, TRIPLE_PREFIX};
 
+    /**
+     * 内部调用 {@link #getFilteredKeys}。
+     *
+     * @param serviceURL 服务URL
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.registry.integration.ServiceURLCustomizer#customize
+     */
     @Override
     public URL customize(URL serviceURL, ApplicationModel applicationModel) {
         boolean simplified = (boolean) serviceURL.getAttribute(SIMPLIFIED_KEY, false);
@@ -106,11 +117,21 @@ public class DefaultServiceURLCustomizer implements ServiceURLCustomizer {
         return serviceURL.removeParameters(getFilteredKeys(serviceURL)).removeParameters(excludedParameters);
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MAX_PRIORITY;
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameters}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String[] getFilteredKeys(URL url) {
         Map<String, String> params = url.getParameters();
         if (CollectionUtils.isNotEmptyMap(params)) {

@@ -38,6 +38,8 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
 
 /**
+ * 框架公共工具中的 {@code CollectionUtils}。可从 {@code sort} 查看具体处理。
+ *
  * Miscellaneous collection utility methods.
  * Mainly for internal use within the framework.
  *
@@ -68,6 +70,11 @@ public class CollectionUtils {
 
     private CollectionUtils() {}
 
+    /**
+     * 内部调用 {@link #isNotEmpty}。
+     *
+     * @param list 列表
+     */
     public static <T extends Comparable<? super T>> List<T> sort(List<T> list) {
         if (isNotEmpty(list)) {
             Collections.sort(list);
@@ -75,6 +82,11 @@ public class CollectionUtils {
         return list;
     }
 
+    /**
+     * 返回路径中使用 {@code list} 作为结果。
+     *
+     * @param list 列表
+     */
     public static List<String> sortSimpleName(List<String> list) {
         if (list != null && list.size() > 0) {
             Collections.sort(list, SIMPLE_NAME_COMPARATOR);
@@ -83,6 +95,9 @@ public class CollectionUtils {
     }
 
     /**
+     * {@code isEmptyMap(map)} 成立时返回 {@code (Map<V, K>) map}。
+     * 其中判断空值映射表条件是否成立的步骤交给 {@link #isEmptyMap}。
+     *
      * Flip the specified {@link Map}
      *
      * @param map The specified {@link Map},Its value must be unique
@@ -102,6 +117,12 @@ public class CollectionUtils {
         return map.entrySet().stream().collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
     }
 
+    /**
+     * 列表为空时返回 {@code null}。内部调用 {@link #split}。
+     *
+     * @param list 列表
+     * @param separator 分隔符
+     */
     public static Map<String, Map<String, String>> splitAll(Map<String, List<String>> list, String separator) {
         if (list == null) {
             return null;
@@ -113,6 +134,12 @@ public class CollectionUtils {
         return result;
     }
 
+    /**
+     * 映射表为空时返回 {@code null}。内部调用 {@code join}。
+     *
+     * @param map 映射表
+     * @param separator 分隔符
+     */
     public static Map<String, List<String>> joinAll(Map<String, Map<String, String>> map, String separator) {
         if (map == null) {
             return null;
@@ -124,6 +151,12 @@ public class CollectionUtils {
         return result;
     }
 
+    /**
+     * 列表为空时返回 {@code null}。通过 {@code map} 记录键值映射。
+     *
+     * @param list 列表
+     * @param separator 分隔符
+     */
     public static Map<String, String> split(List<String> list, String separator) {
         if (list == null) {
             return null;
@@ -143,6 +176,12 @@ public class CollectionUtils {
         return map;
     }
 
+    /**
+     * 映射表为空时返回 {@code null}。通过 {@code list} 追加条目。
+     *
+     * @param map 映射表
+     * @param separator 分隔符
+     */
     public static List<String> join(Map<String, String> map, String separator) {
         if (map == null) {
             return null;
@@ -163,6 +202,12 @@ public class CollectionUtils {
         return list;
     }
 
+    /**
+     * 相关处理委托给 {@code sb.length}。
+     *
+     * @param list 列表
+     * @param separator 分隔符
+     */
     public static String join(List<String> list, String separator) {
         StringBuilder sb = new StringBuilder();
         for (String ele : list) {
@@ -174,6 +219,12 @@ public class CollectionUtils {
         return sb.toString();
     }
 
+    /**
+     * {@code map1 == null && map2 == null} 成立时返回 {@code true}。
+     * 内部调用 {@link #objectEquals}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean mapEquals(Map<?, ?> map1, Map<?, ?> map2) {
         if (map1 == null && map2 == null) {
             return true;
@@ -195,6 +246,11 @@ public class CollectionUtils {
         return true;
     }
 
+    /**
+     * {@code obj1 == null && obj2 == null} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean objectEquals(Object obj1, Object obj2) {
         if (obj1 == null && obj2 == null) {
             return true;
@@ -205,6 +261,9 @@ public class CollectionUtils {
         return obj1.equals(obj2);
     }
 
+    /**
+     * 转换为字符串映射表。{@code ArrayUtils.isEmpty(pairs)} 成立时返回 {@code parameters}。
+     */
     public static Map<String, String> toStringMap(String... pairs) {
         Map<String, String> parameters = new HashMap<>();
         if (ArrayUtils.isEmpty(pairs)) {
@@ -222,6 +281,9 @@ public class CollectionUtils {
         return parameters;
     }
 
+    /**
+     * 转换为映射表。{@code pairs == null || pairs.length == 0} 成立时返回 {@code ret}。
+     */
     @SuppressWarnings("unchecked")
     public static <K, V> Map<K, V> toMap(Object... pairs) {
         Map<K, V> ret = new HashMap<>();
@@ -239,6 +301,11 @@ public class CollectionUtils {
         return ret;
     }
 
+    /**
+     * 相关处理委托给 {@code field.setAccessible}。
+     *
+     * @param object 对象
+     */
     @SuppressWarnings("unchecked")
     public static <K, V> Map<K, V> objToMap(Object object) throws IllegalAccessException {
         Map<K, V> ret = new HashMap<>();
@@ -256,6 +323,8 @@ public class CollectionUtils {
     }
 
     /**
+     * 判断空值条件是否成立。判定条件为 {@code collection == null || collection.isEmpty()}。
+     *
      * Return {@code true} if the supplied Collection is {@code null} or empty.
      * Otherwise, return {@code false}.
      *
@@ -267,6 +336,8 @@ public class CollectionUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !isEmpty(collection)}。
+     *
      * Return {@code true} if the supplied Collection is {@code not null} or not empty.
      * Otherwise, return {@code false}.
      *
@@ -278,6 +349,8 @@ public class CollectionUtils {
     }
 
     /**
+     * 判断空值映射表条件是否成立。判定条件为 {@code map == null || map.isEmpty()}。
+     *
      * Return {@code true} if the supplied Map is {@code null} or empty.
      * Otherwise, return {@code false}.
      *
@@ -289,6 +362,8 @@ public class CollectionUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !isEmptyMap(map)}。
+     *
      * Return {@code true} if the supplied Map is {@code not null} or not empty.
      * Otherwise, return {@code false}.
      *
@@ -300,6 +375,8 @@ public class CollectionUtils {
     }
 
     /**
+     * {@code size < 1} 成立时返回 {@code emptySet()}。通过 {@code elements} 追加条目。
+     *
      * Convert to multiple values to be {@link LinkedHashSet}
      *
      * @param values one or more values
@@ -326,6 +403,8 @@ public class CollectionUtils {
     }
 
     /**
+     * 返回路径中使用 {@code collection == null ? 0 : collection.size()} 作为结果。
+     *
      * Get the size of the specified {@link Collection}
      *
      * @param collection the specified {@link Collection}
@@ -337,6 +416,8 @@ public class CollectionUtils {
     }
 
     /**
+     * 按本类型的相等规则比较两个对象。{@code one == another} 成立时返回 {@code true}。
+     *
      * Compares the specified collection with another, the main implementation references
      * {@link AbstractSet}
      *
@@ -367,6 +448,9 @@ public class CollectionUtils {
     }
 
     /**
+     * {@code collection == null || size < 1} 成立时返回 {@code 0}。
+     * 通过 {@code collection} 追加条目。
+     *
      * Add the multiple values into {@link Collection the specified collection}
      *
      * @param collection {@link Collection the specified collection}
@@ -394,6 +478,9 @@ public class CollectionUtils {
     }
 
     /**
+     * {@code isEmpty(values)} 成立时返回 {@code null}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Take the first element from the specified collection
      *
      * @param values the collection object
@@ -412,6 +499,12 @@ public class CollectionUtils {
         }
     }
 
+    /**
+     * {@code isEmpty(values)} 成立时返回 {@code null}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
+     * @param values 多个值
+     */
     public static <T> T first(List<T> values) {
         if (isEmpty(values)) {
             return null;
@@ -419,6 +512,11 @@ public class CollectionUtils {
         return values.get(0);
     }
 
+    /**
+     * {@code isEmpty(set)} 成立时返回 {@code set}。其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
+     * @param set 集合
+     */
     public static <T extends Comparable<? super T>> Set<T> toTreeSet(Set<T> set) {
         if (isEmpty(set)) {
             return set;
@@ -429,6 +527,12 @@ public class CollectionUtils {
         return set;
     }
 
+    /**
+     * 集合为空时返回 {@code set}。相关处理委托给 {@code treeSet.addAll}。
+     *
+     * @param set 集合
+     * @param comparator 比较器
+     */
     public static <T> Set<T> toTreeSet(Set<T> set, Comparator<? super T> comparator) {
         if (set == null) {
             return set;
@@ -438,22 +542,48 @@ public class CollectionUtils {
         return treeSet;
     }
 
+    /**
+     * 新建并返回 {@code HashSet}。
+     *
+     * @param expectedSize 期望值大小
+     */
     public static <T> Set<T> newHashSet(int expectedSize) {
         return new HashSet<>(capacity(expectedSize));
     }
 
+    /**
+     * 新建并返回 {@code LinkedHashSet}。
+     *
+     * @param expectedSize 期望值大小
+     */
     public static <T> Set<T> newLinkedHashSet(int expectedSize) {
         return new LinkedHashSet<>(capacity(expectedSize));
     }
 
+    /**
+     * 新建并返回 {@code HashMap}。
+     *
+     * @param expectedSize 期望值大小
+     */
     public static <K, T> Map<K, T> newHashMap(int expectedSize) {
         return new HashMap<>(capacity(expectedSize));
     }
 
+    /**
+     * 新建并返回 {@code LinkedHashMap}。
+     *
+     * @param expectedSize 期望值大小
+     */
     public static <K, T> Map<K, T> newLinkedHashMap(int expectedSize) {
         return new LinkedHashMap<>(capacity(expectedSize));
     }
 
+    /**
+     * {@code JRE.JAVA_8.isCurrentVersion()} 成立时返回 {@code new SafeConcurrentHashMap<>(capacity(expectedSize))}。
+     * 内部调用 {@link #capacity}。
+     *
+     * @param expectedSize 期望值大小
+     */
     public static <K, T> Map<K, T> newConcurrentHashMap(int expectedSize) {
         if (JRE.JAVA_8.isCurrentVersion()) {
             return new SafeConcurrentHashMap<>(capacity(expectedSize));
@@ -461,6 +591,10 @@ public class CollectionUtils {
         return new ConcurrentHashMap<>(capacity(expectedSize));
     }
 
+    /**
+     * {@code JRE.JAVA_8.isCurrentVersion()} 成立时返回 {@code new SafeConcurrentHashMap<>()}。
+     * 相关处理委托给 {@code JRE.JAVA_8.isCurrentVersion}。
+     */
     public static <K, T> Map<K, T> newConcurrentHashMap() {
         if (JRE.JAVA_8.isCurrentVersion()) {
             return new SafeConcurrentHashMap<>();
@@ -468,6 +602,11 @@ public class CollectionUtils {
         return new ConcurrentHashMap<>();
     }
 
+    /**
+     * {@code expectedSize < 1 << (Integer.SIZE - 2)} 成立时返回 {@code (int) (expectedSize / 0.75F + 1.0F)}。
+     *
+     * @param expectedSize 期望值大小
+     */
     public static int capacity(int expectedSize) {
         if (expectedSize < 3) {
             if (expectedSize < 0) {
@@ -481,19 +620,36 @@ public class CollectionUtils {
         return Integer.MAX_VALUE;
     }
 
+    /**
+     * 框架公共工具中的 {@code SafeConcurrentHashMap}。承接 {@code ConcurrentHashMap} 的约定。
+     */
     public static class SafeConcurrentHashMap<K, V> extends ConcurrentHashMap<K, V> {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = 1L;
 
         public SafeConcurrentHashMap() {}
 
+        /**
+         * 将 {@code initialCapacity} 传给父类构造器。
+         *
+         * @param initialCapacity 初始容量
+         */
         public SafeConcurrentHashMap(int initialCapacity) {
             super(initialCapacity);
         }
 
+        /**
+         * 将 {@code m} 传给父类构造器。
+         */
         public SafeConcurrentHashMap(Map<? extends K, ? extends V> m) {
             super(m);
         }
 
+        /**
+         * 值有值时返回 {@code value}。相关处理委托给 {@code mappingFunction.apply}。
+         *
+         * @param key 键
+         */
         @Override
         public V computeIfAbsent(K key, Function<? super K, ? extends V> mappingFunction) {
             V value = get(key);

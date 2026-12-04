@@ -25,8 +25,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code ExtensionLoader_Activate_} 的测试。可从 {@code test_onClass} 查看测试输入和断言。
+ */
 public class ExtensionLoader_Activate_Test {
 
+    /**
+     * 验证 {@code list == null || list.size() == 0} 为真。
+     */
     @Test
     void test_onClass() throws Exception {
         URL url = URL.valueOf("test://localhost/test");

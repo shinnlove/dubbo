@@ -23,15 +23,34 @@ import org.apache.dubbo.remoting.buffer.ChannelBuffer;
 
 import java.io.IOException;
 
+/**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface Codec2 {
 
+    /**
+     * 实现 {@code encode} 时以通道、缓冲区为输入。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param message 消息
+     */
     @Adaptive({Constants.CODEC_KEY})
     void encode(Channel channel, ChannelBuffer buffer, Object message) throws IOException;
 
+    /**
+     * 实现 {@code decode} 时以通道、缓冲区为输入，返回 {@code Object} 类型的结果。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     */
     @Adaptive({Constants.CODEC_KEY})
     Object decode(Channel channel, ChannelBuffer buffer) throws IOException;
 
+    /**
+     * 远程通信使用的枚举。可选值包括 {@code NEED_MORE_INPUT}、{@code SKIP_SOME_INPUT}。
+     */
     enum DecodeResult {
         NEED_MORE_INPUT,
         SKIP_SOME_INPUT

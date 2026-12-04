@@ -28,14 +28,24 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+/**
+ * {@code InterfaceAddressURL} 的测试。可从 {@code testMergeOverriden} 查看测试输入和断言。
+ */
 class InterfaceAddressURLTest {
+    /** 测试使用的原始内容URL。 */
     private static final String rawURL =
             "dubbo://10.20.130.230:20880/context/path?version=1.0.0&group=g1&application=provider&timeout=1000&category=provider&side=provider&sayHello.weight=222";
+
     private static final URL overrideURL = URL.valueOf(
             "override://10.20.130.230:20880/context/path?version=1.0.0&application=morgan&timeout=2000&category=configurators&sayHello.overrideKey=override");
+
+    /** 测试使用的消费者URL。 */
     private static final URL consumerURL = URL.valueOf(
             "consumer://10.20.130.230/context/path?version=2.0.0,1.0.0&group=g2&application=morgan&timeout=3000&side=consumer&sayHello.timeout=5000");
 
+    /**
+     * 核对 {@code withOverriden.getParameter(TIMEOUT_KEY)} 的结果，预期为 {@code "2000"}。
+     */
     @Test
     void testMergeOverriden() {
         URL url = URL.valueOf(rawURL);
@@ -51,6 +61,9 @@ class InterfaceAddressURLTest {
         assertEquals("2000", withOverriden.getParameter(TIMEOUT_KEY));
     }
 
+    /**
+     * 核对 {@code interfaceAddressURL.getGroup()} 的结果，预期为 {@code "g1"}。
+     */
     @Test
     void testGetParameter() {
         URL url = URL.valueOf(rawURL);
@@ -70,6 +83,9 @@ class InterfaceAddressURLTest {
         assertEquals("g1", interfaceAddressURL.getGroup());
     }
 
+    /**
+     * 核对 {@code interfaceAddressURL.getMethodParameter("sayHello", "overrideKey")} 的结果，预期为 {@code "override"}。
+     */
     @Test
     void testGetMethodParameter() {
         URL url = URL.valueOf(rawURL);
@@ -83,6 +99,9 @@ class InterfaceAddressURLTest {
         assertEquals("override", interfaceAddressURL.getMethodParameter("sayHello", "overrideKey"));
     }
 
+    /**
+     * 核对 {@code withOverride2} 的结果，预期为 {@code withOverride}。
+     */
     @Test
     void testURLEquals() {
         URL url1 = URL.valueOf(rawURL);
@@ -106,6 +125,9 @@ class InterfaceAddressURLTest {
         assertEquals(withOverride, withOverride2);
     }
 
+    /**
+     * 验证 {@code withOverride2.toString()} 有值。
+     */
     @Test
     void testToString() {
         URL url1 = URL.valueOf(rawURL);

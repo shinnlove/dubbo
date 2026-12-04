@@ -16,12 +16,17 @@
  */
 package org.apache.dubbo.metadata;
 
+/**
+ * 服务元数据的接口。承接 {@code com.google.protobuf.MessageOrBuilder} 的约定。
+ */
 public interface ServiceInfoV2OrBuilder
         extends
         // @@protoc_insertion_point(interface_extends:org.apache.dubbo.metadata.ServiceInfoV2)
         com.google.protobuf.MessageOrBuilder {
 
     /**
+     * 读取名称。
+     *
      * <pre>
      * The service name.
      * </pre>
@@ -32,6 +37,8 @@ public interface ServiceInfoV2OrBuilder
     String getName();
 
     /**
+     * 读取名称字节数据。
+     *
      * <pre>
      * The service name.
      * </pre>
@@ -42,6 +49,8 @@ public interface ServiceInfoV2OrBuilder
     com.google.protobuf.ByteString getNameBytes();
 
     /**
+     * 读取分组。
+     *
      * <pre>
      * The service group.
      * </pre>
@@ -52,6 +61,8 @@ public interface ServiceInfoV2OrBuilder
     String getGroup();
 
     /**
+     * 读取分组字节数据。
+     *
      * <pre>
      * The service group.
      * </pre>
@@ -62,6 +73,8 @@ public interface ServiceInfoV2OrBuilder
     com.google.protobuf.ByteString getGroupBytes();
 
     /**
+     * 读取版本。
+     *
      * <pre>
      * The service version.
      * </pre>
@@ -72,6 +85,8 @@ public interface ServiceInfoV2OrBuilder
     String getVersion();
 
     /**
+     * 读取版本字节数据。
+     *
      * <pre>
      * The service version.
      * </pre>
@@ -82,6 +97,8 @@ public interface ServiceInfoV2OrBuilder
     com.google.protobuf.ByteString getVersionBytes();
 
     /**
+     * 读取协议。
+     *
      * <pre>
      * The service protocol.
      * </pre>
@@ -92,6 +109,8 @@ public interface ServiceInfoV2OrBuilder
     String getProtocol();
 
     /**
+     * 读取协议字节数据。
+     *
      * <pre>
      * The service protocol.
      * </pre>
@@ -102,6 +121,8 @@ public interface ServiceInfoV2OrBuilder
     com.google.protobuf.ByteString getProtocolBytes();
 
     /**
+     * 读取端口。
+     *
      * <pre>
      * The service port.
      * </pre>
@@ -112,6 +133,8 @@ public interface ServiceInfoV2OrBuilder
     int getPort();
 
     /**
+     * 读取路径。
+     *
      * <pre>
      * The service path.
      * </pre>
@@ -122,6 +145,8 @@ public interface ServiceInfoV2OrBuilder
     String getPath();
 
     /**
+     * 读取路径字节数据。
+     *
      * <pre>
      * The service path.
      * </pre>
@@ -132,35 +157,52 @@ public interface ServiceInfoV2OrBuilder
     com.google.protobuf.ByteString getPathBytes();
 
     /**
+     * 读取参数集合数量。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @return 参数集合数量
      */
     int getParamsCount();
 
     /**
+     * 检查是否包含参数集合。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @param key 键
+     * @return 条件是否成立
      */
     boolean containsParams(String key);
 
     /**
+     * 读取参数集合。
+     *
      * Use {@link #getParamsMap()} instead.
+     *
+     * @return 参数集合
      */
     @Deprecated
     java.util.Map<String, String> getParams();
 
     /**
+     * 读取参数集合映射表。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @return 参数集合映射表
      */
     java.util.Map<String, String> getParamsMap();
 
@@ -172,17 +214,27 @@ public interface ServiceInfoV2OrBuilder
      * <code>map&lt;string, string&gt; params = 7;</code>
      */
     /* nullable */
+    /**
+     * 实现 {@code getParamsOrDefault} 时以键、缺省值为输入，返回 {@code String} 类型的结果。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     */
     String getParamsOrDefault(
             String key,
             /* nullable */
             String defaultValue);
 
     /**
+     * 实现 {@code getParamsOrThrow} 时以键为输入，返回 {@code String} 类型的结果。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @param key 键
      */
     String getParamsOrThrow(String key);
 }

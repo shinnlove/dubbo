@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.AddressMatch} 的测试。
+ * 可从 {@code cirdMatchIpv4AddressWithPort} 查看测试输入和断言。
+ */
 class AddressMatchTest {
 
+    /**
+     * 验证 {@code addressMatch.isMatch("192.168.1.63:80")} 为假。
+     */
     @Test
     void cirdMatchIpv4AddressWithPort() {
         AddressMatch addressMatch = new AddressMatch();
@@ -32,6 +39,9 @@ class AddressMatchTest {
         assertFalse(addressMatch.isMatch("192.168.1.63:80"));
     }
 
+    /**
+     * 验证 {@code addressMatch.isMatch("192.168.1.63")} 为真。
+     */
     @Test
     void cirdMatchIpv4AddressWithoutPort() {
         AddressMatch addressMatch = new AddressMatch();
@@ -40,6 +50,9 @@ class AddressMatchTest {
         assertTrue(addressMatch.isMatch("192.168.1.63"));
     }
 
+    /**
+     * 验证 {@code addressMatch.isMatch("192.168.1.63:90")} 为真。
+     */
     @Test
     void cirdMatchExactAddress() {
         AddressMatch addressMatch = new AddressMatch();
@@ -48,6 +61,9 @@ class AddressMatchTest {
         assertTrue(addressMatch.isMatch("192.168.1.63:90"));
     }
 
+    /**
+     * 验证 {@code addressMatch.isMatch("234e:0:4567::3d:ff")} 为真。
+     */
     @Test
     void cirdMatchIpv6Address() {
         AddressMatch addressMatch = new AddressMatch();

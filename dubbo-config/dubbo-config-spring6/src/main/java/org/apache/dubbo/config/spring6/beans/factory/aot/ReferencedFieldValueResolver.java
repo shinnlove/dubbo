@@ -37,6 +37,9 @@ import org.springframework.util.ReflectionUtils;
 import org.springframework.util.function.ThrowingConsumer;
 
 /**
+ * Spring 容器中的服务配置中的解析器。
+ * 承接 {@link org.apache.dubbo.config.spring6.beans.factory.aot.AutowiredElementResolver} 的约定。
+ *
  * Resolver used to support the autowiring of fields. Typically used in
  * AOT-processed applications as a targeted alternative to the
  * {@link ReferenceAnnotationWithAotBeanPostProcessor
@@ -51,13 +54,21 @@ import org.springframework.util.function.ThrowingConsumer;
  */
 public final class ReferencedFieldValueResolver extends AutowiredElementResolver {
 
+    /** 字段名称。 */
     private final String fieldName;
 
+    /** 必填标志。 */
     private final boolean required;
 
     @Nullable
     private final String shortcut;
 
+    /**
+     * 构造时保存字段名称、必填标志、{@code shortcut}。
+     *
+     * @param fieldName 字段名称
+     * @param required 必填标志
+     */
     private ReferencedFieldValueResolver(String fieldName, boolean required, @Nullable String shortcut) {
 
         Assert.hasText(fieldName, "'fieldName' must not be empty");
@@ -67,6 +78,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 新建并返回 {@code ReferencedFieldValueResolver}。
+     *
      * Create a new {@link ReferencedFieldValueResolver} for the specified field
      * where injection is optional.
      *
@@ -78,6 +91,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 新建并返回 {@code ReferencedFieldValueResolver}。
+     *
      * Create a new {@link ReferencedFieldValueResolver} for the specified field
      * where injection is required.
      *
@@ -89,6 +104,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 新建并返回 {@code ReferencedFieldValueResolver}。
+     *
      * Return a new {@link ReferencedFieldValueResolver} instance that uses a
      * direct bean name injection shortcut.
      *
@@ -101,6 +118,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 相关处理委托给 {@code action.accept}。
+     *
      * Resolve the field for the specified registered bean and provide it to the
      * given action.
      *
@@ -117,6 +136,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 其中解析对象的步骤交给 {@link #resolveObject}。
+     *
      * Resolve the field value for the specified registered bean.
      *
      * @param registeredBean the registered bean
@@ -132,6 +153,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 其中解析对象的步骤交给 {@link #resolveObject}。
+     *
      * Resolve the field value for the specified registered bean.
      *
      * @param registeredBean the registered bean
@@ -144,6 +167,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 解析对象。其中解析值的步骤交给 {@link #resolveValue}。
+     *
      * Resolve the field value for the specified registered bean.
      *
      * @param registeredBean the registered bean
@@ -156,6 +181,8 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
     }
 
     /**
+     * 其中读取字段的步骤交给 {@link #getField}。
+     *
      * Resolve the field value for the specified registered bean and set it
      * using reflection.
      *
@@ -173,6 +200,12 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
         }
     }
 
+    /**
+     * 解析值。相关处理委托给 {@code descriptor.setContainingClass}。
+     *
+     * @param registeredBean 已注册Bean对象
+     * @param field 字段
+     */
     @Nullable
     private Object resolveValue(RegisteredBean registeredBean, Field field) {
         String beanName = registeredBean.getBeanName();
@@ -199,6 +232,12 @@ public final class ReferencedFieldValueResolver extends AutowiredElementResolver
         }
     }
 
+    /**
+     * 读取字段。相关处理委托给 {@code ReflectionUtils.findField}。
+     *
+     * @param registeredBean 已注册Bean对象
+     * @return 字段
+     */
     private Field getField(RegisteredBean registeredBean) {
         Field field = ReflectionUtils.findField(registeredBean.getBeanClass(), this.fieldName);
         Assert.notNull(

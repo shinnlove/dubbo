@@ -29,12 +29,28 @@ import org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 
+/**
+ * all 分派策略的通道处理器，把相应通道事件包装成任务并送入执行器，让后续协议或业务处理可以离开 I/O 线程。
+ */
 public class AllChannelHandler extends WrappedChannelHandler {
 
+    /**
+     * 将 {@code handler, url} 传给父类构造器。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     public AllChannelHandler(ChannelHandler handler, URL url) {
         super(handler, url);
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#connected
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {
         ExecutorService executor = getSharedExecutorService();
@@ -46,6 +62,13 @@ public class AllChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#disconnected
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         ExecutorService executor = getSharedExecutorService();
@@ -57,6 +80,14 @@ public class AllChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         ExecutorService executor = getPreferredExecutorService(message);
@@ -71,6 +102,14 @@ public class AllChannelHandler extends WrappedChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     * @throws RemotingException 远程通道或消息交换失败
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#caught
+     */
     @Override
     public void caught(Channel channel, Throwable exception) throws RemotingException {
         ExecutorService executor = getSharedExecutorService();

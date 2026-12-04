@@ -21,11 +21,20 @@ import org.apache.dubbo.registry.Registry;
 import org.apache.dubbo.registry.support.AbstractRegistryFactory;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code multicast} 登记到 {@link org.apache.dubbo.registry.RegistryFactory}。
+ * 所在模块负责服务注册与发现。
+ *
  * MulticastRegistryLocator
  *
  */
 public class MulticastRegistryFactory extends AbstractRegistryFactory {
 
+    /**
+     * 新建并返回 {@code MulticastRegistry}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#createRegistry
+     */
     @Override
     public Registry createRegistry(URL url) {
         return new MulticastRegistry(url, applicationModel);

@@ -22,11 +22,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.remoting.buffer.ChannelBufferFactory} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link DirectChannelBufferFactory}
  * {@link HeapChannelBufferFactory}
  */
 class ChannelBufferFactoryTest {
 
+    /**
+     * 验证 {@code heapBuffer3.hasArray()} 为真。
+     */
     @Test
     void test() {
         ChannelBufferFactory directChannelBufferFactory = DirectChannelBufferFactory.getInstance();

@@ -18,14 +18,26 @@ package org.apache.dubbo.metadata.tools;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code Ancestor}，以 {@code Serializable} 作为协作契约。
+ */
 public class Ancestor implements Serializable {
 
+    /** 由 {@code setZ} 更新，{@code isZ} 读取。 */
     private boolean z;
 
+    /**
+     * 返回字段 {@code z}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isZ() {
         return z;
     }
 
+    /**
+     * 将 {@code z} 保存到字段 {@code z}。
+     */
     public void setZ(boolean z) {
         this.z = z;
     }

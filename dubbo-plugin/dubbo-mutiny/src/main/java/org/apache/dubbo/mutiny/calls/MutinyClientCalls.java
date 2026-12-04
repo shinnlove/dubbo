@@ -29,6 +29,9 @@ import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.subscription.UniEmitter;
 
 /**
+ * org.apache.dubbo.mutiny.calls中的 {@code MutinyClientCalls}。
+ * 可从 {@code oneToOne} 查看具体处理。
+ *
  * A collection of methods to convert client-side Mutiny calls to stream calls.
  */
 public class MutinyClientCalls {
@@ -36,6 +39,8 @@ public class MutinyClientCalls {
     private MutinyClientCalls() {}
 
     /**
+     * 相关处理委托给 {@code uniRequest.onItem}。
+     *
      * Implements a unary -> unary call as Uni -> Uni
      *
      * @param invoker invoker
@@ -72,6 +77,8 @@ public class MutinyClientCalls {
     }
 
     /**
+     * 相关处理委托给 {@code uniRequest.onItem}。
+     *
      * Implements a unary -> stream call as Uni -> Multi
      *
      * @param invoker invoker
@@ -93,6 +100,8 @@ public class MutinyClientCalls {
     }
 
     /**
+     * 通过 {@code multiRequest} 登记订阅。
+     *
      * Implements a stream -> unary call as Multi -> Uni
      *
      * @param invoker invoker
@@ -117,6 +126,8 @@ public class MutinyClientCalls {
     }
 
     /**
+     * 通过 {@code multiRequest} 登记订阅。
+     *
      * Implements a stream -> stream call as Multi -> Multi
      *
      * @param invoker invoker

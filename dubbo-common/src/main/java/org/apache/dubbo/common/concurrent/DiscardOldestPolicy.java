@@ -19,10 +19,19 @@ package org.apache.dubbo.common.concurrent;
 import java.util.Queue;
 
 /**
+ * Dubbo 公共组件中的 {@code DiscardOldestPolicy}。
+ * 承接 {@link org.apache.dubbo.common.concurrent.Rejector} 的约定。
+ *
  * A handler for rejected element that discards the oldest element.
  */
 public class DiscardOldestPolicy<E> implements Rejector<E> {
 
+    /**
+     * 相关处理委托给 {@code queue.poll}。
+     *
+     * @param queue 队列
+     * @see org.apache.dubbo.common.concurrent.Rejector#reject
+     */
     @Override
     public void reject(final E e, final Queue<E> queue) {
         queue.poll();

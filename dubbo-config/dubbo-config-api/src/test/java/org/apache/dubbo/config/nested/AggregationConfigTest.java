@@ -21,8 +21,16 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.config.nested.AggregationConfig} 的测试。
+ * 可从 {@code testEnabled} 查看测试输入和断言。
+ */
 class AggregationConfigTest {
 
+    /**
+     * 本用例执行 {@code aggregationConfig.getEnabled}。
+     * 同时涉及 {@code aggregationConfig.setEnabled}。
+     */
     @Test
     void testEnabled() {
         AggregationConfig aggregationConfig = new AggregationConfig();
@@ -30,6 +38,10 @@ class AggregationConfigTest {
         assertThat(aggregationConfig.getEnabled(), equalTo(true));
     }
 
+    /**
+     * 本用例执行 {@code aggregationConfig.getBucketNum}。
+     * 同时涉及 {@code aggregationConfig.setBucketNum}。
+     */
     @Test
     void testBucketNum() {
         AggregationConfig aggregationConfig = new AggregationConfig();
@@ -37,6 +49,10 @@ class AggregationConfigTest {
         assertThat(aggregationConfig.getBucketNum(), equalTo(5));
     }
 
+    /**
+     * 本用例执行 {@code aggregationConfig.getTimeWindowSeconds}。
+     * 同时涉及 {@code aggregationConfig.setTimeWindowSeconds}。
+     */
     @Test
     void testTimeWindowSeconds() {
         AggregationConfig aggregationConfig = new AggregationConfig();

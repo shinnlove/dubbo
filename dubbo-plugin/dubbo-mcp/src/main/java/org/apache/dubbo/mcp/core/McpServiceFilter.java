@@ -35,15 +35,28 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
+/**
+ * MCP 服务适配中的过滤器。处理入口为 {@code parsePatterns}。
+ */
 public class McpServiceFilter {
 
+    /** 记录 McpServiceFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(McpServiceFilter.class);
 
+    /** 配置。 */
     private final Configuration configuration;
+
     private final Pattern[] includePatterns;
     private final Pattern[] excludePatterns;
+
+    /** 默认启用标志。保存 {@link #shouldExposeAsMcpTool} 返回的值。 */
     private final boolean defaultEnabled;
 
+    /**
+     * 使用应用作用域模型 创建 {@code McpServiceFilter}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public McpServiceFilter(ApplicationModel applicationModel) {
         this.configuration = ConfigurationUtils.getGlobalConfiguration(applicationModel);
         this.defaultEnabled = configuration.getBoolean(McpConstant.SETTINGS_MCP_DEFAULT_ENABLED, true);
@@ -56,8 +69,14 @@ public class McpServiceFilter {
     }
 
     /**
+     * {@code isMatchedByPatterns(interfaceName, excludePatterns)} 成立时返回 {@code false}。
+     * 内部调用 {@link #isMatchedByPatterns}。
+     *
      * Check if service should be exposed as MCP tool.
      * Priority: URL Parameters > Annotations > Configuration File > Default
+     *
+     * @param providerModel 提供者模型
+     * @return 条件是否成立
      */
     public boolean shouldExposeAsMcpTool(ProviderModel providerModel) {
         String interfaceName = providerModel.getServiceModel().getInterfaceName();
@@ -99,8 +118,15 @@ public class McpServiceFilter {
     }
 
     /**
+     * {@code isMatchedByPatterns(interfaceName, excludePatterns)} 成立时返回 {@code false}。
+     * 内部调用 {@link #isMatchedByPatterns}。
+     *
      * Check if specific method should be exposed as MCP tool.
      * Priority: @McpTool(enabled=false) > URL Parameters > @McpTool(enabled=true) > Configuration > Service-level
+     *
+     * @param providerModel 提供者模型
+     * @param method 方法
+     * @return 条件是否成立
      */
     public boolean shouldExposeMethodAsMcpTool(ProviderModel providerModel, Method method) {
         String interfaceName = providerModel.getServiceModel().getInterfaceName();
@@ -149,7 +175,13 @@ public class McpServiceFilter {
     }
 
     /**
+     * {@code interfaceMcpTool}有值时返回 {@code interfaceMcpTool}。
+     * 相关处理委托给 {@code method.getParameterTypes}。
+     *
      * Get @McpTool annotation from method, checking both interface and implementation class.
+     *
+     * @param providerModel 提供者模型
+     * @param method 方法
      */
     private McpTool getMethodMcpTool(ProviderModel providerModel, Method method) {
         String methodName = method.getName();
@@ -193,6 +225,12 @@ public class McpServiceFilter {
         return null;
     }
 
+    /**
+     * 内部调用 {@link #getMethodMcpTool}。
+     *
+     * @param providerModel 提供者模型
+     * @param method 方法
+     */
     public McpToolConfig getMcpToolConfig(ProviderModel providerModel, Method method) {
         String interfaceName = providerModel.getServiceModel().getInterfaceName();
         McpToolConfig config = new McpToolConfig();
@@ -265,6 +303,11 @@ public class McpServiceFilter {
         return config;
     }
 
+    /**
+     * 其中读取服务URL的步骤交给 {@link #getServiceUrl}。
+     *
+     * @param providerModel 提供者模型
+     */
     public McpToolConfig getMcpToolConfig(ProviderModel providerModel) {
         String interfaceName = providerModel.getServiceModel().getInterfaceName();
         McpToolConfig config = new McpToolConfig();
@@ -320,6 +363,13 @@ public class McpServiceFilter {
         return config;
     }
 
+    /**
+     * 读取服务URL。
+     * {@code serviceUrls != null && !serviceUrls.isEmpty()} 成立时返回 {@code serviceUrls.get(0)}。
+     *
+     * @param providerModel 提供者模型
+     * @return 服务URL
+     */
     private URL getServiceUrl(ProviderModel providerModel) {
         List<URL> serviceUrls = providerModel.getServiceUrls();
         if (serviceUrls != null && !serviceUrls.isEmpty()) {
@@ -328,6 +378,10 @@ public class McpServiceFilter {
         return null;
     }
 
+    /**
+     * {@code StringUtils.isEmpty(patternStr)} 成立时返回 {@code new Pattern[0]}。
+     * 相关处理委托给 {@code patternStr.split}。
+     */
     private Pattern[] parsePatterns(String patternStr) {
         if (StringUtils.isEmpty(patternStr)) {
             return new Pattern[0];
@@ -340,6 +394,12 @@ public class McpServiceFilter {
                 .toArray(Pattern[]::new);
     }
 
+    /**
+     * 相关处理委托给 {@code pattern.matcher}。
+     *
+     * @param text 文本
+     * @return 条件是否成立
+     */
     private boolean isMatchedByPatterns(String text, Pattern[] patterns) {
         for (Pattern pattern : patterns) {
             if (pattern.matcher(text).matches()) {
@@ -349,40 +409,86 @@ public class McpServiceFilter {
         return false;
     }
 
+    /**
+     * 保存MCP 服务适配所需的{@code toolName}、描述、标签集合。
+     */
     public static class McpToolConfig {
+        /** 由 {@link #setToolName} 更新，{@link #getToolName} 读取。 */
         private String toolName;
+
+        /** 描述。由 {@link #setDescription} 更新，{@link #getDescription} 读取。 */
         private String description;
+
+        /** 标签集合。由 {@link #setTags} 更新，{@link #getTags} 读取。 */
         private List<String> tags;
+
+        /** 优先级。由 {@link #setPriority} 更新，{@link #getPriority} 读取。 */
         private int priority = 0;
 
+        /**
+         * 返回字段 {@code toolName}。
+         */
         public String getToolName() {
             return toolName;
         }
 
+        /**
+         * 将 {@code toolName} 保存到字段 {@code toolName}。
+         */
         public void setToolName(String toolName) {
             this.toolName = toolName;
         }
 
+        /**
+         * 读取描述。
+         *
+         * @return 描述
+         */
         public String getDescription() {
             return description;
         }
 
+        /**
+         * 设置描述。
+         *
+         * @param description 描述
+         */
         public void setDescription(String description) {
             this.description = description;
         }
 
+        /**
+         * 读取标签集合。
+         *
+         * @return 标签集合
+         */
         public List<String> getTags() {
             return tags;
         }
 
+        /**
+         * 设置标签集合。
+         *
+         * @param tags 标签集合
+         */
         public void setTags(List<String> tags) {
             this.tags = tags;
         }
 
+        /**
+         * 读取优先级。
+         *
+         * @return 优先级
+         */
         public int getPriority() {
             return priority;
         }
 
+        /**
+         * 设置优先级。
+         *
+         * @param priority 优先级
+         */
         public void setPriority(int priority) {
             this.priority = priority;
         }

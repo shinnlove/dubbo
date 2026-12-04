@@ -21,6 +21,9 @@ import io.netty.handler.codec.http2.Http2Connection;
 import io.netty.handler.codec.http2.Http2LocalFlowController;
 
 /**
+ * Triple 协议调用中的 {@code TripleHttp2LocalFlowController}。
+ * 承接 {@code DefaultHttp2LocalFlowController} 的约定。
+ *
  * Custom HTTP/2 local flow controller for Triple protocol with manual flow control.
  *
  * <p>This flow controller works together with {@code Http2StreamChannelOption.AUTO_STREAM_FLOW_CONTROL = false}
@@ -52,6 +55,8 @@ import io.netty.handler.codec.http2.Http2LocalFlowController;
 public class TripleHttp2LocalFlowController extends DefaultHttp2LocalFlowController {
 
     /**
+     * 将 {@code connection, windowUpdateRatio, true} 传给父类构造器。
+     *
      * Creates a new flow controller with custom windowUpdateRatio.
      *
      * @param connection        the HTTP/2 connection
@@ -64,6 +69,11 @@ public class TripleHttp2LocalFlowController extends DefaultHttp2LocalFlowControl
         super(connection, windowUpdateRatio, true);
     }
 
+    /**
+     * 新建并返回 {@code TripleHttp2LocalFlowController}。
+     *
+     * @param connection 连接
+     */
     public static Http2LocalFlowController newController(Http2Connection connection, float windowUpdateRatio) {
         return new TripleHttp2LocalFlowController(connection, windowUpdateRatio);
     }

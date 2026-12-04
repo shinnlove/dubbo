@@ -26,7 +26,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsDropPolicy} 的测试。
+ * 可从 {@code orderedIndependentSamplingUsesTheFirstMatchingCategory} 查看测试输入和断言。
+ */
 class XdsDropPolicyTest {
+    /**
+     * 验证 {@code XdsDropPolicy.category(assignment, bound -> 99)} 为空。
+     */
     @Test
     void orderedIndependentSamplingUsesTheFirstMatchingCategory() {
         ClusterLoadAssignment assignment = assignment(
@@ -42,6 +49,9 @@ class XdsDropPolicyTest {
         assertNull(XdsDropPolicy.category(assignment, bound -> 99));
     }
 
+    /**
+     * 本用例执行 {@code XdsDropPolicy.category}。
+     */
     @Test
     void unsignedNumeratorsClampAndZeroDoesNotConsumeRandomness() {
         for (FractionalPercent.DenominatorType denominator : new FractionalPercent.DenominatorType[] {
@@ -57,6 +67,9 @@ class XdsDropPolicyTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void malformedPoliciesRejectBeforeAcceptance() {
         assertThrows(
@@ -70,6 +83,9 @@ class XdsDropPolicyTest {
         assertThrows(IllegalArgumentException.class, () -> XdsDropPolicy.validate(assignment(invalid)));
     }
 
+    /**
+     * 相关处理委托给 {@code DropOverload.newBuilder}。
+     */
     private static DropOverload drop(String category, int numerator, FractionalPercent.DenominatorType denominator) {
         return DropOverload.newBuilder()
                 .setCategory(category)
@@ -78,6 +94,9 @@ class XdsDropPolicyTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code policy.addDropOverloads}。
+     */
     private static ClusterLoadAssignment assignment(DropOverload... drops) {
         Policy.Builder policy = Policy.newBuilder();
         for (DropOverload drop : drops) policy.addDropOverloads(drop);

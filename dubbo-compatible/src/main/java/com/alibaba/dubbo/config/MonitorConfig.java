@@ -16,10 +16,18 @@
  */
 package com.alibaba.dubbo.config;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.config.MonitorConfig}。
+ */
 @Deprecated
 public class MonitorConfig extends org.apache.dubbo.config.MonitorConfig {
     public MonitorConfig() {}
 
+    /**
+     * 将 {@code address} 传给父类构造器。
+     *
+     * @param address 地址
+     */
     public MonitorConfig(String address) {
         super(address);
     }

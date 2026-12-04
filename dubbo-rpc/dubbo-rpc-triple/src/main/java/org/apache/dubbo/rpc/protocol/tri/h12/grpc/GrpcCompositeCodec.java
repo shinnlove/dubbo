@@ -44,29 +44,56 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.DUBBO_PACKABLE_METHOD_FACTORY;
 
+/**
+ * Triple 协议调用中的编解码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageCodec} 的约定。
+ */
 public class GrpcCompositeCodec implements HttpMessageCodec {
 
+    /** 字符串常量，取值为 {@code "PACKABLE_METHOD_CACHE"}。 */
     private static final String PACKABLE_METHOD_CACHE = "PACKABLE_METHOD_CACHE";
 
     private final URL url;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /** 媒体类型。 */
     private final String mediaType;
 
+    /** 在 {@link #encode} 中通过 {@code packResponse} 访问的 {@code PackableMethod}。 */
     private PackableMethod packableMethod;
+
+    /** 由 {@link #setDiagnosticSpan} 更新的状态。 */
     private DiagnosticSpan diagnosticSpan;
 
+    /**
+     * 将 {@code span} 保存到字段 {@code diagnosticSpan}。
+     *
+     * @param span 跨度
+     */
     public void setDiagnosticSpan(DiagnosticSpan span) {
         diagnosticSpan = span;
     }
 
+    /**
+     * 构造时保存URL、框架作用域模型、媒体类型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @param mediaType 媒体类型
+     */
     public GrpcCompositeCodec(URL url, FrameworkModel frameworkModel, String mediaType) {
         this.url = url;
         this.frameworkModel = frameworkModel;
         this.mediaType = mediaType;
     }
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param methodDescriptor 方法描述符
+     */
     public void loadPackableMethod(MethodDescriptor methodDescriptor) {
         if (methodDescriptor instanceof PackableMethod) {
             packableMethod = (PackableMethod) methodDescriptor;
@@ -84,6 +111,14 @@ public class GrpcCompositeCodec implements HttpMessageCodec {
                         .create(methodDescriptor, url, mediaType));
     }
 
+    /**
+     * 其中写入长度的步骤交给 {@link #writeLength}。
+     *
+     * @param outputStream 输出流
+     * @param data 数据
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#encode(java.io.OutputStream,Object,java.nio.charset.Charset)
+     */
     @Override
     public void encode(OutputStream outputStream, Object data, Charset charset) throws EncodeException {
         // protobuf
@@ -120,6 +155,14 @@ public class GrpcCompositeCodec implements HttpMessageCodec {
         }
     }
 
+    /**
+     * 内部调用 {@link #diagnostic}。
+     *
+     * @param inputStream 输入流
+     * @param targetType 目标类型
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageDecoder#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object decode(InputStream inputStream, Class<?> targetType, Charset charset) throws DecodeException {
         try {
@@ -145,6 +188,14 @@ public class GrpcCompositeCodec implements HttpMessageCodec {
         }
     }
 
+    /**
+     * {@code message instanceof Object[]} 成立时返回 {@code (Object[]) message}。
+     *
+     * @param inputStream 输入流
+     * @param targetTypes 目标类型集合
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageDecoder#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object[] decode(InputStream inputStream, Class<?>[] targetTypes, Charset charset) throws DecodeException {
         Object message = decode(inputStream, ArrayUtils.isEmpty(targetTypes) ? null : targetTypes[0], charset);
@@ -154,6 +205,12 @@ public class GrpcCompositeCodec implements HttpMessageCodec {
         return new Object[] {message};
     }
 
+    /**
+     * 写入长度。相关处理委托给 {@code outputStream.write}。
+     *
+     * @param outputStream 输出流
+     * @param length 长度
+     */
     private void writeLength(OutputStream outputStream, int length) {
         try {
             outputStream.write(((length >> 24) & 0xFF));
@@ -165,10 +222,19 @@ public class GrpcCompositeCodec implements HttpMessageCodec {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code DiagnosticSpan.observe(diagnosticSpan, phase, outcome, reason, details)}。
+     */
     private void diagnostic(String phase, String outcome, String reason, Map<String, ?> details) {
         DiagnosticSpan.observe(diagnosticSpan, phase, outcome, reason, details);
     }
 
+    /**
+     * 返回路径中使用 {@code MediaType.APPLICATION_GRPC} 作为结果。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return MediaType.APPLICATION_GRPC;

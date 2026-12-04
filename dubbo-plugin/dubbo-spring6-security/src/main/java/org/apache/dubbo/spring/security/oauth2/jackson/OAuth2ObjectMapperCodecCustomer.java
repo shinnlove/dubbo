@@ -25,8 +25,18 @@ import java.util.List;
 import com.fasterxml.jackson.databind.Module;
 import org.springframework.security.jackson2.SecurityJackson2Modules;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code oauth2Customer} 登记到 {@link org.apache.dubbo.spring.security.jackson.ObjectMapperCodecCustomer}。
+ * 所在模块负责Spring Security 集成。
+ */
 public class OAuth2ObjectMapperCodecCustomer implements ObjectMapperCodecCustomer {
 
+    /**
+     * 相关处理委托给 {@code objectMapperCodec.configureMapper}。
+     *
+     * @param objectMapperCodec 对象映射器编解码器
+     * @see org.apache.dubbo.spring.security.jackson.ObjectMapperCodecCustomer#customize
+     */
     @Override
     public void customize(ObjectMapperCodec objectMapperCodec) {
         objectMapperCodec.configureMapper(mapper -> {

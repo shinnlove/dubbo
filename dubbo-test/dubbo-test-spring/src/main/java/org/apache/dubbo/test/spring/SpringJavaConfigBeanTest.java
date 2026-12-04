@@ -49,31 +49,52 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * 测试基础设施中的 {@code SpringJavaConfigBeanTest}。可从 {@code beforeAll} 查看具体处理。
+ */
 public class SpringJavaConfigBeanTest {
 
+    /** 字符串常量，取值为 {@code "myProtocol"}。 */
     private static final String MY_PROTOCOL_ID = "myProtocol";
+
+    /** 字符串常量，取值为 {@code "my-registry"}。 */
     private static final String MY_REGISTRY_ID = "my-registry";
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboBootstrap.reset()}。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboBootstrap.reset()}。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboBootstrap.reset()}。
+     */
     @BeforeEach
     public void beforeEach() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code SysProps.clear()}。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
     }
 
+    /**
+     * 相关处理委托给 {@code SysProps.setProperty}。
+     */
     @Test
     public void testBean() {
 
@@ -138,10 +159,16 @@ public class SpringJavaConfigBeanTest {
         }
     }
 
+    /**
+     * 测试基础设施中的 {@code TestConfiguration}。可从 {@code applicationConfig} 查看具体处理。
+     */
     @EnableDubbo(scanBasePackages = "")
     @Configuration
     static class TestConfiguration {
 
+        /**
+         * 相关处理委托给 {@code applicationConfig.setName}。
+         */
         @Bean(name = "dubbo-demo-application")
         public ApplicationConfig applicationConfig() {
             ApplicationConfig applicationConfig = new ApplicationConfig();
@@ -149,6 +176,9 @@ public class SpringJavaConfigBeanTest {
             return applicationConfig;
         }
 
+        /**
+         * 相关处理委托给 {@code protocolConfig.setName}。
+         */
         @Bean(name = MY_PROTOCOL_ID)
         public ProtocolConfig protocolConfig() {
             ProtocolConfig protocolConfig = new ProtocolConfig();
@@ -157,6 +187,9 @@ public class SpringJavaConfigBeanTest {
             return protocolConfig;
         }
 
+        /**
+         * 相关处理委托给 {@code registryConfig.setAddress}。
+         */
         @Bean(name = MY_REGISTRY_ID)
         public RegistryConfig registryConfig() {
             RegistryConfig registryConfig = new RegistryConfig();
@@ -164,6 +197,9 @@ public class SpringJavaConfigBeanTest {
             return registryConfig;
         }
 
+        /**
+         * 相关处理委托给 {@code consumer.setTimeout}。
+         */
         @Bean
         public ConsumerConfig consumerConfig() {
             ConsumerConfig consumer = new ConsumerConfig();
@@ -175,9 +211,15 @@ public class SpringJavaConfigBeanTest {
         }
     }
 
+    /**
+     * 测试基础设施中的 {@code ConsumerConfiguration}。可从 {@code demoService} 查看具体处理。
+     */
     @Configuration
     static class ConsumerConfiguration {
 
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(scope = Constants.SCOPE_LOCAL, retries = 5)
         public ReferenceBean<DemoService> demoService() {
@@ -185,9 +227,15 @@ public class SpringJavaConfigBeanTest {
         }
     }
 
+    /**
+     * 测试基础设施中的 {@code ProviderConfiguration}。可从 {@code demoServiceImpl} 查看具体处理。
+     */
     @Configuration
     static class ProviderConfiguration {
 
+        /**
+         * 新建并返回 {@code DemoServiceImpl}。
+         */
         @Bean
         @DubboService(group = "demo")
         public DemoService demoServiceImpl() {

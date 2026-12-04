@@ -29,12 +29,29 @@ import org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 
+/**
+ * 网络传输与通道事件中的处理器。
+ * 承接 {@link org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler} 的约定。
+ */
 public class MessageOnlyChannelHandler extends WrappedChannelHandler {
 
+    /**
+     * 将 {@code handler, url} 传给父类构造器。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     public MessageOnlyChannelHandler(ChannelHandler handler, URL url) {
         super(handler, url);
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.transport.dispatcher.WrappedChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         ExecutorService executor = getPreferredExecutorService(message);

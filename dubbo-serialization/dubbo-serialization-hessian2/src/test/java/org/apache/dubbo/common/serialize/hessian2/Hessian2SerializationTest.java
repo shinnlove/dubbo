@@ -48,7 +48,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.DubboProperty.DUBBO_HESSIAN_ALLOW_NON_SERIALIZABLE;
 
+/**
+ * {@link org.apache.dubbo.common.serialize.hessian2.Hessian2Serialization} 的测试。
+ * 可从 {@code readsLocaleAndCalendarWithAnIsolatedClassLoader} 查看测试输入和断言。
+ */
 class Hessian2SerializationTest {
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.getBeanFactory}。
+     */
     @Test
     void readsLocaleAndCalendarWithAnIsolatedClassLoader() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -77,6 +85,9 @@ class Hessian2SerializationTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadString() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -165,6 +176,9 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadEvent() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -240,6 +254,9 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadByte() throws IOException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -315,6 +332,10 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.getExtensionLoader}。
+     */
     @Test
     void testReadObject() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -409,6 +430,9 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testReadObjectNotMatched() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -545,6 +569,9 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code objectInput.readObject()} 的结果，预期为 {@code trustedPojo}。
+     */
     @Test
     void testLimit1() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -568,6 +595,9 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证该场景会抛出 {@code IOException.class} 对应的异常。
+     */
     @Test
     void testLimit2() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -589,6 +619,9 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证该场景会抛出 {@code IOException.class} 对应的异常。
+     */
     @Test
     void testLimit3() throws IOException, ClassNotFoundException {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -607,6 +640,10 @@ class Hessian2SerializationTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.getExtensionLoader}。
+     */
     @Test
     void testLimit4() throws IOException, ClassNotFoundException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -649,6 +686,10 @@ class Hessian2SerializationTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code SystemPropertyConfigUtils.setSystemProperty}。
+     */
     @Test
     void testLimit5() throws IOException, ClassNotFoundException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

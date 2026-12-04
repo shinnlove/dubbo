@@ -28,11 +28,20 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.GeneralTypeConverter} 的测试。
+ * 可从 {@code convert} 查看测试输入和断言。
+ */
 class GeneralTypeConverterTest {
+    /** 记录 GeneralTypeConverterTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(GeneralTypeConverterTest.class);
 
     public List<? extends Number>[] items;
 
+    /**
+     * 本用例执行 {@code GeneralTypeConverterTest.class.getField}。
+     * 同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void convert() throws NoSuchFieldException {
         GeneralTypeConverter smartConverter = new GeneralTypeConverter(FrameworkModel.defaultModel());
@@ -40,12 +49,19 @@ class GeneralTypeConverterTest {
                 "23,56", GeneralTypeConverterTest.class.getField("items").getGenericType());
     }
 
+    /**
+     * 核对 {@code ((List) convert).size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void convert1() {
         Object convert = JsonUtils.toJavaObject("[1,\"aa\"]", List.class);
         Assertions.assertEquals(2, ((List) convert).size());
     }
 
+    /**
+     * 本用例执行 {@code GeneralTypeConverterTest.class.getField}。
+     * 同时涉及 {@code TypeUtils.getActualType}。
+     */
     @Test
     void convert2() throws NoSuchFieldException {
         Class<?> type = TypeUtils.getActualType(

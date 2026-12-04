@@ -29,8 +29,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.telnet.support.TelnetHandlerAdapter} 的测试。
+ * 可从 {@code testTelnet} 查看测试输入和断言。
+ */
 class TelnetHandlerAdapterTest {
 
+    /**
+     * 核对 {@code telnetHandlerAdapter.telnet(channel, message)} 的结果，预期为 {@code expectedResult}。
+     */
     @Test
     void testTelnet() throws RemotingException {
 

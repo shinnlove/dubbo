@@ -37,8 +37,14 @@ import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@code ProtocolConfig} 的测试。可从 {@code testName} 查看测试输入和断言。
+ */
 class ProtocolConfigTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
@@ -47,17 +53,26 @@ class ProtocolConfigTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code protocol.setName}。
+     */
     @Test
     void testName() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -70,6 +85,9 @@ class ProtocolConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code protocol.setHost}。
+     */
     @Test
     void testHost() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -80,6 +98,9 @@ class ProtocolConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testPort() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -91,6 +112,9 @@ class ProtocolConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.setPath}。同时涉及 {@code protocol.setContextpath}。
+     */
     @Test
     void testPath() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -105,6 +129,10 @@ class ProtocolConfigTest {
         assertThat(protocol.getContextpath(), equalTo("path"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getCorethreads}。
+     * 同时涉及 {@code protocol.setCorethreads}。
+     */
     @Test
     void testCorethreads() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -112,6 +140,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getCorethreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getThreads}。同时涉及 {@code protocol.setThreads}。
+     */
     @Test
     void testThreads() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -119,6 +150,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getThreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getIothreads}。同时涉及 {@code protocol.setIothreads}。
+     */
     @Test
     void testIothreads() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -126,6 +160,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getIothreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getQueues}。同时涉及 {@code protocol.setQueues}。
+     */
     @Test
     void testQueues() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -133,6 +170,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getQueues(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getAccepts}。同时涉及 {@code protocol.setAccepts}。
+     */
     @Test
     void testAccepts() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -140,6 +180,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getAccepts(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getCodec}。同时涉及 {@code protocol.setName}。
+     */
     @Test
     void testCodec() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -148,6 +191,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getCodec(), equalTo("mockcodec"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getAccesslog}。同时涉及 {@code protocol.setAccesslog}。
+     */
     @Test
     void testAccesslog() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -155,6 +201,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getAccesslog(), equalTo("access.log"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getTelnet}。同时涉及 {@code protocol.setTelnet}。
+     */
     @Test
     void testTelnet() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -162,6 +211,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getTelnet(), equalTo("mocktelnethandler"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.isRegister}。同时涉及 {@code protocol.setRegister}。
+     */
     @Test
     void testRegister() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -169,6 +221,10 @@ class ProtocolConfigTest {
         assertThat(protocol.isRegister(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getTransporter}。
+     * 同时涉及 {@code protocol.setTransporter}。
+     */
     @Test
     void testTransporter() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -176,6 +232,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getTransporter(), equalTo("mocktransporter"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getExchanger}。同时涉及 {@code protocol.setExchanger}。
+     */
     @Test
     void testExchanger() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -183,6 +242,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getExchanger(), equalTo("mockexchanger"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getDispatcher}。同时涉及 {@code protocol.setDispatcher}。
+     */
     @Test
     void testDispatcher() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -190,6 +252,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getDispatcher(), equalTo("mockdispatcher"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getNetworker}。同时涉及 {@code protocol.setNetworker}。
+     */
     @Test
     void testNetworker() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -197,6 +262,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getNetworker(), equalTo("networker"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getParameters}。同时涉及 {@code protocol.setParameters}。
+     */
     @Test
     void testParameters() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -204,6 +272,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getParameters(), hasEntry("k1", "v1"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.isDefault}。同时涉及 {@code protocol.setDefault}。
+     */
     @Test
     void testDefault() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -211,6 +282,9 @@ class ProtocolConfigTest {
         assertThat(protocol.isDefault(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getKeepAlive}。同时涉及 {@code protocol.setKeepAlive}。
+     */
     @Test
     void testKeepAlive() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -218,6 +292,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getKeepAlive(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getOptimizer}。同时涉及 {@code protocol.setOptimizer}。
+     */
     @Test
     void testOptimizer() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -225,6 +302,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getOptimizer(), equalTo("optimizer"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getExtension}。同时涉及 {@code protocol.setExtension}。
+     */
     @Test
     void testExtension() {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -232,6 +312,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getExtension(), equalTo("extension"));
     }
 
+    /**
+     * 本用例执行 {@code metaData.size}。同时涉及 {@code config.getMetaData}。
+     */
     @Test
     void testMetaData() {
         ProtocolConfig config = new ProtocolConfig();
@@ -239,6 +322,10 @@ class ProtocolConfigTest {
         Assertions.assertEquals(0, metaData.size(), "actual: " + metaData);
     }
 
+    /**
+     * 本用例执行 {@code protocolConfig.getPort}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testOverrideEmptyConfig() {
         int port = NetUtils.getAvailablePort();
@@ -262,6 +349,10 @@ class ProtocolConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocolConfig.getPort}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testOverrideConfigByName() {
         int port = NetUtils.getAvailablePort();
@@ -283,6 +374,10 @@ class ProtocolConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocolConfig.getPort}。
+     * 同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testOverrideConfigById() {
         int port = NetUtils.getAvailablePort();
@@ -306,6 +401,9 @@ class ProtocolConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocol.getPort}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testCreateConfigFromPropsWithId() {
         int port1 = NetUtils.getAvailablePort();
@@ -333,6 +431,9 @@ class ProtocolConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocol.getPort}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testCreateConfigFromPropsWithName() {
         int port1 = NetUtils.getAvailablePort();
@@ -359,6 +460,9 @@ class ProtocolConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code protocol.getId}。同时涉及 {@code NetUtils.getAvailablePort}。
+     */
     @Test
     void testCreateDefaultConfigFromProps() {
         int port = NetUtils.getAvailablePort();
@@ -386,6 +490,9 @@ class ProtocolConfigTest {
         }
     }
 
+    /**
+     * 验证 {@code protocolConfig.getPreferSerialization()} 为空。
+     */
     @Test
     void testPreferSerializationDefault1() {
         ProtocolConfig protocolConfig = new ProtocolConfig();
@@ -402,6 +509,9 @@ class ProtocolConfigTest {
         assertThat(protocolConfig.getPreferSerialization(), equalTo("x-serialization"));
     }
 
+    /**
+     * 验证 {@code protocolConfig.getPreferSerialization()} 为空。
+     */
     @Test
     void testPreferSerializationDefault2() {
         ProtocolConfig protocolConfig = new ProtocolConfig();

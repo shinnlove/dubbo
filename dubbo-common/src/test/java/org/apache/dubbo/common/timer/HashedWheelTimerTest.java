@@ -29,23 +29,54 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@link org.apache.dubbo.common.timer.HashedWheelTimer} 的测试。
+ * 可从 {@code constructorTest} 查看测试输入和断言。
+ */
 class HashedWheelTimerTest {
+    /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
     private CountDownLatch tryStopTaskCountDownLatch = new CountDownLatch(1);
+
+    /** 测试中创建并持有的 {@code CountDownLatch} 实例。 */
     private CountDownLatch errorTaskCountDownLatch = new CountDownLatch(1);
 
+    /**
+     * 测试使用的 {@code EmptyTask}，以 {@link org.apache.dubbo.common.timer.TimerTask} 作为协作契约。
+     */
     private static class EmptyTask implements TimerTask {
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param timeout 超时时间
+         */
         @Override
         public void run(Timeout timeout) {}
     }
 
+    /**
+     * 测试使用的 {@code BlockTask}，以 {@link org.apache.dubbo.common.timer.TimerTask} 作为协作契约。
+     */
     private static class BlockTask implements TimerTask {
+        /**
+         * 将处理委托给下层对象。具体调用 {@code this.wait()}。
+         *
+         * @param timeout 超时时间
+         */
         @Override
         public void run(Timeout timeout) throws InterruptedException {
             this.wait();
         }
     }
 
+    /**
+     * 测试使用的 {@code ErrorTask}，以 {@link org.apache.dubbo.common.timer.TimerTask} 作为协作契约。
+     */
     private class ErrorTask implements TimerTask {
+        /**
+         * 相关处理委托给 {@code errorTaskCountDownLatch.countDown}。
+         *
+         * @param timeout 超时时间
+         */
         @Override
         public void run(Timeout timeout) {
             errorTaskCountDownLatch.countDown();
@@ -53,13 +84,27 @@ class HashedWheelTimerTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code TryStopTask}，以 {@link org.apache.dubbo.common.timer.TimerTask} 作为协作契约。
+     */
     private class TryStopTask implements TimerTask {
+        /** 测试使用的定时器。 */
         private Timer timer;
 
+        /**
+         * 构造时保存定时器。
+         *
+         * @param timer 定时器
+         */
         public TryStopTask(Timer timer) {
             this.timer = timer;
         }
 
+        /**
+         * 相关处理委托给 {@code Assertions.assertThrows}。
+         *
+         * @param timeout 超时时间
+         */
         @Override
         public void run(Timeout timeout) {
             Assertions.assertThrows(RuntimeException.class, () -> timer.stop());
@@ -67,6 +112,9 @@ class HashedWheelTimerTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void constructorTest() {
         // use weak reference to let gc work every time
@@ -115,6 +163,9 @@ class HashedWheelTimerTest {
         System.gc();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void createTaskTest() throws InterruptedException {
         HashedWheelTimer timer = new HashedWheelTimer(
@@ -155,6 +206,9 @@ class HashedWheelTimerTest {
         timer.stop();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void stopTaskTest() throws InterruptedException {
         Timer timer = new HashedWheelTimer(new NamedThreadFactory("dubbo-future-timeout", true));

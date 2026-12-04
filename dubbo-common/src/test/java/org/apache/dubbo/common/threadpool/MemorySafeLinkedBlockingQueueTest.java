@@ -33,10 +33,18 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.MemorySafeLinkedBlockingQueue} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MemorySafeLinkedBlockingQueueTest {
 
+    /** 记录 MemorySafeLinkedBlockingQueueTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MemorySafeLinkedBlockingQueueTest.class);
 
+    /**
+     * 本用例执行 {@code queue.setMaxFreeMemory}。同时涉及 {@code ByteBuddyAgent.install}。
+     */
     @Test
     void test() {
         ByteBuddyAgent.install();
@@ -52,6 +60,9 @@ class MemorySafeLinkedBlockingQueueTest {
         assertThat(queue.offer(() -> {}), is(true));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RejectException.class} 对应的异常。
+     */
     @Test
     void testCustomReject() {
         MemorySafeLinkedBlockingQueue<Runnable> queue = new MemorySafeLinkedBlockingQueue<>(Long.MAX_VALUE);
@@ -59,6 +70,9 @@ class MemorySafeLinkedBlockingQueueTest {
         assertThrows(RejectException.class, () -> queue.offer(() -> {}));
     }
 
+    /**
+     * 验证 {@code spent1 - spent2 <= 1} 为真。
+     */
     @Test
     @Disabled("This test is not stable, it may fail due to performance (C1, C2)")
     void testEfficiency() throws InterruptedException {
@@ -81,6 +95,11 @@ class MemorySafeLinkedBlockingQueueTest {
         Assertions.assertTrue(spent1 - spent2 <= 1);
     }
 
+    /**
+     * 内部调用 {@link #newMemorySafeLinkedBlockingQueue}。
+     *
+     * @param length 长度
+     */
     private static long spend(LinkedBlockingQueue<Integer> lbq, int length, int times) throws InterruptedException {
         // new Queue
         if (lbq instanceof MemorySafeLinkedBlockingQueue) {
@@ -107,6 +126,9 @@ class MemorySafeLinkedBlockingQueueTest {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code queue.setMaxFreeMemory}。
+     */
     private static MemorySafeLinkedBlockingQueue<Integer> newMemorySafeLinkedBlockingQueue() {
         ByteBuddyAgent.install();
         final Instrumentation instrumentation = ByteBuddyAgent.getInstrumentation();

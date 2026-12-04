@@ -21,14 +21,32 @@ import org.apache.dubbo.rpc.model.DubboStub;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 测试使用的 {@code WireEcho}，以 {@link org.apache.dubbo.rpc.model.DubboStub} 作为协作契约。
+ */
 public interface WireEcho extends DubboStub {
 
     String JAVA_SERVICE_NAME = "org.apache.dubbo.xds.fixture.WireEcho";
     String SERVICE_NAME = "xds.testing.WireEcho";
 
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code WireMessage} 类型的结果。
+     *
+     * @param request 请求
+     */
     WireMessage sayHello(WireMessage request);
 
+    /**
+     * 测试服务的 {@code sayHelloAsync} 契约。
+     * 调用方接收 {@code CompletableFuture<WireMessage>} 类型的结果。
+     *
+     * @param request 请求
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<WireMessage> sayHelloAsync(WireMessage request);
 
+    /**
+     * 测试服务的 {@code collect} 契约。调用方接收 {@code StreamObserver<WireMessage>} 类型的结果。
+     */
     StreamObserver<WireMessage> collect(StreamObserver<WireMessage> responseObserver);
 }

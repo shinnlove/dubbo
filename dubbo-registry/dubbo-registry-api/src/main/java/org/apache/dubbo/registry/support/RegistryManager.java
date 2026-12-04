@@ -40,30 +40,46 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERR
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAILED_FETCH_INSTANCE;
 
 /**
+ * 服务注册与发现中的管理器。内部持有 {@code applicationModel}。
+ *
  * Application Level, used to collect Registries
  */
 public class RegistryManager {
+    /** 记录 RegistryManager 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(RegistryManager.class);
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
     /**
+     * {@code registries}的索引，映射类型为 {@code Map<String, Registry>}。
+     *
      * Registry Collection Map<RegistryAddress, Registry>
      */
     private final Map<String, Registry> registries = new ConcurrentHashMap<>();
 
     /**
+     * 锁。保存 {@link #getRegistryLock} 返回的值。
+     *
      * The lock for the acquisition process of the registry
      */
     protected final ReentrantLock lock = new ReentrantLock();
 
+    /** 销毁标志。 */
     private final AtomicBoolean destroyed = new AtomicBoolean(false);
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public RegistryManager(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
     /**
+     * 结果取自 {@code Collections.unmodifiableCollection(new LinkedList<>(registries.values()))}。
+     *
      * Get all registries
      *
      * @return all registries
@@ -72,14 +88,29 @@ public class RegistryManager {
         return Collections.unmodifiableCollection(new LinkedList<>(registries.values()));
     }
 
+    /**
+     * 读取注册中心。结果取自 {@code registries.get(key)}。
+     *
+     * @param key 键
+     * @return 注册中心
+     */
     public Registry getRegistry(String key) {
         return registries.get(key);
     }
 
+    /**
+     * 写入注册中心。具体调用 {@code registries.put(key, registry)}。
+     *
+     * @param key 键
+     * @param registry 注册中心
+     */
     public void putRegistry(String key, Registry registry) {
         registries.put(key, registry);
     }
 
+    /**
+     * 内部调用 {@link #getRegistries}。
+     */
     public List<ServiceDiscovery> getServiceDiscoveries() {
         return getRegistries().stream()
                 .filter(registry -> registry instanceof ServiceDiscoveryRegistry)
@@ -89,6 +120,9 @@ public class RegistryManager {
     }
 
     /**
+     * {@code !destroyed.compareAndSet(false, true)} 成立时直接结束处理。
+     * 内部调用 {@link #getRegistries}。
+     *
      * Close all created registries
      */
     public void destroyAll() {
@@ -117,6 +151,8 @@ public class RegistryManager {
     }
 
     /**
+     * 相关处理委托给 {@code destroyed.set}。
+     *
      * Reset state of AbstractRegistryFactory
      */
     public void reset() {
@@ -139,10 +175,18 @@ public class RegistryManager {
         return null;
     }
 
+    /**
+     * 读取锁。
+     *
+     * @return 注册中心锁
+     */
     protected Lock getRegistryLock() {
         return lock;
     }
 
+    /**
+     * 移除销毁标志注册中心。相关处理委托给 {@code lock.lock}。
+     */
     public void removeDestroyedRegistry(Registry toRm) {
         lock.lock();
         try {
@@ -153,10 +197,20 @@ public class RegistryManager {
     }
 
     // for unit test
+    /**
+     * 将处理委托给下层对象。具体调用 {@code registries.clear()}。
+     */
     public void clearRegistryNotDestroy() {
         registries.clear();
     }
 
+    /**
+     * 读取实例。
+     * 结果取自 {@code applicationModel.getBeanFactory().getBean(RegistryManager.class)}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 实例
+     */
     public static RegistryManager getInstance(ApplicationModel applicationModel) {
         return applicationModel.getBeanFactory().getBean(RegistryManager.class);
     }

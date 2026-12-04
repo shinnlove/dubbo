@@ -23,9 +23,17 @@ import java.util.concurrent.CountDownLatch;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/**
+ * 示例服务中的 {@code ProviderApplication}。可从 {@code main} 查看具体处理。
+ */
 @SpringBootApplication
 @EnableDubbo(scanBasePackages = {"org.apache.dubbo.springboot.demo.provider"})
 public class ProviderApplication {
+    /**
+     * 相关处理委托给 {@code SpringApplication.run}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         SpringApplication.run(ProviderApplication.class, args);
         new CountDownLatch(1).await();

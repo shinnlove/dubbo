@@ -26,10 +26,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.service.TriBuiltinService} 的测试。
+ * 可从 {@code testDefaultNotEnable} 查看测试输入和断言。
+ *
  * {@link TriBuiltinService}
  */
 class TriBuiltinServiceTest {
 
+    /**
+     * 验证 {@code triBuiltinService.getHealthStatusManager()} 为空。
+     */
     @Test
     void testDefaultNotEnable() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -38,6 +44,9 @@ class TriBuiltinServiceTest {
         Assertions.assertNull(triBuiltinService.getHealthStatusManager());
     }
 
+    /**
+     * 验证 {@code StubSuppliers.getServiceDescriptor(serviceName)} 有值。
+     */
     @Test
     void testForceEnable() {
         FrameworkModel frameworkModel = new FrameworkModel();

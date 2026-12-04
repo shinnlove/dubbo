@@ -25,17 +25,24 @@ import io.micrometer.core.instrument.Metrics;
 import io.micrometer.core.instrument.composite.CompositeMeterRegistry;
 
 /**
+ * 运行指标采集中的注册中心。
+ *
  * Get the micrometer meter registry, can choose spring, micrometer, dubbo
  */
 public class MetricsGlobalRegistry {
 
+    /** 保存 {@code getCompositeRegistry} 返回的值。 */
     private static CompositeMeterRegistry compositeRegistry = new CompositeMeterRegistry();
 
     /**
+     * 相关处理委托给 {@code applicationModel.getApplicationConfigManager}。
+     *
      * Use CompositeMeterRegistry according to the following priority
      * 1. If useGlobalRegistry is configured, use the micrometer global CompositeMeterRegistry
      * 2. If there is a spring actuator, use spring's CompositeMeterRegistry
      * 3. Dubbo's own CompositeMeterRegistry is used by default
+     *
+     * @param applicationModel 应用作用域模型
      */
     public static CompositeMeterRegistry getCompositeRegistry(ApplicationModel applicationModel) {
         Optional<MetricsConfig> configOptional =
@@ -49,6 +56,9 @@ public class MetricsGlobalRegistry {
         }
     }
 
+    /**
+     * 结果取自 {@code getCompositeRegistry(ApplicationModel.defaultModel())}。
+     */
     public static CompositeMeterRegistry getCompositeRegistry() {
         return getCompositeRegistry(ApplicationModel.defaultModel());
     }

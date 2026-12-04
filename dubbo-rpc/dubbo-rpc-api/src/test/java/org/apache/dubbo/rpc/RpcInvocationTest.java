@@ -23,8 +23,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@code RpcInvocation} 的测试。可从 {@code testAttachment} 查看测试输入和断言。
+ */
 class RpcInvocationTest {
 
+    /**
+     * 核对 {@code invocation.getObjectAttachments()} 的结果，预期为 {@code map}。
+     */
     @Test
     void testAttachment() {
         RpcInvocation invocation = new RpcInvocation();
@@ -46,6 +52,9 @@ class RpcInvocationTest {
         Assertions.assertEquals(map, invocation.getObjectAttachments());
     }
 
+    /**
+     * 核对 {@code rpcInvocation.getInvokedInvokers()} 的结果，预期为 {@code Arrays.asList(invoker1, invoker2, invoker3, invoker3)}。
+     */
     @Test
     void testInvokers() {
         RpcInvocation rpcInvocation = new RpcInvocation();

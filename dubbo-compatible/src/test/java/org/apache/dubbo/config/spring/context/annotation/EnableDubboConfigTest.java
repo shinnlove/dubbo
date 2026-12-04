@@ -39,23 +39,34 @@ import static org.apache.dubbo.config.spring.util.BeanRegistrar.hasAlias;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
+ * {@link org.apache.dubbo.config.spring.context.annotation.EnableDubboConfig} 的测试。
+ *
  * {@link EnableDubboConfig} Test
  *
  * @since 2.5.8
  */
 class EnableDubboConfigTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
     }
 
     // @Test
+    /**
+     * 通过 {@code context} 登记目标。
+     */
     public void testSingle() {
 
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
@@ -97,6 +108,9 @@ class EnableDubboConfigTest {
     }
 
     // @Test
+    /**
+     * 通过 {@code context} 登记目标。
+     */
     public void testMultiple() {
 
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
@@ -122,10 +136,16 @@ class EnableDubboConfigTest {
 
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code TestMultipleConfig}。
+     */
     @EnableDubboConfig
     @PropertySource("META-INF/config.properties")
     private static class TestMultipleConfig {}
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code TestConfig}。
+     */
     @EnableDubboConfig(multiple = false)
     @PropertySource("META-INF/config.properties")
     private static class TestConfig {}

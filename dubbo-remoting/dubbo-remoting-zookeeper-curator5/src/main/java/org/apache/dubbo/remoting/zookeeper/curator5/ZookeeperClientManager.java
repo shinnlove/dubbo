@@ -34,11 +34,19 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_DESTROY_ZOOKEEPER;
 
+/**
+ * ZooKeeper 客户端适配中的管理器。处理入口为 {@code writeToClientMap}。
+ */
 public class ZookeeperClientManager {
 
+    /** 记录 ZookeeperClientManager 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ZookeeperClientManager.class);
+
+    /** ZooKeeper客户端映射表的索引，映射类型为 {@code Map<String, ZookeeperClient>}。 */
     private final Map<String, ZookeeperClient> zookeeperClientMap = new ConcurrentHashMap<>();
+
+    /** 管理器映射表的索引，映射类型为 {@code Map<ApplicationModel, ZookeeperClientManager>}。 */
     private static final Map<ApplicationModel, ZookeeperClientManager> managerMap = new ConcurrentHashMap<>();
 
     /**
@@ -47,6 +55,12 @@ public class ZookeeperClientManager {
      */
     public ZookeeperClientManager() {}
 
+    /**
+     * 读取实例。相关处理委托给 {@code applicationModel.addDestroyListener}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 实例
+     */
     public static ZookeeperClientManager getInstance(ApplicationModel applicationModel) {
         if (!managerMap.containsKey(applicationModel) || managerMap.get(applicationModel) == null) {
             ZookeeperClientManager clientManager = new ZookeeperClientManager();
@@ -68,6 +82,11 @@ public class ZookeeperClientManager {
         return managerMap.get(applicationModel);
     }
 
+    /**
+     * 内部调用 {@link #getURLBackupAddress}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ZookeeperClient connect(URL url) {
         ZookeeperClient zookeeperClient;
         // address format: {[username:password@]address}
@@ -93,6 +112,11 @@ public class ZookeeperClientManager {
         return zookeeperClient;
     }
 
+    /**
+     * 内部调用 {@link #writeToClientMap}。
+     *
+     * @param addressList 地址列表
+     */
     public ZookeeperClient fetchAndUpdateZookeeperClientCache(List<String> addressList) {
         ZookeeperClient zookeeperClient = null;
         for (String address : addressList) {
@@ -108,6 +132,8 @@ public class ZookeeperClientManager {
     }
 
     /**
+     * 通过 {@code addressList} 追加条目。
+     *
      * get all zookeeper urls (such as zookeeper://127.0.0.1:2181?backup=127.0.0.1:8989,127.0.0.1:9999)
      *
      * @param url such as zookeeper://127.0.0.1:2181?backup=127.0.0.1:8989,127.0.0.1:9999
@@ -142,6 +168,8 @@ public class ZookeeperClientManager {
     }
 
     /**
+     * 通过 {@code zookeeperClientMap} 记录键值映射。
+     *
      * write address-ZookeeperClient relationship to Map
      *
      * @param addressList
@@ -154,6 +182,8 @@ public class ZookeeperClientManager {
     }
 
     /**
+     * 转换为客户端URL。通过 {@code parameterMap} 记录键值映射。
+     *
      * redefine the url for zookeeper. just keep protocol, username, password, host, port, and individual parameter.
      *
      * @param url
@@ -180,6 +210,8 @@ public class ZookeeperClientManager {
     }
 
     /**
+     * 读取ZooKeeper客户端映射表。
+     *
      * for unit test
      *
      * @return
@@ -188,6 +220,9 @@ public class ZookeeperClientManager {
         return zookeeperClientMap;
     }
 
+    /**
+     * 执行期间关闭 {@code client}。
+     */
     public void destroy() {
         // only destroy zk clients here
         for (ZookeeperClient client : zookeeperClientMap.values()) {

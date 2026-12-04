@@ -23,10 +23,18 @@ import org.apache.dubbo.metadata.MetadataService;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 测试使用的 {@code MockServiceListener}，以 {@link org.apache.dubbo.config.ServiceListener} 作为协作契约。
+ */
 public class MockServiceListener implements ServiceListener {
 
+    /** 保存 {@link #getExportedServices} 返回的值。 */
     private Map<String, ServiceConfig> exportedServices = new ConcurrentHashMap<>();
 
+    /**
+     * {@code sc.getInterfaceClass() == MetadataService.class} 成立时直接结束处理。
+     * 通过 {@code exportedServices} 记录键值映射。
+     */
     @Override
     public void exported(ServiceConfig sc) {
         // Ignore MetadataService
@@ -36,13 +44,24 @@ public class MockServiceListener implements ServiceListener {
         exportedServices.put(sc.getUniqueServiceName(), sc);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void unexported(ServiceConfig sc) {}
 
+    /**
+     * 读取导出标志服务集合。
+     *
+     * @return 导出标志服务集合
+     */
     public Map<String, ServiceConfig> getExportedServices() {
         return exportedServices;
     }
 
+    /**
+     * 清除导出标志服务集合。具体调用 {@code exportedServices.clear()}。
+     */
     public void clearExportedServices() {
         exportedServices.clear();
     }

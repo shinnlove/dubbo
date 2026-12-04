@@ -20,10 +20,23 @@ import org.apache.dubbo.rpc.Exporter;
 import org.apache.dubbo.rpc.ExporterListener;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 测试使用的 {@code MockExporterListener}，以 {@link org.apache.dubbo.rpc.ExporterListener} 作为协作契约。
+ */
 public class MockExporterListener implements ExporterListener {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param exporter 导出句柄
+     */
     @Override
     public void exported(Exporter<?> exporter) throws RpcException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param exporter 导出句柄
+     */
     @Override
     public void unexported(Exporter<?> exporter) {}
 }

@@ -21,8 +21,16 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.compressor.DeCompressor} 的测试。
+ * 可从 {@code getCompressor} 查看测试输入和断言。
+ */
 class DeCompressorTest {
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code DeCompressor.getCompressor}。
+     */
     @Test
     void getCompressor() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -36,6 +44,9 @@ class DeCompressorTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void getCompressorReturnsNullForUnsupportedEncoding() {
         // the caller answers null with UNIMPLEMENTED, as gRPC requires for an unsupported grpc-encoding

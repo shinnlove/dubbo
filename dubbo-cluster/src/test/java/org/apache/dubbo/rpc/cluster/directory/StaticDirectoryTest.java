@@ -36,13 +36,26 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.directory.StaticDirectory} 的测试。
+ * 可从 {@code testStaticDirectory} 查看测试输入和断言。
+ */
 class StaticDirectoryTest {
     private URL SCRIPT_URL = URL.valueOf("condition://0.0.0.0/com.foo.BarService");
 
+    /**
+     * 读取路由URL。结果取自 {@code SCRIPT_URL.addParameterAndEncoded(RULE_KEY, rule)}。
+     *
+     * @param rule 规则
+     * @return 路由URL
+     */
     private URL getRouteUrl(String rule) {
         return SCRIPT_URL.addParameterAndEncoded(RULE_KEY, rule);
     }
 
+    /**
+     * 核对 {@code staticDirectory.getValidInvokers().size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testStaticDirectory() {
         StateRouter router = new ConditionStateRouterFactory()

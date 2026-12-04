@@ -23,16 +23,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.context.event.AwaitingNonWebApplicationListener} 的测试。
+ *
  * {@link AwaitingNonWebApplicationListener} Test
  */
 @Disabled
 class AwaitingNonWebApplicationListenerTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void before() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void after() {
         DubboBootstrap.reset();

@@ -21,8 +21,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.ArrayUtils} 的测试。
+ * 可从 {@code isEmpty} 查看测试输入和断言。
+ */
 class ArrayUtilsTest {
 
+    /**
+     * 验证 {@code ArrayUtils.isEmpty(new Object[0])} 为真。
+     */
     @Test
     void isEmpty() {
         assertTrue(ArrayUtils.isEmpty(null));
@@ -30,6 +37,9 @@ class ArrayUtilsTest {
         assertFalse(ArrayUtils.isEmpty(new Object[] {"abc"}));
     }
 
+    /**
+     * 验证 {@code ArrayUtils.isNotEmpty(new Object[0])} 为假。
+     */
     @Test
     void isNotEmpty() {
         assertFalse(ArrayUtils.isNotEmpty(null));

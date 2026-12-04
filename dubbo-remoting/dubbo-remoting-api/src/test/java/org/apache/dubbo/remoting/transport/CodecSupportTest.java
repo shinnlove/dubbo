@@ -27,8 +27,15 @@ import java.io.InputStream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.CodecSupport} 的测试。
+ * 可从 {@code testHeartbeat} 查看测试输入和断言。
+ */
 class CodecSupportTest {
 
+    /**
+     * 验证 {@code CodecSupport.isHeartBeat(payload, proto)} 为真。
+     */
     @Test
     void testHeartbeat() throws Exception {
         Byte proto = CodecSupport.getIDByName(DefaultSerializationSelector.getDefaultRemotingSerialization());

@@ -24,25 +24,41 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 保存预编译元数据所需的{@code jdkProxyDescribers}。
+ */
 public class ProxyConfigMetadataRepository {
 
+    /** 保存 {@link #getProxyDescribers} 返回的值。 */
     private final Set<JdkProxyDescriber> jdkProxyDescribers;
 
+    /**
+     * 初始化 {@code ProxyConfigMetadataRepository}。
+     */
     public ProxyConfigMetadataRepository() {
         this.jdkProxyDescribers = new LinkedHashSet<>();
     }
 
+    /**
+     * 通过 {@code this.jdkProxyDescribers} 追加条目。
+     */
     public ProxyConfigMetadataRepository registerProxyDescriber(JdkProxyDescriber describer) {
         this.jdkProxyDescribers.add(describer);
         return this;
     }
 
+    /**
+     * 相关处理委托给 {@code this.jdkProxyDescribers.addAll}。
+     */
     public ProxyConfigMetadataRepository registerProxyDescribers(List<JdkProxyDescriber> describers) {
         this.jdkProxyDescribers.addAll(
                 describers.stream().filter(Objects::nonNull).collect(Collectors.toList()));
         return this;
     }
 
+    /**
+     * 返回字段 {@code jdkProxyDescribers}。
+     */
     public Set<JdkProxyDescriber> getProxyDescribers() {
         return jdkProxyDescribers;
     }

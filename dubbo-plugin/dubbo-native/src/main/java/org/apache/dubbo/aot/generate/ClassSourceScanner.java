@@ -41,6 +41,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+ * 预编译元数据中的 {@code ClassSourceScanner}。
+ * 承接 {@link org.apache.dubbo.aot.generate.JarScanner} 的约定。
+ * 主要处理入口为 {@code loadResource}。
+ *
  * A scanner for processing and filtering specific types of classes
  */
 public class ClassSourceScanner extends JarScanner {
@@ -48,6 +52,8 @@ public class ClassSourceScanner extends JarScanner {
     public static final ClassSourceScanner INSTANCE = new ClassSourceScanner();
 
     /**
+     * 相关处理委托给 {@code allClasses.values}。
+     *
      *  Filter out the spi classes with adaptive annotations
      *  from all the class collections that can be loaded.
      * @return All spi classes with adaptive annotations
@@ -75,6 +81,8 @@ public class ClassSourceScanner extends JarScanner {
     }
 
     /**
+     * 内部调用 {@link #spiClassesWithAdaptive}。
+     *
      * The required adaptive class.
      * For example: LoadBalance$Adaptive.class
      * @return adaptive class
@@ -87,6 +95,8 @@ public class ClassSourceScanner extends JarScanner {
     }
 
     /**
+     * 相关处理委托给 {@code Collectors.toList}。
+     *
      * The required configuration class, which is a subclass of AbstractConfig,
      * but which excludes abstract classes.
      * @return configuration class
@@ -97,6 +107,11 @@ public class ClassSourceScanner extends JarScanner {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 相关处理委托给 {@code spiResource.forEach}。
+     *
+     * @param spiResource SPI资源
+     */
     public Map<String, Class<?>> distinctSpiExtensionClasses(Set<String> spiResource) {
 
         Map<String, Class<?>> extensionClasses = new HashMap<>();
@@ -118,6 +133,8 @@ public class ClassSourceScanner extends JarScanner {
     }
 
     /**
+     * 相关处理委托给 {@code classes.addAll}。
+     *
      * Beans that need to be injected in advance in different ScopeModels.
      * For example, the RouterSnapshotSwitcher that needs to be injected when ClusterScopeModelInitializer executes initializeFrameworkModel
      * @return Beans that need to be injected in advance
@@ -137,6 +154,11 @@ public class ClassSourceScanner extends JarScanner {
         return classes.stream().distinct().collect(Collectors.toList());
     }
 
+    /**
+     * 加载资源。其中读取资源内容的步骤交给 {@link #getResourceContent}。
+     *
+     * @param resourceUrl 资源URL
+     */
     private Map<String, Class<?>> loadResource(URL resourceUrl) {
         Map<String, Class<?>> extensionClasses = new HashMap<>();
         try {
@@ -162,6 +184,12 @@ public class ClassSourceScanner extends JarScanner {
         return extensionClasses;
     }
 
+    /**
+     * 读取资源内容。通过 {@code newContentList} 追加条目。
+     *
+     * @param resourceUrl 资源URL
+     * @return 资源内容
+     */
     private List<String> getResourceContent(URL resourceUrl) throws IOException {
         List<String> newContentList = new ArrayList<>();
 

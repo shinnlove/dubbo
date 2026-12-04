@@ -28,11 +28,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.InmemoryConfiguration} 的测试。
+ * 可从 {@code testGetMemProperty} 查看测试输入和断言。
+ *
  * Unit test of class InmemoryConfiguration, and interface Configuration.
  */
 class InmemoryConfigurationTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private InmemoryConfiguration memConfig;
+
     private static final String MOCK_KEY = "mockKey";
     private static final String MOCK_VALUE = "mockValue";
     private static final String MOCK_ONE_KEY = "one";
@@ -40,6 +45,8 @@ class InmemoryConfigurationTest {
     private static final String MOCK_THREE_KEY = "three";
 
     /**
+     * 将 {@code new InmemoryConfiguration()} 保存到字段 {@code memConfig}。
+     *
      * Init.
      */
     @BeforeEach
@@ -48,6 +55,8 @@ class InmemoryConfigurationTest {
     }
 
     /**
+     * 核对 {@code memConfig.getProperty(MOCK_KEY, MOCK_VALUE)} 的结果，预期为 {@code MOCK_VALUE}。
+     *
      * Test get mem property.
      */
     @Test
@@ -64,6 +73,8 @@ class InmemoryConfigurationTest {
     }
 
     /**
+     * 验证 {@code memConfig.getInternalProperty(MOCK_TWO_KEY)} 为空。
+     *
      * Test get properties.
      */
     @Test
@@ -84,6 +95,9 @@ class InmemoryConfigurationTest {
         Assertions.assertNull(memConfig.getInternalProperty(MOCK_TWO_KEY));
     }
 
+    /**
+     * 核对 {@code memConfig.getInt("b", 2)} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testGetInt() {
         memConfig.addProperty("a", "1");
@@ -92,6 +106,9 @@ class InmemoryConfigurationTest {
         Assertions.assertEquals(2, memConfig.getInt("b", 2));
     }
 
+    /**
+     * 验证 {@code memConfig.getBoolean("b", Boolean.TRUE)} 为真。
+     */
     @Test
     void getBoolean() {
         memConfig.addProperty("a", Boolean.TRUE.toString());
@@ -100,6 +117,9 @@ class InmemoryConfigurationTest {
         Assertions.assertTrue(memConfig.getBoolean("b", Boolean.TRUE));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testIllegalType() {
         memConfig.addProperty("it", "aaa");
@@ -109,12 +129,18 @@ class InmemoryConfigurationTest {
         Assertions.assertThrows(IllegalStateException.class, () -> memConfig.getInt("it"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NoSuchElementException.class} 对应的异常。
+     */
     @Test
     void testDoesNotExist() {
         Assertions.assertThrows(NoSuchElementException.class, () -> memConfig.getInt("ne"));
         Assertions.assertThrows(NoSuchElementException.class, () -> memConfig.getBoolean("ne"));
     }
 
+    /**
+     * 核对 {@code javaBeanAccessor} 的结果，预期为 {@code JavaBeanAccessor.FIELD}。
+     */
     @Test
     void testConversions() {
         memConfig.addProperty("long", "2147483648");
@@ -151,6 +177,8 @@ class InmemoryConfigurationTest {
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Clean.
      */
     @AfterEach

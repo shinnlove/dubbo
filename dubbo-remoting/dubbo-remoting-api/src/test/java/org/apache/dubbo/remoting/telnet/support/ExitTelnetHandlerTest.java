@@ -25,7 +25,14 @@ import org.mockito.Mockito;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.remoting.telnet.support.command.ExitTelnetHandler} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ExitTelnetHandlerTest {
+    /**
+     * 本用例执行 {@code exitTelnetHandler.telnet}。
+     */
     @Test
     void test() {
         Channel channel = Mockito.mock(Channel.class);

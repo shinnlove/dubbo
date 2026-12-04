@@ -19,8 +19,16 @@ package org.apache.dubbo.spring.security.jackson;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * Spring Security 集成的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ObjectMapperCodecCustomer {
 
+    /**
+     * 实现 {@code customize} 时以对象映射器编解码器为输入。
+     *
+     * @param objectMapperCodec 对象映射器编解码器
+     */
     void customize(ObjectMapperCodec objectMapperCodec);
 }

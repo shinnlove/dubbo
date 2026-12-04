@@ -24,6 +24,8 @@ import javax.net.ServerSocketFactory;
 import org.apache.dubbo.common.utils.Assert;
 
 /**
+ * 框架公共工具中的 {@code TestSocketUtils}。可从 {@code findAvailableTcpPort} 查看具体处理。
+ *
  * Simple utility for finding available TCP ports on {@code localhost} for use in
  * integration testing scenarios.
  *
@@ -54,6 +56,7 @@ public class TestSocketUtils {
 
     private static final int MAX_ATTEMPTS = 1_000;
 
+    /** 在 {@link #findAvailableTcpPortInternal} 中通过 {@code nextInt} 访问的 {@code SecureRandom}。 */
     private static final SecureRandom random = new SecureRandom();
 
     private static final TestSocketUtils INSTANCE = new TestSocketUtils();
@@ -62,6 +65,8 @@ public class TestSocketUtils {
     }
 
     /**
+     * 查找可用状态TCP端口。结果取自 {@code INSTANCE.findAvailableTcpPortInternal()}。
+     *
      * Find an available TCP port randomly selected from the range [1024, 65535].
      * @return an available TCP port number
      * @throws IllegalStateException if no available port could be found
@@ -72,6 +77,8 @@ public class TestSocketUtils {
 
 
     /**
+     * 查找可用状态TCP端口内部。其中判断端口可用状态条件是否成立的步骤交给 {@link #isPortAvailable}。
+     *
      * Internal implementation of {@link #findAvailableTcpPort()}.
      * <p>Package-private solely for testing purposes.
      */
@@ -90,8 +97,13 @@ public class TestSocketUtils {
     }
 
     /**
+     * 判断端口可用状态条件是否成立。执行期间关闭 {@code serverSocket}。
+     *
      * Determine if the specified TCP port is currently available on {@code localhost}.
      * <p>Package-private solely for testing purposes.
+     *
+     * @param port 端口
+     * @return 条件是否成立
      */
     boolean isPortAvailable(int port) {
         try {

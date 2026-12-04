@@ -23,19 +23,39 @@ import java.io.OutputStream;
 
 import io.netty.buffer.ByteBufOutputStream;
 
+/**
+ * HTTP 消息与传输中的 {@code Http1OutputMessage}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpOutputMessage} 的约定。
+ */
 public final class Http1OutputMessage implements HttpOutputMessage {
 
+    /** 输出流。保存 {@link #getBody} 返回的值。 */
     private final OutputStream outputStream;
 
+    /**
+     * 构造时保存输出流。
+     *
+     * @param outputStream 输出流
+     */
     public Http1OutputMessage(OutputStream outputStream) {
         this.outputStream = outputStream;
     }
 
+    /**
+     * 读取输出流。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpOutputMessage#getBody
+     */
     @Override
     public OutputStream getBody() {
         return outputStream;
     }
 
+    /**
+     * 执行期间关闭 {@code outputStream}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpOutputMessage#close
+     */
     @Override
     public void close() throws IOException {
         if (outputStream instanceof ByteBufOutputStream) {
@@ -44,6 +64,11 @@ public final class Http1OutputMessage implements HttpOutputMessage {
         outputStream.close();
     }
 
+    /**
+     * {@code outputStream instanceof ByteBufOutputStream} 成立时返回 {@code ((ByteBufOutputStream) outputStream).buffer().readableBytes()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpOutputMessage#messageSize
+     */
     @Override
     public int messageSize() {
         if (outputStream instanceof ByteBufOutputStream) {

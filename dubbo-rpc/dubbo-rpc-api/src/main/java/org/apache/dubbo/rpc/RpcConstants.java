@@ -23,6 +23,8 @@ import org.apache.dubbo.common.constants.RegistryConstants;
 import org.apache.dubbo.common.constants.RemotingConstants;
 
 /**
+ * RPC 调用使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ *
  * RpcConstants
  *
  * @deprecated Replace to org.apache.dubbo.common.Constants

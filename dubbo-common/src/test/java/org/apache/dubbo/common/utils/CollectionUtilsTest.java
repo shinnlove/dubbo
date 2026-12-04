@@ -50,7 +50,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.CollectionUtils} 的测试。
+ * 可从 {@code testSort} 查看测试输入和断言。
+ */
 class CollectionUtilsTest {
+    /**
+     * 核对 {@code CollectionUtils.sort(list)} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testSort() {
         List<Integer> list = new ArrayList<Integer>();
@@ -66,6 +73,9 @@ class CollectionUtilsTest {
         assertEquals(expected, CollectionUtils.sort(list));
     }
 
+    /**
+     * 验证 {@code CollectionUtils.sort(new ArrayList<Integer>()).isEmpty()} 为真。
+     */
     @Test
     void testSortNull() {
         assertNull(CollectionUtils.sort(null));
@@ -73,6 +83,9 @@ class CollectionUtilsTest {
         assertTrue(CollectionUtils.sort(new ArrayList<Integer>()).isEmpty());
     }
 
+    /**
+     * 验证 {@code sorted.get(1)} 为空。
+     */
     @Test
     void testSortSimpleName() {
         List<String> list = new ArrayList<String>();
@@ -88,6 +101,9 @@ class CollectionUtilsTest {
         assertNull(sorted.get(1));
     }
 
+    /**
+     * 验证 {@code CollectionUtils.sortSimpleName(new ArrayList<String>()).isEmpty()} 为真。
+     */
     @Test
     void testSortSimpleNameNull() {
         assertNull(CollectionUtils.sortSimpleName(null));
@@ -95,6 +111,9 @@ class CollectionUtilsTest {
         assertTrue(CollectionUtils.sortSimpleName(new ArrayList<String>()).isEmpty());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testFlip() {
         assertEquals(CollectionUtils.flip(null), null);
@@ -111,6 +130,9 @@ class CollectionUtilsTest {
         assertThrows(IllegalArgumentException.class, () -> CollectionUtils.flip(input2));
     }
 
+    /**
+     * 核对 {@code CollectionUtils.splitAll(input, ":")} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testSplitAll() {
         assertNull(CollectionUtils.splitAll(null, null));
@@ -134,6 +156,9 @@ class CollectionUtilsTest {
         assertEquals(expected, CollectionUtils.splitAll(input, ":"));
     }
 
+    /**
+     * 核对 {@code output} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testJoinAll() {
         assertNull(CollectionUtils.joinAll(null, null));
@@ -160,6 +185,9 @@ class CollectionUtilsTest {
         assertEquals(expected, output);
     }
 
+    /**
+     * 核对 {@code CollectionUtils.join(list, "/")} 的结果，预期为 {@code "a/b"}。
+     */
     @Test
     void testJoinList() {
         List<String> list = emptyList();
@@ -172,6 +200,9 @@ class CollectionUtilsTest {
         assertEquals("a/b", CollectionUtils.join(list, "/"));
     }
 
+    /**
+     * 验证 {@code CollectionUtils.mapEquals(new HashMap<String, String>(), null)} 为假。
+     */
     @Test
     void testMapEquals() {
         assertTrue(CollectionUtils.mapEquals(null, null));
@@ -189,11 +220,17 @@ class CollectionUtilsTest {
         assertThat(toStringMap("key", "value"), equalTo(Collections.singletonMap("key", "value")));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testStringMap2() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> toStringMap("key", "value", "odd"));
     }
 
+    /**
+     * 核对 {@code CollectionUtils.toMap("a", 1, "b", 2, "c", 3)} 的结果，预期为 {@code expected}。
+     */
     @Test
     void testToMap1() {
         assertTrue(CollectionUtils.toMap().isEmpty());
@@ -206,6 +243,9 @@ class CollectionUtilsTest {
         assertEquals(expected, CollectionUtils.toMap("a", 1, "b", 2, "c", 3));
     }
 
+    /**
+     * 验证 {@code CollectionUtils.objToMap(protocolConfig).isEmpty()} 为假。
+     */
     @Test
     void testObjectToMap() throws Exception {
         ProtocolConfig protocolConfig = new ProtocolConfig();
@@ -214,6 +254,9 @@ class CollectionUtilsTest {
         assertFalse(CollectionUtils.objToMap(protocolConfig).isEmpty());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testToMap2() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> toMap("a", "b", "c"));
@@ -231,6 +274,9 @@ class CollectionUtilsTest {
         assertThat(isNotEmpty(singleton("a")), is(true));
     }
 
+    /**
+     * 核对 {@code set} 的结果，预期为 {@code expectedSet}。
+     */
     @Test
     void testOfSet() {
         Set<String> set = ofSet();
@@ -247,6 +293,9 @@ class CollectionUtilsTest {
         assertEquals(expectedSet, set);
     }
 
+    /**
+     * 核对 {@code sorted.get(1).getName()} 的结果，预期为 {@code "b"}。
+     */
     @Test
     void sortShouldSupportComparableSuperType() {
         List<Student> students = new ArrayList<>(Arrays.asList(new Student("b"), new Student("a")));
@@ -257,6 +306,9 @@ class CollectionUtilsTest {
         assertEquals("b", sorted.get(1).getName());
     }
 
+    /**
+     * 核对 {@code sortedList.get(1).getPriority()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void toTreeSetShouldSupportExplicitComparator() {
         Set<PriorityItem> items = new LinkedHashSet<>(Arrays.asList(new PriorityItem(3), new PriorityItem(1)));
@@ -268,6 +320,9 @@ class CollectionUtilsTest {
         assertEquals(3, sortedList.get(1).getPriority());
     }
 
+    /**
+     * 验证{@code ((TreeSet<PriorityItem>) sorted).comparator()} 与 {@code comparator} 引用同一对象。
+     */
     @Test
     void toTreeSetShouldPreserveComparatorForEmptyInput() {
         Comparator<PriorityItem> comparator = Comparator.comparingInt(PriorityItem::getPriority);
@@ -278,6 +333,9 @@ class CollectionUtilsTest {
         Assertions.assertSame(comparator, ((TreeSet<PriorityItem>) sorted).comparator());
     }
 
+    /**
+     * 验证 {@code CollectionUtils.toTreeSet(null, comparator)} 为空。
+     */
     @Test
     void toTreeSetShouldReturnNullForNullInputWithComparator() {
         Comparator<PriorityItem> comparator = Comparator.comparingInt(PriorityItem::getPriority);
@@ -285,26 +343,53 @@ class CollectionUtilsTest {
         assertNull(CollectionUtils.toTreeSet(null, comparator));
     }
 
+    /**
+     * 测试使用的 {@code Person}，以 {@code Comparable} 作为协作契约。
+     */
     private static class Person implements Comparable<Person> {
 
+        /** 保存 {@link #getName} 返回的值。 */
         private final String name;
 
+        /**
+         * 构造时保存名称。
+         *
+         * @param name 名称
+         */
         private Person(String name) {
             this.name = name;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return this.name;
         }
 
+        /**
+         * 按本类型的自然顺序与另一对象比较。结果取自 {@code this.name.compareTo(other.name)}。
+         *
+         * @param other 比较对象
+         */
         @Override
         public int compareTo(Person other) {
             return this.name.compareTo(other.name);
         }
     }
 
+    /**
+     * 测试使用的 {@code Student}，以 {@link org.apache.dubbo.common.utils.CollectionUtilsTest.Person} 作为协作契约。
+     */
     private static class Student extends Person {
 
+        /**
+         * 将 {@code name} 传给父类构造器。
+         *
+         * @param name 名称
+         */
         private Student(String name) {
             super(name);
         }
@@ -312,12 +397,23 @@ class CollectionUtilsTest {
 
     private static class PriorityItem {
 
+        /** 保存 {@link #getPriority} 返回的值。 */
         private final int priority;
 
+        /**
+         * 构造时保存优先级。
+         *
+         * @param priority 优先级
+         */
         private PriorityItem(int priority) {
             this.priority = priority;
         }
 
+        /**
+         * 读取优先级。
+         *
+         * @return 优先级
+         */
         private int getPriority() {
             return priority;
         }

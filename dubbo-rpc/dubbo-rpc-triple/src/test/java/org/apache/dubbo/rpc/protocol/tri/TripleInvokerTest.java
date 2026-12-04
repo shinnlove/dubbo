@@ -43,8 +43,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.TripleInvoker} 的测试。
+ * 可从 {@code testNewCall} 查看测试输入和断言。
+ */
 class TripleInvokerTest {
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为假。
+     */
     @Test
     void testNewCall() throws NoSuchMethodException {
         URL url = URL.valueOf("tri://127.0.0.1:9103/" + IGreeter.class.getName());

@@ -16,6 +16,12 @@
  */
 package org.apache.dubbo.remoting.api.ssl;
 
+/**
+ * 远程通信的接口。实现者通过 {@code buildContext} 参与处理。
+ */
 public interface ContextOperator {
+    /**
+     * 构造上下文。
+     */
     Object buildContext();
 }

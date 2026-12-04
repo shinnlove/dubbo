@@ -26,7 +26,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.LogLevel} 的测试。
+ * 可从 {@code helpCanConstructCommandWithoutDubboCommonOrAnyLoggingBackend} 查看测试输入和断言。
+ */
 class LogLevelTest {
+    /**
+     * 本例涉及 {@code LogLevel.class.getName}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void helpCanConstructCommandWithoutDubboCommonOrAnyLoggingBackend() throws Exception {
         URL[] urls = {
@@ -46,6 +53,9 @@ class LogLevelTest {
         }
     }
 
+    /**
+     * 验证 {@code command.execute(null, new String[0]).startsWith("loglevel")} 为真。
+     */
     @Test
     void validatesOptionsWithoutChangingAnyLogger() {
         LogLevel command = new LogLevel();

@@ -26,12 +26,19 @@ import org.springframework.core.annotation.Order;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
+ * Spring Boot 集成中的监听器。承接 {@code ApplicationListener} 的约定。
+ *
  * @since 3.3
  */
 @Order(Ordered.HIGHEST_PRECEDENCE + 20) // After LoggingApplicationListener#DEFAULT_ORDER
 public class DubboNetInterfaceConfigApplicationListener
         implements ApplicationListener<ApplicationContextInitializedEvent> {
 
+    /**
+     * 处理应用事件。相关处理委托给 {@code event.getApplicationContext}。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(ApplicationContextInitializedEvent event) {
         ConfigurableEnvironment environment = event.getApplicationContext().getEnvironment();

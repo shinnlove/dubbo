@@ -19,11 +19,27 @@ package com.alibaba.dubbo.rpc.cluster;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.cluster.Router;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.RouterFactory}。
+ */
 @Deprecated
 public interface RouterFactory extends org.apache.dubbo.rpc.cluster.RouterFactory {
 
+    /**
+     * 读取路由器。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 路由器
+     */
     com.alibaba.dubbo.rpc.cluster.Router getRouter(com.alibaba.dubbo.common.URL url);
 
+    /**
+     * 读取路由器。
+     * 结果取自 {@code this.getRouter(new com.alibaba.dubbo.common.DelegateURL(url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.RouterFactory#getRouter
+     */
     @Override
     default Router getRouter(URL url) {
         return this.getRouter(new com.alibaba.dubbo.common.DelegateURL(url));

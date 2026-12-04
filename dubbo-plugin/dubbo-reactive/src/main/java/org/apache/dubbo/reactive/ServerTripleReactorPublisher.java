@@ -19,6 +19,9 @@ package org.apache.dubbo.reactive;
 import org.apache.dubbo.common.stream.CallStreamObserver;
 
 /**
+ * org.apache.dubbo.reactive中的 {@code ServerTripleReactorPublisher}。
+ * 承接 {@link org.apache.dubbo.reactive.AbstractTripleReactorPublisher} 的约定。
+ *
  * Used in ManyToOne and ManyToMany in server. <br>
  * It is a Publisher for user subscriber to subscribe. <br>
  * It is a StreamObserver for requestStream. <br>
@@ -26,6 +29,9 @@ import org.apache.dubbo.common.stream.CallStreamObserver;
  */
 public class ServerTripleReactorPublisher<T> extends AbstractTripleReactorPublisher<T> {
 
+    /**
+     * 使用{@code callStreamObserver} 创建 {@code ServerTripleReactorPublisher}。
+     */
     public ServerTripleReactorPublisher(CallStreamObserver<?> callStreamObserver) {
         super.onSubscribe(callStreamObserver);
     }

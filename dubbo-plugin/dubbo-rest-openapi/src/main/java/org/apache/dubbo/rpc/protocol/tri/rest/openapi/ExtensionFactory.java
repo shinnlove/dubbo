@@ -28,23 +28,48 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+/**
+ * REST 接口的 OpenAPI 描述中的工厂。内部持有 {@code extensionLoader}。
+ */
 @SuppressWarnings("unchecked")
 public final class ExtensionFactory {
 
+    /** 扩展加载器。 */
     private final ExtensionLoader<OpenAPIExtension> extensionLoader;
+
+    /** 扩展集合。 */
     private final List<OpenAPIExtension> extensions;
+
+    /** 缓存的索引，映射类型为 {@code Map<Object, Object>}。 */
     private final Map<Object, Object> cache;
 
+    /**
+     * 使用框架作用域模型 创建 {@code ExtensionFactory}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ExtensionFactory(FrameworkModel frameworkModel) {
         extensionLoader = frameworkModel.getExtensionLoader(OpenAPIExtension.class);
         extensions = extensionLoader.getActivateExtensions();
         cache = CollectionUtils.newConcurrentHashMap();
     }
 
+    /**
+     * 检查当前对象是否包含扩展集合。判定条件为 {@code getExtensions(type).length > 0}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public <T extends OpenAPIExtension> boolean hasExtensions(Class<T> type) {
         return getExtensions(type).length > 0;
     }
 
+    /**
+     * 读取扩展集合。相关处理委托给 {@code cache.computeIfAbsent}。
+     *
+     * @param type 类型
+     * @return 扩展集合
+     */
     public <T extends OpenAPIExtension> T[] getExtensions(Class<T> type) {
         return (T[]) cache.computeIfAbsent(type, k -> {
             List<OpenAPIExtension> list = new ArrayList<>();
@@ -60,6 +85,13 @@ public final class ExtensionFactory {
         });
     }
 
+    /**
+     * 读取扩展集合。分组为空时返回 {@code getExtensions(type)}。
+     *
+     * @param type 类型
+     * @param group 分组
+     * @return 扩展集合
+     */
     public <T extends OpenAPIExtension> T[] getExtensions(Class<T> type, String group) {
         if (group == null) {
             return getExtensions(type);
@@ -78,6 +110,13 @@ public final class ExtensionFactory {
         });
     }
 
+    /**
+     * 读取扩展。相关处理委托给 {@code extensionLoader.getExtension}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @return 扩展
+     */
     public <T extends OpenAPIExtension> T getExtension(Class<T> type, String name) {
         OpenAPIExtension extension = extensionLoader.getExtension(name, true);
         if (extension instanceof Supplier) {
@@ -86,6 +125,13 @@ public final class ExtensionFactory {
         return type.isInstance(extension) ? (T) extension : null;
     }
 
+    /**
+     * 相关处理委托给 {@code extension.getGroups}。
+     *
+     * @param extension 扩展
+     * @param group 分组
+     * @return 条件是否成立
+     */
     private static boolean accept(OpenAPIExtension extension, String group) {
         String[] groups = extension.getGroups();
         return groups == null || groups.length == 0 || Arrays.asList(groups).contains(group);

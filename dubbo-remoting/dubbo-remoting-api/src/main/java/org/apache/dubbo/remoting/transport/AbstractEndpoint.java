@@ -31,14 +31,27 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.rpc.model.ScopeModelUtil.getFrameworkModel;
 
+/**
+ * 网络传输与通道事件中的 {@code AbstractEndpoint}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractPeer} 的约定。
+ */
 public abstract class AbstractEndpoint extends AbstractPeer implements Resetable {
 
+    /** 记录 AbstractEndpoint 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 编解码器。保存 {@link #getCodec} 返回的值。 */
     private Codec2 codec;
 
+    /** 保存 {@link #getConnectTimeout} 返回的值。 */
     private int connectTimeout;
 
+    /**
+     * 使用URL、处理器 创建 {@code AbstractEndpoint}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public AbstractEndpoint(URL url, ChannelHandler handler) {
         super(url, handler);
         this.codec = getChannelCodec(url);
@@ -48,6 +61,12 @@ public abstract class AbstractEndpoint extends AbstractPeer implements Resetable
 
     protected AbstractEndpoint() {}
 
+    /**
+     * 读取通道编解码器。相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 通道编解码器
+     */
     protected static Codec2 getChannelCodec(URL url) {
         String codecName = url.getParameter(Constants.CODEC_KEY);
         if (StringUtils.isEmpty(codecName)) {
@@ -65,6 +84,13 @@ public abstract class AbstractEndpoint extends AbstractPeer implements Resetable
         }
     }
 
+    /**
+     * {@code isClosed()} 成立时抛出 {@code IllegalStateException}。
+     * 其中读取通道编解码器的步骤交给 {@link #getChannelCodec}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.Resetable#reset
+     */
     @Override
     public void reset(URL url) {
         if (isClosed()) {
@@ -92,15 +118,29 @@ public abstract class AbstractEndpoint extends AbstractPeer implements Resetable
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code reset(getUrl().addParameters(parameters.getParameters()))}。
+     *
+     * @param parameters 参数集合
+     */
     @Deprecated
     public void reset(org.apache.dubbo.common.Parameters parameters) {
         reset(getUrl().addParameters(parameters.getParameters()));
     }
 
+    /**
+     * 读取编解码器。
+     *
+     * @return 编解码器
+     */
     protected Codec2 getCodec() {
         return codec;
     }
 
+    /**
+     * 返回字段 {@code connectTimeout}。
+     */
     protected int getConnectTimeout() {
         return connectTimeout;
     }

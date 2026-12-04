@@ -48,12 +48,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
+ * {@link org.apache.dubbo.remoting.http12.netty4.HttpWriteQueueHandler} 的测试。
+ *
  * Verifies connection-level batch flushing with real HTTP/2 child channels.
  *
  * @date 2026-11-10
  */
 class HttpWriteQueueHandlerTest {
 
+    /**
+     * 本用例执行 {@code lastWrite.isDone}。
+     * 同时涉及 {@code Http2FrameCodecBuilder.forServer}。
+     *
+     * @param closeLastStream 关闭末项流
+     */
     @ParameterizedTest
     @CsvSource({"false,false", "false,true", "true,false", "true,true"})
     void flushesEarlierStreamWhenLastStreamIsClosed(boolean closeLastStream, boolean consolidate) throws Exception {
@@ -127,6 +135,11 @@ class HttpWriteQueueHandlerTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code command.setHttpChannel}。
+     *
+     * @param stream 流
+     */
     private static HttpChannelQueueCommand trailers(Channel stream) {
         HttpChannelQueueCommand command = new HttpChannelQueueCommand() {
             @Override
@@ -149,6 +162,9 @@ class HttpWriteQueueHandlerTest {
         return command;
     }
 
+    /**
+     * 构造 {@code ChannelInitializer} 并返回给调用方。
+     */
     private static ChannelInitializer<Channel> discardFrames(List<Channel> streams) {
         return new ChannelInitializer<Channel>() {
             @Override
@@ -166,6 +182,12 @@ class HttpWriteQueueHandlerTest {
         };
     }
 
+    /**
+     * 相关处理委托给 {@code server.writeInbound}。
+     *
+     * @param client 客户端
+     * @param server 服务端
+     */
     private static void pump(EmbeddedChannel client, EmbeddedChannel server) {
         for (int i = 0; i < 20; i++) {
             client.runPendingTasks();
@@ -187,9 +209,18 @@ class HttpWriteQueueHandlerTest {
         fail("HTTP/2 handshake failed to settle");
     }
 
+    /**
+     * 测试使用的 {@code FlushCounter}，以 {@code ChannelDuplexHandler} 作为协作契约。
+     */
     private static class FlushCounter extends ChannelDuplexHandler {
+        /** 测试使用的数量。 */
         private int count;
 
+        /**
+         * 执行期间刷新 {@code ctx}。
+         *
+         * @param ctx 当前上下文
+         */
         @Override
         public void flush(ChannelHandlerContext ctx) {
             count++;

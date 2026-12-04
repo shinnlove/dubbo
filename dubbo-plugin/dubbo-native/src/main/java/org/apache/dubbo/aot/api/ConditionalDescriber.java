@@ -17,9 +17,14 @@
 package org.apache.dubbo.aot.api;
 
 /**
+ * 预编译元数据的接口。调用方可通过 {@code getReachableType} 使用这一契约。
+ *
  * A describer that describes the conditions for the configuration to take effect.
  */
 public interface ConditionalDescriber {
 
+    /**
+     * 实现 {@code getReachableType} 时返回 {@code String} 类型的结果。
+     */
     String getReachableType();
 }

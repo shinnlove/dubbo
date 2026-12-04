@@ -43,22 +43,44 @@ import java.util.concurrent.TimeUnit;
 
 import com.alibaba.fastjson2.JSON;
 
-/** Test-only holds with provider dispatch evidence and nonblocking consumer observations. */
+/**
+ * 保存xDS 配置与流量管理所需的调用目录、{@code identity}。相关操作从 {@code execute} 进入。
+ *
+ * Test-only holds with provider dispatch evidence and nonblocking consumer observations.
+ */
 final class NativeInFlightProbe {
     private static final Map<String, Call> CALLS = new ConcurrentHashMap<>();
+
+    /** 调用目录。 */
     private final Path directory;
     private final String identity;
 
+    /**
+     * 构造时保存{@code identity}。
+     *
+     * @param runtime 运行时
+     */
     NativeInFlightProbe(Path runtime, String identity) {
         this.directory = runtime.resolve("holds");
         this.identity = identity;
     }
 
+    /**
+     * 内部调用 {@code begin}。
+     *
+     * @param message 消息
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<String> unary(String message) {
         Hold hold = begin(message, "unary");
         return CompletableFuture.supplyAsync(() -> release(hold));
     }
 
+    /**
+     * 内部调用 {@code begin}。
+     *
+     * @param message 消息
+     */
     void stream(String message, StreamObserver<String> observer) {
         Hold hold = begin(message, "stream");
         observer.onNext(identity + ":hold:" + hold.token + ":0");
@@ -74,6 +96,9 @@ final class NativeInFlightProbe {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getCancellationContext}。
+     */
     StreamObserver<NativeStreamMessage> requests(StreamObserver<NativeStreamMessage> observer, boolean bidi) {
         CancellationContext context = RpcContext.getCancellationContext();
         return new StreamObserver<NativeStreamMessage>() {
@@ -127,14 +152,30 @@ final class NativeInFlightProbe {
         };
     }
 
+    /**
+     * 结果取自 {@code NativeStreamMessage.newBuilder().setValue(value).build()}。
+     *
+     * @param value 值
+     */
     private static NativeStreamMessage message(String value) {
         return NativeStreamMessage.newBuilder().setValue(value).build();
     }
 
+    /**
+     * 结果取自 {@code begin(message, kind, RpcContext.getCancellationContext())}。
+     *
+     * @param message 消息
+     */
     private Hold begin(String message, String kind) {
         return begin(message, kind, RpcContext.getCancellationContext());
     }
 
+    /**
+     * 内部调用 {@link #token}。
+     *
+     * @param message 消息
+     * @param context 上下文
+     */
     private Hold begin(String message, String kind, CancellationContext context) {
         String token = token(message.substring(5));
         Hold hold = new Hold(token, kind, context);
@@ -149,6 +190,9 @@ final class NativeInFlightProbe {
         }
     }
 
+    /**
+     * 内部调用 {@link #publish}。
+     */
     private String release(Hold hold) {
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(hold.budgetMillis);
         String status = "FAILED";
@@ -169,6 +213,11 @@ final class NativeInFlightProbe {
         }
     }
 
+    /**
+     * 通过 {@code value} 记录键值映射。
+     *
+     * @param status 状态
+     */
     private synchronized void publish(Hold hold, String status) {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("identity", identity);
@@ -191,6 +240,12 @@ final class NativeInFlightProbe {
         }
     }
 
+    /**
+     * {@code call}为空时抛出 {@code IllegalArgumentException}。内部调用 {@link #token}。
+     *
+     * @param properties 属性集合
+     * @param remote 远端
+     */
     static synchronized Map<String, Object> execute(Properties properties, NativeEcho remote, NativeStreams streams) {
         String token = token(properties.getProperty("message", ""));
         String method = properties.getProperty("method");
@@ -279,6 +334,9 @@ final class NativeInFlightProbe {
         return result;
     }
 
+    /**
+     * 执行期间清空 {@code CALLS}。
+     */
     static synchronized void close() {
         CALLS.values().forEach(call -> {
             if (call.unary != null && !call.unary.isDone()) call.unary.cancel(false);
@@ -287,11 +345,20 @@ final class NativeInFlightProbe {
         CALLS.clear();
     }
 
+    /**
+     * 相关处理委托给 {@code value.matches}。
+     *
+     * @param value 值
+     */
     private static String token(String value) {
         if (!value.matches("[A-Za-z0-9_-]{1,64}")) throw new IllegalArgumentException("Invalid held token");
         return value;
     }
 
+    /**
+     * {@code budget < 1000 || budget > 1800000} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code Integer.parseInt}。
+     */
     private static int fixtureBudgetMillis() {
         String configured = System.getenv("NATIVE_XDS_HOLD_BUDGET_MS");
         int budget = configured == null ? 180000 : Integer.parseInt(configured);
@@ -299,15 +366,27 @@ final class NativeInFlightProbe {
         return budget;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的令牌、{@code kind}、上下文。
+     */
     private static final class Hold {
+        /** 令牌。 */
         final String token;
         final String kind;
+
+        /** 上下文。 */
         final CancellationContext context;
         final int budgetMillis = fixtureBudgetMillis();
         final List<String> requests = new CopyOnWriteArrayList<>();
         volatile boolean halfClosed;
         final long startedAt = System.currentTimeMillis();
 
+        /**
+         * 构造时保存令牌、{@code kind}、上下文。
+         *
+         * @param token 令牌
+         * @param context 上下文
+         */
         Hold(String token, String kind, CancellationContext context) {
             this.token = token;
             this.kind = kind;
@@ -315,29 +394,51 @@ final class NativeInFlightProbe {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code kind}、{@code budgetMillis}、{@code startedAt}。
+     */
     private static final class Call {
         final String kind;
         final int budgetMillis = fixtureBudgetMillis();
         final long startedAt = System.currentTimeMillis();
         final long startedNanos = System.nanoTime();
+
+        /** 多个值。 */
         final List<String> values = new ArrayList<>();
         CompletableFuture<String> unary;
+
+        /** 写入器。 */
         volatile ClientCallStreamObserver<?> writer;
         StreamObserver<NativeStreamMessage> requests;
         boolean halfClosed;
         int terminals;
         long completedAt;
         long completionElapsedMillis;
+
+        /** 状态。由 {@link #end} 更新的状态。 */
         String status = "ACTIVE";
 
+        /**
+         * 构造时保存{@code kind}。
+         */
         Call(String kind) {
             this.kind = kind;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code values.add(value)}。
+         *
+         * @param value 值
+         */
         synchronized void next(String value) {
             values.add(value);
         }
 
+        /**
+         * 相关处理委托给 {@code TimeUnit.NANOSECONDS.toMillis}。
+         *
+         * @param error 错误
+         */
         synchronized void end(Throwable error) {
             if (terminals == 0) {
                 completedAt = System.currentTimeMillis();
@@ -347,10 +448,18 @@ final class NativeInFlightProbe {
             status = error == null ? "OK" : TriRpcStatus.getStatus(error).code.name();
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code terminals > 0}。
+         *
+         * @return 条件是否成立
+         */
         synchronized boolean done() {
             return terminals > 0;
         }
 
+        /**
+         * 通过 {@code result} 记录键值映射。
+         */
         synchronized Map<String, Object> snapshot() {
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("kind", kind);

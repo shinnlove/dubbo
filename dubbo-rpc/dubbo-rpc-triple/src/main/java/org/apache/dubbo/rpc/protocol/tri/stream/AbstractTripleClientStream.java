@@ -71,30 +71,56 @@ import io.netty.util.ReferenceCountUtil;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_RESPONSE;
 
 /**
+ * Triple 协议调用中的 {@code AbstractTripleClientStream}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.stream.AbstractStream} 的约定。
+ * 主要处理入口为 {@code executeThreadless}。
+ *
  * ClientStream is an abstraction for bidirectional messaging. It maintains a {@link TripleWriteQueue} to
  * write Http2Frame to remote. A {@link H2TransportListener} receives Http2Frame from remote.
  * Instead of maintaining state, this class depends on upper layer or transport layer's states.
  */
 public abstract class AbstractTripleClientStream extends AbstractStream implements ClientStream {
 
+    /** 记录 AbstractTripleClientStream 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(AbstractTripleClientStream.class);
+
     private static final AttributeKey<SSLSession> SSL_SESSION_KEY = AttributeKey.valueOf(Constants.SSL_SESSION_KEY);
 
+    /** 监听器。 */
     private final ClientStream.Listener listener;
+
+    /** 写队列。 */
     protected final TripleWriteQueue writeQueue;
+
+    /** 由 {@link #executeThreadless} 提交任务的{@code ThreadlessExecutor}。 */
     private final ThreadlessExecutor threadlessExecutor;
+
+    /** 由 {@link #disposeDeframer} 更新的状态。 */
     private StreamingDecoder deframer;
+
+    /** 由 {@link #disposeDeframer} 更新的状态。 */
     private boolean inboundClosed;
+
+    /** 由 {@link #executeThreadless} 更新的状态。 */
     private volatile boolean cleanupOnly;
+
+    /** 父级。 */
     private final Channel parent;
+
+    /** 流通道异步结果。由 {@link #initStreamChannel} 更新，{@link #getStreamChannelFuture} 读取。 */
     private TripleStreamChannelFuture streamChannelFuture;
+
     private boolean halfClosed;
+
+    /** 由 {@link #cancelByLocal} 更新的状态。 */
     private boolean rst;
 
     private boolean isReturnTriException = false;
 
     /**
+     * 由 {@link #getNumSentBytesQueued} 查询的{@code AtomicLong}。
+     *
      * Number of bytes currently queued, waiting to be sent.
      * When this falls below ON_READY_THRESHOLD, onReady will be triggered.
      */
@@ -105,6 +131,14 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
      */
     protected static final long ON_READY_THRESHOLD = 32 * 1024;
 
+    /**
+     * 沿用本类的构造流程，以 {@code frameworkModel, executor, writeQueue, listener, http2StreamChannel.parent()} 作为委托参数。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     * @param listener 监听器
+     */
     protected AbstractTripleClientStream(
             FrameworkModel frameworkModel,
             Executor executor,
@@ -114,6 +148,15 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         this(frameworkModel, executor, writeQueue, listener, http2StreamChannel.parent());
     }
 
+    /**
+     * 构造时保存父级、监听器、写队列。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param executor 执行器
+     * @param writeQueue 写队列
+     * @param listener 监听器
+     * @param parent 父级
+     */
     protected AbstractTripleClientStream(
             FrameworkModel frameworkModel,
             Executor executor,
@@ -131,6 +174,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         }
     }
 
+    /**
+     * 相关处理委托给 {@code threadlessExecutor.execute}。
+     *
+     * @param task 任务
+     */
     private void executeThreadless(Runnable task) {
         if (!threadlessExecutor.isShutdown()) {
             try {
@@ -147,10 +195,19 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         task.run();
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code threadlessExecutor != null && threadlessExecutor.isShutdown()}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isThreadlessShutdown() {
         return threadlessExecutor != null && threadlessExecutor.isShutdown();
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     */
     private void scheduleDeframerDisposal() {
         try {
             executor.execute(this::disposeDeframer);
@@ -159,6 +216,9 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         }
     }
 
+    /**
+     * 相关处理委托给 {@code decoder.onStreamClosed}。
+     */
     private void disposeDeframer() {
         inboundClosed = true;
         StreamingDecoder decoder = deframer;
@@ -168,11 +228,21 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         }
     }
 
+    /**
+     * 初始化流。具体调用 {@code initStreamChannel(this.parent)}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.ClientStream#initStream
+     */
     @Override
     public void initStream() {
         initStreamChannel(this.parent);
     }
 
+    /**
+     * 初始化流通道。内部调用 {@link #initStreamChannel0}。
+     *
+     * @param parent 父级
+     */
     private TripleStreamChannelFuture initStreamChannel(Channel parent) {
         TripleStreamChannelFuture tripleStreamChannelFuture = initStreamChannel0(parent);
         this.streamChannelFuture = tripleStreamChannelFuture;
@@ -188,15 +258,29 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         return tripleStreamChannelFuture;
     }
 
+    /**
+     * 实现 {@code initStreamChannel0} 时以父级为输入，返回 {@code TripleStreamChannelFuture} 类型的结果。
+     *
+     * @param parent 父级
+     */
     protected abstract TripleStreamChannelFuture initStreamChannel0(Channel parent);
 
     /**
+     * 读取流通道异步结果。
+     *
      * Get the stream channel future for flow control.
+     *
+     * @return 流通道异步结果
      */
     protected TripleStreamChannelFuture getStreamChannelFuture() {
         return streamChannelFuture;
     }
 
+    /**
+     * 发送首部。{@code !checkResult.isSuccess()} 成立时返回 {@code checkResult}。
+     *
+     * @param headers 首部集合
+     */
     public ChannelFuture sendHeader(Http2Headers headers) {
         if (this.writeQueue == null) {
             // already processed at createStream()
@@ -214,6 +298,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         });
     }
 
+    /**
+     * 内部调用 {@link #scheduleDeframerDisposal}。
+     *
+     * @param cause 异常原因
+     */
     private void transportException(Throwable cause) {
         scheduleDeframerDisposal();
         final TriRpcStatus status =
@@ -221,6 +310,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         listener.onComplete(status, null, null, false);
     }
 
+    /**
+     * {@code !checkResult.isSuccess()} 成立时返回 {@code checkResult}。
+     * 内部调用 {@link #scheduleDeframerDisposal}。
+     *
+     * @param status 状态
+     */
     public ChannelFuture cancelByLocal(TriRpcStatus status) {
         scheduleDeframerDisposal();
         ChannelFuture checkResult = preCheck();
@@ -233,16 +328,33 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         return this.writeQueue.enqueue(cmd);
     }
 
+    /**
+     * 结果取自 {@code parent.remoteAddress()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.Stream#remoteAddress
+     */
     @Override
     public SocketAddress remoteAddress() {
         return parent.remoteAddress();
     }
 
+    /**
+     * 结果取自 {@code parent.attr(SSL_SESSION_KEY).get()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.Stream#getSslSession
+     */
     @Override
     public SSLSession getSslSession() {
         return parent.attr(SSL_SESSION_KEY).get();
     }
 
+    /**
+     * 发送消息。{@code !checkResult.isSuccess()} 成立时返回 {@code checkResult}。
+     *
+     * @param message 消息
+     * @param compressFlag 压缩标志
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.ClientStream#sendMessage
+     */
     @Override
     public ChannelFuture sendMessage(byte[] message, int compressFlag) {
         ChannelFuture checkResult = preCheck();
@@ -268,6 +380,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code numSentBytesQueued.addAndGet(numBytes)}。
+     *
      * Called before bytes are sent to track pending bytes.
      *
      * @param numBytes the number of bytes about to be sent
@@ -277,6 +391,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code numSentBytesQueued.addAndGet(-numBytes)}。
+     *
      * Called when sending fails to rollback the pending bytes count.
      *
      * @param numBytes the number of bytes to rollback
@@ -286,6 +402,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 相关处理委托给 {@code numSentBytesQueued.getAndAdd}。
+     *
      * Called when bytes have been successfully sent to the remote endpoint.
      *
      * @param numBytes the number of bytes that were sent
@@ -300,6 +418,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 结果取自 {@code numSentBytesQueued.get()}。
+     *
      * Returns the number of bytes currently queued for sending.
      * Visible for testing.
      */
@@ -307,6 +427,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         return numSentBytesQueued.get();
     }
 
+    /**
+     * 内部调用 {@link #isThreadlessShutdown}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.Stream#request
+     */
     @Override
     public void request(int n) {
         if (!isThreadlessShutdown()) {
@@ -318,6 +443,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         }
     }
 
+    /**
+     * {@code !checkResult.isSuccess()} 成立时返回 {@code checkResult}。
+     * 内部调用 {@link #preCheck}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.ClientStream#halfClose
+     */
     @Override
     public ChannelFuture halfClose() {
         ChannelFuture checkResult = preCheck();
@@ -332,6 +463,9 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         });
     }
 
+    /**
+     * 相关处理委托给 {@code parent.newFailedFuture}。
+     */
     private ChannelFuture preCheck() {
         if (rst) {
             return parent.newFailedFuture(new IOException("stream channel has reset"));
@@ -340,6 +474,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 新建并返回 {@code ClientTransportListener}。
+     *
      * @return transport listener
      */
     protected H2TransportListener createTransportListener() {
@@ -347,6 +483,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 实现 {@code consumeBytes} 时以数量字节数据为输入。
+     *
      * Consume bytes for flow control. This method is called after bytes are read from the stream.
      * It triggers WINDOW_UPDATE frames to allow more data from the remote peer.
      * Subclasses can override this method to provide protocol-specific flow control.
@@ -355,6 +493,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
      */
     protected abstract void consumeBytes(int numBytes);
 
+    /**
+     * 通道为空时返回 {@code false}。相关处理委托给 {@code streamChannelFuture.getNow}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.stream.Stream#isReady
+     */
     @Override
     public boolean isReady() {
         Channel channel = streamChannelFuture.getNow();
@@ -365,6 +508,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 内部调用 {@link #isReady}。
+     *
      * Called when the channel writability changes.
      */
     protected void onWritabilityChanged() {
@@ -374,19 +519,36 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code listener.onReady()}。
+     *
      * Called by InitOnReadyQueueCommand to trigger the initial onReady notification.
      */
     public void triggerInitialOnReady() {
         listener.onReady();
     }
 
+    /**
+     * Triple 协议调用中的监听器。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.transport.AbstractH2TransportListener} 的约定。
+     */
     class ClientTransportListener extends AbstractH2TransportListener implements H2TransportListener {
 
+        /** 传输错误。由 {@link #onHeaderReceived} 更新的状态。 */
         private TriRpcStatus transportError;
+
         private DeCompressor decompressor;
+
+        /** 由 {@link #onHeaderReceived} 更新的状态。 */
         private boolean headerReceived;
+
+        /** 由 {@link #onTrailersReceived} 更新的状态。 */
         private Http2Headers trailers;
 
+        /**
+         * 内部调用 {@link #finishProcess}。
+         *
+         * @param status 状态
+         */
         void handleH2TransportError(TriRpcStatus status) {
             disposeDeframer();
             writeQueue.enqueue(CancelQueueCommand.createCommand(streamChannelFuture, Http2Error.NO_ERROR));
@@ -394,6 +556,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             finishProcess(status, null, false);
         }
 
+        /**
+         * 内部调用 {@link #getStatusFromTrailers}。
+         *
+         * @param status 状态
+         */
         void finishProcess(TriRpcStatus status, Http2Headers trailers, boolean isReturnTriException) {
             final Map<CharSequence, String> reserved = filterReservedHeaders(trailers);
             final Map<String, Object> attachments =
@@ -408,6 +575,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             listener.onComplete(detailStatus, attachments, reserved, isReturnTriException);
         }
 
+        /**
+         * 校验首部状态。
+         * HTTP状态为空时返回 {@code TriRpcStatus.INTERNAL.withDescription("Missing HTTP status code")}。
+         *
+         * @param headers 首部集合
+         */
         private TriRpcStatus validateHeaderStatus(Http2Headers headers) {
             Integer httpStatus = headers.status() == null
                     ? null
@@ -423,6 +596,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             return null;
         }
 
+        /**
+         * 其中校验首部状态的步骤交给 {@link #validateHeaderStatus}。
+         *
+         * @param headers 首部集合
+         */
         void onHeaderReceived(Http2Headers headers) {
             if (transportError != null) {
                 transportError.appendDescription("headers:" + headers);
@@ -489,6 +667,9 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             AbstractTripleClientStream.this.listener.onStart();
         }
 
+        /**
+         * 其中校验首部状态的步骤交给 {@link #validateHeaderStatus}。
+         */
         void onTrailersReceived(Http2Headers trailers) {
             inboundClosed = true;
             if (transportError == null && !headerReceived) {
@@ -509,6 +690,8 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
         }
 
         /**
+         * 相关处理委托给 {@code TriRpcStatus.decodeMessage}。
+         *
          * Extract the response status from trailers.
          */
         private TriRpcStatus statusFromTrailers(Http2Headers trailers) {
@@ -537,6 +720,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             return status.appendDescription("missing GRPC status, inferred error from HTTP status code");
         }
 
+        /**
+         * {@code null == metadata} 成立时返回 {@code null}。
+         * 内部调用 {@link #tranFromStatusDetails}。
+         *
+         * @param metadata 元数据
+         */
         private TriRpcStatus getStatusFromTrailers(Map<CharSequence, String> metadata) {
             if (null == metadata) {
                 return null;
@@ -578,6 +767,9 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             }
         }
 
+        /**
+         * 通过 {@code map} 保留先前已登记的值。
+         */
         private Map<Class<?>, Object> tranFromStatusDetails(List<Any> detailList) {
             Map<Class<?>, Object> map = new HashMap<>(detailList.size());
             try {
@@ -597,6 +789,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             return map;
         }
 
+        /**
+         * 处理首部。{@code isThreadlessShutdown()} 成立时直接结束处理。
+         *
+         * @param headers 首部集合
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onHeader
+         */
         @Override
         public void onHeader(Http2Headers headers, boolean endStream) {
             if (isThreadlessShutdown()) {
@@ -625,6 +823,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             });
         }
 
+        /**
+         * 处理数据。相关处理委托给 {@code ReferenceCountUtil.release}。
+         *
+         * @param data 数据
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onData
+         */
         @Override
         public void onData(ByteBuf data, boolean endStream) {
             if (isThreadlessShutdown()) {
@@ -645,6 +849,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             }
         }
 
+        /**
+         * 处理数据。内部调用 {@link #handleH2TransportError}。
+         *
+         * @param data 数据
+         */
         private void doOnData(ByteBuf data, boolean endStream) {
             if (inboundClosed || cleanupOnly) {
                 ReferenceCountUtil.release(data);
@@ -668,6 +877,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             deframer.decode(new ByteBufInputStream(data, true));
         }
 
+        /**
+         * {@code isThreadlessShutdown()} 成立时直接结束处理。相关处理委托给 {@code executor.execute}。
+         *
+         * @param errorCode 错误代码
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#cancelByRemote
+         */
         @Override
         public void cancelByRemote(long errorCode) {
             if (isThreadlessShutdown()) {
@@ -684,6 +899,11 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             });
         }
 
+        /**
+         * 处理关闭。{@code isThreadlessShutdown()} 成立时直接结束处理。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onClose
+         */
         @Override
         public void onClose() {
             if (isThreadlessShutdown()) {
@@ -698,6 +918,12 @@ public abstract class AbstractTripleClientStream extends AbstractStream implemen
             });
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code AbstractTripleClientStream.this.onWritabilityChanged()}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.transport.H2TransportListener#onWritabilityChanged
+         */
         @Override
         public void onWritabilityChanged() {
             AbstractTripleClientStream.this.onWritabilityChanged();

@@ -19,7 +19,17 @@ package org.apache.dubbo.rpc.cluster.filter;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.cluster.ClusterInvoker;
 
+/**
+ * 过滤器链组装的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI("default")
 public interface InvocationInterceptorBuilder {
+    /**
+     * 实现 {@code buildClusterInterceptorChain} 时以调用器、键为输入，返回 {@code ClusterInvoker<T>} 类型的结果。
+     *
+     * @param invoker 调用器
+     * @param key 键
+     * @param group 分组
+     */
     <T> ClusterInvoker<T> buildClusterInterceptorChain(final ClusterInvoker<T> invoker, String key, String group);
 }

@@ -27,13 +27,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code ManyToOneMethodHandler} 的测试。可从 {@code testInvoker} 查看测试输入和断言。
+ *
  * Unit test for ManyToOneMethodHandler
  */
 public final class ManyToOneMethodHandlerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private StreamObserver<String> requestObserver;
+
+    /** 由 {@link #init} 更新的状态。 */
     private CreateObserverAdapter creator;
 
+    /**
+     * 执行用例前调用 {@code handler.invoke}，准备测试环境。
+     */
     @BeforeEach
     void init() throws ExecutionException, InterruptedException {
         creator = new CreateObserverAdapter();
@@ -43,6 +51,9 @@ public final class ManyToOneMethodHandlerTest {
         requestObserver = future.get();
     }
 
+    /**
+     * 核对 {@code creator.getCompleteCounter().get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testInvoker() {
         for (int i = 0; i < 10; i++) {
@@ -54,6 +65,9 @@ public final class ManyToOneMethodHandlerTest {
         Assertions.assertEquals(1, creator.getCompleteCounter().get());
     }
 
+    /**
+     * 核对 {@code creator.getCompleteCounter().get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testError() {
         for (int i = 0; i < 10; i++) {

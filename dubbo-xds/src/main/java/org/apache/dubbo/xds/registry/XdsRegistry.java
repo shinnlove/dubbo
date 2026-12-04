@@ -21,17 +21,43 @@ import org.apache.dubbo.registry.NotifyListener;
 import org.apache.dubbo.registry.client.ServiceDiscoveryRegistry;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
-/** Explicit provided-by targets keep the normal Registry/Directory lifecycle without remote mapping. */
+/**
+ * 服务注册与发现中的注册中心。
+ * 承接 {@link org.apache.dubbo.registry.client.ServiceDiscoveryRegistry} 的约定。
+ *
+ * Explicit provided-by targets keep the normal Registry/Directory lifecycle without remote mapping.
+ */
 public final class XdsRegistry extends ServiceDiscoveryRegistry {
+    /**
+     * 将 {@code url, applicationModel} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param applicationModel 应用作用域模型
+     */
     public XdsRegistry(URL url, ApplicationModel applicationModel) {
         super(url, applicationModel);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code super.doSubscribe(discovery().bindReference(url, listener), listener)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.client.ServiceDiscoveryRegistry#doSubscribe
+     */
     @Override
     public void doSubscribe(URL url, NotifyListener listener) {
         super.doSubscribe(discovery().bindReference(url, listener), listener);
     }
 
+    /**
+     * 内部调用 {@link #discovery}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.client.ServiceDiscoveryRegistry#doUnsubscribe
+     */
     @Override
     public void doUnsubscribe(URL url, NotifyListener listener) {
         URL targets = discovery().referenceTargets(url);
@@ -42,6 +68,9 @@ public final class XdsRegistry extends ServiceDiscoveryRegistry {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code (XdsServiceDiscovery) getServiceDiscovery()} 作为结果。
+     */
     private XdsServiceDiscovery discovery() {
         return (XdsServiceDiscovery) getServiceDiscovery();
     }

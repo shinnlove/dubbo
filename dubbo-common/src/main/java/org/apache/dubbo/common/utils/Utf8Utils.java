@@ -34,6 +34,8 @@ import static java.lang.Character.MIN_LOW_SURROGATE;
 import static java.lang.Character.MIN_SUPPLEMENTARY_CODE_POINT;
 
 /**
+ * 框架公共工具中的 {@code Utf8Utils}。可从 {@code decodeUtf8} 查看具体处理。
+ *
  * See original <a href=
  * "https://github.com/protocolbuffers/protobuf/blob/master/java/core/src/main/java/com/google/protobuf/Utf8.java"
  * >Utf8.java</a>
@@ -44,6 +46,9 @@ public final class Utf8Utils {
         //empty
     }
 
+    /**
+     * 相关处理委托给 {@code DecodeUtil.isOneByte}。
+     */
     public static int decodeUtf8(byte[] srcBytes, int srcIdx, int srcSize, char[] destChars, int destIdx) {
         // Bitwise OR combines the sign bits so any negative value fails the check.
         if ((srcIdx | srcSize | srcBytes.length - srcIdx - srcSize) < 0
@@ -116,24 +121,39 @@ public final class Utf8Utils {
     }
 
 
+    /**
+     * 框架公共工具中的 {@code DecodeUtil}。可从 {@code handleOneByteSafe} 查看具体处理。
+     */
     private static class DecodeUtil {
 
         /**
+         * 检查当前状态。判定条件为 {@code b >= 0}。
+         *
          * Returns whether this is a single-byte codepoint (i.e., ASCII) with the form '0XXXXXXX'.
+         *
+         * @return 条件是否成立
          */
         private static boolean isOneByte(byte b) {
             return b >= 0;
         }
 
         /**
+         * 检查当前状态。判定条件为 {@code b < (byte) 0xE0}。
+         *
          * Returns whether this is a two-byte codepoint with the form '10XXXXXX'.
+         *
+         * @return 条件是否成立
          */
         private static boolean isTwoBytes(byte b) {
             return b < (byte) 0xE0;
         }
 
         /**
+         * 检查当前状态。判定条件为 {@code b < (byte) 0xF0}。
+         *
          * Returns whether this is a three-byte codepoint with the form '110XXXXX'.
+         *
+         * @return 条件是否成立
          */
         private static boolean isThreeBytes(byte b) {
             return b < (byte) 0xF0;
@@ -143,11 +163,18 @@ public final class Utf8Utils {
             resultArr[resultPos] = (char) byte1;
         }
 
+        /**
+         * 内部调用 {@code checkUtf8}。
+         */
         private static void handleTwoBytesSafe(byte byte1, byte byte2, char[] resultArr, int resultPos) {
             checkUtf8(byte1, byte2);
             resultArr[resultPos] = (char) (((byte1 & 0x1F) << 6) | trailingByteValue(byte2));
         }
 
+        /**
+         * {@code byte1 < (byte) 0xC2 || isNotTrailingByte(byte2)} 成立时抛出 {@code IllegalArgumentException}。
+         * 内部调用 {@link #isNotTrailingByte}。
+         */
         private static void checkUtf8(byte byte1, byte byte2) {
             // Simultaneously checks for illegal trailing-byte in leading position (<= '11000000') and
             // overlong 2-byte, '11000001'.
@@ -156,12 +183,18 @@ public final class Utf8Utils {
             }
         }
 
+        /**
+         * 内部调用 {@code checkUtf8}。
+         */
         private static void handleThreeBytesSafe(byte byte1, byte byte2, byte byte3, char[] resultArr, int resultPos) {
             checkUtf8(byte1, byte2, byte3);
             resultArr[resultPos] =
                     (char) (((byte1 & 0x0F) << 12) | (trailingByteValue(byte2) << 6) | trailingByteValue(byte3));
         }
 
+        /**
+         * 内部调用 {@link #isNotTrailingByte}。
+         */
         private static void checkUtf8(byte byte1, byte byte2, byte byte3) {
             if (isNotTrailingByte(byte2)
                     // overlong? 5 most significant bits must not all be zero
@@ -173,6 +206,9 @@ public final class Utf8Utils {
             }
         }
 
+        /**
+         * 内部调用 {@code checkUtf8}。
+         */
         private static void handleFourBytesSafe(byte byte1, byte byte2, byte byte3, byte byte4, char[] resultArr,
                                                 int resultPos) {
             checkUtf8(byte1, byte2, byte3, byte4);
@@ -186,6 +222,9 @@ public final class Utf8Utils {
             resultArr[resultPos + 1] = DecodeUtil.lowSurrogate(codepoint);
         }
 
+        /**
+         * 内部调用 {@link #isNotTrailingByte}。
+         */
         private static void checkUtf8(byte byte1, byte byte2, byte byte3, byte byte4) {
             if (isNotTrailingByte(byte2)
                     // Check that 1 <= plane <= 16.  Tricky optimized form of:
@@ -203,13 +242,19 @@ public final class Utf8Utils {
         }
 
         /**
+         * 检查当前状态。判定条件为 {@code b > (byte) 0xBF}。
+         *
          * Returns whether the byte is not a valid continuation of the form '10XXXXXX'.
+         *
+         * @return 条件是否成立
          */
         private static boolean isNotTrailingByte(byte b) {
             return b > (byte) 0xBF;
         }
 
         /**
+         * 返回路径中使用 {@code b & 0x3F} 作为结果。
+         *
          * Returns the actual value of the trailing byte (removes the prefix '10') for composition.
          */
         private static int trailingByteValue(byte b) {
@@ -221,6 +266,9 @@ public final class Utf8Utils {
                     ((MIN_HIGH_SURROGATE - (MIN_SUPPLEMENTARY_CODE_POINT >>> 10)) + (codePoint >>> 10));
         }
 
+        /**
+         * 返回路径中使用 {@code (char) (MIN_LOW_SURROGATE + (codePoint & 0x3ff))} 作为结果。
+         */
         private static char lowSurrogate(int codePoint) {
             return (char) (MIN_LOW_SURROGATE + (codePoint & 0x3ff));
         }

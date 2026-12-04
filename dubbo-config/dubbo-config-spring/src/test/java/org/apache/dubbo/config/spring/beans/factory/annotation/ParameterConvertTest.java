@@ -26,11 +26,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.annotation.DirtiesContext;
 
 /**
+ * {@code ParameterConvert} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * {@link DubboAnnotationUtils#convertParameters} Test
  */
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ParameterConvertTest {
 
+    /**
+     * 本用例执行 {@code parametersMap.clear}。同时涉及 {@code parametersMap.put}。
+     */
     @Test
     void test() {
         /**

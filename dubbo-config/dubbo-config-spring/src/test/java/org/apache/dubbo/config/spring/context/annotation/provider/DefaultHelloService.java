@@ -22,6 +22,8 @@ import org.apache.dubbo.config.spring.api.HelloService;
 import org.springframework.stereotype.Service;
 
 /**
+ * 测试使用的 {@code DefaultHelloService}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ *
  * Default {@link HelloService} annotation with Spring's {@link Service}
  * and Dubbo's {@link org.apache.dubbo.config.annotation.Service}
  *
@@ -30,6 +32,11 @@ import org.springframework.stereotype.Service;
 @DubboService
 public class DefaultHelloService implements HelloService {
 
+    /**
+     * 返回路径中使用 {@code "Greeting, " + name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return "Greeting, " + name;

@@ -31,6 +31,9 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
+ * org.apache.dubbo.reactive.calls中的 {@code ReactorServerCalls}。
+ * 可从 {@code oneToOne} 查看具体处理。
+ *
  * A collection of methods to convert server-side stream calls to Reactor calls.
  */
 public final class ReactorServerCalls {
@@ -38,6 +41,8 @@ public final class ReactorServerCalls {
     private ReactorServerCalls() {}
 
     /**
+     * 内部调用 {@link #doOnResponseHasException}。
+     *
      * Implements a unary -> unary call as Mono -> Mono
      *
      * @param request request
@@ -58,11 +63,14 @@ public final class ReactorServerCalls {
     }
 
     /**
+     * 内部调用 {@link #doOnResponseHasException}。
+     *
      * Implements a unary -> stream call as Mono -> Flux
      *
      * @param request request
      * @param responseObserver response StreamObserver
      * @param func service implementation
+     * @return 表示后续完成结果的 Future
      */
     public static <T, R> CompletableFuture<List<R>> oneToMany(
             T request, StreamObserver<R> responseObserver, Function<Mono<T>, Flux<R>> func) {
@@ -82,6 +90,8 @@ public final class ReactorServerCalls {
     }
 
     /**
+     * 通过 {@code responseMono} 登记订阅。
+     *
      * Implements a stream -> unary call as Flux -> Mono
      *
      * @param responseObserver response StreamObserver
@@ -116,6 +126,8 @@ public final class ReactorServerCalls {
     }
 
     /**
+     * 相关处理委托给 {@code responseFlux.subscribeWith}。
+     *
      * Implements a stream -> stream call as Flux -> Flux
      *
      * @param responseObserver response StreamObserver
@@ -140,6 +152,11 @@ public final class ReactorServerCalls {
         return serverPublisher;
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.getStatus}。
+     *
+     * @param throwable 异常对象
+     */
     private static void doOnResponseHasException(Throwable throwable, StreamObserver<?> responseObserver) {
         StatusRpcException statusRpcException =
                 TriRpcStatus.getStatus(throwable).asException();

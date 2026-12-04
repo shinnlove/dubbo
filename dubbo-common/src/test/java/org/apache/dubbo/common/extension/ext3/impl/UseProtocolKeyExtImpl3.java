@@ -19,11 +19,24 @@ package org.apache.dubbo.common.extension.ext3.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ext3.UseProtocolKeyExt;
 
+/**
+ * 测试使用的 {@code UseProtocolKeyExtImpl3}，以 {@link org.apache.dubbo.common.extension.ext3.UseProtocolKeyExt} 作为协作契约。
+ */
 public class UseProtocolKeyExtImpl3 implements UseProtocolKeyExt {
+    /**
+     * 该实现固定返回 {@code "Ext3Impl3-echo"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return "Ext3Impl3-echo";
     }
 
+    /**
+     * 该实现固定返回 {@code "Ext3Impl3-yell"}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String yell(URL url, String s) {
         return "Ext3Impl3-yell";
     }

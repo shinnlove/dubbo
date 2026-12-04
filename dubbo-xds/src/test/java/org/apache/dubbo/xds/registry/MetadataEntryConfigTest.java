@@ -28,10 +28,20 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.registry.MetadataEntryConfig} 的测试。
+ * 可从 {@code mergesTargetFieldsAndDefaultsWithoutCollapsingProtocolOrPort} 查看测试输入和断言。
+ */
 class MetadataEntryConfigTest {
+    /** 测试中创建并持有的 {@code DiscoveryTarget} 实例。 */
     private final DiscoveryTarget tri = new DiscoveryTarget("echo.test.svc.cluster.local", 7070, "tri");
+
+    /** 测试中创建并持有的 {@code DiscoveryTarget} 实例。 */
     private final DiscoveryTarget binary = new DiscoveryTarget("echo.test.svc.cluster.local", 7070, "dubbo");
 
+    /**
+     * 核对 {@code otherPort.target.getServicePort()} 的结果，预期为 {@code 8080}。
+     */
     @Test
     void mergesTargetFieldsAndDefaultsWithoutCollapsingProtocolOrPort() {
         URL registry = URL.valueOf("xds://localhost?xds.metadata.timeout=5000")
@@ -59,6 +69,9 @@ class MetadataEntryConfigTest {
         assertEquals(8080, otherPort.target.getServicePort());
     }
 
+    /**
+     * 核对 {@code options.target} 的结果，预期为 {@code new DiscoveryTarget("metadata.target.svc.cluster.local", 8081, "tri")}。
+     */
     @Test
     void targetProtocolAndNamespaceApplyToIndependentMetadataService() {
         URL reference = URL.valueOf("dubbo://localhost?provider-namespace=source")
@@ -72,6 +85,9 @@ class MetadataEntryConfigTest {
         assertEquals(new DiscoveryTarget("metadata.target.svc.cluster.local", 8081, "tri"), options.target);
     }
 
+    /**
+     * 本例涉及 {@code framework.destroy}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void aConflictingLaterTargetDoesNotLeavePartialBindings() throws Exception {
         FrameworkModel framework = new FrameworkModel();

@@ -24,13 +24,29 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils;
 import java.lang.reflect.Method;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code naming-strategy-default} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension}。
+ * 所在模块负责REST 接口的 OpenAPI 描述。
+ */
 public class DefaultOpenAPINamingStrategy implements OpenAPINamingStrategy {
 
+    /**
+     * 结果取自 {@code methodMeta.getMethod().getName()}。
+     *
+     * @param openAPI 打开API
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPINamingStrategy#generateOperationId
+     */
     @Override
     public String generateOperationId(MethodMeta methodMeta, OpenAPI openAPI) {
         return methodMeta.getMethod().getName();
     }
 
+    /**
+     * 内部调用 {@link #buildPostfix}。
+     *
+     * @param openAPI 打开API
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPINamingStrategy#resolveOperationIdConflict
+     */
     @Override
     public String resolveOperationIdConflict(int attempt, String operationId, MethodMeta methodMeta, OpenAPI openAPI) {
         Method method = methodMeta.getMethod();
@@ -43,16 +59,34 @@ public class DefaultOpenAPINamingStrategy implements OpenAPINamingStrategy {
         return method.getName() + '_' + buildPostfix(attempt, method.toString());
     }
 
+    /**
+     * 生成模式定义名称。结果取自 {@code clazz.getSimpleName()}。
+     *
+     * @param clazz Java类型
+     * @param openAPI 打开API
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPINamingStrategy#generateSchemaName
+     */
     @Override
     public String generateSchemaName(Class<?> clazz, OpenAPI openAPI) {
         return clazz.getSimpleName();
     }
 
+    /**
+     * 结果取自 {@code clazz.getSimpleName() + '_' + buildPostfix(attempt, clazz.getName())}。
+     *
+     * @param schemaName 模式定义名称
+     * @param clazz Java类型
+     * @param openAPI 打开API
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPINamingStrategy#resolveSchemaNameConflict
+     */
     @Override
     public String resolveSchemaNameConflict(int attempt, String schemaName, Class<?> clazz, OpenAPI openAPI) {
         return clazz.getSimpleName() + '_' + buildPostfix(attempt, clazz.getName());
     }
 
+    /**
+     * 相关处理委托给 {@code ThreadLocalRandom.current}。
+     */
     private static String buildPostfix(int attempt, String str) {
         if (attempt > 4) {
             str += ThreadLocalRandom.current().nextInt(10000);

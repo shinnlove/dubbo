@@ -18,7 +18,15 @@ package org.apache.dubbo.config.context;
 
 import org.apache.dubbo.config.AbstractConfig;
 
+/**
+ * Dubbo 配置的接口。调用方可通过 {@code validate} 使用这一契约。
+ */
 public interface ConfigValidator {
 
+    /**
+     * 实现 {@code validate} 时以配置为输入。
+     *
+     * @param config 配置
+     */
     void validate(AbstractConfig config);
 }

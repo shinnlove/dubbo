@@ -16,7 +16,13 @@
  */
 package org.apache.dubbo.common.compiler.support;
 
+/**
+ * 测试使用的 {@code HelloServiceImpl0}，以 {@link org.apache.dubbo.common.compiler.support.HelloService} 作为协作契约。
+ */
 public class HelloServiceImpl0 implements HelloService {
+    /**
+     * 该实现固定返回 {@code "Hello world!"}。
+     */
     @Override
     public String sayHello() {
         return "Hello world!";

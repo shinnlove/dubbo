@@ -40,10 +40,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.SingleProtobufUtils} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link SingleProtobufUtils}
  */
 class SingleProtobufUtilsTest {
 
+    /**
+     * 核对 {@code "hessian4"} 的结果，预期为 {@code tripleRequestWrapper.getSerializeType()}。
+     */
     @Test
     void test() throws IOException {
         Assertions.assertFalse(SingleProtobufUtils.isSupported(SingleProtobufUtilsTest.class));

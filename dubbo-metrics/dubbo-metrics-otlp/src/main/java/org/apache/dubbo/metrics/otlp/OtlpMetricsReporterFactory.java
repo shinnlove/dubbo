@@ -21,12 +21,27 @@ import org.apache.dubbo.metrics.report.AbstractMetricsReporterFactory;
 import org.apache.dubbo.metrics.report.MetricsReporter;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code otlp} 登记到 {@link org.apache.dubbo.metrics.report.MetricsReporterFactory}。
+ * 所在模块负责运行指标采集。
+ */
 public class OtlpMetricsReporterFactory extends AbstractMetricsReporterFactory {
 
+    /**
+     * 将 {@code applicationModel} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public OtlpMetricsReporterFactory(ApplicationModel applicationModel) {
         super(applicationModel);
     }
 
+    /**
+     * 新建并返回 {@code OtlpMetricsReporter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metrics.report.MetricsReporterFactory#createMetricsReporter
+     */
     @Override
     public MetricsReporter createMetricsReporter(URL url) {
         return new OtlpMetricsReporter(url, getApplicationModel());

@@ -24,7 +24,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.SerializeWarnedClasses} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class SerializeWarnedClassesTest {
+    /**
+     * 验证 {@code serializeWarnedClasses.execute(commandContext2, null).contains("Test4321")} 为真。
+     */
     @Test
     void test() {
         FrameworkModel frameworkModel = new FrameworkModel();

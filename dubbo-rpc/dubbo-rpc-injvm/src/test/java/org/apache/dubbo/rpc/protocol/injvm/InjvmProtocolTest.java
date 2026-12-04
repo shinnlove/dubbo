@@ -52,16 +52,26 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.injvm.InjvmProtocol} 的测试。
+ * 可从 {@code testLocalProtocol} 查看测试输入和断言。
+ *
  * <code>ProxiesTest</code>
  */
 class InjvmProtocolTest {
 
+    /** 测试使用的协议。 */
     private final Protocol protocol =
             ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
+
+    /** 测试使用的代理对象。 */
     private final ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
+
     private final List<Exporter<?>> exporters = new ArrayList<>();
 
+    /**
+     * 用例结束后调用 {@code exporter.unexport}，完成测试清理。
+     */
     @AfterEach
     public void after() throws Exception {
         for (Exporter<?> exporter : exporters) {
@@ -70,6 +80,9 @@ class InjvmProtocolTest {
         exporters.clear();
     }
 
+    /**
+     * 验证 {@code injvmInvoker.isAvailable()} 为假。
+     */
     @Test
     void testLocalProtocol() throws Exception {
         DemoService service = new DemoServiceImpl();
@@ -95,6 +108,9 @@ class InjvmProtocolTest {
         assertFalse(injvmInvoker.isAvailable());
     }
 
+    /**
+     * 验证 {@code invoker.isAvailable()} 为真。
+     */
     @Test
     void testLocalProtocolWithToken() {
         DemoService service = new DemoServiceImpl();
@@ -115,6 +131,9 @@ class InjvmProtocolTest {
         assertEquals(service.getSize(new String[] {"", "", ""}), 3);
     }
 
+    /**
+     * 验证 {@code InjvmProtocol.getInjvmProtocol(FrameworkModel.defaultModel()).isInjvmRefer(url)} 为假。
+     */
     @Test
     void testIsInjvmRefer() {
         DemoService service = new DemoServiceImpl();
@@ -149,6 +168,9 @@ class InjvmProtocolTest {
                 InjvmProtocol.getInjvmProtocol(FrameworkModel.defaultModel()).isInjvmRefer(url));
     }
 
+    /**
+     * 核对 {@code FutureContext.getContext().getCompletableFuture().get()} 的结果，预期为 {@code "DONE"}。
+     */
     @Test
     void testLocalProtocolAsync() throws ExecutionException, InterruptedException {
         DemoService service = new DemoServiceImpl();
@@ -166,6 +188,9 @@ class InjvmProtocolTest {
         assertEquals("DONE", FutureContext.getContext().getCompletableFuture().get());
     }
 
+    /**
+     * 验证 {@code StringUtils.isEmpty(RpcContext.getServiceContext().getRemoteApplicationName())} 为真。
+     */
     @Test
     void testApplication() {
         DemoService service = new DemoServiceImpl();
@@ -183,6 +208,9 @@ class InjvmProtocolTest {
         assertTrue(StringUtils.isEmpty(RpcContext.getServiceContext().getRemoteApplicationName()));
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getRemoteAddress()} 为空。
+     */
     @Test
     void testRemoteAddress() {
         DemoService service = new DemoServiceImpl();

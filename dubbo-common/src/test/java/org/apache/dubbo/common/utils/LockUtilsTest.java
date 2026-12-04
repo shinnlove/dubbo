@@ -26,7 +26,13 @@ import org.junit.jupiter.api.RepeatedTest;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@code LockUtils} 的测试。
+ */
 public class LockUtilsTest {
+    /**
+     * 相关处理委托给 {@code releaseLock.set}。
+     */
     @RepeatedTest(5)
     void testLockFailed() {
         ReentrantLock reentrantLock = new ReentrantLock();
@@ -70,6 +76,9 @@ public class LockUtilsTest {
         Assertions.assertTrue(lockTime.get() - startTime < 1000);
     }
 
+    /**
+     * 相关处理委托给 {@code lockTime.set}。
+     */
     @RepeatedTest(5)
     void testReentrant() {
         ReentrantLock reentrantLock = new ReentrantLock();
@@ -97,6 +106,9 @@ public class LockUtilsTest {
         Assertions.assertFalse(reentrantLock.isLocked());
     }
 
+    /**
+     * 相关处理委托给 {@code reentrantLock.lock}。
+     */
     @RepeatedTest(5)
     void testInterrupt() {
         ReentrantLock reentrantLock = new ReentrantLock();
@@ -119,6 +131,9 @@ public class LockUtilsTest {
         reentrantLock.unlock();
     }
 
+    /**
+     * 相关处理委托给 {@code reentrantLock.lock}。
+     */
     @RepeatedTest(5)
     void testHoldLock() throws InterruptedException {
         ReentrantLock reentrantLock = new ReentrantLock();
@@ -142,6 +157,9 @@ public class LockUtilsTest {
         Assertions.assertTrue(lockTime.get() - startTime < 10000);
     }
 
+    /**
+     * 相关处理委托给 {@code reentrantLock.lock}。
+     */
     @RepeatedTest(5)
     void testInterrupted() throws InterruptedException {
         ReentrantLock reentrantLock = new ReentrantLock();

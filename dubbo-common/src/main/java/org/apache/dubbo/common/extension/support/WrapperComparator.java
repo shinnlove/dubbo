@@ -25,6 +25,9 @@ import java.lang.annotation.Annotation;
 import java.util.Comparator;
 
 /**
+ * Dubbo SPI 扩展加载中的 {@code WrapperComparator}。承接 {@code Comparator} 的约定。
+ * 主要处理入口为 {@code parseOrder}。
+ *
  * OrderComparator
  * Derived from {@link ActivateComparator}
  */
@@ -32,6 +35,10 @@ public class WrapperComparator implements Comparator<Object> {
 
     public static final Comparator<Object> COMPARATOR = new WrapperComparator();
 
+    /**
+     * {@code o1 == null && o2 == null} 成立时返回 {@code 0}。
+     * 其中解析顺序的步骤交给 {@link #parseOrder}。
+     */
     @Override
     public int compare(Object o1, Object o2) {
         if (o1 == null && o2 == null) {
@@ -59,6 +66,11 @@ public class WrapperComparator implements Comparator<Object> {
         return n1 > n2 ? 1 : -1;
     }
 
+    /**
+     * 解析顺序。相关处理委托给 {@code clazz.isAnnotationPresent}。
+     *
+     * @param clazz Java类型
+     */
     @SuppressWarnings("deprecation")
     private OrderInfo parseOrder(Class<?> clazz) {
         OrderInfo info = new OrderInfo();
@@ -79,7 +91,11 @@ public class WrapperComparator implements Comparator<Object> {
         return info;
     }
 
+    /**
+     * 保存Dubbo SPI 扩展加载所需的顺序。
+     */
     private static class OrderInfo {
+        /** 顺序。 */
         private int order;
     }
 }

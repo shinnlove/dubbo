@@ -23,6 +23,8 @@ import org.apache.dubbo.registry.client.ServiceInstance;
 import java.util.List;
 
 /**
+ * 应用实例元数据的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Used to build metadata service url from ServiceInstance.
  *
  * @since 2.7.5
@@ -31,6 +33,8 @@ import java.util.List;
 public interface MetadataServiceURLBuilder {
 
     /**
+     * 实现 {@code build} 时以服务实例为输入，返回 {@code List<URL>} 类型的结果。
+     *
      * Build the {@link URL URLs} from the specified {@link ServiceInstance}
      *
      * @param serviceInstance {@link ServiceInstance}

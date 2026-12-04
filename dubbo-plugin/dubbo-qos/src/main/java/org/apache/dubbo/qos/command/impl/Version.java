@@ -20,12 +20,23 @@ import org.apache.dubbo.qos.api.BaseCommand;
 import org.apache.dubbo.qos.api.Cmd;
 import org.apache.dubbo.qos.api.CommandContext;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code version} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "version",
         summary = "version command(show dubbo version)",
         example = {"version"})
 public class Version implements BaseCommand {
 
+    /**
+     * 相关处理委托给 {@code versionDescBuilder.append}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         StringBuilder versionDescBuilder = new StringBuilder();

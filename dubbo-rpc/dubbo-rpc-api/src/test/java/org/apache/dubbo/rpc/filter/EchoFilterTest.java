@@ -31,10 +31,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.EchoFilter} 的测试。
+ * 可从 {@code testEcho} 查看测试输入和断言。
+ */
 class EchoFilterTest {
 
+    /** 测试中创建并持有的 {@code Filter} 实例。 */
     Filter echoFilter = new EchoFilter();
 
+    /**
+     * 核对 {@code filterResult.getValue()} 的结果，预期为 {@code "hello"}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testEcho() {
@@ -46,6 +54,9 @@ class EchoFilterTest {
         assertEquals("hello", filterResult.getValue());
     }
 
+    /**
+     * 核对 {@code filterResult.getValue()} 的结果，预期为 {@code "High"}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testNonEcho() {
@@ -57,6 +68,9 @@ class EchoFilterTest {
         assertEquals("High", filterResult.getValue());
     }
 
+    /**
+     * 相关处理委托给 {@code invocation.getParameterTypes}。
+     */
     Invocation createMockRpcInvocation() {
         Invocation invocation = mock(RpcInvocation.class);
         given(invocation.getParameterTypes()).willReturn(new Class<?>[] {Enum.class});
@@ -65,6 +79,12 @@ class EchoFilterTest {
         return invocation;
     }
 
+    /**
+     * 创建降级模拟调用器。相关处理委托给 {@code result.setValue}。
+     *
+     * @param invocation 本次调用描述
+     * @return 供上层发起调用的 Invoker
+     */
     Invoker<DemoService> createMockInvoker(Invocation invocation) {
         Invoker<DemoService> invoker = mock(Invoker.class);
         given(invoker.isAvailable()).willReturn(true);

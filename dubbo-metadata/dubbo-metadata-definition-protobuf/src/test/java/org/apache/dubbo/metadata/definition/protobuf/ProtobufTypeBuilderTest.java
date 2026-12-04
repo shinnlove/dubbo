@@ -34,9 +34,16 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 /**
+ * {@link org.apache.dubbo.metadata.definition.protobuf.ProtobufTypeBuilder} 的测试。
+ * 可从 {@code testProtobufBuilder} 查看测试输入和断言。
+ *
  * 2019-07-01
  */
 class ProtobufTypeBuilderTest {
+    /**
+     * 本用例执行 {@code propertiesMap.get}。
+     * 同时涉及 {@code TypeDefinitionBuilder.initBuilders}。
+     */
     @Test
     void testProtobufBuilder() {
         TypeDefinitionBuilder.initBuilders(FrameworkModel.defaultModel());
@@ -86,6 +93,13 @@ class ProtobufTypeBuilderTest {
                 equalTo("java.util.Map<java.lang.String,com.google.protobuf.ByteString>"));
     }
 
+    /**
+     * 读取类型名称。相关处理委托给 {@code typeDefinition.getType}。
+     *
+     * @param type 类型
+     * @param types 类型集合
+     * @return 类型名称
+     */
     private static String getTypeName(String type, List<TypeDefinition> types) {
         for (TypeDefinition typeDefinition : types) {
             if (type.equals(typeDefinition.getType())) {

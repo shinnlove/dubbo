@@ -21,6 +21,8 @@ import java.util.function.Predicate;
 import static java.util.stream.Stream.of;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code alwaysTrue} 使用这一契约。
+ *
  * The utilities class for Java {@link Predicate}
  *
  * @since 2.7.5
@@ -30,6 +32,8 @@ public interface Predicates {
     Predicate[] EMPTY_ARRAY = new Predicate[0];
 
     /**
+     * 返回路径中使用 {@code e -> true} 作为结果。
+     *
      * {@link Predicate} always return <code>true</code>
      *
      * @param <T> the type to test
@@ -40,6 +44,8 @@ public interface Predicates {
     }
 
     /**
+     * 返回路径中使用 {@code e -> false} 作为结果。
+     *
      * {@link Predicate} always return <code>false</code>
      *
      * @param <T> the type to test
@@ -50,6 +56,8 @@ public interface Predicates {
     }
 
     /**
+     * 结果取自 {@code of(predicates).reduce(Predicate::and).orElseGet(Predicates::alwaysTrue)}。
+     *
      * a composed predicate that represents a short-circuiting logical AND of {@link Predicate predicates}
      *
      * @param predicates {@link Predicate predicates}
@@ -61,6 +69,8 @@ public interface Predicates {
     }
 
     /**
+     * 结果取自 {@code of(predicates).reduce(Predicate::or).orElse(e -> true)}。
+     *
      * a composed predicate that represents a short-circuiting logical OR of {@link Predicate predicates}
      *
      * @param predicates {@link Predicate predicates}

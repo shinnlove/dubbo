@@ -22,10 +22,26 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.remoting.http12.HttpRequest;
 import org.apache.dubbo.remoting.http12.HttpResponse;
 
+/**
+ * Triple 协议调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface RequestHandlerMapping {
 
+    /**
+     * 读取请求处理器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param request 请求
+     * @param response 响应
+     * @return 请求处理器
+     */
     RequestHandler getRequestHandler(URL url, HttpRequest request, HttpResponse response);
 
+    /**
+     * 读取类型。
+     *
+     * @return 类型
+     */
     String getType();
 }

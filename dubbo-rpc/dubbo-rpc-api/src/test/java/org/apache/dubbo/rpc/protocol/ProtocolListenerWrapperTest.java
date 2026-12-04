@@ -32,8 +32,15 @@ import static org.apache.dubbo.common.constants.CommonConstants.INVOKER_LISTENER
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.ProtocolListenerWrapper} 的测试。
+ * 可从 {@code testLoadingListenerForLocalReference} 查看测试输入和断言。
+ */
 class ProtocolListenerWrapperTest {
 
+    /**
+     * 核对 {@code CountInvokerListener.getCounter()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testLoadingListenerForLocalReference() {
         // verify that no listener is loaded by default
@@ -81,6 +88,9 @@ class ProtocolListenerWrapperTest {
         Assertions.assertEquals(1, CountInvokerListener.getCounter());
     }
 
+    /**
+     * 核对 {@code CountInvokerListener.getCounter()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testLoadingListenerForRemoteReference() {
         // verify that no listener is loaded by default

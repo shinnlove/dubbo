@@ -39,6 +39,9 @@ import static org.apache.dubbo.spring.boot.autoconfigure.observability.Observabi
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code ZipkinAutoConfiguration}。
+ * 可从 {@code spanBytesEncoder} 查看具体处理。
+ *
  * {@link EnableAutoConfiguration Auto-configuration} for Zipkin.
  * <p>
  * It uses imports on {@link ZipkinConfigurations} to guarantee the correct configuration ordering.
@@ -61,6 +64,9 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 @ConditionalOnDubboTracingEnable
 public class ZipkinAutoConfiguration {
 
+    /**
+     * 返回路径中使用 {@code SpanBytesEncoder.JSON_V2} 作为结果。
+     */
     @Bean
     @ConditionalOnProperty(prefix = DUBBO_TRACING_ZIPKIN_CONFIG_PREFIX, name = "endpoint")
     @ConditionalOnMissingBean
@@ -68,6 +74,9 @@ public class ZipkinAutoConfiguration {
         return SpanBytesEncoder.JSON_V2;
     }
 
+    /**
+     * 返回路径中使用 {@code zipkin2.reporter.SpanBytesEncoder.JSON_V2} 作为结果。
+     */
     @Bean
     @ConditionalOnProperty(prefix = DUBBO_TRACING_ZIPKIN_CONFIG_PREFIX, name = "endpoint")
     @ConditionalOnMissingBean

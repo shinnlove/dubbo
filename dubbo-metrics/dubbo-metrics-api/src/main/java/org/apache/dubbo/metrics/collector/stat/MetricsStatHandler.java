@@ -23,12 +23,35 @@ import org.apache.dubbo.rpc.Invocation;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * 运行指标采集的接口。调用方可通过 {@code get} 使用这一契约。
+ */
 public interface MetricsStatHandler {
+    /**
+     * 实现 {@code get} 时返回 {@code Map<MethodMetric, AtomicLong>} 类型的结果。
+     */
     Map<MethodMetric, AtomicLong> get();
 
+    /**
+     * 实现 {@code increase} 时以应用名称、本次调用描述为输入，返回 {@code MetricsEvent} 类型的结果。
+     *
+     * @param applicationName 应用名称
+     * @param invocation 本次调用描述
+     */
     MetricsEvent increase(String applicationName, Invocation invocation);
 
+    /**
+     * 实现 {@code decrease} 时以应用名称、本次调用描述为输入，返回 {@code MetricsEvent} 类型的结果。
+     *
+     * @param applicationName 应用名称
+     * @param invocation 本次调用描述
+     */
     MetricsEvent decrease(String applicationName, Invocation invocation);
 
+    /**
+     * 添加应用。
+     *
+     * @param applicationName 应用名称
+     */
     MetricsEvent addApplication(String applicationName);
 }

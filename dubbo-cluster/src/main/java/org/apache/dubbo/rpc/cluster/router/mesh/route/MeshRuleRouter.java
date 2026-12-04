@@ -57,19 +57,37 @@ import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.I
 import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.KIND_KEY;
 import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.VIRTUAL_SERVICE_KEY;
 
+/**
+ * 服务网格路由规则中的 {@code MeshRuleRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ */
 public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implements MeshRuleListener {
 
+    /** 记录 MeshRuleRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MeshRuleRouter.class);
 
+    /** {@code sourcesLabels}的索引，映射类型为 {@code Map<String, String>}。 */
     private final Map<String, String> sourcesLabels;
+
+    /** 调用器列表。由 {@link #notify} 更新，{@link #getInvokerList} 读取。 */
     private volatile BitList<Invoker<T>> invokerList = BitList.emptyList();
+
+    /** 远端应用名称。保存 {@link #getRemoteAppName} 返回的值。 */
     private volatile Set<String> remoteAppName = Collections.emptySet();
 
+    /** 由 {@link #registerAppRule} 登记服务的{@code MeshRuleManager}。 */
     protected MeshRuleManager meshRuleManager;
+
     protected Set<TracingContextProvider> tracingContextProviders;
 
+    /** 保存 {@link #getMeshRuleCache} 返回的值。 */
     protected volatile MeshRuleCache<T> meshRuleCache = MeshRuleCache.emptyCache();
 
+    /**
+     * 使用URL 创建 {@code MeshRuleRouter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public MeshRuleRouter(URL url) {
         super(url);
         sourcesLabels = Collections.unmodifiableMap(new HashMap<>(url.getParameters()));
@@ -79,6 +97,11 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
                 .getSupportedExtensionInstances();
     }
 
+    /**
+     * 其中读取Dubbo路由目的地的步骤交给 {@code getDubboRouteDestination}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     protected BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -140,7 +163,12 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 读取Dubbo路由目的地。其中读取Dubbo路由的步骤交给 {@link #getDubboRoute}。
+     *
      * Select RouteDestination by Invocation
+     *
+     * @param invocation 本次调用描述
+     * @return Dubbo路由目的地
      */
     protected List<DubboRouteDestination> getDubboRouteDestination(
             VsDestinationGroup vsDestinationGroup, Invocation invocation) {
@@ -161,7 +189,12 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 读取Dubbo路由。相关处理委托给 {@code invocation.getServiceName}。
+     *
      * Match virtual service (by serviceName)
+     *
+     * @param invocation 本次调用描述
+     * @return Dubbo路由
      */
     protected DubboRoute getDubboRoute(VirtualServiceRule virtualServiceRule, Invocation invocation) {
         String serviceName = invocation.getServiceName();
@@ -185,7 +218,13 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 读取Dubbo路由目的地。相关处理委托给 {@code dubboRoute.getRoutedetail}。
+     *
      * Match route detail (by params)
+     *
+     * @param dubboRoute Dubbo路由
+     * @param invocation 本次调用描述
+     * @return Dubbo路由目的地
      */
     protected List<DubboRouteDestination> getDubboRouteDestination(DubboRoute dubboRoute, Invocation invocation) {
         List<DubboRouteDetail> dubboRouteDetailList = dubboRoute.getRoutedetail();
@@ -207,7 +246,13 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 其中计算目的地的步骤交给 {@link #computeDestination}。
+     *
      * Find out target invokers from RouteDestination
+     *
+     * @param appName 应用名称
+     * @param routeDestination 路由目的地
+     * @param availableInvokers 可用状态候选调用器集合
      */
     protected String randomSelectDestination(
             MeshRuleCache<T> meshRuleCache,
@@ -244,7 +289,13 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 计算目的地。相关处理委托给 {@code dubboDestination.getSubset}。
+     *
      * Compute Destination Subset
+     *
+     * @param appName 应用名称
+     * @param dubboDestination Dubbo目的地
+     * @param availableInvokers 可用状态候选调用器集合
      */
     protected String computeDestination(
             MeshRuleCache<T> meshRuleCache,
@@ -278,6 +329,12 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
         return null;
     }
 
+    /**
+     * 其中注册应用规则的步骤交给 {@link #registerAppRule}。
+     *
+     * @param invokers 候选调用器集合
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#notify
+     */
     @Override
     public void notify(BitList<Invoker<T>> invokers) {
         BitList<Invoker<T>> invokerList = invokers == null ? BitList.emptyList() : invokers;
@@ -286,6 +343,11 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
         computeSubset(this.meshRuleCache.getAppToVDGroup());
     }
 
+    /**
+     * 注册应用规则。通过 {@code currentApplication} 追加条目。
+     *
+     * @param invokers 候选调用器集合
+     */
     private void registerAppRule(BitList<Invoker<T>> invokers) {
         Set<String> currentApplication = new HashSet<>();
         if (CollectionUtils.isNotEmpty(invokers)) {
@@ -314,6 +376,13 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
         }
     }
 
+    /**
+     * 处理规则变更。内部调用 {@link #computeSubset}。
+     *
+     * @param appName 应用名称
+     * @param rules 规则集合
+     * @see org.apache.dubbo.rpc.cluster.router.mesh.util.MeshRuleListener#onRuleChange
+     */
     @Override
     public synchronized void onRuleChange(String appName, List<Map<String, Object>> rules) {
         // only update specified app's rule
@@ -346,6 +415,12 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
         computeSubset(appToVDGroup);
     }
 
+    /**
+     * 清除规则。内部调用 {@link #computeSubset}。
+     *
+     * @param appName 应用名称
+     * @see org.apache.dubbo.rpc.cluster.router.mesh.util.MeshRuleListener#clearRule
+     */
     @Override
     public synchronized void clearRule(String appName) {
         Map<String, VsDestinationGroup> appToVDGroup = new ConcurrentHashMap<>(this.meshRuleCache.getAppToVDGroup());
@@ -353,11 +428,19 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
         computeSubset(appToVDGroup);
     }
 
+    /**
+     * 相关处理委托给 {@code MeshRuleCache.build}。
+     */
     protected void computeSubset(Map<String, VsDestinationGroup> vsDestinationGroupMap) {
         this.meshRuleCache =
                 MeshRuleCache.build(getUrl().getProtocolServiceKey(), this.invokerList, vsDestinationGroupMap);
     }
 
+    /**
+     * 相关处理委托给 {@code meshRuleManager.unregister}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouter#stop
+     */
     @Override
     public void stop() {
         for (String app : remoteAppName) {
@@ -366,7 +449,11 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 读取远端应用名称。
+     *
      * for ut only
+     *
+     * @return 远端应用名称
      */
     @Deprecated
     public Set<String> getRemoteAppName() {
@@ -374,7 +461,11 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 读取调用器列表。
+     *
      * for ut only
+     *
+     * @return 调用器列表
      */
     @Deprecated
     public BitList<Invoker<T>> getInvokerList() {
@@ -382,6 +473,8 @@ public abstract class MeshRuleRouter<T> extends AbstractStateRouter<T> implement
     }
 
     /**
+     * 返回字段 {@code meshRuleCache}。
+     *
      * for ut only
      */
     @Deprecated

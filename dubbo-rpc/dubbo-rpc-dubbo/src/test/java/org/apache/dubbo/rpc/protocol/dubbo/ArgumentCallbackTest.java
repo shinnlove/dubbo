@@ -44,23 +44,44 @@ import org.slf4j.LoggerFactory;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CALLBACK_INSTANCES_LIMIT_KEY;
 
+/**
+ * {@code ArgumentCallback} 的测试。
+ * 可从 {@code TestCallbackNormalWithBindPort} 查看测试输入和断言。
+ */
 class ArgumentCallbackTest {
 
+    /** 记录 ArgumentCallbackTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ArgumentCallbackTest.class);
+
+    /** 测试使用的导出句柄。 */
     protected Exporter<IDemoService> exporter = null;
+
     protected Exporter<IHelloService> hello_exporter = null;
+
+    /** 测试使用的服务引用。 */
     protected Invoker<IDemoService> reference = null;
+
+    /** 由 {@link #exportService} 更新的状态。 */
     protected URL serviceURL = null;
+
+    /** 由 {@link #TestCallbackNormalWithBindPort} 更新的状态。 */
     protected URL consumerUrl = null;
     // ============================A gorgeous line of segmentation================================================
+    /** 由 {@link #destroyService} 更新的状态。 */
     IDemoService demoProxy = null;
 
+    /**
+     * 用例结束后调用 {@code destroyService}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         destroyService();
         ProtocolUtils.closeAll();
     }
 
+    /**
+     * 导出服务。相关处理委托给 {@code serviceURL.addParameter}。
+     */
     public void exportService() {
         // export one service first, to test connection sharing
         serviceURL = serviceURL.addParameter("connections", 1);
@@ -73,6 +94,9 @@ class ArgumentCallbackTest {
         exporter = ProtocolUtils.export(new DemoServiceImpl(), IDemoService.class, serviceURL);
     }
 
+    /**
+     * 引用服务。相关处理委托给 {@code ApplicationModel.defaultModel}。
+     */
     void referService() {
         ApplicationModel.defaultModel()
                 .getDefaultModule()
@@ -81,9 +105,17 @@ class ArgumentCallbackTest {
         demoProxy = (IDemoService) ProtocolUtils.refer(IDemoService.class, consumerUrl);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeEach
     public void setUp() {}
 
+    /**
+     * 相关处理委托给 {@code NetUtils.getAvailablePort}。
+     *
+     * @param timeout 超时时间
+     */
     public void initOrResetUrl(int callbacks, int timeout) {
         int port = NetUtils.getAvailablePort();
         consumerUrl = serviceURL = URL.valueOf(
@@ -109,12 +141,18 @@ class ArgumentCallbackTest {
         //        consumerUrl = consumerUrl.addParameter("yyy."+Constants.ASYNC_KEY,String.valueOf(true));
     }
 
+    /**
+     * 其中销毁服务的步骤交给 {@link #destroyService}。
+     */
     public void initOrResetService() {
         destroyService();
         exportService();
         referService();
     }
 
+    /**
+     * 销毁服务。执行期间释放 {@code reference}。
+     */
     public void destroyService() {
         ApplicationModel.defaultModel().getApplicationServiceRepository().destroy();
         demoProxy = null;
@@ -126,6 +164,9 @@ class ArgumentCallbackTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code demoProxy.xxx}。同时涉及 {@code serviceURL.addParameter}。
+     */
     @Test
     void TestCallbackNormalWithBindPort() throws Exception {
         initOrResetUrl(1, 10000000);
@@ -149,6 +190,9 @@ class ArgumentCallbackTest {
         destroyService();
     }
 
+    /**
+     * 本用例执行 {@code demoProxy.xxx}。
+     */
     @Test
     void TestCallbackNormal() throws Exception {
 
@@ -172,6 +216,9 @@ class ArgumentCallbackTest {
         destroyService();
     }
 
+    /**
+     * 本用例执行 {@code demoProxy.unxxx2}。同时涉及 {@code demoProxy.xxx2}。
+     */
     @Test
     void TestCallbackMultiInstans() throws Exception {
         initOrResetUrl(2, 3000);
@@ -221,6 +268,9 @@ class ArgumentCallbackTest {
         destroyService();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void TestCallbackConsumerLimit() {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -256,6 +306,9 @@ class ArgumentCallbackTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     void TestCallbackProviderLimit() {
         Assertions.assertThrows(RpcException.class, () -> {
@@ -292,6 +345,11 @@ class ArgumentCallbackTest {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code Thread.sleep}。
+     *
+     * @param count 数量
+     */
     private void assertCallbackCount(int runs, int sleep, AtomicInteger count) throws InterruptedException {
         int last = count.get();
         for (int i = 0; i < runs; i++) {
@@ -305,6 +363,9 @@ class ArgumentCallbackTest {
         Assertions.assertEquals(runs + 1, count.get());
     }
 
+    /**
+     * 本用例执行 {@code ArgumentCallbackTest.class.wait}。
+     */
     @Disabled("need start with separate process")
     @Test
     void startProvider() throws Exception {
@@ -315,40 +376,96 @@ class ArgumentCallbackTest {
     }
 
     interface IDemoCallback {
+        /**
+         * 测试服务的 {@code yyy} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param msg 消息
+         */
         String yyy(String msg);
     }
 
+    /**
+     * 供经典 Dubbo 协议调用测试使用的 {@code IHelloService}。可从 {@code sayHello} 访问这个对象。
+     */
     interface IHelloService {
+        /**
+         * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String sayHello();
     }
 
+    /**
+     * 供经典 Dubbo 协议调用测试使用的 {@code IDemoService}。可从 {@code get} 访问这个对象。
+     */
     interface IDemoService {
+        /**
+         * 测试服务的 {@code get} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String get();
 
+        /**
+         * 测试服务的 {@code getCallbackCount} 契约。调用方接收 {@code int} 类型的结果。
+         *
+         * @return 回调数量
+         */
         int getCallbackCount();
 
+        /**
+         * 测试服务的 {@code xxx} 契约。
+         *
+         * @param callback 回调
+         */
         void xxx(IDemoCallback callback, String arg1, int runs, int sleep);
 
+        /**
+         * 测试服务的 {@code xxx2} 契约。
+         *
+         * @param callback 回调
+         */
         void xxx2(IDemoCallback callback);
 
+        /**
+         * 测试服务的 {@code unxxx2} 契约。
+         *
+         * @param callback 回调
+         */
         void unxxx2(IDemoCallback callback);
     }
 
+    /**
+     * 测试使用的 {@code HelloServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.ArgumentCallbackTest.IHelloService} 作为协作契约。
+     */
     class HelloServiceImpl implements IHelloService {
+        /**
+         * 该实现固定返回 {@code "hello"}。
+         */
         public String sayHello() {
             return "hello";
         }
     }
 
+    /**
+     * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.ArgumentCallbackTest.IDemoService} 作为协作契约。
+     */
     class DemoServiceImpl implements IDemoService {
         private List<IDemoCallback> callbacks = new ArrayList<IDemoCallback>();
         private volatile Thread t = null;
+
+        /** 测试中创建并持有的 {@code Lock} 实例。 */
         private volatile Lock lock = new ReentrantLock();
 
+        /**
+         * 该实现固定返回 {@code "ok"}。
+         */
         public String get() {
             return "ok";
         }
 
+        /**
+         * 相关处理委托给 {@code t.setDaemon}。
+         *
+         * @param callback 回调
+         */
         public void xxx(final IDemoCallback callback, String arg1, final int runs, final int sleep) {
             callback.yyy("Sync callback msg .This is callback data. arg1:" + arg1);
             Thread t = new Thread(new Runnable() {
@@ -369,10 +486,20 @@ class ArgumentCallbackTest {
             logger.info("xxx invoke complete");
         }
 
+        /**
+         * 读取回调数量。结果取自 {@code callbacks.size()}。
+         *
+         * @return 回调数量
+         */
         public int getCallbackCount() {
             return callbacks.size();
         }
 
+        /**
+         * 其中启动线程的步骤交给 {@link #startThread}。
+         *
+         * @param callback 回调
+         */
         public void xxx2(IDemoCallback callback) {
             if (!callbacks.contains(callback)) {
                 callbacks.add(callback);
@@ -380,6 +507,9 @@ class ArgumentCallbackTest {
             startThread();
         }
 
+        /**
+         * 启动线程。相关处理委托给 {@code t.setDaemon}。
+         */
         private void startThread() {
             if (t == null || callbacks.size() == 0) {
                 try {
@@ -413,6 +543,12 @@ class ArgumentCallbackTest {
             }
         }
 
+        /**
+         * {@code !callbacks.contains(callback)} 成立时抛出 {@code IllegalStateException}。
+         * 通过 {@code callbacks} 移除相应条目。
+         *
+         * @param callback 回调
+         */
         public void unxxx2(IDemoCallback callback) {
             if (!callbacks.contains(callback)) {
                 throw new IllegalStateException("callback instance not found");

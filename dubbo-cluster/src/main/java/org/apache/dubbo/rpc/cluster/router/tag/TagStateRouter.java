@@ -48,22 +48,46 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_TAG_
 import static org.apache.dubbo.rpc.Constants.FORCE_USE_TAG;
 
 /**
+ * 消费者的候选地址路由中的 {@code TagStateRouter}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter} 的约定。
+ * 主要处理入口为 {@code process}。
+ *
  * TagRouter, "application.tag-router"
  */
 public class TagStateRouter<T> extends AbstractStateRouter<T> implements ConfigurationListener {
+    /** 字符串常量，取值为 {@code "TAG_ROUTER"}。 */
     public static final String NAME = "TAG_ROUTER";
+
+    /** 记录 TagStateRouter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(TagStateRouter.class);
+
     private static final String RULE_SUFFIX = ".tag-router";
     public static final char TAG_SEPERATOR = '|';
 
+    /** 标签路由器规则。由 {@link #setTagRouterRule} 更新的状态。 */
     private volatile TagRouterRule tagRouterRule;
+
+    /** 应用。由 {@link #setApplication} 更新的状态。 */
     private String application;
+
+    /** 候选调用器集合。由 {@link #notify} 更新，{@link #doRoute} 读取。 */
     private volatile BitList<Invoker<T>> invokers = BitList.emptyList();
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public TagStateRouter(URL url) {
         super(url);
     }
 
+    /**
+     * 相关处理委托给 {@code event.getChangeType}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.config.configcenter.ConfigurationListener#process
+     */
     @Override
     public synchronized void process(ConfigChangedEvent event) {
         if (logger.isInfoEnabled()) {
@@ -90,6 +114,11 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
         }
     }
 
+    /**
+     * 内部调用 {@link #filterUsingStaticTag}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#doRoute
+     */
     @Override
     public BitList<Invoker<T>> doRoute(
             BitList<Invoker<T>> invokers,
@@ -194,6 +223,8 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
     }
 
     /**
+     * 其中筛选调用器的步骤交给 {@link #filterInvoker}。
+     *
      * If there's no dynamic tag rule being set, use static tag in URL.
      * <p>
      * A typical scenario is a Consumer using version 2.7.x calls Providers using version 2.6.x or lower,
@@ -231,22 +262,45 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
         return result;
     }
 
+    /**
+     * 判断运行时条件是否成立。
+     * 判定条件为 {@code tagRouterRule != null && tagRouterRule.isRuntime()}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#isRuntime
+     */
     @Override
     public boolean isRuntime() {
         return tagRouterRule != null && tagRouterRule.isRuntime();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code tagRouterRule != null && tagRouterRule.isForce()}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#isForce
+     */
     @Override
     public boolean isForce() {
         // FIXME
         return tagRouterRule != null && tagRouterRule.isForce();
     }
 
+    /**
+     * 相关处理委托给 {@code Boolean.parseBoolean}。
+     *
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private boolean isForceUseTag(Invocation invocation) {
         return Boolean.parseBoolean(
                 invocation.getAttachment(FORCE_USE_TAG, this.getUrl().getParameter(FORCE_USE_TAG, "false")));
     }
 
+    /**
+     * 筛选调用器。
+     * {@code invokers.stream().allMatch(predicate)} 成立时返回 {@code invokers}。
+     *
+     * @param invokers 候选调用器集合
+     */
     private <T> BitList<Invoker<T>> filterInvoker(BitList<Invoker<T>> invokers, Predicate<Invoker<T>> predicate) {
         if (invokers.stream().allMatch(predicate)) {
             return invokers;
@@ -258,14 +312,38 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
         return newInvokers;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code addresses != null && checkAddressMatch(addresses, url.getHost(), url.getPort())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param addresses 地址集合
+     * @return 条件是否成立
+     */
     private boolean addressMatches(URL url, Set<String> addresses) {
         return addresses != null && checkAddressMatch(addresses, url.getHost(), url.getPort());
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code addresses == null || !checkAddressMatch(addresses, url.getHost(), url.getPort())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param addresses 地址集合
+     * @return 条件是否成立
+     */
     private boolean addressNotMatches(URL url, Set<String> addresses) {
         return addresses == null || !checkAddressMatch(addresses, url.getHost(), url.getPort());
     }
 
+    /**
+     * 检查地址匹配。相关处理委托给 {@code NetUtils.matchIpExpression}。
+     *
+     * @param addresses 地址集合
+     * @param host 主机名
+     * @param port 端口
+     * @return 条件是否成立
+     */
     private boolean checkAddressMatch(Set<String> addresses, String host, int port) {
         for (String address : addresses) {
             try {
@@ -287,10 +365,21 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
         return false;
     }
 
+    /**
+     * 将 {@code app} 保存到字段 {@code application}。
+     *
+     * @param app 应用
+     */
     public void setApplication(String app) {
         this.application = app;
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(invokers)} 成立时直接结束处理。内部调用 {@link #process}。
+     *
+     * @param invokers 候选调用器集合
+     * @see org.apache.dubbo.rpc.cluster.router.state.AbstractStateRouter#notify
+     */
     @Override
     public void notify(BitList<Invoker<T>> invokers) {
         this.invokers = invokers;
@@ -334,10 +423,20 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
         }
     }
 
+    /**
+     * 读取候选调用器集合。
+     *
+     * @return 候选调用器集合
+     */
     public BitList<Invoker<T>> getInvokers() {
         return invokers;
     }
 
+    /**
+     * 相关处理委托给 {@code this.getRuleRepository}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouter#stop
+     */
     @Override
     public void stop() {
         if (StringUtils.isNotEmpty(application)) {
@@ -346,11 +445,18 @@ public class TagStateRouter<T> extends AbstractStateRouter<T> implements Configu
     }
 
     // for testing purpose
+    /**
+     * 设置标签路由器规则。
+     *
+     * @param tagRouterRule 标签路由器规则
+     */
     public void setTagRouterRule(TagRouterRule tagRouterRule) {
         this.tagRouterRule = tagRouterRule;
     }
 
     /**
+     * {@code isForce || StringUtils.isNotContains(tagSelector, TAG_SEPERATOR)} 成立时返回 {@code tagAddresses.get(tagSelector)}。
+     *
      * select addresses by tag with level
      * <p>
      * example:

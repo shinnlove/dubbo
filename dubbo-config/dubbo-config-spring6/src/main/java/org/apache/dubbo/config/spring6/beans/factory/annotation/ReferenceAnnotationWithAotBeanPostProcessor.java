@@ -71,6 +71,9 @@ import org.springframework.util.CollectionUtils;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_DUBBO_BEAN_INITIALIZER;
 
 /**
+ * Spring 容器中的服务配置中的处理器。
+ * 承接 {@link org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor} 的约定。
+ *
  * The purpose of implementing {@link BeanRegistrationAotProcessor} is to
  * supplement for {@link ReferenceAnnotationBeanPostProcessor} ability of AOT.
  *
@@ -79,12 +82,16 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_DUBBO
 public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnotationBeanPostProcessor
         implements BeanRegistrationAotProcessor {
 
+    /** 记录 ReferenceAnnotationWithAotBeanPostProcessor 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** Spring容器。 */
     @Nullable
     private ConfigurableListableBeanFactory beanFactory;
 
     /**
+     * 初始化 {@code ReferenceAnnotationWithAotBeanPostProcessor}。
+     *
      * {@link com.alibaba.dubbo.config.annotation.Reference @com.alibaba.dubbo.config.annotation.Reference} has been supported since 2.7.3
      * <p>
      * {@link DubboReference @DubboReference} has been supported since 2.7.7
@@ -93,6 +100,12 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
         super();
     }
 
+    /**
+     * 其中判断服务引用Bean对象条件是否成立的步骤交给 {@link #isReferenceBean}。
+     *
+     * @param beanFactory Spring容器
+     * @see org.apache.dubbo.config.spring.beans.factory.annotation.ReferenceAnnotationBeanPostProcessor#postProcessBeanFactory
+     */
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
 
@@ -142,7 +155,13 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
     }
 
     /**
+     * 判断带注解的服务引用Bean对象条件是否成立。
+     * 相关处理委托给 {@code SpringCompatUtils.getFactoryMethodReturnType}。
+     *
      * check whether is @DubboReference at java-config @bean method
+     *
+     * @param beanDefinition Bean定义
+     * @return 条件是否成立
      */
     private boolean isAnnotatedReferenceBean(BeanDefinition beanDefinition) {
         if (beanDefinition instanceof AnnotatedBeanDefinition) {
@@ -155,10 +174,22 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
         return false;
     }
 
+    /**
+     * 判断服务引用Bean对象条件是否成立。
+     * 判定条件为 {@code ReferenceBean.class.getName().equals(beanDefinition.getBeanClassName())}。
+     *
+     * @param beanDefinition Bean定义
+     * @return 条件是否成立
+     */
     private boolean isReferenceBean(BeanDefinition beanDefinition) {
         return ReferenceBean.class.getName().equals(beanDefinition.getBeanClassName());
     }
 
+    /**
+     * 内部调用 {@link #findInjectionMetadata}。
+     *
+     * @param registeredBean 已注册Bean对象
+     */
     @Override
     @Nullable
     public BeanRegistrationAotContribution processAheadOfTime(RegisteredBean registeredBean) {
@@ -173,6 +204,13 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code metadata.checkConfigMembers}。
+     *
+     * @param beanDefinition Bean定义
+     * @param beanType Bean类型
+     * @param beanName Bean名称
+     */
     private AnnotatedInjectionMetadata findInjectionMetadata(
             RootBeanDefinition beanDefinition, Class<?> beanType, String beanName) {
         AnnotatedInjectionMetadata metadata = findInjectionMetadata(beanName, beanType, null);
@@ -188,19 +226,33 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
         return null;
     }
 
+    /**
+     * Spring 容器中的服务配置中的 {@code AotContribution}。
+     * 承接 {@code BeanRegistrationAotContribution} 的约定。
+     */
     private static class AotContribution implements BeanRegistrationAotContribution {
 
+        /** 字符串常量，取值为 {@code "registeredBean"}。 */
         private static final String REGISTERED_BEAN_PARAMETER = "registeredBean";
 
+        /** 字符串常量，取值为 {@code "instance"}。 */
         private static final String INSTANCE_PARAMETER = "instance";
 
+        /** 目标。 */
         private final Class<?> target;
 
+        /** 在 {@link #generateMethodCode} 中通过 {@code getFieldElements} 访问的 {@code AnnotatedInjectionMetadata}。 */
         private final AnnotatedInjectionMetadata annotatedInjectionMetadata;
 
+        /** 在 {@link #registerProxyIfNecessary} 中通过 {@code getLazyResolutionProxyClass} 访问的 {@code AutowireCandidateResolver}。 */
         @Nullable
         private final AutowireCandidateResolver candidateResolver;
 
+        /**
+         * 构造时保存目标、{@code annotatedInjectionMetadata}、{@code candidateResolver}。
+         *
+         * @param target 目标
+         */
         AotContribution(
                 Class<?> target,
                 AnnotatedInjectionMetadata annotatedInjectionMetadata,
@@ -211,6 +263,9 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             this.candidateResolver = candidateResolver;
         }
 
+        /**
+         * 内部调用 {@link #registerHints}。
+         */
         @Override
         public void applyTo(GenerationContext generationContext, BeanRegistrationCode beanRegistrationCode) {
             GeneratedClass generatedClass = generationContext
@@ -234,6 +289,11 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             }
         }
 
+        /**
+         * 生成方法代码。内部调用 {@link #generateStatementForElement}。
+         *
+         * @param targetClassName 目标类名称
+         */
         private CodeBlock generateMethodCode(ClassName targetClassName, RuntimeHints hints) {
             CodeBlock.Builder code = CodeBlock.builder();
             if (!CollectionUtils.isEmpty(this.annotatedInjectionMetadata.getFieldElements())) {
@@ -250,6 +310,11 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             return code.build();
         }
 
+        /**
+         * 内部调用 {@link #generateMethodStatementForField}。
+         *
+         * @param targetClassName 目标类名称
+         */
         private CodeBlock generateStatementForElement(
                 ClassName targetClassName, AnnotatedInjectElement referenceElement, RuntimeHints hints) {
 
@@ -297,6 +362,13 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
                     "Unsupported member type " + member.getClass().getName());
         }
 
+        /**
+         * 相关处理委托给 {@code hints.reflection}。
+         *
+         * @param targetClassName 目标类名称
+         * @param field 字段
+         * @param attributes 属性集合
+         */
         private CodeBlock generateMethodStatementForField(
                 ClassName targetClassName,
                 Field field,
@@ -322,6 +394,13 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
                     REGISTERED_BEAN_PARAMETER);
         }
 
+        /**
+         * 其中生成参数类型集合代码的步骤交给 {@link #generateParameterTypesCode}。
+         *
+         * @param targetClassName 目标类名称
+         * @param method 方法
+         * @param attributes 属性集合
+         */
         private CodeBlock generateMethodStatementForMethod(
                 ClassName targetClassName,
                 Method method,
@@ -359,6 +438,11 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             return code.build();
         }
 
+        /**
+         * 生成参数名称集合代码。通过 {@code code} 追加条目。
+         *
+         * @param parameterNames 参数名称集合
+         */
         private CodeBlock generateParameterNamesCode(String[] parameterNames) {
             CodeBlock.Builder code = CodeBlock.builder();
             for (int i = 0; i < parameterNames.length; i++) {
@@ -368,6 +452,11 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             return code.build();
         }
 
+        /**
+         * 生成参数类型集合代码。通过 {@code code} 追加条目。
+         *
+         * @param parameterTypes 方法的形参类型数组
+         */
         private CodeBlock generateParameterTypesCode(Class<?>[] parameterTypes) {
             CodeBlock.Builder code = CodeBlock.builder();
             for (int i = 0; i < parameterTypes.length; i++) {
@@ -377,6 +466,9 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             return code.build();
         }
 
+        /**
+         * 内部调用 {@link #registerProxyIfNecessary}。
+         */
         private void registerHints(RuntimeHints runtimeHints) {
             if (!CollectionUtils.isEmpty(this.annotatedInjectionMetadata.getFieldElements())) {
                 for (AnnotatedInjectElement referenceElement : this.annotatedInjectionMetadata.getFieldElements()) {
@@ -404,6 +496,9 @@ public class ReferenceAnnotationWithAotBeanPostProcessor extends ReferenceAnnota
             }
         }
 
+        /**
+         * 相关处理委托给 {@code ClassHintUtils.registerProxyIfNecessary}。
+         */
         private void registerProxyIfNecessary(RuntimeHints runtimeHints, DependencyDescriptor dependencyDescriptor) {
             if (this.candidateResolver != null) {
                 Class<?> proxyClass = this.candidateResolver.getLazyResolutionProxyClass(dependencyDescriptor, null);

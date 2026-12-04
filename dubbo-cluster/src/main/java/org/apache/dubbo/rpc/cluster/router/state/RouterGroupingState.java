@@ -22,29 +22,59 @@ import org.apache.dubbo.rpc.Invoker;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 保存消费者的候选地址路由所需的路由器名称、总数、{@code grouping}。
+ */
 public class RouterGroupingState<T> {
+    /** 路由器名称。保存 {@link #getRouterName} 返回的值。 */
     private final String routerName;
+
+    /** 总数。保存 {@link #getTotal} 返回的值。 */
     private final int total;
+
+    /** {@code grouping}的索引，映射类型为 {@code Map<String, BitList<Invoker<T>>>}。 */
     private final Map<String, BitList<Invoker<T>>> grouping;
 
+    /**
+     * 构造时保存路由器名称、总数、{@code grouping}。
+     *
+     * @param routerName 路由器名称
+     * @param total 总数
+     */
     public RouterGroupingState(String routerName, int total, Map<String, BitList<Invoker<T>>> grouping) {
         this.routerName = routerName;
         this.total = total;
         this.grouping = grouping;
     }
 
+    /**
+     * 读取路由器名称。
+     *
+     * @return 路由器名称
+     */
     public String getRouterName() {
         return routerName;
     }
 
+    /**
+     * 读取总数。
+     *
+     * @return 总数
+     */
     public int getTotal() {
         return total;
     }
 
+    /**
+     * 返回字段 {@code grouping}。
+     */
     public Map<String, BitList<Invoker<T>>> getGrouping() {
         return grouping;
     }
 
+    /**
+     * 转换为字符串。相关处理委托给 {@code grouping.entrySet}。
+     */
     @Override
     public String toString() {
         StringBuilder stringBuilder = new StringBuilder();

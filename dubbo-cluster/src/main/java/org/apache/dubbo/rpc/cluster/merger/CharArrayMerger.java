@@ -19,8 +19,17 @@ package org.apache.dubbo.rpc.cluster.merger;
 import org.apache.dubbo.common.utils.ArrayUtils;
 import org.apache.dubbo.rpc.cluster.Merger;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code char} 登记到 {@link org.apache.dubbo.rpc.cluster.Merger}。
+ * 所在模块负责多个调用结果的合并。
+ */
 public class CharArrayMerger implements Merger<char[]> {
 
+    /**
+     * {@code ArrayUtils.isEmpty(items)} 成立时返回 {@code new char[0]}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.Merger#merge
+     */
     @Override
     public char[] merge(char[]... items) {
         if (ArrayUtils.isEmpty(items)) {

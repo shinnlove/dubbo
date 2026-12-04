@@ -25,7 +25,13 @@ import org.mockito.Mockito;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 
+/**
+ * {@code Help} 的测试。可从 {@code testMainHelp} 查看测试输入和断言。
+ */
 class HelpTest {
+    /**
+     * 本用例执行 {@code help.execute}。同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testMainHelp() {
         Help help = new Help(FrameworkModel.defaultModel());
@@ -38,6 +44,9 @@ class HelpTest {
         assertThat(output, containsString("quit"));
     }
 
+    /**
+     * 本用例执行 {@code help.execute}。同时涉及 {@code FrameworkModel.defaultModel}。
+     */
     @Test
     void testGreeting() {
         Help help = new Help(FrameworkModel.defaultModel());

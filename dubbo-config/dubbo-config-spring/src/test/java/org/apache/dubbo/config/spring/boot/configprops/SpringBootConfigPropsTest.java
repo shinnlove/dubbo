@@ -47,6 +47,9 @@ import org.springframework.context.annotation.Configuration;
 
 import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMETHEUS;
 
+/**
+ * {@code SpringBootConfigProps} 的测试。可从 {@code testConfigProps} 查看测试输入和断言。
+ */
 @SpringBootTest(
         properties = {
             "dubbo.application.NAME = dubbo-demo-application",
@@ -77,6 +80,9 @@ import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMET
 @EnableDubbo
 class SpringBootConfigPropsTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         // Clear JVM System properties that other tests in the same JVM may have left set to
@@ -88,17 +94,25 @@ class SpringBootConfigPropsTest {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigManager}。 */
     @Autowired
     private ConfigManager configManager;
 
+    /** 从测试用 Spring 容器注入的 {@code ModuleModel}。 */
     @Autowired
     private ModuleModel moduleModel;
 
+    /**
+     * 核对 {@code consumerConfig.getClient()} 的结果，预期为 {@code "netty"}。
+     */
     @Test
     void testConfigProps() {
 

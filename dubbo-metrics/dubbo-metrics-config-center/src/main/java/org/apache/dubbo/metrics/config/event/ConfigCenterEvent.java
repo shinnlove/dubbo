@@ -31,15 +31,29 @@ import static org.apache.dubbo.metrics.config.ConfigCenterMetricsConstants.ATTAC
 import static org.apache.dubbo.metrics.model.key.MetricsKey.CONFIGCENTER_METRIC_TOTAL;
 
 /**
+ * Dubbo 配置中的 {@code ConfigCenterEvent}。
+ * 承接 {@link org.apache.dubbo.metrics.event.TimeCounterEvent} 的约定。
+ *
  * Registry related events
  * Triggered in three types of configuration centers (apollo, zk, nacos)
  */
 public class ConfigCenterEvent extends TimeCounterEvent {
 
+    /** 字符串常量，取值为 {@code "nacos"}。 */
     public static final String NACOS_PROTOCOL = "nacos";
+
+    /** 字符串常量，取值为 {@code "apollo"}。 */
     public static final String APOLLO_PROTOCOL = "apollo";
+
+    /** 字符串常量，取值为 {@code "zookeeper"}。 */
     public static final String ZK_PROTOCOL = "zookeeper";
 
+    /**
+     * 使用应用作用域模型、类型包装器 创建 {@code ConfigCenterEvent}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param typeWrapper 类型包装器
+     */
     public ConfigCenterEvent(ApplicationModel applicationModel, TypeWrapper typeWrapper) {
         super(applicationModel, typeWrapper);
         ScopeBeanFactory beanFactory = applicationModel.getBeanFactory();
@@ -50,6 +64,9 @@ public class ConfigCenterEvent extends TimeCounterEvent {
         }
     }
 
+    /**
+     * 转换为变更事件。相关处理委托给 {@code configCenterEvent.putAttachment}。
+     */
     public static ConfigCenterEvent toChangeEvent(
             ApplicationModel applicationModel,
             String key,

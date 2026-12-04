@@ -22,11 +22,17 @@ import org.apache.maven.shared.artifact.filter.collection.ArtifactsFilter;
 import java.util.List;
 
 /**
+ * 预编译元数据中的过滤器。
+ * 承接 {@link org.apache.dubbo.maven.plugin.aot.DependencyFilter} 的约定。
+ *
  * An {@link ArtifactsFilter} that filters out any artifact not matching an
  * {@link Include}.
  */
 public class IncludeFilter extends DependencyFilter {
 
+	/**
+	 * 将 {@code includes} 传给父类构造器。
+	 */
 	public IncludeFilter(List<Include> includes) {
 		super(includes);
 	}

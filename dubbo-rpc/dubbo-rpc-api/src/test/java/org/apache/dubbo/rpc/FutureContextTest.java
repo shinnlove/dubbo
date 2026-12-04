@@ -21,8 +21,15 @@ import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.FutureContext} 的测试。
+ * 可从 {@code testFutureContext} 查看测试输入和断言。
+ */
 class FutureContextTest {
 
+    /**
+     * 本用例执行 {@code thread1.start}。
+     */
     @Test
     void testFutureContext() throws Exception {
         Thread thread1 = new Thread(() -> {

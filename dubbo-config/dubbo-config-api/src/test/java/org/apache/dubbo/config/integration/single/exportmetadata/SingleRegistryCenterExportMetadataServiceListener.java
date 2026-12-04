@@ -21,12 +21,18 @@ import org.apache.dubbo.config.integration.AbstractRegistryCenterServiceListener
 import org.apache.dubbo.metadata.MetadataService;
 
 /**
+ * 测试使用的 {@code SingleRegistryCenterExportMetadataServiceListener}，以 {@link org.apache.dubbo.config.integration.AbstractRegistryCenterServiceListener} 作为协作契约。
+ *
  * This implementation of {@link ServiceListener} is to record exported metadata services in single registry center.
  */
 public class SingleRegistryCenterExportMetadataServiceListener extends AbstractRegistryCenterServiceListener {
 
     /**
+     * 读取接口。
+     *
      * {@inheritDoc}
+     *
+     * @return 接口
      */
     @Override
     protected Class<?> getInterface() {

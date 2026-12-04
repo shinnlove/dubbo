@@ -41,30 +41,47 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.tool.DubboOpenApiToolConverter} 的测试。
+ * 可从 {@code testConverterConstruction} 查看测试输入和断言。
+ */
 class DubboOpenApiToolConverterTest {
 
+    /** 测试替身，用于控制 {@code DefaultOpenAPIService} 的返回行为或验证调用。 */
     @Mock
     private DefaultOpenAPIService openApiService;
 
+    /** 测试替身，用于控制 {@code ServiceDescriptor} 的返回行为或验证调用。 */
     @Mock
     private ServiceDescriptor serviceDescriptor;
 
+    /** 测试替身，用于控制 {@code URL} 的返回行为或验证调用。 */
     @Mock
     private URL serviceUrl;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private DubboOpenApiToolConverter converter;
 
+    /**
+     * 执行用例前调用 {@code MockitoAnnotations.openMocks}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         converter = new DubboOpenApiToolConverter(openApiService);
     }
 
+    /**
+     * 验证 {@code converter} 有值。
+     */
     @Test
     void testConverterConstruction() {
         assertNotNull(converter);
     }
 
+    /**
+     * 验证 {@code result.isEmpty()} 为真。
+     */
     @Test
     void testConvertToTools_WithNullOpenAPI() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -75,6 +92,9 @@ class DubboOpenApiToolConverterTest {
         assertTrue(result.isEmpty());
     }
 
+    /**
+     * 验证 {@code result.isEmpty()} 为真。
+     */
     @Test
     void testConvertToTools_WithEmptyPaths() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -88,6 +108,9 @@ class DubboOpenApiToolConverterTest {
         assertTrue(result.isEmpty());
     }
 
+    /**
+     * 验证 {@code tool.inputSchema()} 有值。
+     */
     @Test
     void testConvertToTools_WithValidOperation() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -106,6 +129,9 @@ class DubboOpenApiToolConverterTest {
         assertNotNull(tool.inputSchema());
     }
 
+    /**
+     * 核对 {@code tool.description()} 的结果，预期为 {@code "Custom description"}。
+     */
     @Test
     void testConvertToTools_WithCustomToolConfig() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -125,6 +151,9 @@ class DubboOpenApiToolConverterTest {
         assertEquals("Custom description", tool.description());
     }
 
+    /**
+     * 核对 {@code operation.getOperationId()} 的结果，预期为 {@code "testOperation"}。
+     */
     @Test
     void testGetOperationByToolName_WithExistingTool() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -139,12 +168,18 @@ class DubboOpenApiToolConverterTest {
         assertEquals("testOperation", operation.getOperationId());
     }
 
+    /**
+     * 验证 {@code operation} 为空。
+     */
     @Test
     void testGetOperationByToolName_WithNonExistentTool() {
         Operation operation = converter.getOperationByToolName("nonExistent");
         assertNull(operation);
     }
 
+    /**
+     * 验证 {@code tool.inputSchema()} 有值。
+     */
     @Test
     void testConvertToTools_WithParameter() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -160,6 +195,9 @@ class DubboOpenApiToolConverterTest {
         assertNotNull(tool.inputSchema());
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testConvertToTools_WithException() {
         when(serviceDescriptor.getInterfaceName()).thenReturn("TestService");
@@ -170,6 +208,9 @@ class DubboOpenApiToolConverterTest {
         });
     }
 
+    /**
+     * 创建降级模拟打开API。相关处理委托给 {@code operation.setOperationId}。
+     */
     private OpenAPI createMockOpenAPI() {
         OpenAPI openAPI = new OpenAPI();
         Map<String, PathItem> paths = new HashMap<>();
@@ -191,6 +232,9 @@ class DubboOpenApiToolConverterTest {
         return openAPI;
     }
 
+    /**
+     * 其中创建降级模拟打开API的步骤交给 {@link #createMockOpenAPI}。
+     */
     private OpenAPI createMockOpenAPIWithParameters() {
         OpenAPI openAPI = createMockOpenAPI();
 

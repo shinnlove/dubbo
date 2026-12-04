@@ -17,6 +17,8 @@
 package org.apache.dubbo.config.spring.util;
 
 /**
+ * Spring 容器中的服务配置中的 {@code ObjectUtils}。可从 {@code of} 查看具体处理。
+ *
  * Object Utilities
  */
 @SuppressWarnings("unchecked")
@@ -28,6 +30,8 @@ public abstract class ObjectUtils {
     public static final String[] EMPTY_STRING_ARRAY = {};
 
     /**
+     * 返回路径中使用 {@code values} 作为结果。
+     *
      * Convert from variable arguments to array
      *
      * @param values variable arguments

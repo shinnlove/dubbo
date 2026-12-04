@@ -19,8 +19,15 @@ package org.apache.dubbo.rpc.service;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.service.ServiceDescriptorInternalCache} 的测试。
+ * 可从 {@code genericService} 查看测试输入和断言。
+ */
 class ServiceDescriptorInternalCacheTest {
 
+    /**
+     * 核对 {@code ServiceDescriptorInternalCache.genericService().getServiceInterfaceClass()} 的结果，预期为 {@code GenericService.class}。
+     */
     @Test
     void genericService() {
         Assertions.assertNotNull(ServiceDescriptorInternalCache.genericService());
@@ -29,6 +36,9 @@ class ServiceDescriptorInternalCacheTest {
                 ServiceDescriptorInternalCache.genericService().getServiceInterfaceClass());
     }
 
+    /**
+     * 核对 {@code ServiceDescriptorInternalCache.echoService().getServiceInterfaceClass()} 的结果，预期为 {@code EchoService.class}。
+     */
     @Test
     void echoService() {
         Assertions.assertNotNull(ServiceDescriptorInternalCache.echoService());

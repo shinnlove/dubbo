@@ -19,18 +19,24 @@ package org.apache.dubbo.config;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * Dubbo 配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Listener for service config
  */
 @SPI
 public interface ServiceListener {
 
     /**
+     * 实现 {@code exported} 时以{@code sc}为输入。
+     *
      * Callback when ServiceConfig is exported
      * @param sc
      */
     void exported(ServiceConfig sc);
 
     /**
+     * 实现 {@code unexported} 时以{@code sc}为输入。
+     *
      * Callback when ServiceConfig is unexported
      * @param sc
      */

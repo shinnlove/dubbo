@@ -21,8 +21,17 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.List;
 
+/**
+ * Dubbo URL 参数模型的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface DynamicParamSource {
 
+    /**
+     * 实现 {@code init} 时以键集合、多个值为输入。
+     *
+     * @param keys 键集合
+     * @param values 多个值
+     */
     void init(List<String> keys, List<ParamValue> values);
 }

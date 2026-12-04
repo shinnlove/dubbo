@@ -17,5 +17,8 @@
 package org.apache.dubbo.registry.service;
 
 public interface DemoService2 {
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String sayHello(String str);
 }

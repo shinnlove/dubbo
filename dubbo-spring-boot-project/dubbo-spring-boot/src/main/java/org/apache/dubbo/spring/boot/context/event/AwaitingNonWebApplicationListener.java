@@ -43,6 +43,8 @@ import static java.util.concurrent.Executors.newSingleThreadExecutor;
 import static org.springframework.util.ObjectUtils.containsElement;
 
 /**
+ * Spring Boot 集成中的监听器。承接 {@code SmartApplicationListener} 的约定。
+ *
  * Awaiting Non-Web Spring Boot {@link ApplicationListener}
  *
  * @since 2.7.0
@@ -54,44 +56,76 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         "org.springframework.boot.web.reactive.context.ReactiveWebApplicationContext"
     };
 
+    /** 记录 AwaitingNonWebApplicationListener 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(AwaitingNonWebApplicationListener.class);
 
     private static final Class<? extends ApplicationEvent>[] SUPPORTED_APPLICATION_EVENTS =
             of(ApplicationReadyEvent.class, ContextClosedEvent.class);
 
+    /** 保存 {@link #getAwaited} 返回的值。 */
     private final AtomicBoolean awaited = new AtomicBoolean(false);
 
     private static final Integer UNDEFINED_ID = Integer.valueOf(-1);
 
     /**
+     * 应用上下文标识。
+     *
      * Target the application id
      */
     private final AtomicInteger applicationContextId = new AtomicInteger(UNDEFINED_ID);
 
+    /** 锁。 */
     private final Lock lock = new ReentrantLock();
 
     private final Condition condition = lock.newCondition();
 
+    /** 线程池。 */
     private final ExecutorService executorService = newSingleThreadExecutor();
 
+    /**
+     * 返回路径中使用 {@code values} 作为结果。
+     *
+     * @param values 多个值
+     */
     private static <T> T[] of(T... values) {
         return values;
     }
 
+    /**
+     * 返回字段 {@code awaited}。
+     */
     AtomicBoolean getAwaited() {
         return awaited;
     }
 
+    /**
+     * 判断是否支持事件类型。
+     * 判定条件为 {@code containsElement(SUPPORTED_APPLICATION_EVENTS, eventType)}。
+     *
+     * @param eventType 事件类型
+     * @return 条件是否成立
+     */
     @Override
     public boolean supportsEventType(Class<? extends ApplicationEvent> eventType) {
         return containsElement(SUPPORTED_APPLICATION_EVENTS, eventType);
     }
 
+    /**
+     * 判断是否支持源类型。该实现固定返回 {@code true}。
+     *
+     * @param sourceType 源类型
+     * @return 条件是否成立
+     */
     @Override
     public boolean supportsSourceType(Class<?> sourceType) {
         return true;
     }
 
+    /**
+     * 处理应用事件。内部调用 {@link #onApplicationReadyEvent}。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(ApplicationEvent event) {
         if (event instanceof ApplicationReadyEvent) {
@@ -103,11 +137,21 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         }
     }
 
+    /**
+     * 读取顺序。
+     *
+     * @return 顺序
+     */
     @Override
     public int getOrder() {
         return LOWEST_PRECEDENCE;
     }
 
+    /**
+     * 其中判断根节点应用上下文条件是否成立的步骤交给 {@link #isRootApplicationContext}。
+     *
+     * @param event 事件
+     */
     protected void onApplicationReadyEvent(ApplicationReadyEvent event) {
 
         final ConfigurableApplicationContext applicationContext = event.getApplicationContext();
@@ -121,12 +165,19 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         }
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     private void awaitAndRelease(ConfigurableApplicationContext applicationContext) {
         await();
         releaseOnExit(applicationContext);
     }
 
     /**
+     * 应用作用域模型为空时直接结束处理。相关处理委托给 {@code shutdownHookCallbacks.addCallback}。
+     *
      * @param applicationContext
      * @since 2.7.8
      */
@@ -142,10 +193,22 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         }
     }
 
+    /**
+     * 判断根节点应用上下文条件是否成立。判定条件为 {@code applicationContext.getParent() == null}。
+     *
+     * @param applicationContext Spring应用上下文
+     * @return 条件是否成立
+     */
     private boolean isRootApplicationContext(ApplicationContext applicationContext) {
         return applicationContext.getParent() == null;
     }
 
+    /**
+     * 内部调用 {@link #isAssignable}。
+     *
+     * @param applicationContext Spring应用上下文
+     * @return 条件是否成立
+     */
     private boolean isWebApplication(ApplicationContext applicationContext) {
         boolean webApplication = false;
         for (String contextClass : WEB_APPLICATION_CONTEXT_CLASSES) {
@@ -157,6 +220,14 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         return webApplication;
     }
 
+    /**
+     * 相关处理委托给 {@code ClassUtils.resolveClassName}。
+     *
+     * @param target 目标
+     * @param type 类型
+     * @param classLoader 类加载器
+     * @return 条件是否成立
+     */
     private static boolean isAssignable(String target, Class<?> type, ClassLoader classLoader) {
         try {
             return ClassUtils.resolveClassName(target, classLoader).isAssignableFrom(type);
@@ -165,6 +236,9 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         }
     }
 
+    /**
+     * {@code awaited.get()} 成立时直接结束处理。相关处理委托给 {@code executorService.execute}。
+     */
     protected void await() {
 
         // has been waited, return immediately
@@ -188,6 +262,9 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         }
     }
 
+    /**
+     * 内部调用 {@link #executeMutually}。
+     */
     protected void release() {
         executeMutually(() -> {
             while (awaited.compareAndSet(false, true)) {
@@ -201,6 +278,9 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         });
     }
 
+    /**
+     * 相关处理委托给 {@code executorService.isShutdown}。
+     */
     private void shutdown() {
         if (!executorService.isShutdown()) {
             // Shutdown executorService
@@ -208,6 +288,9 @@ public class AwaitingNonWebApplicationListener implements SmartApplicationListen
         }
     }
 
+    /**
+     * 相关处理委托给 {@code lock.lock}。
+     */
     private void executeMutually(Runnable runnable) {
         try {
             lock.lock();

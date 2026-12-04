@@ -22,12 +22,29 @@ import org.apache.dubbo.remoting.ChannelHandler;
 import org.apache.dubbo.remoting.RemotingException;
 import org.apache.dubbo.remoting.utils.PayloadDropper;
 
+/**
+ * 网络传输与通道事件中的 {@code AbstractChannel}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractPeer} 的约定。
+ */
 public abstract class AbstractChannel extends AbstractPeer implements Channel {
 
+    /**
+     * 将 {@code url, handler} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public AbstractChannel(URL url, ChannelHandler handler) {
         super(url, handler);
     }
 
+    /**
+     * {@code isClosed()} 成立时抛出 {@code RemotingException}。
+     * 相关处理委托给 {@code PayloadDropper.getRequestWithoutData}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Endpoint#send(Object,boolean)
+     */
     @Override
     public void send(Object message, boolean sent) throws RemotingException {
         if (isClosed()) {
@@ -40,11 +57,20 @@ public abstract class AbstractChannel extends AbstractPeer implements Channel {
         }
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code getLocalAddress() + " -> " + getRemoteAddress()}。
+     */
     @Override
     public String toString() {
         return getLocalAddress() + " -> " + getRemoteAddress();
     }
 
+    /**
+     * 设置URL。具体调用 {@code super.setUrl(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#setUrl
+     */
     @Override
     protected void setUrl(URL url) {
         super.setUrl(url);

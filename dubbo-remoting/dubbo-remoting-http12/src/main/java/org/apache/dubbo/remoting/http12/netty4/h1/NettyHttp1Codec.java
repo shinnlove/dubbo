@@ -42,10 +42,19 @@ import io.netty.handler.codec.http.HttpUtil;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.codec.http.LastHttpContent;
 
+/**
+ * HTTP 消息与传输中的编解码器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class NettyHttp1Codec extends ChannelDuplexHandler {
 
     private boolean keepAlive;
 
+    /**
+     * 相关处理委托给 {@code HttpUtil.isKeepAlive}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         // decode FullHttpRequest
@@ -65,6 +74,13 @@ public class NettyHttp1Codec extends ChannelDuplexHandler {
         super.channelRead(ctx, msg);
     }
 
+    /**
+     * 其中写入首部的步骤交给 {@link #doWriteHeader}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (msg instanceof HttpMetadata) {
@@ -78,6 +94,13 @@ public class NettyHttp1Codec extends ChannelDuplexHandler {
         super.write(ctx, msg, promise);
     }
 
+    /**
+     * 写入首部。通过 {@code headers} 移除相应条目。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     private void doWriteHeader(ChannelHandlerContext ctx, HttpMetadata msg, ChannelPromise promise) {
         // process status
         NettyHttp1HttpHeaders headers = (NettyHttp1HttpHeaders) msg.headers();
@@ -95,6 +118,13 @@ public class NettyHttp1Codec extends ChannelDuplexHandler {
         ctx.writeAndFlush(new DefaultHttpResponse(HttpVersion.HTTP_1_1, status, headers.getHeaders()), promise);
     }
 
+    /**
+     * 写入消息。相关处理委托给 {@code ctx.writeAndFlush}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     private void doWriteMessage(ChannelHandlerContext ctx, HttpOutputMessage msg, ChannelPromise promise) {
         if (HttpOutputMessage.EMPTY_MESSAGE == msg) {
             if (keepAlive) {

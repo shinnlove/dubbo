@@ -46,22 +46,37 @@ import static org.apache.dubbo.common.constants.CommonConstants.SERIALIZE_ALLOW_
 import static org.apache.dubbo.common.constants.CommonConstants.SERIALIZE_BLOCKED_LIST_FILE_PATH;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_IO_EXCEPTION;
 
+/**
+ * 框架公共工具中的 {@code SerializeSecurityConfigurator}。
+ * 承接 {@link org.apache.dubbo.rpc.model.ScopeClassLoaderListener} 的约定。
+ * 主要处理入口为 {@code loadAllow}。
+ */
 public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<ModuleModel> {
+    /** 记录 SerializeSecurityConfigurator 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(SerializeSecurityConfigurator.class);
 
+    /** 由 {@link #checkType} 添加元素的集合类型。 */
     private final Set<Type> markedTypeCache = new HashSet<>();
 
+    /** 在 {@link #refreshCheck} 中通过 {@code setCheckSerializable} 访问的 {@code SerializeSecurityManager}。 */
     private final SerializeSecurityManager serializeSecurityManager;
 
+    /** 模块作用域模型。 */
     private final ModuleModel moduleModel;
 
+    /** 类持有者。 */
     private final ClassHolder classHolder;
 
     private volatile boolean autoTrustSerializeClass = true;
 
     private volatile int trustSerializeClassLevel = Integer.MAX_VALUE;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public SerializeSecurityConfigurator(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;
         moduleModel.addClassLoaderListener(this);
@@ -78,6 +93,9 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         onAddClassLoader(moduleModel, Thread.currentThread().getContextClassLoader());
     }
 
+    /**
+     * 相关处理委托给 {@code serializeSecurityManager.setCheckSerializable}。
+     */
     public void refreshCheck() {
         Optional<ApplicationConfig> applicationConfig =
                 moduleModel.getApplicationModel().getApplicationConfigManager().getApplication();
@@ -91,21 +109,43 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
                 applicationConfig.map(ApplicationConfig::getCheckSerializable).orElse(true));
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code refreshClassLoader(classLoader)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeClassLoaderListener#onAddClassLoader
+     */
     @Override
     public void onAddClassLoader(ModuleModel scopeModel, ClassLoader classLoader) {
         refreshClassLoader(classLoader);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     * @see org.apache.dubbo.rpc.model.ScopeClassLoaderListener#onRemoveClassLoader
+     */
     @Override
     public void onRemoveClassLoader(ModuleModel scopeModel, ClassLoader classLoader) {
         // ignore
     }
 
+    /**
+     * 刷新类加载器。内部调用 {@link #loadAllow}。
+     *
+     * @param classLoader 类加载器
+     */
     private void refreshClassLoader(ClassLoader classLoader) {
         loadAllow(classLoader);
         loadBlocked(classLoader);
     }
 
+    /**
+     * 刷新配置。相关处理委托给 {@code serializeSecurityManager.addToAlwaysAllowed}。
+     */
     private void refreshConfig() {
         String allowedClassList = SystemPropertyConfigUtils.getSystemProperty(
                         CommonConstants.DubboProperty.DUBBO_CLASS_DESERIALIZE_ALLOWED_LIST, "")
@@ -135,6 +175,11 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         }
     }
 
+    /**
+     * 相关处理委托给 {@code serializeSecurityManager.addToAlwaysAllowed}。
+     *
+     * @param classLoader 类加载器
+     */
     private void loadAllow(ClassLoader classLoader) {
         Set<URL> urls = ClassLoaderResourceLoader.loadResources(SERIALIZE_ALLOW_LIST_FILE_PATH, classLoader);
         for (URL u : urls) {
@@ -159,6 +204,11 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         }
     }
 
+    /**
+     * 相关处理委托给 {@code serializeSecurityManager.addToDisAllowed}。
+     *
+     * @param classLoader 类加载器
+     */
     private void loadBlocked(ClassLoader classLoader) {
         Set<URL> urls = ClassLoaderResourceLoader.loadResources(SERIALIZE_BLOCKED_LIST_FILE_PATH, classLoader);
         for (URL u : urls) {
@@ -183,6 +233,9 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         }
     }
 
+    /**
+     * 刷新状态。相关处理委托给 {@code serializeSecurityManager.setCheckStatus}。
+     */
     public void refreshStatus() {
         Optional<ApplicationConfig> application =
                 moduleModel.getApplicationModel().getApplicationConfigManager().getApplication();
@@ -210,6 +263,11 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         }
     }
 
+    /**
+     * 注册接口。{@code !autoTrustSerializeClass} 成立时直接结束处理。
+     *
+     * @param clazz Java类型
+     */
     public synchronized void registerInterface(Class<?> clazz) {
         if (!autoTrustSerializeClass) {
             return;
@@ -252,6 +310,11 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         }
     }
 
+    /**
+     * 检查类型。类型为空时直接结束处理。
+     *
+     * @param type 类型
+     */
     private void checkType(Type type) {
         if (type == null) {
             return;
@@ -291,6 +354,12 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         }
     }
 
+    /**
+     * 检查类。Java类型为空时返回 {@code false}。
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     private boolean checkClass(Class<?> clazz) {
         if (clazz == null) {
             return false;
@@ -348,6 +417,11 @@ public class SerializeSecurityConfigurator implements ScopeClassLoaderListener<M
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code serializeSecurityManager.addToAllowed}。
+     *
+     * @param clazz Java类型
+     */
     private void addToAllow(Class<?> clazz) {
         if (classHolder != null) {
             classHolder.storeClass(clazz);

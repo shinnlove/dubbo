@@ -19,6 +19,8 @@ package org.apache.dubbo.remoting.exchange;
 import org.apache.dubbo.remoting.Client;
 
 /**
+ * 请求与应答的关联的接口。承接 {@link org.apache.dubbo.remoting.Client} 的约定。
+ *
  * ExchangeClient. (API/SPI, Prototype, ThreadSafe)
  *
  *

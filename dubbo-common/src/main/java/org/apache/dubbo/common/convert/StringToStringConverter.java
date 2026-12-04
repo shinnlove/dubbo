@@ -17,12 +17,21 @@
 package org.apache.dubbo.common.convert;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-string} 登记到 {@link org.apache.dubbo.common.convert.Converter}。
+ * 所在模块负责配置值类型转换。
+ *
  * A class to convert {@link String} to {@link String} value, just no-op
  *
  * @since 2.7.6
  */
 public class StringToStringConverter implements StringConverter<String> {
 
+    /**
+     * 返回路径中使用 {@code source} 作为结果。
+     *
+     * @param source 来源
+     * @see org.apache.dubbo.common.convert.Converter#convert
+     */
     @Override
     public String convert(String source) {
         return source;

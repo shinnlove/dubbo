@@ -25,16 +25,26 @@ import io.micrometer.common.KeyValues;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.tracing.DefaultDubboClientObservationConvention} 的测试。
+ * 可从 {@code testGetName} 查看测试输入和断言。
+ */
 public class DefaultDubboClientObservationConventionTest {
 
     static DubboClientObservationConvention dubboClientObservationConvention =
             DefaultDubboClientObservationConvention.getInstance();
 
+    /**
+     * 核对 {@code dubboClientObservationConvention.getName()} 的结果，预期为 {@code "rpc.client.duration"}。
+     */
     @Test
     void testGetName() {
         Assertions.assertEquals("rpc.client.duration", dubboClientObservationConvention.getName());
     }
 
+    /**
+     * 核对 {@code ObservationConventionUtils.getValueForKey(keyValues, "rpc.system")} 的结果，预期为 {@code "apache_dubbo"}。
+     */
     @Test
     void testGetLowCardinalityKeyValues() throws NoSuchFieldException, IllegalAccessException {
         RpcInvocation invocation = new RpcInvocation();
@@ -55,6 +65,9 @@ public class DefaultDubboClientObservationConventionTest {
         Assertions.assertEquals("apache_dubbo", ObservationConventionUtils.getValueForKey(keyValues, "rpc.system"));
     }
 
+    /**
+     * 核对 {@code contextualName} 的结果，预期为 {@code "com.example.TestService/testMethod"}。
+     */
     @Test
     void testGetContextualName() {
         RpcInvocation invocation = new RpcInvocation();

@@ -34,22 +34,46 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.rest.cors.CorsHeaderFilter} 的测试。
+ * 可从 {@code requestWithoutOriginHeader} 查看测试输入和断言。
+ */
 class CorsHeaderFilterTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private HttpRequest request;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private HttpResponse response;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private MockCorsHeaderFilter processor;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private RequestMapping build;
 
+    /**
+     * 测试使用的 {@code MockCorsHeaderFilter}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.cors.CorsHeaderFilter} 作为协作契约。
+     */
     static class MockCorsHeaderFilter extends CorsHeaderFilter {
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code invoke(null, null, request, response)}。
+         *
+         * @param request 请求
+         * @param response 响应
+         */
         public void process(HttpRequest request, HttpResponse response) {
             invoke(null, null, request, response);
         }
 
+        /**
+         * 内部调用 {@link #process}。
+         *
+         * @param request 请求
+         * @param response 响应
+         * @param code 代码
+         */
         public void preLightProcess(HttpRequest request, HttpResponse response, int code) {
             try {
                 process(request, response);
@@ -62,10 +86,16 @@ class CorsHeaderFilterTest {
         }
     }
 
+    /**
+     * 结果取自 {@code CorsMeta.builder().maxAge(1000L).build()}。
+     */
     private CorsMeta defaultCorsMeta() {
         return CorsMeta.builder().maxAge(1000L).build();
     }
 
+    /**
+     * 执行用例前调用 {@code request.attribute}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         build = Mockito.mock(RequestMapping.class);
@@ -81,6 +111,9 @@ class CorsHeaderFilterTest {
         processor = new MockCorsHeaderFilter();
     }
 
+    /**
+     * 核对 {@code response.status()} 的结果，预期为 {@code HttpStatus.OK.getCode()}。
+     */
     @Test
     void requestWithoutOriginHeader() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -96,6 +129,9 @@ class CorsHeaderFilterTest {
         Assertions.assertEquals(HttpStatus.OK.getCode(), response.status());
     }
 
+    /**
+     * 核对 {@code response.status()} 的结果，预期为 {@code HttpStatus.OK.getCode()}。
+     */
     @Test
     void sameOriginRequest() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -111,6 +147,9 @@ class CorsHeaderFilterTest {
         Assertions.assertEquals(HttpStatus.OK.getCode(), response.status());
     }
 
+    /**
+     * 验证该场景会抛出 {@code HttpResultPayloadException.class} 对应的异常。
+     */
     @Test
     void actualRequestWithOriginHeader() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -119,6 +158,9 @@ class CorsHeaderFilterTest {
         Assertions.assertThrows(HttpResultPayloadException.class, () -> processor.process(request, response));
     }
 
+    /**
+     * 核对 {@code response.status()} 的结果，预期为 {@code HttpStatus.OK.getCode()}。
+     */
     @Test
     void actualRequestWithOriginHeaderAndNullConfig() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -129,6 +171,9 @@ class CorsHeaderFilterTest {
         Assertions.assertEquals(HttpStatus.OK.getCode(), response.status());
     }
 
+    /**
+     * 核对 {@code response.status()} 的结果，预期为 {@code HttpStatus.OK.getCode()}。
+     */
     @Test
     void actualRequestWithOriginHeaderAndAllowedOrigin() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -147,6 +192,9 @@ class CorsHeaderFilterTest {
         Assertions.assertEquals(HttpStatus.OK.getCode(), response.status());
     }
 
+    /**
+     * 验证 {@code response.hasHeader(CorsHeaderFilter.ACCESS_CONTROL_ALLOW_ORIGIN)} 为真。
+     */
     @Test
     void actualRequestCaseInsensitiveOriginMatch() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -161,6 +209,9 @@ class CorsHeaderFilterTest {
         Assertions.assertTrue(response.hasHeader(CorsHeaderFilter.ACCESS_CONTROL_ALLOW_ORIGIN));
     }
 
+    /**
+     * 验证 {@code response.hasHeader(CorsHeaderFilter.ACCESS_CONTROL_ALLOW_ORIGIN)} 为真。
+     */
     @Test
     void actualRequestTrailingSlashOriginMatch() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -175,6 +226,9 @@ class CorsHeaderFilterTest {
         Assertions.assertTrue(response.hasHeader(CorsHeaderFilter.ACCESS_CONTROL_ALLOW_ORIGIN));
     }
 
+    /**
+     * 核对 {@code response.status()} 的结果，预期为 {@code HttpStatus.OK.getCode()}。
+     */
     @Test
     void actualRequestExposedHeaders() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -202,6 +256,9 @@ class CorsHeaderFilterTest {
         Assertions.assertEquals(HttpStatus.OK.getCode(), response.status());
     }
 
+    /**
+     * 核对 {@code response.status()} 的结果，预期为 {@code HttpStatus.OK.getCode()}。
+     */
     @Test
     void actualRequestCredentials() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -222,6 +279,9 @@ class CorsHeaderFilterTest {
         Assertions.assertEquals(HttpStatus.OK.getCode(), response.status());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void actualRequestCredentialsWithWildcardOrigin() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());
@@ -237,6 +297,9 @@ class CorsHeaderFilterTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> processor.process(request, response));
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.FORBIDDEN.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestWrongAllowedMethod() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -250,6 +313,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.FORBIDDEN.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NO_CONTENT.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestMatchedAllowedMethod() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -262,6 +328,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.NO_CONTENT.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.FORBIDDEN.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestTestWithOriginButWithoutOtherHeaders() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -272,6 +341,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.FORBIDDEN.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.FORBIDDEN.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestWithoutRequestMethod() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -284,6 +356,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.FORBIDDEN.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.FORBIDDEN.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestWithRequestAndMethodHeaderButNoConfig() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -298,6 +373,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.FORBIDDEN.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NO_CONTENT.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestValidRequestAndConfig() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -317,6 +395,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.NO_CONTENT.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NO_CONTENT.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestAllowedHeaders() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -338,6 +419,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.NO_CONTENT.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NO_CONTENT.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestAllowsAllHeaders() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -358,6 +442,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.NO_CONTENT.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NO_CONTENT.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestWithEmptyHeaders() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -377,6 +464,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.NO_CONTENT.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.FORBIDDEN.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestWithNullConfig() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -388,6 +478,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.FORBIDDEN.getCode());
     }
 
+    /**
+     * 本用例执行 {@code HttpStatus.NO_CONTENT.getCode}。同时涉及 {@code request.method}。
+     */
     @Test
     void preflightRequestCredentials() {
         Mockito.when(request.method()).thenReturn(HttpMethods.OPTIONS.name());
@@ -408,6 +501,9 @@ class CorsHeaderFilterTest {
         processor.preLightProcess(request, response, HttpStatus.NO_CONTENT.getCode());
     }
 
+    /**
+     * 验证 {@code response.header(CorsHeaderFilter.VARY).contains(CorsHeaderFilter.ORIGIN)} 为真。
+     */
     @Test
     void preventDuplicatedVaryHeaders() {
         Mockito.when(request.method()).thenReturn(HttpMethods.GET.name());

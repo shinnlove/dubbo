@@ -42,6 +42,9 @@ import org.springframework.util.ReflectionUtils;
 import org.springframework.util.function.ThrowingConsumer;
 
 /**
+ * Spring 容器中的服务配置中的解析器。
+ * 承接 {@link org.apache.dubbo.config.spring6.beans.factory.aot.AutowiredElementResolver} 的约定。
+ *
  * Resolver used to support the autowiring of methods. Typically used in
  * AOT-processed applications as a targeted alternative to the
  * {@link ReferenceAnnotationWithAotBeanPostProcessor
@@ -56,15 +59,25 @@ import org.springframework.util.function.ThrowingConsumer;
  */
 public final class ReferencedMethodArgumentsResolver extends AutowiredElementResolver {
 
+    /** 方法名。 */
     private final String methodName;
 
+    /** 方法的形参类型数组。 */
     private final Class<?>[] parameterTypes;
 
+    /** 必填标志。 */
     private final boolean required;
 
     @Nullable
     private final String[] shortcuts;
 
+    /**
+     * 构造时保存方法名、方法的形参类型数组、必填标志。
+     *
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @param required 必填标志
+     */
     private ReferencedMethodArgumentsResolver(
             String methodName, Class<?>[] parameterTypes, boolean required, @Nullable String[] shortcuts) {
 
@@ -76,6 +89,8 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
     }
 
     /**
+     * 新建并返回 {@code ReferencedMethodArgumentsResolver}。
+     *
      * Create a new {@link ReferencedMethodArgumentsResolver} for the specified
      * method where injection is optional.
      *
@@ -89,6 +104,8 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
     }
 
     /**
+     * 新建并返回 {@code ReferencedMethodArgumentsResolver}。
+     *
      * Create a new {@link ReferencedMethodArgumentsResolver} for the specified
      * method where injection is required.
      *
@@ -102,6 +119,8 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
     }
 
     /**
+     * 新建并返回 {@code ReferencedMethodArgumentsResolver}。
+     *
      * Return a new {@link ReferencedMethodArgumentsResolver} instance
      * that uses direct bean name injection shortcuts for specific parameters.
      *
@@ -115,6 +134,8 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
     }
 
     /**
+     * 相关处理委托给 {@code action.accept}。
+     *
      * Resolve the method arguments for the specified registered bean and
      * provide it to the given action.
      *
@@ -132,6 +153,8 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
     }
 
     /**
+     * 其中解析实参数组的步骤交给 {@link #resolveArguments}。
+     *
      * Resolve the method arguments for the specified registered bean.
      *
      * @param registeredBean the registered bean
@@ -144,6 +167,8 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
     }
 
     /**
+     * 其中读取方法的步骤交给 {@link #getMethod}。
+     *
      * Resolve the method arguments for the specified registered bean and invoke
      * the method using reflection.
      *
@@ -161,6 +186,12 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
         }
     }
 
+    /**
+     * 解析实参数组。相关处理委托给 {@code descriptor.setContainingClass}。
+     *
+     * @param registeredBean 已注册Bean对象
+     * @param method 方法
+     */
     @Nullable
     private AutowiredArguments resolveArguments(RegisteredBean registeredBean, Method method) {
 
@@ -194,6 +225,12 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
         return AutowiredArguments.of(arguments);
     }
 
+    /**
+     * 读取方法。相关处理委托给 {@code ReflectionUtils.findMethod}。
+     *
+     * @param registeredBean 已注册Bean对象
+     * @return 方法
+     */
     private Method getMethod(RegisteredBean registeredBean) {
         Method method = ReflectionUtils.findMethod(registeredBean.getBeanClass(), this.methodName, this.parameterTypes);
         Assert.notNull(
@@ -204,6 +241,11 @@ public final class ReferencedMethodArgumentsResolver extends AutowiredElementRes
         return method;
     }
 
+    /**
+     * 相关处理委托给 {@code Collectors.joining}。
+     *
+     * @param parameterTypes 方法的形参类型数组
+     */
     private String toCommaSeparatedNames(Class<?>... parameterTypes) {
         return Arrays.stream(parameterTypes).map(Class::getName).collect(Collectors.joining(", "));
     }

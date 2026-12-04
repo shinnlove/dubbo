@@ -23,23 +23,38 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/**
+ * 框架公共工具中的 {@code ConcurrentHashSet}。承接 {@code AbstractSet} 的约定。
+ */
 public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java.io.Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -8672117787651310382L;
 
     private static final Object PRESENT = new Object();
 
+    /** 映射表的索引，映射类型为 {@code ConcurrentMap<E, Object>}。 */
     private final ConcurrentMap<E, Object> map;
 
+    /**
+     * 初始化 {@code ConcurrentHashSet}。
+     */
     public ConcurrentHashSet() {
         map = new ConcurrentHashMap<>();
     }
 
+    /**
+     * 使用初始容量 创建 {@code ConcurrentHashSet}。
+     *
+     * @param initialCapacity 初始容量
+     */
     public ConcurrentHashSet(int initialCapacity) {
         map = new ConcurrentHashMap<>(initialCapacity);
     }
 
     /**
+     * 返回用于遍历当前集合的迭代器。结果取自 {@code map.keySet().iterator()}。
+     *
      * Returns an iterator over the elements in this set. The elements are
      * returned in no particular order.
      *
@@ -52,6 +67,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 结果取自 {@code map.size()}。
+     *
      * Returns the number of elements in this set (its cardinality).
      *
      * @return the number of elements in this set (its cardinality)
@@ -62,6 +79,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 判断空值条件是否成立。判定条件为 {@code map.isEmpty()}。
+     *
      * Returns <tt>true</tt> if this set contains no elements.
      *
      * @return <tt>true</tt> if this set contains no elements
@@ -72,6 +91,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code map.containsKey(o)}。
+     *
      * Returns <tt>true</tt> if this set contains the specified element. More
      * formally, returns <tt>true</tt> if and only if this set contains an
      * element <tt>e</tt> such that
@@ -86,6 +107,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code map.put(e, PRESENT) == null}。
+     *
      * Adds the specified element to this set if it is not already present. More
      * formally, adds the specified element <tt>e</tt> to this set if this set
      * contains no element <tt>e2</tt> such that
@@ -103,6 +126,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code map.remove(o) == PRESENT}。
+     *
      * Removes the specified element from this set if it is present. More
      * formally, removes an element <tt>e</tt> such that
      * <tt>(o==null&nbsp;?&nbsp;e==null&nbsp;:&nbsp;o.equals(e))</tt>, if this
@@ -119,6 +144,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code map.clear()}。
+     *
      * Removes all of the elements from this set. The set will be empty after
      * this call returns.
      */

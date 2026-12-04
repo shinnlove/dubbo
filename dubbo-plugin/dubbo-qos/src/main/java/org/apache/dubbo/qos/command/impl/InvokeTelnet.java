@@ -45,6 +45,10 @@ import io.netty.util.AttributeKey;
 
 import static org.apache.dubbo.common.utils.PojoUtils.realize;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code invoke} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "invoke",
         summary = "Invoke the service method.",
@@ -56,12 +60,26 @@ public class InvokeTelnet implements BaseCommand {
     public static final AttributeKey<ProviderModel> INVOKE_METHOD_PROVIDER_KEY =
             AttributeKey.valueOf("telnet.invoke.method.provider");
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public InvokeTelnet(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * {@code i < 0 || !message.endsWith(")")} 成立时返回 {@code "Invalid parameters, format: service.method(args)"}。
+     * 内部调用 {@link #isInvokedSelectCommand}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (ArrayUtils.isEmpty(args)) {
@@ -193,6 +211,13 @@ public class InvokeTelnet implements BaseCommand {
         return buf.toString();
     }
 
+    /**
+     * 判断服务匹配条件是否成立。相关处理委托给 {@code provider.getServiceKey}。
+     *
+     * @param service 服务
+     * @param provider 提供者
+     * @return 条件是否成立
+     */
     private boolean isServiceMatch(String service, ProviderModel provider) {
         return provider.getServiceKey().equalsIgnoreCase(service)
                 || provider.getServiceInterfaceClass().getSimpleName().equalsIgnoreCase(service)
@@ -200,6 +225,12 @@ public class InvokeTelnet implements BaseCommand {
                 || StringUtils.isEmpty(service);
     }
 
+    /**
+     * 通过 {@code sameSignatureMethods} 追加条目。
+     *
+     * @param methods 方法集合
+     * @param args 实参数组
+     */
     private List<Method> findSameSignatureMethod(
             Set<MethodDescriptor> methods, String lookupMethodName, List<Object> args) {
         List<Method> sameSignatureMethods = new ArrayList<>();
@@ -212,6 +243,12 @@ public class InvokeTelnet implements BaseCommand {
         return sameSignatureMethods;
     }
 
+    /**
+     * 查找匹配方法集合。其中判断匹配条件是否成立的步骤交给 {@link #isMatch}。
+     *
+     * @param methods 方法集合
+     * @param args 实参数组
+     */
     private List<Method> findMatchMethods(List<Method> methods, List<Object> args) {
         List<Method> matchMethod = new ArrayList<>();
         for (Method method : methods) {
@@ -222,6 +259,13 @@ public class InvokeTelnet implements BaseCommand {
         return matchMethod;
     }
 
+    /**
+     * 判断匹配条件是否成立。{@code types.length != args.size()} 成立时返回 {@code false}。
+     *
+     * @param method 方法
+     * @param args 实参数组
+     * @return 条件是否成立
+     */
     private static boolean isMatch(Method method, List<Object> args) {
         Class<?>[] types = method.getParameterTypes();
         if (types.length != args.size()) {
@@ -276,6 +320,12 @@ public class InvokeTelnet implements BaseCommand {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code buf.append}。
+     *
+     * @param buf 缓冲区
+     * @param methods 方法集合
+     */
     private void printSelectMessage(StringBuilder buf, List<Method> methods) {
         buf.append("Methods:\r\n");
         for (int i = 0; i < methods.size(); i++) {
@@ -293,6 +343,12 @@ public class InvokeTelnet implements BaseCommand {
         buf.append("Please use the select command to select the method you want to invoke. eg: select 1");
     }
 
+    /**
+     * 相关处理委托给 {@code channel.attr}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     private boolean isInvokedSelectCommand(Channel channel) {
         if (channel.attr(SelectTelnet.SELECT_KEY).get() != null) {
             channel.attr(SelectTelnet.SELECT_KEY).remove();

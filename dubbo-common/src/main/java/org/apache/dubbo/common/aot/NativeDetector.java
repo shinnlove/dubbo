@@ -20,6 +20,9 @@ import org.apache.dubbo.common.utils.SystemPropertyConfigUtils;
 
 import static org.apache.dubbo.common.constants.CommonConstants.ThirdPartyProperty.GRAALVM_NATIVEIMAGE_IMAGECODE;
 
+/**
+ * 预编译元数据中的 {@code NativeDetector}。可从 {@code inNativeImage} 查看具体处理。
+ */
 public abstract class NativeDetector {
 
     /**
@@ -29,7 +32,11 @@ public abstract class NativeDetector {
             (SystemPropertyConfigUtils.getSystemProperty(GRAALVM_NATIVEIMAGE_IMAGECODE) != null);
 
     /**
+     * 返回字段 {@code IMAGE_CODE}。
+     *
      * Returns {@code true} if invoked in the context of image building or during image runtime, else {@code false}.
+     *
+     * @return 条件是否成立
      */
     public static boolean inNativeImage() {
         return IMAGE_CODE;

@@ -30,14 +30,25 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.DUBBO_VERSION_KEY;
 import static org.apache.dubbo.remoting.Constants.HEARTBEAT_CHECK_TICK;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.header.ReconnectTimerTask} 的测试。
+ * 可从 {@code testReconnect} 查看测试输入和断言。
+ */
 class ReconnectTimerTaskTest {
 
+    /** 由 {@link #testReconnect} 更新的状态。 */
     private URL url = URL.valueOf("dubbo://localhost:20880");
 
+    /** 测试使用的通道。 */
     private MockChannel channel;
 
+    /** 测试使用的重连定时器任务。 */
     private ReconnectTimerTask reconnectTimerTask;
+
+    /** 测试使用的重连定时器。 */
     private HashedWheelTimer reconnectTimer;
+
+    /** 由 {@link #testReconnect} 更新的状态。 */
     private boolean isConnected = false;
 
     @BeforeEach
@@ -61,11 +72,17 @@ class ReconnectTimerTaskTest {
                         tickDuration);
     }
 
+    /**
+     * 用例结束后调用 {@code reconnectTimerTask.cancel}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         reconnectTimerTask.cancel();
     }
 
+    /**
+     * 验证 {@code channel.getReconnectCount() > 1} 为真。
+     */
     @Test
     void testReconnect() throws Exception {
         long now = System.currentTimeMillis();

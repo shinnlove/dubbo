@@ -33,27 +33,57 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit;
 
 import org.springframework.http.HttpStatus;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.RequestMapping")
 public class SpringMvcRequestMappingResolver implements RequestMappingResolver {
 
+    /** 保存 {@link #getRestToolKit} 返回的值。 */
     private final RestToolKit toolKit;
+
+    /** 由 {@link #setRestConfig} 更新的状态。 */
     private RestConfig restConfig;
+
+    /** 保存 {@link #buildCorsMeta} 返回的值。 */
     private CorsMeta globalCorsMeta;
 
+    /**
+     * 使用框架作用域模型 创建 {@code SpringMvcRequestMappingResolver}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SpringMvcRequestMappingResolver(FrameworkModel frameworkModel) {
         toolKit = new SpringRestToolKit(frameworkModel);
     }
 
+    /**
+     * 将 {@code restConfig} 保存到字段 {@code restConfig}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#setRestConfig
+     */
     @Override
     public void setRestConfig(RestConfig restConfig) {
         this.restConfig = restConfig;
     }
 
+    /**
+     * 返回字段 {@code toolKit}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#getRestToolKit
+     */
     @Override
     public RestToolKit getRestToolKit() {
         return toolKit;
     }
 
+    /**
+     * {@code requestMapping == null && httpExchange == null} 成立时返回 {@code null}。
+     * 内部调用 {@link #builder}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ServiceMeta)
+     */
     @Override
     public RequestMapping resolve(ServiceMeta serviceMeta) {
         AnnotationMeta<?> requestMapping = serviceMeta.findMergedAnnotation(Annotations.RequestMapping);
@@ -75,6 +105,11 @@ public class SpringMvcRequestMappingResolver implements RequestMappingResolver {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #builder}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.MethodMeta)
+     */
     @Override
     public RequestMapping resolve(MethodMeta methodMeta) {
         AnnotationMeta<?> requestMapping = methodMeta.findMergedAnnotation(Annotations.RequestMapping);
@@ -107,6 +142,13 @@ public class SpringMvcRequestMappingResolver implements RequestMappingResolver {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code RequestMapping.builder}。
+     *
+     * @param requestMapping 请求映射
+     * @param httpExchange HTTP交换
+     * @param responseStatus 响应状态
+     */
     private Builder builder(
             AnnotationMeta<?> requestMapping, AnnotationMeta<?> httpExchange, AnnotationMeta<?> responseStatus) {
         Builder builder = RequestMapping.builder();
@@ -128,6 +170,12 @@ public class SpringMvcRequestMappingResolver implements RequestMappingResolver {
                 .produce(requestMapping.getStringArray("produces"));
     }
 
+    /**
+     * {@code crossOrigin}为空时返回 {@code globalCorsMeta}。
+     * 相关处理委托给 {@code CorsUtils.getGlobalCorsMeta}。
+     *
+     * @param methods 方法集合
+     */
     private CorsMeta buildCorsMeta(AnnotationMeta<?> crossOrigin, String[] methods) {
         if (globalCorsMeta == null) {
             globalCorsMeta = CorsUtils.getGlobalCorsMeta(restConfig);

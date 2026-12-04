@@ -18,8 +18,17 @@ package org.apache.dubbo.rpc.service;
 
 import org.apache.dubbo.rpc.model.BuiltinServiceDetector;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code generic} 登记到 {@link org.apache.dubbo.rpc.model.BuiltinServiceDetector}。
+ * 所在模块负责RPC 调用。
+ */
 public class GenericServiceDetector implements BuiltinServiceDetector {
 
+    /**
+     * 读取服务。
+     *
+     * @see org.apache.dubbo.rpc.model.BuiltinServiceDetector#getService
+     */
     @Override
     public Class<?> getService() {
         return GenericService.class;

@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * HTTP 消息与传输使用的注解。可通过 {@code value、type、required} 指定相应的元数据。
+ *
  * Annotation for defining parameters on Dubbo service method parameters.
  * Provides metadata such as parameter type, default value, and whether the parameter is required.
  *
@@ -40,24 +42,34 @@ public @interface Param {
     String DEFAULT_NONE = "\n\t\t\n\t\t\n_DEFAULT_NONE_\n\t\t\t\t\n";
 
     /**
+     * 声明注解属性 {@code value}。缺省值为 {@code ""}。
+     *
      * The name of the parameter.
      * If not specified, the parameter name is derived from the method signature or field name.
      */
     String value() default "";
 
     /**
+     * 声明注解属性 {@code type}。缺省值为 {@code ParamType.Param}。
+     *
      * The type of the parameter, such as query, header, or path variable.
      * Defaults to {@link ParamType#Param}.
      */
     ParamType type() default ParamType.Param;
 
     /**
+     * 声明注解属性 {@code required}。缺省值为 {@code true}。
+     *
      * Indicates whether the parameter is required.
      * Defaults to {@code true}. If set to {@code false}, the parameter is optional.
+     *
+     * @return 条件是否成立
      */
     boolean required() default true;
 
     /**
+     * 声明注解属性 {@code defaultValue}。缺省值为 {@code DEFAULT_NONE}。
+     *
      * Specifies a default value for the parameter.
      * Defaults to {@link #DEFAULT_NONE}, indicating that there is no default value.
      */

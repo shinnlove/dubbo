@@ -25,6 +25,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Codec. (SPI, Singleton, ThreadSafe)
  */
 @Deprecated
@@ -39,6 +41,8 @@ public interface Codec {
     Object NEED_MORE_INPUT = new Object();
 
     /**
+     * 实现 {@code encode} 时以通道、输出为输入。
+     *
      * Encode message.
      *
      * @param channel channel.
@@ -49,6 +53,8 @@ public interface Codec {
     void encode(Channel channel, OutputStream output, Object message) throws IOException;
 
     /**
+     * 实现 {@code decode} 时以通道、输入为输入，返回 {@code Object} 类型的结果。
+     *
      * Decode message.
      *
      * @param channel channel.

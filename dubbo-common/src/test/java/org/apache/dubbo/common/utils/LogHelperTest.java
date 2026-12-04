@@ -24,8 +24,15 @@ import org.mockito.Mockito;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.common.utils.LogHelper} 的测试。
+ * 可从 {@code testTrace} 查看测试输入和断言。
+ */
 class LogHelperTest {
 
+    /**
+     * 本用例执行 {@code LogHelper.trace}。
+     */
     @Test
     void testTrace() {
         Logger logger = Mockito.mock(Logger.class);
@@ -39,6 +46,9 @@ class LogHelperTest {
         verify(logger).trace("trace", t);
     }
 
+    /**
+     * 本用例执行 {@code LogHelper.debug}。
+     */
     @Test
     void testDebug() {
         Logger logger = Mockito.mock(Logger.class);
@@ -52,6 +62,9 @@ class LogHelperTest {
         verify(logger).debug("debug", t);
     }
 
+    /**
+     * 本用例执行 {@code LogHelper.info}。
+     */
     @Test
     void testInfo() {
         Logger logger = Mockito.mock(Logger.class);
@@ -65,6 +78,9 @@ class LogHelperTest {
         verify(logger).info("info", t);
     }
 
+    /**
+     * 本用例执行 {@code LogHelper.warn}。
+     */
     @Test
     void testWarn() {
         Logger logger = Mockito.mock(Logger.class);
@@ -78,6 +94,9 @@ class LogHelperTest {
         verify(logger).warn("warn", t);
     }
 
+    /**
+     * 本用例执行 {@code LogHelper.error}。
+     */
     @Test
     void testError() {
         Logger logger = Mockito.mock(Logger.class);

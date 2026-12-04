@@ -43,11 +43,19 @@ import static org.apache.dubbo.rpc.Constants.GENERIC_KEY;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.filter.GenericImplFilter} 的测试。
+ * 可从 {@code testInvokeWithException} 查看测试输入和断言。
+ */
 class GenericImplFilterTest {
 
+    /** 测试中创建并持有的 {@code GenericImplFilter} 实例。 */
     private GenericImplFilter genericImplFilter =
             new GenericImplFilter(ApplicationModel.defaultModel().getDefaultModule());
 
+    /**
+     * 核对 {@code ((Person) result.getValue()).getAge()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testInvoke() throws Exception {
 
@@ -80,6 +88,9 @@ class GenericImplFilterTest {
         Assertions.assertEquals(10, ((Person) result.getValue()).getAge());
     }
 
+    /**
+     * 核对 {@code result.getException().getClass()} 的结果，预期为 {@code RuntimeException.class}。
+     */
     @Test
     @Disabled("Apache Generic Exception not support cast exception now")
     void testInvokeWithException1() throws Exception {
@@ -107,6 +118,9 @@ class GenericImplFilterTest {
         Assertions.assertEquals(RuntimeException.class, result.getException().getClass());
     }
 
+    /**
+     * 核对 {@code result.getException().getClass()} 的结果，预期为 {@code GenericException.class}。
+     */
     @Test
     void testInvokeWithException2() throws Exception {
 
@@ -133,6 +147,9 @@ class GenericImplFilterTest {
         Assertions.assertEquals(GenericException.class, result.getException().getClass());
     }
 
+    /**
+     * 核对 {@code invocation.getAttachment(GENERIC_KEY)} 的结果，预期为 {@code "true"}。
+     */
     @Test
     void testInvokeWith$Invoke() throws Exception {
 

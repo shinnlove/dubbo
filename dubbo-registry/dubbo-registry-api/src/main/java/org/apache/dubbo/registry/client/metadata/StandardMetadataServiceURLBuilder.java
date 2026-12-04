@@ -52,6 +52,9 @@ import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataU
 import static org.apache.dubbo.remoting.Constants.CONNECTIONS_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code standard} 登记到 {@link org.apache.dubbo.registry.client.metadata.MetadataServiceURLBuilder}。
+ * 所在模块负责应用实例元数据。
+ *
  * Standard Dubbo provider enabling introspection service discovery mode.
  *
  * @see MetadataService
@@ -59,23 +62,36 @@ import static org.apache.dubbo.remoting.Constants.CONNECTIONS_KEY;
  */
 public class StandardMetadataServiceURLBuilder implements MetadataServiceURLBuilder {
 
+    /** 记录 StandardMetadataServiceURLBuilder 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 字符串常量，取值为 {@code "standard"}。 */
     public static final String NAME = "standard";
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
+
+    /** 元数据服务端口。 */
     private Integer metadataServicePort;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public StandardMetadataServiceURLBuilder(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
         metadataServicePort = applicationModel.getCurrentConfig().getMetadataServicePort();
     }
 
     /**
+     * 内部调用 {@link #getMetadataServiceURLsParams}。
+     *
      * Build the {@link URL urls} from {@link ServiceInstance#getMetadata() the metadata} of {@link ServiceInstance}
      *
      * @param serviceInstance {@link ServiceInstance}
      * @return the not-null {@link List}
+     * @see org.apache.dubbo.registry.client.metadata.MetadataServiceURLBuilder#build
      */
     @Override
     public List<URL> build(ServiceInstance serviceInstance) {
@@ -98,6 +114,14 @@ public class StandardMetadataServiceURLBuilder implements MetadataServiceURLBuil
         return Collections.singletonList(url);
     }
 
+    /**
+     * 相关处理委托给 {@code urlBuilder.addParameter}。
+     *
+     * @param serviceName 服务名
+     * @param host 主机名
+     * @param params 参数集合
+     * @return 本次操作得到的 URL
+     */
     private URL generateWithMetadata(String serviceName, String host, Map<String, String> params) {
         String protocol = params.get(PROTOCOL_KEY);
         int port = Integer.parseInt(params.get(PORT_KEY));
@@ -125,6 +149,14 @@ public class StandardMetadataServiceURLBuilder implements MetadataServiceURLBuil
         return urlBuilder.build();
     }
 
+    /**
+     * 相关处理委托给 {@code urlBuilder.addParameter}。
+     *
+     * @param serviceName 服务名
+     * @param host 主机名
+     * @param instancePort 实例端口
+     * @return 本次操作得到的 URL
+     */
     private URL generateUrlWithoutMetadata(String serviceName, String host, Integer instancePort) {
         Integer port = metadataServicePort;
         if (port == null || port < 1) {
@@ -185,6 +217,8 @@ public class StandardMetadataServiceURLBuilder implements MetadataServiceURLBuil
     }
 
     /**
+     * 相关处理委托给 {@code serviceInstance.getMetadata}。
+     *
      * Get the multiple {@link URL urls'} parameters of {@link MetadataService MetadataService's} Metadata
      *
      * @param serviceInstance the instance of {@link ServiceInstance}

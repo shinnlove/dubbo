@@ -30,9 +30,17 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.common.utils.DubboAppender} 的测试。
+ * 可从 {@code testAvailable} 查看测试输入和断言。
+ */
 class DubboAppenderTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private Log4jLogEvent event;
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         event = mock(Log4jLogEvent.class);
@@ -45,12 +53,18 @@ class DubboAppenderTest {
         DubboAppender.doStop();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboAppender.clear}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         DubboAppender.clear();
         DubboAppender.doStop();
     }
 
+    /**
+     * 本用例执行 {@code DubboAppender.doStop}。同时涉及 {@code DubboAppender.doStart}。
+     */
     @Test
     void testAvailable() {
         assertThat(DubboAppender.available, is(false));
@@ -60,6 +74,9 @@ class DubboAppenderTest {
         assertThat(DubboAppender.available, is(false));
     }
 
+    /**
+     * 本用例执行 {@code DubboAppender.logList.get}。同时涉及 {@code appender.append}。
+     */
     @Test
     void testAppend() {
         DubboAppender appender = new DubboAppender();
@@ -72,6 +89,9 @@ class DubboAppenderTest {
         assertThat(DubboAppender.logList.get(0).getLogThread(), equalTo("thread-name"));
     }
 
+    /**
+     * 本用例执行 {@code DubboAppender.clear}。同时涉及 {@code DubboAppender.doStart}。
+     */
     @Test
     void testClear() {
         DubboAppender.doStart();

@@ -19,12 +19,23 @@ package org.apache.dubbo.common.beans.model;
 import org.apache.dubbo.rpc.model.ScopeModel;
 
 public class FooBeanWithScopeModel {
+    /** 保存 {@link #getScopeModel} 返回的值。 */
     private ScopeModel scopeModel;
 
+    /**
+     * 构造时保存当前作用域模型。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public FooBeanWithScopeModel(ScopeModel scopeModel) {
         this.scopeModel = scopeModel;
     }
 
+    /**
+     * 读取当前作用域模型。
+     *
+     * @return 当前作用域模型
+     */
     public ScopeModel getScopeModel() {
         return scopeModel;
     }

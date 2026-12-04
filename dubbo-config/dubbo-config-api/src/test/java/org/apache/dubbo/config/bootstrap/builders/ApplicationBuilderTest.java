@@ -27,8 +27,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ApplicationBuilder} 的测试。
+ * 可从 {@code name} 查看测试输入和断言。
+ */
 class ApplicationBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getName()} 的结果，预期为 {@code "app"}。
+     */
     @Test
     void name() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -36,6 +43,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("app", builder.build().getName());
     }
 
+    /**
+     * 核对 {@code builder.build().getVersion()} 的结果，预期为 {@code "version"}。
+     */
     @Test
     void version() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -43,6 +53,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("version", builder.build().getVersion());
     }
 
+    /**
+     * 核对 {@code builder.build().getOwner()} 的结果，预期为 {@code "owner"}。
+     */
     @Test
     void owner() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -50,6 +63,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("owner", builder.build().getOwner());
     }
 
+    /**
+     * 核对 {@code builder.build().getOrganization()} 的结果，预期为 {@code "organization"}。
+     */
     @Test
     void organization() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -57,6 +73,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("organization", builder.build().getOrganization());
     }
 
+    /**
+     * 核对 {@code builder.build().getArchitecture()} 的结果，预期为 {@code "architecture"}。
+     */
     @Test
     void architecture() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -64,6 +83,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("architecture", builder.build().getArchitecture());
     }
 
+    /**
+     * 核对 {@code builder.build().getEnvironment()} 的结果，预期为 {@code "product"}。
+     */
     @Test
     void environment() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -76,6 +98,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("product", builder.build().getEnvironment());
     }
 
+    /**
+     * 核对 {@code builder.build().getCompiler()} 的结果，预期为 {@code "compiler"}。
+     */
     @Test
     void compiler() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -83,6 +108,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("compiler", builder.build().getCompiler());
     }
 
+    /**
+     * 核对 {@code builder.build().getLogger()} 的结果，预期为 {@code "log4j2"}。
+     */
     @Test
     void logger() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -90,6 +118,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("log4j2", builder.build().getLogger());
     }
 
+    /**
+     * 验证{@code builder.build().getRegistry()} 与 {@code registry} 引用同一对象。
+     */
     @Test
     void addRegistry() {
         RegistryConfig registry = new RegistryConfig();
@@ -100,6 +131,9 @@ class ApplicationBuilderTest {
         Assertions.assertSame(registry, builder.build().getRegistry());
     }
 
+    /**
+     * 验证{@code builder.build().getRegistry()} 与 {@code registry} 引用同一对象。
+     */
     @Test
     void addRegistries() {
         RegistryConfig registry = new RegistryConfig();
@@ -110,6 +144,9 @@ class ApplicationBuilderTest {
         Assertions.assertSame(registry, builder.build().getRegistry());
     }
 
+    /**
+     * 核对 {@code builder.build().getRegistryIds()} 的结果，预期为 {@code "registryIds"}。
+     */
     @Test
     void registryIds() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -117,6 +154,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("registryIds", builder.build().getRegistryIds());
     }
 
+    /**
+     * 核对 {@code builder.build().getMonitor().getAddress()} 的结果，预期为 {@code "monitor-addr"}。
+     */
     @Test
     void monitor() {
         MonitorConfig monitor = new MonitorConfig("monitor-addr");
@@ -126,6 +166,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("monitor-addr", builder.build().getMonitor().getAddress());
     }
 
+    /**
+     * 核对 {@code builder.build().getMonitor().getAddress()} 的结果，预期为 {@code "monitor-addr"}。
+     */
     @Test
     void monitor1() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -133,6 +176,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("monitor-addr", builder.build().getMonitor().getAddress());
     }
 
+    /**
+     * 验证 {@code builder.build().isDefault()} 为空。
+     */
     @Test
     void isDefault() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -144,6 +190,9 @@ class ApplicationBuilderTest {
         Assertions.assertNull(builder.build().isDefault());
     }
 
+    /**
+     * 核对 {@code builder.build().getDumpDirectory()} 的结果，预期为 {@code "dumpDirectory"}。
+     */
     @Test
     void dumpDirectory() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -151,6 +200,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("dumpDirectory", builder.build().getDumpDirectory());
     }
 
+    /**
+     * 验证 {@code builder.build().getQosEnable()} 为空。
+     */
     @Test
     void qosEnable() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -162,6 +214,9 @@ class ApplicationBuilderTest {
         Assertions.assertNull(builder.build().getQosEnable());
     }
 
+    /**
+     * 核对 {@code builder.build().getQosPort()} 的结果，预期为 {@code 8080}。
+     */
     @Test
     void qosPort() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -169,6 +224,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals(8080, builder.build().getQosPort());
     }
 
+    /**
+     * 验证 {@code builder.build().getQosAcceptForeignIp()} 为空。
+     */
     @Test
     void qosAcceptForeignIp() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -180,6 +238,9 @@ class ApplicationBuilderTest {
         Assertions.assertNull(builder.build().getQosAcceptForeignIp());
     }
 
+    /**
+     * 核对 {@code builder.build().getShutwait()} 的结果，预期为 {@code "shutwait"}。
+     */
     @Test
     void shutwait() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -187,6 +248,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("shutwait", builder.build().getShutwait());
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -198,6 +262,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = new HashMap<>();
@@ -213,6 +280,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code builder.build().getMetadataServicePort()} 的结果，预期为 {@code 12345}。
+     */
     @Test
     void metadataServicePort() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -220,6 +290,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals(12345, builder.build().getMetadataServicePort());
     }
 
+    /**
+     * 核对 {@code builder.build().getLivenessProbe()} 的结果，预期为 {@code "TestProbe"}。
+     */
     @Test
     void livenessProbe() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -227,6 +300,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("TestProbe", builder.build().getLivenessProbe());
     }
 
+    /**
+     * 核对 {@code builder.build().getReadinessProbe()} 的结果，预期为 {@code "TestProbe"}。
+     */
     @Test
     void readinessProbe() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -234,6 +310,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("TestProbe", builder.build().getReadinessProbe());
     }
 
+    /**
+     * 核对 {@code builder.build().getStartupProbe()} 的结果，预期为 {@code "TestProbe"}。
+     */
     @Test
     void startupProbe() {
         ApplicationBuilder builder = new ApplicationBuilder();
@@ -241,6 +320,9 @@ class ApplicationBuilderTest {
         Assertions.assertEquals("TestProbe", builder.build().getStartupProbe());
     }
 
+    /**
+     * 核对 {@code config.getStartupProbe()} 的结果，预期为 {@code "startup"}。
+     */
     @Test
     void build() {
         MonitorConfig monitor = new MonitorConfig("monitor-addr");

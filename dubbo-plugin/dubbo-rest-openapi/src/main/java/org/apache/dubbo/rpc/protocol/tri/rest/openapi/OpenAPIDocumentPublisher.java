@@ -22,7 +22,14 @@ import org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.OpenAPI;
 
 import java.util.function.Function;
 
+/**
+ * REST 接口的 OpenAPI 描述的接口。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension} 的约定。
+ */
 public interface OpenAPIDocumentPublisher extends OpenAPIExtension {
 
+    /**
+     * 实现 {@code publish} 时以{@code fn}为输入。
+     */
     void publish(Function<OpenAPIRequest, Pair<OpenAPI, String>> fn);
 }

@@ -46,18 +46,37 @@ import java.util.concurrent.TimeUnit;
 import static org.apache.dubbo.rpc.Constants.MERGER_KEY;
 
 /**
+ * 集群调用与容错中的 {@code MergeableClusterInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * @param <T>
  */
 @SuppressWarnings("unchecked")
 public class MergeableClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
+    /** 记录 MergeableClusterInvoker 的运行日志。 */
     private static final ErrorTypeAwareLogger log =
             LoggerFactory.getErrorTypeAwareLogger(MergeableClusterInvoker.class);
 
+    /**
+     * 将 {@code directory} 传给父类构造器。
+     *
+     * @param directory 调用目录
+     */
     public MergeableClusterInvoker(Directory<T> directory) {
         super(directory);
     }
 
+    /**
+     * {@code resultList.isEmpty()} 成立时返回 {@code AsyncRpcResult.newDefaultAsyncResult(invocation)}。
+     * 内部调用 {@link #getGroupDescFromServiceKey}。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+     */
     @Override
     protected Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
             throws RpcException {
@@ -198,21 +217,42 @@ public class MergeableClusterInvoker<T> extends AbstractClusterInvoker<T> {
         return AsyncRpcResult.newDefaultAsyncResult(result, invocation);
     }
 
+    /**
+     * 读取接口。结果取自 {@code directory.getInterface()}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return directory.getInterface();
     }
 
+    /**
+     * 判断可用状态条件是否成立。判定条件为 {@code directory.isAvailable()}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return directory.isAvailable();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code directory.destroy()}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#destroy
+     */
     @Override
     public void destroy() {
         directory.destroy();
     }
 
+    /**
+     * {@code index > 0} 成立时返回 {@code "group [ " + key.substring(0, index) + " ]"}。
+     * 相关处理委托给 {@code key.indexOf}。
+     *
+     * @param key 键
+     */
     private String getGroupDescFromServiceKey(String key) {
         int index = key.indexOf("/");
         if (index > 0) {

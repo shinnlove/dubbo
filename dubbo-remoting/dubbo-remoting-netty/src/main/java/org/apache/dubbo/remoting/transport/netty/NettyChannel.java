@@ -36,19 +36,32 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_CLOSE;
 
 /**
+ * 网络传输与通道事件中的 {@code NettyChannel}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractChannel} 的约定。
+ *
  * NettyChannel.
  */
 final class NettyChannel extends AbstractChannel {
 
+    /** 记录 NettyChannel 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(NettyChannel.class);
 
     private static final ConcurrentMap<org.jboss.netty.channel.Channel, NettyChannel> CHANNEL_MAP =
             new ConcurrentHashMap<>();
 
+    /** 通道。 */
     private final org.jboss.netty.channel.Channel channel;
 
+    /** 属性集合的索引，映射类型为 {@code Map<String, Object>}。 */
     private final Map<String, Object> attributes = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存通道。
+     *
+     * @param channel 通道
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     private NettyChannel(org.jboss.netty.channel.Channel channel, URL url, ChannelHandler handler) {
         super(url, handler);
         if (channel == null) {
@@ -57,6 +70,12 @@ final class NettyChannel extends AbstractChannel {
         this.channel = channel;
     }
 
+    /**
+     * {@code ch}为空时返回 {@code null}。通过 {@code CHANNEL_MAP} 保留先前已登记的值。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     static NettyChannel getOrAddChannel(org.jboss.netty.channel.Channel ch, URL url, ChannelHandler handler) {
         if (ch == null) {
             return null;
@@ -74,27 +93,52 @@ final class NettyChannel extends AbstractChannel {
         return ret;
     }
 
+    /**
+     * 通过 {@code CHANNEL_MAP} 移除相应条目。
+     */
     static void removeChannelIfDisconnected(org.jboss.netty.channel.Channel ch) {
         if (ch != null && !ch.isConnected()) {
             CHANNEL_MAP.remove(ch);
         }
     }
 
+    /**
+     * 读取本地地址。相关处理委托给 {@code channel.getLocalAddress}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress() {
         return (InetSocketAddress) channel.getLocalAddress();
     }
 
+    /**
+     * 读取对端地址。相关处理委托给 {@code channel.getRemoteAddress}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#getRemoteAddress
+     */
     @Override
     public InetSocketAddress getRemoteAddress() {
         return (InetSocketAddress) channel.getRemoteAddress();
     }
 
+    /**
+     * 判断已连接条件是否成立。判定条件为 {@code channel.isConnected()}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#isConnected
+     */
     @Override
     public boolean isConnected() {
         return channel.isConnected();
     }
 
+    /**
+     * {@code !success} 成立时抛出 {@code RemotingException}。
+     * 其中读取对端地址的步骤交给 {@link #getRemoteAddress}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.transport.AbstractChannel#send
+     */
     @Override
     public void send(Object message, boolean sent) throws RemotingException {
         super.send(message, sent);
@@ -127,6 +171,11 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 内部调用 {@link #removeChannelIfDisconnected}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#close()
+     */
     @Override
     public void close() {
         try {
@@ -154,16 +203,35 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 检查当前对象是否包含属性。判定条件为 {@code attributes.containsKey(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#hasAttribute
+     */
     @Override
     public boolean hasAttribute(String key) {
         return attributes.containsKey(key);
     }
 
+    /**
+     * 读取属性。结果取自 {@code attributes.get(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#getAttribute
+     */
     @Override
     public Object getAttribute(String key) {
         return attributes.get(key);
     }
 
+    /**
+     * 设置属性。通过 {@code attributes} 移除相应条目。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.remoting.Channel#setAttribute
+     */
     @Override
     public void setAttribute(String key, Object value) {
         if (value == null) { // The null value unallowed in the ConcurrentHashMap.
@@ -173,11 +241,20 @@ final class NettyChannel extends AbstractChannel {
         }
     }
 
+    /**
+     * 移除属性。具体调用 {@code attributes.remove(key)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#removeAttribute
+     */
     @Override
     public void removeAttribute(String key) {
         attributes.remove(key);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -186,6 +263,12 @@ final class NettyChannel extends AbstractChannel {
         return result;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -215,6 +298,11 @@ final class NettyChannel extends AbstractChannel {
         return true;
     }
 
+    /**
+     * 转换为字符串。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractChannel#toString
+     */
     @Override
     public String toString() {
         return "NettyChannel [channel=" + channel + "]";

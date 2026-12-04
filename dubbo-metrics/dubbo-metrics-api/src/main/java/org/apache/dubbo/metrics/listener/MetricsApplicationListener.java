@@ -21,16 +21,26 @@ import org.apache.dubbo.metrics.model.key.MetricsKey;
 import org.apache.dubbo.metrics.model.key.MetricsPlaceValue;
 
 /**
+ * 运行指标采集中的监听器。
+ * 承接 {@link org.apache.dubbo.metrics.listener.AbstractMetricsKeyListener} 的约定。
+ *
  * App-level listener type, in most cases, can use the static method
  * to produce an anonymous listener for general monitoring
  */
 public class MetricsApplicationListener extends AbstractMetricsKeyListener {
 
+    /**
+     * 将 {@code metricsKey} 传给父类构造器。
+     *
+     * @param metricsKey 指标键
+     */
     public MetricsApplicationListener(MetricsKey metricsKey) {
         super(metricsKey);
     }
 
     /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onEvent}。
+     *
      * Perform auto-increment on the monitored key,
      * Can use a custom listener instead of this generic operation
      *
@@ -43,6 +53,8 @@ public class MetricsApplicationListener extends AbstractMetricsKeyListener {
     }
 
     /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onFinish}。
+     *
      * To end the monitoring normally, in addition to increasing the number of corresponding indicators,
      * use the introspection method to calculate the relevant rt indicators
      *
@@ -58,7 +70,12 @@ public class MetricsApplicationListener extends AbstractMetricsKeyListener {
     }
 
     /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onError}。
+     *
      * Similar to onFinishEventBuild
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
      */
     public static AbstractMetricsKeyListener onErrorEventBuild(
             MetricsKey metricsKey, MetricsPlaceValue placeType, CombMetricsCollector<?> collector) {

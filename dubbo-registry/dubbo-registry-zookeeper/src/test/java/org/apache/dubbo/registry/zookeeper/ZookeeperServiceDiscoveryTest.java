@@ -62,6 +62,9 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.zookeeper.ZookeeperServiceDiscovery} 的测试。
+ * 可从 {@code testRegistration} 查看测试输入和断言。
+ *
  * {@link ZookeeperServiceDiscovery} Test
  *
  * @since 2.7.5
@@ -73,21 +76,44 @@ class ZookeeperServiceDiscoveryTest {
 
     private static final String LOCALHOST = "127.0.0.1";
 
+    /** 由 {@link #init} 更新的状态。 */
     private URL registryUrl;
 
+    /** 由 {@link #init} 更新的状态。 */
     private ZookeeperServiceDiscovery discovery;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static String zookeeperConnectionAddress1;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static MockedStatic<CuratorFrameworkFactory> curatorFrameworkFactoryMockedStatic;
+
+    /** 由 {@link #beforeAll} 更新的状态。 */
     private static MockedStatic<ServiceDiscoveryBuilder> serviceDiscoveryBuilderMockedStatic;
 
+    /** 由 {@link #init} 更新的状态。 */
     private CuratorFramework mockCuratorFramework;
+
+    /** 由 {@link #init} 更新的状态。 */
     private CuratorZookeeperClient mockCuratorZookeeperClient;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ServiceDiscoveryBuilder mockServiceDiscoveryBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ServiceDiscovery mockServiceDiscovery;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ServiceCacheBuilder mockServiceCacheBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ServiceCache mockServiceCache;
+
     private static final CuratorFrameworkFactory.Builder spyBuilder = spy(CuratorFrameworkFactory.builder());
 
+    /**
+     * 执行用例前调用 {@code mockStatic}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         zookeeperConnectionAddress1 = "zookeeper://localhost:" + "2181";
@@ -98,6 +124,9 @@ class ZookeeperServiceDiscoveryTest {
         serviceDiscoveryBuilderMockedStatic = mockStatic(ServiceDiscoveryBuilder.class);
     }
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void init() throws Exception {
         mockServiceDiscoveryBuilder = mock(ServiceDiscoveryBuilder.class);
@@ -129,11 +158,17 @@ class ZookeeperServiceDiscoveryTest {
         this.discovery = new ZookeeperServiceDiscovery(applicationModel, registryUrl);
     }
 
+    /**
+     * 用例结束后调用 {@code discovery.destroy}，完成测试清理。
+     */
     @AfterEach
     public void close() throws Exception {
         discovery.destroy();
     }
 
+    /**
+     * 验证 {@code serviceInstances.isEmpty()} 为真。
+     */
     @Test
     void testRegistration() throws Exception {
 
@@ -199,6 +234,10 @@ class ZookeeperServiceDiscoveryTest {
         assertTrue(serviceInstances.isEmpty());
     }
 
+    /**
+     * 本用例执行 {@code registryUrl.setScopeModel}。
+     * 同时涉及 {@code mockCuratorZookeeperClient.isConnected}。
+     */
     @Test
     void testRegistryCheckConnectDefault() {
         when(mockCuratorZookeeperClient.isConnected()).thenReturn(false);
@@ -212,6 +251,9 @@ class ZookeeperServiceDiscoveryTest {
         });
     }
 
+    /**
+     * 本例涉及 {@code registryUrl.setScopeModel}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testRegistryNotCheckConnect() {
         when(mockCuratorZookeeperClient.isConnected()).thenReturn(false);
@@ -225,6 +267,9 @@ class ZookeeperServiceDiscoveryTest {
         });
     }
 
+    /**
+     * 用例结束后调用 {@code curatorFrameworkFactoryMockedStatic.close}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() throws Exception {
         if (curatorFrameworkFactoryMockedStatic != null) {

@@ -37,9 +37,17 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.registry.client.migration.model.MigrationRule} 的测试。
+ * 可从 {@code test_parse} 查看测试输入和断言。
+ */
 class MigrationRuleTest {
+    /** 测试替身，用于控制 {@code ServiceNameMapping} 的返回行为或验证调用。 */
     private static final ServiceNameMapping mapping = mock(ServiceNameMapping.class);
 
+    /**
+     * 核对 {@code migrationRule.getStep(url)} 的结果，预期为 {@code MigrationStep.FORCE_INTERFACE}。
+     */
     @Test
     void test_parse() {
         when(mapping.getMapping(any(URL.class))).thenReturn(Collections.emptySet());

@@ -37,7 +37,14 @@ import org.mockito.Mockito;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.qos.server.handler.QosProcessHandler} 的测试。
+ * 可从 {@code testDecodeHttp} 查看测试输入和断言。
+ */
 class QosProcessHandlerTest {
+    /**
+     * 本用例执行 {@code handler.decode}。同时涉及 {@code Unpooled.wrappedBuffer}。
+     */
     @Test
     void testDecodeHttp() throws Exception {
         ByteBuf buf = Unpooled.wrappedBuffer(new byte[] {'G'});
@@ -58,6 +65,9 @@ class QosProcessHandlerTest {
         verify(pipeline).remove(handler);
     }
 
+    /**
+     * 本用例执行 {@code handler.decode}。同时涉及 {@code Unpooled.wrappedBuffer}。
+     */
     @Test
     void testDecodeTelnet() throws Exception {
         ByteBuf buf = Unpooled.wrappedBuffer(new byte[] {'A'});

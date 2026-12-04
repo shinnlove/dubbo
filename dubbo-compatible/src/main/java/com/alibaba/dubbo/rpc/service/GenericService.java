@@ -16,9 +16,20 @@
  */
 package com.alibaba.dubbo.rpc.service;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.service.GenericService}。
+ */
 @Deprecated
 public interface GenericService extends org.apache.dubbo.rpc.service.GenericService {
 
+    /**
+     * 实现 {@code $invoke} 时以方法、方法的形参类型数组为输入，返回 {@code Object} 类型的结果。
+     *
+     * @param method 方法
+     * @param parameterTypes 方法的形参类型数组
+     * @param args 实参数组
+     * @see org.apache.dubbo.rpc.service.GenericService#$invoke
+     */
     @Override
     Object $invoke(String method, String[] parameterTypes, Object[] args) throws GenericException;
 }

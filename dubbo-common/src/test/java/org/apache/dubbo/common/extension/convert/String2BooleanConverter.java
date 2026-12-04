@@ -20,6 +20,8 @@ import org.apache.dubbo.common.convert.Converter;
 import org.apache.dubbo.common.convert.StringToBooleanConverter;
 
 /**
+ * 测试使用的 {@code String2BooleanConverter}，以 {@link org.apache.dubbo.common.convert.StringToBooleanConverter} 作为协作契约。
+ *
  * A {@link Converter} implementation of {@link String} to {@link Boolean}
  *
  * @since 2.7.7

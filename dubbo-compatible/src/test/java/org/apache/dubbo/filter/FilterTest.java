@@ -28,10 +28,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@code Filter} 的测试。可从 {@code testInvokeException} 查看测试输入和断言。
+ */
 class FilterTest {
 
+    /** 测试中创建并持有的 {@code Filter} 实例。 */
     Filter myFilter = new MyFilter();
 
+    /**
+     * 本用例执行 {@code myFilter.invoke}。
+     */
     @Test
     void testInvokeException() {
         try {
@@ -44,6 +51,9 @@ class FilterTest {
         }
     }
 
+    /**
+     * 核对 {@code res.recreate()} 的结果，预期为 {@code "alibaba"}。
+     */
     @Test
     void testDefault() throws Throwable {
         Invoker<FilterTest> invoker = new LegacyInvoker<FilterTest>(null);
@@ -53,6 +63,9 @@ class FilterTest {
         Assertions.assertEquals("alibaba", res.recreate());
     }
 
+    /**
+     * 核对 {@code res.recreate()} 的结果，预期为 {@code "123test"}。
+     */
     @Test
     void testRecreate() throws Throwable {
         Invoker<FilterTest> invoker = new LegacyInvoker<FilterTest>(null);
@@ -62,6 +75,9 @@ class FilterTest {
         Assertions.assertEquals("123test", res.recreate());
     }
 
+    /**
+     * 用例结束后调用 {@code Assertions.assertEquals}，完成测试清理。
+     */
     @AfterAll
     public static void tear() {
         Assertions.assertEquals(3, MyFilter.count);

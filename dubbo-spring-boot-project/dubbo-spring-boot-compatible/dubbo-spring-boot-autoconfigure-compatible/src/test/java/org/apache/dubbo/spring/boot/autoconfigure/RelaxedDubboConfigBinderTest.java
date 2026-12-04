@@ -38,6 +38,9 @@ import org.springframework.test.context.junit4.SpringRunner;
 import static org.apache.dubbo.config.spring.util.PropertySourcesUtils.getSubProperties;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.autoconfigure.RelaxedDubboConfigBinder} 的测试。
+ * 可从 {@code testBinder} 查看测试输入和断言。
+ *
  * {@link RelaxedDubboConfigBinder} Test
  */
 @RunWith(SpringRunner.class)
@@ -52,22 +55,33 @@ import static org.apache.dubbo.config.spring.util.PropertySourcesUtils.getSubPro
 @ContextConfiguration(classes = RelaxedDubboConfigBinder.class)
 public class RelaxedDubboConfigBinderTest {
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurationBeanBinder}。 */
     @Autowired
     private ConfigurationBeanBinder dubboConfigBinder;
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurableEnvironment}。 */
     @Autowired
     private ConfigurableEnvironment environment;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @Before
     public void init() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @After
     public void destroy() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code protocolConfig.getPort()} 的结果，预期为 {@code Integer.valueOf(20881)}。
+     */
     @Test
     public void testBinder() {
 

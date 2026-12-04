@@ -28,17 +28,34 @@ import org.apache.dubbo.rpc.protocol.dubbo.DubboProtocol;
 
 import java.util.Collection;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code ps} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "ps",
         summary = "Print server ports and connections.",
         example = {"ps -l [port]", "ps", "ps -l", "ps -l 20880"})
 public class PortTelnet implements BaseCommand {
+    /** Dubbo协议。 */
     private final DubboProtocol dubboProtocol;
 
+    /**
+     * 使用框架作用域模型 创建 {@code PortTelnet}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public PortTelnet(FrameworkModel frameworkModel) {
         this.dubboProtocol = DubboProtocol.getDubboProtocol(frameworkModel);
     }
 
+    /**
+     * 相关处理委托给 {@code dubboProtocol.getServers}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         StringBuilder buf = new StringBuilder();

@@ -29,6 +29,9 @@ import org.springframework.util.ReflectionUtils;
 import static org.springframework.beans.BeanUtils.getPropertyDescriptor;
 
 /**
+ * Spring 容器中的服务配置中的 {@code NamePropertyDefaultValueDubboConfigBeanCustomizer}。
+ * 承接 {@link org.apache.dubbo.config.spring.context.config.DubboConfigBeanCustomizer} 的约定。
+ *
  * {@link DubboConfigBeanCustomizer} for the default value for the "name" property that will be taken bean name
  * if absent.
  *
@@ -39,6 +42,8 @@ import static org.springframework.beans.BeanUtils.getPropertyDescriptor;
 public class NamePropertyDefaultValueDubboConfigBeanCustomizer implements DubboConfigBeanCustomizer {
 
     /**
+     * 字符串常量，取值为 {@code "namePropertyDefaultValueDubboConfigBeanCustomizer"}。
+     *
      * The bean name of {@link NamePropertyDefaultValueDubboConfigBeanCustomizer}
      *
      * @since 2.7.1
@@ -46,10 +51,19 @@ public class NamePropertyDefaultValueDubboConfigBeanCustomizer implements DubboC
     public static final String BEAN_NAME = "namePropertyDefaultValueDubboConfigBeanCustomizer";
 
     /**
+     * 字符串常量，取值为 {@code "name"}。
+     *
      * The name of property that is "name" maybe is absent in target class
      */
     private static final String PROPERTY_NAME = "name";
 
+    /**
+     * 相关处理委托给 {@code ReflectionUtils.invokeMethod}。
+     *
+     * @param beanName Bean名称
+     * @param dubboConfigBean Dubbo配置Bean对象
+     * @see org.apache.dubbo.config.spring.context.config.DubboConfigBeanCustomizer#customize(String,org.apache.dubbo.config.AbstractConfig)
+     */
     @Override
     public void customize(String beanName, AbstractConfig dubboConfigBean) {
 
@@ -80,6 +94,11 @@ public class NamePropertyDefaultValueDubboConfigBeanCustomizer implements DubboC
         }
     }
 
+    /**
+     * 读取顺序。
+     *
+     * @return 顺序
+     */
     @Override
     public int getOrder() {
         return HIGHEST_PRECEDENCE;

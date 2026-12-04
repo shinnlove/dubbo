@@ -24,6 +24,8 @@ import static org.apache.dubbo.common.constants.CommonConstants.PROTOCOL_KEY;
 import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 
 /**
+ * 服务注册与发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * RegistryFactory. (SPI, Singleton, ThreadSafe)
  *
  * @see org.apache.dubbo.registry.support.AbstractRegistryFactory
@@ -32,6 +34,8 @@ import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 public interface RegistryFactory {
 
     /**
+     * 读取注册中心。
+     *
      * Connect to the registry
      * <p>
      * Connecting the registry needs to support the contract: <br>

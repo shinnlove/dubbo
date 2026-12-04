@@ -27,6 +27,9 @@ import static org.apache.dubbo.common.utils.StringUtils.length;
 import static org.apache.dubbo.common.utils.StringUtils.repeat;
 
 /**
+ * QoS 管理命令中的 {@code TTree}。
+ * 承接 {@link org.apache.dubbo.qos.textui.TComponent} 的约定。
+ *
  * tree
  */
 public class TTree implements TComponent {
@@ -40,17 +43,27 @@ public class TTree implements TComponent {
     private final boolean isPrintCost;
 
     // tree node
+    /** 根节点。 */
     private final Node root;
 
     // current node
+    /** 当前。由 {@code begin} 更新的状态。 */
     private Node current;
 
+    /**
+     * 构造时保存{@code isPrintCost}。
+     */
     public TTree(boolean isPrintCost, String title) {
         this.root = new Node(title).markBegin().markEnd();
         this.current = root;
         this.isPrintCost = isPrintCost;
     }
 
+    /**
+     * 内部调用 {@link #recursive}。
+     *
+     * @see org.apache.dubbo.qos.textui.TComponent#rendering
+     */
     @Override
     public String rendering() {
 
@@ -100,7 +113,13 @@ public class TTree implements TComponent {
     }
 
     /**
+     * 相关处理委托给 {@code callback.callback}。
+     *
      * recursive visit
+     *
+     * @param prefix 前缀
+     * @param node 节点
+     * @param callback 回调
      */
     private void recursive(int deep, boolean isLast, String prefix, Node node, Callback callback) {
         callback.callback(deep, isLast, prefix, node);
@@ -114,11 +133,18 @@ public class TTree implements TComponent {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code current.isRoot()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isTop() {
         return current.isRoot();
     }
 
     /**
+     * 相关处理委托给 {@code current.markBegin}。
+     *
      * create a branch node
      *
      * @param data node data
@@ -130,10 +156,17 @@ public class TTree implements TComponent {
         return this;
     }
 
+    /**
+     * 结果取自 {@code begin(null)}。
+     */
     public TTree begin() {
         return begin(null);
     }
 
+    /**
+     * {@code current.isRoot()} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code current.isRoot}。
+     */
     public Object get() {
         if (current.isRoot()) {
             throw new IllegalStateException("current node is root.");
@@ -141,6 +174,12 @@ public class TTree implements TComponent {
         return current.data;
     }
 
+    /**
+     * {@code current.isRoot()} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code current.isRoot}。
+     *
+     * @param data 数据
+     */
     public TTree set(Object data) {
         if (current.isRoot()) {
             throw new IllegalStateException("current node is root.");
@@ -150,6 +189,9 @@ public class TTree implements TComponent {
     }
 
     /**
+     * {@code current.isRoot()} 成立时抛出 {@code IllegalStateException}。
+     * 相关处理委托给 {@code current.isRoot}。
+     *
      * end a branch node
      *
      * @return this
@@ -164,37 +206,53 @@ public class TTree implements TComponent {
     }
 
     /**
+     * 保存QoS 管理命令所需的父级、数据、子节点。
+     *
      * tree node
      */
     private static class Node {
 
         /**
+         * 父级。
+         *
          * parent node
          */
         final Node parent;
 
         /**
+         * 数据。
+         *
          * node data
          */
         Object data;
 
         /**
+         * 子节点。
+         *
          * child nodes
          */
         final List<Node> children = new ArrayList<>();
 
         /**
+         * 由 {@link #markBegin} 更新的状态。
+         *
          * begin timestamp
          */
         private long beginTimestamp;
 
         /**
+         * 由 {@link #markEnd} 更新的状态。
+         *
          * end timestamp
          */
         private long endTimestamp;
 
         /**
+         * 构造时保存数据。
+         *
          * construct root node
+         *
+         * @param data 数据
          */
         private Node(Object data) {
             this.parent = null;
@@ -202,6 +260,8 @@ public class TTree implements TComponent {
         }
 
         /**
+         * 构造时保存父级、数据。
+         *
          * construct a regular node
          *
          * @param parent parent node
@@ -214,6 +274,8 @@ public class TTree implements TComponent {
         }
 
         /**
+         * 判断根节点条件是否成立。判定条件为 {@code null == parent}。
+         *
          * is the current node the root node
          *
          * @return true / false
@@ -223,6 +285,8 @@ public class TTree implements TComponent {
         }
 
         /**
+         * 检查当前状态。判定条件为 {@code children.isEmpty()}。
+         *
          * if the current node the leaf node
          *
          * @return true / false
@@ -231,11 +295,17 @@ public class TTree implements TComponent {
             return children.isEmpty();
         }
 
+        /**
+         * 将 {@code currentTimeMillis()} 保存到字段 {@code beginTimestamp}。返回当前对象以便连续配置。
+         */
         Node markBegin() {
             beginTimestamp = currentTimeMillis();
             return this;
         }
 
+        /**
+         * 将 {@code currentTimeMillis()} 保存到字段 {@code endTimestamp}。返回当前对象以便连续配置。
+         */
         Node markEnd() {
             endTimestamp = currentTimeMillis();
             return this;
@@ -243,10 +313,18 @@ public class TTree implements TComponent {
     }
 
     /**
+     * QoS 管理命令的接口。调用方可通过 {@code callback} 使用这一契约。
+     *
      * callback interface for recursive visit
      */
     private interface Callback {
 
+        /**
+         * 实现 {@code callback} 时以{@code deep}、{@code isLast}为输入。
+         *
+         * @param prefix 前缀
+         * @param node 节点
+         */
         void callback(int deep, boolean isLast, String prefix, Node node);
     }
 }

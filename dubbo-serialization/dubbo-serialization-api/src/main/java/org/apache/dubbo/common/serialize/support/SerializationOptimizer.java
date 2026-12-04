@@ -19,14 +19,19 @@ package org.apache.dubbo.common.serialize.support;
 import java.util.Collection;
 
 /**
+ * 对象序列化的接口。调用方可通过 {@code getSerializableClasses} 使用这一契约。
+ *
  * Interface defining serialization optimizer, there are nothing implementations for now.
  */
 public interface SerializationOptimizer {
 
     /**
+     * 实现 {@code getSerializableClasses} 时返回 {@code Collection<Class<?>>} 类型的结果。
+     *
      * Get serializable classes
      *
      * @return serializable classes
-     * */
+     *
+     */
     Collection<Class<?>> getSerializableClasses();
 }

@@ -20,6 +20,9 @@ import org.apache.dubbo.remoting.transport.codec.CodecAdapter;
 
 import org.junit.jupiter.api.BeforeEach;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.codec.CodecAdapter} 的测试。
+ */
 class CodecAdapterTest extends ExchangeCodecTest {
 
     @BeforeEach

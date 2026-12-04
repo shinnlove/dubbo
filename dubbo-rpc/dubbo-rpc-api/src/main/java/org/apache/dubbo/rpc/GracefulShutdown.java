@@ -20,11 +20,19 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 
 import java.util.List;
 
+/**
+ * RPC 调用的接口。实现者通过 {@code readonly} 参与处理。
+ */
 public interface GracefulShutdown {
     void readonly();
 
     void writeable();
 
+    /**
+     * 结果取自 {@code frameworkModel.getBeanFactory().getBeansOfType(GracefulShutdown.class)}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     static List<GracefulShutdown> getGracefulShutdowns(FrameworkModel frameworkModel) {
         return frameworkModel.getBeanFactory().getBeansOfType(GracefulShutdown.class);
     }

@@ -18,10 +18,19 @@ package org.apache.dubbo.remoting.buffer;
 
 import java.nio.ByteBuffer;
 
+/**
+ * {@link org.apache.dubbo.remoting.buffer.ByteBufferBackedChannelBuffer} 的测试。
+ */
 class ByteBufferBackedChannelBufferTest extends AbstractChannelBufferTest {
 
+    /** 由 {@link #newBuffer} 更新，{@link #newBuffer} 读取。 */
     private ChannelBuffer buffer;
 
+    /**
+     * 将 {@code new ByteBufferBackedChannelBuffer(ByteBuffer.allocate(capacity))} 保存到字段 {@code buffer}。
+     *
+     * @param capacity 容量
+     */
     @Override
     protected ChannelBuffer newBuffer(int capacity) {
         buffer = new ByteBufferBackedChannelBuffer(ByteBuffer.allocate(capacity));

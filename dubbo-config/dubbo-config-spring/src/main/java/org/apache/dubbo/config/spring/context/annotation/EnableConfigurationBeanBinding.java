@@ -28,6 +28,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.env.PropertySources;
 
 /**
+ * Spring 容器中的服务配置使用的注解。可通过 {@code prefix、type、multiple} 指定相应的元数据。
+ *
  * Enables Spring's annotation-driven configuration bean from {@link PropertySources properties}.
  *
  * @see ConfigurationBeanBindingRegistrar
@@ -62,6 +64,8 @@ public @interface EnableConfigurationBeanBinding {
     boolean DEFAULT_IGNORE_INVALID_FIELDS = true;
 
     /**
+     * 实现 {@code prefix} 时返回 {@code String} 类型的结果。
+     *
      * The name prefix of the properties that are valid to bind to the type of configuration.
      *
      * @return the name prefix of the properties to bind
@@ -69,11 +73,15 @@ public @interface EnableConfigurationBeanBinding {
     String prefix();
 
     /**
+     * 实现 {@code type} 时返回 {@code Class<?>} 类型的结果。
+     *
      * @return The binding type of configuration.
      */
     Class<?> type();
 
     /**
+     * 声明注解属性 {@code multiple}。缺省值为 {@code DEFAULT_MULTIPLE}。
+     *
      * It indicates whether {@link #prefix()} binding to multiple Spring Beans.
      *
      * @return the default value is <code>false</code>
@@ -82,6 +90,9 @@ public @interface EnableConfigurationBeanBinding {
     boolean multiple() default DEFAULT_MULTIPLE;
 
     /**
+     * 声明注解属性 {@code ignoreUnknownFields}。
+     * 缺省值为 {@code DEFAULT_IGNORE_UNKNOWN_FIELDS}。
+     *
      * Set whether to ignore unknown fields, that is, whether to ignore bind
      * parameters that do not have corresponding fields in the target object.
      * <p>Default is "true". Turn this off to enforce that all bind parameters
@@ -93,6 +104,9 @@ public @interface EnableConfigurationBeanBinding {
     boolean ignoreUnknownFields() default DEFAULT_IGNORE_UNKNOWN_FIELDS;
 
     /**
+     * 声明注解属性 {@code ignoreInvalidFields}。
+     * 缺省值为 {@code DEFAULT_IGNORE_INVALID_FIELDS}。
+     *
      * Set whether to ignore invalid fields, that is, whether to ignore bind
      * parameters that have corresponding fields in the target object which are
      * not accessible (for example because of null values in the nested path).

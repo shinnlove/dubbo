@@ -32,6 +32,8 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
+ * Dubbo 公共组件中的 {@code Bytes}。可从 {@code decodeTable} 查看具体处理。
+ *
  * CodecUtils.
  */
 public class Bytes {
@@ -50,6 +52,8 @@ public class Bytes {
     private Bytes() {}
 
     /**
+     * 返回路径中使用 {@code dest} 作为结果。
+     *
      * byte array copy.
      *
      * @param src    src.
@@ -63,6 +67,8 @@ public class Bytes {
     }
 
     /**
+     * 返回路径中使用 {@code ret} 作为结果。
+     *
      * to byte array.
      *
      * @param v value.
@@ -75,6 +81,8 @@ public class Bytes {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code short2bytes(v, b, 0)}。
+     *
      * to byte array.
      *
      * @param v value.
@@ -96,6 +104,8 @@ public class Bytes {
     }
 
     /**
+     * 返回路径中使用 {@code ret} 作为结果。
+     *
      * to byte array.
      *
      * @param v value.
@@ -108,6 +118,8 @@ public class Bytes {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code int2bytes(v, b, 0)}。
+     *
      * to byte array.
      *
      * @param v value.
@@ -132,6 +144,8 @@ public class Bytes {
     }
 
     /**
+     * 返回路径中使用 {@code ret} 作为结果。
+     *
      * to byte array.
      *
      * @param v value.
@@ -144,6 +158,8 @@ public class Bytes {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code float2bytes(v, b, 0)}。
+     *
      * to byte array.
      *
      * @param v value.
@@ -154,6 +170,8 @@ public class Bytes {
     }
 
     /**
+     * 相关处理委托给 {@code Float.floatToIntBits}。
+     *
      * to byte array.
      *
      * @param v   value.
@@ -169,6 +187,8 @@ public class Bytes {
     }
 
     /**
+     * 返回路径中使用 {@code ret} 作为结果。
+     *
      * to byte array.
      *
      * @param v value.
@@ -181,6 +201,8 @@ public class Bytes {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code long2bytes(v, b, 0)}。
+     *
      * to byte array.
      *
      * @param v value.
@@ -209,6 +231,8 @@ public class Bytes {
     }
 
     /**
+     * 返回路径中使用 {@code ret} 作为结果。
+     *
      * to byte array.
      *
      * @param v value.
@@ -221,6 +245,8 @@ public class Bytes {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code double2bytes(v, b, 0)}。
+     *
      * to byte array.
      *
      * @param v value.
@@ -231,6 +257,8 @@ public class Bytes {
     }
 
     /**
+     * 相关处理委托给 {@code Double.doubleToLongBits}。
+     *
      * to byte array.
      *
      * @param v   value.
@@ -250,6 +278,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2short(b, 0)}。
+     *
      * to short.
      *
      * @param b byte array.
@@ -260,6 +290,8 @@ public class Bytes {
     }
 
     /**
+     * 返回路径中使用 {@code (short) (((b[off + 1] & 0xFF) << 0) + ((b[off + 0]) << 8))} 作为结果。
+     *
      * to short.
      *
      * @param b   byte array.
@@ -271,6 +303,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2int(b, 0)}。
+     *
      * to int.
      *
      * @param b byte array.
@@ -295,6 +329,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2float(b, 0)}。
+     *
      * to int.
      *
      * @param b byte array.
@@ -305,6 +341,8 @@ public class Bytes {
     }
 
     /**
+     * 相关处理委托给 {@code Float.intBitsToFloat}。
+     *
      * to int.
      *
      * @param b   byte array.
@@ -320,6 +358,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2long(b, 0)}。
+     *
      * to long.
      *
      * @param b byte array.
@@ -348,6 +388,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2double(b, 0)}。
+     *
      * to long.
      *
      * @param b byte array.
@@ -358,6 +400,8 @@ public class Bytes {
     }
 
     /**
+     * 相关处理委托给 {@code Double.longBitsToDouble}。
+     *
      * to long.
      *
      * @param b   byte array.
@@ -377,6 +421,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2hex(bs, 0, bs.length)}。
+     *
      * to hex string.
      *
      * @param bs byte array.
@@ -387,6 +433,8 @@ public class Bytes {
     }
 
     /**
+     * {@code off < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     *
      * to hex string.
      *
      * @param bs  byte array.
@@ -417,6 +465,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code hex2bytes(str, 0, str.length())}。
+     *
      * from hex string.
      *
      * @param str hex string.
@@ -427,6 +477,9 @@ public class Bytes {
     }
 
     /**
+     * {@code (len & 1) == 1} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #hex}。
+     *
      * from hex string.
      *
      * @param str hex string.
@@ -458,6 +511,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2base64(b, 0, b.length, BASE64)}。
+     *
      * to base64 string.
      *
      * @param b byte array.
@@ -468,16 +523,22 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2base64(b, offset, length, BASE64)}。
+     *
      * to base64 string.
      *
      * @param b byte array.
      * @return base64 string.
+     * @param offset 偏移量
+     * @param length 长度
      */
     public static String bytes2base64(byte[] b, int offset, int length) {
         return bytes2base64(b, offset, length, BASE64);
     }
 
     /**
+     * 结果取自 {@code bytes2base64(b, 0, b.length, code)}。
+     *
      * to base64 string.
      *
      * @param b    byte array.
@@ -489,11 +550,16 @@ public class Bytes {
     }
 
     /**
+     * {@code code.length() < 64} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code code.length}。
+     *
      * to base64 string.
      *
      * @param b    byte array.
      * @param code base64 code string(0-63 is base64 char,64 is pad char).
      * @return base64 string.
+     * @param offset 偏移量
+     * @param length 长度
      */
     public static String bytes2base64(byte[] b, int offset, int length, String code) {
         if (code.length() < 64) {
@@ -504,6 +570,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code bytes2base64(b, 0, b.length, code)}。
+     *
      * to base64 string.
      *
      * @param b    byte array.
@@ -515,6 +583,8 @@ public class Bytes {
     }
 
     /**
+     * {@code off < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     *
      * to base64 string.
      *
      * @param bs   byte array.
@@ -572,6 +642,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code base642bytes(str, 0, str.length())}。
+     *
      * from base64 string.
      *
      * @param str base64 string.
@@ -582,6 +654,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code base642bytes(str, offset, length, C64)}。
+     *
      * from base64 string.
      *
      * @param str    base64 string.
@@ -594,6 +668,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code base642bytes(str, 0, str.length(), code)}。
+     *
      * from base64 string.
      *
      * @param str  base64 string.
@@ -605,6 +681,9 @@ public class Bytes {
     }
 
     /**
+     * {@code off < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     * 其中解码表的步骤交给 {@link #decodeTable}。
+     *
      * from base64 string.
      *
      * @param str  base64 string.
@@ -685,6 +764,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code base642bytes(str, 0, str.length(), code)}。
+     *
      * from base64 string.
      *
      * @param str  base64 string.
@@ -696,6 +777,9 @@ public class Bytes {
     }
 
     /**
+     * {@code off < 0} 成立时抛出 {@code IndexOutOfBoundsException}。
+     * 内部调用 {@link #indexOf}。
+     *
      * from base64 string.
      *
      * @param str  base64 string.
@@ -778,6 +862,8 @@ public class Bytes {
     }
 
     /**
+     * 相关处理委托给 {@code os.write}。
+     *
      * zip.
      *
      * @param bytes source.
@@ -797,6 +883,8 @@ public class Bytes {
     }
 
     /**
+     * 相关处理委托给 {@code IOUtils.write}。
+     *
      * unzip.
      *
      * @param bytes compressed byte array.
@@ -818,6 +906,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code getMD5(str.getBytes(StandardCharsets.UTF_8))}。
+     *
      * get md5.
      *
      * @param str input string.
@@ -828,6 +918,8 @@ public class Bytes {
     }
 
     /**
+     * 内部调用 {@link #getMessageDigest}。
+     *
      * get md5.
      *
      * @param source byte array source.
@@ -839,6 +931,8 @@ public class Bytes {
     }
 
     /**
+     * 执行期间关闭 {@code is}。
+     *
      * get md5.
      *
      * @param file file source.
@@ -854,6 +948,8 @@ public class Bytes {
     }
 
     /**
+     * 结果取自 {@code getMD5(is, 1024 * 8)}。
+     *
      * get md5.
      *
      * @param is input stream.
@@ -863,6 +959,9 @@ public class Bytes {
         return getMD5(is, 1024 * 8);
     }
 
+    /**
+     * {@code c <= '9'} 成立时返回 {@code (byte) (c - '0')}。
+     */
     private static byte hex(char c) {
         if (c <= '9') {
             return (byte) (c - '0');
@@ -885,6 +984,11 @@ public class Bytes {
         return -1;
     }
 
+    /**
+     * 解码表。通过 {@code DECODE_TABLE_MAP} 记录键值映射。
+     *
+     * @param code 代码
+     */
     private static byte[] decodeTable(String code) {
         int hash = code.hashCode();
         byte[] ret = DECODE_TABLE_MAP.get(hash);
@@ -906,6 +1010,9 @@ public class Bytes {
         return ret;
     }
 
+    /**
+     * 内部调用 {@link #getMessageDigest}。
+     */
     private static byte[] getMD5(InputStream is, int bs) throws IOException {
         MessageDigest md = getMessageDigest();
         byte[] buf = new byte[bs];
@@ -915,6 +1022,9 @@ public class Bytes {
         return md.digest();
     }
 
+    /**
+     * 相关处理委托给 {@code MD.set}。
+     */
     private static MessageDigest getMessageDigest() {
         MessageDigest ret = MD.get();
         if (ret == null) {

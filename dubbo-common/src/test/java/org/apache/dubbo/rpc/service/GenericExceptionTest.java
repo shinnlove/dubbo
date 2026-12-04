@@ -23,8 +23,14 @@ import java.io.IOException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code GenericException} 的测试。可从 {@code jsonSupport} 查看测试输入和断言。
+ */
 class GenericExceptionTest {
 
+    /**
+     * 本用例执行 {@code this.getClass}。同时涉及 {@code JsonUtils.toJson}。
+     */
     @Test
     void jsonSupport() throws IOException {
         {

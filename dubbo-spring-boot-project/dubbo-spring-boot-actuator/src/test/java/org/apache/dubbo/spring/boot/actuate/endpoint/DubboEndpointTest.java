@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.actuate.endpoint.DubboEndpoint} 的测试。
+ * 可从 {@code testInvoke} 查看测试输入和断言。
+ *
  * {@link DubboQosEndpoints} Test
  *
  * @see DubboQosEndpoints
@@ -48,19 +51,29 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @EnableAutoConfiguration
 class DubboEndpointTest {
 
+    /** 从测试用 Spring 容器注入的 {@code DubboQosEndpoints}。 */
     @Autowired
     private DubboQosEndpoints dubboQosEndpoints;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code urls.get("git")} 的结果，预期为 {@code "https://github.com/apache/dubbo-spring-boot-project.git"}。
+     */
     @Test
     void testInvoke() {
 

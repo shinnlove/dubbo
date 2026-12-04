@@ -31,16 +31,35 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 保存REST 请求到处理方法的映射所需的编解码器工具、扩展映射、参数名称。
+ */
 public class ContentNegotiator {
 
+    /** 编解码器工具。 */
     private final CodecUtils codecUtils;
+
+    /** 扩展映射的索引，映射类型为 {@code Map<String, MediaType>}。 */
     private Map<String, MediaType> extensionMapping;
+
+    /** 参数名称。保存 {@link #getParameterName} 返回的值。 */
     private String parameterName;
 
+    /**
+     * 使用框架作用域模型 创建 {@code ContentNegotiator}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ContentNegotiator(FrameworkModel frameworkModel) {
         codecUtils = frameworkModel.getOrRegisterBean(CodecUtils.class);
     }
 
+    /**
+     * {@code preferMediaType}为空时返回 {@code null}。
+     * 内部调用 {@link #getSuitableMediaType}。
+     *
+     * @param request 请求
+     */
     public String negotiate(HttpRequest request, HandlerMeta meta) {
         String mediaType;
 
@@ -108,10 +127,22 @@ public class ContentNegotiator {
         return preferMediaType;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code getMediaTypeByExtension(extension) != null}。
+     *
+     * @param extension 扩展
+     * @return 条件是否成立
+     */
     public boolean supportExtension(String extension) {
         return getMediaTypeByExtension(extension) != null;
     }
 
+    /**
+     * {@code index == -1 || index == name.length() - 1} 成立时返回 {@code null}。
+     * 内部调用 {@link #getMediaTypeByExtension}。
+     *
+     * @param name 名称
+     */
     private String getSuitableMediaType(String name) {
         int index = name.indexOf('/');
         if (index == -1 || index == name.length() - 1) {
@@ -136,6 +167,11 @@ public class ContentNegotiator {
         return name;
     }
 
+    /**
+     * 读取参数名称。相关处理委托给 {@code ConfigManager.getProtocolOrDefault}。
+     *
+     * @return 参数名称
+     */
     public String getParameterName() {
         if (parameterName == null) {
             parameterName = ConfigManager.getProtocolOrDefault(CommonConstants.TRIPLE)
@@ -146,6 +182,11 @@ public class ContentNegotiator {
         return parameterName;
     }
 
+    /**
+     * 通过 {@code extensionMapping} 保留先前已登记的值。
+     *
+     * @param extension 扩展
+     */
     private String getMediaTypeByExtension(String extension) {
         Map<String, MediaType> extensionMapping = this.extensionMapping;
         if (extensionMapping == null) {

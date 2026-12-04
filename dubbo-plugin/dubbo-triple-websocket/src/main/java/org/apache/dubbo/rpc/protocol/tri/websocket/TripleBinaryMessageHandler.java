@@ -25,14 +25,26 @@ import javax.websocket.MessageHandler;
 
 import java.nio.ByteBuffer;
 
+/**
+ * Triple 协议调用中的处理器。内部持有 {@code webSocketTransportListener}。
+ */
 public class TripleBinaryMessageHandler implements MessageHandler.Partial<ByteBuffer> {
 
+    /** 在 {@link #onMessage} 中通过 {@code onData} 访问的 {@code WebSocketTransportListener}。 */
     private final WebSocketTransportListener webSocketTransportListener;
 
+    /**
+     * 构造时保存{@code webSocketTransportListener}。
+     */
     public TripleBinaryMessageHandler(WebSocketTransportListener webSocketTransportListener) {
         this.webSocketTransportListener = webSocketTransportListener;
     }
 
+    /**
+     * 处理消息。相关处理委托给 {@code messagePart.array}。
+     *
+     * @param last 末项
+     */
     @Override
     public void onMessage(ByteBuffer messagePart, boolean last) {
         Http2InputMessage http2InputMessage =

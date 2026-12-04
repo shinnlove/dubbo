@@ -25,14 +25,26 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code SecurityRequirement}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ */
 public final class SecurityRequirement extends Node<SecurityRequirement> {
 
+    /** {@code requirements}的索引，映射类型为 {@code Map<String, List<String>>}。 */
     private Map<String, List<String>> requirements;
 
+    /**
+     * 返回字段 {@code requirements}。
+     */
     public Map<String, List<String>> getRequirements() {
         return requirements;
     }
 
+    /**
+     * 将 {@code requirements} 保存到字段 {@code requirements}。
+     */
     public void setRequirements(Map<String, List<String>> requirements) {
         this.requirements = requirements;
     }
@@ -41,6 +53,11 @@ public final class SecurityRequirement extends Node<SecurityRequirement> {
         return addRequirement(name, scope == null ? Collections.emptyList() : Arrays.asList(scope));
     }
 
+    /**
+     * 通过 {@code requirements} 记录键值映射。
+     *
+     * @param name 名称
+     */
     public SecurityRequirement addRequirement(String name, List<String> scopes) {
         if (requirements == null) {
             requirements = new LinkedHashMap<>();
@@ -52,12 +69,22 @@ public final class SecurityRequirement extends Node<SecurityRequirement> {
         return this;
     }
 
+    /**
+     * 通过 {@code requirements} 移除相应条目。
+     *
+     * @param name 名称
+     */
     public void removeRequirement(String name) {
         if (requirements != null) {
             requirements.remove(name);
         }
     }
 
+    /**
+     * 建立此对象的副本。通过 {@code requirements} 记录键值映射。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#clone()
+     */
     @Override
     public SecurityRequirement clone() {
         SecurityRequirement clone = super.clone();
@@ -71,6 +98,13 @@ public final class SecurityRequirement extends Node<SecurityRequirement> {
         return clone;
     }
 
+    /**
+     * 返回路径中使用 {@code node} 作为结果。
+     *
+     * @param node 节点
+     * @param context 上下文
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.Node#writeTo
+     */
     @Override
     public Map<String, Object> writeTo(Map<String, Object> node, Context context) {
         write(node, "requirements", requirements);

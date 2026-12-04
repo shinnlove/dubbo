@@ -20,6 +20,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
+ * Dubbo 公共组件的接口。实现者通过 {@code execute} 参与处理。
+ *
  * {@link Consumer} with {@link Throwable}
  *
  * @param <T> the source type
@@ -31,6 +33,8 @@ import java.util.function.Function;
 public interface ThrowableConsumer<T> {
 
     /**
+     * 实现 {@code accept} 时以{@code t}为输入。
+     *
      * Applies this function to the given argument.
      *
      * @param t the function argument
@@ -39,6 +43,8 @@ public interface ThrowableConsumer<T> {
     void accept(T t) throws Throwable;
 
     /**
+     * 内部调用 {@link #accept}。
+     *
      * Executes {@link ThrowableConsumer}
      *
      * @param t the function argument
@@ -53,6 +59,8 @@ public interface ThrowableConsumer<T> {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code consumer.execute(t)}。
+     *
      * Executes {@link ThrowableConsumer}
      *
      * @param t        the function argument

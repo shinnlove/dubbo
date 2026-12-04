@@ -35,12 +35,21 @@ import static org.apache.dubbo.common.constants.CommonConstants.THREADS_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.THREAD_NAME_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code eager} 登记到 {@link org.apache.dubbo.common.threadpool.ThreadPool}。
+ * 所在模块负责线程池与任务调度。
+ *
  * EagerThreadPool
  * When the core threads are all in busy,
  * create new thread instead of putting task into blocking queue.
  */
 public class EagerThreadPool implements ThreadPool {
 
+    /**
+     * 读取执行器。相关处理委托给 {@code taskQueue.setExecutor}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.ThreadPool#getExecutor
+     */
     @Override
     public Executor getExecutor(URL url) {
         String name =

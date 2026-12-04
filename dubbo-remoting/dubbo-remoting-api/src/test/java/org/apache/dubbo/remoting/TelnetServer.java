@@ -20,6 +20,11 @@ import org.apache.dubbo.remoting.transport.ChannelHandlerAdapter;
 
 public class TelnetServer {
 
+    /**
+     * 相关处理委托给 {@code Transporters.bind}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws Exception {
         Transporters.bind("telnet://0.0.0.0:23", new ChannelHandlerAdapter() {
             @Override

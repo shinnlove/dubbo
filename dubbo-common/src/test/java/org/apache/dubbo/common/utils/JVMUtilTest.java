@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.common.utils;
 
+/**
+ * {@link org.apache.dubbo.common.utils.JVMUtil} 的测试。
+ */
 class JVMUtilTest {}

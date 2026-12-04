@@ -30,6 +30,11 @@ import org.springframework.context.annotation.PropertySource;
 @PropertySource(value = "classpath:/nacos-provider-config.properties")
 public class DemoServiceProviderBootstrap {
 
+    /**
+     * 通过 {@code context} 登记目标。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws IOException {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
         context.register(DemoServiceProviderBootstrap.class);

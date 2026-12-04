@@ -30,10 +30,18 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code AbstractRegistryFactory} 的测试。
+ * 可从 {@code testRegistryFactoryCache} 查看测试输入和断言。
+ */
 class AbstractRegistryFactoryTest {
 
+    /** 测试使用的注册中心工厂。 */
     private AbstractRegistryFactory registryFactory;
 
+    /**
+     * 执行用例前调用 {@code registryFactory.setApplicationModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         registryFactory = new AbstractRegistryFactory() {
@@ -76,11 +84,17 @@ class AbstractRegistryFactoryTest {
         registryFactory.setApplicationModel(ApplicationModel.defaultModel());
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         ApplicationModel.defaultModel().destroy();
     }
 
+    /**
+     * 核对 {@code registry2} 的结果，预期为 {@code registry1}。
+     */
     @Test
     void testRegistryFactoryCache() {
         URL url = URL.valueOf("dubbo://" + NetUtils.getLocalAddress().getHostAddress() + ":2233");
@@ -93,6 +107,9 @@ class AbstractRegistryFactoryTest {
      * Registration center address `dubbo` does not resolve
      */
     // @Test
+    /**
+     * 相关处理委托给 {@code registryFactory.getRegistry}。
+     */
     public void testRegistryFactoryIpCache() {
         Registry registry1 = registryFactory.getRegistry(
                 URL.valueOf("dubbo://" + NetUtils.getLocalAddress().getHostName() + ":2233"));
@@ -101,6 +118,10 @@ class AbstractRegistryFactoryTest {
         Assertions.assertEquals(registry1, registry2);
     }
 
+    /**
+     * 本用例执行 {@code NetUtils.getLocalHost}。
+     * 同时涉及 {@code registryFactory.getRegistry}。
+     */
     @Test
     void testRegistryFactoryGroupCache() {
         Registry registry1 =
@@ -110,6 +131,9 @@ class AbstractRegistryFactoryTest {
         Assertions.assertNotSame(registry1, registry2);
     }
 
+    /**
+     * 验证 {@code registries.contains(registry2)} 为假。
+     */
     @Test
     void testDestroyAllRegistries() {
         Registry registry1 =

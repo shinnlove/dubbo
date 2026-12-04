@@ -23,15 +23,34 @@ import org.apache.dubbo.remoting.api.connection.AbstractConnectionClient;
 import org.apache.dubbo.remoting.api.pu.AbstractPortUnificationServer;
 import org.apache.dubbo.remoting.api.pu.PortUnificationTransporter;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code netty3} 登记到 {@link org.apache.dubbo.remoting.api.pu.PortUnificationTransporter}。
+ * 所在模块负责网络传输与通道事件。
+ */
 public class NettyPortUnificationTransporter implements PortUnificationTransporter {
 
+    /** 字符串常量，取值为 {@code "netty3"}。 */
     public static final String NAME = "netty3";
 
+    /**
+     * 新建并返回 {@code NettyPortUnificationServer}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.api.pu.PortUnificationTransporter#bind
+     */
     @Override
     public AbstractPortUnificationServer bind(URL url, ChannelHandler handler) throws RemotingException {
         return new NettyPortUnificationServer(url, handler);
     }
 
+    /**
+     * 相关处理委托给 {@code url.toInetSocketAddress}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.api.pu.PortUnificationTransporter#connect
+     */
     @Override
     public AbstractConnectionClient connect(URL url, ChannelHandler handler) throws RemotingException {
         throw new RemotingException(url.toInetSocketAddress(), null, "connectionManager for netty3 spi not found.");

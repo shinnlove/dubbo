@@ -19,10 +19,18 @@ package org.apache.dubbo.common.extension.activate.impl;
 import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.common.extension.activate.ActivateExt1;
 
+/**
+ * 测试使用的 {@code ActivateExt1Impl1}，以 {@link org.apache.dubbo.common.extension.activate.ActivateExt1} 作为协作契约。
+ */
 @Activate(
         order = 1,
         group = {"default_group"})
 public class ActivateExt1Impl1 implements ActivateExt1 {
+    /**
+     * 返回路径中使用 {@code msg} 作为结果。
+     *
+     * @param msg 消息
+     */
     public String echo(String msg) {
         return msg;
     }

@@ -90,6 +90,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_ERROR
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_LOAD_ENV_VARIABLE;
 
 /**
+ * Dubbo SPI 的加载与组装入口。按扩展接口发现名字与实现的映射，创建实例、注入依赖并按条件包装。自适应扩展在调用时根据配置选实现。
+ *
  * {@link org.apache.dubbo.rpc.model.ApplicationModel}, {@code DubboBootstrap} and this class are
  * at present designed to be singleton or static (by itself totally static or uses some static fields).
  * So the instances returned from them are of process or classloader scope. If you want to support
@@ -109,56 +111,101 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILE
  */
 public class ExtensionLoader<T> {
 
+    /** 记录 ExtensionLoader 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ExtensionLoader.class);
 
     private static final Pattern NAME_SEPARATOR = Pattern.compile("\\s*[,]+\\s*");
+
+    /** 字符串常量，取值为 {@code "special_spi.properties"}。 */
     private static final String SPECIAL_SPI_PROPERTIES = "special_spi.properties";
 
+    /** 扩展实例集合的索引，映射类型为 {@code ConcurrentMap<Class<?>, Object>}。 */
     private final ConcurrentMap<Class<?>, Object> extensionInstances = new ConcurrentHashMap<>(64);
 
+    /** 类型。 */
     private final Class<?> type;
 
+    /** 在 {@link #injectExtension} 中通过 {@code getInstance} 访问的 {@code ExtensionInjector}。 */
     private final ExtensionInjector injector;
 
+    /** 缓存的名称集合的索引，映射类型为 {@code ConcurrentMap<Class<?>, String>}。 */
     private final ConcurrentMap<Class<?>, String> cachedNames = new ConcurrentHashMap<>();
 
+    /** 由 {@link #getExtensionClasses} 加锁的{@code ReentrantLock}。 */
     private final ReentrantLock loadExtensionClassesLock = new ReentrantLock();
+
+    /** 由 {@link #addExtension} 查询的持有者映射表字符串类。 */
     private final Holder<Map<String, Class<?>>> cachedClasses = new Holder<>();
 
+    /** {@code cachedActivates}的索引，映射类型为 {@code Map<String, Object>}。 */
     private final Map<String, Object> cachedActivates = Collections.synchronizedMap(new LinkedHashMap<>());
+
+    /** {@code cachedActivateGroups}的索引，映射类型为 {@code Map<String, Set<String>>}。 */
     private final Map<String, Set<String>> cachedActivateGroups = Collections.synchronizedMap(new LinkedHashMap<>());
+
+    /** {@code cachedActivateValues}的索引，映射类型为 {@code Map<String, String[][]>}。 */
     private final Map<String, String[][]> cachedActivateValues = Collections.synchronizedMap(new LinkedHashMap<>());
+
+    /** 缓存的实例集合的索引，映射类型为 {@code ConcurrentMap<String, Holder<Object>>}。 */
     private final ConcurrentMap<String, Holder<Object>> cachedInstances = new ConcurrentHashMap<>();
+
+    /** 由 {@link #replaceExtension} 更新的持有者对象。 */
     private final Holder<Object> cachedAdaptiveInstance = new Holder<>();
+
+    /** 保存 {@link #getAdaptiveExtensionClass} 返回的值。 */
     private volatile Class<?> cachedAdaptiveClass = null;
+
+    /** 缓存的默认名称。保存 {@link #getDefaultExtensionName} 返回的值。 */
     private String cachedDefaultName;
+
+    /** 在 {@link #getAdaptiveExtension} 中通过 {@code toString} 访问的 {@code Throwable}。 */
     private volatile Throwable createAdaptiveInstanceError;
 
+    /** 由 {@link #cacheWrapperClass} 添加元素的集合类。 */
     private Set<Class<?>> cachedWrapperClasses;
 
+    /** {@code exceptions}的索引，映射类型为 {@code Map<String, IllegalStateException>}。 */
     private final Map<String, IllegalStateException> exceptions = new ConcurrentHashMap<>();
 
     private static volatile LoadingStrategy[] strategies = loadLoadingStrategies();
 
+    /** {@code specialSPILoadingStrategyMap}的索引，映射类型为 {@code Map<String, String>}。 */
     private static final Map<String, String> specialSPILoadingStrategyMap = getSpecialSPILoadingStrategyMap();
 
+    /** URL列表映射表缓存。 */
     private static SoftReference<ConcurrentHashMap<java.net.URL, List<String>>> urlListMapCache =
             new SoftReference<>(new ConcurrentHashMap<>());
 
+    /** 在 {@link #injectExtension} 中通过 {@code contains} 访问的 {@code List}。 */
     private static final List<String> ignoredInjectMethodsDesc = getIgnoredInjectMethodsDesc();
 
     /**
+     * 由 {@link #saveInExtensionClass} 添加元素的集合字符串。
+     *
      * Record all unacceptable exceptions when using SPI
      */
     private final Set<String> unacceptableExceptions = new ConcurrentHashSet<>();
 
+    /** 扩展管理器。 */
     private final ExtensionDirector extensionDirector;
+
+    /** 在 {@link #initInstantiationStrategy} 中通过 {@code stream} 访问的 {@code List}。 */
     private final List<ExtensionPostProcessor> extensionPostProcessors;
+
+    /** 在 {@link #createExtensionInstance} 中通过 {@code instantiate} 访问的 {@code InstantiationStrategy}。 */
     private InstantiationStrategy instantiationStrategy;
+
     private final ActivateComparator activateComparator;
+
+    /** 当前作用域模型。 */
     private final ScopeModel scopeModel;
+
+    /** 销毁标志。 */
     private final AtomicBoolean destroyed = new AtomicBoolean();
 
+    /**
+     * 相关处理委托给 {@code ArrayUtils.isNotEmpty}。
+     */
     public static void setLoadingStrategies(LoadingStrategy... strategies) {
         if (ArrayUtils.isNotEmpty(strategies)) {
             ExtensionLoader.strategies = strategies;
@@ -176,6 +223,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 其中加载属性集合的步骤交给 {@link #loadProperties}。
+     *
      * some spi are implements by dubbo framework only and scan multi classloaders resources may cause
      * application startup very slow
      *
@@ -189,6 +238,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 结果取自 {@code asList(strategies)}。
+     *
      * Get all {@link LoadingStrategy Loading Strategies}
      *
      * @return non-null
@@ -200,6 +251,9 @@ public class ExtensionLoader<T> {
         return asList(strategies);
     }
 
+    /**
+     * 相关处理委托给 {@code ScopeModelAware.class.getMethods}。
+     */
     private static List<String> getIgnoredInjectMethodsDesc() {
         List<String> ignoreInjectMethodsDesc = new ArrayList<>();
         Arrays.stream(ScopeModelAware.class.getMethods())
@@ -211,6 +265,13 @@ public class ExtensionLoader<T> {
         return ignoreInjectMethodsDesc;
     }
 
+    /**
+     * 构造时保存类型、扩展管理器、当前作用域模型。
+     *
+     * @param type 类型
+     * @param extensionDirector 扩展管理器
+     * @param scopeModel 当前作用域模型
+     */
     ExtensionLoader(Class<?> type, ExtensionDirector extensionDirector, ScopeModel scopeModel) {
         this.type = type;
         this.extensionDirector = extensionDirector;
@@ -223,6 +284,9 @@ public class ExtensionLoader<T> {
         this.scopeModel = scopeModel;
     }
 
+    /**
+     * 相关处理委托给 {@code extensionPostProcessors.stream}。
+     */
     private void initInstantiationStrategy() {
         instantiationStrategy = extensionPostProcessors.stream()
                 .filter(extensionPostProcessor -> extensionPostProcessor instanceof ScopeModelAccessor)
@@ -232,20 +296,35 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 读取扩展加载器。
+     * 结果取自 {@code ApplicationModel.defaultModel().getDefaultModule().getExtensionLoader(type)}。
+     *
      * @see ApplicationModel#getExtensionDirector()
      * @see FrameworkModel#getExtensionDirector()
      * @see ModuleModel#getExtensionDirector()
      * @see ExtensionDirector#getExtensionLoader(java.lang.Class)
      * @deprecated get extension loader from extension director of some module.
+     * @param <T> 此方法使用的类型参数
+     * @param type 类型
+     * @return 扩展加载器
      */
     @Deprecated
     public static <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
         return ApplicationModel.defaultModel().getDefaultModule().getExtensionLoader(type);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param type 类型
+     */
     @Deprecated
     public static void resetExtensionLoader(Class type) {}
 
+    /**
+     * {@code !destroyed.compareAndSet(false, true)} 成立时直接结束处理。
+     * 执行期间清空 {@code extensionInstances}。
+     */
     public void destroy() {
         if (!destroyed.compareAndSet(false, true)) {
             return;
@@ -278,22 +357,39 @@ public class ExtensionLoader<T> {
         cachedInstances.clear();
     }
 
+    /**
+     * 检查销毁标志。{@code destroyed.get()} 成立时抛出 {@code IllegalStateException}。
+     */
     private void checkDestroyed() {
         if (destroyed.get()) {
             throw new IllegalStateException("ExtensionLoader is destroyed: " + type);
         }
     }
 
+    /**
+     * 读取扩展名。结果取自 {@code getExtensionName(extensionInstance.getClass())}。
+     *
+     * @param extensionInstance 扩展实例
+     * @return 扩展名
+     */
     public String getExtensionName(T extensionInstance) {
         return getExtensionName(extensionInstance.getClass());
     }
 
+    /**
+     * 读取扩展名。内部调用 {@link #getExtensionClasses}。
+     *
+     * @param extensionClass 扩展类
+     * @return 扩展名
+     */
     public String getExtensionName(Class<?> extensionClass) {
         getExtensionClasses(); // load class
         return cachedNames.get(extensionClass);
     }
 
     /**
+     * 结果取自 {@code getActivateExtension(url, key, null)}。
+     *
      * This is equivalent to {@code getActivateExtension(url, key, null)}
      *
      * @param url url
@@ -306,6 +402,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 结果取自 {@code getActivateExtension(url, values, null)}。
+     *
      * This is equivalent to {@code getActivateExtension(url, values, null)}
      *
      * @param url    url
@@ -318,6 +416,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
      * This is equivalent to {@code getActivateExtension(url, url.getParameter(key).split(","), null)}
      *
      * @param url   url
@@ -332,6 +432,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
      * Get activate extensions.
      *
      * @param url    url
@@ -438,6 +540,9 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     */
     public List<T> getActivateExtensions() {
         checkDestroyed();
         List<T> activateExtensions = new ArrayList<>();
@@ -458,6 +563,12 @@ public class ExtensionLoader<T> {
         return activateExtensions;
     }
 
+    /**
+     * 判断匹配分组条件是否成立。{@code StringUtils.isEmpty(group)} 成立时返回 {@code true}。
+     *
+     * @param group 分组
+     * @return 条件是否成立
+     */
     private boolean isMatchGroup(String group, Set<String> groups) {
         if (StringUtils.isEmpty(group)) {
             return true;
@@ -468,6 +579,12 @@ public class ExtensionLoader<T> {
         return false;
     }
 
+    /**
+     * 判断活跃状态条件是否成立。{@code keyPairs.length == 0} 成立时返回 {@code true}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private boolean isActive(String[][] keyPairs, URL url) {
         if (keyPairs.length == 0) {
             return true;
@@ -496,12 +613,16 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * {@code StringUtils.isEmpty(name)} 成立时抛出 {@code IllegalArgumentException}。
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
      * Get extension's instance. Return <code>null</code> if extension is not found or is not initialized. Pls. note
      * that this method will not trigger extension load.
      * <p>
      * In order to trigger extension load, call {@link #getExtension(String)} instead.
      *
      * @see #getExtension(String)
+     * @param name 名称
      */
     @SuppressWarnings("unchecked")
     public T getLoadedExtension(String name) {
@@ -513,6 +634,11 @@ public class ExtensionLoader<T> {
         return (T) holder.get();
     }
 
+    /**
+     * 通过 {@code cachedInstances} 保留先前已登记的值。
+     *
+     * @param name 名称
+     */
     private Holder<Object> getOrCreateHolder(String name) {
         Holder<Object> holder = cachedInstances.get(name);
         if (holder == null) {
@@ -523,6 +649,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 结果取自 {@code Collections.unmodifiableSet(new TreeSet<>(cachedInstances.keySet()))}。
+     *
      * Return the list of extensions which are already loaded.
      * <p>
      * Usually {@link #getSupportedExtensions()} should be called in order to get all extensions.
@@ -533,6 +661,9 @@ public class ExtensionLoader<T> {
         return Collections.unmodifiableSet(new TreeSet<>(cachedInstances.keySet()));
     }
 
+    /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     */
     @SuppressWarnings("unchecked")
     public List<T> getLoadedExtensionInstances() {
         checkDestroyed();
@@ -542,9 +673,13 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 读取扩展。扩展为空时抛出 {@code IllegalArgumentException}。
+     *
      * Find the extension with the given name.
      *
      * @throws IllegalStateException If the specified extension is not found.
+     * @param name 名称
+     * @return 扩展
      */
     public T getExtension(String name) {
         T extension = getExtension(name, true);
@@ -554,6 +689,13 @@ public class ExtensionLoader<T> {
         return extension;
     }
 
+    /**
+     * 读取扩展。
+     * {@code StringUtils.isEmpty(name)} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param name 名称
+     * @return 扩展
+     */
     @SuppressWarnings("unchecked")
     public T getExtension(String name, boolean wrap) {
         checkDestroyed();
@@ -582,6 +724,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 结果取自 {@code containsExtension(name) ? getExtension(name) : getDefaultExtension()}。
+     *
      * Get the extension by specified name if found, or {@link #getDefaultExtension() returns the default one}
      *
      * @param name the name of extension
@@ -592,7 +736,11 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 读取默认扩展。内部调用 {@link #getExtensionClasses}。
+     *
      * Return default extension, return <code>null</code> if it's not configured.
+     *
+     * @return 默认扩展
      */
     public T getDefaultExtension() {
         getExtensionClasses();
@@ -602,6 +750,13 @@ public class ExtensionLoader<T> {
         return getExtension(cachedDefaultName);
     }
 
+    /**
+     * 检查当前对象是否包含扩展。
+     * {@code StringUtils.isEmpty(name)} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     public boolean hasExtension(String name) {
         checkDestroyed();
         if (StringUtils.isEmpty(name)) {
@@ -611,12 +766,22 @@ public class ExtensionLoader<T> {
         return c != null;
     }
 
+    /**
+     * 读取支持的扩展集合。其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @return 支持的扩展集合
+     */
     public Set<String> getSupportedExtensions() {
         checkDestroyed();
         Map<String, Class<?>> classes = getExtensionClasses();
         return Collections.unmodifiableSet(new TreeSet<>(classes.keySet()));
     }
 
+    /**
+     * 读取支持的扩展实例集合。其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @return 支持的扩展实例集合
+     */
     public Set<T> getSupportedExtensionInstances() {
         checkDestroyed();
         List<T> instances = new LinkedList<>();
@@ -632,7 +797,11 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 读取默认扩展名称。内部调用 {@link #getExtensionClasses}。
+     *
      * Return default extension name, return <code>null</code> if not configured.
+     *
+     * @return 默认扩展名称
      */
     public String getDefaultExtensionName() {
         getExtensionClasses();
@@ -640,6 +809,9 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 添加扩展。
+     * {@code !type.isAssignableFrom(clazz)} 成立时抛出 {@code IllegalStateException}。
+     *
      * Register new extension via API
      *
      * @param name  extension name
@@ -677,6 +849,9 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * {@code !type.isAssignableFrom(clazz)} 成立时抛出 {@code IllegalStateException}。
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
      * Replace the existing extension via API
      *
      * @param name  extension name
@@ -717,6 +892,9 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 取得或创建本接口的自适应扩展，供协议、代理等调用在运行时选择实现。
+     */
     @SuppressWarnings("unchecked")
     public T getAdaptiveExtension() {
         checkDestroyed();
@@ -745,6 +923,11 @@ public class ExtensionLoader<T> {
         return (T) instance;
     }
 
+    /**
+     * 查找异常。相关处理委托给 {@code exceptions.entrySet}。
+     *
+     * @param name 名称
+     */
     private IllegalStateException findException(String name) {
         StringBuilder buf = new StringBuilder("No such extension " + type.getName() + " by name " + name);
 
@@ -769,6 +952,11 @@ public class ExtensionLoader<T> {
         return new IllegalStateException(buf.toString());
     }
 
+    /**
+     * 按扩展名创建或复用实例，经过注入、包装和初始化。包装顺序会改变最终调用链。
+     *
+     * @param name 名称
+     */
     @SuppressWarnings("unchecked")
     private T createExtension(String name, boolean wrap) {
         Class<?> clazz = getExtensionClasses().get(name);
@@ -822,10 +1010,21 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 创建扩展实例。结果取自 {@code instantiationStrategy.instantiate(type)}。
+     *
+     * @param type 类型
+     */
     private Object createExtensionInstance(Class<?> type) throws ReflectiveOperationException {
         return instantiationStrategy.instantiate(type);
     }
 
+    /**
+     * 相关处理委托给 {@code processor.postProcessBeforeInitialization}。
+     *
+     * @param instance 实例
+     * @param name 名称
+     */
     @SuppressWarnings("unchecked")
     private T postProcessBeforeInitialization(T instance, String name) throws Exception {
         if (extensionPostProcessors != null) {
@@ -836,6 +1035,12 @@ public class ExtensionLoader<T> {
         return instance;
     }
 
+    /**
+     * 相关处理委托给 {@code processor.postProcessAfterInitialization}。
+     *
+     * @param instance 实例
+     * @param name 名称
+     */
     @SuppressWarnings("unchecked")
     private T postProcessAfterInitialization(T instance, String name) throws Exception {
         if (instance instanceof ExtensionAccessorAware) {
@@ -849,10 +1054,21 @@ public class ExtensionLoader<T> {
         return instance;
     }
 
+    /**
+     * 检查是否包含扩展。判定条件为 {@code getExtensionClasses().containsKey(name)}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     private boolean containsExtension(String name) {
         return getExtensionClasses().containsKey(name);
     }
 
+    /**
+     * {@code injector}为空时返回 {@code instance}。内部调用 {@link #isSetter}。
+     *
+     * @param instance 实例
+     */
     private T injectExtension(T instance) {
         if (injector == null) {
             return instance;
@@ -908,6 +1124,11 @@ public class ExtensionLoader<T> {
         return instance;
     }
 
+    /**
+     * 初始化扩展。相关处理委托给 {@code lifecycle.initialize}。
+     *
+     * @param instance 实例
+     */
     private void initExtension(T instance) {
         if (instance instanceof Lifecycle) {
             Lifecycle lifecycle = (Lifecycle) instance;
@@ -928,6 +1149,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 相关处理委托给 {@code method.getParameterTypes}。
+     *
      * return true if and only if:
      * <p>
      * 1, public
@@ -935,6 +1158,9 @@ public class ExtensionLoader<T> {
      * 2, name starts with "set"
      * <p>
      * 3, only has one parameter
+     *
+     * @param method 方法
+     * @return 条件是否成立
      */
     private boolean isSetter(Method method) {
         return method.getName().startsWith("set")
@@ -942,6 +1168,12 @@ public class ExtensionLoader<T> {
                 && Modifier.isPublic(method.getModifiers());
     }
 
+    /**
+     * 读取扩展类。类型为空时抛出 {@code IllegalArgumentException}。
+     *
+     * @param name 名称
+     * @return 扩展类
+     */
     private Class<?> getExtensionClass(String name) {
         if (type == null) {
             throw new IllegalArgumentException("Extension type == null");
@@ -952,6 +1184,9 @@ public class ExtensionLoader<T> {
         return getExtensionClasses().get(name);
     }
 
+    /**
+     * 内部调用 {@link #loadExtensionClasses}。
+     */
     private Map<String, Class<?>> getExtensionClasses() {
         Map<String, Class<?>> classes = cachedClasses.get();
         if (classes == null) {
@@ -981,7 +1216,11 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
      * synchronized in getExtensionClasses
+     *
+     * @throws InterruptedException 等待被其他线程中断
      */
     @SuppressWarnings("deprecation")
     private Map<String, Class<?>> loadExtensionClasses() throws InterruptedException {
@@ -1002,6 +1241,12 @@ public class ExtensionLoader<T> {
         return extensionClasses;
     }
 
+    /**
+     * 加载调用目录。其中加载调用目录内部的步骤交给 {@link #loadDirectoryInternal}。
+     *
+     * @param type 类型
+     * @throws InterruptedException 等待被其他线程中断
+     */
     private void loadDirectory(Map<String, Class<?>> extensionClasses, LoadingStrategy strategy, String type)
             throws InterruptedException {
         loadDirectoryInternal(extensionClasses, strategy, type);
@@ -1021,6 +1266,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 默认注解为空时直接结束处理。相关处理委托给 {@code type.getAnnotation}。
+     *
      * extract and cache default extension name if exists
      */
     private void cacheDefaultExtensionName() {
@@ -1042,6 +1289,12 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 加载调用目录内部。其中加载资源的步骤交给 {@link #loadResource}。
+     *
+     * @param type 类型
+     * @throws InterruptedException 等待被其他线程中断
+     */
     private void loadDirectoryInternal(
             Map<String, Class<?>> extensionClasses, LoadingStrategy loadingStrategy, String type)
             throws InterruptedException {
@@ -1114,6 +1367,12 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 其中加载资源的步骤交给 {@link #loadResource}。
+     *
+     * @param urls URL集合
+     * @param classLoader 类加载器
+     */
     private void loadFromClass(
             Map<String, Class<?>> extensionClasses,
             boolean overridden,
@@ -1136,6 +1395,12 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 加载资源。其中读取资源内容的步骤交给 {@link #getResourceContent}。
+     *
+     * @param classLoader 类加载器
+     * @param resourceURL 资源URL
+     */
     private void loadResource(
             Map<String, Class<?>> extensionClasses,
             ClassLoader classLoader,
@@ -1189,6 +1454,13 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 读取资源内容。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param resourceURL 资源URL
+     * @return 资源内容
+     * @throws IOException 底层输入输出操作失败
+     */
     private List<String> getResourceContent(java.net.URL resourceURL) throws IOException {
         ConcurrentHashMap<java.net.URL, List<String>> urlListMap = urlListMapCache.get();
         if (urlListMap == null) {
@@ -1224,6 +1496,12 @@ public class ExtensionLoader<T> {
         return contentList;
     }
 
+    /**
+     * 相关处理委托给 {@code className.startsWith}。
+     *
+     * @param className 类名
+     * @return 条件是否成立
+     */
     private boolean isIncluded(String className, String... includedPackages) {
         if (includedPackages != null && includedPackages.length > 0) {
             for (String includedPackage : includedPackages) {
@@ -1239,6 +1517,12 @@ public class ExtensionLoader<T> {
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code className.startsWith}。
+     *
+     * @param className 类名
+     * @return 条件是否成立
+     */
     private boolean isExcluded(String className, String... excludedPackages) {
         if (excludedPackages != null) {
             for (String excludePackage : excludedPackages) {
@@ -1250,6 +1534,13 @@ public class ExtensionLoader<T> {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code className.startsWith}。
+     *
+     * @param className 类名
+     * @param classLoader 类加载器
+     * @return 条件是否成立
+     */
     private boolean isExcludedByClassLoader(
             String className, ClassLoader classLoader, String... onlyExtensionClassLoaderPackages) {
         if (onlyExtensionClassLoaderPackages != null) {
@@ -1263,6 +1554,15 @@ public class ExtensionLoader<T> {
         return false;
     }
 
+    /**
+     * 加载类。
+     * {@code !type.isAssignableFrom(clazz)} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param classLoader 类加载器
+     * @param resourceURL 资源URL
+     * @param clazz Java类型
+     * @param name 名称
+     */
     private void loadClass(
             ClassLoader classLoader,
             Map<String, Class<?>> extensionClasses,
@@ -1306,6 +1606,13 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * {@code activate}为空时返回 {@code true}。相关处理委托给 {@code clazz.getAnnotation}。
+     *
+     * @param classLoader 类加载器
+     * @param clazz Java类型
+     * @return 条件是否成立
+     */
     private boolean loadClassIfActive(ClassLoader classLoader, Class<?> clazz) {
         Activate activate = clazz.getAnnotation(Activate.class);
 
@@ -1333,7 +1640,12 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 通过 {@code cachedNames} 记录键值映射。
+     *
      * cache name
+     *
+     * @param clazz Java类型
+     * @param name 名称
      */
     private void cacheName(Class<?> clazz, String name) {
         if (!cachedNames.containsKey(clazz)) {
@@ -1342,7 +1654,12 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 通过 {@code extensionClasses} 记录键值映射。
+     *
      * put clazz in extensionClasses
+     *
+     * @param clazz Java类型
+     * @param name 名称
      */
     private void saveInExtensionClass(
             Map<String, Class<?>> extensionClasses, Class<?> clazz, String name, boolean overridden) {
@@ -1360,9 +1677,14 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 通过 {@code cachedActivates} 记录键值映射。
+     *
      * cache Activate class which is annotated with <code>Activate</code>
      * <p>
      * for compatibility, also cache class with old alibaba Activate annotation
+     *
+     * @param clazz Java类型
+     * @param name 名称
      */
     @SuppressWarnings("deprecation")
     private void cacheActivateClass(Class<?> clazz, String name) {
@@ -1391,9 +1713,13 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 通过 {@code cachedWrapperClasses} 追加条目。
+     *
      * cache wrapper class
      * <p>
      * like: ProtocolFilterWrapper, ProtocolListenerWrapper
+     *
+     * @param clazz Java类型
      */
     private void cacheWrapperClass(Class<?> clazz) {
         if (cachedWrapperClasses == null) {
@@ -1403,9 +1729,14 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 判断包装器类条件是否成立。相关处理委托给 {@code clazz.getConstructors}。
+     *
      * test if clazz is a wrapper class
      * <p>
      * which has Constructor with given class type as its only argument
+     *
+     * @param clazz Java类型
+     * @return 条件是否成立
      */
     protected boolean isWrapperClass(Class<?> clazz) {
         Constructor<?>[] constructors = clazz.getConstructors();
@@ -1417,6 +1748,11 @@ public class ExtensionLoader<T> {
         return false;
     }
 
+    /**
+     * 查找注解名称。扩展有值时返回 {@code extension.value()}。
+     *
+     * @param clazz Java类型
+     */
     @SuppressWarnings("deprecation")
     private String findAnnotationName(Class<?> clazz) {
         Extension extension = clazz.getAnnotation(Extension.class);
@@ -1431,6 +1767,9 @@ public class ExtensionLoader<T> {
         return name.toLowerCase();
     }
 
+    /**
+     * 内部调用 {@link #getAdaptiveExtensionClass}。
+     */
     @SuppressWarnings("unchecked")
     private T createAdaptiveExtension() {
         try {
@@ -1446,6 +1785,12 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * {@code cachedAdaptiveClass}有值时返回 {@code cachedAdaptiveClass}。
+     * 内部调用 {@link #getExtensionClasses}。
+     *
+     * @return 对应的 Java 类型
+     */
     private Class<?> getAdaptiveExtensionClass() {
         getExtensionClasses();
         if (cachedAdaptiveClass != null) {
@@ -1454,6 +1799,11 @@ public class ExtensionLoader<T> {
         return cachedAdaptiveClass = createAdaptiveExtensionClass();
     }
 
+    /**
+     * 相关处理委托给 {@code type.getClassLoader}。
+     *
+     * @return 对应的 Java 类型
+     */
     private Class<?> createAdaptiveExtensionClass() {
         // Adaptive Classes' ClassLoader should be the same with Real SPI interface classes' ClassLoader
         ClassLoader classLoader = type.getClassLoader();
@@ -1471,11 +1821,20 @@ public class ExtensionLoader<T> {
         return compiler.compile(type, code, classLoader);
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return this.getClass().getName() + "[" + type.getName() + "]";
     }
 
+    /**
+     * 加载属性集合。内部调用 {@link #loadFromUrl}。
+     *
+     * @param classLoader 类加载器
+     * @param resourceName 资源名称
+     */
     private static Properties loadProperties(ClassLoader classLoader, String resourceName) {
         Properties properties = new Properties();
         if (classLoader != null) {
@@ -1500,6 +1859,11 @@ public class ExtensionLoader<T> {
         return properties;
     }
 
+    /**
+     * 执行期间关闭 {@code is}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static Properties loadFromUrl(java.net.URL url) {
         Properties properties = new Properties();
         InputStream is = null;

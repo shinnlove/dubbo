@@ -40,12 +40,23 @@ import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import io.netty.handler.ssl.util.SelfSignedCertificate;
 
+/**
+ * 远程通信中的 {@code Http3SslContexts}。承接 {@code SslContext} 的约定。
+ * 主要处理入口为 {@code buildServerSslContext}。
+ */
 public final class Http3SslContexts extends SslContext {
 
+    /** 记录 Http3SslContexts 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(Http3SslContexts.class);
 
     private Http3SslContexts() {}
 
+    /**
+     * 构造服务端SSL上下文。
+     * {@code cert}为空时返回 {@code buildSelfSignedServerSslContext(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static QuicSslContext buildServerSslContext(URL url) {
         CertManager certManager = getCertManager(url);
         ProviderCert cert = certManager.getProviderConnectionConfig(url, url.toInetSocketAddress());
@@ -85,6 +96,11 @@ public final class Http3SslContexts extends SslContext {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code QuicSslContextBuilder.forServer}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @SuppressWarnings("DataFlowIssue")
     private static QuicSslContext buildSelfSignedServerSslContext(URL url) {
         LOGGER.info("Provider cert not configured, build self signed sslContext, url=[{}]", url.toString(""));
@@ -99,6 +115,11 @@ public final class Http3SslContexts extends SslContext {
                 .build();
     }
 
+    /**
+     * 构造客户端SSL上下文。内部调用 {@link #getCertManager}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static QuicSslContext buildClientSslContext(URL url) {
         CertManager certManager = getCertManager(url);
         Cert cert = certManager.getConsumerConnectionConfig(url);
@@ -131,10 +152,20 @@ public final class Http3SslContexts extends SslContext {
         }
     }
 
+    /**
+     * 结果取自 {@code url.getOrDefaultFrameworkModel().getBeanFactory().getBean(CertManager.class)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static CertManager getCertManager(URL url) {
         return url.getOrDefaultFrameworkModel().getBeanFactory().getBean(CertManager.class);
     }
 
+    /**
+     * 判断客户端条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isClient() {
         throw new UnsupportedOperationException();

@@ -29,12 +29,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Process-wide ownership prevents ApplicationModels/FrameworkModels from competing for one pilot-agent. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsRuntimePool}。可从 {@code acquire} 查看具体处理。
+ *
+ * Process-wide ownership prevents ApplicationModels/FrameworkModels from competing for one pilot-agent.
+ */
 public final class XdsRuntimePool {
     private static final Map<String, Entry> ENDPOINTS = new LinkedHashMap<>();
 
     private XdsRuntimePool() {}
 
+    /**
+     * 内部调用 {@link #identity}。
+     *
+     * @param bootstrap 启动
+     */
     public static synchronized Lease acquire(BootstrapInfo bootstrap) {
         List<String> endpoints = new ArrayList<>();
         Entry existing = null;
@@ -62,10 +71,16 @@ public final class XdsRuntimePool {
         return new Lease(existing);
     }
 
+    /**
+     * 相关处理委托给 {@code ENDPOINTS.values}。
+     */
     public static synchronized int activeRuntimeCount() {
         return new HashSet<>(ENDPOINTS.values()).size();
     }
 
+    /**
+     * 相关处理委托给 {@code uri.startsWith}。
+     */
     private static String identity(String uri) {
         if (uri.startsWith("unix:")) {
             URI address = URI.create(uri);
@@ -79,13 +94,30 @@ public final class XdsRuntimePool {
         return uri;
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的启动、端点集合、客户端。
+     */
     private static final class Entry {
+        /** 启动。 */
         final BootstrapInfo bootstrap;
+
+        /** 端点集合。 */
         final List<String> endpoints;
+
+        /** 客户端。 */
         final XdsClient client;
+
         final XdsSecurityRuntime security;
+
+        /** 引用集合。 */
         int references;
 
+        /**
+         * 构造时保存启动、端点集合。
+         *
+         * @param bootstrap 启动
+         * @param endpoints 端点集合
+         */
         Entry(BootstrapInfo bootstrap, List<String> endpoints) {
             this.bootstrap = bootstrap;
             this.endpoints = endpoints;
@@ -94,14 +126,30 @@ public final class XdsRuntimePool {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的条目、关闭标志。
+     */
     public static final class Lease implements AutoCloseable {
+        /** 条目。 */
         private final Entry entry;
+
+        /** 关闭标志。 */
         private final AtomicBoolean closed = new AtomicBoolean();
 
+        /**
+         * 构造时保存条目。
+         *
+         * @param entry 条目
+         */
         private Lease(Entry entry) {
             this.entry = entry;
         }
 
+        /**
+         * 读取客户端。{@code closed.get()} 成立时抛出 {@code IllegalStateException}。
+         *
+         * @return 客户端
+         */
         public XdsClient getClient() {
             if (closed.get()) {
                 throw new IllegalStateException("xDS runtime lease is closed");
@@ -109,10 +157,18 @@ public final class XdsRuntimePool {
             return entry.client;
         }
 
+        /**
+         * 读取启动。
+         *
+         * @return 启动
+         */
         public BootstrapInfo getBootstrap() {
             return entry.bootstrap;
         }
 
+        /**
+         * {@code closed.get()} 成立时抛出 {@code IllegalStateException}。
+         */
         public XdsSecurityRuntime getSecurity() {
             if (closed.get()) {
                 throw new IllegalStateException("xDS runtime lease is closed");
@@ -120,6 +176,9 @@ public final class XdsRuntimePool {
             return entry.security;
         }
 
+        /**
+         * 执行期间关闭 {@code entry.security}。
+         */
         @Override
         public void close() {
             if (closed.compareAndSet(false, true)) {

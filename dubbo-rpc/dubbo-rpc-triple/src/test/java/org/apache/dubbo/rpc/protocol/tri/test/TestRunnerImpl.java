@@ -51,13 +51,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code TestRunnerImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.test.TestRunner} 作为协作契约。
+ */
 final class TestRunnerImpl implements TestRunner {
 
+    /** 测试中创建并持有的 {@code Http2InputMessage} 实例。 */
     static final Http2InputMessage END = new Http2InputMessageFrame(new ByteArrayInputStream(new byte[0]), true);
 
+    /** 测试使用的框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 测试使用的应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 使用{@code providers} 创建 {@code TestRunnerImpl}。
+     */
     TestRunnerImpl(List<TProvider<?>> providers) {
         frameworkModel = FrameworkModel.defaultModel();
         applicationModel = frameworkModel.newApplication();
@@ -69,6 +79,13 @@ final class TestRunnerImpl implements TestRunner {
         }
     }
 
+    /**
+     * 注册提供者。通过 {@code parameters} 记录键值映射。
+     *
+     * @param provider 提供者
+     * @param protocol 协议
+     * @param proxy 代理对象
+     */
     private <T> void registerProvider(TProvider<T> provider, Protocol protocol, ProxyFactory proxy) {
         Class<T> type = provider.type;
         String typeName = type.getName();
@@ -91,6 +108,11 @@ final class TestRunnerImpl implements TestRunner {
         protocol.export(proxy.getInvoker(provider.service, type, providerUrl));
     }
 
+    /**
+     * 相关处理委托给 {@code request.setMethod}。
+     *
+     * @param request 请求
+     */
     @Override
     @SuppressWarnings("unchecked")
     public TestResponse run(TestRequest request) {
@@ -207,132 +229,281 @@ final class TestRunnerImpl implements TestRunner {
         return new TestResponse(channel.getHttpMetadata().headers(), channel.getBodies(), decoder);
     }
 
+    /**
+     * 结果取自 {@code run(request).getBody(type)}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     @Override
     public <T> T run(TestRequest request, Class<T> type) {
         return run(request).getBody(type);
     }
 
+    /**
+     * 结果取自 {@code run(request.setMethod(HttpMethods.GET.name()), type)}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     @Override
     public <T> T get(TestRequest request, Class<T> type) {
         return run(request.setMethod(HttpMethods.GET.name()), type);
     }
 
+    /**
+     * 结果取自 {@code get(request, String.class)}。
+     *
+     * @param request 请求
+     */
     @Override
     public String get(TestRequest request) {
         return get(request, String.class);
     }
 
+    /**
+     * 结果取自 {@code get(new TestRequest(path), type)}。
+     *
+     * @param path 路径
+     * @param type 类型
+     */
     @Override
     public <T> T get(String path, Class<T> type) {
         return get(new TestRequest(path), type);
     }
 
+    /**
+     * 结果取自 {@code run(new TestRequest(path).setMethod(HttpMethods.GET.name())).getBodies(type)}。
+     *
+     * @param path 路径
+     * @param type 类型
+     */
     @Override
     public <T> List<T> gets(String path, Class<T> type) {
         return run(new TestRequest(path).setMethod(HttpMethods.GET.name())).getBodies(type);
     }
 
+    /**
+     * 结果取自 {@code get(new TestRequest(path))}。
+     *
+     * @param path 路径
+     */
     @Override
     public String get(String path) {
         return get(new TestRequest(path));
     }
 
+    /**
+     * 结果取自 {@code gets(path, String.class)}。
+     *
+     * @param path 路径
+     */
     @Override
     public List<String> gets(String path) {
         return gets(path, String.class);
     }
 
+    /**
+     * 结果取自 {@code run(request.setMethod(HttpMethods.POST.name()), type)}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     @Override
     public <T> T post(TestRequest request, Class<T> type) {
         return run(request.setMethod(HttpMethods.POST.name()), type);
     }
 
+    /**
+     * 结果取自 {@code post(request, String.class)}。
+     *
+     * @param request 请求
+     */
     @Override
     public String post(TestRequest request) {
         return post(request, String.class);
     }
 
+    /**
+     * 结果取自 {@code post(new TestRequest(path).setBody(body), type)}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     * @param type 类型
+     */
     @Override
     public <T> T post(String path, Object body, Class<T> type) {
         return post(new TestRequest(path).setBody(body), type);
     }
 
+    /**
+     * 内部调用 {@code run}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     * @param type 类型
+     */
     @Override
     public <T> List<T> posts(String path, Object body, Class<T> type) {
         return run(new TestRequest(path).setMethod(HttpMethods.POST.name()).setBody(body))
                 .getBodies(type);
     }
 
+    /**
+     * 结果取自 {@code post(new TestRequest(path).setBody(body))}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     */
     @Override
     public String post(String path, Object body) {
         return post(new TestRequest(path).setBody(body));
     }
 
+    /**
+     * 结果取自 {@code posts(path, body, String.class)}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     */
     @Override
     public List<String> posts(String path, Object body) {
         return posts(path, body, String.class);
     }
 
+    /**
+     * 结果取自 {@code run(request.setMethod(HttpMethods.PUT.name()), type)}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     @Override
     public <T> T put(TestRequest request, Class<T> type) {
         return run(request.setMethod(HttpMethods.PUT.name()), type);
     }
 
+    /**
+     * 结果取自 {@code put(request, String.class)}。
+     *
+     * @param request 请求
+     */
     @Override
     public String put(TestRequest request) {
         return put(request, String.class);
     }
 
+    /**
+     * 结果取自 {@code put(new TestRequest(path).setBody(body), type)}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     * @param type 类型
+     */
     @Override
     public <T> T put(String path, Object body, Class<T> type) {
         return put(new TestRequest(path).setBody(body), type);
     }
 
+    /**
+     * 结果取自 {@code post(new TestRequest(path).setBody(body))}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     */
     @Override
     public String put(String path, Object body) {
         return post(new TestRequest(path).setBody(body));
     }
 
+    /**
+     * 结果取自 {@code run(request.setMethod(HttpMethods.PATCH.name()), type)}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     @Override
     public <T> T patch(TestRequest request, Class<T> type) {
         return run(request.setMethod(HttpMethods.PATCH.name()), type);
     }
 
+    /**
+     * 结果取自 {@code patch(request, String.class)}。
+     *
+     * @param request 请求
+     */
     @Override
     public String patch(TestRequest request) {
         return patch(request, String.class);
     }
 
+    /**
+     * 结果取自 {@code patch(new TestRequest(path).setBody(body), type)}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     * @param type 类型
+     */
     @Override
     public <T> T patch(String path, Object body, Class<T> type) {
         return patch(new TestRequest(path).setBody(body), type);
     }
 
+    /**
+     * 结果取自 {@code patch(new TestRequest(path).setBody(body))}。
+     *
+     * @param path 路径
+     * @param body 消息体
+     */
     @Override
     public String patch(String path, Object body) {
         return patch(new TestRequest(path).setBody(body));
     }
 
+    /**
+     * 结果取自 {@code run(request.setMethod(HttpMethods.DELETE.name()), type)}。
+     *
+     * @param request 请求
+     * @param type 类型
+     */
     @Override
     public <T> T delete(TestRequest request, Class<T> type) {
         return run(request.setMethod(HttpMethods.DELETE.name()), type);
     }
 
+    /**
+     * 结果取自 {@code delete(request, String.class)}。
+     *
+     * @param request 请求
+     */
     @Override
     public String delete(TestRequest request) {
         return delete(request, String.class);
     }
 
+    /**
+     * 结果取自 {@code patch(new TestRequest(path), type)}。
+     *
+     * @param path 路径
+     * @param type 类型
+     */
     @Override
     public <T> T delete(String path, Class<T> type) {
         return patch(new TestRequest(path), type);
     }
 
+    /**
+     * 结果取自 {@code delete(new TestRequest(path))}。
+     *
+     * @param path 路径
+     */
     @Override
     public String delete(String path) {
         return delete(new TestRequest(path));
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code applicationModel.destroy()}。
+     */
     @Override
     public void destroy() {
         applicationModel.destroy();

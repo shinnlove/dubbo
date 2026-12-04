@@ -37,15 +37,31 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.RegistryConstants.EMPTY_PROTOCOL;
 
+/**
+ * {@code AbstractRegistry} 的测试。可从 {@code testRegister} 查看测试输入和断言。
+ */
 class AbstractRegistryTest {
 
     private URL testUrl;
+
+    /** 由 {@link #init} 更新的状态。 */
     private URL mockUrl;
+
+    /** 由 {@link #init} 更新的状态。 */
     private NotifyListener listener;
+
+    /** 测试使用的抽象注册中心。 */
     private AbstractRegistry abstractRegistry;
+
+    /** 由 {@link #init} 更新的状态。 */
     private boolean notifySuccess;
+
+    /** 测试使用的参数集合消费者。 */
     private Map<String, String> parametersConsumer = new LinkedHashMap<>();
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         URL url = URL.valueOf("dubbo://192.168.0.2:2233");
@@ -78,12 +94,17 @@ class AbstractRegistryTest {
         notifySuccess = false;
     }
 
+    /**
+     * 用例结束后调用 {@code abstractRegistry.destroy}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         abstractRegistry.destroy();
     }
 
     /**
+     * 本用例执行 {@code abstractRegistry.register}。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#register(URL)}.
      *
@@ -104,6 +125,9 @@ class AbstractRegistryTest {
         MatcherAssert.assertThat(abstractRegistry.getRegistered().size(), Matchers.equalTo(urlList.size()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testRegisterIfURLNULL() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -113,6 +137,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code abstractRegistry.register}。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#unregister(URL)}.
      *
@@ -140,6 +166,9 @@ class AbstractRegistryTest {
                 0, Matchers.equalTo(abstractRegistry.getRegistered().size()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testUnregisterIfUrlNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -149,6 +178,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code abstractRegistry.subscribe}。
+     *
      * test subscribe and unsubscribe
      */
     @Test
@@ -168,6 +199,9 @@ class AbstractRegistryTest {
         MatcherAssert.assertThat(false, Matchers.equalTo(unsubscribeListeners.contains(listener)));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testSubscribeIfUrlNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -179,6 +213,9 @@ class AbstractRegistryTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testSubscribeIfListenerNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -190,6 +227,9 @@ class AbstractRegistryTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testUnsubscribeIfUrlNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -200,6 +240,9 @@ class AbstractRegistryTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testUnsubscribeIfNotifyNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -211,6 +254,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 验证 {@code abstractRegistry.getSubscribed().get(testUrl).contains(listener)} 为真。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#subscribe(URL, NotifyListener)}.
      *
@@ -239,6 +284,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 验证 {@code abstractRegistry.getSubscribed().get(testUrl).contains(listener)} 为假。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#unsubscribe(URL, NotifyListener)}.
      *
@@ -270,6 +317,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 验证 {@code abstractRegistry.getSubscribed().get(testUrl).contains(listener)} 为真。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#recover()}.
      */
@@ -290,6 +339,9 @@ class AbstractRegistryTest {
         Assertions.assertTrue(abstractRegistry.getSubscribed().get(testUrl).contains(listener));
     }
 
+    /**
+     * 核对 {@code abstractRegistry.getRegistered().size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testRecover2() throws Exception {
         List<URL> list = getList();
@@ -304,6 +356,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code abstractRegistry.subscribe}。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#notify(List)}.
      */
@@ -331,6 +385,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 本用例执行 {@code abstractRegistry.subscribe}。
+     *
      * test notifyList
      */
     @Test
@@ -356,6 +412,9 @@ class AbstractRegistryTest {
         MatcherAssert.assertThat(true, Matchers.equalTo(map.containsKey(url3)));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testNotifyIfURLNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -378,6 +437,9 @@ class AbstractRegistryTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testNotifyIfNotifyNull() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -401,6 +463,8 @@ class AbstractRegistryTest {
     }
 
     /**
+     * 验证 {@code notifySuccess} 为真。
+     *
      * Test method for
      * {@link org.apache.dubbo.registry.support.AbstractRegistry#notify(URL, NotifyListener, List)}.
      *
@@ -441,6 +505,9 @@ class AbstractRegistryTest {
         Assertions.assertTrue(notifySuccess);
     }
 
+    /**
+     * 核对 {@code testUrls} 的结果，预期为 {@code AbstractRegistry.filterEmpty(testUrl, testUrls)}。
+     */
     @Test
     void filterEmptyTest() {
         // check parameters
@@ -472,6 +539,9 @@ class AbstractRegistryTest {
         Assertions.assertEquals(AbstractRegistry.filterEmpty(testUrl, testUrls), testUrls);
     }
 
+    /**
+     * 验证 {@code urlList2.contains(testUrl)} 为真。
+     */
     @Test
     void lookupTest() {
         // loop up before registry
@@ -491,6 +561,9 @@ class AbstractRegistryTest {
         Assertions.assertTrue(urlList2.contains(testUrl));
     }
 
+    /**
+     * 核对 {@code abstractRegistry.getSubscribed().get(testUrl).size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void destroyTest() {
         abstractRegistry.register(testUrl);
@@ -503,6 +576,9 @@ class AbstractRegistryTest {
         Assertions.assertEquals(0, abstractRegistry.getSubscribed().get(testUrl).size());
     }
 
+    /**
+     * 验证 {@code abstractRegistry.getRegistered().contains(testUrl)} 为假。
+     */
     @Test
     void allTest() {
         // test all methods
@@ -522,6 +598,11 @@ class AbstractRegistryTest {
         Assertions.assertFalse(abstractRegistry.getRegistered().contains(testUrl));
     }
 
+    /**
+     * 读取列表。通过 {@code list} 追加条目。
+     *
+     * @return 列表
+     */
     private List<URL> getList() {
         List<URL> list = new ArrayList<>();
         URL url1 = new ServiceConfigURL("dubbo", "192.168.0.1", 1000);
@@ -533,6 +614,9 @@ class AbstractRegistryTest {
         return list;
     }
 
+    /**
+     * 验证 {@code Objects.isNull(cacheUrl)} 为真。
+     */
     @Test
     void getCacheUrlsTest() {
         List<URL> urls = new ArrayList<>();

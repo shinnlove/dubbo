@@ -31,12 +31,16 @@ import static org.apache.dubbo.common.constants.RegistryConstants.EMPTY_PROTOCOL
 import static org.apache.dubbo.rpc.cluster.Constants.PRIORITY_KEY;
 
 /**
+ * 消费端集群调用的接口。调用方可通过 {@code getUrl} 使用这一契约。
+ *
  * Configurator. (SPI, Prototype, ThreadSafe)
  *
  */
 public interface Configurator extends Comparable<Configurator> {
 
     /**
+     * 读取URL。
+     *
      * Get the configurator url.
      *
      * @return configurator url.
@@ -44,6 +48,8 @@ public interface Configurator extends Comparable<Configurator> {
     URL getUrl();
 
     /**
+     * 实现 {@code configure} 时以URL为输入，返回 {@code URL} 类型的结果。
+     *
      * Configure the provider url.
      *
      * @param url - old provider url.
@@ -52,6 +58,9 @@ public interface Configurator extends Comparable<Configurator> {
     URL configure(URL url);
 
     /**
+     * {@code CollectionUtils.isEmpty(urls)} 成立时返回 {@code Optional.empty()}。
+     * 执行期间清空 {@code configurators}。
+     *
      * Convert override urls to map for use when re-refer. Send all rules every time, the urls will be reassembled and
      * calculated
      *
@@ -97,6 +106,8 @@ public interface Configurator extends Comparable<Configurator> {
     }
 
     /**
+     * 按本类型的自然顺序与另一对象比较。{@code o}为空时返回 {@code -1}。
+     *
      * Sort by host, then by priority
      * 1. the url with a specific host ip should have higher priority than 0.0.0.0
      * 2. if two url has the same host, compare by priority value；

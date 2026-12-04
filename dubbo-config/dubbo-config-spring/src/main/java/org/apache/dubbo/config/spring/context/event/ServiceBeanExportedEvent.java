@@ -22,6 +22,9 @@ import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 
 /**
+ * Spring 容器中的服务配置中的 {@code ServiceBeanExportedEvent}。
+ * 承接 {@code ApplicationEvent} 的约定。
+ *
  * A {@link ApplicationEvent} after {@link ServiceBean} {@link ServiceBean#export() export} invocation
  *
  * @see ApplicationEvent
@@ -32,6 +35,8 @@ import org.springframework.context.ApplicationListener;
 public class ServiceBeanExportedEvent extends ApplicationEvent {
 
     /**
+     * 将 {@code serviceBean} 传给父类构造器。
+     *
      * Create a new ApplicationEvent.
      *
      * @param serviceBean {@link ServiceBean} bean
@@ -41,6 +46,8 @@ public class ServiceBeanExportedEvent extends ApplicationEvent {
     }
 
     /**
+     * 读取服务Bean对象。相关处理委托给 {@code super.getSource}。
+     *
      * Get {@link ServiceBean} instance
      *
      * @return non-null

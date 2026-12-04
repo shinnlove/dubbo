@@ -25,10 +25,21 @@ import java.util.Map;
 
 import static org.apache.dubbo.rpc.cluster.Constants.CONDITIONS_KEY;
 
+/**
+ * 消费者的候选地址路由中的 {@code MultiDestConditionRouterRule}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.AbstractRouterRule} 的约定。
+ * 主要处理入口为 {@code parseFromMap}。
+ */
 public class MultiDestConditionRouterRule extends AbstractRouterRule {
 
+    /** 由 {@link #setConditions} 更新，{@link #getConditions} 读取。 */
     private List<MultiDestCondition> conditions;
 
+    /**
+     * 通过 {@code multiDestConditions} 追加条目。
+     *
+     * @param map 映射表
+     */
     public static AbstractRouterRule parseFromMap(Map<String, Object> map) {
 
         MultiDestConditionRouterRule multiDestConditionRouterRule = new MultiDestConditionRouterRule();
@@ -44,10 +55,16 @@ public class MultiDestConditionRouterRule extends AbstractRouterRule {
         return multiDestConditionRouterRule;
     }
 
+    /**
+     * 返回字段 {@code conditions}。
+     */
     public List<MultiDestCondition> getConditions() {
         return conditions;
     }
 
+    /**
+     * 将 {@code conditions} 保存到字段 {@code conditions}。
+     */
     public void setConditions(List<MultiDestCondition> conditions) {
         this.conditions = conditions;
     }

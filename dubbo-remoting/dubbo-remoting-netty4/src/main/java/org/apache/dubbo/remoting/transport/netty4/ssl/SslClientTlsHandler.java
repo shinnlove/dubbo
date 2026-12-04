@@ -37,18 +37,37 @@ import io.netty.util.concurrent.Future;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
+/**
+ * Netty 4 传输中的处理器。承接 {@code ChannelInboundHandlerAdapter} 的约定。
+ */
 public class SslClientTlsHandler extends ChannelInboundHandlerAdapter {
 
+    /** 记录 SslClientTlsHandler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(SslClientTlsHandler.class);
+
+    /** 在 {@link #userEventTriggered} 中通过 {@code log} 访问的 {@code TlsHandshakeFailureLogger}。 */
     private static final TlsHandshakeFailureLogger failures = new TlsHandshakeFailureLogger(logger);
+
     private static final AttributeKey<SSLSession> SSL_SESSION_KEY = AttributeKey.valueOf(Constants.SSL_SESSION_KEY);
     private static final AttributeKey<Future<Channel>> HANDSHAKE =
             AttributeKey.valueOf(SslClientTlsHandler.class, "handshakeFuture");
+
+    /** SSL上下文。 */
     private final SslContext sslContext;
+
+    /** 在 {@link #handlerAdded} 中通过 {@code getHostString} 访问的 {@code InetSocketAddress}。 */
     private final InetSocketAddress peerAddress;
+
+    /** 服务端名称。 */
     private final String serverName;
+
     private final int handshakeTimeout;
 
+    /**
+     * 将初始化委托给另一构造重载。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public SslClientTlsHandler(URL url) {
         this(
                 SslContexts.buildClientSslContext(url),
@@ -57,18 +76,40 @@ public class SslClientTlsHandler extends ChannelInboundHandlerAdapter {
                 SslContexts.handshakeTimeout(url));
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code sslContext, null} 作为委托参数。
+     *
+     * @param sslContext SSL上下文
+     */
     public SslClientTlsHandler(SslContext sslContext) {
         this(sslContext, null);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code sslContext, peerAddress, null} 作为委托参数。
+     *
+     * @param sslContext SSL上下文
+     */
     public SslClientTlsHandler(SslContext sslContext, InetSocketAddress peerAddress) {
         this(sslContext, peerAddress, null);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code sslContext, peerAddress, serverName, 10000} 作为委托参数。
+     *
+     * @param sslContext SSL上下文
+     * @param serverName 服务端名称
+     */
     public SslClientTlsHandler(SslContext sslContext, InetSocketAddress peerAddress, String serverName) {
         this(sslContext, peerAddress, serverName, 10000);
     }
 
+    /**
+     * 新建并返回 {@code SslClientTlsHandler}。
+     *
+     * @param sslContext SSL上下文
+     * @param url 本次操作使用的 URL
+     */
     public static SslClientTlsHandler forUrl(SslContext sslContext, InetSocketAddress peerAddress, URL url) {
         return new SslClientTlsHandler(
                 sslContext,
@@ -77,6 +118,12 @@ public class SslClientTlsHandler extends ChannelInboundHandlerAdapter {
                 SslContexts.handshakeTimeout(url));
     }
 
+    /**
+     * 构造时保存SSL上下文、{@code peerAddress}、服务端名称。
+     *
+     * @param sslContext SSL上下文
+     * @param serverName 服务端名称
+     */
     private SslClientTlsHandler(
             SslContext sslContext, InetSocketAddress peerAddress, String serverName, int handshakeTimeout) {
         this.sslContext = sslContext;
@@ -85,6 +132,11 @@ public class SslClientTlsHandler extends ChannelInboundHandlerAdapter {
         this.handshakeTimeout = handshakeTimeout;
     }
 
+    /**
+     * 相关处理委托给 {@code handler.setHandshakeTimeoutMillis}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void handlerAdded(ChannelHandlerContext ctx) {
         String peerHost = serverName;
@@ -100,6 +152,12 @@ public class SslClientTlsHandler extends ChannelInboundHandlerAdapter {
         ctx.pipeline().addAfter(ctx.name(), null, handler);
     }
 
+    /**
+     * {@code handshake}有值时返回 {@code handshake}。相关处理委托给 {@code channel.attr}。
+     *
+     * @param channel 通道
+     * @return 供调用者观察完成状态的 Future
+     */
     public static Future<Channel> handshakeFuture(Channel channel) {
         Future<Channel> handshake = channel.attr(HANDSHAKE).get();
         if (handshake != null) {
@@ -109,6 +167,11 @@ public class SslClientTlsHandler extends ChannelInboundHandlerAdapter {
         return handler == null ? null : handler.handshakeFuture();
     }
 
+    /**
+     * 执行期间关闭 {@code ctx}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if (evt instanceof SslHandshakeCompletionEvent) {

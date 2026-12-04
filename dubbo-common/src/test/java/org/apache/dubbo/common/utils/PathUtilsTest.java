@@ -19,13 +19,22 @@ package org.apache.dubbo.common.utils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code PathUtils} 的测试。可从 {@code testBuildPath} 查看测试输入和断言。
+ */
 class PathUtilsTest {
+    /**
+     * 核对 {@code PathUtils.buildPath("root", "sub")} 的结果，预期为 {@code "root/sub"}。
+     */
     @Test
     void testBuildPath() {
         Assertions.assertEquals("a/b/c", PathUtils.buildPath("a", "b", "c"));
         Assertions.assertEquals("root/sub", PathUtils.buildPath("root", "sub"));
     }
 
+    /**
+     * 核对 {@code PathUtils.normalize("/a//b///c")} 的结果，预期为 {@code "/a/b/c"}。
+     */
     @Test
     void testNormalize() {
         Assertions.assertEquals("/path", PathUtils.normalize("//path"));

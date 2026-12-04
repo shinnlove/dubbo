@@ -27,18 +27,27 @@ import java.io.IOException;
 import java.util.Arrays;
 
 /**
+ * 保存预编译元数据所需的文件。相关操作从 {@code processBuilder} 进入。
+ *
  * Provides access to the java binary executable, regardless of OS.
  */
 public class JavaExecutable {
 
+    /** 文件。 */
     private final File file;
 
+    /**
+     * 初始化 {@code JavaExecutable}。内部调用 {@link #findInJavaHome}。
+     */
     public JavaExecutable() {
         String javaHome = SystemPropertyConfigUtils.getSystemProperty(CommonConstants.SystemProperty.JAVA_HOME);
         Assert.assertTrue(StringUtils.isNotEmpty(javaHome), "Unable to find java executable due to missing 'java.home'");
         this.file = findInJavaHome(javaHome);
     }
 
+    /**
+     * 相关处理委托给 {@code command.exists}。
+     */
     private File findInJavaHome(String javaHome) {
         File bin = new File(new File(javaHome), "bin");
         File command = new File(bin, "java.exe");
@@ -48,6 +57,8 @@ public class JavaExecutable {
     }
 
     /**
+     * 处理构建器。相关处理委托给 {@code processBuilder.command}。
+     *
      * Create a new {@link ProcessBuilder} that will run with the Java executable.
      *
      * @param arguments the command arguments
@@ -59,6 +70,9 @@ public class JavaExecutable {
         return processBuilder;
     }
 
+    /**
+     * 转换为字符串。相关处理委托给 {@code this.file.getCanonicalPath}。
+     */
     @Override
     public String toString() {
         try {

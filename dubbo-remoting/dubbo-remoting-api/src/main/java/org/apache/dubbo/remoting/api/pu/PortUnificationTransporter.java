@@ -25,12 +25,27 @@ import org.apache.dubbo.remoting.Constants;
 import org.apache.dubbo.remoting.RemotingException;
 import org.apache.dubbo.remoting.api.connection.AbstractConnectionClient;
 
+/**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(value = "netty4", scope = ExtensionScope.FRAMEWORK)
 public interface PortUnificationTransporter {
 
+    /**
+     * 实现 {@code bind} 时以URL、处理器为输入，返回 {@code AbstractPortUnificationServer} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Adaptive({Constants.SERVER_KEY, Constants.TRANSPORTER_KEY})
     AbstractPortUnificationServer bind(URL url, ChannelHandler handler) throws RemotingException;
 
+    /**
+     * 实现 {@code connect} 时以URL、处理器为输入，返回 {@code AbstractConnectionClient} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     @Adaptive({Constants.CLIENT_KEY, Constants.TRANSPORTER_KEY})
     AbstractConnectionClient connect(URL url, ChannelHandler handler) throws RemotingException;
 }

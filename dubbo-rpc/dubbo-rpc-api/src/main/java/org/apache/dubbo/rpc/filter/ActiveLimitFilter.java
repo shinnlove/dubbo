@@ -31,6 +31,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.rpc.Constants.ACTIVES_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code active-limit} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * ActiveLimitFilter restrict the concurrent client invocation for a service or service's method from client side.
  * To use active limit filter, configured url with <b>actives</b> and provide valid >0 integer value.
  * <pre>
@@ -45,8 +48,16 @@ import static org.apache.dubbo.rpc.Constants.ACTIVES_KEY;
 @Activate(group = CONSUMER, value = ACTIVES_KEY)
 public class ActiveLimitFilter implements Filter, Filter.Listener {
 
+    /** 字符串常量，取值为 {@code "active_limit_filter_start_time"}。 */
     private static final String ACTIVE_LIMIT_FILTER_START_TIME = "active_limit_filter_start_time";
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         URL url = invoker.getUrl();
@@ -85,6 +96,13 @@ public class ActiveLimitFilter implements Filter, Filter.Listener {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。内部调用 {@link #getElapsed}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         String methodName = RpcUtils.getMethodName(invocation);
@@ -95,6 +113,12 @@ public class ActiveLimitFilter implements Filter, Filter.Listener {
         notifyFinish(RpcStatus.getStatus(url, methodName), max);
     }
 
+    /**
+     * 处理错误。内部调用 {@link #getElapsed}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         String methodName = RpcUtils.getMethodName(invocation);
@@ -111,11 +135,21 @@ public class ActiveLimitFilter implements Filter, Filter.Listener {
         notifyFinish(RpcStatus.getStatus(url, methodName), max);
     }
 
+    /**
+     * 返回路径中使用 {@code beginTime != null ? System.currentTimeMillis() - (Long) beginTime : 0} 作为结果。
+     *
+     * @param invocation 本次调用描述
+     */
     private long getElapsed(Invocation invocation) {
         Object beginTime = invocation.get(ACTIVE_LIMIT_FILTER_START_TIME);
         return beginTime != null ? System.currentTimeMillis() - (Long) beginTime : 0;
     }
 
+    /**
+     * 相关处理委托给 {@code rpcStatus.notifyAll}。
+     *
+     * @param max 最大值
+     */
     private void notifyFinish(final RpcStatus rpcStatus, int max) {
         if (max > 0) {
             synchronized (rpcStatus) {

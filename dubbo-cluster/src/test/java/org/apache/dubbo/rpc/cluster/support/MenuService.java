@@ -18,9 +18,18 @@ package org.apache.dubbo.rpc.cluster.support;
 
 import java.util.List;
 
+/**
+ * 供集群调用与容错测试使用的 {@code MenuService}。可从 {@code getMenu} 访问这个对象。
+ */
 public interface MenuService {
 
+    /**
+     * 测试服务的 {@code getMenu} 契约。调用方接收 {@code Menu} 类型的结果。
+     */
     Menu getMenu();
 
+    /**
+     * 测试服务的 {@code addMenu} 契约。
+     */
     void addMenu(String menu, List<String> items);
 }

@@ -36,16 +36,33 @@ import static org.apache.dubbo.rpc.Constants.SCOPE_KEY;
 import static org.apache.dubbo.rpc.Constants.SCOPE_LOCAL;
 import static org.apache.dubbo.rpc.Constants.SCOPE_REMOTE;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code injvm} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责同 JVM 服务调用。
+ */
 public class InjvmProtocol extends AbstractProtocol {
 
     public static final String NAME = LOCAL_PROTOCOL;
 
+    /** 默认端口的取值为 {@code 0}。 */
     public static final int DEFAULT_PORT = 0;
 
+    /**
+     * 相关处理委托给 {@code scopeModel.getExtensionLoader}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public static InjvmProtocol getInjvmProtocol(ScopeModel scopeModel) {
         return (InjvmProtocol) scopeModel.getExtensionLoader(Protocol.class).getExtension(InjvmProtocol.NAME, false);
     }
 
+    /**
+     * 读取导出句柄。相关处理委托给 {@code key.getServiceKey}。
+     *
+     * @param map 映射表
+     * @param key 键
+     * @return 导出句柄
+     */
     static Exporter<?> getExporter(Map<String, Exporter<?>> map, URL key) {
         Exporter<?> result = null;
 
@@ -65,21 +82,46 @@ public class InjvmProtocol extends AbstractProtocol {
         return result;
     }
 
+    /**
+     * 读取默认端口。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return DEFAULT_PORT;
     }
 
+    /**
+     * 新建并返回 {@code InjvmExporter}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         return new InjvmExporter<>(invoker, invoker.getUrl().getServiceKey(), exporterMap);
     }
 
+    /**
+     * 新建并返回 {@code InjvmInvoker}。
+     *
+     * @param serviceType 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#protocolBindingRefer
+     */
     @Override
     public <T> Invoker<T> protocolBindingRefer(Class<T> serviceType, URL url) throws RpcException {
         return new InjvmInvoker<>(serviceType, url, url.getServiceKey(), exporterMap);
     }
 
+    /**
+     * {@code SCOPE_LOCAL.equals(scope) || (url.getParameter(LOCAL_PROTOCOL, false))} 成立时返回 {@code true}。
+     * 其中读取导出句柄的步骤交给 {@link #getExporter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public boolean isInjvmRefer(URL url) {
         String scope = url.getParameter(SCOPE_KEY);
         // Since injvm protocol is configured explicitly, we don't need to set any extra flag, use normal refer process.

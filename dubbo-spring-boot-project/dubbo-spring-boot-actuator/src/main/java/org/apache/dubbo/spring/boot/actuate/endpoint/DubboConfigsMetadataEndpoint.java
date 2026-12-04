@@ -26,6 +26,9 @@ import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 
 /**
+ * Spring Boot 集成中的 {@code DubboConfigsMetadataEndpoint}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ *
  * Dubbo Configs Metadata {@link Endpoint}
  *
  * @since 2.7.0
@@ -33,9 +36,13 @@ import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 @Endpoint(id = "dubboconfigs")
 public class DubboConfigsMetadataEndpoint extends AbstractDubboMetadata {
 
+    /** Dubbo配置集合元数据。 */
     @Autowired
     private DubboConfigsMetadata dubboConfigsMetadata;
 
+    /**
+     * 结果取自 {@code dubboConfigsMetadata.configs()}。
+     */
     @ReadOperation
     public Map<String, Map<String, Map<String, Object>>> configs() {
         return dubboConfigsMetadata.configs();

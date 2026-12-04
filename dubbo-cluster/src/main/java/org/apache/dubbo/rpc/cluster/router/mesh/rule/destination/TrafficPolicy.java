@@ -18,17 +18,30 @@ package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination;
 
 import org.apache.dubbo.rpc.cluster.router.mesh.rule.destination.loadbalance.LoadBalancerSettings;
 
+/**
+ * 保存服务网格路由规则所需的{@code loadBalancer}。
+ */
 public class TrafficPolicy {
+    /** 由 {@link #setLoadBalancer} 更新，{@link #getLoadBalancer} 读取。 */
     private LoadBalancerSettings loadBalancer;
 
+    /**
+     * 返回字段 {@code loadBalancer}。
+     */
     public LoadBalancerSettings getLoadBalancer() {
         return loadBalancer;
     }
 
+    /**
+     * 将 {@code loadBalancer} 保存到字段 {@code loadBalancer}。
+     */
     public void setLoadBalancer(LoadBalancerSettings loadBalancer) {
         this.loadBalancer = loadBalancer;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "TrafficPolicy{" + "loadBalancer=" + loadBalancer + '}';

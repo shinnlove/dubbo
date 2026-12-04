@@ -50,7 +50,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.registry.client.InstanceAddressURL} 的测试。
+ * 可从 {@code test1} 查看测试输入和断言。
+ */
 class InstanceAddressURLTest {
+    /** 测试场景使用的端点及参数。 */
     private static URL url = URL.valueOf(
             "dubbo://30.225.21.30:20880/org.apache.dubbo.registry.service.DemoService?"
                     + "REGISTRY_CLUSTER=registry1&anyhost=true&application=demo-provider2&delay=1000&deprecated=false&dubbo=2.0.2"
@@ -65,11 +70,15 @@ class InstanceAddressURLTest {
                     + "&metadata-type=remote&methods=sayHello&sayHello.timeout=7000&pid=36621&release=&revision=1.0.0&service-name-mapping=true"
                     + "&side=provider&timeout=5000&timestamp=1629970068002&version=1.0.0&dubbo.tag=provider2&uniqueKey=unique&params-filter=-default");
 
+    /** 测试使用的消费者URL。 */
     private static URL consumerURL = URL.valueOf("dubbo://30.225.21.30/org.apache.dubbo.registry.service.DemoService?"
             + "REGISTRY_CLUSTER=registry1&application=demo-consumer&dubbo=2.0.2"
             + "&group=greeting&interface=org.apache.dubbo.registry.service.DemoService"
             + "&version=1.0.0&timeout=9000&a.timeout=8888&dubbo.tag=consumer&protocol=dubbo");
 
+    /**
+     * 创建实例。通过 {@code metadata} 记录键值映射。
+     */
     private DefaultServiceInstance createInstance() {
         DefaultServiceInstance instance =
                 new DefaultServiceInstance("demo-provider", "127.0.0.1", 8080, ApplicationModel.defaultModel());
@@ -79,6 +88,11 @@ class InstanceAddressURLTest {
         return instance;
     }
 
+    /**
+     * 相关处理委托给 {@code metadataInfo.addService}。
+     *
+     * @return 服务元数据
+     */
     private MetadataInfo createMetaDataInfo() {
         MetadataInfo metadataInfo = new MetadataInfo("demo");
         // export normal url again
@@ -87,9 +101,15 @@ class InstanceAddressURLTest {
         return metadataInfo;
     }
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private InstanceAddressURL instanceURL;
+
+    /** 测试使用的提供者首项参数集合。 */
     private transient volatile Set<String> providerFirstParams;
 
+    /**
+     * 执行用例前调用 {@code createInstance}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DefaultServiceInstance instance = createInstance();
@@ -118,6 +138,9 @@ class InstanceAddressURLTest {
         instanceURL.setProviderFirstParams(this.providerFirstParams);
     }
 
+    /**
+     * 核对 {@code instanceURL.getServiceParameters(url.getProtocolServiceKey()).get("newKey")} 的结果，预期为 {@code "newValue"}。
+     */
     @Test
     void test1() {
         // test reading of keys in instance and metadata work fine
@@ -183,6 +206,9 @@ class InstanceAddressURLTest {
                 instanceURL.getServiceParameters(url.getProtocolServiceKey()).get("newKey"));
     }
 
+    /**
+     * 核对 {@code instanceURL.getScopeModel()} 的结果，预期为 {@code moduleModel}。
+     */
     @Test
     void test2() {
         RpcServiceContext.getServiceContext().setConsumerUrl(null);

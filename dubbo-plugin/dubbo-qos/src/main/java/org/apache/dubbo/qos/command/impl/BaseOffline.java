@@ -37,14 +37,34 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * QoS 管理命令中的 {@code BaseOffline}。
+ * 承接 {@link org.apache.dubbo.qos.api.BaseCommand} 的约定。
+ * 主要处理入口为 {@code execute}。
+ */
 public class BaseOffline implements BaseCommand {
+    /** 记录 BaseOffline 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(BaseOffline.class);
+
+    /** 服务仓库。 */
     public FrameworkServiceRepository serviceRepository;
 
+    /**
+     * 使用框架作用域模型 创建 {@code BaseOffline}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public BaseOffline(FrameworkModel frameworkModel) {
         this.serviceRepository = frameworkModel.getServiceRepository();
     }
 
+    /**
+     * {@code hasService} 成立时返回 {@code "OK"}。内部调用 {@link #doExecute}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         logger.info("receive offline command");
@@ -62,10 +82,22 @@ public class BaseOffline implements BaseCommand {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code this.offline(servicePattern)}。
+     *
+     * @param servicePattern 服务模式
+     * @return 条件是否成立
+     */
     protected boolean doExecute(String servicePattern) {
         return this.offline(servicePattern);
     }
 
+    /**
+     * 通过 {@code futures} 追加条目。
+     *
+     * @param servicePattern 服务模式
+     * @return 条件是否成立
+     */
     public boolean offline(String servicePattern) {
         boolean hasService = false;
 
@@ -103,6 +135,9 @@ public class BaseOffline implements BaseCommand {
         return hasService;
     }
 
+    /**
+     * 相关处理委托给 {@code registry.unregister}。
+     */
     protected void doUnexport(ProviderModel.RegisterStatedURL statedURL) {
         RegistryFactory registryFactory = statedURL
                 .getRegistryUrl()

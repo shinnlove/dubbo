@@ -55,6 +55,9 @@ import static org.apache.dubbo.rpc.Constants.FORCE_USE_TAG;
 import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code context} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * ContextFilter set the provider RpcContext with invoker, invocation, local port it is using and host for
  * current execution thread.
  *
@@ -64,6 +67,11 @@ import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 public class ContextFilter implements Filter, Filter.Listener {
     private final Set<PenetrateAttachmentSelector> supportedSelectors;
 
+    /**
+     * 使用应用作用域模型 创建 {@code ContextFilter}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ContextFilter(ApplicationModel applicationModel) {
         ExtensionLoader<PenetrateAttachmentSelector> selectorExtensionLoader =
                 applicationModel.getExtensionLoader(PenetrateAttachmentSelector.class);
@@ -134,6 +142,13 @@ public class ContextFilter implements Filter, Filter.Listener {
         UNLOADING_KEYS = new TrieTree(keySet);
     }
 
+    /**
+     * 通过 {@code newAttach} 记录键值映射。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         Map<String, Object> attachments = invocation.getObjectAttachments();
@@ -197,6 +212,13 @@ public class ContextFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 处理响应。其中移除上下文的步骤交给 {@link #removeContext}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         // pass attachments to result
@@ -216,11 +238,20 @@ public class ContextFilter implements Filter, Filter.Listener {
         removeContext();
     }
 
+    /**
+     * 处理错误。具体调用 {@code removeContext()}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         removeContext();
     }
 
+    /**
+     * 移除上下文。相关处理委托给 {@code RpcContext.removeServerAttachment}。
+     */
     private void removeContext() {
         RpcContext.removeServerAttachment();
         RpcContext.removeClientAttachment();

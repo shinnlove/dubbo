@@ -20,6 +20,8 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.Invoker;
 
 /**
+ * 消费端集群调用的接口。承接 {@link org.apache.dubbo.rpc.Invoker} 的约定。
+ *
  * This is the final Invoker type referenced by the RPC proxy on Consumer side.
  * <p>
  * A ClusterInvoker holds a group of normal invokers, stored in a Directory, mapping to one Registry.
@@ -33,12 +35,32 @@ import org.apache.dubbo.rpc.Invoker;
  */
 public interface ClusterInvoker<T> extends Invoker<T> {
 
+    /**
+     * 读取注册中心URL。
+     *
+     * @return 注册中心URL
+     */
     URL getRegistryUrl();
 
+    /**
+     * 读取调用目录。
+     *
+     * @return 调用目录
+     */
     Directory<T> getDirectory();
 
+    /**
+     * 判断销毁条件是否成立。
+     *
+     * @return 条件是否成立
+     */
     boolean isDestroyed();
 
+    /**
+     * 判断服务发现组件条件是否成立。调用目录为空时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     default boolean isServiceDiscovery() {
         Directory<T> directory = getDirectory();
         if (directory == null) {
@@ -47,6 +69,11 @@ public interface ClusterInvoker<T> extends Invoker<T> {
         return directory.isServiceDiscovery();
     }
 
+    /**
+     * 检查当前对象是否包含代理对象候选调用器集合。调用目录为空时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     default boolean hasProxyInvokers() {
         Directory<T> directory = getDirectory();
         if (directory == null) {

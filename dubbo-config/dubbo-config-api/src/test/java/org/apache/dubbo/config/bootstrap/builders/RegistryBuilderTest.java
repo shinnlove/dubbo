@@ -24,8 +24,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.RegistryBuilder} 的测试。
+ * 可从 {@code address} 查看测试输入和断言。
+ */
 class RegistryBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getAddress()} 的结果，预期为 {@code "address"}。
+     */
     @Test
     void address() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -33,6 +40,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("address", builder.build().getAddress());
     }
 
+    /**
+     * 核对 {@code builder.build().getUsername()} 的结果，预期为 {@code "username"}。
+     */
     @Test
     void username() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -40,6 +50,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("username", builder.build().getUsername());
     }
 
+    /**
+     * 核对 {@code builder.build().getPassword()} 的结果，预期为 {@code "password"}。
+     */
     @Test
     void password() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -47,6 +60,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("password", builder.build().getPassword());
     }
 
+    /**
+     * 核对 {@code builder.build().getPort()} 的结果，预期为 {@code 8080}。
+     */
     @Test
     void port() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -54,6 +70,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals(8080, builder.build().getPort());
     }
 
+    /**
+     * 核对 {@code builder.build().getProtocol()} 的结果，预期为 {@code "protocol"}。
+     */
     @Test
     void protocol() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -61,6 +80,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("protocol", builder.build().getProtocol());
     }
 
+    /**
+     * 核对 {@code builder.build().getTransporter()} 的结果，预期为 {@code "transporter"}。
+     */
     @Test
     void transporter() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -68,6 +90,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("transporter", builder.build().getTransporter());
     }
 
+    /**
+     * 核对 {@code builder.build().getTransport()} 的结果，预期为 {@code "transport"}。
+     */
     @Test
     void transport() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -75,6 +100,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("transport", builder.build().getTransport());
     }
 
+    /**
+     * 核对 {@code builder.build().getServer()} 的结果，预期为 {@code "server"}。
+     */
     @Test
     void server() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -82,6 +110,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("server", builder.build().getServer());
     }
 
+    /**
+     * 核对 {@code builder.build().getClient()} 的结果，预期为 {@code "client"}。
+     */
     @Test
     void client() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -89,6 +120,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("client", builder.build().getClient());
     }
 
+    /**
+     * 核对 {@code builder.build().getCluster()} 的结果，预期为 {@code "cluster"}。
+     */
     @Test
     void cluster() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -96,6 +130,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("cluster", builder.build().getCluster());
     }
 
+    /**
+     * 核对 {@code builder.build().getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void group() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -103,6 +140,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("group", builder.build().getGroup());
     }
 
+    /**
+     * 核对 {@code builder.build().getVersion()} 的结果，预期为 {@code "version"}。
+     */
     @Test
     void version() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -110,6 +150,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("version", builder.build().getVersion());
     }
 
+    /**
+     * 核对 {@code builder.build().getTimeout()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void timeout() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -117,6 +160,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals(1000, builder.build().getTimeout());
     }
 
+    /**
+     * 核对 {@code builder.build().getSession()} 的结果，预期为 {@code 2000}。
+     */
     @Test
     void session() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -124,6 +170,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals(2000, builder.build().getSession());
     }
 
+    /**
+     * 核对 {@code builder.build().getFile()} 的结果，预期为 {@code "file"}。
+     */
     @Test
     void file() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -131,6 +180,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("file", builder.build().getFile());
     }
 
+    /**
+     * 核对 {@code builder.build().getWait()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void testWait() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -138,6 +190,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals(1000, builder.build().getWait());
     }
 
+    /**
+     * 验证 {@code builder.build().isCheck()} 为真。
+     */
     @Test
     void isCheck() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -145,6 +200,9 @@ class RegistryBuilderTest {
         Assertions.assertTrue(builder.build().isCheck());
     }
 
+    /**
+     * 验证 {@code builder.build().isDynamic()} 为真。
+     */
     @Test
     void isDynamic() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -152,6 +210,9 @@ class RegistryBuilderTest {
         Assertions.assertTrue(builder.build().isDynamic());
     }
 
+    /**
+     * 验证 {@code builder.build().isRegister()} 为真。
+     */
     @Test
     void register() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -159,6 +220,9 @@ class RegistryBuilderTest {
         Assertions.assertTrue(builder.build().isRegister());
     }
 
+    /**
+     * 验证 {@code builder.build().isSubscribe()} 为真。
+     */
     @Test
     void subscribe() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -166,6 +230,9 @@ class RegistryBuilderTest {
         Assertions.assertTrue(builder.build().isSubscribe());
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -177,6 +244,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = new HashMap<>();
@@ -192,6 +262,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 验证 {@code builder.build().isDefault()} 为真。
+     */
     @Test
     void isDefault() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -199,6 +272,9 @@ class RegistryBuilderTest {
         Assertions.assertTrue(builder.build().isDefault());
     }
 
+    /**
+     * 验证 {@code builder.build().getSimplified()} 为真。
+     */
     @Test
     void simplified() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -206,6 +282,9 @@ class RegistryBuilderTest {
         Assertions.assertTrue(builder.build().getSimplified());
     }
 
+    /**
+     * 核对 {@code builder.build().getExtraKeys()} 的结果，预期为 {@code "extraKeys"}。
+     */
     @Test
     void extraKeys() {
         RegistryBuilder builder = new RegistryBuilder();
@@ -213,6 +292,9 @@ class RegistryBuilderTest {
         Assertions.assertEquals("extraKeys", builder.build().getExtraKeys());
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         RegistryBuilder builder = new RegistryBuilder();

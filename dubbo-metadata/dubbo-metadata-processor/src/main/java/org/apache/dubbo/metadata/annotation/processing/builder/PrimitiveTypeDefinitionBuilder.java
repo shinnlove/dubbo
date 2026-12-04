@@ -27,17 +27,33 @@ import java.util.Map;
 import static org.apache.dubbo.metadata.annotation.processing.util.TypeUtils.isPrimitiveType;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code primitive-type} 登记到 {@link org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ *
  * {@link TypeBuilder} for Java {@link PrimitiveType primitive type}
  *
  * @since 2.7.6
  */
 public class PrimitiveTypeDefinitionBuilder implements TypeBuilder<PrimitiveType> {
 
+    /**
+     * 检查当前状态。判定条件为 {@code isPrimitiveType(type)}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#accept
+     */
     @Override
     public boolean accept(ProcessingEnvironment processingEnv, TypeMirror type) {
         return isPrimitiveType(type);
     }
 
+    /**
+     * 返回路径中使用 {@code typeDefinition} 作为结果。
+     *
+     * @param type 类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(
             ProcessingEnvironment processingEnv, PrimitiveType type, Map<String, TypeDefinition> typeCache) {
@@ -45,6 +61,11 @@ public class PrimitiveTypeDefinitionBuilder implements TypeBuilder<PrimitiveType
         return typeDefinition;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MIN_PRIORITY - 3;

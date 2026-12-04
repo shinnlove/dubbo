@@ -22,10 +22,19 @@ import org.apache.dubbo.config.spring.api.HelloService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 测试使用的 {@code HelloServiceImplV2}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ */
 @DubboService(version = "3.0.0", group = "Group3")
 public class HelloServiceImplV2 implements HelloService {
+    /** 记录 HelloServiceImplV2 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(HelloServiceImplV2.class);
 
+    /**
+     * 该实现固定返回 {@code "server hello"}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return "server hello";

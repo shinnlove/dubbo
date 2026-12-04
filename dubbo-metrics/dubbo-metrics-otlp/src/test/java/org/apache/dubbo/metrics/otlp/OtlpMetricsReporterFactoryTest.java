@@ -44,14 +44,29 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_OTLP;
 
+/**
+ * {@link org.apache.dubbo.metrics.otlp.OtlpMetricsReporterFactory} 的测试。
+ * 可从 {@code test_MetricsReporter} 查看测试输入和断言。
+ */
 public class OtlpMetricsReporterFactoryTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private MockWebServer otlpMockServer;
+
     private CopyOnWriteArrayList<byte[]> capturedRequests;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsConfig metricsConfig;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private FrameworkModel frameworkModel;
 
+    /**
+     * 执行用例前调用 {@code otlpMockServer.enqueue}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         otlpMockServer = new MockWebServer();
@@ -81,6 +96,9 @@ public class OtlpMetricsReporterFactoryTest {
         frameworkModel.getBeanFactory().getOrRegisterBean(DefaultMetricsCollector.class);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() throws IOException {
         applicationModel.destroy();
@@ -89,6 +107,9 @@ public class OtlpMetricsReporterFactoryTest {
         }
     }
 
+    /**
+     * 验证 {@code reporter instanceof OtlpMetricsReporter} 为真。
+     */
     @Test
     public void test_MetricsReporter() {
 
@@ -98,6 +119,10 @@ public class OtlpMetricsReporterFactoryTest {
         applicationModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code metricsConfig.toUrl}。
+     * 同时涉及 {@code factory.createMetricsReporter}。
+     */
     @Test
     public void test_MetricsReporter_with_not_match_protocol() {
         OtlpMetricsReporterFactory factory = new OtlpMetricsReporterFactory(applicationModel);
@@ -108,6 +133,9 @@ public class OtlpMetricsReporterFactoryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code reporter.destroy}。同时涉及 {@code metricsConfig.toUrl}。
+     */
     @Test
     public void export_Test() throws IOException, InterruptedException {
 

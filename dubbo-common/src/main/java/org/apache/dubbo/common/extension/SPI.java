@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * Dubbo SPI 扩展加载使用的注解。可通过 {@code value、scope} 指定相应的元数据。
+ *
  * Marker for extension interface
  * <p/>
  * Changes on extension configuration file <br/>
@@ -56,11 +58,15 @@ import java.lang.annotation.Target;
 public @interface SPI {
 
     /**
+     * 声明注解属性 {@code value}。缺省值为 {@code ""}。
+     *
      * default extension name
      */
     String value() default "";
 
     /**
+     * 声明注解属性 {@code scope}。缺省值为 {@code ExtensionScope.APPLICATION}。
+     *
      * scope of SPI, default value is application scope.
      */
     ExtensionScope scope() default ExtensionScope.APPLICATION;

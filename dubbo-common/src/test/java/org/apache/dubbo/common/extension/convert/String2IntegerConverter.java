@@ -20,6 +20,8 @@ import org.apache.dubbo.common.convert.Converter;
 import org.apache.dubbo.common.convert.StringToIntegerConverter;
 
 /**
+ * 测试使用的 {@code String2IntegerConverter}，以 {@link org.apache.dubbo.common.convert.StringToIntegerConverter} 作为协作契约。
+ *
  * A {@link Converter} implementation of {@link String} to {@link Integer}
  *
  * @since 2.7.7

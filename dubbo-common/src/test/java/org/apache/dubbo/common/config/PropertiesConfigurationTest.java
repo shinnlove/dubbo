@@ -24,10 +24,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.config.PropertiesConfiguration} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link PropertiesConfiguration}
  */
 class PropertiesConfigurationTest {
 
+    /**
+     * 验证 {@code propertiesConfiguration.getProperty("k1")} 为空。
+     */
     @Test
     void test() {
         PropertiesConfiguration propertiesConfiguration = new PropertiesConfiguration(ApplicationModel.defaultModel());

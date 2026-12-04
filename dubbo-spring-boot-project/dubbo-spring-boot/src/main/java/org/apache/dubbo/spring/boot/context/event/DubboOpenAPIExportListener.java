@@ -26,6 +26,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 
 /**
+ * Spring Boot 集成中的监听器。承接 {@code ApplicationListener} 的约定。
+ *
  * OpenAPI Export Listener
  * <p>
  * This class exports OpenAPI specifications for Dubbo services
@@ -33,8 +35,14 @@ import org.springframework.context.ApplicationListener;
  */
 public class DubboOpenAPIExportListener implements ApplicationListener<ApplicationReadyEvent> {
 
+    /** 导出标志。 */
     private final AtomicBoolean exported = new AtomicBoolean(false);
 
+    /**
+     * 处理应用事件。{@code !exported.compareAndSet(false, true)} 成立时直接结束处理。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         if (!exported.compareAndSet(false, true)) {

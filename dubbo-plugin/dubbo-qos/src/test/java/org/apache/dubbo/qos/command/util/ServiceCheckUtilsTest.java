@@ -44,13 +44,20 @@ import org.mockito.Mockito;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
+ * {@link org.apache.dubbo.qos.command.util.ServiceCheckUtils} 的测试。
+ * 可从 {@code testIsRegistered} 查看测试输入和断言。
+ *
  * Test for ServiceCheckUtils
  */
 class ServiceCheckUtilsTest {
 
+    /** 测试使用的仓库。 */
     private final ModuleServiceRepository repository =
             ApplicationModel.defaultModel().getDefaultModule().getServiceRepository();
 
+    /**
+     * 核对 {@code ServiceCheckUtils.getRegisterStatus(providerModel)} 的结果，预期为 {@code "zookeeper-A(Y)/zookeeper-I(N)"}。
+     */
     @Test
     void testIsRegistered() {
         DemoService demoServiceImpl = new DemoServiceImpl();
@@ -79,6 +86,9 @@ class ServiceCheckUtilsTest {
         Assertions.assertEquals("zookeeper-A(Y)/zookeeper-I(N)", ServiceCheckUtils.getRegisterStatus(providerModel));
     }
 
+    /**
+     * 核对 {@code ServiceCheckUtils.getConsumerAddressNum(consumerModel)} 的结果，预期为 {@code "zookeeper-A(5)/zookeeper-AF(I-10,A-0)/nacos-I(10)"}。
+     */
     @Test
     void testGetConsumerAddressNum() {
         ConsumerModel consumerModel = Mockito.mock(ConsumerModel.class);

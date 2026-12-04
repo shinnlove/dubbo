@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * Dubbo 启动配置中的构建器。处理入口为 {@code build}。
+ *
  * AbstractBuilder
  *
  * @param <C> The type of {@link AbstractConfig Config}
@@ -31,17 +33,34 @@ import java.util.Map;
  */
 public abstract class AbstractBuilder<C extends AbstractConfig, B extends AbstractBuilder> {
     /**
+     * 标识。由 {@link #id} 更新的状态。
+     *
      * The config id
      */
     protected String id;
 
+    /**
+     * 设置标识。
+     *
+     * @param id 标识
+     */
     public B id(String id) {
         this.id = id;
         return getThis();
     }
 
+    /**
+     * 实现 {@code getThis} 时返回 {@code B} 类型的结果。
+     */
     protected abstract B getThis();
 
+    /**
+     * 追加参数。通过 {@code parameters} 记录键值映射。
+     *
+     * @param parameters 参数集合
+     * @param key 键
+     * @param value 值
+     */
     protected static Map<String, String> appendParameter(Map<String, String> parameters, String key, String value) {
         if (parameters == null) {
             parameters = new HashMap<>();
@@ -50,6 +69,11 @@ public abstract class AbstractBuilder<C extends AbstractConfig, B extends Abstra
         return parameters;
     }
 
+    /**
+     * 追加参数集合。相关处理委托给 {@code parameters.putAll}。
+     *
+     * @param parameters 参数集合
+     */
     protected static Map<String, String> appendParameters(
             Map<String, String> parameters, Map<String, String> appendParameters) {
         if (parameters == null) {
@@ -59,6 +83,11 @@ public abstract class AbstractBuilder<C extends AbstractConfig, B extends Abstra
         return parameters;
     }
 
+    /**
+     * 相关处理委托给 {@code instance.setId}。
+     *
+     * @param instance 实例
+     */
     protected void build(C instance) {
         if (!StringUtils.isEmpty(id)) {
             instance.setId(id);
@@ -66,6 +95,8 @@ public abstract class AbstractBuilder<C extends AbstractConfig, B extends Abstra
     }
 
     /**
+     * 实现 {@code build} 时返回 {@code C} 类型的结果。
+     *
      * Build an instance of {@link AbstractConfig config}
      *
      * @return an instance of {@link AbstractConfig config}

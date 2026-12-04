@@ -23,6 +23,8 @@ import org.apache.dubbo.common.extension.SPI;
 import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 
 /**
+ * 应用级服务发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * The factory to create {@link ServiceDiscovery}
  *
  * @see ServiceDiscovery
@@ -32,6 +34,8 @@ import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 public interface ServiceDiscoveryFactory {
 
     /**
+     * 读取服务发现组件。
+     *
      * Get the instance of {@link ServiceDiscovery}
      *
      * @param registryURL the {@link URL} to connect the registry
@@ -40,6 +44,8 @@ public interface ServiceDiscoveryFactory {
     ServiceDiscovery getServiceDiscovery(URL registryURL);
 
     /**
+     * 读取扩展。相关处理委托给 {@code registryURL.getProtocol}。
+     *
      * Get the extension instance of {@link ServiceDiscoveryFactory} by {@link URL#getProtocol() the protocol}
      *
      * @param registryURL the {@link URL} to connect the registry

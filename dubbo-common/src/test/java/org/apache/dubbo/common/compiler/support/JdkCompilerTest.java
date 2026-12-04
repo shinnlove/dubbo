@@ -21,8 +21,15 @@ import java.lang.reflect.Method;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.compiler.support.JdkCompiler} 的测试。
+ * 可从 {@code test_compileJavaClass} 查看测试输入和断言。
+ */
 class JdkCompilerTest extends JavaCodeTest {
 
+    /**
+     * 核对 {@code sayHello.invoke(instance)} 的结果，预期为 {@code "Hello world!"}。
+     */
     @Test
     void test_compileJavaClass() throws Exception {
         JdkCompiler compiler = new JdkCompiler();
@@ -32,6 +39,9 @@ class JdkCompilerTest extends JavaCodeTest {
         Assertions.assertEquals("Hello world!", sayHello.invoke(instance));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void test_compileJavaClass0() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -44,6 +54,9 @@ class JdkCompilerTest extends JavaCodeTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void test_compileJavaClass1() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -56,6 +69,9 @@ class JdkCompilerTest extends JavaCodeTest {
         });
     }
 
+    /**
+     * 核对 {@code sayHello.invoke(instance)} 的结果，预期为 {@code "Hello world!"}。
+     */
     @Test
     void test_compileJavaClass_java8() throws Exception {
         JdkCompiler compiler = new JdkCompiler("1.8");
@@ -65,6 +81,9 @@ class JdkCompilerTest extends JavaCodeTest {
         Assertions.assertEquals("Hello world!", sayHello.invoke(instance));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void test_compileJavaClass0_java8() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -77,6 +96,9 @@ class JdkCompilerTest extends JavaCodeTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void test_compileJavaClass1_java8() {
         Assertions.assertThrows(IllegalStateException.class, () -> {

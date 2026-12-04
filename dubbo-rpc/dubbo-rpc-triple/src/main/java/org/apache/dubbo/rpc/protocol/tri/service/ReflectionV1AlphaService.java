@@ -36,12 +36,18 @@ import io.grpc.reflection.v1alpha.ServerReflectionResponse;
 import io.grpc.reflection.v1alpha.ServiceResponse;
 
 /**
+ * Triple 协议调用中的 {@code ReflectionV1AlphaService}。
+ * 可从 {@code createServerReflectionResponse} 查看具体处理。
+ *
  * Provides a reflection service for Protobuf service for service test and dynamic gateway.
  *
  * @link https://github.com/grpc/grpc/blob/master/doc/server-reflection.md
  */
 public class ReflectionV1AlphaService extends DubboServerReflectionTriple.ServerReflectionImplBase {
 
+    /**
+     * 构造 {@code StreamObserver} 并返回给调用方。
+     */
     @Override
     public StreamObserver<ServerReflectionRequest> serverReflectionInfo(
             StreamObserver<ServerReflectionResponse> responseObserver) {
@@ -85,6 +91,11 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
         };
     }
 
+    /**
+     * 内部调用 {@link #createServerReflectionResponse}。
+     *
+     * @param request 请求
+     */
     private void getFileByName(
             ServerReflectionRequest request, StreamObserver<ServerReflectionResponse> responseObserver) {
         String name = request.getFileByFilename();
@@ -96,6 +107,11 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
         }
     }
 
+    /**
+     * 内部调用 {@link #createServerReflectionResponse}。
+     *
+     * @param request 请求
+     */
     private void getFileContainingSymbol(
             ServerReflectionRequest request, StreamObserver<ServerReflectionResponse> responseObserver) {
         String symbol = request.getFileContainingSymbol();
@@ -107,6 +123,11 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
         }
     }
 
+    /**
+     * 内部调用 {@link #createServerReflectionResponse}。
+     *
+     * @param request 请求
+     */
     private void getFileByExtension(
             ServerReflectionRequest request, StreamObserver<ServerReflectionResponse> responseObserver) {
         ExtensionRequest extensionRequest = request.getFileContainingExtension();
@@ -120,6 +141,11 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
         }
     }
 
+    /**
+     * 其中发送错误响应的步骤交给 {@link #sendErrorResponse}。
+     *
+     * @param request 请求
+     */
     private void getAllExtensions(
             ServerReflectionRequest request, StreamObserver<ServerReflectionResponse> responseObserver) {
         String type = request.getAllExtensionNumbersOfType();
@@ -137,6 +163,11 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
         }
     }
 
+    /**
+     * 列出服务集合。相关处理委托给 {@code builder.addService}。
+     *
+     * @param request 请求
+     */
     private void listServices(
             ServerReflectionRequest request, StreamObserver<ServerReflectionResponse> responseObserver) {
         ListServiceResponse.Builder builder = ListServiceResponse.newBuilder();
@@ -151,6 +182,13 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
                 .build());
     }
 
+    /**
+     * 发送错误响应。相关处理委托给 {@code ServerReflectionResponse.newBuilder}。
+     *
+     * @param request 请求
+     * @param code 代码
+     * @param message 消息
+     */
     private void sendErrorResponse(
             ServerReflectionRequest request,
             TriRpcStatus.Code code,
@@ -165,6 +203,11 @@ public class ReflectionV1AlphaService extends DubboServerReflectionTriple.Server
         responseObserver.onNext(response);
     }
 
+    /**
+     * 通过 {@code seenFiles} 追加条目。
+     *
+     * @param request 请求
+     */
     private ServerReflectionResponse createServerReflectionResponse(
             ServerReflectionRequest request, FileDescriptor fd) {
         FileDescriptorResponse.Builder fdRBuilder = FileDescriptorResponse.newBuilder();

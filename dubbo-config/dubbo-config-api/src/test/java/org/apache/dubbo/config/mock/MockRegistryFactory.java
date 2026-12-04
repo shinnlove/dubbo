@@ -21,12 +21,20 @@ import org.apache.dubbo.registry.Registry;
 import org.apache.dubbo.registry.RegistryFactory;
 
 /**
+ * 测试使用的 {@code MockRegistryFactory}，以 {@link org.apache.dubbo.registry.RegistryFactory} 作为协作契约。
+ *
  * TODO Comment of MockRegistryFactory
  */
 public class MockRegistryFactory implements RegistryFactory {
 
     /*
      * @see org.apache.dubbo.registry.RegistryFactory#getRegistry(org.apache.dubbo.common.URL)
+     */
+    /**
+     * 新建并返回 {@code MockRegistry}。读取注册中心。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心
      */
     @Override
     public Registry getRegistry(URL url) {

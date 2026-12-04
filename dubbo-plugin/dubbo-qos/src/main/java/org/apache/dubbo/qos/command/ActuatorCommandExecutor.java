@@ -24,14 +24,34 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 
 import java.util.Arrays;
 
+/**
+ * QoS 管理命令中的 {@code ActuatorCommandExecutor}。
+ * 承接 {@link org.apache.dubbo.qos.command.ActuatorExecutor} 的约定。
+ * 主要处理入口为 {@code execute}。
+ */
 public class ActuatorCommandExecutor implements ActuatorExecutor {
+    /** 记录 ActuatorCommandExecutor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ActuatorCommandExecutor.class);
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ActuatorCommandExecutor(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 相关处理委托给 {@code commandContext.setHttp}。
+     *
+     * @param commandName 命令名称
+     * @param parameters 参数集合
+     * @see org.apache.dubbo.qos.command.ActuatorExecutor#execute
+     */
     @Override
     public String execute(String commandName, String[] parameters) {
         CommandContext commandContext;

@@ -20,14 +20,31 @@ import org.apache.dubbo.common.stream.StreamObserver;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * RPC 调用中的 {@code FutureToObserverAdaptor}。
+ * 承接 {@link org.apache.dubbo.common.stream.StreamObserver} 的约定。
+ */
 public class FutureToObserverAdaptor<T> implements StreamObserver<T> {
 
+    /** 异步结果。 */
     private final CompletableFuture<T> future;
 
+    /**
+     * 构造时保存异步结果。
+     *
+     * @param future 异步结果
+     */
     public FutureToObserverAdaptor(CompletableFuture<T> future) {
         this.future = future;
     }
 
+    /**
+     * 处理下一项。
+     * {@code future.isDone() || future.isCancelled() || future.isCompletedExceptionally()} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.common.stream.StreamObserver#onNext
+     */
     @Override
     public void onNext(T data) {
         if (future.isDone() || future.isCancelled() || future.isCompletedExceptionally()) {
@@ -36,6 +53,13 @@ public class FutureToObserverAdaptor<T> implements StreamObserver<T> {
         future.complete(data);
     }
 
+    /**
+     * 处理错误。
+     * {@code future.isDone() || future.isCancelled() || future.isCompletedExceptionally()} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.common.stream.StreamObserver#onError
+     */
     @Override
     public void onError(Throwable throwable) {
         if (future.isDone() || future.isCancelled() || future.isCompletedExceptionally()) {
@@ -44,6 +68,12 @@ public class FutureToObserverAdaptor<T> implements StreamObserver<T> {
         future.completeExceptionally(throwable);
     }
 
+    /**
+     * 处理完成状态。
+     * {@code future.isDone() || future.isCancelled() || future.isCompletedExceptionally()} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.common.stream.StreamObserver#onCompleted
+     */
     @Override
     public void onCompleted() {
         if (future.isDone() || future.isCancelled() || future.isCompletedExceptionally()) {

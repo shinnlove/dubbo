@@ -23,12 +23,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
+ * 保存Dubbo 配置所需的缓存。
+ *
  * Properties Cache of Configuration {@link ConfigurationUtils#getCachedDynamicProperty(ScopeModel, String, String)}
  */
 public class ConfigurationCache {
+    /** 缓存的索引，映射类型为 {@code Map<String, String>}。 */
     private final Map<String, String> cache = new ConcurrentHashMap<>();
 
     /**
+     * 通过 {@code cache} 保留先前已登记的值。
+     *
      * Get Cached Value
      *
      * @param key key

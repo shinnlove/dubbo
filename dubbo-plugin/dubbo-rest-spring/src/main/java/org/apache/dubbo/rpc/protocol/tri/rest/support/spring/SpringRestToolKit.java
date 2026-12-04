@@ -55,20 +55,48 @@ import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.core.convert.support.DefaultConversionService;
 import org.springframework.util.PropertyPlaceholderHelper;
 
+/**
+ * Spring 风格的 REST 接口适配中的 {@code SpringRestToolKit}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit} 的约定。
+ * 主要处理入口为 {@code resolvePlaceholders}。
+ */
 final class SpringRestToolKit implements RestToolKit {
 
+    /** 记录 SpringRestToolKit 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(SpringRestToolKit.class);
 
+    /** 缓存的索引，映射类型为 {@code Map<MethodParameterMeta, TypeDescriptor>}。 */
     private final Map<MethodParameterMeta, TypeDescriptor> cache = CollectionUtils.newConcurrentHashMap();
+
+    /** Spring容器。 */
     private final ConfigurableBeanFactory beanFactory;
+
+    /** 在 {@link #resolvePlaceholders} 中通过 {@code replacePlaceholders} 访问的 {@code PropertyPlaceholderHelper}。 */
     private final PropertyPlaceholderHelper placeholderHelper;
+
+    /** 配置。 */
     private final ConfigurationWrapper configuration;
+
+    /** 在 {@link #convert} 中通过 {@code canConvert} 访问的 {@code ConversionService}。 */
     private final ConversionService conversionService;
+
+    /** 类型转换器。 */
     private final TypeConverter typeConverter;
+
+    /** 在 {@link #bind} 中通过 {@code bind} 访问的 {@code BeanArgumentBinder}。 */
     private final BeanArgumentBinder argumentBinder;
+
+    /** 参数名称读取器。 */
     private final ParameterNameReader parameterNameReader;
+
+    /** 实参解析器。 */
     private final CompositeArgumentResolver argumentResolver;
 
+    /**
+     * 使用框架作用域模型 创建 {@code SpringRestToolKit}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SpringRestToolKit(FrameworkModel frameworkModel) {
         ApplicationModel applicationModel = frameworkModel.defaultApplication();
         SpringExtensionInjector injector = SpringExtensionInjector.get(applicationModel);
@@ -93,11 +121,23 @@ final class SpringRestToolKit implements RestToolKit {
         argumentBinder = new BeanArgumentBinder(argumentResolver, conversionService);
     }
 
+    /**
+     * 返回路径中使用 {@code RestConstants.DIALECT_SPRING_MVC} 作为结果。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getDialect
+     */
     @Override
     public int getDialect() {
         return RestConstants.DIALECT_SPRING_MVC;
     }
 
+    /**
+     * {@code !RestUtils.hasPlaceholder(text)} 成立时返回 {@code text}。
+     * 相关处理委托给 {@code RestUtils.hasPlaceholder}。
+     *
+     * @param text 文本
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#resolvePlaceholders
+     */
     @Override
     public String resolvePlaceholders(String text) {
         if (!RestUtils.hasPlaceholder(text)) {
@@ -109,6 +149,14 @@ final class SpringRestToolKit implements RestToolKit {
         return placeholderHelper.replacePlaceholders(text, configuration);
     }
 
+    /**
+     * {@code target == null && value != null} 成立时抛出 {@code RestException}。
+     * 相关处理委托给 {@code typeConverter.convert}。
+     *
+     * @param value 值
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#convert
+     */
     @Override
     public Object convert(Object value, ParameterMeta parameter) {
         boolean tried = false;
@@ -149,26 +197,58 @@ final class SpringRestToolKit implements RestToolKit {
         return target;
     }
 
+    /**
+     * 结果取自 {@code argumentBinder.bind(parameter, request, response)}。
+     *
+     * @param parameter 参数
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#bind
+     */
     @Override
     public Object bind(ParameterMeta parameter, HttpRequest request, HttpResponse response) {
         return argumentBinder.bind(parameter, request, response);
     }
 
+    /**
+     * 结果取自 {@code argumentResolver.getNamedValueMeta(parameter)}。
+     *
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getNamedValueMeta
+     */
     @Override
     public NamedValueMeta getNamedValueMeta(ParameterMeta parameter) {
         return argumentResolver.getNamedValueMeta(parameter);
     }
 
+    /**
+     * 读取参数名称集合。结果取自 {@code parameterNameReader.readParameterNames(method)}。
+     *
+     * @param method 方法
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getParameterNames(java.lang.reflect.Method)
+     */
     @Override
     public String[] getParameterNames(Method method) {
         return parameterNameReader.readParameterNames(method);
     }
 
+    /**
+     * 读取参数名称集合。结果取自 {@code parameterNameReader.readParameterNames(ctor)}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getParameterNames(java.lang.reflect.Constructor)
+     */
     @Override
     public String[] getParameterNames(Constructor<?> ctor) {
         return parameterNameReader.readParameterNames(ctor);
     }
 
+    /**
+     * 读取属性集合。
+     * 相关处理委托给 {@code AnnotatedElementUtils.getMergedAnnotationAttributes}。
+     *
+     * @param annotation 注解
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.util.RestToolKit#getAttributes
+     */
     @Override
     public Map<String, Object> getAttributes(AnnotatedElement element, Annotation annotation) {
         return AnnotatedElementUtils.getMergedAnnotationAttributes(element, annotation.annotationType());

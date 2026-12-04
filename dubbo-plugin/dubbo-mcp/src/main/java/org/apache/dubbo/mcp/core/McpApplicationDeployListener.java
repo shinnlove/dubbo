@@ -50,38 +50,75 @@ import io.modelcontextprotocol.spec.McpSchema;
 
 import static org.apache.dubbo.metadata.util.MetadataServiceVersionUtils.V1;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code mcpToolRegister} 登记到 {@link org.apache.dubbo.common.deploy.ApplicationDeployListener}。
+ * 所在模块负责MCP 服务适配。
+ */
 public class McpApplicationDeployListener implements ApplicationDeployListener {
 
+    /** 记录 McpApplicationDeployListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(McpApplicationDeployListener.class);
+
+    /** 在 {@link #onStarted} 中通过 {@code registerService} 访问的 {@code DubboServiceToolRegistry}。 */
     private DubboServiceToolRegistry toolRegistry;
 
+    /** 由 {@link #onStarted} 更新的状态。 */
     private boolean mcpEnable = true;
 
+    /** 在 {@link #exportMcpSSEService} 中通过 {@code export} 访问的 {@code ServiceConfig}。 */
     private volatile ServiceConfig<McpSseService> sseServiceConfig;
 
+    /** 在 {@link #exportMcpStreamableService} 中通过 {@code export} 访问的 {@code ServiceConfig}。 */
     private volatile ServiceConfig<McpStreamableService> streamableServiceConfig;
 
+    /** 保存 {@link #getDubboMcpSseTransportProvider} 返回的值。 */
     private static DubboMcpSseTransportProvider dubboMcpSseTransportProvider;
 
+    /** 保存 {@link #getDubboMcpStreamableTransportProvider} 返回的值。 */
     private static DubboMcpStreamableTransportProvider dubboMcpStreamableTransportProvider;
 
+    /** 由 {@link #onStopped} 关闭的{@code McpAsyncServer}。 */
     private McpAsyncServer mcpAsyncServer;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param scopeModel 当前作用域模型
+     * @see org.apache.dubbo.common.deploy.DeployListener#onInitialize
+     */
     @Override
     public void onInitialize(ApplicationModel scopeModel) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.common.deploy.DeployListener#onStarting
+     */
     @Override
     public void onStarting(ApplicationModel applicationModel) {}
 
+    /**
+     * 返回字段 {@code dubboMcpSseTransportProvider}。
+     */
     public static DubboMcpSseTransportProvider getDubboMcpSseTransportProvider() {
         return dubboMcpSseTransportProvider;
     }
 
+    /**
+     * 返回字段 {@code dubboMcpStreamableTransportProvider}。
+     */
     public static DubboMcpStreamableTransportProvider getDubboMcpStreamableTransportProvider() {
         return dubboMcpStreamableTransportProvider;
     }
 
+    /**
+     * 处理已启动。内部调用 {@link #getDubboMcpStreamableTransportProvider}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.common.deploy.DeployListener#onStarted
+     */
     @Override
     public void onStarted(ApplicationModel applicationModel) {
         Configuration globalConf = ConfigurationUtils.getGlobalConfiguration(applicationModel);
@@ -158,6 +195,12 @@ public class McpApplicationDeployListener implements ApplicationDeployListener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code toolRegistry.clearRegistry}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.common.deploy.DeployListener#onStopping
+     */
     @Override
     public void onStopping(ApplicationModel applicationModel) {
         if (toolRegistry != null) {
@@ -166,6 +209,12 @@ public class McpApplicationDeployListener implements ApplicationDeployListener {
         }
     }
 
+    /**
+     * 处理已停止。执行期间关闭 {@code mcpAsyncServer}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.common.deploy.DeployListener#onStopped
+     */
     @Override
     public void onStopped(ApplicationModel applicationModel) {
         if (mcpEnable && mcpAsyncServer != null) {
@@ -173,9 +222,21 @@ public class McpApplicationDeployListener implements ApplicationDeployListener {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param cause 异常原因
+     * @see org.apache.dubbo.common.deploy.DeployListener#onFailure
+     */
     @Override
     public void onFailure(ApplicationModel applicationModel, Throwable cause) {}
 
+    /**
+     * 其中读取注册端口的步骤交给 {@link #getRegisterPort}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     private void exportMcpSSEService(ApplicationModel applicationModel) {
         McpSseServiceImpl mcpSseServiceImpl =
                 applicationModel.getBeanFactory().getOrRegisterBean(McpSseServiceImpl.class);
@@ -199,6 +260,11 @@ public class McpApplicationDeployListener implements ApplicationDeployListener {
         logger.info("MCP service exported on: {}", sseServiceConfig.getExportedUrls());
     }
 
+    /**
+     * 其中读取注册端口的步骤交给 {@link #getRegisterPort}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     private void exportMcpStreamableService(ApplicationModel applicationModel) {
         McpStreamableServiceImpl mcpStreamableServiceImpl =
                 applicationModel.getBeanFactory().getOrRegisterBean(McpStreamableServiceImpl.class);
@@ -223,9 +289,13 @@ public class McpApplicationDeployListener implements ApplicationDeployListener {
     }
 
     /**
+     * 读取注册端口。{@code mcpPort != -1} 成立时返回 {@code mcpPort}。
+     *
      * Get the Mcp service register port.
      * First, try to get config from user configuration, if not found, get from protocol config.
      * Second, try to get config from protocol config, if not found, get a random available port.
+     *
+     * @return 注册端口
      */
     private int getRegisterPort() {
         Configuration globalConf = ConfigurationUtils.getGlobalConfiguration(ApplicationModel.defaultModel());

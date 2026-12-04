@@ -30,8 +30,15 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.GROUP_KEY;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.common.Extension} 的测试。
+ * 可从 {@code testExtensionFactory} 查看测试输入和断言。
+ */
 class ExtensionTest {
 
+    /**
+     * 本用例执行 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void testExtensionFactory() {
         try {
@@ -52,10 +59,20 @@ class ExtensionTest {
         }
     }
 
+    /**
+     * 读取扩展加载器。
+     * 结果取自 {@code ApplicationModel.defaultModel().getExtensionDirector().getExtensionLoader(type)}。
+     *
+     * @param type 类型
+     * @return 扩展加载器
+     */
     private <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
         return ApplicationModel.defaultModel().getExtensionDirector().getExtensionLoader(type);
     }
 
+    /**
+     * 核对 {@code list.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testLoadActivateExtension() {
         // test default

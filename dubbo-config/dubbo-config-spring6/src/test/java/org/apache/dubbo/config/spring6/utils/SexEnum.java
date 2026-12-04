@@ -20,12 +20,19 @@ public enum SexEnum {
     BOY("boy"),
     GIRL("girl");
 
+    /** 保存 {@link #getDesc} 返回的值。 */
     private final String desc;
 
+    /**
+     * 构造时保存{@code desc}。
+     */
     SexEnum(String desc) {
         this.desc = desc;
     }
 
+    /**
+     * 返回字段 {@code desc}。
+     */
     public String getDesc() {
         return desc;
     }

@@ -26,24 +26,37 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.lang.ShutdownHookCallbacks} 的测试。
+ * 可从 {@code testSingleton} 查看测试输入和断言。
+ *
  * {@link ShutdownHookCallbacks}
  *
  * @since 2.7.5
  */
 class ShutdownHookCallbacksTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private ShutdownHookCallbacks callbacks;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         callbacks = new ShutdownHookCallbacks(ApplicationModel.defaultModel());
     }
 
+    /**
+     * 验证 {@code callbacks} 有值。
+     */
     @Test
     void testSingleton() {
         assertNotNull(callbacks);
     }
 
+    /**
+     * 验证 {@code callback.isExecuted()} 为真。
+     */
     @Test
     void testCallback() {
         callbacks.callback();
@@ -52,6 +65,9 @@ class ShutdownHookCallbacksTest {
         assertTrue(callback.isExecuted());
     }
 
+    /**
+     * 用例结束后调用 {@code callbacks.destroy}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         callbacks.destroy();

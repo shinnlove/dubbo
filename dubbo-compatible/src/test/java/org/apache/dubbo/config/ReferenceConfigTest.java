@@ -29,21 +29,38 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ReferenceConfig} 的测试。可从 {@code testInjvm} 查看测试输入和断言。
+ */
 class ReferenceConfigTest {
+    /** 测试中创建并持有的 {@code ApplicationConfig} 实例。 */
     private ApplicationConfig application = new ApplicationConfig();
+
+    /** 测试中创建并持有的 {@code RegistryConfig} 实例。 */
     private RegistryConfig registry = new RegistryConfig();
+
+    /** 测试中创建并持有的 {@code ProtocolConfig} 实例。 */
     private ProtocolConfig protocol = new ProtocolConfig();
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code bootstrap.start}。同时涉及 {@code application.setName}。
+     */
     @Test
     void testInjvm() throws Exception {
 

@@ -21,10 +21,15 @@ import org.apache.dubbo.common.logger.LoggerFactory;
 
 import static org.apache.dubbo.common.constants.CommonConstants.PROTOBUF_MESSAGE_CLASS_NAME;
 
+/**
+ * 框架公共工具中的 {@code ProtobufUtils}。可从 {@code isProtobufClass} 查看具体处理。
+ */
 public class ProtobufUtils {
 
+    /** 记录 ProtobufUtils 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ProtobufUtils.class);
 
+    /** 在 {@link #isProtobufClass} 中通过 {@code isAssignableFrom} 访问的 {@code Class}。 */
     private static Class<?> protobufClss;
 
     private ProtobufUtils() {}
@@ -37,6 +42,12 @@ public class ProtobufUtils {
         }
     }
 
+    /**
+     * {@code protobufClss}有值时返回 {@code protobufClss.isAssignableFrom(pojoClazz)}。
+     * 相关处理委托给 {@code protobufClss.isAssignableFrom}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isProtobufClass(Class<?> pojoClazz) {
         if (protobufClss != null) {
             return protobufClss.isAssignableFrom(pojoClazz);

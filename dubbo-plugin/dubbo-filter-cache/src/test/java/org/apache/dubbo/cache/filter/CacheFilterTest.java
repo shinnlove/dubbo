@@ -37,13 +37,29 @@ import org.junit.jupiter.params.provider.MethodSource;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.cache.filter.CacheFilter} 的测试。
+ */
 class CacheFilterTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private RpcInvocation invocation;
+
+    /** 测试中创建并持有的 {@code CacheFilter} 实例。 */
     private CacheFilter cacheFilter = new CacheFilter();
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<?> invoker = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<?> invoker1 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<?> invoker2 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<?> invoker3 = mock(Invoker.class);
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private Invoker<?> invoker4 = mock(Invoker.class);
 
     static Stream<Arguments> cacheFactories() {
@@ -54,6 +70,12 @@ class CacheFilterTest {
                 Arguments.of("expiring", new ExpiringCacheFactory()));
     }
 
+    /**
+     * 相关处理委托给 {@code cacheFilter.setCacheFactory}。
+     *
+     * @param cacheType 缓存类型
+     * @param cacheFactory 缓存工厂
+     */
     public void setUp(String cacheType, CacheFactory cacheFactory) {
         invocation = new RpcInvocation();
         cacheFilter.setCacheFactory(cacheFactory);
@@ -77,6 +99,12 @@ class CacheFilterTest {
         given(invoker4.getUrl()).willReturn(url);
     }
 
+    /**
+     * 核对 {@code "value"} 的结果，预期为 {@code rpcResult1.getValue()}。
+     *
+     * @param cacheType 缓存类型
+     * @param cacheFactory 缓存工厂
+     */
     @ParameterizedTest
     @MethodSource("cacheFactories")
     public void testNonArgsMethod(String cacheType, CacheFactory cacheFactory) {
@@ -93,6 +121,12 @@ class CacheFilterTest {
         Assertions.assertEquals(rpcResult1.getValue(), "value");
     }
 
+    /**
+     * 核对 {@code "value"} 的结果，预期为 {@code rpcResult1.getValue()}。
+     *
+     * @param cacheType 缓存类型
+     * @param cacheFactory 缓存工厂
+     */
     @ParameterizedTest
     @MethodSource("cacheFactories")
     public void testMethodWithArgs(String cacheType, CacheFactory cacheFactory) {
@@ -109,6 +143,12 @@ class CacheFilterTest {
         Assertions.assertEquals(rpcResult1.getValue(), "value");
     }
 
+    /**
+     * 核对 {@code "value2"} 的结果，预期为 {@code rpcResult.getValue()}。
+     *
+     * @param cacheType 缓存类型
+     * @param cacheFactory 缓存工厂
+     */
     @ParameterizedTest
     @MethodSource("cacheFactories")
     public void testException(String cacheType, CacheFactory cacheFactory) {
@@ -123,6 +163,12 @@ class CacheFilterTest {
         Assertions.assertEquals(rpcResult.getValue(), "value2");
     }
 
+    /**
+     * 验证 {@code result2.getValue()} 为空。
+     *
+     * @param cacheType 缓存类型
+     * @param cacheFactory 缓存工厂
+     */
     @ParameterizedTest
     @MethodSource("cacheFactories")
     public void testNull(String cacheType, CacheFactory cacheFactory) {

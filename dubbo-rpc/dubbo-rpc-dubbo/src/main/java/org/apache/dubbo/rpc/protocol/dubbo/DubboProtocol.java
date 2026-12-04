@@ -91,29 +91,53 @@ import static org.apache.dubbo.rpc.protocol.dubbo.Constants.ON_DISCONNECT_KEY;
 import static org.apache.dubbo.rpc.protocol.dubbo.Constants.SHARE_CONNECTIONS_KEY;
 
 /**
+ * 经典 dubbo 协议的导出和引用实现。导出时登记服务键并绑定或复用监听端口。
+ * 接收业务请求时由构造器内的 requestHandler.reply 找到提供者 Invoker。
+ *
  * dubbo protocol support.
  */
 public class DubboProtocol extends AbstractProtocol {
 
+    /** 字符串常量，取值为 {@code "dubbo"}。 */
     public static final String NAME = "dubbo";
 
+    /** 默认端口的取值为 {@code 20880}。 */
     public static final int DEFAULT_PORT = 20880;
 
     private static final String IS_CALLBACK_SERVICE_INVOKE = "_isCallBackServiceInvoke";
 
     /**
+     * 服务引用客户端映射表的索引，映射类型为 {@code Map<String, SharedClientsProvider>}。
+     *
      * <host:port,Exchanger>
      * Map<String, List<ReferenceCountExchangeClient>
      */
     private final Map<String, SharedClientsProvider> referenceClientMap = new ConcurrentHashMap<>();
 
+    /** 销毁标志。 */
     private final AtomicBoolean destroyed = new AtomicBoolean();
 
+    /** 经典协议的请求入口；匿名处理器的 reply 将解码后的 Invocation 交给提供者 Invoker。 */
     private final ExchangeHandler requestHandler;
 
+    /**
+     * 使用框架作用域模型 创建 {@code DubboProtocol}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DubboProtocol(FrameworkModel frameworkModel) {
         requestHandler = new ExchangeHandlerAdapter(frameworkModel) {
 
+            /**
+             * 经典协议提供端的双向请求入口。先使用解码阶段已绑定的 Invoker，缺少时按服务键查导出表；再交给过滤器链与业务 Invoker。
+             * 将返回的 Result 转为上层交换处理器可以异步回写的结果。
+             *
+             * @param channel 接收请求的交换通道
+             * @param message 已解码的调用描述
+             * @return 表示业务响应的异步结果
+             * @throws RemotingException 入站消息类型或服务定位不符合协议约定
+             * @see org.apache.dubbo.remoting.exchange.ExchangeHandler#reply
+             */
             @Override
             public CompletableFuture<Object> reply(ExchangeChannel channel, Object message) throws RemotingException {
 
@@ -129,6 +153,7 @@ public class DubboProtocol extends AbstractProtocol {
                 }
 
                 Invocation inv = (Invocation) message;
+                // 解码阶段可能已经找到目标。尚未绑定时用端口、路径、版本和分组查询导出表。
                 Invoker<?> invoker = inv.getInvoker() == null ? getInvoker(channel, inv) : inv.getInvoker();
                 // switch TCCL
                 if (invoker.getUrl().getServiceModel() != null) {
@@ -165,6 +190,7 @@ public class DubboProtocol extends AbstractProtocol {
                     }
                 }
                 RpcContext.getServiceContext().setRemoteAddress(channel.getRemoteAddress());
+                // 这是协议到业务执行链的交接点。沿过滤器继续跟入 AbstractProxyInvoker。
                 Result result = invoker.invoke(inv);
                 return result.thenApply(Function.identity());
             }
@@ -264,7 +290,10 @@ public class DubboProtocol extends AbstractProtocol {
     }
 
     /**
+     * 读取Dubbo协议。相关处理委托给 {@code FrameworkModel.defaultModel}。
+     *
      * @deprecated Use {@link DubboProtocol#getDubboProtocol(ScopeModel)} instead
+     * @return Dubbo协议
      */
     @Deprecated
     public static DubboProtocol getDubboProtocol() {
@@ -273,10 +302,22 @@ public class DubboProtocol extends AbstractProtocol {
                 .getExtension(DubboProtocol.NAME, false);
     }
 
+    /**
+     * 读取Dubbo协议。相关处理委托给 {@code scopeModel.getExtensionLoader}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @return Dubbo协议
+     */
     public static DubboProtocol getDubboProtocol(ScopeModel scopeModel) {
         return (DubboProtocol) scopeModel.getExtensionLoader(Protocol.class).getExtension(DubboProtocol.NAME, false);
     }
 
+    /**
+     * 相关处理委托给 {@code channel.getRemoteAddress}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     private boolean isClientSide(Channel channel) {
         InetSocketAddress address = channel.getRemoteAddress();
         URL url = channel.getUrl();
@@ -285,6 +326,13 @@ public class DubboProtocol extends AbstractProtocol {
                         .equals(NetUtils.filterLocalHost(address.getAddress().getHostAddress()));
     }
 
+    /**
+     * 从请求取服务路径、分组和版本，结合接收端口计算服务键，读取导出表。回调与 stub 服务有各自的端口或路径修正规则。
+     *
+     * @param channel 通道
+     * @return 用于执行目标调用的 Invoker
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     Invoker<?> getInvoker(Channel channel, Invocation inv) throws RemotingException {
         boolean isCallBackServiceInvoke;
         boolean isStubServiceInvoke;
@@ -317,6 +365,7 @@ public class DubboProtocol extends AbstractProtocol {
 
         String serviceKey = serviceKey(port, path, (String) inv.getObjectAttachmentWithoutConvert(VERSION_KEY), (String)
                 inv.getObjectAttachmentWithoutConvert(GROUP_KEY));
+        // 这次查找位于提供者进程内，确定同一监听端口上的哪项服务接收调用。
         DubboExporter<?> exporter = (DubboExporter<?>) exporterMap.get(serviceKey);
 
         if (exporter == null) {
@@ -333,15 +382,35 @@ public class DubboProtocol extends AbstractProtocol {
         return invoker;
     }
 
+    /**
+     * 读取候选调用器集合。结果取自 {@code Collections.unmodifiableCollection(invokers)}。
+     *
+     * @return 候选调用器集合
+     */
     public Collection<Invoker<?>> getInvokers() {
         return Collections.unmodifiableCollection(invokers);
     }
 
+    /**
+     * 读取默认端口。
+     *
+     * @return 默认端口
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return DEFAULT_PORT;
     }
 
+    /**
+     * 按服务键登记 DubboExporter，按 URL 打开或复用服务器。入站请求据此找到本机已导出的业务对象。
+     *
+     * @param <T> 业务接口类型
+     * @param invoker 调用器
+     * @return 对应协议端点的导出句柄
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Protocol#export
+     */
     @Override
     public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
         checkDestroyed();
@@ -374,6 +443,11 @@ public class DubboProtocol extends AbstractProtocol {
         return exporter;
     }
 
+    /**
+     * 同一监听地址可以承载多个服务。查地址对应的 ProtocolServer，需要时才绑定新监听端口。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void openServer(URL url) {
         checkDestroyed();
         // find server.
@@ -398,12 +472,20 @@ public class DubboProtocol extends AbstractProtocol {
         }
     }
 
+    /**
+     * 检查销毁标志。{@code destroyed.get()} 成立时抛出 {@code IllegalStateException}。
+     */
     private void checkDestroyed() {
         if (destroyed.get()) {
             throw new IllegalStateException(getClass().getSimpleName() + " is destroyed");
         }
     }
 
+    /**
+     * 准备传输与编解码参数，将协议的请求处理器交给 Exchangers.bind，返回包装过的服务端。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private ProtocolServer createServer(URL url) {
         url = URLBuilder.from(url)
                 // send readonly event when server closes, it's enabled by default
@@ -441,12 +523,32 @@ public class DubboProtocol extends AbstractProtocol {
         return protocolServer;
     }
 
+    /**
+     * 其中检查销毁标志的步骤交给 {@link #checkDestroyed}。
+     *
+     * @param <T> 业务接口类型
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
         checkDestroyed();
         return protocolBindingRefer(type, url);
     }
 
+    /**
+     * 为给定服务和提供者 URL 取得客户端集合，构造 {@link org.apache.dubbo.rpc.protocol.dubbo.DubboInvoker}，并让协议实例跟踪引用的生命周期。
+     *
+     * @param <T> 业务接口类型
+     * @param serviceType 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#protocolBindingRefer
+     */
     @Override
     public <T> Invoker<T> protocolBindingRefer(Class<T> serviceType, URL url) throws RpcException {
         checkDestroyed();
@@ -459,6 +561,11 @@ public class DubboProtocol extends AbstractProtocol {
         return invoker;
     }
 
+    /**
+     * 其中读取共享客户端的步骤交给 {@link #getSharedClient}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private ClientsProvider getClients(URL url) {
         int connections = url.getParameter(CONNECTIONS_KEY, 0);
         // whether to share connection
@@ -482,10 +589,13 @@ public class DubboProtocol extends AbstractProtocol {
     }
 
     /**
+     * 读取共享客户端。相关处理委托给 {@code url.getAddress}。
+     *
      * Get shared connection
      *
      * @param url
      * @param connectNum connectNum must be greater than or equal to 1
+     * @return 共享客户端
      */
     @SuppressWarnings("unchecked")
     private SharedClientsProvider getSharedClient(URL url, int connectNum) {
@@ -512,6 +622,9 @@ public class DubboProtocol extends AbstractProtocol {
     }
 
     /**
+     * 构造服务引用数量交换客户端列表。
+     * 其中构造服务引用数量交换客户端的步骤交给 {@link #buildReferenceCountExchangeClient}。
+     *
      * Bulk build client
      *
      * @param url
@@ -529,6 +642,8 @@ public class DubboProtocol extends AbstractProtocol {
     }
 
     /**
+     * 构造服务引用数量交换客户端。其中初始化客户端的步骤交给 {@link #initClient}。
+     *
      * Build a single client
      *
      * @param url
@@ -544,6 +659,8 @@ public class DubboProtocol extends AbstractProtocol {
     }
 
     /**
+     * 初始化客户端。相关处理委托给 {@code url.addParameter}。
+     *
      * Create new connection
      *
      * @param url
@@ -594,6 +711,12 @@ public class DubboProtocol extends AbstractProtocol {
         }
     }
 
+    /**
+     * {@code !destroyed.compareAndSet(false, true)} 成立时直接结束处理。
+     * 通过 {@code serverMap} 移除相应条目。
+     *
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#destroy
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void destroy() {
@@ -642,6 +765,9 @@ public class DubboProtocol extends AbstractProtocol {
     }
 
     /**
+     * {@code logger.isDebugEnabled()} 成立时返回 {@code invocation}。
+     * 相关处理委托给 {@code rpcInvocation.setArguments}。
+     *
      * only log body in debugger mode for size & security consideration.
      *
      * @param invocation

@@ -29,11 +29,19 @@ import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code NetUtilsInterfaceDisplayNameHasMetaCharacters} 的测试。
+ * 可从 {@code testIgnoreGivenInterfaceNameWithMetaCharacters} 查看测试输入和断言。
+ */
 class NetUtilsInterfaceDisplayNameHasMetaCharactersTest {
     private static final String IGNORED_DISPLAY_NAME_HAS_METACHARACTERS = "Mock(R) ^$*+[?].|-[0-9] Adapter";
     private static final String SELECTED_DISPLAY_NAME = "Selected Adapter";
     private static final String SELECTED_HOST_ADDR = "192.168.0.1";
 
+    /**
+     * 本用例执行 {@code newNetworkInterface.getDisplayName}。
+     * 同时涉及 {@code this.getIgnoredInterfaces}。
+     */
     @Test
     void testIgnoreGivenInterfaceNameWithMetaCharacters() throws Exception {
         String originIgnoredInterfaces = this.getIgnoredInterfaces();
@@ -105,11 +113,17 @@ class NetUtilsInterfaceDisplayNameHasMetaCharactersTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     */
     private String getIgnoredInterfaces() {
         return SystemPropertyConfigUtils.getSystemProperty(
                 CommonConstants.DubboProperty.DUBBO_NETWORK_IGNORED_INTERFACE);
     }
 
+    /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.setSystemProperty}。
+     */
     private void setIgnoredInterfaces(String ignoredInterfaces) {
         if (ignoredInterfaces != null) {
             SystemPropertyConfigUtils.setSystemProperty(

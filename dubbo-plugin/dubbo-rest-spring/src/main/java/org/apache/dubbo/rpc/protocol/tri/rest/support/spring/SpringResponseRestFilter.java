@@ -50,16 +50,36 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-response} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(order = -10000, onClass = "org.springframework.http.ResponseEntity")
 public class SpringResponseRestFilter implements RestFilter, Listener {
 
+    /** 实参解析器。 */
     private final ArgumentResolver argumentResolver;
+
+    /** 缓存的索引，映射类型为 {@code Map<Key, Optional<MethodMeta>>}。 */
     private final Map<Key, Optional<MethodMeta>> cache = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * 使用框架作用域模型 创建 {@code SpringResponseRestFilter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SpringResponseRestFilter(FrameworkModel frameworkModel) {
         argumentResolver = frameworkModel.getOrRegisterBean(CompositeArgumentResolver.class);
     }
 
+    /**
+     * 处理响应。映射为空时直接结束处理。
+     *
+     * @param result 结果
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener#onResponse
+     */
     @Override
     public void onResponse(Result result, HttpRequest request, HttpResponse response) {
         if (result.hasException()) {
@@ -108,6 +128,10 @@ public class SpringResponseRestFilter implements RestFilter, Listener {
                 .build());
     }
 
+    /**
+     * {@code serviceMeta.getExceptionHandlers() == null} 成立时返回 {@code Optional.empty()}。
+     * 通过 {@code candidates} 追加条目。
+     */
     private Optional<MethodMeta> findSuitableExceptionHandler(ServiceMeta serviceMeta, Class<?> exType) {
         if (serviceMeta.getExceptionHandlers() == null) {
             return Optional.empty();
@@ -141,6 +165,12 @@ public class SpringResponseRestFilter implements RestFilter, Listener {
         return Optional.of(candidates.get(0).getRight());
     }
 
+    /**
+     * {@code rs}为空时返回 {@code value}。相关处理委托给 {@code meta.getParameters}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     private Object invokeExceptionHandler(MethodMeta meta, Throwable t, HttpRequest request, HttpResponse response) {
         ParameterMeta[] parameters = meta.getParameters();
         int len = parameters.length;
@@ -171,15 +201,33 @@ public class SpringResponseRestFilter implements RestFilter, Listener {
                 .build();
     }
 
+    /**
+     * 保存Spring 风格的 REST 接口适配所需的方法、类型。
+     */
     private static final class Key {
+        /** 方法。 */
         private final Method method;
+
+        /** 类型。 */
         private final Class<?> type;
 
+        /**
+         * 构造时保存方法、类型。
+         *
+         * @param method 方法
+         * @param type 类型
+         */
         Key(Method method, Class<?> type) {
             this.method = method;
             this.type = type;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @Override
         @SuppressWarnings({"EqualsWhichDoesntCheckParameterClass", "EqualsDoesntCheckParameterClass"})
         public boolean equals(Object obj) {
@@ -187,6 +235,9 @@ public class SpringResponseRestFilter implements RestFilter, Listener {
             return method.equals(other.method) && type.equals(other.type);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code method.hashCode() * 31 + type.hashCode()}。
+         */
         @Override
         public int hashCode() {
             return method.hashCode() * 31 + type.hashCode();

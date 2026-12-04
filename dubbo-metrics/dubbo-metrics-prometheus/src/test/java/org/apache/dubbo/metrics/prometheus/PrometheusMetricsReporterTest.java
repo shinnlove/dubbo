@@ -49,13 +49,27 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMETHEUS;
 
+/**
+ * {@link org.apache.dubbo.metrics.prometheus.PrometheusMetricsReporter} 的测试。
+ * 可从 {@code testJvmMetrics} 查看测试输入和断言。
+ */
 class PrometheusMetricsReporterTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsConfig metricsConfig;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #testPushgatewayUsesBasicAuthWithNewAdapter} 更新的状态。 */
     HttpServer prometheusExporterHttpServer;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         metricsConfig = new MetricsConfig();
@@ -65,6 +79,9 @@ class PrometheusMetricsReporterTest {
         frameworkModel.getBeanFactory().getOrRegisterBean(DefaultMetricsCollector.class);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
@@ -73,6 +90,9 @@ class PrometheusMetricsReporterTest {
         }
     }
 
+    /**
+     * 验证 {@code response.isEmpty()} 为假。
+     */
     @Test
     void testJvmMetrics() {
         metricsConfig.setEnableJvm(true);
@@ -87,6 +107,9 @@ class PrometheusMetricsReporterTest {
         Assertions.assertFalse(response.isEmpty());
     }
 
+    /**
+     * 本用例执行 {@code reporter.destroy}。同时涉及 {@code exporter.setEnabled}。
+     */
     @Test
     void testExporter() {
         int port = 31539;
@@ -124,6 +147,9 @@ class PrometheusMetricsReporterTest {
         }
     }
 
+    /**
+     * 验证 {@code executor.isTerminated() || executor.isShutdown()} 为真。
+     */
     @Test
     void testPushgateway() {
         PrometheusConfig prometheusConfig = new PrometheusConfig();
@@ -145,6 +171,10 @@ class PrometheusMetricsReporterTest {
         Assertions.assertTrue(executor.isTerminated() || executor.isShutdown());
     }
 
+    /**
+     * 本用例执行 {@code prometheusExporterHttpServer.start}。
+     * 同时涉及 {@code HttpServer.create}。
+     */
     @Test
     void testPushgatewayUsesBasicAuthWithNewAdapter() throws Exception {
         CountDownLatch requestReceived = new CountDownLatch(1);
@@ -189,6 +219,12 @@ class PrometheusMetricsReporterTest {
         }
     }
 
+    /**
+     * 导出HTTP服务端。相关处理委托给 {@code HttpServer.create}。
+     *
+     * @param reporter 报告器
+     * @param port 端口
+     */
     private void exportHttpServer(PrometheusMetricsReporter reporter, int port) {
 
         try {
@@ -209,6 +245,11 @@ class PrometheusMetricsReporterTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code metricsConfig.setEnableJvm}。
+     *
+     * @param baseUrl 基础URL
+     */
     private PrometheusMetricsReporter createPushgatewayReporter(
             String baseUrl, String job, String username, String password) {
         metricsConfig.setEnableJvm(true);
@@ -230,6 +271,9 @@ class PrometheusMetricsReporterTest {
         return reporter;
     }
 
+    /**
+     * 相关处理委托给 {@code Base64.getEncoder}。
+     */
     private String basicAuthHeader(String username, String password) {
         String credentials = username + ":" + password;
         return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));

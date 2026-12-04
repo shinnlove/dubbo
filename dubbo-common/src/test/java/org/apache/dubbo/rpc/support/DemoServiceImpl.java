@@ -16,7 +16,15 @@
  */
 package org.apache.dubbo.rpc.support;
 
+/**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.support.DemoService} 作为协作契约。
+ */
 public class DemoServiceImpl implements DemoService {
+    /**
+     * 返回路径中使用 {@code "hello " + name} 作为结果。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return "hello " + name;

@@ -31,23 +31,46 @@ import org.springframework.context.Lifecycle;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_WARN_STATUS_CHECKER;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring} 登记到 {@link org.apache.dubbo.common.status.StatusChecker}。
+ * 所在模块负责Spring 容器中的服务配置。
+ */
 @Activate
 public class SpringStatusChecker implements StatusChecker {
 
+    /** 记录 SpringStatusChecker 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(SpringStatusChecker.class);
 
+    /** 应用作用域模型。 */
     private ApplicationModel applicationModel;
 
+    /** Spring应用上下文。 */
     private ApplicationContext applicationContext;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public SpringStatusChecker(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 构造时保存Spring应用上下文。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     public SpringStatusChecker(ApplicationContext applicationContext) {
         this.applicationContext = applicationContext;
     }
 
+    /**
+     * Spring应用上下文为空时返回 {@code new Status(Status.Level.UNKNOWN)}。
+     * 相关处理委托给 {@code method.setAccessible}。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     public Status check() {
 

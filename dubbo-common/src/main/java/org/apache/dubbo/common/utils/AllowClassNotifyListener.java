@@ -18,13 +18,27 @@ package org.apache.dubbo.common.utils;
 
 import java.util.Set;
 
+/**
+ * 框架公共工具的接口。调用方可通过 {@code notifyPrefix} 使用这一契约。
+ */
 public interface AllowClassNotifyListener {
 
     SerializeCheckStatus DEFAULT_STATUS = SerializeCheckStatus.STRICT;
 
+    /**
+     * 通知前缀。
+     */
     void notifyPrefix(Set<String> allowedList, Set<String> disAllowedList);
 
+    /**
+     * 实现 {@code notifyCheckStatus} 时以状态为输入。
+     *
+     * @param status 状态
+     */
     void notifyCheckStatus(SerializeCheckStatus status);
 
+    /**
+     * 实现 {@code notifyCheckSerializable} 时以{@code checkSerializable}为输入。
+     */
     void notifyCheckSerializable(boolean checkSerializable);
 }

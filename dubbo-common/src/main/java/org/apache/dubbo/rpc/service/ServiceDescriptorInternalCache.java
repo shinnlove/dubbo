@@ -19,15 +19,28 @@ package org.apache.dubbo.rpc.service;
 import org.apache.dubbo.rpc.model.ReflectionServiceDescriptor;
 import org.apache.dubbo.rpc.model.ServiceDescriptor;
 
+/**
+ * RPC 调用中的 {@code ServiceDescriptorInternalCache}。
+ * 可从 {@code genericService} 查看具体处理。
+ */
 public class ServiceDescriptorInternalCache {
+    /** 泛化调用标记服务描述符。保存 {@link #genericService} 返回的值。 */
     private static final ServiceDescriptor genericServiceDescriptor =
             new ReflectionServiceDescriptor(GenericService.class);
+
+    /** 保存 {@link #echoService} 返回的值。 */
     private static final ServiceDescriptor echoServiceDescriptor = new ReflectionServiceDescriptor(EchoService.class);
 
+    /**
+     * 读取泛化调用标记服务描述符。
+     */
     public static ServiceDescriptor genericService() {
         return genericServiceDescriptor;
     }
 
+    /**
+     * 返回字段 {@code echoServiceDescriptor}。
+     */
     public static ServiceDescriptor echoService() {
         return echoServiceDescriptor;
     }

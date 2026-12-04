@@ -30,10 +30,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.NamedThreadFactory} 的测试。
+ * 可从 {@code testNewThread} 查看测试输入和断言。
+ */
 class NamedThreadFactoryTest {
 
     private static final int INITIAL_THREAD_NUM = 1;
 
+    /**
+     * 验证{@code Thread.currentThread().getThreadGroup()} 与 {@code t.getThreadGroup()} 引用同一对象。
+     */
     @Test
     void testNewThread() {
         NamedThreadFactory factory = new NamedThreadFactory();
@@ -44,6 +51,9 @@ class NamedThreadFactoryTest {
         assertSame(t.getThreadGroup(), Thread.currentThread().getThreadGroup());
     }
 
+    /**
+     * 验证 {@code t.isDaemon()} 为真。
+     */
     @Test
     void testPrefixAndDaemon() {
         NamedThreadFactory factory = new NamedThreadFactory("prefix", true);
@@ -52,6 +62,9 @@ class NamedThreadFactoryTest {
         assertTrue(t.isDaemon());
     }
 
+    /**
+     * 核对 {@code threadNum.get()} 的结果，预期为 {@code INITIAL_THREAD_NUM}。
+     */
     @Test
     public void testGetThreadNum() {
         NamedThreadFactory threadFactory = new NamedThreadFactory();

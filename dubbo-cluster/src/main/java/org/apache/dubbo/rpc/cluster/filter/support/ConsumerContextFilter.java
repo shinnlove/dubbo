@@ -43,6 +43,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.REMOTE_APPLICATI
 import static org.apache.dubbo.common.constants.CommonConstants.TIME_COUNTDOWN_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code consumercontext} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责过滤器链组装。
+ *
  * ConsumerContextFilter set current RpcContext with invoker,invocation, local host, remote host and port
  * for consumer invoker.It does it to make the requires info available to execution thread's RpcContext.
  *
@@ -54,12 +57,24 @@ public class ConsumerContextFilter implements ClusterFilter, ClusterFilter.Liste
 
     private Set<PenetrateAttachmentSelector> supportedSelectors;
 
+    /**
+     * 使用应用作用域模型 创建 {@code ConsumerContextFilter}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public ConsumerContextFilter(ApplicationModel applicationModel) {
         ExtensionLoader<PenetrateAttachmentSelector> selectorExtensionLoader =
                 applicationModel.getExtensionLoader(PenetrateAttachmentSelector.class);
         supportedSelectors = selectorExtensionLoader.getSupportedExtensionInstances();
     }
 
+    /**
+     * 相关处理委托给 {@code context.setAttachment}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         RpcContext.getServiceContext().setInvoker(invoker).setInvocation(invocation);
@@ -119,6 +134,13 @@ public class ConsumerContextFilter implements ClusterFilter, ClusterFilter.Liste
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。其中移除上下文的步骤交给 {@link #removeContext}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         // pass attachments to result
@@ -127,11 +149,22 @@ public class ConsumerContextFilter implements ClusterFilter, ClusterFilter.Liste
         removeContext(invocation);
     }
 
+    /**
+     * 处理错误。具体调用 {@code removeContext(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         removeContext(invocation);
     }
 
+    /**
+     * 移除上下文。相关处理委托给 {@code RpcContext.removeClientAttachment}。
+     *
+     * @param invocation 本次调用描述
+     */
     private void removeContext(Invocation invocation) {
         RpcContext.removeClientAttachment();
         if (invocation instanceof RpcInvocation) {

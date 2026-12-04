@@ -30,18 +30,39 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST 方法参数解析中的转换器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentConverter} 的约定。
+ */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public final class CompositeArgumentConverter implements ArgumentConverter {
 
+    /** 记录 CompositeArgumentConverter 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(CompositeArgumentConverter.class);
 
+    /** 由 {@code convert} 查询的列表实参转换器。 */
     private final List<ArgumentConverter> converters;
+
+    /** 缓存的索引，映射类型为 {@code Map<Pair<Class, Class>, List<ArgumentConverter>>}。 */
     private final Map<Pair<Class, Class>, List<ArgumentConverter>> cache = CollectionUtils.newConcurrentHashMap();
 
+    /**
+     * 使用框架作用域模型 创建 {@code CompositeArgumentConverter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CompositeArgumentConverter(FrameworkModel frameworkModel) {
         converters = frameworkModel.getActivateExtensions(ArgumentConverter.class);
     }
 
+    /**
+     * 值为空时返回 {@code TypeUtils.nullDefault(type)}。
+     * 内部调用 {@link #getSuitableConverters}。
+     *
+     * @param value 值
+     * @param parameter 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentConverter#convert
+     */
     @Override
     public Object convert(Object value, ParameterMeta parameter) {
         Class<?> type = parameter.getType();
@@ -68,6 +89,12 @@ public final class CompositeArgumentConverter implements ArgumentConverter {
         return parameter.getToolKit().convert(value, parameter);
     }
 
+    /**
+     * 值为空时返回 {@code null}。内部调用 {@link #getSuitableConverters}。
+     *
+     * @param value 值
+     * @param type 类型
+     */
     public Object convert(Object value, Class<?> type) {
         if (value == null) {
             return null;
@@ -90,6 +117,12 @@ public final class CompositeArgumentConverter implements ArgumentConverter {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code cache.computeIfAbsent}。
+     *
+     * @param sourceType 源类型
+     * @param targetType 目标类型
+     */
     private List<ArgumentConverter> getSuitableConverters(Class sourceType, Class targetType) {
         return cache.computeIfAbsent(Pair.of(sourceType, targetType), k -> {
             List<ArgumentConverter> result = new ArrayList<>();

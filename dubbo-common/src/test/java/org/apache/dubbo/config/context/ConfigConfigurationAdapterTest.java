@@ -22,10 +22,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.config.context.ConfigConfigurationAdapter} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ConfigConfigurationAdapter}
  */
 class ConfigConfigurationAdapterTest {
 
+    /**
+     * 核对 {@code "2181"} 的结果，预期为 {@code configConfigurationAdapter.getInternalProperty(prefix + "." + "port")}。
+     */
     @Test
     void test() {
         RegistryConfig registryConfig = new RegistryConfig();

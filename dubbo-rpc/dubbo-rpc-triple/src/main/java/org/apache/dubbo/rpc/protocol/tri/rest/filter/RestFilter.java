@@ -22,23 +22,66 @@ import org.apache.dubbo.rpc.Result;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Triple 协议调用的接口。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension} 的约定。
+ */
 public interface RestFilter extends RestExtension {
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code chain.doFilter(request, response)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @param chain 链
+     */
     default void doFilter(HttpRequest request, HttpResponse response, FilterChain chain) throws Exception {
         chain.doFilter(request, response);
     }
 
+    /**
+     * Triple 协议调用的接口。调用方可通过 {@code onResponse} 使用这一契约。
+     */
     interface Listener {
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param result 结果
+         * @param request 请求
+         * @param response 响应
+         */
         default void onResponse(Result result, HttpRequest request, HttpResponse response) throws Exception {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param request 请求
+         * @param response 响应
+         */
         default void onError(Throwable t, HttpRequest request, HttpResponse response) throws Exception {}
     }
 
+    /**
+     * Triple 协议调用的接口。调用方可通过 {@code doFilter} 使用这一契约。
+     */
     interface FilterChain {
 
+        /**
+         * 实现 {@code doFilter} 时以请求、响应为输入。
+         *
+         * @param request 请求
+         * @param response 响应
+         */
         void doFilter(HttpRequest request, HttpResponse response) throws Exception;
 
+        /**
+         * 筛选异步。
+         *
+         * @param request 请求
+         * @param response 响应
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<Boolean> doFilterAsync(HttpRequest request, HttpResponse response);
     }
 }

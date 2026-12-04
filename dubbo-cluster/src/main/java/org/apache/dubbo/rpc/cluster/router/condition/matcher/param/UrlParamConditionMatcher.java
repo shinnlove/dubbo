@@ -24,15 +24,32 @@ import org.apache.dubbo.rpc.model.ModuleModel;
 import java.util.Map;
 
 /**
+ * 消费者的候选地址路由中的 {@code UrlParamConditionMatcher}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.AbstractConditionMatcher} 的约定。
+ *
  * This instance will be loaded separately to ensure it always gets executed as the last matcher.
  * So we don't put Active annotation here.
  */
 public class UrlParamConditionMatcher extends AbstractConditionMatcher {
 
+    /**
+     * 将 {@code key, model} 传给父类构造器。
+     *
+     * @param key 键
+     * @param model 模型
+     */
     public UrlParamConditionMatcher(String key, ModuleModel model) {
         super(key, model);
     }
 
+    /**
+     * 读取值。结果取自 {@code getSampleValueFromUrl(key, sample, url, invocation)}。
+     *
+     * @param sample 采样样本
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.AbstractConditionMatcher#getValue
+     */
     @Override
     protected String getValue(Map<String, String> sample, URL url, Invocation invocation) {
         return getSampleValueFromUrl(key, sample, url, invocation);

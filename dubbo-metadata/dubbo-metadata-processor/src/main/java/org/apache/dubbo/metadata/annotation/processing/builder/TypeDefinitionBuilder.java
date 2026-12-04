@@ -27,6 +27,8 @@ import javax.lang.model.type.TypeMirror;
 import java.util.Map;
 
 /**
+ * 服务元数据的接口。实现者通过 {@code build} 参与处理。
+ *
  * A class builds the instance of {@link TypeDefinition}
  *
  * @since 2.7.6
@@ -34,11 +36,14 @@ import java.util.Map;
 public interface TypeDefinitionBuilder<T extends TypeMirror> extends Prioritized {
 
     /**
+     * 相关处理委托给 {@code element.asType}。
+     *
      * Build the instance of {@link TypeDefinition} from the specified {@link Element element}
      *
      * @param processingEnv {@link ProcessingEnvironment}
      * @param element       {@link Element source element}
      * @return non-null
+     * @param typeCache 类型缓存
      */
     static TypeDefinition build(
             ProcessingEnvironment processingEnv, Element element, Map<String, TypeDefinition> typeCache) {
@@ -49,11 +54,14 @@ public interface TypeDefinitionBuilder<T extends TypeMirror> extends Prioritized
     }
 
     /**
+     * 通过 {@code typeCache} 记录键值映射。
+     *
      * Build the instance of {@link TypeDefinition} from the specified {@link TypeMirror type}
      *
      * @param processingEnv {@link ProcessingEnvironment}
      * @param type          {@link TypeMirror type}
      * @return non-null
+     * @param typeCache 类型缓存
      */
     static TypeDefinition build(
             ProcessingEnvironment processingEnv, TypeMirror type, Map<String, TypeDefinition> typeCache) {

@@ -25,10 +25,21 @@ import java.nio.ByteBuffer;
 
 import static java.lang.Math.min;
 
+/**
+ * 经典 Dubbo 协议调用中的 {@code DubboDetector}。
+ * 承接 {@link org.apache.dubbo.remoting.api.ProtocolDetector} 的约定。
+ */
 public class DubboDetector implements ProtocolDetector {
+    /** 在 {@link #detect} 中通过 {@code readableBytes} 访问的 {@code ChannelBuffer}。 */
     private final ChannelBuffer Preface =
             new ByteBufferBackedChannelBuffer(ByteBuffer.wrap(new byte[] {(byte) 0xda, (byte) 0xbb}));
 
+    /**
+     * {@code bytesRead == 0 || !ChannelBuffers.prefixEquals(in, Preface, bytesRead)} 成立时返回 {@code Result.unrecognized()}。
+     * 相关处理委托给 {@code Preface.readableBytes}。
+     *
+     * @see org.apache.dubbo.remoting.api.ProtocolDetector#detect
+     */
     @Override
     public Result detect(ChannelBuffer in) {
         int prefaceLen = Preface.readableBytes();

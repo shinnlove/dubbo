@@ -17,6 +17,8 @@
 package org.apache.dubbo.common.logger;
 
 /**
+ * 框架日志使用的枚举。可选值包括 {@code ALL}、{@code TRACE}、{@code DEBUG}、{@code INFO}。
+ *
  * Level
  */
 public enum Level {

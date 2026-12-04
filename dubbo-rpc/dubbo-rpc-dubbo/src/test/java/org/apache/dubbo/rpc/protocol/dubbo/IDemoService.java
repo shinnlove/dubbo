@@ -16,6 +16,12 @@
  */
 package org.apache.dubbo.rpc.protocol.dubbo;
 
+/**
+ * 供经典 Dubbo 协议调用测试使用的 {@code IDemoService}。可从 {@code get} 访问这个对象。
+ */
 public interface IDemoService {
+    /**
+     * 测试服务的 {@code get} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String get();
 }

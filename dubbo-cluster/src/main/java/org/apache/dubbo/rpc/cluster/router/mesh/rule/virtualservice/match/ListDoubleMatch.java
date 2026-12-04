@@ -18,17 +18,33 @@ package org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match;
 
 import java.util.List;
 
+/**
+ * 保存服务网格路由规则所需的{@code oneof}。
+ */
 public class ListDoubleMatch {
+    /** 由 {@link #setOneof} 更新，{@link #getOneof} 读取。 */
     private List<DoubleMatch> oneof;
 
+    /**
+     * 返回字段 {@code oneof}。
+     */
     public List<DoubleMatch> getOneof() {
         return oneof;
     }
 
+    /**
+     * 将 {@code oneof} 保存到字段 {@code oneof}。
+     */
     public void setOneof(List<DoubleMatch> oneof) {
         this.oneof = oneof;
     }
 
+    /**
+     * 判断匹配条件是否成立。相关处理委托给 {@code doubleMatch.isMatch}。
+     *
+     * @param input 输入
+     * @return 条件是否成立
+     */
     public boolean isMatch(Double input) {
 
         for (DoubleMatch doubleMatch : oneof) {

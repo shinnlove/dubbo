@@ -25,6 +25,9 @@ import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code rpc-exception} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * RpcExceptionFilter
  * <p>
  * Functions:
@@ -35,11 +38,25 @@ import org.apache.dubbo.rpc.RpcException;
 @Activate(group = CommonConstants.CONSUMER)
 public class RpcExceptionFilter implements Filter, Filter.Listener {
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。相关处理委托给 {@code appResponse.hasException}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         if (appResponse.hasException()) {
@@ -51,6 +68,12 @@ public class RpcExceptionFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable e, Invoker<?> invoker, Invocation invocation) {}
 }

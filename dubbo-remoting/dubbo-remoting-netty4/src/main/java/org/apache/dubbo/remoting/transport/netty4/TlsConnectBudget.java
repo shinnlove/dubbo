@@ -25,10 +25,19 @@ import io.netty.util.concurrent.Future;
 
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
 
-/** Enforces the remaining connection budget after the TCP connection completes. */
+/**
+ * Netty 4 传输中的 {@code TlsConnectBudget}。可从 {@code await} 查看具体处理。
+ *
+ * Enforces the remaining connection budget after the TCP connection completes.
+ */
 final class TlsConnectBudget {
     private TlsConnectBudget() {}
 
+    /**
+     * {@code handshake}为空时直接结束处理。内部调用 {@link #remaining}。
+     *
+     * @param channel 通道
+     */
     static void await(Channel channel, long deadline) throws SSLException {
         Future<Channel> handshake = SslClientTlsHandler.handshakeFuture(channel);
         if (handshake == null) {
@@ -42,11 +51,20 @@ final class TlsConnectBudget {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code SslClientTlsHandler.handshakeFuture}。
+     *
+     * @param channel 通道
+     * @return 条件是否成立
+     */
     static boolean isReady(Channel channel) {
         Future<Channel> handshake = SslClientTlsHandler.handshakeFuture(channel);
         return handshake == null || handshake.isSuccess();
     }
 
+    /**
+     * 结果取自 {@code Math.max(0L, deadline - System.nanoTime())}。
+     */
     static long remaining(long deadline) {
         return Math.max(0L, deadline - System.nanoTime());
     }

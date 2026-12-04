@@ -20,8 +20,17 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.ScopeModelAware;
 
+/**
+ * Dubbo 公共组件的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.APPLICATION)
 public interface FrameworkStatusReporter extends ScopeModelAware {
 
+    /**
+     * 实现 {@code report} 时以类型、对象为输入。
+     *
+     * @param type 类型
+     * @param obj 对象
+     */
     void report(String type, Object obj);
 }

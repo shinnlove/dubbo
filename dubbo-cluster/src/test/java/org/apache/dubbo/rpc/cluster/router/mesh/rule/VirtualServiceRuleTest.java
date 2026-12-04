@@ -29,8 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.VirtualServiceRule} 的测试。
+ * 可从 {@code parserTest} 查看测试输入和断言。
+ */
 class VirtualServiceRuleTest {
 
+    /**
+     * 核对 {@code thirdDubboRouteDetail.getRoute().get(0).getDestination().getSubset()} 的结果，预期为 {@code "testing"}。
+     */
     @Test
     void parserTest() {
         Yaml yaml = new Yaml();

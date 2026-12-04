@@ -25,8 +25,19 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Objects;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code basic} 登记到 {@link org.apache.dubbo.auth.spi.Authenticator}。
+ * 所在模块负责org.apache.dubbo.auth。
+ */
 public class BasicAuthenticator implements Authenticator {
 
+    /**
+     * 相关处理委托给 {@code invocation.setAttachment}。
+     *
+     * @param invocation 本次调用描述
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.auth.spi.Authenticator#sign
+     */
     @Override
     public void sign(Invocation invocation, URL url) {
         String username = url.getParameter(Constants.USERNAME_KEY);
@@ -38,6 +49,13 @@ public class BasicAuthenticator implements Authenticator {
         invocation.setAttachment(Constants.AUTHORIZATION_HEADER_LOWER, authHeaderValue);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param invocation 本次调用描述
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.auth.spi.Authenticator#authenticate
+     */
     @Override
     public void authenticate(Invocation invocation, URL url) throws RpcAuthenticationException {
         String username = url.getParameter(Constants.USERNAME_KEY);

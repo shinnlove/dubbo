@@ -18,10 +18,19 @@ package org.apache.dubbo.remoting.buffer;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * {@code DirectChannelBuffer} 的测试。
+ */
 class DirectChannelBufferTest extends AbstractChannelBufferTest {
 
+    /** 由 {@link #newBuffer} 更新，{@link #newBuffer} 读取。 */
     private ChannelBuffer buffer;
 
+    /**
+     * 新建缓冲区。相关处理委托给 {@code buffer.writerIndex}。
+     *
+     * @param capacity 容量
+     */
     @Override
     protected ChannelBuffer newBuffer(int capacity) {
         buffer = ChannelBuffers.directBuffer(capacity);

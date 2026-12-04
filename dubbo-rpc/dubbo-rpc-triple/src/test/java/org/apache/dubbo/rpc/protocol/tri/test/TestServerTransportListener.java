@@ -24,12 +24,27 @@ import org.apache.dubbo.rpc.protocol.tri.h12.http2.GenericHttp2ServerTransportLi
 
 import java.util.concurrent.Executor;
 
+/**
+ * 测试使用的 {@code TestServerTransportListener}，以 {@link org.apache.dubbo.rpc.protocol.tri.h12.http2.GenericHttp2ServerTransportListener} 作为协作契约。
+ */
 public class TestServerTransportListener extends GenericHttp2ServerTransportListener {
 
+    /**
+     * 将 {@code h2StreamChannel, url, frameworkModel} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     */
     public TestServerTransportListener(H2StreamChannel h2StreamChannel, URL url, FrameworkModel frameworkModel) {
         super(h2StreamChannel, url, frameworkModel);
     }
 
+    /**
+     * 初始化执行器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param metadata 元数据
+     */
     @Override
     protected Executor initializeExecutor(URL url, Http2Header metadata) {
         return Runnable::run;

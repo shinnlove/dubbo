@@ -30,6 +30,8 @@ import org.junit.platform.launcher.TestPlan;
 import static org.apache.dubbo.common.constants.CommonConstants.ThirdPartyProperty.ZOOKEEPER_CONFIG_ENABLE_EMBEDDED;
 
 /**
+ * 测试基础设施中的监听器。承接 {@code TestExecutionListener} 的约定。
+ *
  * The abstract implementation provides the basic methods. <p></p>
  * {@link #needRegistryCenter(TestPlan)}: checks if current {@link TestPlan} need registry center.
  */
@@ -63,7 +65,11 @@ public abstract class AbstractRegistryCenterTestExecutionListener implements Tes
     }
 
     /**
+     * 相关处理委托给 {@code testPlan.getRoots}。
+     *
      * Checks if current {@link TestPlan} need registry center.
+     *
+     * @return 条件是否成立
      */
     public boolean needRegistryCenter(TestPlan testPlan) {
         return testPlan.getRoots().stream()
@@ -75,14 +81,23 @@ public abstract class AbstractRegistryCenterTestExecutionListener implements Tes
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code supportEmbeddedZookeeper(testIdentifier)}。
+     *
      * Checks if current {@link TestIdentifier} need registry center.
+     *
+     * @return 条件是否成立
      */
     public boolean needRegistryCenter(TestIdentifier testIdentifier) {
         return supportEmbeddedZookeeper(testIdentifier);
     }
 
     /**
+     * {@code !enableEmbeddedZookeeper} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code testIdentifier.getSource}。
+     *
      * Checks if the current {@link TestIdentifier} need embedded zookeeper.
+     *
+     * @return 条件是否成立
      */
     private boolean supportEmbeddedZookeeper(TestIdentifier testIdentifier) {
         if (!enableEmbeddedZookeeper) {

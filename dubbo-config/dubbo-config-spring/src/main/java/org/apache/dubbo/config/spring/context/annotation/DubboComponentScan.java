@@ -29,6 +29,9 @@ import java.lang.annotation.Target;
 import org.springframework.context.annotation.Import;
 
 /**
+ * Spring 容器中的服务配置使用的注解。
+ * 可通过 {@code value、basePackages、basePackageClasses} 指定相应的元数据。
+ *
  * Dubbo Component Scan {@link Annotation},scans the classpath for annotated components that will be auto-registered as
  * Spring beans. Dubbo-provided {@link Service} and {@link Reference}.
  *
@@ -43,6 +46,8 @@ import org.springframework.context.annotation.Import;
 public @interface DubboComponentScan {
 
     /**
+     * 声明注解属性 {@code value}。缺省值为 {}。
+     *
      * Alias for the {@link #basePackages()} attribute. Allows for more concise annotation
      * declarations e.g.: {@code @DubboComponentScan("org.my.pkg")} instead of
      * {@code @DubboComponentScan(basePackages="org.my.pkg")}.
@@ -52,6 +57,8 @@ public @interface DubboComponentScan {
     String[] value() default {};
 
     /**
+     * 声明注解属性 {@code basePackages}。缺省值为 {}。
+     *
      * Base packages to scan for annotated @Service classes. {@link #value()} is an
      * alias for (and mutually exclusive with) this attribute.
      * <p>
@@ -63,6 +70,8 @@ public @interface DubboComponentScan {
     String[] basePackages() default {};
 
     /**
+     * 声明注解属性 {@code basePackageClasses}。缺省值为 {}。
+     *
      * Type-safe alternative to {@link #basePackages()} for specifying the packages to
      * scan for annotated @Service classes. The package of each class specified will be
      * scanned.

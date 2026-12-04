@@ -25,6 +25,8 @@ import java.lang.annotation.Target;
 import org.springframework.context.annotation.Import;
 
 /**
+ * Spring 容器中的服务配置使用的注解。可通过 {@code value} 指定相应的元数据。
+ *
  * The annotation composes the multiple {@link EnableConfigurationBeanBinding EnableConfigurationBeanBindings}
  *
  */
@@ -35,6 +37,8 @@ import org.springframework.context.annotation.Import;
 public @interface EnableConfigurationBeanBindings {
 
     /**
+     * 实现 {@code value} 时返回 {@code EnableConfigurationBeanBinding[]} 类型的结果。
+     *
      * @return the array of {@link EnableConfigurationBeanBinding EnableConfigurationBeanBindings}
      */
     EnableConfigurationBeanBinding[] value();

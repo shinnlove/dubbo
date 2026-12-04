@@ -29,6 +29,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 框架日志中的 {@code MessageFormatter}。可从 {@code format} 查看具体处理。
+ *
  * This is a copy of org.slf4j.helpers.MessageFormatter from slf4j-api.
  * Formats messages according to very simple substitution rules. Substitutions
  * can be made 1, 2 or more arguments.
@@ -99,6 +101,8 @@ final public class MessageFormatter {
     private static final char ESCAPE_CHAR = '\\';
 
     /**
+     * 内部调用 {@code arrayFormat}。
+     *
      * Performs single argument substitution for the 'messagePattern' passed as
      * parameter.
      * <p>
@@ -120,6 +124,8 @@ final public class MessageFormatter {
     }
 
     /**
+     * 内部调用 {@code arrayFormat}。
+     *
      * Performs a two argument substitution for the 'messagePattern' passed as
      * parameter.
      * <p>
@@ -143,6 +149,11 @@ final public class MessageFormatter {
     }
 
 
+    /**
+     * 相关处理委托给 {@code MessageFormatter.getThrowableCandidate}。
+     *
+     * @param messagePattern 消息模式
+     */
     final public static FormattingTuple arrayFormat(final String messagePattern, final Object[] argArray) {
         Throwable throwableCandidate = MessageFormatter.getThrowableCandidate(argArray);
         Object[] args = argArray;
@@ -152,6 +163,13 @@ final public class MessageFormatter {
         return arrayFormat(messagePattern, args, throwableCandidate);
     }
 
+    /**
+     * 消息模式为空时返回 {@code new FormattingTuple(null, argArray, throwable)}。
+     * 内部调用 {@link #isEscapedDelimeter}。
+     *
+     * @param messagePattern 消息模式
+     * @param throwable 异常对象
+     */
     final public static FormattingTuple arrayFormat(final String messagePattern, final Object[] argArray, Throwable throwable) {
 
         if (messagePattern == null) {
@@ -209,6 +227,13 @@ final public class MessageFormatter {
         return new FormattingTuple(sbuf.toString(), argArray, throwable);
     }
 
+    /**
+     * {@code delimeterStartIndex == 0} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code messagePattern.charAt}。
+     *
+     * @param messagePattern 消息模式
+     * @return 条件是否成立
+     */
     final static boolean isEscapedDelimeter(String messagePattern, int delimeterStartIndex) {
 
         if (delimeterStartIndex == 0) {
@@ -222,6 +247,12 @@ final public class MessageFormatter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code messagePattern.charAt}。
+     *
+     * @param messagePattern 消息模式
+     * @return 条件是否成立
+     */
     final static boolean isDoubleEscaped(String messagePattern, int delimeterStartIndex) {
         if (delimeterStartIndex >= 2 && messagePattern.charAt(delimeterStartIndex - 2) == ESCAPE_CHAR) {
             return true;
@@ -231,6 +262,9 @@ final public class MessageFormatter {
     }
 
     // special treatment of array values was suggested by 'lizongbo'
+    /**
+     * 内部调用 {@link #safeObjectAppend}。
+     */
     private static void deeplyAppendParameter(StringBuilder sbuf, Object o, Map<Object[], Object> seenMap) {
         if (o == null) {
             sbuf.append("null");
@@ -263,6 +297,9 @@ final public class MessageFormatter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void safeObjectAppend(StringBuilder sbuf, Object o) {
         try {
             String oAsString = o.toString();
@@ -281,6 +318,9 @@ final public class MessageFormatter {
 
     }
 
+    /**
+     * 内部调用 {@link #deeplyAppendParameter}。
+     */
     private static void objectArrayAppend(StringBuilder sbuf, Object[] a, Map<Object[], Object> seenMap) {
         sbuf.append('[');
         if (!seenMap.containsKey(a)) {
@@ -299,6 +339,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void booleanArrayAppend(StringBuilder sbuf, boolean[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -310,6 +353,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void byteArrayAppend(StringBuilder sbuf, byte[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -321,6 +367,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void charArrayAppend(StringBuilder sbuf, char[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -332,6 +381,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void shortArrayAppend(StringBuilder sbuf, short[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -343,6 +395,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void intArrayAppend(StringBuilder sbuf, int[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -354,6 +409,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void longArrayAppend(StringBuilder sbuf, long[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -365,6 +423,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void floatArrayAppend(StringBuilder sbuf, float[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -376,6 +437,9 @@ final public class MessageFormatter {
         sbuf.append(']');
     }
 
+    /**
+     * 相关处理委托给 {@code sbuf.append}。
+     */
     private static void doubleArrayAppend(StringBuilder sbuf, double[] a) {
         sbuf.append('[');
         final int len = a.length;
@@ -388,6 +452,8 @@ final public class MessageFormatter {
     }
 
     /**
+     * {@code argArray == null || argArray.length == 0} 成立时返回 {@code null}。
+     *
      * Helper method to determine if an {@link Object} array contains a {@link Throwable} as last element
      *
      * @param argArray The arguments off which we want to know if it contains a {@link Throwable} as last element
@@ -408,6 +474,8 @@ final public class MessageFormatter {
     }
 
     /**
+     * {@code argArray == null || argArray.length == 0} 成立时抛出 {@code IllegalStateException}。
+     *
      * Helper method to get all but the last element of an array
      *
      * @param argArray The arguments from which we want to remove the last element

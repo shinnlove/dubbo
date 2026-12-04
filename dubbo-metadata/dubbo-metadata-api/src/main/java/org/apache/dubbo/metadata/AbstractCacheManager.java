@@ -37,14 +37,25 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_SERVER_S
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_FAILED_LOAD_MAPPING_CACHE;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
+/**
+ * 服务元数据中的管理器。承接 {@link org.apache.dubbo.common.resource.Disposable} 的约定。
+ */
 public abstract class AbstractCacheManager<V> implements Disposable {
+    /** 记录 AbstractCacheManager 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 线程池。 */
     private ScheduledExecutorService executorService;
 
+    /** 保存 {@link #getCacheStore} 返回的值。 */
     protected FileCacheStore cacheStore;
+
+    /** 缓存。由 {@link #init} 更新，{@link #getCache} 读取。 */
     protected LRUCache<String, V> cache;
 
+    /**
+     * 将 {@code new LRUCache<>(entrySize)} 保存到字段 {@code cache}。
+     */
     protected void init(
             boolean enableFileCache,
             String filePath,
@@ -86,28 +97,64 @@ public abstract class AbstractCacheManager<V> implements Disposable {
         }
     }
 
+    /**
+     * 转换为值类型。
+     *
+     * @param value 值
+     */
     protected abstract V toValueType(String value);
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     protected abstract String getName();
 
+    /**
+     * 检查当前状态。判定条件为 {@code value != null}。
+     *
+     * @param key 键
+     * @param value 值
+     * @return 条件是否成立
+     */
     protected boolean validate(String key, V value) {
         return value != null;
     }
 
+    /**
+     * 结果取自 {@code cache.get(key)}。
+     *
+     * @param key 键
+     */
     public V get(String key) {
         return cache.get(key);
     }
 
+    /**
+     * 内部调用 {@link #validate}。
+     *
+     * @param key 键
+     */
     public void put(String key, V apps) {
         if (validate(key, apps)) {
             cache.put(key, apps);
         }
     }
 
+    /**
+     * 结果取自 {@code cache.remove(key)}。
+     *
+     * @param key 键
+     */
     public V remove(String key) {
         return cache.remove(key);
     }
 
+    /**
+     * {@code cache.isEmpty()} 成立时返回 {@code Collections.emptyMap()}。
+     * 通过 {@code copyMap} 记录键值映射。
+     */
     public Map<String, V> getAll() {
         if (cache.isEmpty()) {
             return Collections.emptyMap();
@@ -125,12 +172,18 @@ public abstract class AbstractCacheManager<V> implements Disposable {
         return Collections.unmodifiableMap(copyMap);
     }
 
+    /**
+     * 内部调用 {@link #put}。
+     */
     public void update(Map<String, V> newCache) {
         for (Map.Entry<String, V> entry : newCache.entrySet()) {
             put(entry.getKey(), entry.getValue());
         }
     }
 
+    /**
+     * 执行期间释放 {@code cacheStore}。
+     */
     public void destroy() {
         if (executorService != null) {
             executorService.shutdownNow();
@@ -152,14 +205,35 @@ public abstract class AbstractCacheManager<V> implements Disposable {
         }
     }
 
+    /**
+     * 服务元数据中的任务。内部持有 {@code cacheStore}。
+     */
     public static class CacheRefreshTask<V> implements Runnable {
+        /** 记录 CacheRefreshTask 的运行日志。 */
         private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
+
+        /** 字符串常量，取值为 {@code "Dubbo cache"}。 */
         private static final String DEFAULT_COMMENT = "Dubbo cache";
+
+        /** 在 {@link #run} 中通过 {@code refreshCache} 访问的 {@code FileCacheStore}。 */
         private final FileCacheStore cacheStore;
+
+        /** 缓存。 */
         private final LRUCache<String, V> cache;
+
+        /** 缓存管理器。 */
         private final AbstractCacheManager<V> cacheManager;
+
+        /** 最大值文件大小。 */
         private final long maxFileSize;
 
+        /**
+         * 构造时保存{@code cacheStore}、缓存、缓存管理器。
+         *
+         * @param cache 缓存
+         * @param cacheManager 缓存管理器
+         * @param maxFileSize 最大值文件大小
+         */
         public CacheRefreshTask(
                 FileCacheStore cacheStore,
                 LRUCache<String, V> cache,
@@ -171,6 +245,9 @@ public abstract class AbstractCacheManager<V> implements Disposable {
             this.maxFileSize = maxFileSize;
         }
 
+        /**
+         * 通过 {@code properties} 记录键值映射。
+         */
         @Override
         public void run() {
             Map<String, String> properties = new HashMap<>();
@@ -192,10 +269,18 @@ public abstract class AbstractCacheManager<V> implements Disposable {
     }
 
     // for test unit
+    /**
+     * 返回字段 {@code cacheStore}。
+     */
     public FileCacheStore getCacheStore() {
         return cacheStore;
     }
 
+    /**
+     * 读取缓存。
+     *
+     * @return 缓存
+     */
     public LRUCache<String, V> getCache() {
         return cache;
     }

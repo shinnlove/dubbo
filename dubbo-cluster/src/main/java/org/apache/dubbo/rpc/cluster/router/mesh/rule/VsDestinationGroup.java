@@ -22,35 +22,75 @@ import org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.VirtualServi
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * 保存服务网格路由规则所需的应用名称、{@code virtualServiceRuleList}、目的地规则列表。
+ */
 public class VsDestinationGroup {
+    /** 应用名称。由 {@link #setAppName} 更新，{@link #getAppName} 读取。 */
     private String appName;
+
+    /** 由 {@link #setVirtualServiceRuleList} 更新，{@link #getVirtualServiceRuleList} 读取。 */
     private List<VirtualServiceRule> virtualServiceRuleList = new LinkedList<>();
+
+    /** 目的地规则列表。由 {@link #setDestinationRuleList} 更新，{@link #getDestinationRuleList} 读取。 */
     private List<DestinationRule> destinationRuleList = new LinkedList<>();
 
+    /**
+     * 读取应用名称。
+     *
+     * @return 应用名称
+     */
     public String getAppName() {
         return appName;
     }
 
+    /**
+     * 设置应用名称。
+     *
+     * @param appName 应用名称
+     */
     public void setAppName(String appName) {
         this.appName = appName;
     }
 
+    /**
+     * 返回字段 {@code virtualServiceRuleList}。
+     */
     public List<VirtualServiceRule> getVirtualServiceRuleList() {
         return virtualServiceRuleList;
     }
 
+    /**
+     * 将 {@code virtualServiceRuleList} 保存到字段 {@code virtualServiceRuleList}。
+     */
     public void setVirtualServiceRuleList(List<VirtualServiceRule> virtualServiceRuleList) {
         this.virtualServiceRuleList = virtualServiceRuleList;
     }
 
+    /**
+     * 读取目的地规则列表。
+     *
+     * @return 目的地规则列表
+     */
     public List<DestinationRule> getDestinationRuleList() {
         return destinationRuleList;
     }
 
+    /**
+     * 设置目的地规则列表。
+     *
+     * @param destinationRuleList 目的地规则列表
+     */
     public void setDestinationRuleList(List<DestinationRule> destinationRuleList) {
         this.destinationRuleList = destinationRuleList;
     }
 
+    /**
+     * 判断有效条件是否成立。
+     * 判定条件为 {@code virtualServiceRuleList.size() > 0 && destinationRuleList.size() > 0}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isValid() {
         return virtualServiceRuleList.size() > 0 && destinationRuleList.size() > 0;
     }

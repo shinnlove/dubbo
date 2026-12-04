@@ -20,12 +20,24 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * Dubbo 配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Dynamically add some parameters / check config
  */
 @SPI(scope = ExtensionScope.MODULE)
 public interface ConfigInitializer {
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param referenceConfig 消费者引用配置
+     */
     default void initReferConfig(ReferenceConfig referenceConfig) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param serviceConfig 服务发布配置
+     */
     default void initServiceConfig(ServiceConfig serviceConfig) {}
 }

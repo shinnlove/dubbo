@@ -24,6 +24,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 方法参数校验中的 {@code AbstractValidation}。
+ * 承接 {@link org.apache.dubbo.validation.Validation} 的约定。
+ * 主要处理入口为 {@code createValidator}。
+ *
  * AbstractValidation is abstract class for Validation interface. It helps low level Validation implementation classes
  * by performing common task e.g. key formation, storing instance of validation class to avoid creation of unnecessary
  * copy of validation instance and faster execution.
@@ -33,8 +37,15 @@ import java.util.concurrent.ConcurrentMap;
  */
 public abstract class AbstractValidation implements Validation {
 
+    /** {@code validators}的索引，映射类型为 {@code ConcurrentMap<String, Validator>}。 */
     private final ConcurrentMap<String, Validator> validators = new ConcurrentHashMap<>();
 
+    /**
+     * 读取校验器。其中创建校验器的步骤交给 {@link #createValidator}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.validation.Validation#getValidator
+     */
     @Override
     public Validator getValidator(URL url) {
         String key = url.toFullString();
@@ -46,5 +57,10 @@ public abstract class AbstractValidation implements Validation {
         return validator;
     }
 
+    /**
+     * 创建校验器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract Validator createValidator(URL url);
 }

@@ -20,11 +20,31 @@ import org.apache.dubbo.common.stream.StreamObserver;
 
 import java.util.concurrent.CompletableFuture;
 
-/** Business API used by the native application; metadata is exported by Dubbo itself. */
+/**
+ * xDS 配置与流量管理的接口。调用方可通过 {@code echo} 使用这一契约。
+ *
+ * Business API used by the native application; metadata is exported by Dubbo itself.
+ */
 public interface NativeEcho {
+    /**
+     * 实现 {@code echo} 时以消息为输入，返回 {@code String} 类型的结果。
+     *
+     * @param message 消息
+     */
     String echo(String message);
 
+    /**
+     * 实现 {@code asyncEcho} 时以消息为输入，返回 {@code CompletableFuture<String>} 类型的结果。
+     *
+     * @param message 消息
+     * @return 表示后续完成结果的 Future
+     */
     CompletableFuture<String> asyncEcho(String message);
 
+    /**
+     * 实现 {@code watch} 时以消息、{@code observer}为输入。
+     *
+     * @param message 消息
+     */
     void watch(String message, StreamObserver<String> observer);
 }

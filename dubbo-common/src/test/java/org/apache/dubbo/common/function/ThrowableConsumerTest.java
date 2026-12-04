@@ -22,12 +22,18 @@ import static org.apache.dubbo.common.function.ThrowableConsumer.execute;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
+ * {@link org.apache.dubbo.common.function.ThrowableConsumer} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ *
  * {@link ThrowableConsumer} Test
  *
  * @since 2.7.5
  */
 class ThrowableConsumerTest {
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testExecute() {
         assertThrows(

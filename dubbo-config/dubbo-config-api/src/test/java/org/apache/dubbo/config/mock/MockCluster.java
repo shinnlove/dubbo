@@ -21,7 +21,16 @@ import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.cluster.Cluster;
 import org.apache.dubbo.rpc.cluster.Directory;
 
+/**
+ * 测试使用的 {@code MockCluster}，以 {@link org.apache.dubbo.rpc.cluster.Cluster} 作为协作契约。
+ */
 public class MockCluster implements Cluster {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param directory 调用目录
+     * @return 供上层发起调用的 Invoker
+     */
     @Override
     public <T> Invoker<T> join(Directory<T> directory, boolean buildFilterChain) throws RpcException {
         return null;

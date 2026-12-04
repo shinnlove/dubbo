@@ -18,20 +18,34 @@ package org.apache.dubbo.common.utils;
 
 import java.util.function.Supplier;
 
+/**
+ * 框架公共工具中的 {@code CacheableSupplier}。承接 {@code Supplier} 的约定。
+ */
 public class CacheableSupplier<T> implements Supplier<T> {
 
+    /** 对象。保存 {@link #get} 返回的值。 */
     private volatile T object;
 
+    /** 由 {@link #get} 查询的{@code Supplier<T>}。 */
     private final Supplier<T> supplier;
 
+    /**
+     * 构造时保存{@code supplier}。
+     */
     public CacheableSupplier(Supplier<T> supplier) {
         this.supplier = supplier;
     }
 
+    /**
+     * 新建并返回 {@code CacheableSupplier}。
+     */
     public static <T> CacheableSupplier<T> newSupplier(Supplier<T> supplier) {
         return new CacheableSupplier<>(supplier);
     }
 
+    /**
+     * 返回路径中使用 {@code object} 作为结果。
+     */
     @Override
     public T get() {
         if (this.object == null) {

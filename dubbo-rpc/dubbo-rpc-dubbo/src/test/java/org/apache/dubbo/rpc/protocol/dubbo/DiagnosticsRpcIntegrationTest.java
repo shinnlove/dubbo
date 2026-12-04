@@ -39,12 +39,34 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code DiagnosticsRpcIntegration} 的测试。
+ * 可从 {@code realSocketTimeoutCorrelatesProviderBusinessAndLateResponseWithoutRetainingArguments} 查看测试输入和断言。
+ */
 public class DiagnosticsRpcIntegrationTest {
+    /**
+     * 供经典 Dubbo 协议调用测试使用的 {@code EchoService}。可从 {@code echo} 访问这个对象。
+     */
     public interface EchoService {
+        /**
+         * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         * @param delayMillis 延迟毫秒
+         */
         String echo(String value, long delayMillis) throws InterruptedException;
     }
 
+    /**
+     * 测试使用的 {@code EchoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.DiagnosticsRpcIntegrationTest.EchoService} 作为协作契约。
+     */
     public static class EchoServiceImpl implements EchoService {
+        /**
+         * 相关处理委托给 {@code Thread.sleep}。
+         *
+         * @param value 值
+         * @param delayMillis 延迟毫秒
+         */
         @Override
         public String echo(String value, long delayMillis) throws InterruptedException {
             Thread.sleep(delayMillis);
@@ -52,6 +74,9 @@ public class DiagnosticsRpcIntegrationTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code recorder.snapshot}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void realSocketTimeoutCorrelatesProviderBusinessAndLateResponseWithoutRetainingArguments() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -121,6 +146,9 @@ public class DiagnosticsRpcIntegrationTest {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code (List<Map<String, Object>>) snapshot.get("events")} 作为结果。
+     */
     private static List<Map<String, Object>> events(Map<String, Object> snapshot) {
         return (List<Map<String, Object>>) snapshot.get("events");
     }

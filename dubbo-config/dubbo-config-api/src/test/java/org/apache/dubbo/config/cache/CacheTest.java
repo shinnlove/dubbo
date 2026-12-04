@@ -43,18 +43,32 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@code Cache} 的测试。可从 {@code testCacheLru} 查看测试输入和断言。
+ */
 class CacheTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach
     public void tearDown() {
         //        ApplicationModel.defaultModel().getConfigManager().clear();
     }
 
+    /**
+     * 相关处理委托给 {@code service.setApplication}。
+     *
+     * @param type 类型
+     */
     private void testCache(String type) throws Exception {
         ApplicationConfig applicationConfig = new ApplicationConfig("cache-test");
         RegistryConfig registryConfig = new RegistryConfig("N/A");
@@ -124,6 +138,9 @@ class CacheTest {
         testCache("threadlocal");
     }
 
+    /**
+     * 验证 {@code cache instanceof ThreadLocalCache} 为真。
+     */
     @Test
     void testCacheProvider() {
         CacheFactory cacheFactory =

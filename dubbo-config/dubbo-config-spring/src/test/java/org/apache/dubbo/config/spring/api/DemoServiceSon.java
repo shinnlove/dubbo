@@ -17,6 +17,8 @@
 package org.apache.dubbo.config.spring.api;
 
 /**
+ * 测试使用的 {@code DemoServiceSon}，以 {@link org.apache.dubbo.config.spring.api.DemoService} 作为协作契约。
+ *
  * DemoService
  */
 public interface DemoServiceSon extends DemoService {

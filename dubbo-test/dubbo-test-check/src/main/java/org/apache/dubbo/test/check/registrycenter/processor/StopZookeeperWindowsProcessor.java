@@ -23,22 +23,36 @@ import org.apache.dubbo.test.check.registrycenter.Processor;
 import org.apache.dubbo.test.check.registrycenter.context.ZookeeperWindowsContext;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor} 的约定。
+ *
  * Create {@link Process} to stop zookeeper on Windows OS.
  */
 public class StopZookeeperWindowsProcessor extends ZookeeperWindowsProcessor {
 
+    /** 记录 StopZookeeperWindowsProcessor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(StopZookeeperWindowsProcessor.class);
 
     /**
+     * 在 {@link #doProcess} 中通过 {@code process} 访问的 {@code Processor}。
+     *
      * The {@link Processor} to find the pid of zookeeper instance.
      */
     private final Processor findPidProcessor = new FindPidWindowsProcessor();
 
     /**
+     * 在 {@link #doProcess} 中通过 {@code process} 访问的 {@code Processor}。
+     *
      * The {@link Processor} to kill the pid of zookeeper instance.
      */
     private final Processor killPidProcessor = new KillProcessWindowsProcessor();
 
+    /**
+     * 执行期间释放 {@code context}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor#doProcess
+     */
     @Override
     protected void doProcess(ZookeeperWindowsContext context) throws DubboTestException {
         logger.info("All of zookeeper instances are stopping...");

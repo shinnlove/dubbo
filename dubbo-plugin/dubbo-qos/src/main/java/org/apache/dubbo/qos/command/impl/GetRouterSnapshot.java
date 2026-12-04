@@ -31,17 +31,34 @@ import org.apache.dubbo.rpc.model.ServiceMetadata;
 
 import java.util.Map;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code getRouterSnapshot} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "getRouterSnapshot",
         summary = "Get State Router Snapshot.",
         example = "getRouterSnapshot xx.xx.xxx.service")
 public class GetRouterSnapshot implements BaseCommand {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GetRouterSnapshot(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code frameworkModel.getServiceRepository}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (args.length != 1) {

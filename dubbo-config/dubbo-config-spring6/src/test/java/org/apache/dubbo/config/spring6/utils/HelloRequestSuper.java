@@ -18,19 +18,32 @@ package org.apache.dubbo.config.spring6.utils;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code HelloRequestSuper}，以 {@code Serializable} 作为协作契约。
+ */
 public class HelloRequestSuper implements Serializable {
+    /** 由 {@link #setSu} 更新，{@link #getSu} 读取。 */
     private String su;
 
     public HelloRequestSuper() {}
 
+    /**
+     * 构造时保存{@code su}。
+     */
     public HelloRequestSuper(String su) {
         this.su = su;
     }
 
+    /**
+     * 返回字段 {@code su}。
+     */
     public String getSu() {
         return su;
     }
 
+    /**
+     * 将 {@code su} 保存到字段 {@code su}。
+     */
     public void setSu(String su) {
         this.su = su;
     }

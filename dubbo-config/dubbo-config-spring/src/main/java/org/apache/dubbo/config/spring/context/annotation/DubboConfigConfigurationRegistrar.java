@@ -25,6 +25,9 @@ import org.springframework.core.Ordered;
 import org.springframework.core.type.AnnotationMetadata;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboConfigConfigurationRegistrar}。
+ * 承接 {@code ImportBeanDefinitionRegistrar} 的约定。
+ *
  * Dubbo {@link AbstractConfig Config} {@link ImportBeanDefinitionRegistrar register}, which order can be configured
  *
  * @see EnableDubboConfig
@@ -34,6 +37,12 @@ import org.springframework.core.type.AnnotationMetadata;
  */
 public class DubboConfigConfigurationRegistrar implements ImportBeanDefinitionRegistrar {
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboSpringInitializer.initialize(registry)}。
+     *
+     * @param importingClassMetadata 导入配置类的注解元数据
+     * @param registry Spring Bean 定义注册表
+     */
     @Override
     public void registerBeanDefinitions(AnnotationMetadata importingClassMetadata, BeanDefinitionRegistry registry) {
         // initialize dubbo beans

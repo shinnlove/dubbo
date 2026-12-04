@@ -19,10 +19,21 @@ package org.apache.dubbo.remoting.http12;
 import java.io.IOException;
 import java.io.InputStream;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code getBody} 使用这一契约。
+ */
 public interface HttpInputMessage extends AutoCloseable {
 
+    /**
+     * 读取消息体。
+     *
+     * @return 消息体
+     */
     InputStream getBody();
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code getBody().close()}。
+     */
     @Override
     default void close() throws IOException {
         getBody().close();

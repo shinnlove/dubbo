@@ -21,18 +21,33 @@ import org.apache.dubbo.common.logger.support.FailsafeErrorTypeAwareLogger;
 import org.apache.dubbo.metrics.model.key.MetricsKey;
 
 /**
+ * 运行指标采集中的 {@code ErrorCodeMetricsListenRegister}。
+ * 承接 {@link org.apache.dubbo.common.logger.LogListener} 的约定。
+ *
  * Listen the log of all {@link FailsafeErrorTypeAwareLogger} instances, and add error code count to {@link ErrorCodeSampler}.
  */
 public class ErrorCodeMetricsListenRegister implements LogListener {
 
+    /** 在 构造函数 中通过 {@code addMetricName} 访问的 {@code ErrorCodeSampler}。 */
     private final ErrorCodeSampler errorCodeSampler;
 
+    /**
+     * 构造时保存{@code errorCodeSampler}。
+     */
     public ErrorCodeMetricsListenRegister(ErrorCodeSampler errorCodeSampler) {
         FailsafeErrorTypeAwareLogger.registerGlobalListen(this);
         this.errorCodeSampler = errorCodeSampler;
         this.errorCodeSampler.addMetricName(MetricsKey.ERROR_CODE_COUNT.getName());
     }
 
+    /**
+     * 处理消息。
+     * 具体调用 {@code errorCodeSampler.inc(code, MetricsKey.ERROR_CODE_COUNT.getName())}。
+     *
+     * @param code 代码
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.LogListener#onMessage
+     */
     @Override
     public void onMessage(String code, String msg) {
         errorCodeSampler.inc(code, MetricsKey.ERROR_CODE_COUNT.getName());

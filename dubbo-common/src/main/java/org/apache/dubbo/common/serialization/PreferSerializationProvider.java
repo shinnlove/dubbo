@@ -16,6 +16,12 @@
  */
 package org.apache.dubbo.common.serialization;
 
+/**
+ * Dubbo 公共组件的接口。调用方可通过 {@code getPreferSerialization} 使用这一契约。
+ */
 public interface PreferSerializationProvider {
+    /**
+     * 实现 {@code getPreferSerialization} 时返回 {@code String} 类型的结果。
+     */
     String getPreferSerialization();
 }

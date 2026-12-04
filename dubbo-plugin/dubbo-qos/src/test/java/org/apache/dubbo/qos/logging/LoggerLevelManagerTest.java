@@ -29,13 +29,28 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.qos.logging.LoggerLevelManager} 的测试。
+ * 可从 {@code invalidCommandsAndStatusDoNotProbeOrStartATimer} 查看测试输入和断言。
+ */
 class LoggerLevelManagerTest {
     private static final String NAME = "org.apache.dubbo.test";
+
+    /** 测试中创建并持有的 {@code AtomicLong} 实例。 */
     private final AtomicLong clock = new AtomicLong();
+
+    /** 测试替身，用于控制 {@code ScheduledExecutorService} 的返回行为或验证调用。 */
     private final ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
+
+    /** 测试中创建并持有的 {@code FakeAccess} 实例。 */
     private final FakeAccess access = new FakeAccess();
+
+    /** 测试中创建并持有的 {@code LoggerLevelManager} 实例。 */
     private final LoggerLevelManager manager = new LoggerLevelManager(name -> access, clock::get, () -> scheduler, 2);
 
+    /**
+     * 核对 {@code probes.get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void invalidCommandsAndStatusDoNotProbeOrStartATimer() {
         AtomicInteger probes = new AtomicInteger();
@@ -61,6 +76,9 @@ class LoggerLevelManagerTest {
         assertEquals(0, probes.get());
     }
 
+    /**
+     * 核对 {@code manager.execute("status", null, null, 0).get("pending")} 的结果，预期为 {@code 0}。
+     */
     @Test
     void renewedDeadlineCannotBeRestoredByTheEarlierExpiryAndPreservesInheritance() {
         assertEquals("OK", manager.execute("set", NAME, "DEBUG", 10).get("status"));
@@ -76,6 +94,9 @@ class LoggerLevelManagerTest {
         verify(scheduler).shutdown();
     }
 
+    /**
+     * 验证 {@code manager.execute("status", null, null, 0).toString().contains("CONFLICT")} 为真。
+     */
     @Test
     void externalLevelOrContextChangesAreNotOverwritten() {
         manager.execute("set", NAME, "DEBUG", 1);
@@ -91,6 +112,9 @@ class LoggerLevelManagerTest {
         assertTrue(manager.execute("status", null, null, 0).toString().contains("CONFLICT"));
     }
 
+    /**
+     * 核对 {@code access.level} 的结果，预期为 {@code "INHERITED"}。
+     */
     @Test
     void partialMutationIsRolledBackAndRollbackFailureIsVisibleAndRetryable() {
         access.failSet = true;
@@ -108,6 +132,9 @@ class LoggerLevelManagerTest {
         assertEquals("INHERITED", access.level);
     }
 
+    /**
+     * 核对 {@code manager.execute("restore", NAME, null, 0).get("status")} 的结果，预期为 {@code "RESTORED"}。
+     */
     @Test
     void restorationThrowingAfterMutationRetainsTheOriginalStateForRetry() {
         manager.execute("set", NAME, "DEBUG", 60);
@@ -118,6 +145,9 @@ class LoggerLevelManagerTest {
         assertEquals("RESTORED", manager.execute("restore", NAME, null, 0).get("status"));
     }
 
+    /**
+     * 核对 {@code access.level} 的结果，预期为 {@code "INHERITED"}。
+     */
     @Test
     void capacityAndSchedulerRejectionHappenBeforeModification() {
         LoggerLevelManager manager = new LoggerLevelManager(name -> new FakeAccess(), clock::get, () -> scheduler, 1);
@@ -132,6 +162,9 @@ class LoggerLevelManagerTest {
         assertEquals("INHERITED", access.level);
     }
 
+    /**
+     * 核对 {@code access.level} 的结果，预期为 {@code "WARN"}。
+     */
     @Test
     void aChangeDuringInitialInspectionIsRejectedBeforeWriting() {
         access.level = "WARN";
@@ -140,6 +173,9 @@ class LoggerLevelManagerTest {
         verifyNoInteractions(scheduler);
     }
 
+    /**
+     * 核对 {@code access.level} 的结果，预期为 {@code "INHERITED"}。
+     */
     @Test
     void reflectionAndLinkageFailuresAreIsolated() {
         for (Throwable failure : new Throwable[] {
@@ -166,36 +202,66 @@ class LoggerLevelManagerTest {
         verifyNoInteractions(scheduler);
     }
 
+    /**
+     * 测试使用的 {@code FakeAccess}，以 {@link org.apache.dubbo.qos.logging.LoggerLevelAccess} 作为协作契约。
+     */
     private static final class FakeAccess implements LoggerLevelAccess {
+        /** 由 {@link #setLevel} 更新，{@link #configuredLevel} 读取。 */
         String level = "INHERITED";
+
+        /** 保存 {@link #isCurrent} 返回的值。 */
         boolean current = true;
+
+        /** 测试使用的失败集合。 */
         boolean failSet, failRestore, failRestoreAfterWrite;
 
+        /**
+         * 该实现固定返回 {@code "TEST"}。
+         */
         @Override
         public String backend() {
             return "TEST";
         }
 
+        /**
+         * 该实现固定返回 {@code "INHERITED"}。
+         */
         @Override
         public String originalConfiguredLevel() {
             return "INHERITED";
         }
 
+        /**
+         * 读取级别。
+         */
         @Override
         public String configuredLevel() {
             return level;
         }
 
+        /**
+         * 返回路径中使用 {@code "INHERITED".equals(level) ? "INFO" : level} 作为结果。
+         */
         @Override
         public String effectiveLevel() {
             return "INHERITED".equals(level) ? "INFO" : level;
         }
 
+        /**
+         * 读取当前。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isCurrent() {
             return current;
         }
 
+        /**
+         * 将 {@code value} 保存到字段 {@code level}。
+         *
+         * @param value 值
+         */
         @Override
         public void setLevel(String value) {
             level = value;
@@ -204,6 +270,9 @@ class LoggerLevelManagerTest {
             }
         }
 
+        /**
+         * {@code failRestore} 成立时抛出 {@code IllegalStateException}。
+         */
         @Override
         public void restore() {
             if (failRestore) {

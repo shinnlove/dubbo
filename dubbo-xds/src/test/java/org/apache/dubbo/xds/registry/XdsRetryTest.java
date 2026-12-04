@@ -73,31 +73,68 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsRetry} 的测试。
+ * 可从 {@code retriesSyncAndAsyncFailuresAndDoesNotStackDubboFailover} 查看测试输入和断言。
+ */
 class XdsRetryTest {
     private static final String BLUE = "outbound|7070|blue|echo.test.svc.cluster.local";
     private static final String GREEN = "outbound|7070|green|echo.test.svc.cluster.local";
 
     public interface Business {
+        /**
+         * 测试服务的 {@code sync} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String sync(String value);
 
+        /**
+         * 测试服务的 {@code call} 契约。调用方接收 {@code CompletableFuture<String>} 类型的结果。
+         *
+         * @param request 请求
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<String> call(Request request);
 
+        /**
+         * 测试服务的 {@code watch} 契约。
+         *
+         * @param value 值
+         */
         void watch(String value, StreamObserver<String> observer);
 
+        /**
+         * 测试服务的 {@code chat} 契约。调用方接收 {@code StreamObserver<String>} 类型的结果。
+         */
         StreamObserver<String> chat(StreamObserver<String> observer);
     }
 
+    /**
+     * 测试使用的 {@code Request}，以 {@code Serializable} 作为协作契约。
+     */
     public static class Request implements Serializable {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = 1L;
+
+        /** 测试使用的值。 */
         public String value;
 
         public Request() {}
 
+        /**
+         * 构造时保存值。
+         *
+         * @param value 值
+         */
         Request(String value) {
             this.value = value;
         }
     }
 
+    /**
+     * 本例涉及 {@code f.green.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void retriesSyncAndAsyncFailuresAndDoesNotStackDubboFailover() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -121,6 +158,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code events.poll}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void nonRetryableErrorsAndStreamingResponsesAreNotReplayed() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -157,6 +197,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.blue.timeouts.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void totalDeadlineExpiresDuringPushbackAndNegativePushbackStopsRetries() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -201,6 +244,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void cancellationAndDestroyStopActiveAttemptsAndBackoff() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -230,6 +276,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void retriesUseCurrentEndpointsButKeepTheOriginalClusterAfterRouteUpdates() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -250,6 +299,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.remote.call}。
+     */
     @Test
     void aClusterRemovedFromRoutesStaysSubscribedUntilItsCallFinishes() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -275,6 +327,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.green.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void retainedClusterDeletionCannotReviveItsAddressesOrRedirectTheCall() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -298,6 +353,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.blue.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void cancellationExpiryAndDestroyReleaseAClusterRemovedFromRoutes() throws Exception {
         for (String stop : Arrays.asList("cancel", "expiry", "destroy")) {
@@ -325,6 +383,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。同时涉及 {@code stop.equals}。
+     */
     @Test
     void streamsHoldTheClusterUntilTransportCompletionExpiryOrReferenceDestroy() throws Exception {
         for (String stop : Arrays.asList("complete", "expiry", "destroy")) {
@@ -370,6 +431,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.green.calls.get}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void removedEndpointsAreNotRevivedAndFrozenRequestsAreReplayed() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -395,6 +459,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.remote.sync}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void allWithdrawnProvidersReturnUnavailableAndKeepAuthorizationFailuresDistinct() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -417,6 +484,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.ads.emptyClusters.remove}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void withdrawnEndpointFinishesDispatchedUnaryButCannotReceiveNewCalls() throws Exception {
         try (Fixture f = new Fixture(Collections.singletonMap("timeout", "5000"))) {
@@ -458,6 +528,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.routes}。
+     */
     @Test
     void withdrawnEndpointKeepsItsDispatchedStreamUntilCompletion() throws Exception {
         try (Fixture f = new Fixture(Collections.singletonMap("timeout", "5000"))) {
@@ -495,6 +568,9 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code f.remote.call}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void oversizedRequestsCommitWithoutRetryAndInvalidUpdatesRetainTheLastPolicy() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -534,27 +610,59 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Implementation}，以 {@link org.apache.dubbo.xds.registry.XdsRetryTest.Business} 作为协作契约。
+     */
     static final class Implementation implements Business {
+        /** 测试使用的名称。 */
         final String name;
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger calls = new AtomicInteger();
+
+        /** 测试使用的多个值。 */
         final List<String> values = new CopyOnWriteArrayList<>();
+
         final List<String> previousAttempts = new CopyOnWriteArrayList<>();
         final List<Long> timeouts = new CopyOnWriteArrayList<>();
         final Map<String, CompletableFuture<String>> responses = new ConcurrentHashMap<>();
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile int failures;
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile long delay;
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile String pushback;
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile TriRpcStatus.Code code = TriRpcStatus.Code.UNAVAILABLE;
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile boolean businessError;
+
         volatile boolean keepStream;
         volatile StreamObserver<String> streamObserver;
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile CountDownLatch started = new CountDownLatch(1);
+
+        /** 由 {@link #reset} 更新的状态。 */
         volatile CountDownLatch cancelled = new CountDownLatch(1);
 
+        /**
+         * 构造时保存名称。
+         *
+         * @param name 名称
+         */
         Implementation(String name) {
             this.name = name;
         }
 
+        /**
+         * 相关处理委托给 {@code calls.set}。
+         */
         void reset() {
             calls.set(0);
             values.clear();
@@ -570,6 +678,11 @@ class XdsRetryTest {
             cancelled = new CountDownLatch(1);
         }
 
+        /**
+         * 通过 {@code values} 追加条目。
+         *
+         * @param value 值
+         */
         int record(String value) {
             values.add(value);
             timeouts.add((Long) RpcContext.getServiceContext().getInvocation().get(TIMEOUT_KEY));
@@ -590,6 +703,13 @@ class XdsRetryTest {
             return number;
         }
 
+        /**
+         * {@code businessError} 成立时抛出 {@code IllegalArgumentException}。
+         * 相关处理委托给 {@code Thread.sleep}。
+         *
+         * @param value 值
+         * @param number 数值
+         */
         String respond(String value, int number) {
             try {
                 Thread.sleep(delay);
@@ -608,10 +728,21 @@ class XdsRetryTest {
             return name + ":" + value;
         }
 
+        /**
+         * 结果取自 {@code respond(value, record(value))}。
+         *
+         * @param value 值
+         */
         public String sync(String value) {
             return respond(value, record(value));
         }
 
+        /**
+         * {@code held}有值时返回 {@code held}。内部调用 {@link #record}。
+         *
+         * @param request 请求
+         * @return 表示后续完成结果的 Future
+         */
         public CompletableFuture<String> call(Request request) {
             int number = record(request.value);
             String value = request.value;
@@ -620,6 +751,11 @@ class XdsRetryTest {
             return CompletableFuture.supplyAsync(() -> respond(value, number));
         }
 
+        /**
+         * 内部调用 {@link #record}。
+         *
+         * @param value 值
+         */
         public void watch(String value, StreamObserver<String> observer) {
             record(value);
             if (keepStream) {
@@ -631,6 +767,9 @@ class XdsRetryTest {
             }
         }
 
+        /**
+         * 内部调用 {@link #record}。
+         */
         public StreamObserver<String> chat(StreamObserver<String> observer) {
             record("chat");
             return new StreamObserver<String>() {
@@ -650,32 +789,73 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Fixture}，以 {@code AutoCloseable} 作为协作契约。
+     */
     static final class Fixture implements AutoCloseable {
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel framework = new FrameworkModel();
+
+        /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
         final FrameworkModel providerFramework = new FrameworkModel();
+
+        /** 测试使用的应用。 */
         final ApplicationModel application = framework.newApplication();
+
+        /** 测试使用的提供者。 */
         final ApplicationModel provider = providerFramework.newApplication();
+
         final List<Exporter<?>> exporters = new ArrayList<>();
+
+        /** 测试使用的元数据服务集合。 */
         final List<MetadataService> metadataServices = new ArrayList<>();
+
         final List<FrameworkModel> extraFrameworks = new ArrayList<>();
         final List<Protocol> extraProtocols = new ArrayList<>();
         final Ads ads;
+
+        /** 测试使用的协议。 */
         final Protocol protocol;
+
+        /** 测试使用的提供者协议。 */
         final Protocol providerProtocol;
+
+        /** 测试使用的注册中心。 */
         final XdsRegistry registry;
+
+        /** 测试使用的调用目录。 */
         final ServiceDiscoveryRegistryDirectory<Business> directory;
+
+        /** 测试使用的消费者。 */
         final Invoker<Business> consumer;
+
+        /** 测试使用的远端。 */
         final Business remote;
+
+        /** 测试中创建并持有的 {@code Implementation} 实例。 */
         final Implementation blue = new Implementation("blue");
+
+        /** 测试中创建并持有的 {@code Implementation} 实例。 */
         final Implementation replacement = new Implementation("replacement");
+
+        /** 测试中创建并持有的 {@code Implementation} 实例。 */
         final Implementation green = new Implementation("green");
+
         final int replacementPort;
         final String workloadFingerprint;
 
+        /**
+         * 沿用本类的构造流程，以 {@code Collections.emptyMap()} 作为委托参数。
+         */
         Fixture() throws Exception {
             this(Collections.emptyMap());
         }
 
+        /**
+         * 使用服务引用参数、{@code controlServices} 创建 {@code Fixture}。
+         *
+         * @param referenceParameters 服务引用参数
+         */
         Fixture(Map<String, String> referenceParameters, BindableService... controlServices) throws Exception {
             ads = new Ads(controlServices);
             workloadFingerprint = Bootstrapper.parse(ads.registry(application).getParameter("xds.bootstrap.config"))
@@ -740,6 +920,11 @@ class XdsRetryTest {
                     .getProxy(consumer);
         }
 
+        /**
+         * 通过 {@code extraFrameworks} 追加条目。
+         *
+         * @param providerProxy 提供者代理对象
+         */
         int export(Implementation implementation, ProxyFactory providerProxy) {
             ApplicationModel peer = provider;
             Protocol peerProtocol = providerProtocol;
@@ -784,10 +969,18 @@ class XdsRetryTest {
             return port;
         }
 
+        /**
+         * 结果取自 {@code application.getExtensionLoader(Cluster.class).getAdaptiveExtension()}。
+         */
         Cluster consumerCluster() {
             return application.getExtensionLoader(Cluster.class).getAdaptiveExtension();
         }
 
+        /**
+         * 相关处理委托给 {@code RouteAction.newBuilder}。
+         *
+         * @param timeout 超时时间
+         */
         RouteConfiguration config(int blueWeight, long timeout) {
             RouteAction.Builder action = RouteAction.newBuilder()
                     .setWeightedClusters(WeightedCluster.newBuilder()
@@ -813,6 +1006,12 @@ class XdsRetryTest {
                     .build();
         }
 
+        /**
+         * 内部调用 {@link #config}。
+         *
+         * @param weight 权重
+         * @param timeout 超时时间
+         */
         void routes(int weight, long timeout) throws Exception {
             RouteConfiguration config = config(weight, timeout);
             ads.routeOverride = config;
@@ -825,10 +1024,21 @@ class XdsRetryTest {
                     .equals(config));
         }
 
+        /**
+         * 检查当前状态。
+         * 判定条件为 {@code ads.names.getOrDefault(type, Collections.emptyList()).contains(cluster)}。
+         *
+         * @param cluster 集群
+         * @param type 类型
+         * @return 条件是否成立
+         */
         boolean subscribed(String cluster, String type) {
             return ads.names.getOrDefault(type, Collections.emptyList()).contains(cluster);
         }
 
+        /**
+         * 内部调用 {@link #config}。
+         */
         void onlyGreen() throws Exception {
             RouteConfiguration previous = config(0, 2000);
             Route only = previous.getVirtualHosts(0).getRoutes(0).toBuilder()
@@ -848,6 +1058,9 @@ class XdsRetryTest {
                     .equals(changed));
         }
 
+        /**
+         * 执行期间释放 {@code consumer}。
+         */
         @Override
         public void close() throws Exception {
             if (consumer != null) {
@@ -866,6 +1079,11 @@ class XdsRetryTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Duration.newBuilder}。
+     *
+     * @param millis 毫秒
+     */
     private static Duration duration(long millis) {
         return Duration.newBuilder()
                 .setSeconds(millis / 1000)
@@ -873,6 +1091,9 @@ class XdsRetryTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {

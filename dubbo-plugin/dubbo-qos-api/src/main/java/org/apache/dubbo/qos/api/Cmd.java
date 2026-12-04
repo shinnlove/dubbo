@@ -22,6 +22,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * QoS 管理命令使用的注解。可通过 {@code name、summary、example} 指定相应的元数据。
+ *
  * Command
  */
 @Retention(RetentionPolicy.RUNTIME)
@@ -29,6 +31,8 @@ import java.lang.annotation.Target;
 public @interface Cmd {
 
     /**
+     * 实现 {@code name} 时返回 {@code String} 类型的结果。
+     *
      * Command name
      *
      * @return command name
@@ -36,6 +40,8 @@ public @interface Cmd {
     String name();
 
     /**
+     * 实现 {@code summary} 时返回 {@code String} 类型的结果。
+     *
      * Command description
      *
      * @return command description
@@ -43,6 +49,8 @@ public @interface Cmd {
     String summary();
 
     /**
+     * 声明注解属性 {@code example}。缺省值为 {}。
+     *
      * Command example
      *
      * @return command example
@@ -50,6 +58,8 @@ public @interface Cmd {
     String[] example() default {};
 
     /**
+     * 声明注解属性 {@code sort}。缺省值为 {@code 0}。
+     *
      * Command order in help
      *
      * @return command order in help
@@ -57,6 +67,9 @@ public @interface Cmd {
     int sort() default 0;
 
     /**
+     * 声明注解属性 {@code requiredPermissionLevel}。
+     * 缺省值为 {@code PermissionLevel.PROTECTED}。
+     *
      * Command required access permission level
      *
      * @return command permission level

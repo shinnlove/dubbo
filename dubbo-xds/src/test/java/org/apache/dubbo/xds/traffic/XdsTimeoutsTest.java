@@ -29,7 +29,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsTimeouts} 的测试。
+ * 可从 {@code headerMaximumOverridesRouteLimitIncludingExplicitZero} 查看测试输入和断言。
+ */
 class XdsTimeoutsTest {
+    /**
+     * 核对 {@code limit(action, TimeUnit.SECONDS.toNanos(3))} 的结果，预期为 {@code TimeUnit.SECONDS.toNanos(1)}。
+     */
     @Test
     void headerMaximumOverridesRouteLimitIncludingExplicitZero() {
         RouteAction.Builder action = RouteAction.newBuilder().setCluster("cluster");
@@ -44,6 +51,9 @@ class XdsTimeoutsTest {
         assertEquals(TimeUnit.SECONDS.toNanos(1), limit(action, TimeUnit.SECONDS.toNanos(3)));
     }
 
+    /**
+     * 核对 {@code limit(action, TimeUnit.SECONDS.toNanos(3))} 的结果，预期为 {@code TimeUnit.SECONDS.toNanos(3)}。
+     */
     @Test
     void proxyResponseTimerAndOffsetDoNotShortenTheClientDeadline() {
         RouteAction.Builder action = RouteAction.newBuilder()
@@ -54,6 +64,9 @@ class XdsTimeoutsTest {
         assertEquals(TimeUnit.SECONDS.toNanos(3), limit(action, TimeUnit.SECONDS.toNanos(3)));
     }
 
+    /**
+     * 核对 {@code XdsTimeouts.nanos( Duration.newBuilder().setSeconds(315576000000L).build())} 的结果，预期为 {@code Long.MAX_VALUE}。
+     */
     @Test
     void invalidDurationRejectedAndVeryLongValidDurationSaturatesSafely() {
         assertThrows(
@@ -73,6 +86,12 @@ class XdsTimeoutsTest {
                         Duration.newBuilder().setSeconds(315576000000L).build()));
     }
 
+    /**
+     * 相关处理委托给 {@code RouteConfiguration.newBuilder}。
+     *
+     * @param action 操作
+     * @param fallback 回退
+     */
     private static long limit(RouteAction.Builder action, long fallback) {
         XdsRouteTable table = new XdsRouteTable(RouteConfiguration.newBuilder()
                 .addVirtualHosts(VirtualHost.newBuilder()

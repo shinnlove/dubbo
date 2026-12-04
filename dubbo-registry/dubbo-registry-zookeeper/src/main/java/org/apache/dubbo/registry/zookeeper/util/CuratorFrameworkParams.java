@@ -27,6 +27,9 @@ import org.apache.curator.framework.CuratorFramework;
 import static org.apache.dubbo.registry.zookeeper.ZookeeperServiceDiscovery.DEFAULT_GROUP;
 
 /**
+ * ZooKeeper 注册与订阅使用的枚举。
+ * 可选值包括 {@code ROOT_PATH}、{@code GROUP_PATH}、{@code INSTANCE_HOST}、{@code INSTANCE_PORT}。
+ *
  * The enumeration for the parameters  of {@link CuratorFramework}
  *
  * @see CuratorFramework
@@ -46,6 +49,8 @@ public enum CuratorFrameworkParams {
     INSTANCE_HOST("instanceHost", null, value -> value),
 
     /**
+     * 实例端口的取值为 {@code ("instancePort", null, value -> value)}。
+     *
      * The port of current {@link ServiceInstance service instance} that will be registered
      */
     INSTANCE_PORT("instancePort", null, value -> value),
@@ -56,6 +61,8 @@ public enum CuratorFrameworkParams {
     BASE_SLEEP_TIME("baseSleepTimeMs", 50, Integer::valueOf),
 
     /**
+     * 最大值重试次数的取值为 {@code ("maxRetries", 10, Integer::valueOf)}。
+     *
      * Max number of times to retry.
      */
     MAX_RETRIES("maxRetries", 10, Integer::valueOf),
@@ -76,12 +83,22 @@ public enum CuratorFrameworkParams {
     BLOCK_UNTIL_CONNECTED_UNIT("blockUntilConnectedUnit", TimeUnit.SECONDS, TimeUnit::valueOf),
     ;
 
+    /** 名称。 */
     private final String name;
 
+    /** 缺省值。 */
     private final Object defaultValue;
 
+    /** 转换器。 */
     private final Function<String, Object> converter;
 
+    /**
+     * 构造时保存名称、缺省值。
+     *
+     * @param name 名称
+     * @param defaultValue 缺省值
+     * @param converter 转换器
+     */
     <T> CuratorFrameworkParams(String name, T defaultValue, Function<String, T> converter) {
         this.name = name;
         this.defaultValue = defaultValue;
@@ -89,6 +106,8 @@ public enum CuratorFrameworkParams {
     }
 
     /**
+     * 读取参数值。相关处理委托给 {@code url.getParameter}。
+     *
      * Get the parameter value from the specified {@link URL}
      *
      * @param url the Dubbo registry {@link URL}

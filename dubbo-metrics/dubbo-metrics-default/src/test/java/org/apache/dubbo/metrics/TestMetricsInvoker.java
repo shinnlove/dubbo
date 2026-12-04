@@ -22,34 +22,64 @@ import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 
+/**
+ * 测试使用的 {@code TestMetricsInvoker}，以 {@link org.apache.dubbo.rpc.Invoker} 作为协作契约。
+ */
 public class TestMetricsInvoker implements Invoker {
 
     private String side;
 
+    /**
+     * 构造时保存{@code side}。
+     */
     public TestMetricsInvoker(String side) {
         this.side = side;
     }
 
+    /**
+     * 读取接口。该实现固定返回 {@code null}。
+     *
+     * @return 接口
+     */
     @Override
     public Class getInterface() {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         return null;
     }
 
+    /**
+     * 读取URL。相关处理委托给 {@code URL.valueOf}。
+     *
+     * @return URL
+     */
     @Override
     public URL getUrl() {
         return URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&side=" + side);
     }
 
+    /**
+     * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isAvailable() {
         return true;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void destroy() {}
 }

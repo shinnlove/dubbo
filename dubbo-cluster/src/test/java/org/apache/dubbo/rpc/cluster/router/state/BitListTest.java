@@ -29,7 +29,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.state.BitList} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class BitListTest {
+    /**
+     * 核对 {@code bitList.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void test() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -80,6 +87,9 @@ class BitListTest {
         bitList.clear();
     }
 
+    /**
+     * 验证 {@code intersectBitList.contains("D")} 为假。
+     */
     @Test
     void testIntersect() {
         List<String> aList = Arrays.asList("A", "B", "C");
@@ -102,6 +112,9 @@ class BitListTest {
         Assertions.assertFalse(intersectBitList.contains("D"));
     }
 
+    /**
+     * 验证 {@code intersectBitList.contains("C")} 为假。
+     */
     @Test
     void testIntersectTailList() {
         List<String> list = Arrays.asList("A", "B");
@@ -121,6 +134,9 @@ class BitListTest {
         Assertions.assertFalse(intersectBitList.contains("C"));
     }
 
+    /**
+     * 验证 {@code bitList.isEmpty()} 为真。
+     */
     @Test
     void testIsEmpty() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -134,6 +150,9 @@ class BitListTest {
         Assertions.assertTrue(bitList.isEmpty());
     }
 
+    /**
+     * 核对 {@code bitList.get(0)} 的结果，预期为 {@code "A"}。
+     */
     @Test
     void testAdd() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -159,6 +178,9 @@ class BitListTest {
         Assertions.assertEquals("A", bitList.get(0));
     }
 
+    /**
+     * 核对 {@code bitList1.size()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testAddAll() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -178,6 +200,9 @@ class BitListTest {
         Assertions.assertEquals(3, bitList1.size());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testGet() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -198,6 +223,9 @@ class BitListTest {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> bitList.get(5));
     }
 
+    /**
+     * 验证 {@code bitList.isEmpty()} 为真。
+     */
     @Test
     void testRemove() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -230,6 +258,9 @@ class BitListTest {
         Assertions.assertTrue(bitList.isEmpty());
     }
 
+    /**
+     * 验证 {@code bitList.isEmpty()} 为真。
+     */
     @Test
     void testRemoveIndex() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -260,6 +291,9 @@ class BitListTest {
         Assertions.assertTrue(bitList.isEmpty());
     }
 
+    /**
+     * 验证 {@code bitList.contains("E")} 为假。
+     */
     @Test
     void testRetain() {
         List<String> list = Arrays.asList("A", "B", "C");
@@ -284,6 +318,9 @@ class BitListTest {
         Assertions.assertFalse(bitList.contains("E"));
     }
 
+    /**
+     * 核对 {@code bitList.indexOf("F")} 的结果，预期为 {@code -1}。
+     */
     @Test
     void testIndex() {
         List<String> list = Arrays.asList("A", "B", "A");
@@ -306,6 +343,9 @@ class BitListTest {
         Assertions.assertEquals(-1, bitList.indexOf("F"));
     }
 
+    /**
+     * 核对 {@code subList11.getTailList()} 的结果，预期为 {@code Collections.singletonList("G")}。
+     */
     @Test
     void testSubList() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -353,6 +393,9 @@ class BitListTest {
         Assertions.assertEquals(Collections.singletonList("G"), subList11.getTailList());
     }
 
+    /**
+     * 本用例执行 {@code listIterator.previous}。同时涉及 {@code bitList.listIterator}。
+     */
     @Test
     void testListIterator1() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -372,6 +415,9 @@ class BitListTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code listIterator.previous}。同时涉及 {@code bitList.addAll}。
+     */
     @Test
     @ValueSource(
             ints = {
@@ -397,6 +443,9 @@ class BitListTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code listIterator.previous}。同时涉及 {@code bitList.addAll}。
+     */
     @Test
     void testListIterator3() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -418,6 +467,9 @@ class BitListTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code listIterator.previous}。同时涉及 {@code bitList.addAll}。
+     */
     @Test
     void testListIterator4() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -439,6 +491,9 @@ class BitListTest {
         }
     }
 
+    /**
+     * 核对 {@code bitList} 的结果，预期为 {@code expectedResult}。
+     */
     @Test
     void testListIterator5() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -468,6 +523,9 @@ class BitListTest {
         Assertions.assertEquals(expectedResult, bitList);
     }
 
+    /**
+     * 核对 {@code bitList} 的结果，预期为 {@code expectedResult}。
+     */
     @Test
     void testListIterator6() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -497,6 +555,9 @@ class BitListTest {
         Assertions.assertEquals(expectedResult, bitList);
     }
 
+    /**
+     * 核对 {@code bitList} 的结果，预期为 {@code expectedResult}。
+     */
     @Test
     void testListIterator7() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -526,6 +587,9 @@ class BitListTest {
         Assertions.assertEquals(expectedResult, bitList);
     }
 
+    /**
+     * 核对 {@code bitList} 的结果，预期为 {@code expectedResult}。
+     */
     @Test
     void testListIterator8() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -555,6 +619,9 @@ class BitListTest {
         Assertions.assertEquals(expectedResult, bitList);
     }
 
+    /**
+     * 核对 {@code set.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testClone1() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -576,6 +643,9 @@ class BitListTest {
         Assertions.assertEquals(2, set.size());
     }
 
+    /**
+     * 核对 {@code set.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testClone2() {
         List<String> list = Arrays.asList("A", "B", "C", "D", "E");
@@ -598,6 +668,9 @@ class BitListTest {
         Assertions.assertEquals(2, set.size());
     }
 
+    /**
+     * 本例涉及 {@code countDownLatch2.await}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testConcurrent() throws InterruptedException {
         for (int i = 0; i < 100000; i++) {

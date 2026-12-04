@@ -61,32 +61,57 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_SSL_C
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_FAILED_GENERATE_CERT_ISTIO;
 
+/**
+ * org.apache.dubbo.security.cert中的管理器。内部持有 {@code frameworkModel}。
+ */
 public class DubboCertManager {
 
+    /** 记录 DubboCertManager 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(DubboCertManager.class);
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
     /**
+     * 通道。
+     *
      * gRPC channel to Dubbo Cert Authority server
      */
     protected volatile Channel channel;
+
     /**
+     * 保存 {@link #generateCert} 返回的值。
+     *
      * Cert pair for current Dubbo instance
      */
     protected volatile CertPair certPair;
+
     /**
+     * 由 {@link #connect} 更新的状态。
+     *
      * Path to OpenID Connect Token file
      */
     protected volatile CertConfig certConfig;
+
     /**
+     * 刷新异步结果。
+     *
      * Refresh cert pair for current Dubbo instance
      */
     protected volatile ScheduledFuture<?> refreshFuture;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DubboCertManager(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * {@code certConfig}为空时直接结束处理。内部调用 {@link #connect0}。
+     */
     public synchronized void connect(CertConfig certConfig) {
         if (channel != null) {
             logger.error(INTERNAL_ERROR, "", "", "Dubbo Cert Authority server is already connected.");
@@ -116,6 +141,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 相关处理委托给 {@code frameworkModel.getBeanFactory}。
+     *
      * Create task to refresh cert pair for current Dubbo instance
      */
     protected void scheduleRefresh() {
@@ -131,6 +158,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 相关处理委托给 {@code certConfig.getCaCertPath}。
+     *
      * Try to connect to remote certificate authorization
      *
      * @param certConfig certificate authorization address
@@ -165,6 +194,9 @@ public class DubboCertManager {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code refreshFuture.cancel}。
+     */
     public synchronized void disConnect() {
         if (refreshFuture != null) {
             refreshFuture.cancel(true);
@@ -175,10 +207,20 @@ public class DubboCertManager {
         }
     }
 
+    /**
+     * 判断已连接条件是否成立。
+     * 判定条件为 {@code certConfig != null && channel != null && certPair != null}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isConnected() {
         return certConfig != null && channel != null && certPair != null;
     }
 
+    /**
+     * {@code certPair != null && !certPair.isExpire()} 成立时返回 {@code certPair}。
+     * 内部调用 {@link #refreshCert}。
+     */
     protected CertPair generateCert() {
         if (certPair != null && !certPair.isExpire()) {
             return certPair;
@@ -206,6 +248,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 内部调用 {@link #signWithEcdsa}。
+     *
      * Request remote certificate authorization to generate cert pair for current Dubbo instance
      *
      * @return cert pair
@@ -254,6 +298,9 @@ public class DubboCertManager {
                 certificateResponse.getExpireTime());
     }
 
+    /**
+     * 通过 {@code header} 记录键值映射。
+     */
     private DubboCertificateServiceGrpc.DubboCertificateServiceBlockingStub setHeaderIfNeed(
             DubboCertificateServiceGrpc.DubboCertificateServiceBlockingStub stub) throws IOException {
         String oidcTokenPath = certConfig.getOidcTokenPath();
@@ -282,6 +329,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 相关处理委托给 {@code KeyPairGenerator.getInstance}。
+     *
      * Generate key pair with RSA
      *
      * @return key pair
@@ -308,6 +357,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 相关处理委托给 {@code KeyPairGenerator.getInstance}。
+     *
      * Generate key pair with ECDSA
      *
      * @return key pair
@@ -335,6 +386,9 @@ public class DubboCertManager {
         return keyPair;
     }
 
+    /**
+     * 生成请求。相关处理委托给 {@code DubboCertificateRequest.newBuilder}。
+     */
     private DubboCertificateRequest generateRequest(String csr) {
         return DubboCertificateRequest.newBuilder()
                 .setCsr(csr)
@@ -343,6 +397,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 内部调用 {@link #generatePemKey}。
+     *
      * Generate private key in pem encoded
      *
      * @param keyPair key pair
@@ -358,6 +414,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 相关处理委托给 {@code jcaPEMWriter.writeObject}。
+     *
      * Generate content in pem encoded
      *
      * @param type    content type
@@ -376,6 +434,8 @@ public class DubboCertManager {
     }
 
     /**
+     * 内部调用 {@link #generatePemKey}。
+     *
      * Generate CSR (Certificate Sign Request)
      *
      * @param keyPair key pair to request
@@ -395,25 +455,45 @@ public class DubboCertManager {
         return csr;
     }
 
+    /**
+     * 保存org.apache.dubbo.security.cert所需的{@code publicKey}、{@code privateKey}、{@code signer}。
+     */
     protected static class KeyPair {
+        /** 保存 {@link #getPublicKey} 返回的值。 */
         private final PublicKey publicKey;
+
+        /** 保存 {@link #getPrivateKey} 返回的值。 */
         private final PrivateKey privateKey;
+
+        /** 保存 {@link #getSigner} 返回的值。 */
         private final ContentSigner signer;
 
+        /**
+         * 构造时保存{@code publicKey}、{@code privateKey}、{@code signer}。
+         */
         public KeyPair(PublicKey publicKey, PrivateKey privateKey, ContentSigner signer) {
             this.publicKey = publicKey;
             this.privateKey = privateKey;
             this.signer = signer;
         }
 
+        /**
+         * 返回字段 {@code publicKey}。
+         */
         public PublicKey getPublicKey() {
             return publicKey;
         }
 
+        /**
+         * 返回字段 {@code privateKey}。
+         */
         public PrivateKey getPrivateKey() {
             return privateKey;
         }
 
+        /**
+         * 返回字段 {@code signer}。
+         */
         public ContentSigner getSigner() {
             return signer;
         }

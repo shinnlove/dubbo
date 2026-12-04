@@ -39,26 +39,38 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
+ * {@code EnableDubbo} 的测试。可从 {@code testConsumer} 查看测试输入和断言。
+ *
  * {@link EnableDubbo} Test
  *
  * @since 2.5.8
  */
 class EnableDubboTest {
 
+    /** 由 {@code setUp} 更新的状态。 */
     private AnnotationConfigApplicationContext context;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         context = new AnnotationConfigApplicationContext();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code context.close}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         context.close();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 核对 {@code registryConfig.getAddress()} 的结果，预期为 {@code "N/A"}。
+     */
     @Test
     void testConsumer() {
 
@@ -116,6 +128,10 @@ class EnableDubboTest {
         Assertions.assertEquals("N/A", registryConfig.getAddress());
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code TestProviderConfiguration}。
+     * 可从 {@code platformTransactionManager} 访问这个对象。
+     */
     @EnableDubbo(scanBasePackages = "org.apache.dubbo.config.spring.context.annotation.provider")
     @ComponentScan(basePackages = "org.apache.dubbo.config.spring.context.annotation.provider")
     @PropertySource("classpath:/META-INF/dubbo-provider.properties")
@@ -123,6 +139,9 @@ class EnableDubboTest {
     @EnableTransactionManagement
     public static class TestProviderConfiguration {
 
+        /**
+         * 构造 {@code PlatformTransactionManager} 并返回给调用方。
+         */
         @Primary
         @Bean
         public PlatformTransactionManager platformTransactionManager() {

@@ -25,20 +25,33 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.registry.nacos.NacosRegistryFactory} 的测试。
+ * 可从 {@code testCreateRegistryCacheKey} 查看测试输入和断言。
+ *
  * Test for NacosRegistryFactory
  */
 class NacosRegistryFactoryTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private NacosRegistryFactory nacosRegistryFactory;
 
+    /**
+     * 将 {@code new NacosRegistryFactory()} 保存到字段 {@code nacosRegistryFactory}。
+     */
     @BeforeEach
     public void setup() {
         nacosRegistryFactory = new NacosRegistryFactory();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach
     public void teardown() {}
 
+    /**
+     * 核对 {@code registryCacheKey2} 的结果，预期为 {@code registryCacheKey1}。
+     */
     @Test
     void testCreateRegistryCacheKey() {
         URL url = URL.valueOf("dubbo://" + NetUtils.getLocalAddress().getHostAddress() + ":8080?nacos.check=false");
@@ -47,6 +60,9 @@ class NacosRegistryFactoryTest {
         Assertions.assertEquals(registryCacheKey1, registryCacheKey2);
     }
 
+    /**
+     * 核对 {@code registryCacheKey2} 的结果，预期为 {@code registryCacheKey1}。
+     */
     @Test
     void testCreateRegistryCacheKeyWithNamespace() {
         URL url = URL.valueOf(

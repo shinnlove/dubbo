@@ -24,19 +24,43 @@ import org.apache.dubbo.remoting.http12.RequestMetadata;
 import org.apache.dubbo.remoting.http12.exception.HttpResultPayloadException;
 import org.apache.dubbo.rpc.model.MethodDescriptor;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code payload} 登记到 {@link org.apache.dubbo.remoting.http12.ExceptionHandler}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = -1000)
 public final class HttpResultPayloadExceptionHandler implements ExceptionHandler<HttpResultPayloadException, Object> {
 
+    /**
+     * 返回路径中使用 {@code Level.DEBUG} 作为结果。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#resolveLogLevel
+     */
     @Override
     public Level resolveLogLevel(HttpResultPayloadException throwable) {
         return Level.DEBUG;
     }
 
+    /**
+     * 结果取自 {@code e.getResult()}。
+     *
+     * @param metadata 元数据
+     * @param descriptor 描述符
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#handle
+     */
     @Override
     public Object handle(HttpResultPayloadException e, RequestMetadata metadata, MethodDescriptor descriptor) {
         return e.getResult();
     }
 
+    /**
+     * 处理gRPC。结果取自 {@code HttpResult.of(e)}。
+     *
+     * @param metadata 元数据
+     * @param descriptor 描述符
+     * @see org.apache.dubbo.remoting.http12.ExceptionHandler#handleGrpc
+     */
     @Override
     public Object handleGrpc(HttpResultPayloadException e, RequestMetadata metadata, MethodDescriptor descriptor) {
         return HttpResult.of(e);

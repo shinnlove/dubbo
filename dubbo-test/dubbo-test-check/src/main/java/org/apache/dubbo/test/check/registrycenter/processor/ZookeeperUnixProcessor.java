@@ -33,13 +33,23 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TESTING_REGI
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TESTING_REGISTRY_FAILED_TO_STOP_ZOOKEEPER;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.Processor} 的约定。
+ *
  * The abstract implementation of {@link Processor} is to provide some common methods on Unix OS.
  */
 public abstract class ZookeeperUnixProcessor implements Processor {
 
+    /** 记录 ZookeeperUnixProcessor 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ZookeeperUnixProcessor.class);
 
+    /**
+     * 内部调用 {@link #doProcess}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.Processor#process
+     */
     @Override
     public void process(Context context) throws DubboTestException {
         ZookeeperContext zookeeperContext = (ZookeeperContext) context;
@@ -62,6 +72,8 @@ public abstract class ZookeeperUnixProcessor implements Processor {
     }
 
     /**
+     * 相关处理委托给 {@code reader.readLine}。
+     *
      * Prints the error log after run {@link Process}.
      *
      * @param errorStream the error stream.
@@ -78,6 +90,8 @@ public abstract class ZookeeperUnixProcessor implements Processor {
     }
 
     /**
+     * 其中读取模式的步骤交给 {@link #getPattern}。
+     *
      * Wait until the server is started successfully.
      *
      * @param inputStream the log after run {@link Process}.
@@ -100,6 +114,8 @@ public abstract class ZookeeperUnixProcessor implements Processor {
     }
 
     /**
+     * 实现 {@code doProcess} 时以上下文、客户端端口为输入，返回 {@code Process} 类型的结果。
+     *
      * Use {@link Process} to handle the command.
      *
      * @param context    the global zookeeper context.
@@ -110,6 +126,8 @@ public abstract class ZookeeperUnixProcessor implements Processor {
     protected abstract Process doProcess(ZookeeperContext context, int clientPort) throws DubboTestException;
 
     /**
+     * 读取模式。
+     *
      * Gets the pattern to check the server is ready or not.
      *
      * @return the pattern for checking.

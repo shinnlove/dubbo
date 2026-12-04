@@ -25,9 +25,15 @@ import static org.apache.dubbo.remoting.buffer.ChannelBuffers.DEFAULT_CAPACITY;
 import static org.apache.dubbo.remoting.buffer.ChannelBuffers.EMPTY_BUFFER;
 
 /**
+ * {@link org.apache.dubbo.remoting.buffer.ChannelBuffers} 的测试。
+ * 可从 {@code testDynamicBuffer} 查看测试输入和断言。
+ *
  * {@link ChannelBuffers}
  */
 class ChannelBuffersTest {
+    /**
+     * 核对 {@code 32} 的结果，预期为 {@code channelBuffer.capacity()}。
+     */
     @Test
     void testDynamicBuffer() {
         ChannelBuffer channelBuffer = ChannelBuffers.dynamicBuffer();
@@ -40,6 +46,9 @@ class ChannelBuffersTest {
         Assertions.assertEquals(channelBuffer.capacity(), 32);
     }
 
+    /**
+     * 验证 {@code ChannelBuffers.prefixEquals(bufA, bufB, 8)} 为假。
+     */
     @Test
     void testPrefixEquals() {
         ChannelBuffer bufA = ChannelBuffers.wrappedBuffer("abcedfaf".getBytes());
@@ -49,6 +58,9 @@ class ChannelBuffersTest {
         Assertions.assertFalse(ChannelBuffers.prefixEquals(bufA, bufB, 8));
     }
 
+    /**
+     * 核对 {@code EMPTY_BUFFER} 的结果，预期为 {@code channelBuffer}。
+     */
     @Test
     void testBuffer() {
         ChannelBuffer channelBuffer = ChannelBuffers.buffer(DEFAULT_CAPACITY);
@@ -57,6 +69,9 @@ class ChannelBuffersTest {
         Assertions.assertEquals(channelBuffer, EMPTY_BUFFER);
     }
 
+    /**
+     * 核对 {@code EMPTY_BUFFER} 的结果，预期为 {@code channelBuffer}。
+     */
     @Test
     void testWrappedBuffer() {
         byte[] bytes = new byte[16];
@@ -80,6 +95,9 @@ class ChannelBuffersTest {
         Assertions.assertEquals(channelBuffer, EMPTY_BUFFER);
     }
 
+    /**
+     * 验证 {@code channelBuffer instanceof ByteBufferBackedChannelBuffer} 为真。
+     */
     @Test
     void testDirectBuffer() {
         ChannelBuffer channelBuffer = ChannelBuffers.directBuffer(0);
@@ -89,6 +107,9 @@ class ChannelBuffersTest {
         Assertions.assertTrue(channelBuffer instanceof ByteBufferBackedChannelBuffer);
     }
 
+    /**
+     * 验证{@code ChannelBuffers.hasCode(buffer4)} 与 {@code ChannelBuffers.hasCode(buffer1)} 取值不同。
+     */
     @Test
     void testEqualsHashCodeCompareMethod() {
         ChannelBuffer buffer1 = ChannelBuffers.buffer(4);

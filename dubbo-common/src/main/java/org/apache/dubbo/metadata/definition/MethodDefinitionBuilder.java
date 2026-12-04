@@ -25,23 +25,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 服务元数据中的构建器。处理入口为 {@code build}。
+ *
  * {@link MethodDefinition} Builder based on Java Reflection
  *
  * @since 2.7.6
  */
 public class MethodDefinitionBuilder {
 
+    /** 构建器。 */
     private final TypeDefinitionBuilder builder;
 
+    /**
+     * 构造时保存构建器。
+     *
+     * @param builder 构建器
+     */
     public MethodDefinitionBuilder(TypeDefinitionBuilder builder) {
         this.builder = builder;
     }
 
+    /**
+     * 初始化 {@code MethodDefinitionBuilder}。
+     */
     public MethodDefinitionBuilder() {
         this.builder = new TypeDefinitionBuilder();
     }
 
     /**
+     * 相关处理委托给 {@code md.setName}。
+     *
      * Build the instance of {@link MethodDefinition}
      *
      * @param method {@link Method}

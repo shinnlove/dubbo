@@ -39,10 +39,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.PropertySource;
 
 /**
+ * {@code MultipleConsumerAndProvider} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * Test for issue 9172
  */
 class MultipleConsumerAndProviderTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         DubboBootstrap.reset();
@@ -51,12 +56,19 @@ class MultipleConsumerAndProviderTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code consumerContext.close}。
+     * 同时涉及 {@code DubboBeanUtils.getModuleModel}。
+     */
     @Test
     void test() {
 
@@ -96,6 +108,9 @@ class MultipleConsumerAndProviderTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     */
     @EnableDubbo(scanBasePackages = "")
     @PropertySource("classpath:/META-INF/issues/issue9172/consumer.properties")
     static class ConsumerConfiguration {
@@ -107,16 +122,26 @@ class MultipleConsumerAndProviderTest {
         private DemoService demoServiceTwo;
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ProviderConfiguration}。
+     * 可从 {@code helloServiceOne} 访问这个对象。
+     */
     @EnableDubbo(scanBasePackages = "")
     @PropertySource("classpath:/META-INF/issues/issue9172/provider.properties")
     static class ProviderConfiguration {
 
+        /**
+         * 新建并返回 {@code HelloServiceImpl}。
+         */
         @Bean
         @DubboService(provider = "provider-one")
         public HelloService helloServiceOne() {
             return new HelloServiceImpl();
         }
 
+        /**
+         * 新建并返回 {@code DemoServiceImpl}。
+         */
         @Bean
         @DubboService(provider = "provider-two")
         public DemoService demoServiceTwo() {

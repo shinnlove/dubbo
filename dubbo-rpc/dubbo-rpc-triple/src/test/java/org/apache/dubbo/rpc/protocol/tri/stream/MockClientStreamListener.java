@@ -23,25 +23,51 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code MockClientStreamListener}，以 {@link org.apache.dubbo.rpc.protocol.tri.stream.ClientStream.Listener} 作为协作契约。
+ */
 public class MockClientStreamListener implements ClientStream.Listener {
 
+    /** 由 {@link #onComplete} 更新的状态。 */
     public TriRpcStatus status;
+
+    /** 测试使用的消息。 */
     public byte[] message;
+
+    /** 由 {@link #onStart} 更新的状态。 */
     public boolean started;
 
+    /**
+     * 将 {@code true} 保存到字段 {@code started}。
+     */
     @Override
     public void onStart() {
         started = true;
     }
 
+    /**
+     * 设置状态。
+     *
+     * @param status 状态
+     * @param attachments 调用附加信息
+     */
     @Override
     public void onComplete(TriRpcStatus status, Map<String, Object> attachments) {
         this.status = status;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void onClose() {}
 
+    /**
+     * 处理消息。相关处理委托给 {@code buffer.write}。
+     *
+     * @param message 消息
+     * @param messageLength 消息长度
+     */
     @Override
     public void onMessage(InputStream message, int messageLength, boolean isNeedReturnException) {
         try {
@@ -57,6 +83,11 @@ public class MockClientStreamListener implements ClientStream.Listener {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param status 状态
+     */
     @Override
     public void onCancelByRemote(TriRpcStatus status) {}
 }

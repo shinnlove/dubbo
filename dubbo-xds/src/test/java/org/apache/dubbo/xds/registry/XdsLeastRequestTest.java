@@ -65,7 +65,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsLeastRequest} 的测试。
+ * 可从 {@code noRetryReferenceDestroyCancelsItsOwnUnaryWithoutClosingAnotherReference} 查看测试输入和断言。
+ */
 class XdsLeastRequestTest {
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code f.config}。
+     */
     @Test
     void noRetryReferenceDestroyCancelsItsOwnUnaryWithoutClosingAnotherReference() throws Exception {
         for (boolean sync : new boolean[] {false, true}) {
@@ -171,6 +178,9 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code pending.get}。同时涉及 {@code f.routes}。
+     */
     @Test
     void livePolicySwitchKeepsAnOutstandingUnaryRequestAndCompletionRestoresEqualSelection() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -202,6 +212,9 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。同时涉及 {@code f.routes}。
+     */
     @Test
     void initialStreamResultsKeepTheirLoadUntilCompletionCancellationOrReferenceDestroy() throws Exception {
         for (String stop : new String[] {"complete", "cancel", "destroy"}) {
@@ -236,6 +249,9 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code UInt32Value.of}。同时涉及 {@code blue.getCluster}。
+     */
     @Test
     void retryBackoffFutureCancellationDeadlineAndAdmissionDropReleaseTheirAttempts() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -280,6 +296,9 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code pending.get}。同时涉及 {@code f.routes}。
+     */
     @Test
     void removingAnEndpointStopsNewSelectionWithoutLosingAnOutstandingCounter() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -307,6 +326,9 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code blue.getCluster}。
+     */
     @Test
     void malformedChoiceCountAndUnsupportedPolicyNackRetainTheWorkingLeastRequestPolicy() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -328,6 +350,11 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code cluster.toBuilder}。
+     *
+     * @param cluster 集群
+     */
     private static Cluster least(Cluster cluster, int choices) {
         return cluster.toBuilder()
                 .setLbPolicy(Cluster.LbPolicy.LEAST_REQUEST)
@@ -336,6 +363,9 @@ class XdsLeastRequestTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code f.directory.getAllInvokers}。
+     */
     static XdsEndpoint blue(Fixture f) {
         return f.directory.getAllInvokers().stream()
                 .map(invoker -> NativeTlsAdapter.endpoint(invoker.getUrl()))
@@ -344,6 +374,11 @@ class XdsLeastRequestTest {
                 .get();
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     *
+     * @param cluster 集群
+     */
     static void policy(Fixture f, Cluster cluster) throws Exception {
         XdsEndpoint observer =
                 NativeTlsAdapter.endpoint(f.directory.getAllInvokers().get(0).getUrl());
@@ -352,6 +387,9 @@ class XdsLeastRequestTest {
         await(() -> cluster.equals(observer.getSnapshot().getClusters().get(cluster.getName())));
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     */
     static void endpoints(Fixture f, int... ports) throws Exception {
         String cluster = f.ads.clusters.get(0);
         LocalityLbEndpoints previous = f.ads.endpoints.getEndpoints(0);
@@ -384,6 +422,11 @@ class XdsLeastRequestTest {
         await(() -> f.directory.getAllInvokers().stream().allMatch(Invoker::isAvailable));
     }
 
+    /**
+     * 相关处理委托给 {@code f.remote.call}。
+     *
+     * @param count 数量
+     */
     private static int calls(Fixture f, int count) throws Exception {
         int replacement = 0;
         for (int i = 0; i < count; i++) {
@@ -393,6 +436,11 @@ class XdsLeastRequestTest {
         return replacement;
     }
 
+    /**
+     * 相关处理委托给 {@code Executors.newSingleThreadExecutor}。
+     *
+     * @param action 操作
+     */
     private static void providerAction(Runnable action) throws Exception {
         // Completing a provider Future restores provider RpcContext on its completing thread.
         // Keep it off the client/test thread, just as normal provider execution would.
@@ -413,10 +461,21 @@ class XdsLeastRequestTest {
     }
 
     // Inspect the actual LB beneath the normal filter/interceptor pipeline without adding test APIs.
+    /**
+     * 加载均衡。结果取自 {@code findField(root, XdsLoadBalance.class)}。
+     *
+     * @param root 根节点
+     */
     static XdsLoadBalance loadBalance(Invoker<?> root) throws Exception {
         return findField(root, XdsLoadBalance.class);
     }
 
+    /**
+     * 查找字段。通过 {@code remaining} 追加条目。
+     *
+     * @param root 根节点
+     * @param expected 期望值
+     */
     private static <V> V findField(Invoker<?> root, Class<V> expected) throws Exception {
         Queue<Invoker<?>> remaining = new ArrayDeque<>();
         Set<Invoker<?>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -439,12 +498,21 @@ class XdsLeastRequestTest {
         throw new AssertionError("Native xDS field not found: " + expected.getSimpleName());
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.getStatus}。
+     *
+     * @param code 代码
+     * @param result 结果
+     */
     private static void status(TriRpcStatus.Code code, CompletableFuture<?> result) {
         Throwable error = assertThrows(ExecutionException.class, () -> result.get(1, TimeUnit.SECONDS))
                 .getCause();
         assertEquals(code, TriRpcStatus.getStatus(error).code);
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {
@@ -453,22 +521,46 @@ class XdsLeastRequestTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Observer}，以 {@link org.apache.dubbo.common.stream.ClientResponseObserver} 作为协作契约。
+     */
     private static final class Observer implements ClientResponseObserver<String, String> {
+        /** 测试使用的事件集合。 */
         final BlockingQueue<Object> events = new LinkedBlockingQueue<>();
+
+        /** 由 {@link #beforeStart} 更新的状态。 */
         volatile ClientCallStreamObserver<String> writer;
 
+        /**
+         * 设置写入器。
+         *
+         * @param writer 写入器
+         */
         public void beforeStart(ClientCallStreamObserver<String> writer) {
             this.writer = writer;
         }
 
+        /**
+         * 处理下一项。具体调用 {@code events.add(value)}。
+         *
+         * @param value 值
+         */
         public void onNext(String value) {
             events.add(value);
         }
 
+        /**
+         * 处理错误。具体调用 {@code events.add(error)}。
+         *
+         * @param error 错误
+         */
         public void onError(Throwable error) {
             events.add(error);
         }
 
+        /**
+         * 处理完成状态。具体调用 {@code events.add("completed")}。
+         */
         public void onCompleted() {
             events.add("completed");
         }

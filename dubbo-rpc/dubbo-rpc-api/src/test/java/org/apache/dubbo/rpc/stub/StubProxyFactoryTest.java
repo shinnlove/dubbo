@@ -27,11 +27,21 @@ import org.mockito.Mockito;
 
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.stub.StubProxyFactory} 的测试。
+ * 可从 {@code getProxy} 查看测试输入和断言。
+ */
 class StubProxyFactoryTest {
 
+    /** 测试中创建并持有的 {@code StubProxyFactory} 实例。 */
     private final StubProxyFactory factory = new StubProxyFactory();
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<MockInterface> invoker2 = Mockito.mock(Invoker.class);
 
+    /**
+     * 核对 {@code factory.getProxy(invoker, false)} 的结果，预期为 {@code invoker}。
+     */
     @Test
     void getProxy() {
         Invoker<?> invoker = Mockito.mock(Invoker.class);
@@ -46,19 +56,36 @@ class StubProxyFactoryTest {
 
     private interface MockInterface {}
 
+    /**
+     * 测试使用的 {@code MockStub}，以 {@link org.apache.dubbo.rpc.ServerService} 作为协作契约。
+     */
     private class MockStub implements ServerService<MockInterface>, MockInterface {
 
+        /**
+         * 读取调用器。
+         *
+         * @param url 本次操作使用的 URL
+         * @return 用于执行目标调用的 Invoker
+         */
         @Override
         public Invoker<MockInterface> getInvoker(URL url) {
             return invoker2;
         }
 
+        /**
+         * 读取服务描述符。该实现固定返回 {@code null}。
+         *
+         * @return 服务描述符
+         */
         @Override
         public ServiceDescriptor getServiceDescriptor() {
             return null;
         }
     }
 
+    /**
+     * 核对 {@code factory.getInvoker(new MockStub(), MockInterface.class, url)} 的结果，预期为 {@code invoker2}。
+     */
     @Test
     void getInvoker() {
         URL url = Mockito.mock(URL.class);

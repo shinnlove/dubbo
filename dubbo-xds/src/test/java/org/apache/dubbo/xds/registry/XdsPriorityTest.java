@@ -68,7 +68,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsPriority} 的测试。
+ * 可从 {@code connectingCallsConsumeBudgetAndCancelWithoutDispatchOrAdmission} 查看测试输入和断言。
+ */
 class XdsPriorityTest {
+    /**
+     * 本用例执行 {@code f.consumer.destroy}。
+     * 同时涉及 {@code XdsLeastRequestTest.loadBalance}。
+     */
     @Test
     void connectingCallsConsumeBudgetAndCancelWithoutDispatchOrAdmission() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -128,6 +136,9 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.replacement.timeouts.get}。同时涉及 {@code primary.getPort}。
+     */
     @Test
     void deletingAConnectingPriorityDispatchesItsWaitingCallToTheSelectedClusterFallback() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -157,6 +168,10 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.replacement.calls.get}。
+     * 同时涉及 {@code pending.connection.addConnectivityListener}。
+     */
     @Test
     void connectingTransportLossFailsUnavailableBeforeRpcDeadlineWithoutDispatch() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -182,6 +197,13 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code RpcContext.removeClientAttachment}。
+     *
+     * @param value 值
+     * @param timeout 超时时间
+     * @return 表示后续完成结果的 Future
+     */
     private static CompletableFuture<String> callWithTimeout(Fixture f, String value, int timeout) {
         RpcContext.getClientAttachment().setAttachment("timeout", timeout);
         try {
@@ -191,6 +213,11 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     *
+     * @param endpoint 端点
+     */
     private static void noRetry(Fixture f, XdsEndpoint endpoint) throws Exception {
         RouteConfiguration base = f.config(100, 6000);
         RouteConfiguration routes = base.toBuilder()
@@ -208,12 +235,24 @@ class XdsPriorityTest {
         await(() -> routes.equals(endpoint.getSnapshot().getRoutes().get("routes")));
     }
 
+    /**
+     * 测试使用的 {@code PendingConnection}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class PendingConnection implements AutoCloseable {
+        /** 测试使用的连接。 */
         final AbstractConnectionClient connection;
+
+        /** 测试中创建并持有的 {@code ServerSocket} 实例。 */
         final ServerSocket silent = new ServerSocket();
+
         final Socket socket;
         final List<Socket> acceptedSockets = new ArrayList<>();
 
+        /**
+         * 使用{@code f}、端点 创建 {@code PendingConnection}。
+         *
+         * @param endpoint 端点
+         */
         PendingConnection(Fixture f, XdsEndpoint endpoint) throws Exception {
             try {
                 Invoker<?> invoker = f.directory.getAllInvokers().stream()
@@ -284,6 +323,9 @@ class XdsPriorityTest {
             }
         }
 
+        /**
+         * 执行期间关闭 {@code accepted}。
+         */
         @Override
         public void close() throws Exception {
             try {
@@ -294,6 +336,10 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code transitions.contains}。
+     * 同时涉及 {@code f.directory.getAllInvokers}。
+     */
     @Test
     void tcpConnectionWithoutHttp2PrefaceIsNotReadyAndNegotiationFailureClosesIt() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -337,6 +383,9 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.green.calls.get}。同时涉及 {@code primary.getPort}。
+     */
     @Test
     void healthRemovalEmptyAndZeroLocalitiesFailOverAndRecoveryPromotesPrimary() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -371,6 +420,9 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.ads.send}。同时涉及 {@code primary.getPort}。
+     */
     @Test
     void leastRequestZeroEndpointWeightRemainsPublishedAcrossPolicyUpdates() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -394,6 +446,9 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code f.remote.call}。同时涉及 {@code primary.getPort}。
+     */
     @Test
     void transportFailureAndSameSocketRecoveryDoNotCancelAnActiveFallbackCall() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -482,6 +537,9 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code primary.getSnapshot}。同时涉及 {@code primary.getPort}。
+     */
     @Test
     void invalidPriorityUpdatesNackAndKeepTheLastUsableEndpoints() throws Exception {
         try (Fixture f = new Fixture()) {
@@ -509,10 +567,18 @@ class XdsPriorityTest {
         }
     }
 
+    /**
+     * 结果取自 {@code f.remote.call(new Request(value)).get(2, TimeUnit.SECONDS)}。
+     *
+     * @param value 值
+     */
     private static String call(Fixture f, String value) throws Exception {
         return f.remote.call(new Request(value)).get(2, TimeUnit.SECONDS);
     }
 
+    /**
+     * 相关处理委托给 {@code f.directory.getAllInvokers}。
+     */
     private static XdsEndpoint primary(Fixture f) {
         return f.directory.getAllInvokers().stream()
                 .map(i -> NativeTlsAdapter.endpoint(i.getUrl()))
@@ -521,6 +587,9 @@ class XdsPriorityTest {
                 .get();
     }
 
+    /**
+     * 相关处理委托给 {@code f.ads.endpoints.getEndpoints}。
+     */
     private static LocalityLbEndpoints locality(
             Fixture f,
             int port,
@@ -553,6 +622,9 @@ class XdsPriorityTest {
                 .build();
     }
 
+    /**
+     * 通过 {@code f.ads.clusterPorts} 移除相应条目。
+     */
     private static void publish(Fixture f, LocalityLbEndpoints... localities) {
         String cluster = f.ads.clusters.get(0);
         f.ads.clusterPorts.remove(cluster);
@@ -565,6 +637,11 @@ class XdsPriorityTest {
         f.ads.send(XdsResourceType.EDS.getTypeUrl());
     }
 
+    /**
+     * 内部调用 {@link #await}。
+     *
+     * @param expected 期望值
+     */
     private static void ports(Fixture f, int... expected) throws Exception {
         Set<Integer> wanted = Arrays.stream(expected).boxed().collect(Collectors.toSet());
         String cluster = f.ads.clusters.get(0);
@@ -579,6 +656,9 @@ class XdsPriorityTest {
         await(() -> f.directory.getAllInvokers().stream().allMatch(Invoker::isAvailable));
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {

@@ -30,24 +30,51 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.RequestUtils;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code spring-request-body} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责Spring 风格的 REST 接口适配。
+ */
 @Activate(onClass = "org.springframework.web.bind.annotation.RequestBody")
 public class RequestBodyArgumentResolver extends AbstractSpringArgumentResolver {
 
+    /**
+     * 结果取自 {@code Annotations.RequestBody.type()}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AnnotationBaseArgumentResolver#accept()
+     */
     @Override
     public Class<Annotation> accept() {
         return Annotations.RequestBody.type();
     }
 
+    /**
+     * 读取参数类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#getParamType
+     */
     @Override
     protected ParamType getParamType(NamedValueMeta meta) {
         return ParamType.Body;
     }
 
+    /**
+     * 新建并返回 {@code NamedValueMeta}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.support.spring.AbstractSpringArgumentResolver#createNamedValueMeta
+     */
     @Override
     protected NamedValueMeta createNamedValueMeta(ParameterMeta param, AnnotationMeta<Annotation> anno) {
         return new NamedValueMeta(null, Helper.isRequired(anno));
     }
 
+    /**
+     * 解析值。相关处理委托给 {@code RequestUtils.decodeBody}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         if (RequestUtils.isFormOrMultiPart(request)) {
@@ -59,6 +86,14 @@ public class RequestBodyArgumentResolver extends AbstractSpringArgumentResolver 
         return RequestUtils.decodeBody(request, meta.genericType());
     }
 
+    /**
+     * 解析集合值。
+     * {@code RequestUtils.isFormOrMultiPart(request)} 成立时返回 {@code request.formParameterValues(meta.name())}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Class<?> type = meta.type();
@@ -75,6 +110,14 @@ public class RequestBodyArgumentResolver extends AbstractSpringArgumentResolver 
         return RequestUtils.decodeBody(request, meta.genericType());
     }
 
+    /**
+     * 解析映射表值。
+     * {@code RequestUtils.isFormOrMultiPart(request)} 成立时返回 {@code RequestUtils.getFormParametersMap(request)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         if (RequestUtils.isFormOrMultiPart(request)) {

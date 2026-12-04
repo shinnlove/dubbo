@@ -52,10 +52,20 @@ import io.netty.handler.ssl.SupportedCipherSuiteFilter;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_CLOSE_STREAM;
 
+/**
+ * Netty 4 传输中的 {@code SslContexts}。可从 {@code buildServerSslContext} 查看具体处理。
+ */
 public class SslContexts {
 
+    /** 记录 SslContexts 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(SslContexts.class);
 
+    /**
+     * 构造服务端SSL上下文。
+     * {@code providerCert instanceof PreparedServerCert} 成立时返回 {@code ((PreparedServerCert) providerCert).context}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static SslContext buildServerSslContext(URL url, ProviderCert providerCert) {
         if (providerCert instanceof PreparedServerCert) {
             return ((PreparedServerCert) providerCert).context;
@@ -66,6 +76,12 @@ public class SslContexts {
         return getContextCache(url).getServer(providerCert);
     }
 
+    /**
+     * {@code interval <= 0} 成立时返回 {@code manager.getProviderConnectionConfig(url, peer)}。
+     * 内部调用 {@link #certManager}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static ProviderCert getServerCertificate(URL url, SocketAddress peer) {
         CertManager manager = certManager(url);
         int interval = refreshInterval(url);
@@ -85,6 +101,11 @@ public class SslContexts {
                         : provider.getProviderConnectionConfig(url, peer));
     }
 
+    /**
+     * 准备服务端刷新。其中刷新间隔的步骤交给 {@link #refreshInterval}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static void prepareServerRefresh(URL url) {
         int interval = refreshInterval(url);
         if (interval > 0 && hasServerIdentity(url)) {
@@ -93,6 +114,12 @@ public class SslContexts {
         }
     }
 
+    /**
+     * 新建服务端SSL处理器。内部调用 {@link #handshakeTimeout}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param context 上下文
+     */
     public static SslHandler newServerSslHandler(URL url, SslContext context, ByteBufAllocator allocator) {
         ApplicationModel application = url.getOrDefaultApplicationModel();
         Executor executor = application
@@ -104,6 +131,11 @@ public class SslContexts {
         return handler;
     }
 
+    /**
+     * 构造服务端SSL上下文。内部调用 {@link #safeCloseStream}。
+     *
+     * @param providerConnectionConfig 提供者连接配置
+     */
     public static SslContext buildServerSslContext(ProviderCert providerConnectionConfig) {
         SslContextBuilder sslClientContextBuilder;
         InputStream serverKeyCertChainPathStream = null;
@@ -159,10 +191,21 @@ public class SslContexts {
         }
     }
 
+    /**
+     * 构造客户端SSL上下文。结果取自 {@code clientSslContexts(url).get()}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static SslContext buildClientSslContext(URL url) {
         return clientSslContexts(url).get();
     }
 
+    /**
+     * {@code consumerConnectionConfig instanceof PreparedClientCert} 成立时返回 {@code ((PreparedClientCert) consumerConnectionConfig).context}。
+     * 其中刷新间隔的步骤交给 {@link #refreshInterval}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static Supplier<SslContext> clientSslContexts(URL url) {
         int interval = refreshInterval(url);
         CertManager manager = certManager(url);
@@ -189,10 +232,20 @@ public class SslContexts {
         return () -> context;
     }
 
+    /**
+     * 结果取自 {@code url.getOrDefaultFrameworkModel().getBeanFactory().getBean(CertManager.class)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static CertManager certManager(URL url) {
         return url.getOrDefaultFrameworkModel().getBeanFactory().getBean(CertManager.class);
     }
 
+    /**
+     * 刷新间隔。相关处理委托给 {@code url.getOrDefaultApplicationModel}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static int refreshInterval(URL url) {
         return url.getOrDefaultApplicationModel()
                 .modelEnvironment()
@@ -200,10 +253,21 @@ public class SslContexts {
                 .getInt("dubbo.ssl.refresh-interval-ms", 0);
     }
 
+    /**
+     * 结果取自 {@code url.getPositiveParameter("ssl.handshake.timeout", 10000)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static int handshakeTimeout(URL url) {
         return url.getPositiveParameter("ssl.handshake.timeout", 10000);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultApplicationModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private static boolean hasServerIdentity(URL url) {
         return url.getOrDefaultApplicationModel()
                 .getApplicationConfigManager()
@@ -212,6 +276,12 @@ public class SslContexts {
                 .orElse(false);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultApplicationModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private static boolean hasClientIdentity(URL url) {
         return url.getOrDefaultApplicationModel()
                 .getApplicationConfigManager()
@@ -220,10 +290,20 @@ public class SslContexts {
                 .orElse(false);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getOrDefaultApplicationModel}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static RefreshingTcpSslContexts refreshingContexts(URL url) {
         return url.getOrDefaultApplicationModel().getBeanFactory().getOrRegisterBean(RefreshingTcpSslContexts.class);
     }
 
+    /**
+     * 构造客户端SSL上下文。内部调用 {@link #safeCloseStream}。
+     *
+     * @param consumerConnectionConfig 消费者连接配置
+     */
     static SslContext buildClientSslContext(Cert consumerConnectionConfig) {
         SslContextBuilder builder = SslContextBuilder.forClient();
         InputStream clientTrustCertCollectionPath = null;
@@ -270,11 +350,19 @@ public class SslContexts {
         }
     }
 
+    /**
+     * 读取上下文缓存。相关处理委托给 {@code url.getOrDefaultApplicationModel}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 上下文缓存
+     */
     private static TcpSslContextCache getContextCache(URL url) {
         return url.getOrDefaultApplicationModel().getBeanFactory().getOrRegisterBean(TcpSslContextCache.class);
     }
 
     /**
+     * 查找SSL提供者。内部调用 {@link #checkJdkProvider}。
+     *
      * Returns OpenSSL if available, otherwise returns the JDK provider.
      */
     private static SslProvider findSslProvider() {
@@ -291,11 +379,21 @@ public class SslContexts {
                         + "usually netty-tcnative, Conscrypt, or Jetty NPN/ALPN is needed.");
     }
 
+    /**
+     * 相关处理委托给 {@code Security.getProviders}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean checkJdkProvider() {
         Provider[] jdkProviders = Security.getProviders("SSLContext.TLS");
         return (jdkProviders != null && jdkProviders.length > 0);
     }
 
+    /**
+     * 流为空时直接结束处理。执行期间关闭 {@code stream}。
+     *
+     * @param stream 流
+     */
     private static void safeCloseStream(InputStream stream) {
         if (stream == null) {
             return;

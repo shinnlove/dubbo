@@ -17,15 +17,26 @@
 package org.apache.dubbo.common.bytecode;
 
 /**
+ * 代理与字节码生成中传递的异常类型。
+ *
  * NoSuchMethodException.
  */
 public class NoSuchMethodException extends RuntimeException {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -2725364246023268766L;
 
+    /**
+     * 初始化 {@code NoSuchMethodException}。
+     */
     public NoSuchMethodException() {
         super();
     }
 
+    /**
+     * 将 {@code msg} 传给父类构造器。
+     *
+     * @param msg 消息
+     */
     public NoSuchMethodException(String msg) {
         super(msg);
     }

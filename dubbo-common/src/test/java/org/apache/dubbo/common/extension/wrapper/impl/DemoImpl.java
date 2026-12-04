@@ -18,7 +18,15 @@ package org.apache.dubbo.common.extension.wrapper.impl;
 
 import org.apache.dubbo.common.extension.wrapper.Demo;
 
+/**
+ * 测试使用的 {@code DemoImpl}，以 {@link org.apache.dubbo.common.extension.wrapper.Demo} 作为协作契约。
+ */
 public class DemoImpl implements Demo {
+    /**
+     * 返回路径中使用 {@code msg} 作为结果。
+     *
+     * @param msg 消息
+     */
     @Override
     public String echo(String msg) {
         return msg;
@@ -26,5 +34,8 @@ public class DemoImpl implements Demo {
 
     public DemoImpl() {}
 
+    /**
+     * 使用{@code test} 创建 {@code DemoImpl}。
+     */
     public DemoImpl(String test) {}
 }

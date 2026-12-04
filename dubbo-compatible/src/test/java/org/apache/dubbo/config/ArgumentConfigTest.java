@@ -27,7 +27,13 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@code ArgumentConfig} 的测试。可从 {@code testIndex} 查看测试输入和断言。
+ */
 class ArgumentConfigTest {
+    /**
+     * 本用例执行 {@code argument.getIndex}。同时涉及 {@code argument.setIndex}。
+     */
     @Test
     void testIndex() {
         ArgumentConfig argument = new ArgumentConfig();
@@ -35,6 +41,9 @@ class ArgumentConfigTest {
         assertThat(argument.getIndex(), is(1));
     }
 
+    /**
+     * 本用例执行 {@code argument.getType}。同时涉及 {@code argument.setType}。
+     */
     @Test
     void testType() {
         ArgumentConfig argument = new ArgumentConfig();
@@ -42,6 +51,9 @@ class ArgumentConfigTest {
         assertThat(argument.getType(), equalTo("int"));
     }
 
+    /**
+     * 本用例执行 {@code argument.isCallback}。同时涉及 {@code argument.setCallback}。
+     */
     @Test
     void testCallback() {
         ArgumentConfig argument = new ArgumentConfig();
@@ -49,6 +61,9 @@ class ArgumentConfigTest {
         assertThat(argument.isCallback(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.size}。同时涉及 {@code argument.setIndex}。
+     */
     @Test
     void testArguments() {
         ArgumentConfig argument = new ArgumentConfig();

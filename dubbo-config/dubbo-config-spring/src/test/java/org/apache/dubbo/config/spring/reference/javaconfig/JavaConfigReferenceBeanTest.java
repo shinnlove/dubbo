@@ -47,8 +47,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 
+/**
+ * {@code JavaConfigReferenceBean} 的测试。
+ * 可从 {@code testAnnotationAtField} 查看测试输入和断言。
+ */
 class JavaConfigReferenceBeanTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
@@ -57,12 +64,18 @@ class JavaConfigReferenceBeanTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBeansOfType}。
+     */
     @Test
     void testAnnotationAtField() {
         AnnotationConfigApplicationContext context =
@@ -85,6 +98,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code msg.contains}。
+     */
     @Test
     @Disabled("support multi reference config")
     public void testAnnotationAtField2() {
@@ -106,6 +122,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBean}。
+     */
     @Test
     void testLazyProxy1() {
         AnnotationConfigApplicationContext context = null;
@@ -124,6 +143,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBean}。
+     */
     @Test
     void testLazyProxy2() {
         AnnotationConfigApplicationContext context = null;
@@ -142,6 +164,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBean}。
+     */
     @Test
     void testLazyProxy3() {
         AnnotationConfigApplicationContext context = null;
@@ -160,12 +185,18 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ex.printStackTrace}。
+     */
     private String getStackTrace(Throwable ex) {
         StringWriter stringWriter = new StringWriter();
         ex.printStackTrace(new PrintWriter(stringWriter));
         return stringWriter.toString();
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBeansOfType}。
+     */
     @Test
     void testAnnotationBean() {
         AnnotationConfigApplicationContext context =
@@ -188,6 +219,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBeansOfType}。
+     */
     @Test
     void testGenericServiceAnnotationBean() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(
@@ -229,6 +263,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBeansOfType}。
+     */
     @Test
     void testReferenceBean() {
         AnnotationConfigApplicationContext context =
@@ -254,6 +291,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code context.getBeansOfType}。
+     */
     @Test
     void testGenericServiceReferenceBean() {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(
@@ -282,6 +322,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code e.toString}。
+     */
     @Test
     void testRawReferenceBean() {
         AnnotationConfigApplicationContext context = null;
@@ -301,6 +344,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code e.toString}。
+     */
     @Test
     void testInconsistentBean() {
         AnnotationConfigApplicationContext context = null;
@@ -321,6 +367,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code e.toString}。
+     */
     @Test
     void testMissingGenericTypeBean() {
         AnnotationConfigApplicationContext context = null;
@@ -339,6 +388,9 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code context.close}。同时涉及 {@code e.toString}。
+     */
     @Test
     void testMissingInterfaceTypeBean() {
         AnnotationConfigApplicationContext context = null;
@@ -356,22 +408,34 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code CommonConfig}。可从 {@code testBean} 访问这个对象。
+     */
     @Configuration
     @EnableDubbo
     @PropertySource("classpath:/org/apache/dubbo/config/spring/reference/javaconfig/consumer.properties")
     public static class CommonConfig {
 
+        /**
+         * 结果取自 {@code Arrays.asList(helloService.getClass().getName())}。
+         */
         @Bean
         public List<String> testBean(HelloService helloService) {
             return Arrays.asList(helloService.getClass().getName());
         }
 
+        /**
+         * 新建并返回 {@code HelloServiceImpl}。
+         */
         @Bean
         @DubboService(group = "${myapp.group}")
         public HelloService helloServiceImpl() {
             return new HelloServiceImpl();
         }
 
+        /**
+         * 构造 {@code GenericService} 并返回给调用方。
+         */
         @Bean
         @DubboService(group = "${myapp.group}", interfaceName = "org.apache.dubbo.config.spring.api.LocalMissClass")
         public GenericService localMissClassGenericServiceImpl() {
@@ -390,9 +454,13 @@ class JavaConfigReferenceBeanTest {
     @Configuration
     public static class LazyProxyConfiguration1 {
 
+        /** 保存 {@link #helloService} 返回的值。 */
         @DubboReference(group = "${myapp.group}")
         private HelloService helloService;
 
+        /**
+         * 返回字段 {@code helloService}。
+         */
         @Bean(name = "helloServiceClient")
         public HelloService helloService() {
             return helloService;
@@ -402,9 +470,13 @@ class JavaConfigReferenceBeanTest {
     @Configuration
     public static class LazyProxyConfiguration2 {
 
+        /** 保存 {@link #helloService} 返回的值。 */
         @DubboReference(group = "${myapp.group}", proxy = "javassist")
         private HelloService helloService;
 
+        /**
+         * 返回字段 {@code helloService}。
+         */
         @Bean(name = "helloServiceClient")
         public HelloService helloService() {
             return helloService;
@@ -414,15 +486,22 @@ class JavaConfigReferenceBeanTest {
     @Configuration
     public static class LazyProxyConfiguration3 {
 
+        /** 保存 {@link #helloService} 返回的值。 */
         @DubboReference(group = "${myapp.group}", proxy = "jdk")
         private HelloService helloService;
 
+        /**
+         * 返回字段 {@code helloService}。
+         */
         @Bean(name = "helloServiceClient")
         public HelloService helloService() {
             return helloService;
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code AnnotationAtFieldConfiguration}。
+     */
     @Configuration
     public static class AnnotationAtFieldConfiguration {
 
@@ -437,9 +516,16 @@ class JavaConfigReferenceBeanTest {
         private HelloService helloService;
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code AnnotationBeanConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Configuration
     public static class AnnotationBeanConfiguration {
 
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(group = "${myapp.group}")
         public ReferenceBean<HelloService> helloService() {
@@ -447,15 +533,25 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code GenericServiceAnnotationBeanConfiguration}。
+     * 可从 {@code genericHelloService} 访问这个对象。
+     */
     @Configuration
     public static class GenericServiceAnnotationBeanConfiguration {
 
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @Reference(group = "${myapp.group}", interfaceClass = HelloService.class)
         public ReferenceBean<GenericService> genericHelloService() {
             return new ReferenceBean();
         }
 
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(
                 group = "${myapp.group}",
@@ -466,6 +562,10 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ReferenceBeanConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Configuration
     public static class ReferenceBeanConfiguration {
 
@@ -474,12 +574,19 @@ class JavaConfigReferenceBeanTest {
             return new ReferenceBeanBuilder().setGroup("${myapp.group}").build();
         }
 
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         public ReferenceBean<DemoService> demoService() {
             return new ReferenceBean();
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code GenericServiceReferenceBeanConfiguration}。
+     * 可从 {@code genericHelloService} 访问这个对象。
+     */
     @Configuration
     public static class GenericServiceReferenceBeanConfiguration {
 
@@ -492,6 +599,10 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ReferenceBeanWithoutGenericTypeConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Configuration
     public static class ReferenceBeanWithoutGenericTypeConfiguration {
 
@@ -505,11 +616,18 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code InconsistentBeanConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Configuration
     public static class InconsistentBeanConfiguration {
 
         // The 'interfaceClass' or 'interfaceName' attribute value of @DubboReference annotation is inconsistent with
         // the generic type of the ReferenceBean returned by the bean method.
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(group = "${myapp.group}", interfaceClass = DemoService.class)
         public ReferenceBean<HelloService> helloService() {
@@ -517,10 +635,17 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code MissingGenericTypeAnnotationBeanConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Configuration
     public static class MissingGenericTypeAnnotationBeanConfiguration {
 
         // The ReferenceBean is missing necessary generic type
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(group = "${myapp.group}", interfaceClass = DemoService.class)
         public ReferenceBean helloService() {
@@ -528,10 +653,17 @@ class JavaConfigReferenceBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code MissingInterfaceTypeAnnotationBeanConfiguration}。
+     * 可从 {@code helloService} 访问这个对象。
+     */
     @Configuration
     public static class MissingInterfaceTypeAnnotationBeanConfiguration {
 
         // The ReferenceBean is missing necessary generic type
+        /**
+         * 新建并返回 {@code ReferenceBean}。
+         */
         @Bean
         @DubboReference(group = "${myapp.group}")
         public ReferenceBean<GenericService> helloService() {

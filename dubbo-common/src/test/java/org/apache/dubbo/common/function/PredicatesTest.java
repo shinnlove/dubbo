@@ -26,22 +26,34 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.function.Predicates} 的测试。
+ * 可从 {@code testAlwaysTrue} 查看测试输入和断言。
+ *
  * {@link Predicates} Test
  *
  * @since 2.7.5
  */
 class PredicatesTest {
 
+    /**
+     * 验证 {@code alwaysTrue().test(null)} 为真。
+     */
     @Test
     void testAlwaysTrue() {
         assertTrue(alwaysTrue().test(null));
     }
 
+    /**
+     * 验证 {@code alwaysFalse().test(null)} 为假。
+     */
     @Test
     void testAlwaysFalse() {
         assertFalse(alwaysFalse().test(null));
     }
 
+    /**
+     * 验证 {@code and(alwaysTrue(), alwaysTrue(), alwaysFalse()).test(null)} 为假。
+     */
     @Test
     void testAnd() {
         assertTrue(and(alwaysTrue(), alwaysTrue(), alwaysTrue()).test(null));
@@ -50,6 +62,9 @@ class PredicatesTest {
         assertFalse(and(alwaysTrue(), alwaysTrue(), alwaysFalse()).test(null));
     }
 
+    /**
+     * 验证 {@code or(alwaysFalse(), alwaysFalse(), alwaysFalse()).test(null)} 为假。
+     */
     @Test
     void testOr() {
         assertTrue(or(alwaysTrue(), alwaysTrue(), alwaysTrue()).test(null));

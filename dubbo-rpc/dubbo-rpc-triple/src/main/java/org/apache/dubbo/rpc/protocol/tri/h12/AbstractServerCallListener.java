@@ -35,17 +35,31 @@ import static org.apache.dubbo.common.constants.CommonConstants.REMOTE_APPLICATI
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_TIMEOUT_SERVER;
 import static org.apache.dubbo.rpc.protocol.tri.TripleConstants.REMOTE_ADDRESS_KEY;
 
+/**
+ * Triple 协议调用中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.ServerCallListener} 的约定。
+ */
 public abstract class AbstractServerCallListener implements ServerCallListener {
 
+    /** 记录 AbstractServerCallListener 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(AbstractServerCallListener.class);
 
+    /** 本次调用描述。 */
     protected final RpcInvocation invocation;
 
+    /** 调用器。 */
     protected final Invoker<?> invoker;
 
+    /** 在 {@link #invoke} 中通过 {@code onError} 访问的 {@code StreamObserver}。 */
     protected final StreamObserver<Object> responseObserver;
 
+    /**
+     * 构造时保存本次调用描述、调用器、{@code responseObserver}。
+     *
+     * @param invocation 本次调用描述
+     * @param invoker 调用器
+     */
     public AbstractServerCallListener(
             RpcInvocation invocation, Invoker<?> invoker, StreamObserver<Object> responseObserver) {
         this.invocation = invocation;
@@ -53,6 +67,9 @@ public abstract class AbstractServerCallListener implements ServerCallListener {
         this.responseObserver = responseObserver;
     }
 
+    /**
+     * 相关处理委托给 {@code serviceContext.setRemoteAddress}。
+     */
     public void invoke() {
         if (responseObserver instanceof Http2CancelableStreamObserver) {
             RpcContext.restoreCancellationContext(
@@ -117,5 +134,10 @@ public abstract class AbstractServerCallListener implements ServerCallListener {
         }
     }
 
+    /**
+     * 实现 {@code onReturn} 时以值为输入。
+     *
+     * @param value 值
+     */
     public abstract void onReturn(Object value);
 }

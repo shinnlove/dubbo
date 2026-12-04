@@ -32,13 +32,21 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.DUBBO_VERSION_KEY;
 import static org.apache.dubbo.remoting.Constants.HEARTBEAT_CHECK_TICK;
 
+/**
+ * {@code HeartBeatTask} 的测试。可从 {@code testHeartBeat} 查看测试输入和断言。
+ */
 class HeartBeatTaskTest {
 
+    /** 由 {@link #testHeartBeat} 更新的状态。 */
     private URL url = URL.valueOf("dubbo://localhost:20880");
 
+    /** 测试使用的通道。 */
     private MockChannel channel;
 
+    /** 测试使用的心跳间隔定时器任务。 */
     private HeartbeatTimerTask heartbeatTimerTask;
+
+    /** 测试使用的心跳间隔定时器。 */
     private HashedWheelTimer heartbeatTimer;
 
     @BeforeEach
@@ -59,11 +67,17 @@ class HeartBeatTaskTest {
                         tickDuration);
     }
 
+    /**
+     * 用例结束后调用 {@code heartbeatTimerTask.cancel}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         heartbeatTimerTask.cancel();
     }
 
+    /**
+     * 验证 {@code request.isHeartbeat()} 为真。
+     */
     @Test
     void testHeartBeat() throws Exception {
         long now = System.currentTimeMillis();

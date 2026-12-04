@@ -77,6 +77,10 @@ import io.netty.handler.flush.FlushConsolidationHandler;
 import io.netty.handler.logging.LogLevel;
 import io.netty.util.AsciiString;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code tri} 登记到 {@link org.apache.dubbo.remoting.api.WireProtocol}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeModelAware {
 
@@ -84,22 +88,43 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
 
     public static final Http2FrameLogger SERVER_LOGGER = new Http2FrameLogger(LogLevel.DEBUG, "H2_SERVER");
 
+    /** 框架作用域模型。由 {@link #setFrameworkModel} 更新的状态。 */
     private FrameworkModel frameworkModel;
 
+    /**
+     * 将 {@code new TripleProtocolDetector()} 传给父类构造器。
+     */
     public TripleHttp2Protocol() {
         super(new TripleProtocolDetector());
     }
 
+    /**
+     * 设置框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setFrameworkModel
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code super.close()}。
+     *
+     * @see org.apache.dubbo.remoting.api.AbstractWireProtocol#close
+     */
     @Override
     public void close() {
         super.close();
     }
 
+    /**
+     * 内部调用 {@link #createHttp2ClientConnection}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.api.AbstractWireProtocol#configClientPipeline
+     */
     @Override
     public void configClientPipeline(URL url, ChannelOperator operator, ContextOperator contextOperator) {
         TripleConfig tripleConfig = ConfigManager.getProtocolOrDefault(url).getTripleOrDefault();
@@ -125,6 +150,11 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
         operator.configChannelHandler(handlers);
     }
 
+    /**
+     * 相关处理委托给 {@code tripleConfig.getWindowUpdateRatioOrDefault}。
+     *
+     * @param tripleConfig Triple配置
+     */
     private Http2Connection createHttp2ClientConnection(TripleConfig tripleConfig) {
         Http2Connection connection = new DefaultHttp2Connection(false);
         float windowUpdateRatio = tripleConfig.getWindowUpdateRatioOrDefault();
@@ -133,6 +163,12 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
         return connection;
     }
 
+    /**
+     * 内部调用 {@link #configurerHttp1Handlers}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.api.WireProtocol#configServerProtocolHandler
+     */
     @Override
     public void configServerProtocolHandler(URL url, ChannelOperator operator) {
         String httpVersion = operator.detectResult().getAttribute(TripleProtocolDetector.HTTP_VERSION);
@@ -153,6 +189,11 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
         }
     }
 
+    /**
+     * 通过 {@code handlers} 追加条目。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @SuppressWarnings("deprecation")
     private void configurerHttp1Handlers(URL url, List<ChannelHandler> handlers) {
         TripleConfig tripleConfig = ConfigManager.getProtocolOrDefault(url).getTripleOrDefault();
@@ -209,6 +250,12 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
                 url, frameworkModel, tripleConfig, DefaultHttp11ServerTransportListenerFactory.INSTANCE)));
     }
 
+    /**
+     * 构造 {@code Http2MultiplexHandler} 并返回给调用方。
+     *
+     * @param url 本次操作使用的 URL
+     * @param tripleConfig Triple配置
+     */
     private Http2MultiplexHandler buildHttp2MultiplexHandler(
             NettyHttp2SettingsHandler nettyHttp2SettingsHandler,
             URL url,
@@ -233,6 +280,11 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
         });
     }
 
+    /**
+     * 内部调用 {@link #createHttp2ServerConnection}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void configurerHttp2Handlers(URL url, List<ChannelHandler> handlers) {
         NettyHttp2SettingsHandler nettyHttp2SettingsHandler = new NettyHttp2SettingsHandler();
         TripleConfig tripleConfig = ConfigManager.getProtocolOrDefault(url).getTripleOrDefault();
@@ -249,6 +301,12 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
         handlers.add(new ChannelHandlerPretender(new TripleTailHandler()));
     }
 
+    /**
+     * 相关处理委托给 {@code TripleHttp2FrameCodecBuilder.fromConnection}。
+     *
+     * @param connection 连接
+     * @param tripleConfig Triple配置
+     */
     private Http2FrameCodec buildHttp2FrameCodec(Http2Connection connection, TripleConfig tripleConfig) {
         return TripleHttp2FrameCodecBuilder.fromConnection(connection)
                 .gracefulShutdownTimeoutMillis(10000)
@@ -263,6 +321,11 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code tripleConfig.getWindowUpdateRatioOrDefault}。
+     *
+     * @param tripleConfig Triple配置
+     */
     private Http2Connection createHttp2ServerConnection(TripleConfig tripleConfig) {
         Http2Connection connection = new DefaultHttp2Connection(true);
         float windowUpdateRatio = tripleConfig.getWindowUpdateRatioOrDefault();
@@ -271,6 +334,11 @@ public class TripleHttp2Protocol extends AbstractWireProtocol implements ScopeMo
         return connection;
     }
 
+    /**
+     * 相关处理委托给 {@code WebSocketServerProtocolConfig.newBuilder}。
+     *
+     * @param tripleConfig Triple配置
+     */
     private WebSocketServerProtocolHandler buildWebSocketServerProtocolHandler(TripleConfig tripleConfig) {
         return new WebSocketServerProtocolHandler(WebSocketServerProtocolConfig.newBuilder()
                 .checkStartsWith(true)

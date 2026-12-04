@@ -23,12 +23,16 @@ import org.apache.dubbo.common.extension.SPI;
 import static org.apache.dubbo.common.constants.FilterConstants.VALIDATION_KEY;
 
 /**
+ * 方法参数校验的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Instance of Validation interface provide instance of {@link Validator} based on the value of <b>validation</b> attribute.
  */
 @SPI("jvalidation")
 public interface Validation {
 
     /**
+     * 读取校验器。
+     *
      * Return the instance of {@link Validator} for a given url.
      * @param url Invocation url
      * @return Instance of {@link Validator}

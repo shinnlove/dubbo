@@ -34,16 +34,31 @@ import com.alibaba.com.caucho.hessian.io.SerializerFactory;
 import com.alibaba.com.caucho.hessian.io.UnsafeDeserializer;
 import com.alibaba.com.caucho.hessian.io.UnsafeSerializer;
 
+/**
+ * 对象序列化中的工厂。承接 {@code SerializerFactory} 的约定。
+ */
 public class Hessian2SerializerFactory extends SerializerFactory {
 
+    /** 在 {@link #loadSerializedClass} 中通过 {@code loadClass} 访问的 {@code DefaultSerializeClassChecker}。 */
     private final DefaultSerializeClassChecker defaultSerializeClassChecker;
 
+    /**
+     * 构造时保存{@code defaultSerializeClassChecker}。
+     *
+     * @param classLoader 类加载器
+     */
     public Hessian2SerializerFactory(
             ClassLoader classLoader, DefaultSerializeClassChecker defaultSerializeClassChecker) {
         super(classLoader);
         this.defaultSerializeClassChecker = defaultSerializeClassChecker;
     }
 
+    /**
+     * 相关处理委托给 {@code defaultSerializeClassChecker.loadClass}。
+     *
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     @Override
     public Class<?> loadSerializedClass(String className) throws ClassNotFoundException {
         try {
@@ -58,6 +73,11 @@ public class Hessian2SerializerFactory extends SerializerFactory {
         }
     }
 
+    /**
+     * 读取默认序列化器。默认序列化器有值时返回 {@code _defaultSerializer}。
+     *
+     * @return 默认序列化器
+     */
     @Override
     protected Serializer getDefaultSerializer(Class cl) {
         if (_defaultSerializer != null) return _defaultSerializer;
@@ -76,6 +96,12 @@ public class Hessian2SerializerFactory extends SerializerFactory {
         } else return JavaSerializer.create(cl);
     }
 
+    /**
+     * 读取默认反序列化器。
+     * {@code InputStream.class.equals(cl)} 成立时返回 {@code InputStreamDeserializer.DESER}。
+     *
+     * @return 默认反序列化器
+     */
     @Override
     protected Deserializer getDefaultDeserializer(Class cl) {
         if (InputStream.class.equals(cl)) {
@@ -100,6 +126,9 @@ public class Hessian2SerializerFactory extends SerializerFactory {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Serializable.class.isAssignableFrom}。
+     */
     private void checkSerializable(Class<?> cl) {
         // If class is Serializable => ok
         // If class has not implement Serializable

@@ -23,7 +23,14 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.qos.command.util.SerializeCheckUtils} 的测试。
+ * 可从 {@code testNotify} 查看测试输入和断言。
+ */
 class SerializeCheckUtilsTest {
+    /**
+     * 核对 {@code serializeCheckUtils.getStatus()} 的结果，预期为 {@code SerializeCheckStatus.DISABLE}。
+     */
     @Test
     void testNotify() {
         FrameworkModel frameworkModel = new FrameworkModel();

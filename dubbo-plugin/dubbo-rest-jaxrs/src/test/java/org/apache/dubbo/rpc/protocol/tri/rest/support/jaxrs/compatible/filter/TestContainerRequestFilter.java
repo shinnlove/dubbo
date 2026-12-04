@@ -24,8 +24,17 @@ import javax.ws.rs.core.Response;
 
 import java.io.IOException;
 
+/**
+ * 测试使用的 {@code TestContainerRequestFilter}，以 {@code ContainerRequestFilter} 作为协作契约。
+ */
 @Priority(Priorities.USER)
 public class TestContainerRequestFilter implements ContainerRequestFilter {
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code requestContext.abortWith(Response.status(200).entity("return-success").build())}。
+     *
+     * @param requestContext 请求上下文
+     */
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
 

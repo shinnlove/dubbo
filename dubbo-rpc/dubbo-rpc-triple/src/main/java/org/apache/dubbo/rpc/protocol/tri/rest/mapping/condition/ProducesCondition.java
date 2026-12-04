@@ -30,14 +30,27 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
 
+/**
+ * REST 请求到处理方法的映射中的 {@code ProducesCondition}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition} 的约定。
+ */
 public final class ProducesCondition implements Condition<ProducesCondition, HttpRequest> {
 
+    /** 由 构造函数 添加元素的{@code List<MediaTypeExpression>}。 */
     private final List<MediaTypeExpression> expressions;
 
+    /**
+     * 沿用本类的构造流程，以 {@code produces, null} 作为委托参数。
+     */
     public ProducesCondition(String... produces) {
         this(produces, null);
     }
 
+    /**
+     * 使用{@code produces}、首部集合 创建 {@code ProducesCondition}。
+     *
+     * @param headers 首部集合
+     */
     public ProducesCondition(String[] produces, String[] headers) {
         Set<MediaTypeExpression> expressions = null;
         if (headers != null) {
@@ -75,15 +88,31 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         }
     }
 
+    /**
+     * 构造时保存{@code expressions}。
+     */
     private ProducesCondition(List<MediaTypeExpression> expressions) {
         this.expressions = expressions;
     }
 
+    /**
+     * 返回路径中使用 {@code other.expressions.isEmpty() ? this : other} 作为结果。
+     *
+     * @param other 比较对象
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#combine
+     */
     @Override
     public ProducesCondition combine(ProducesCondition other) {
         return other.expressions.isEmpty() ? this : other;
     }
 
+    /**
+     * {@code expressions.isEmpty()} 成立时返回 {@code null}。
+     * 内部调用 {@link #getAcceptedMediaTypes}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#match
+     */
     @Override
     public ProducesCondition match(HttpRequest request) {
         if (expressions.isEmpty()) {
@@ -107,6 +136,12 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         return result == null ? null : new ProducesCondition(result);
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(values)} 成立时返回 {@code MediaTypeExpression.ALL_LIST}。
+     * 通过 {@code mediaTypes} 追加条目。
+     *
+     * @param request 请求
+     */
     private List<MediaTypeExpression> getAcceptedMediaTypes(HttpRequest request) {
         List<String> values = request.headerValues(HttpHeaderNames.ACCEPT.getKey());
         if (CollectionUtils.isEmpty(values)) {
@@ -136,6 +171,14 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         return mediaTypes;
     }
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。
+     * {@code expressions.isEmpty() && other.expressions.isEmpty()} 成立时返回 {@code 0}。
+     *
+     * @param other 比较对象
+     * @param request 请求
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition.Condition#compareTo
+     */
     @Override
     public int compareTo(ProducesCondition other, HttpRequest request) {
         if (expressions.isEmpty() && other.expressions.isEmpty()) {
@@ -163,15 +206,27 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         return 0;
     }
 
+    /**
+     * 结果取自 {@code MediaTypeExpression.toMediaTypes(expressions)}。
+     */
     public List<MediaType> getMediaTypes() {
         return MediaTypeExpression.toMediaTypes(expressions);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code expressions.hashCode()}。
+     */
     @Override
     public int hashCode() {
         return expressions.hashCode();
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -183,6 +238,11 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         return expressions.equals(((ProducesCondition) obj).expressions);
     }
 
+    /**
+     * 查找媒体类型。相关处理委托给 {@code tester.test}。
+     *
+     * @param mediaType 媒体类型
+     */
     private Pair<Integer, MediaTypeExpression> findMediaType(
             MediaTypeExpression mediaType, BiPredicate<MediaTypeExpression, MediaTypeExpression> tester) {
         List<MediaTypeExpression> toCompare = expressions.isEmpty() ? MediaTypeExpression.ALL_LIST : expressions;
@@ -195,6 +255,9 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         return Pair.of(-1, null);
     }
 
+    /**
+     * 比较媒体类型。{@code index1 != index2} 成立时返回 {@code index2 - index1}。
+     */
     private int compareMediaType(Pair<Integer, MediaTypeExpression> p1, Pair<Integer, MediaTypeExpression> p2) {
         int index1 = p1.getLeft();
         int index2 = p2.getLeft();
@@ -204,6 +267,9 @@ public final class ProducesCondition implements Condition<ProducesCondition, Htt
         return index1 != -1 ? p1.getRight().compareTo(p2.getRight()) : 0;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "ProducesCondition{mediaTypes=" + expressions + '}';

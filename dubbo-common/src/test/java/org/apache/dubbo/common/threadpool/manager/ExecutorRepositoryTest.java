@@ -31,21 +31,37 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.manager.ExecutorRepository} 的测试。
+ * 可从 {@code testGetExecutor} 查看测试输入和断言。
+ */
 class ExecutorRepositoryTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ExecutorRepository executorRepository;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         applicationModel = FrameworkModel.defaultModel().newApplication();
         executorRepository = ExecutorRepository.getInstance(applicationModel);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 验证 {@code executorRepository.getServiceReferExecutor()} 有值。
+     */
     @Test
     void testGetExecutor() {
         testGet(URL.valueOf("dubbo://127.0.0.1:23456/TestService"));
@@ -57,6 +73,11 @@ class ExecutorRepositoryTest {
         executorRepository.nextScheduledExecutor();
     }
 
+    /**
+     * 相关处理委托给 {@code executorRepository.createExecutorIfAbsent}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void testGet(URL url) {
         ExecutorService executorService = executorRepository.createExecutorIfAbsent(url);
         executorService.shutdown();
@@ -68,6 +89,10 @@ class ExecutorRepositoryTest {
         Assertions.assertNotEquals(executorService, executorRepository.getExecutor(url));
     }
 
+    /**
+     * 本用例执行 {@code executorService.setMaximumPoolSize}。
+     * 同时涉及 {@code executorRepository.createExecutorIfAbsent}。
+     */
     @Test
     void testUpdateExecutor() {
         URL url = URL.valueOf("dubbo://127.0.0.1:23456/TestService?threads=5");
@@ -92,6 +117,9 @@ class ExecutorRepositoryTest {
         executorRepository.updateThreadpool(url, executorService);
     }
 
+    /**
+     * 核对 {@code ((ThreadPoolExecutor) sharedExecutor).getCompletedTaskCount()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testSharedExecutor() throws Exception {
         ExecutorService sharedExecutor = executorRepository.getSharedExecutor();

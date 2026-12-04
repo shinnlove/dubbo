@@ -30,16 +30,33 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_NO_RULE_LISTENER;
 
+/**
+ * 保存服务网格路由规则所需的应用名称、监听器映射表。
+ */
 public class MeshRuleDispatcher {
+    /** 记录 MeshRuleDispatcher 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MeshRuleDispatcher.class);
 
+    /** 应用名称。 */
     private final String appName;
+
+    /** 监听器映射表的索引，映射类型为 {@code ConcurrentMap<String, Set<MeshRuleListener>>}。 */
     private final ConcurrentMap<String, Set<MeshRuleListener>> listenerMap = new ConcurrentHashMap<>();
 
+    /**
+     * 构造时保存应用名称。
+     *
+     * @param appName 应用名称
+     */
     public MeshRuleDispatcher(String appName) {
         this.appName = appName;
     }
 
+    /**
+     * 相关处理委托给 {@code listener.clearRule}。
+     *
+     * @param ruleMap 规则映射表
+     */
     public synchronized void post(Map<String, List<Map<String, Object>>> ruleMap) {
         if (ruleMap.isEmpty()) {
             // clear rule
@@ -76,6 +93,11 @@ public class MeshRuleDispatcher {
         }
     }
 
+    /**
+     * 监听器为空时直接结束处理。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @param listener 监听器
+     */
     public synchronized void register(MeshRuleListener listener) {
         if (listener == null) {
             return;
@@ -84,6 +106,11 @@ public class MeshRuleDispatcher {
                 .add(listener);
     }
 
+    /**
+     * 监听器为空时直接结束处理。通过 {@code listeners} 移除相应条目。
+     *
+     * @param listener 监听器
+     */
     public synchronized void unregister(MeshRuleListener listener) {
         if (listener == null) {
             return;
@@ -97,12 +124,21 @@ public class MeshRuleDispatcher {
         }
     }
 
+    /**
+     * 判断空值条件是否成立。判定条件为 {@code listenerMap.isEmpty()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isEmpty() {
         return listenerMap.isEmpty();
     }
 
     /**
+     * 读取监听器映射表。
+     *
      * For ut only
+     *
+     * @return 监听器映射表
      */
     @Deprecated
     public Map<String, Set<MeshRuleListener>> getListenerMap() {

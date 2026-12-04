@@ -37,21 +37,35 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 运行指标采集中的 {@code MethodStatComposite}。
+ * 承接 {@link org.apache.dubbo.metrics.report.AbstractMetricsExport} 的约定。
+ * 主要处理入口为 {@code export}。
+ *
  * Method-level data container,
  * if there is no actual call to the existing call method,
  * the key will not be displayed when exporting (to be optimized)
  */
 public class MethodStatComposite extends AbstractMetricsExport {
 
+    /** 由 {@link #initWrapper} 更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean samplesChanged = new AtomicBoolean(true);
 
+    /**
+     * 将 {@code applicationModel} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public MethodStatComposite(ApplicationModel applicationModel) {
         super(applicationModel);
     }
 
+    /** {@code methodNumStats}的索引，映射类型为 {@code ConcurrentHashMap<MetricsKeyWrapper, ConcurrentHashMap<MethodMetric, AtomicLong>>}。 */
     private final ConcurrentHashMap<MetricsKeyWrapper, ConcurrentHashMap<MethodMetric, AtomicLong>> methodNumStats =
             new ConcurrentHashMap<>();
 
+    /**
+     * 初始化包装器。{@code CollectionUtils.isEmpty(metricsKeyWrappers)} 成立时直接结束处理。
+     */
     public void initWrapper(List<MetricsKeyWrapper> metricsKeyWrappers) {
         if (CollectionUtils.isEmpty(metricsKeyWrappers)) {
             return;
@@ -62,6 +76,12 @@ public class MethodStatComposite extends AbstractMetricsExport {
         samplesChanged.set(true);
     }
 
+    /**
+     * 初始化方法键。{@code !methodNumStats.containsKey(wrapper)} 成立时直接结束处理。
+     *
+     * @param wrapper 包装器
+     * @param invocation 本次调用描述
+     */
     public void initMethodKey(MetricsKeyWrapper wrapper, Invocation invocation) {
         if (!methodNumStats.containsKey(wrapper)) {
             return;
@@ -74,6 +94,13 @@ public class MethodStatComposite extends AbstractMetricsExport {
         samplesChanged.set(true);
     }
 
+    /**
+     * 递增方法键。{@code !methodNumStats.containsKey(wrapper)} 成立时直接结束处理。
+     *
+     * @param wrapper 包装器
+     * @param methodMetric 方法指标
+     * @param size 大小
+     */
     public void incrementMethodKey(MetricsKeyWrapper wrapper, MethodMetric methodMetric, int size) {
         if (!methodNumStats.containsKey(wrapper)) {
             return;
@@ -89,6 +116,9 @@ public class MethodStatComposite extends AbstractMetricsExport {
         //        MetricsSupport.fillZero(methodNumStats);
     }
 
+    /**
+     * 通过 {@code list} 追加条目。
+     */
     public List<MetricSample> export(MetricsCategory category) {
         List<MetricSample> list = new ArrayList<>();
         for (MetricsKeyWrapper wrapper : methodNumStats.keySet()) {
@@ -110,6 +140,11 @@ public class MethodStatComposite extends AbstractMetricsExport {
         return list;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code samplesChanged.compareAndSet(true, false)}。
+     *
+     * @see org.apache.dubbo.metrics.report.MetricsExport#calSamplesChanged
+     */
     @Override
     public boolean calSamplesChanged() {
         // CAS to get and reset the flag in an atomic operation

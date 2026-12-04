@@ -24,7 +24,13 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 
+/**
+ * {@code Status} 的测试。可从 {@code testConstructor1} 查看测试输入和断言。
+ */
 class StatusTest {
+    /**
+     * 本用例执行 {@code status.getDescription}。同时涉及 {@code status.getLevel}。
+     */
     @Test
     void testConstructor1() throws Exception {
         Status status = new Status(OK, "message", "description");
@@ -33,6 +39,9 @@ class StatusTest {
         assertThat(status.getDescription(), equalTo("description"));
     }
 
+    /**
+     * 本用例执行 {@code status.getDescription}。同时涉及 {@code status.getLevel}。
+     */
     @Test
     void testConstructor2() throws Exception {
         Status status = new Status(OK, "message");
@@ -41,6 +50,9 @@ class StatusTest {
         assertThat(status.getDescription(), isEmptyOrNullString());
     }
 
+    /**
+     * 本用例执行 {@code status.getDescription}。同时涉及 {@code status.getLevel}。
+     */
     @Test
     void testConstructor3() throws Exception {
         Status status = new Status(OK);

@@ -25,6 +25,9 @@ import java.util.Collection;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_CLOSE_STREAM;
 
 /**
+ * RPC 调用中的 {@code AbstractGracefulShutdown}。
+ * 承接 {@link org.apache.dubbo.rpc.GracefulShutdown} 的约定。
+ *
  * Abstract base class for graceful shutdown implementations.
  * <p>
  * This class provides common functionality for graceful shutdown across different protocols.
@@ -63,11 +66,15 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 public abstract class AbstractGracefulShutdown implements GracefulShutdown {
 
     /**
+     * 记录 AbstractGracefulShutdown 的运行日志。
+     *
      * Logger for graceful shutdown operations.
      */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     /**
+     * 实现 {@code getServers} 时返回 {@code Collection<ProtocolServer>} 类型的结果。
+     *
      * Get the collection of protocol servers that need to be notified during graceful shutdown.
      * <p>
      * Subclasses should return all active servers for the specific protocol.
@@ -78,6 +85,8 @@ public abstract class AbstractGracefulShutdown implements GracefulShutdown {
     protected abstract Collection<ProtocolServer> getServers();
 
     /**
+     * 内部调用 {@link #getServers}。
+     *
      * Fire a channel event to all servers and their connected channels.
      * <p>
      * This method iterates through all protocol servers returned by {@link #getServers()}

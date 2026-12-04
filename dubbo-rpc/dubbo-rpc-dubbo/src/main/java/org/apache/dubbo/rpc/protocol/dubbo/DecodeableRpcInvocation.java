@@ -65,28 +65,46 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAI
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_EXCEED_PAYLOAD_LIMIT;
 import static org.apache.dubbo.rpc.Constants.SERIALIZATION_ID_KEY;
 
+/**
+ * 将经典协议请求体还原成调用描述。解码阶段可以提前解析提供者 Invoker，协议处理器随后复用这个结果。
+ */
 public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Decodeable {
 
+    /** 记录 DecodeableRpcInvocation 的运行日志。 */
     protected static final ErrorTypeAwareLogger log =
             LoggerFactory.getErrorTypeAwareLogger(DecodeableRpcInvocation.class);
 
+    /** 通道。 */
     protected final transient Channel channel;
 
+    /** 序列化方式类型。 */
     protected final byte serializationType;
 
+    /** 输入流。 */
     protected final transient InputStream inputStream;
 
+    /** 请求。 */
     protected final transient Request request;
 
     protected volatile boolean hasDecoded;
 
+    /** 框架作用域模型。 */
     protected final FrameworkModel frameworkModel;
 
+    /** 回调服务编解码器工厂。 */
     protected final transient Supplier<CallbackServiceCodec> callbackServiceCodecFactory;
 
     private static final boolean CHECK_SERIALIZATION =
             Boolean.parseBoolean(SystemPropertyConfigUtils.getSystemProperty(SERIALIZATION_SECURITY_CHECK_KEY, "true"));
 
+    /**
+     * 构造时保存框架作用域模型、通道、请求。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param channel 通道
+     * @param request 请求
+     * @param id 标识
+     */
     public DecodeableRpcInvocation(
             FrameworkModel frameworkModel, Channel channel, Request request, InputStream is, byte id) {
         this.frameworkModel = frameworkModel;
@@ -101,6 +119,11 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
                 CacheableSupplier.newSupplier(() -> new CallbackServiceCodec(frameworkModel));
     }
 
+    /**
+     * 相关处理委托给 {@code request.setBroken}。
+     *
+     * @see org.apache.dubbo.remoting.Decodeable#decode
+     */
     @Override
     public void decode() throws Exception {
         if (!hasDecoded && channel != null && inputStream != null) {
@@ -128,6 +151,14 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 内部调用 {@link #checkPayload}。
+     *
+     * @param channel 通道
+     * @param input 输入
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.Codec#decode
+     */
     @Override
     public Object decode(Channel channel, InputStream input) throws IOException {
         int contentLength = input.available();
@@ -203,6 +234,13 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
         return this;
     }
 
+    /**
+     * 解码实参。相关处理委托给 {@code callbackServiceCodec.decodeInvocationArgument}。
+     *
+     * @param channel 通道
+     * @param args 实参数组
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void decodeArgument(Channel channel, Class<?>[] pts, Object[] args) throws IOException {
         CallbackServiceCodec callbackServiceCodec = callbackServiceCodecFactory.get();
         for (int i = 0; i < args.length; i++) {
@@ -215,6 +253,13 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
         setTargetServiceUniqueName(targetServiceName);
     }
 
+    /**
+     * 相关处理委托给 {@code this.setReturnTypes}。
+     *
+     * @param path 路径
+     * @param version 版本
+     * @return 对应的 Java 类型
+     */
     protected Class<?>[] drawPts(String path, String version, String desc, Class<?>[] pts) {
         FrameworkServiceRepository repository = frameworkModel.getServiceRepository();
         List<ProviderModel> providerModels =
@@ -277,6 +322,12 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
         return pts;
     }
 
+    /**
+     * 相关处理委托给 {@code in.readObject}。
+     *
+     * @throws IOException 底层输入输出操作失败
+     * @throws ClassNotFoundException 指定类型无法由当前类加载器找到
+     */
     protected Object[] drawArgs(ObjectInput in, Class<?>[] pts) throws IOException, ClassNotFoundException {
         Object[] args;
         args = new Object[pts.length];
@@ -286,6 +337,12 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
         return args;
     }
 
+    /**
+     * 相关处理委托给 {@code frameworkModel.getServiceRepository}。
+     *
+     * @param serviceKey 服务键
+     * @throws IOException 底层输入输出操作失败
+     */
     private void checkPayload(String serviceKey) throws IOException {
         ProviderModel providerModel =
                 frameworkModel.getServiceRepository().lookupExportedServiceWithoutGroup(serviceKey);
@@ -307,6 +364,12 @@ public class DecodeableRpcInvocation extends RpcInvocation implements Codec, Dec
         }
     }
 
+    /**
+     * 按当前通道与已解码的服务身份向 {@link org.apache.dubbo.rpc.protocol.dubbo.DubboProtocol#getInvoker} 查询，写回此次 Invocation。
+     *
+     * @param dubboProtocol Dubbo协议
+     * @throws RemotingException 远程通道或消息交换失败
+     */
     protected void fillInvoker(DubboProtocol dubboProtocol) throws RemotingException {
         this.setInvoker(dubboProtocol.getInvoker(channel, this));
     }

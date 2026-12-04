@@ -19,12 +19,28 @@ package org.apache.dubbo.rpc.cluster.configurator.absent;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.cluster.configurator.AbstractConfigurator;
 
+/**
+ * 消费端集群调用中的 {@code AbsentConfigurator}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.configurator.AbstractConfigurator} 的约定。
+ */
 public class AbsentConfigurator extends AbstractConfigurator {
 
+    /**
+     * 将 {@code url} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public AbsentConfigurator(URL url) {
         super(url);
     }
 
+    /**
+     * 结果取自 {@code currentUrl.addParametersIfAbsent(configUrl.getParameters())}。
+     *
+     * @param currentUrl 当前URL
+     * @param configUrl 配置URL
+     * @see org.apache.dubbo.rpc.cluster.configurator.AbstractConfigurator#doConfigure
+     */
     @Override
     public URL doConfigure(URL currentUrl, URL configUrl) {
         return currentUrl.addParametersIfAbsent(configUrl.getParameters());

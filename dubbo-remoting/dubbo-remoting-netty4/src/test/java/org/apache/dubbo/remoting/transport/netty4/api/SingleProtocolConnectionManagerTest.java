@@ -43,14 +43,24 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
+/**
+ * {@link org.apache.dubbo.remoting.api.connection.SingleProtocolConnectionManager} 的测试。
+ * 可从 {@code testConnect} 查看测试输入和断言。
+ */
 public class SingleProtocolConnectionManagerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private static URL url;
 
+    /** 由 {@link #init} 更新的状态。 */
     private static NettyPortUnificationServer server;
 
+    /** 测试使用的连接管理器。 */
     private static ConnectionManager connectionManager;
 
+    /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     */
     @BeforeAll
     public static void init() throws Throwable {
         int port = NetUtils.getAvailablePort();
@@ -73,6 +83,9 @@ public class SingleProtocolConnectionManagerTest {
                 .getExtension(SingleProtocolConnectionManager.NAME);
     }
 
+    /**
+     * 用例结束后调用 {@code server.close}，完成测试清理。
+     */
     @AfterAll
     public static void close() {
         try {
@@ -82,6 +95,9 @@ public class SingleProtocolConnectionManagerTest {
         }
     }
 
+    /**
+     * 验证 {@code protocolMap.get(url.getAddress())} 为空。
+     */
     @Test
     public void testConnect() throws Exception {
         final NettyConnectionClient connectionClient =
@@ -99,6 +115,9 @@ public class SingleProtocolConnectionManagerTest {
         Assertions.assertNull(protocolMap.get(url.getAddress()));
     }
 
+    /**
+     * 本用例执行 {@code connectionManager.connect}。
+     */
     @Test
     public void testForEachConnection() throws RemotingException {
         AbstractConnectionClient connectionClient = connectionManager.connect(url, new DefaultPuHandler());
@@ -119,6 +138,9 @@ public class SingleProtocolConnectionManagerTest {
         connectionClient.close();
     }
 
+    /**
+     * 本用例执行 {@code connectionManager.connect}。同时涉及 {@code url.toFullString}。
+     */
     @Test
     public void sameAddressReusesOnlyTheSameConnectionIdentity() throws Exception {
         URL firstUrl = URL.valueOf(url.toFullString()).setScopeModel(url.getScopeModel());

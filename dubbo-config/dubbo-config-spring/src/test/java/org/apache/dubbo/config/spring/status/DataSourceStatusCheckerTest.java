@@ -42,12 +42,21 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.initMocks;
 
+/**
+ * {@link org.apache.dubbo.config.spring.status.DataSourceStatusChecker} 的测试。
+ * 可从 {@code testWithoutApplicationContext} 查看测试输入和断言。
+ */
 class DataSourceStatusCheckerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private DataSourceStatusChecker dataSourceStatusChecker;
 
+    /** 测试替身，用于控制 {@code ApplicationContext} 的返回行为或验证调用。 */
     @Mock
     private ApplicationContext applicationContext;
 
+    /**
+     * 执行用例前调用 {@code initMocks}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         initMocks(this);
@@ -55,11 +64,17 @@ class DataSourceStatusCheckerTest {
         new ServiceBean<Object>(applicationContext).setApplicationContext(applicationContext);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code Mockito.reset(applicationContext)}。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         Mockito.reset(applicationContext);
     }
 
+    /**
+     * 本用例执行 {@code status.getLevel}。同时涉及 {@code dataSourceStatusChecker.check}。
+     */
     @Test
     void testWithoutApplicationContext() {
         Status status = dataSourceStatusChecker.check();
@@ -67,6 +82,10 @@ class DataSourceStatusCheckerTest {
         assertThat(status.getLevel(), is(Status.Level.UNKNOWN));
     }
 
+    /**
+     * 本用例执行 {@code status.getLevel}。
+     * 同时涉及 {@code applicationContext.getBeansOfType}。
+     */
     @Test
     void testWithoutDatasource() {
         Map<String, DataSource> map = new HashMap<String, DataSource>();
@@ -78,6 +97,9 @@ class DataSourceStatusCheckerTest {
         assertThat(status.getLevel(), is(Status.Level.UNKNOWN));
     }
 
+    /**
+     * 本用例执行 {@code status.getLevel}。同时涉及 {@code dataSource.getConnection}。
+     */
     @Test
     void testWithDatasourceHasNextResult() throws SQLException {
         Map<String, DataSource> map = new HashMap<String, DataSource>();
@@ -94,6 +116,9 @@ class DataSourceStatusCheckerTest {
         assertThat(status.getLevel(), is(Status.Level.OK));
     }
 
+    /**
+     * 本用例执行 {@code status.getLevel}。同时涉及 {@code dataSource.getConnection}。
+     */
     @Test
     void testWithDatasourceNotHasNextResult() throws SQLException {
         Map<String, DataSource> map = new HashMap<String, DataSource>();

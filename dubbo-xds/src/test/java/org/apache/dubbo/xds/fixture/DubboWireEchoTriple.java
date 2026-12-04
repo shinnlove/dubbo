@@ -47,6 +47,7 @@ public final class DubboWireEchoTriple {
 
     public static final String SERVICE_NAME = WireEcho.SERVICE_NAME;
 
+    /** 测试中创建并持有的 {@code StubServiceDescriptor} 实例。 */
     private static final StubServiceDescriptor serviceDescriptor =
             new StubServiceDescriptor(SERVICE_NAME, WireEcho.class);
 
@@ -59,6 +60,11 @@ public final class DubboWireEchoTriple {
         StubSuppliers.addDescriptor(WireEcho.JAVA_SERVICE_NAME, serviceDescriptor);
     }
 
+    /**
+     * 新建并返回 {@code WireEchoStub}。
+     *
+     * @param invoker 调用器
+     */
     @SuppressWarnings("unchecked")
     public static WireEcho newStub(Invoker<?> invoker) {
         return new WireEchoStub((Invoker<WireEcho>) invoker);
@@ -110,38 +116,76 @@ public final class DubboWireEchoTriple {
         serviceDescriptor.addMethod(collectMethod);
     }
 
+    /**
+     * 测试使用的 {@code WireEchoStub}，以 {@link org.apache.dubbo.xds.fixture.WireEcho} 作为协作契约。
+     */
     public static class WireEchoStub implements WireEcho, Destroyable {
+        /** 测试使用的调用器。 */
         private final Invoker<WireEcho> invoker;
 
+        /**
+         * 构造时保存调用器。
+         *
+         * @param invoker 调用器
+         */
         public WireEchoStub(Invoker<WireEcho> invoker) {
             this.invoker = invoker;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code invoker.destroy()}。
+         */
         @Override
         public void $destroy() {
             invoker.destroy();
         }
 
+        /**
+         * 结果取自 {@code StubInvocationUtil.unaryCall(invoker, sayHelloMethod, request)}。
+         *
+         * @param request 请求
+         */
         @Override
         public WireMessage sayHello(WireMessage request) {
             return StubInvocationUtil.unaryCall(invoker, sayHelloMethod, request);
         }
 
+        /**
+         * 结果取自 {@code StubInvocationUtil.unaryCall(invoker, sayHelloAsyncMethod, request)}。
+         *
+         * @param request 请求
+         * @return 表示后续完成结果的 Future
+         */
         public CompletableFuture<WireMessage> sayHelloAsync(WireMessage request) {
             return StubInvocationUtil.unaryCall(invoker, sayHelloAsyncMethod, request);
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code StubInvocationUtil.unaryCall(invoker, sayHelloMethod, request, responseObserver)}。
+         *
+         * @param request 请求
+         */
         public void sayHello(WireMessage request, StreamObserver<WireMessage> responseObserver) {
             StubInvocationUtil.unaryCall(invoker, sayHelloMethod, request, responseObserver);
         }
 
+        /**
+         * 相关处理委托给 {@code StubInvocationUtil.biOrClientStreamCall}。
+         */
         @Override
         public StreamObserver<WireMessage> collect(StreamObserver<WireMessage> responseObserver) {
             return StubInvocationUtil.biOrClientStreamCall(invoker, collectMethod, responseObserver);
         }
     }
 
+    /**
+     * 测试使用的 {@code WireEchoImplBase}，以 {@link org.apache.dubbo.xds.fixture.WireEcho} 作为协作契约。
+     */
     public abstract static class WireEchoImplBase implements WireEcho, ServerService<WireEcho> {
+        /**
+         * 构造 {@code BiConsumer} 并返回给调用方。
+         */
         private <T, R> BiConsumer<T, StreamObserver<R>> syncToAsync(Function<T, R> syncFun) {
             return new BiConsumer<T, StreamObserver<R>>() {
                 @Override
@@ -157,6 +201,12 @@ public final class DubboWireEchoTriple {
             };
         }
 
+        /**
+         * 结果取自 {@code CompletableFuture.completedFuture(sayHello(request))}。
+         *
+         * @param request 请求
+         * @return 表示后续完成结果的 Future
+         */
         @Override
         public CompletableFuture<WireMessage> sayHelloAsync(WireMessage request) {
             return CompletableFuture.completedFuture(sayHello(request));
@@ -166,6 +216,11 @@ public final class DubboWireEchoTriple {
         // It will not be called if you are NOT using Dubbo3 generated triple stub and <b>DO NOT</b> implement this
         // method.
 
+        /**
+         * 内部调用 {@link #sayHelloAsync}。
+         *
+         * @param request 请求
+         */
         public void sayHello(WireMessage request, StreamObserver<WireMessage> responseObserver) {
             sayHelloAsync(request).whenComplete((r, t) -> {
                 if (t != null) {
@@ -177,6 +232,12 @@ public final class DubboWireEchoTriple {
             });
         }
 
+        /**
+         * 读取调用器。内部调用 {@link #syncToAsync}。
+         *
+         * @param url 本次操作使用的 URL
+         * @return 用于执行目标调用的 Invoker
+         */
         @Override
         public final Invoker<WireEcho> getInvoker(URL url) {
             PathResolver pathResolver = url.getOrDefaultFrameworkModel()
@@ -202,21 +263,39 @@ public final class DubboWireEchoTriple {
             return new StubInvoker<>(this, url, WireEcho.class, handlers);
         }
 
+        /**
+         * 内部调用 {@link #unimplementedMethodException}。
+         *
+         * @param request 请求
+         */
         @Override
         public WireMessage sayHello(WireMessage request) {
             throw unimplementedMethodException(sayHelloMethod);
         }
 
+        /**
+         * 内部调用 {@link #unimplementedMethodException}。
+         */
         @Override
         public StreamObserver<WireMessage> collect(StreamObserver<WireMessage> responseObserver) {
             throw unimplementedMethodException(collectMethod);
         }
 
+        /**
+         * 读取服务描述符。
+         *
+         * @return 服务描述符
+         */
         @Override
         public final ServiceDescriptor getServiceDescriptor() {
             return serviceDescriptor;
         }
 
+        /**
+         * 相关处理委托给 {@code serviceDescriptor.getInterfaceName}。
+         *
+         * @param methodDescriptor 方法描述符
+         */
         private RpcException unimplementedMethodException(StubMethodDescriptor methodDescriptor) {
             return TriRpcStatus.UNIMPLEMENTED
                     .withDescription(String.format(

@@ -22,9 +22,17 @@ import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.bytecode.Mixin} 的测试。
+ * 可从 {@code testMain} 查看测试输入和断言。
+ */
 class MixinTest {
+    /** 记录 MixinTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MixinTest.class);
 
+    /**
+     * 验证 {@code o instanceof I3} 为真。
+     */
     @Test
     void testMain() {
         Mixin mixin = Mixin.mixin(new Class[] {I1.class, I2.class, I3.class}, new Class[] {C1.class, C2.class});
@@ -38,17 +46,29 @@ class MixinTest {
     }
 
     public interface I1 {
+        /**
+         * 测试服务的 {@code m1} 契约。
+         */
         void m1();
     }
 
     public interface I2 {
+        /**
+         * 测试服务的 {@code m2} 契约。
+         */
         void m2();
     }
 
     public interface I3 {
+        /**
+         * 测试服务的 {@code m3} 契约。
+         */
         void m3();
     }
 
+    /**
+     * 测试使用的 {@code C1}，以 {@link org.apache.dubbo.common.bytecode.Mixin.MixinAware} 作为协作契约。
+     */
     public class C1 implements Mixin.MixinAware {
         public void m1() {
             logger.info("c1.m1();");
@@ -63,6 +83,9 @@ class MixinTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code C2}，以 {@link org.apache.dubbo.common.bytecode.Mixin.MixinAware} 作为协作契约。
+     */
     public class C2 implements Mixin.MixinAware {
         public void m3() {
             logger.info("c2.m3();");

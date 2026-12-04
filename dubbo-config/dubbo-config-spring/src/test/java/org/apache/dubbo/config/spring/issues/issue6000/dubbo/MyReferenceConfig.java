@@ -22,6 +22,8 @@ import org.apache.dubbo.config.spring.api.HelloService;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * 供Spring 容器中的服务配置测试使用的 {@code MyReferenceConfig}。
+ *
  * This configuration class is considered to be initialized after HelloDubbo,
  * but the reference bean defined in it can be injected into HelloDubbo
  */

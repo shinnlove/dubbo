@@ -26,11 +26,24 @@ import java.util.concurrent.TimeUnit;
 
 import static org.apache.dubbo.common.constants.CommonConstants.TIME_COUNTDOWN_KEY;
 
-/** A call's clock starts before routing; subsequent limits can only shorten it. */
+/**
+ * 保存xDS 配置与流量管理所需的已启动。
+ *
+ * A call's clock starts before routing; subsequent limits can only shorten it.
+ */
 final class XdsCallBudget {
+    /** 字符串常量，取值为 {@code "dubbo.xds.call-budget"}。 */
     private static final String ATTRIBUTE = "dubbo.xds.call-budget";
+
+    /** 已启动。 */
     private final long started = System.nanoTime();
 
+    /**
+     * {@code existing}有值时返回 {@code existing}。通过 {@code invocation} 记录键值映射。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     static XdsCallBudget begin(URL url, Invocation invocation) {
         XdsCallBudget existing = (XdsCallBudget) invocation.get(ATTRIBUTE);
         if (existing != null) {
@@ -55,6 +68,11 @@ final class XdsCallBudget {
         return budget;
     }
 
+    /**
+     * {@code maximumNanos <= 0} 成立时直接结束处理。通过 {@code invocation} 记录键值映射。
+     *
+     * @param invocation 本次调用描述
+     */
     void limit(Invocation invocation, long maximumNanos) {
         if (maximumNanos <= 0) {
             return;

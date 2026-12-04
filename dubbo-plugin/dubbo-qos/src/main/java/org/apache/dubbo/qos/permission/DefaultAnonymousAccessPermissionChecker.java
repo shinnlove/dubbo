@@ -28,10 +28,20 @@ import java.util.Optional;
 
 import io.netty.channel.Channel;
 
+/**
+ * QoS 管理命令中的 {@code DefaultAnonymousAccessPermissionChecker}。
+ * 承接 {@link org.apache.dubbo.qos.permission.PermissionChecker} 的约定。
+ */
 public class DefaultAnonymousAccessPermissionChecker implements PermissionChecker {
     public static final DefaultAnonymousAccessPermissionChecker INSTANCE =
             new DefaultAnonymousAccessPermissionChecker();
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param commandContext 命令上下文
+     * @see org.apache.dubbo.qos.permission.PermissionChecker#access
+     */
     @Override
     public boolean access(CommandContext commandContext, PermissionLevel defaultCmdRequiredPermissionLevel) {
         final InetAddress inetAddress = Optional.ofNullable(commandContext.getRemote())

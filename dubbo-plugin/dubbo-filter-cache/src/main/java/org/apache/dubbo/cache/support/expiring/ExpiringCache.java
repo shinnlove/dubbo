@@ -26,6 +26,9 @@ import java.util.Map;
  */
 
 /**
+ * 调用结果缓存中的 {@code ExpiringCache}。
+ * 承接 {@link org.apache.dubbo.cache.Cache} 的约定。
+ *
  * This class store the cache value with the characteristic of expiration time. If a service,method,consumer or provided is configured with key <b>cache</b>
  * with value <b>expiring</b>, dubbo initialize the instance of this class using {@link ExpiringCacheFactory} to store method's returns value
  * to server from store without making method call.
@@ -41,8 +44,14 @@ import java.util.Map;
  * @see org.apache.dubbo.cache.filter.CacheFilter
  */
 public class ExpiringCache implements Cache {
+    /** {@code store}的索引，映射类型为 {@code Map<Object, Object>}。 */
     private final Map<Object, Object> store;
 
+    /**
+     * 使用URL 创建 {@code ExpiringCache}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public ExpiringCache(URL url) {
         // cache time (second)
         final int secondsToLive = url.getParameter("cache.seconds", 180);
@@ -54,9 +63,12 @@ public class ExpiringCache implements Cache {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code store.put(key, value)}。
+     *
      * API to store value against a key in the calling thread scope.
      * @param key  Unique identifier for the object being store.
      * @param value Value getting store
+     * @see org.apache.dubbo.cache.Cache#put
      */
     @Override
     public void put(Object key, Object value) {
@@ -64,9 +76,12 @@ public class ExpiringCache implements Cache {
     }
 
     /**
+     * 结果取自 {@code store.get(key)}。
+     *
      * API to return stored value using a key against the calling thread specific store.
      * @param key Unique identifier for cache lookup
      * @return Return stored object against key
+     * @see org.apache.dubbo.cache.Cache#get
      */
     @Override
     public Object get(Object key) {

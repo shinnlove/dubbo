@@ -22,6 +22,8 @@ import org.apache.dubbo.common.logger.Level;
 import org.apache.dubbo.rpc.model.MethodDescriptor;
 
 /**
+ * HTTP 消息与传输的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Interface for customize exception handling.
  *
  * @param <E> the type of exception to handle
@@ -31,6 +33,8 @@ import org.apache.dubbo.rpc.model.MethodDescriptor;
 public interface ExceptionHandler<E extends Throwable, T> {
 
     /**
+     * 此实现固定返回 {@code null}。
+     *
      * Resolves the log level for a given throwable.
      *
      * @param throwable the exception
@@ -41,12 +45,15 @@ public interface ExceptionHandler<E extends Throwable, T> {
     }
 
     /**
+     * 解析gRPC状态。该实现固定返回 {@code false}。
+     *
      * Resolves the gRPC status for a given throwable.
      *
      * @param headers    the response headers
      * @param throwable  the exception
      * @param metadata   the request metadata, may be null
      * @param descriptor the method descriptor, may be null
+     * @return 条件是否成立
      */
     default boolean resolveGrpcStatus(
             E throwable, HttpHeaders headers, RequestMetadata metadata, MethodDescriptor descriptor) {
@@ -54,6 +61,8 @@ public interface ExceptionHandler<E extends Throwable, T> {
     }
 
     /**
+     * 此实现固定返回 {@code null}。
+     *
      * Handle the exception and return a result.
      *
      * @param throwable  the exception
@@ -66,6 +75,8 @@ public interface ExceptionHandler<E extends Throwable, T> {
     }
 
     /**
+     * 处理gRPC。该实现固定返回 {@code null}。
+     *
      * Handles the exception and return a result for gRPC protocol.
      *
      * @param throwable  the exception

@@ -17,20 +17,43 @@
 package org.apache.dubbo.rpc.model;
 
 /**
+ * 服务运行时模型的接口。调用方可通过 {@code getScopeModel} 使用这一契约。
+ *
  * An accessor for scope model, it can be use in interface default methods to get scope model.
  */
 public interface ScopeModelAccessor {
 
+    /**
+     * 读取当前作用域模型。
+     *
+     * @return 当前作用域模型
+     */
     ScopeModel getScopeModel();
 
+    /**
+     * 读取框架作用域模型。结果取自 {@code ScopeModelUtil.getFrameworkModel(getScopeModel())}。
+     *
+     * @return 框架作用域模型
+     */
     default FrameworkModel getFrameworkModel() {
         return ScopeModelUtil.getFrameworkModel(getScopeModel());
     }
 
+    /**
+     * 读取应用作用域模型。
+     * 结果取自 {@code ScopeModelUtil.getApplicationModel(getScopeModel())}。
+     *
+     * @return 应用作用域模型
+     */
     default ApplicationModel getApplicationModel() {
         return ScopeModelUtil.getApplicationModel(getScopeModel());
     }
 
+    /**
+     * 读取模块作用域模型。结果取自 {@code ScopeModelUtil.getModuleModel(getScopeModel())}。
+     *
+     * @return 模块作用域模型
+     */
     default ModuleModel getModuleModel() {
         return ScopeModelUtil.getModuleModel(getScopeModel());
     }

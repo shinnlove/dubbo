@@ -20,11 +20,19 @@ import org.apache.dubbo.metrics.model.sample.MetricSample;
 
 import java.util.List;
 
+/**
+ * 运行指标采集的接口。调用方可通过 {@code sample} 使用这一契约。
+ */
 public interface MetricsSampler {
 
+    /**
+     * 实现 {@code sample} 时返回 {@code List<MetricSample>} 类型的结果。
+     */
     List<MetricSample> sample();
 
     /**
+     * 实现 {@code calSamplesChanged} 时返回 {@code boolean} 类型的结果。
+     *
      * Check if samples have been changed.
      * Note that this method will reset the changed flag to false using CAS.
      *

@@ -16,7 +16,16 @@
  */
 package org.apache.dubbo.qos.command;
 
+/**
+ * QoS 管理命令的接口。实现者通过 {@code execute} 参与处理。
+ */
 public interface ActuatorExecutor {
 
+    /**
+     * 实现 {@code execute} 时以命令、实参数组为输入，返回 {@code String} 类型的结果。
+     *
+     * @param command 命令
+     * @param args 实参数组
+     */
     String execute(String command, String[] args);
 }

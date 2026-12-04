@@ -26,14 +26,22 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
+ * 经典 Dubbo 协议调用中的适配器。承接 {@code CompletableFuture} 的约定。
+ *
  * This is the type of the Future instance users get in an async call:
  * 1. unwrap AppResponse in appResponseFuture and convert to plain biz result represented by FutureAdapter.
  * 2. customized behaviors meaningful for RPC, for example, {@link #cancel(boolean)}
  */
 public class FutureAdapter<V> extends CompletableFuture<V> {
 
+    /** 应用响应异步结果。 */
     private final CompletableFuture<AppResponse> appResponseFuture;
 
+    /**
+     * 构造时保存应用响应异步结果。
+     *
+     * @param future 异步结果
+     */
     public FutureAdapter(CompletableFuture<AppResponse> future) {
         this.appResponseFuture = future;
         future.whenComplete((appResponse, t) -> {
@@ -53,6 +61,11 @@ public class FutureAdapter<V> extends CompletableFuture<V> {
     }
 
     // TODO figure out the meaning of cancel in DefaultFuture.
+    /**
+     * 检查当前状态。判定条件为 {@code appResponseFuture.cancel(mayInterruptIfRunning)}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean cancel(boolean mayInterruptIfRunning) {
         //        Invocation invocation = invocationSoftReference.get();
@@ -62,16 +75,29 @@ public class FutureAdapter<V> extends CompletableFuture<V> {
         return appResponseFuture.cancel(mayInterruptIfRunning);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code appResponseFuture.isCancelled()}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isCancelled() {
         return appResponseFuture.isCancelled();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code super.isDone()}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isDone() {
         return super.isDone();
     }
 
+    /**
+     * 返回路径中使用 {@code super.get()} 作为结果。
+     */
     @Override
     @SuppressWarnings("unchecked")
     public V get() throws InterruptedException, ExecutionException {
@@ -84,6 +110,11 @@ public class FutureAdapter<V> extends CompletableFuture<V> {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code super.get(timeout, unit)} 作为结果。
+     *
+     * @param timeout 超时时间
+     */
     @Override
     @SuppressWarnings("unchecked")
     public V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {

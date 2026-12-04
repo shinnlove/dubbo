@@ -37,6 +37,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@code LoggerAdapter} 的测试。
+ */
 class LoggerAdapterTest {
     static Stream<Arguments> data() {
         return Stream.of(
@@ -47,6 +50,13 @@ class LoggerAdapterTest {
                 Arguments.of(Log4j2LoggerAdapter.class, Log4j2Logger.class));
     }
 
+    /**
+     * 本用例执行 {@code this.getClass}。
+     * 同时涉及 {@code loggerAdapterClass.getDeclaredConstructor}。
+     *
+     * @param loggerAdapterClass 日志记录器适配器类
+     * @param loggerClass 日志记录器类
+     */
     @ParameterizedTest
     @MethodSource("data")
     void testGetLogger(Class<? extends LoggerAdapter> loggerAdapterClass, Class<? extends Logger> loggerClass)
@@ -60,6 +70,12 @@ class LoggerAdapterTest {
         assertThat(logger.getClass().isAssignableFrom(loggerClass), is(true));
     }
 
+    /**
+     * 本用例执行 {@code loggerAdapter.getLevel}。
+     * 同时涉及 {@code loggerAdapterClass.getDeclaredConstructor}。
+     *
+     * @param loggerAdapterClass 日志记录器适配器类
+     */
     @ParameterizedTest
     @MethodSource("data")
     void testLevel(Class<? extends LoggerAdapter> loggerAdapterClass)

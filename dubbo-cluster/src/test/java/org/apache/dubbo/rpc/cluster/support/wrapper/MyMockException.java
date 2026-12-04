@@ -16,10 +16,19 @@
  */
 package org.apache.dubbo.rpc.cluster.support.wrapper;
 
+/**
+ * 测试使用的 {@code MyMockException}，以 {@code RuntimeException} 作为协作契约。
+ */
 public class MyMockException extends RuntimeException {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 2851692379597990457L;
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public MyMockException(String message) {
         super(message);
     }

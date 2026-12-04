@@ -36,20 +36,35 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Spring Boot 集成中的 {@code DubboTriple3AutoConfiguration}。
+ */
 @Configuration(proxyBeanMethods = false)
 @Conditional(SpringBoot3Condition.class)
 public class DubboTriple3AutoConfiguration {
 
+    /** 字符串常量，取值为 {@code "dubbo.protocol.triple.servlet"}。 */
     public static final String SERVLET_PREFIX = "dubbo.protocol.triple.servlet";
 
+    /** 字符串常量，取值为 {@code "dubbo.protocol.triple.websocket"}。 */
     public static final String WEBSOCKET_PREFIX = "dubbo.protocol.triple.websocket";
 
+    /**
+     * Spring Boot 集成中的 {@code TripleServletConfiguration}。
+     * 可从 {@code tripleProtocolFilter} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(Filter.class)
     @ConditionalOnWebApplication(type = Type.SERVLET)
     @ConditionalOnProperty(prefix = SERVLET_PREFIX, name = "enabled", havingValue = "true")
     public static class TripleServletConfiguration {
 
+        /**
+         * 相关处理委托给 {@code registrationBean.setFilter}。
+         *
+         * @param order 顺序
+         * @param serverPort 服务端端口
+         */
         @Bean
         public FilterRegistrationBean<TripleFilter> tripleProtocolFilter(
                 @Value("${" + SERVLET_PREFIX + ".filter-url-patterns:/*}") String[] urlPatterns,
@@ -82,12 +97,22 @@ public class DubboTriple3AutoConfiguration {
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code TripleWebSocketConfiguration}。
+     * 可从 {@code tripleWebSocketFilter} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(Filter.class)
     @ConditionalOnWebApplication(type = Type.SERVLET)
     @ConditionalOnProperty(prefix = WEBSOCKET_PREFIX, name = "enabled", havingValue = "true")
     public static class TripleWebSocketConfiguration {
 
+        /**
+         * 相关处理委托给 {@code registrationBean.setFilter}。
+         *
+         * @param order 顺序
+         * @param serverPort 服务端端口
+         */
         @Bean
         public FilterRegistrationBean<TripleWebSocketFilter> tripleWebSocketFilter(
                 @Value("${" + WEBSOCKET_PREFIX + ".filter-url-patterns:/*}") String[] urlPatterns,

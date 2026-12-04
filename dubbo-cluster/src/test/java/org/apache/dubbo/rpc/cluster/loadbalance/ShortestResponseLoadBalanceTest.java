@@ -33,9 +33,16 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.loadbalance.ShortestResponseLoadBalance} 的测试。
+ * 可从 {@code testSelectByWeight} 查看测试输入和断言。
+ */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ShortestResponseLoadBalanceTest extends LoadBalanceBaseTest {
 
+    /**
+     * 本用例执行 {@code selected.getUrl}。同时涉及 {@code lb.setApplicationModel}。
+     */
     @Test
     @Order(0)
     public void testSelectByWeight() {
@@ -64,6 +71,9 @@ class ShortestResponseLoadBalanceTest extends LoadBalanceBaseTest {
         Assertions.assertEquals(sumInvoker1 + sumInvoker2, loop, "select failed!");
     }
 
+    /**
+     * 本用例执行 {@code weightMap.get}。同时涉及 {@code RpcStatus.endCount}。
+     */
     @Test
     @Order(1)
     public void testSelectByResponse() throws NoSuchFieldException, IllegalAccessException {

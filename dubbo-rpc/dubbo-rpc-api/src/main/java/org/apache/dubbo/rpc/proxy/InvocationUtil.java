@@ -32,16 +32,27 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_TIMEOUT;
 import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_TIMEOUT_REQUEST;
 
+/**
+ * 在消费端的 Java 代理边界保存和恢复 RPC 上下文，让 Dubbo Result 还原成接口调用者看到的返回值或异常。
+ */
 public class InvocationUtil {
+    /** 记录 InvocationUtil 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(InvokerInvocationHandler.class);
 
+    /**
+     * 保存外层服务上下文，给本次调用补上目标服务键与消费者 URL。执行 Invoker 并调用 Result.recreate，退出时恢复原上下文。
+     *
+     * @param invoker 调用器
+     * @param rpcInvocation 本次RPC调用描述
+     */
     public static Object invoke(Invoker<?> invoker, RpcInvocation rpcInvocation) throws Throwable {
         RpcContext.RestoreServiceContext originServiceContext = RpcContext.storeServiceContext();
 
         try {
             URL url = invoker.getUrl();
             String serviceKey = url.getServiceKey();
+            // 绑定这次调用的目标服务，嵌套调用退出时会恢复进入前的上下文。
             rpcInvocation.setTargetServiceUniqueName(serviceKey);
 
             // invoker.getUrl() returns consumer url.

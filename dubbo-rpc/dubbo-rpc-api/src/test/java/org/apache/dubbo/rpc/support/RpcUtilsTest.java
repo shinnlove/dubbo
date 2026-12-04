@@ -47,8 +47,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@code RpcUtils} 的测试。
+ * 可从 {@code localCallDeadlineSurvivesAttachmentCleanupAndThreadContextRemoval} 查看测试输入和断言。
+ */
 class RpcUtilsTest {
 
+    /**
+     * 核对 {@code invocation.get(TimeoutCountDown.CALL_ATTRIBUTE)} 的结果，预期为 {@code deadline}。
+     */
     @Test
     void localCallDeadlineSurvivesAttachmentCleanupAndThreadContextRemoval() {
         RpcInvocation invocation = new RpcInvocation();
@@ -63,6 +70,10 @@ class RpcUtilsTest {
         assertEquals(deadline, invocation.get(TimeoutCountDown.CALL_ATTRIBUTE));
     }
 
+    /**
+     * 本用例执行 {@code TimeoutCountDown.newCountDown}。
+     * 同时涉及 {@code RpcUtils.calculateTimeout}。
+     */
     @Test
     void expiredBudgetAndLargeMethodTimeoutNeverWrapToNegative() {
         RpcInvocation invocation = new RpcInvocation();
@@ -76,8 +87,13 @@ class RpcUtilsTest {
     }
 
     /**
+     * 创建降级模拟调用器。相关处理委托给 {@code invoker.getUrl}。
+     *
      * regular scenario: async invocation in URL
      * verify: 1. whether invocationId is set correctly, 2. idempotent or not
+     *
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
      */
     Invoker createMockInvoker(URL url) {
         Invoker invoker = createMockInvoker();
@@ -85,10 +101,18 @@ class RpcUtilsTest {
         return invoker;
     }
 
+    /**
+     * 创建降级模拟调用器。结果取自 {@code mock(Invoker.class)}。
+     *
+     * @return 供上层发起调用的 Invoker
+     */
     Invoker createMockInvoker() {
         return mock(Invoker.class);
     }
 
+    /**
+     * 核对 {@code attachments.get("aa")} 的结果，预期为 {@code "bb"}。
+     */
     @Test
     void testAttachInvocationIdIfAsync_normal() {
         URL url = URL.valueOf("dubbo://localhost/?test.async=true");
@@ -105,6 +129,8 @@ class RpcUtilsTest {
     }
 
     /**
+     * 验证 {@code RpcUtils.getInvocationId(inv)} 为空。
+     *
      * scenario: sync invocation, no attachment added by default
      * verify: no id attribute added in attachment
      */
@@ -117,6 +143,8 @@ class RpcUtilsTest {
     }
 
     /**
+     * 验证 {@code RpcUtils.getInvocationId(inv) >= 0L} 为真。
+     *
      * scenario: async invocation, add attachment by default
      * verify: no error report when the original attachment is null
      */
@@ -129,6 +157,8 @@ class RpcUtilsTest {
     }
 
     /**
+     * 验证 {@code RpcUtils.getInvocationId(inv)} 为空。
+     *
      * scenario: explicitly configure to not add attachment
      * verify: no id attribute added in attachment
      */
@@ -141,6 +171,8 @@ class RpcUtilsTest {
     }
 
     /**
+     * 验证 {@code RpcUtils.getInvocationId(inv)} 有值。
+     *
      * scenario: explicitly configure to add attachment
      * verify: id attribute added in attachment
      */
@@ -152,6 +184,9 @@ class RpcUtilsTest {
         assertNotNull(RpcUtils.getInvocationId(inv));
     }
 
+    /**
+     * 核对 {@code returnType4} 的结果，预期为 {@code List.class}。
+     */
     @Test
     void testGetReturnType() {
         Class<?> demoServiceClass = DemoService.class;
@@ -195,6 +230,9 @@ class RpcUtilsTest {
         Assertions.assertEquals(List.class, returnType4);
     }
 
+    /**
+     * 核对 {@code inv5.getReturnTypes()} 的结果，预期为 {@code types5}。
+     */
     @Test
     void testGetReturnTypesUseCache() throws Exception {
         Class<?> demoServiceClass = DemoService.class;
@@ -263,6 +301,9 @@ class RpcUtilsTest {
         Assertions.assertArrayEquals(types5, inv5.getReturnTypes());
     }
 
+    /**
+     * 核对 {@code types5[1]} 的结果，预期为 {@code ((ParameterizedType) genericReturnType5).getActualTypeArguments()[0]}。
+     */
     @Test
     void testGetReturnTypesWithoutCache() throws Exception {
         Class<?> demoServiceClass = DemoService.class;
@@ -331,6 +372,9 @@ class RpcUtilsTest {
         Assertions.assertEquals(((ParameterizedType) genericReturnType5).getActualTypeArguments()[0], types5[1]);
     }
 
+    /**
+     * 验证 {@code types5} 为空。
+     */
     @Test
     void testGetReturnTypesWhenGeneric() throws Exception {
         Class<?> demoServiceClass = DemoService.class;
@@ -376,6 +420,9 @@ class RpcUtilsTest {
         Assertions.assertNull(types5);
     }
 
+    /**
+     * 核对 {@code parameterTypes5[2]} 的结果，预期为 {@code Object.class}。
+     */
     @Test
     void testGetParameterTypes() {
         Class<?> demoServiceClass = DemoService.class;
@@ -430,6 +477,10 @@ class RpcUtilsTest {
         Assertions.assertEquals(Object.class, parameterTypes5[2]);
     }
 
+    /**
+     * 本用例执行 {@code RpcUtils.getParameterTypes}。
+     * 同时涉及 {@code demoServiceClass.getName}。
+     */
     @Test
     void testGet_$invokeAsync_ParameterTypes() {
         Object[] args = new Object[] {"hello", true, 520};
@@ -456,6 +507,11 @@ class RpcUtilsTest {
         }
     }
 
+    /**
+     * 核对 {@code actual} 的结果，预期为 {@code methodName}。
+     *
+     * @param methodName 方法名
+     */
     @ParameterizedTest
     @CsvSource({"echo", "stringLength", "testReturnType"})
     public void testGetMethodName(String methodName) {
@@ -470,6 +526,11 @@ class RpcUtilsTest {
         Assertions.assertEquals(methodName, actual);
     }
 
+    /**
+     * 核对 {@code actual} 的结果，预期为 {@code method}。
+     *
+     * @param method 方法
+     */
     @ParameterizedTest
     @CsvSource({"hello", "apache", "dubbo"})
     public void testGet_$invoke_MethodName(String method) {
@@ -491,6 +552,11 @@ class RpcUtilsTest {
         Assertions.assertEquals(method, actual);
     }
 
+    /**
+     * 核对 {@code actual} 的结果，预期为 {@code method}。
+     *
+     * @param method 方法
+     */
     @ParameterizedTest
     @CsvSource({"hello", "apache", "dubbo"})
     public void testGet_$invokeAsync_MethodName(String method) {
@@ -512,6 +578,9 @@ class RpcUtilsTest {
         Assertions.assertEquals(method, actual);
     }
 
+    /**
+     * 本用例执行 {@code RpcUtils.getArguments}。同时涉及 {@code demoServiceClass.getName}。
+     */
     @Test
     void testGet_$invoke_Arguments() {
         Object[] args = new Object[] {"hello", "dubbo", 520};
@@ -538,6 +607,9 @@ class RpcUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code RpcUtils.getArguments}。同时涉及 {@code demoServiceClass.getName}。
+     */
     @Test
     void testGet_$invokeAsync_Arguments() {
         Object[] args = new Object[] {"hello", "dubbo", 520};
@@ -564,6 +636,9 @@ class RpcUtilsTest {
         }
     }
 
+    /**
+     * 验证 {@code RpcUtils.isAsync(url, inv)} 为真。
+     */
     @Test
     void testIsAsync() {
         Object[] args = new Object[] {"hello", "dubbo", 520};
@@ -589,6 +664,9 @@ class RpcUtilsTest {
         Assertions.assertTrue(RpcUtils.isAsync(url, inv));
     }
 
+    /**
+     * 本用例执行 {@code RpcUtils.isGenericCall}。
+     */
     @Test
     void testIsGenericCall() {
         Assertions.assertTrue(
@@ -599,6 +677,9 @@ class RpcUtilsTest {
                 RpcUtils.isGenericCall("Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/Object;", "testMethod"));
     }
 
+    /**
+     * 验证 {@code RpcUtils.isEcho("Ljava/lang/String;", "$echo")} 为假。
+     */
     @Test
     void testIsEcho() {
         Assertions.assertTrue(RpcUtils.isEcho("Ljava/lang/Object;", "$echo"));
@@ -606,6 +687,9 @@ class RpcUtilsTest {
         Assertions.assertFalse(RpcUtils.isEcho("Ljava/lang/String;", "$echo"));
     }
 
+    /**
+     * 验证 {@code RpcUtils.isReturnTypeFuture(inv)} 为真。
+     */
     @Test
     void testIsReturnTypeFuture() {
         Class<?> demoServiceClass = DemoService.class;

@@ -21,7 +21,16 @@ import org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
+/**
+ * Triple 协议调用的接口。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension} 的约定。
+ */
 public interface HttpSessionFactory extends RestExtension {
 
+    /**
+     * 实现 {@code getSession} 时以请求、{@code create}为输入，返回 {@code HttpSession} 类型的结果。
+     *
+     * @param request 请求
+     */
     HttpSession getSession(HttpServletRequest request, boolean create);
 }

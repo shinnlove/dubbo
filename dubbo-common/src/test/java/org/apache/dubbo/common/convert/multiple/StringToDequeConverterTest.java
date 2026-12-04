@@ -47,19 +47,29 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.multiple.StringToDequeConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToDequeConverter} Test
  *
  * @since 2.7.6
  */
 class StringToDequeConverterTest {
 
+    /** 测试使用的转换器。 */
     private MultiValueConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter = getExtensionLoader(MultiValueConverter.class).getExtension("string-to-deque");
     }
 
+    /**
+     * 验证 {@code converter.accept(null, null)} 为假。
+     */
     @Test
     void testAccept() {
 
@@ -88,6 +98,9 @@ class StringToDequeConverterTest {
         assertFalse(converter.accept(null, null));
     }
 
+    /**
+     * 验证 {@code converter.convert("", Collection.class, null)} 为空。
+     */
     @Test
     void testConvert() {
 
@@ -107,11 +120,17 @@ class StringToDequeConverterTest {
         assertNull(converter.convert("", Collection.class, null));
     }
 
+    /**
+     * 核对 {@code converter.getSourceType()} 的结果，预期为 {@code String.class}。
+     */
     @Test
     void testGetSourceType() {
         assertEquals(String.class, converter.getSourceType());
     }
 
+    /**
+     * 核对 {@code converter.getPriority()} 的结果，预期为 {@code Integer.MAX_VALUE - (JRE.currentVersion().compareTo(JRE.JAVA_21) >= 0 ? 4 : 3)}。
+     */
     @Test
     void testGetPriority() {
         // Since JDK21, add SequencedCollection

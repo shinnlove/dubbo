@@ -32,16 +32,31 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.security.jackson2.CoreJackson2Module;
 
+/**
+ * Spring Security 集成中的编解码器。处理入口为 {@code deserialize}。
+ */
 public class ObjectMapperCodec {
 
+    /** 记录 ObjectMapperCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ObjectMapperCodec.class);
 
+    /** 映射器。 */
     private final ObjectMapper mapper = new ObjectMapper();
 
+    /**
+     * 初始化 {@code ObjectMapperCodec}。
+     * 其中注册默认模块的步骤交给 {@link #registerDefaultModule}。
+     */
     public ObjectMapperCodec() {
         registerDefaultModule();
     }
 
+    /**
+     * 相关处理委托给 {@code mapper.readValue}。
+     *
+     * @param bytes 字节数据
+     * @param clazz Java类型
+     */
     public <T> T deserialize(byte[] bytes, Class<T> clazz) {
         try {
             if (bytes == null || bytes.length == 0) {
@@ -61,6 +76,13 @@ public class ObjectMapperCodec {
         return null;
     }
 
+    /**
+     * {@code StringUtils.isBlank(content)} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code content.getBytes}。
+     *
+     * @param content 内容
+     * @param clazz Java类型
+     */
     public <T> T deserialize(String content, Class<T> clazz) {
         if (StringUtils.isBlank(content)) {
             return null;
@@ -68,6 +90,11 @@ public class ObjectMapperCodec {
         return deserialize(content.getBytes(StandardCharsets.UTF_8), clazz);
     }
 
+    /**
+     * 相关处理委托给 {@code mapper.writeValueAsString}。
+     *
+     * @param object 对象
+     */
     public String serialize(Object object) {
         try {
 
@@ -88,16 +115,27 @@ public class ObjectMapperCodec {
         return null;
     }
 
+    /**
+     * 添加模块。相关处理委托给 {@code mapper.registerModule}。
+     *
+     * @param simpleModule 简单模块
+     */
     public ObjectMapperCodec addModule(SimpleModule simpleModule) {
         mapper.registerModule(simpleModule);
         return this;
     }
 
+    /**
+     * 相关处理委托给 {@code objectMapperConfigure.accept}。
+     */
     public ObjectMapperCodec configureMapper(Consumer<ObjectMapper> objectMapperConfigure) {
         objectMapperConfigure.accept(this.mapper);
         return this;
     }
 
+    /**
+     * 注册默认模块。内部调用 {@link #loadModuleIfPresent}。
+     */
     private void registerDefaultModule() {
         mapper.registerModule(new CoreJackson2Module());
         mapper.registerModule(new JavaTimeModule());
@@ -116,6 +154,9 @@ public class ObjectMapperCodec {
         loadModuleIfPresent(jacksonModuleClassNameList);
     }
 
+    /**
+     * 相关处理委托给 {@code mapper.registerModule}。
+     */
     private void loadModuleIfPresent(List<String> jacksonModuleClassNameList) {
         for (String moduleClassName : jacksonModuleClassNameList) {
             try {

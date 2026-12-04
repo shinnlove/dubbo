@@ -38,6 +38,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.context.request.async.DeferredResult;
 
 /**
+ * Spring Boot 集成中的 {@code DubboMvcEndpoint}。
+ * 承接 {@code EndpointMvcAdapter} 的约定。
+ *
  * {@link MvcEndpoint} to expose Dubbo Metadata
  *
  * @see MvcEndpoint
@@ -55,27 +58,41 @@ public class DubboMvcEndpoint extends EndpointMvcAdapter {
 
     public static final String DUBBO_PROPERTIES_ENDPOINT_URI = "/properties";
 
+    /** 记录 DubboMvcEndpoint 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /** 在 {@link #shutdown} 中通过 {@code shutdown} 访问的 {@code DubboShutdownMetadata}。 */
     @Autowired
     private DubboShutdownMetadata dubboShutdownMetadata;
 
+    /** Dubbo配置集合元数据。 */
     @Autowired
     private DubboConfigsMetadata dubboConfigsMetadata;
 
+    /** Dubbo服务集合元数据。 */
     @Autowired
     private DubboServicesMetadata dubboServicesMetadata;
 
+    /** Dubbo引用集合元数据。 */
     @Autowired
     private DubboReferencesMetadata dubboReferencesMetadata;
 
+    /** Dubbo属性集合元数据。 */
     @Autowired
     private DubboPropertiesMetadata dubboPropertiesMetadata;
 
+    /**
+     * 将 {@code dubboEndpoint} 传给父类构造器。
+     *
+     * @param dubboEndpoint Dubbo端点
+     */
     public DubboMvcEndpoint(DubboEndpoint dubboEndpoint) {
         super(dubboEndpoint);
     }
 
+    /**
+     * 相关处理委托给 {@code dubboShutdownMetadata.shutdown}。
+     */
     @RequestMapping(
             value = DUBBO_SHUTDOWN_ENDPOINT_URI,
             method = RequestMethod.POST,
@@ -86,6 +103,9 @@ public class DubboMvcEndpoint extends EndpointMvcAdapter {
         return new DeferredResult(null, shutdownCountData);
     }
 
+    /**
+     * 结果取自 {@code dubboConfigsMetadata.configs()}。
+     */
     @RequestMapping(
             value = DUBBO_CONFIGS_ENDPOINT_URI,
             method = RequestMethod.GET,
@@ -95,6 +115,9 @@ public class DubboMvcEndpoint extends EndpointMvcAdapter {
         return dubboConfigsMetadata.configs();
     }
 
+    /**
+     * 结果取自 {@code dubboServicesMetadata.services()}。
+     */
     @RequestMapping(
             value = DUBBO_SERVICES_ENDPOINT_URI,
             method = RequestMethod.GET,
@@ -104,6 +127,9 @@ public class DubboMvcEndpoint extends EndpointMvcAdapter {
         return dubboServicesMetadata.services();
     }
 
+    /**
+     * 结果取自 {@code dubboReferencesMetadata.references()}。
+     */
     @RequestMapping(
             value = DUBBO_REFERENCES_ENDPOINT_URI,
             method = RequestMethod.GET,
@@ -113,6 +139,9 @@ public class DubboMvcEndpoint extends EndpointMvcAdapter {
         return dubboReferencesMetadata.references();
     }
 
+    /**
+     * 结果取自 {@code dubboPropertiesMetadata.properties()}。
+     */
     @RequestMapping(
             value = DUBBO_PROPERTIES_ENDPOINT_URI,
             method = RequestMethod.GET,

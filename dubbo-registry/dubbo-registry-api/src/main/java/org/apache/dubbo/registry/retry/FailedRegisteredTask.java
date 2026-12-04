@@ -20,14 +20,33 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.timer.Timeout;
 import org.apache.dubbo.registry.support.FailbackRegistry;
 
+/**
+ * 服务注册与发现中的任务。
+ * 承接 {@link org.apache.dubbo.registry.retry.AbstractRetryTask} 的约定。
+ */
 public final class FailedRegisteredTask extends AbstractRetryTask {
 
+    /** 字符串常量，取值为 {@code "retry register"}。 */
     private static final String NAME = "retry register";
 
+    /**
+     * 将 {@code url, registry, NAME} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     public FailedRegisteredTask(URL url, FailbackRegistry registry) {
         super(url, registry, NAME);
     }
 
+    /**
+     * 相关处理委托给 {@code registry.removeFailedRegisteredTask}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.registry.retry.AbstractRetryTask#doRetry
+     */
     @Override
     protected void doRetry(URL url, FailbackRegistry registry, Timeout timeout) {
         registry.doRegister(url);

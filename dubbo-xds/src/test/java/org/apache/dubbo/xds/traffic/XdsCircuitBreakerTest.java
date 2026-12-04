@@ -35,7 +35,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.xds.traffic.XdsCircuitBreaker} 的测试。
+ * 可从 {@code defaultPriorityUnsignedLimitAndZeroAreEnforced} 查看测试输入和断言。
+ */
 class XdsCircuitBreakerTest {
+    /**
+     * 核对 {@code XdsCircuitBreaker.activeCounterCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void defaultPriorityUnsignedLimitAndZeroAreEnforced() {
         Cluster bare = Cluster.newBuilder().setName("limits").build();
@@ -53,6 +60,9 @@ class XdsCircuitBreakerTest {
         assertEquals(0, XdsCircuitBreaker.activeCounterCount());
     }
 
+    /**
+     * 核对 {@code XdsCircuitBreaker.activeCounterCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void lowerLimitsKeepOutstandingCallsAndWorkloadsAndEdsNamesAreIndependent() {
         Cluster initial = cluster(2, "eds");
@@ -80,6 +90,10 @@ class XdsCircuitBreakerTest {
         assertEquals(0, XdsCircuitBreaker.activeCounterCount());
     }
 
+    /**
+     * 本用例执行 {@code executor.shutdownNow}。
+     * 同时涉及 {@code Executors.newFixedThreadPool}。
+     */
     @Test
     void concurrentAdmissionNeverExceedsTheClusterLimitAndReclaimsItsCounter() throws Exception {
         Cluster cluster = cluster(4, "concurrent");
@@ -125,6 +139,9 @@ class XdsCircuitBreakerTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Cluster.newBuilder}。
+     */
     private static Cluster cluster(int maximum, String eds) {
         return Cluster.newBuilder()
                 .setName("shared")

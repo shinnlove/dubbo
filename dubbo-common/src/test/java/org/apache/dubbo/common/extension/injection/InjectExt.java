@@ -20,5 +20,10 @@ import org.apache.dubbo.common.extension.SPI;
 
 @SPI("injection")
 public interface InjectExt {
+    /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
+     * @param msg 消息
+     */
     String echo(String msg);
 }

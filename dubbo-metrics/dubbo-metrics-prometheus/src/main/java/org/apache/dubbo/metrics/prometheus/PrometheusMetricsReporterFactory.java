@@ -26,17 +26,32 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code prometheus} 登记到 {@link org.apache.dubbo.metrics.report.MetricsReporterFactory}。
+ * 所在模块负责运行指标采集。
+ *
  * MetricsReporterFactory to create PrometheusMetricsReporter.
  */
 public class PrometheusMetricsReporterFactory extends AbstractMetricsReporterFactory {
 
+    /** 记录 PrometheusMetricsReporterFactory 的运行日志。 */
     private final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(PrometheusMetricsReporterFactory.class);
 
+    /**
+     * 将 {@code applicationModel} 传给父类构造器。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public PrometheusMetricsReporterFactory(ApplicationModel applicationModel) {
         super(applicationModel);
     }
 
+    /**
+     * 创建指标报告器。内部调用 {@link #dependenciesNotFound}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metrics.report.MetricsReporterFactory#createMetricsReporter
+     */
     @Override
     public MetricsReporter createMetricsReporter(URL url) {
         try {
@@ -73,6 +88,12 @@ public class PrometheusMetricsReporterFactory extends AbstractMetricsReporterFac
         }
     }
 
+    /**
+     * 消息为空时返回 {@code false}。相关处理委托给 {@code msg.contains}。
+     *
+     * @param msg 消息
+     * @return 条件是否成立
+     */
     private static boolean dependenciesNotFound(String msg) {
         if (msg == null) {
             return false;

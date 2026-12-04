@@ -29,24 +29,51 @@ import org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
+/**
+ * Triple 协议调用中的 {@code DefaultFilterChain}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.FilterChain} 的约定。
+ * 主要处理入口为 {@code execute}。
+ */
 final class DefaultFilterChain implements FilterChain, Listener {
 
+    /** 记录 DefaultFilterChain 的运行日志。 */
     private static final FluentLogger LOGGER = FluentLogger.of(DefaultFilterChain.class);
 
     private final RestFilter[] filters;
+
+    /** 本次调用描述。 */
     private final Invocation invocation;
+
+    /** 操作。 */
     private final Supplier<Result> action;
 
     private int cursor;
+
+    /** 结果。保存 {@link #execute} 返回的值。 */
     private Result result;
+
+    /** 结果异步结果。 */
     private CompletableFuture<AppResponse> resultFuture;
 
+    /**
+     * 构造时保存{@code filters}、本次调用描述、操作。
+     *
+     * @param invocation 本次调用描述
+     * @param action 操作
+     */
     DefaultFilterChain(RestFilter[] filters, Invocation invocation, Supplier<Result> action) {
         this.filters = filters;
         this.invocation = invocation;
         this.action = action;
     }
 
+    /**
+     * 内部调用 {@link #doFilter}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @return 此次调用的 Dubbo 结果
+     */
     public Result execute(HttpRequest request, HttpResponse response) throws Exception {
         doFilter(request, response);
         return result;
@@ -71,6 +98,13 @@ final class DefaultFilterChain implements FilterChain, Listener {
         }
     }
 
+    /**
+     * 筛选异步。相关处理委托给 {@code future.whenComplete}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.FilterChain#doFilterAsync
+     */
     @Override
     public CompletableFuture<Boolean> doFilterAsync(HttpRequest request, HttpResponse response) {
         if (resultFuture == null) {
@@ -96,6 +130,14 @@ final class DefaultFilterChain implements FilterChain, Listener {
         return future;
     }
 
+    /**
+     * 处理响应。
+     *
+     * @param result 结果
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener#onResponse
+     */
     @Override
     public void onResponse(Result result, HttpRequest request, HttpResponse response) {
         for (int i = cursor - 1; i > -1; i--) {
@@ -110,6 +152,13 @@ final class DefaultFilterChain implements FilterChain, Listener {
         }
     }
 
+    /**
+     * 处理错误。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter.Listener#onError
+     */
     @Override
     public void onError(Throwable t, HttpRequest request, HttpResponse response) {
         for (int i = cursor - 1; i > -1; i--) {

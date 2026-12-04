@@ -22,12 +22,16 @@ import org.apache.dubbo.common.extension.SPI;
 import java.io.File;
 
 /**
+ * 框架日志的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Logger provider
  */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface LoggerAdapter {
 
     /**
+     * 读取日志记录器。
+     *
      * Get a logger
      *
      * @param key the returned logger will be named after clazz
@@ -36,6 +40,8 @@ public interface LoggerAdapter {
     Logger getLogger(Class<?> key);
 
     /**
+     * 读取日志记录器。
+     *
      * Get a logger
      *
      * @param key the returned logger will be named after key
@@ -44,6 +50,8 @@ public interface LoggerAdapter {
     Logger getLogger(String key);
 
     /**
+     * 读取日志记录器。结果取自 {@code getLogger(key)}。
+     *
      * Get a logger
      *
      * @param fqcn the full qualified class name of caller
@@ -55,6 +63,8 @@ public interface LoggerAdapter {
     }
 
     /**
+     * 读取日志记录器。结果取自 {@code getLogger(key)}。
+     *
      * Get a logger
      *
      * @param fqcn the full qualified class name of caller
@@ -66,6 +76,8 @@ public interface LoggerAdapter {
     }
 
     /**
+     * 读取级别。
+     *
      * Get the current logging level
      *
      * @return current logging level
@@ -73,6 +85,8 @@ public interface LoggerAdapter {
     Level getLevel();
 
     /**
+     * 设置级别。
+     *
      * Set the current logging level
      *
      * @param level logging level
@@ -80,6 +94,8 @@ public interface LoggerAdapter {
     void setLevel(Level level);
 
     /**
+     * 读取文件。
+     *
      * Get the current logging file
      *
      * @return current logging file
@@ -87,6 +103,8 @@ public interface LoggerAdapter {
     File getFile();
 
     /**
+     * 设置文件。
+     *
      * Set the current logging file
      *
      * @param file logging file
@@ -94,6 +112,8 @@ public interface LoggerAdapter {
     void setFile(File file);
 
     /**
+     * 此实现固定返回 {@code true}。
+     *
      * Return is the current logger has been configured.
      * Used to check if logger is available to use.
      *

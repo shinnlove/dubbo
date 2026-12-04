@@ -16,7 +16,16 @@
  */
 package org.apache.dubbo.qos.command.exception;
 
+/**
+ * QoS 管理命令中传递的异常类型。
+ * 承接 {@link org.apache.dubbo.qos.command.exception.CommandException} 的约定。
+ */
 public class NoSuchCommandException extends CommandException {
+    /**
+     * 将 {@code "NoSuchCommandException:" + msg} 传给父类构造器。
+     *
+     * @param msg 消息
+     */
     public NoSuchCommandException(String msg) {
         super("NoSuchCommandException:" + msg);
     }

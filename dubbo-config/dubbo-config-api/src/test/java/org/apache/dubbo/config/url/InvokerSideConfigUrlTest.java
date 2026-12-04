@@ -35,17 +35,30 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.rpc.Constants.SCOPE_REMOTE;
 
+/**
+ * {@code InvokerSideConfigUrl} 的测试。可从 {@code consumerConfUrlTest} 查看测试输入和断言。
+ */
 @Disabled
 class InvokerSideConfigUrlTest extends UrlTestBase {
+    /** 记录 InvokerSideConfigUrlTest 的运行日志。 */
     private static final Logger log = LoggerFactory.getLogger(InvokerSideConfigUrlTest.class);
 
     // ======================================================
     //   invoker related data preparing
     // ======================================================
+    /** 由 {@link #initRefConf} 更新的状态。 */
     private RegistryConfig regConfForConsumer;
+
+    /** 由 {@link #initRefConf} 更新的状态。 */
     private RegistryConfig regConfForReference;
+
+    /** 由 {@link #initRefConf} 更新的状态。 */
     private MethodConfig methodConfForReference;
+
+    /** 由 {@link #initRefConf} 更新的状态。 */
     private ConsumerConfig consumerConf;
+
+    /** 由 {@link #initRefConf} 更新的状态。 */
     private ReferenceConfig<DemoService> refConf;
 
     private Object appConfForConsumerTable[][] = {
@@ -133,11 +146,17 @@ class InvokerSideConfigUrlTest extends UrlTestBase {
     //   test Start
     // ======================================================
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeAll
     public static void start() {
         // RegistryController.startRegistryIfAbsence(1);
     }
 
+    /**
+     * 执行用例前调用 {@code initServConf}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         initServConf();
@@ -145,6 +164,9 @@ class InvokerSideConfigUrlTest extends UrlTestBase {
         //        ApplicationModel.defaultModel().getConfigManager().clear();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach()
     public void teardown() {
         // RegistryServer.reloadCache();
@@ -171,6 +193,9 @@ class InvokerSideConfigUrlTest extends UrlTestBase {
     // ======================================================
     //   private helper
     // ======================================================
+    /**
+     * 相关处理委托给 {@code methodConfForReference.setName}。
+     */
     private void initRefConf() {
         regConfForConsumer = new RegistryConfig();
         regConfForReference = new RegistryConfig();
@@ -197,6 +222,12 @@ class InvokerSideConfigUrlTest extends UrlTestBase {
         refConf.setScope(SCOPE_REMOTE);
     }
 
+    /**
+     * 其中读取已订阅URL字符串的步骤交给 {@link #getSubscribedUrlString}。
+     *
+     * @param config 配置
+     * @param dataTable 数据表
+     */
     private <T> void verifyInvokerUrlGeneration(T config, Object[][] dataTable) {
         servConf.export();
 
@@ -216,6 +247,11 @@ class InvokerSideConfigUrlTest extends UrlTestBase {
         }
     }
 
+    /**
+     * 读取已订阅URL字符串。结果取自 {@code MockRegistry.getSubscribedUrl().toString()}。
+     *
+     * @return 已订阅URL字符串
+     */
     private String getSubscribedUrlString() {
         return MockRegistry.getSubscribedUrl().toString();
     }

@@ -27,8 +27,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
+/**
+ * {@link org.apache.dubbo.common.serialize.DefaultSerializationExceptionWrapper} 的测试。
+ * 可从 {@code testCleanupForwardedToObjectInput} 查看测试输入和断言。
+ */
 class DefaultSerializationExceptionWrapperTest {
 
+    /**
+     * 本用例执行 {@code serialization.deserialize}。
+     */
     @Test
     void testCleanupForwardedToObjectInput() throws IOException {
         ObjectInput target = mock(ObjectInput.class, withSettings().extraInterfaces(Cleanable.class));
@@ -42,6 +49,9 @@ class DefaultSerializationExceptionWrapperTest {
         verify((Cleanable) target).cleanup();
     }
 
+    /**
+     * 本用例执行 {@code serialization.serialize}。
+     */
     @Test
     void testCleanupForwardedToObjectOutput() throws IOException {
         ObjectOutput target = mock(ObjectOutput.class, withSettings().extraInterfaces(Cleanable.class));
@@ -55,6 +65,9 @@ class DefaultSerializationExceptionWrapperTest {
         verify((Cleanable) target).cleanup();
     }
 
+    /**
+     * 本用例执行 {@code serialization.serialize}。
+     */
     @Test
     void testWriteBytesWithRangeForwardsOffsetAndLength() throws IOException {
         ObjectOutput target = mock(ObjectOutput.class);
@@ -70,6 +83,9 @@ class DefaultSerializationExceptionWrapperTest {
         verify(target, never()).writeBytes(data);
     }
 
+    /**
+     * 本例涉及 {@code serialization.serialize}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testCleanupIgnoredWhenTargetNotCleanable() throws IOException {
         Serialization serialization = mock(Serialization.class);

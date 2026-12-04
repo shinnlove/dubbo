@@ -19,6 +19,8 @@ package org.apache.dubbo.rpc.service;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * RPC 调用的接口。调用方可通过 {@code $invoke} 使用这一契约。
+ *
  * Generic service interface
  *
  * @export
@@ -26,6 +28,8 @@ import java.util.concurrent.CompletableFuture;
 public interface GenericService {
 
     /**
+     * 实现 {@code $invoke} 时以方法、方法的形参类型数组为输入，返回 {@code Object} 类型的结果。
+     *
      * Generic invocation
      *
      * @param method         Method name, e.g. findPerson. If there are overridden methods, parameter info is
@@ -37,6 +41,15 @@ public interface GenericService {
      */
     Object $invoke(String method, String[] parameterTypes, Object[] args) throws GenericException;
 
+    /**
+     * {@code object instanceof CompletableFuture} 成立时返回 {@code (CompletableFuture<Object>) object}。
+     * 相关处理委托给 {@code CompletableFuture.completedFuture}。
+     *
+     * @param method 方法
+     * @param parameterTypes 方法的形参类型数组
+     * @param args 实参数组
+     * @return 表示后续完成结果的 Future
+     */
     default CompletableFuture<Object> $invokeAsync(String method, String[] parameterTypes, Object[] args)
             throws GenericException {
         Object object = $invoke(method, parameterTypes, args);

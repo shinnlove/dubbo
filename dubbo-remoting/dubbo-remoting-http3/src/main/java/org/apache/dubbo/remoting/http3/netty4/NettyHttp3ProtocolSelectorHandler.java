@@ -33,17 +33,35 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.quic.QuicStreamChannel;
 
+/**
+ * 远程通信中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 @Sharable
 public class NettyHttp3ProtocolSelectorHandler extends SimpleChannelInboundHandler<HttpMetadata> {
 
     private final URL url;
+
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存URL、框架作用域模型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     */
     public NettyHttp3ProtocolSelectorHandler(URL url, FrameworkModel frameworkModel) {
         this.url = url;
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 工厂为空时抛出 {@code UnsupportedMediaTypeException}。
+     * 内部调用 {@link #determineHttp3ServerTransportListenerFactory}。
+     *
+     * @param ctx 当前上下文
+     * @param metadata 元数据
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, HttpMetadata metadata) {
         String contentType = metadata.contentType();
@@ -66,6 +84,11 @@ public class NettyHttp3ProtocolSelectorHandler extends SimpleChannelInboundHandl
         ctx.fireChannelRead(metadata);
     }
 
+    /**
+     * 相关处理委托给 {@code frameworkModel.getActivateExtensions}。
+     *
+     * @param contentType 内容类型
+     */
     private Http3ServerTransportListenerFactory determineHttp3ServerTransportListenerFactory(String contentType) {
         for (Http3ServerTransportListenerFactory factory :
                 frameworkModel.getActivateExtensions(Http3ServerTransportListenerFactory.class)) {

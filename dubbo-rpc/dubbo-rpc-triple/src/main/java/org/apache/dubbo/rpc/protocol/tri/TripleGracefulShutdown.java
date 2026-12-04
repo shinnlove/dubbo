@@ -23,6 +23,10 @@ import org.apache.dubbo.rpc.ProtocolServer;
 import java.util.Collection;
 
 /**
+ * Triple 协议调用中的 {@code TripleGracefulShutdown}。
+ * 承接 {@link org.apache.dubbo.rpc.AbstractGracefulShutdown} 的约定。
+ * 主要处理入口为 {@code readonly}。
+ *
  * Triple protocol graceful shutdown implementation.
  * <p>
  * For Triple protocol (HTTP/2), graceful shutdown sends GOAWAY frames to all connected clients,
@@ -36,11 +40,15 @@ import java.util.Collection;
 public class TripleGracefulShutdown extends AbstractGracefulShutdown {
 
     /**
+     * Triple协议。
+     *
      * Reference to the Triple protocol instance for accessing servers.
      */
     private final TripleProtocol tripleProtocol;
 
     /**
+     * 构造时保存Triple协议。
+     *
      * Create a new TripleGracefulShutdown instance.
      *
      * @param tripleProtocol the Triple protocol instance, must not be null
@@ -50,9 +58,12 @@ public class TripleGracefulShutdown extends AbstractGracefulShutdown {
     }
 
     /**
+     * 结果取自 {@code tripleProtocol.getServers()}。
+     *
      * {@inheritDoc}
      *
      * @return all active Triple protocol servers
+     * @see org.apache.dubbo.rpc.AbstractGracefulShutdown#getServers
      */
     @Override
     protected Collection<ProtocolServer> getServers() {
@@ -60,12 +71,16 @@ public class TripleGracefulShutdown extends AbstractGracefulShutdown {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code fireChannelEvent(ReadOnlyEvent.INSTANCE)}。
+     *
      * Enter read-only mode by sending GOAWAY frames to all connected clients.
      * <p>
      * For Triple protocol (HTTP/2), this fires a {@link ReadOnlyEvent} which triggers
      * the sending of GOAWAY frames. The GOAWAY frame with NO_ERROR code tells clients
      * that the server will not accept new streams but existing streams can continue.
      * </p>
+     *
+     * @see org.apache.dubbo.rpc.GracefulShutdown#readonly
      */
     @Override
     public void readonly() {
@@ -73,6 +88,9 @@ public class TripleGracefulShutdown extends AbstractGracefulShutdown {
     }
 
     /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code logger.info("writeable() is not supported for Triple protocol (HTTP/2). GOAWAY cannot be reversed.")}。
+     *
      * Resume normal operation (not supported for Triple protocol).
      * <p>
      * Triple protocol (HTTP/2) doesn't support writeable event because GOAWAY is a one-way
@@ -82,6 +100,8 @@ public class TripleGracefulShutdown extends AbstractGracefulShutdown {
      * <p>
      * This method is intentionally empty and does nothing.
      * </p>
+     *
+     * @see org.apache.dubbo.rpc.GracefulShutdown#writeable
      */
     @Override
     public void writeable() {

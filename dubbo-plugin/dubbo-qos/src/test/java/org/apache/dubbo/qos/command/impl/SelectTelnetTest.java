@@ -42,17 +42,33 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.SelectTelnet} 的测试。
+ * 可从 {@code testInvokeWithoutMethodList} 查看测试输入和断言。
+ */
 class SelectTelnetTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private BaseCommand select;
 
+    /** 由 {@link #setup} 更新的状态。 */
     private Channel mockChannel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private CommandContext mockCommandContext;
 
+    /** 测试使用的仓库。 */
     private ModuleServiceRepository repository;
+
+    /** 测试中创建并持有的 {@code DefaultAttributeMap} 实例。 */
     private final DefaultAttributeMap defaultAttributeMap = new DefaultAttributeMap();
+
+    /** 由 {@link #setup} 更新的状态。 */
     private List<Method> methods;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         repository = ApplicationModel.defaultModel().getDefaultModule().getServiceRepository();
@@ -71,12 +87,18 @@ class SelectTelnetTest {
         given(mockCommandContext.getRemote()).willReturn(mockChannel);
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void after() {
         FrameworkModel.destroyAll();
         reset(mockChannel, mockCommandContext);
     }
 
+    /**
+     * 验证 {@code result.contains("Please use the invoke command first.")} 为真。
+     */
     @Test
     void testInvokeWithoutMethodList() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -96,6 +118,9 @@ class SelectTelnetTest {
         defaultAttributeMap.attr(InvokeTelnet.INVOKE_METHOD_LIST_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("Illegal index ,please input select 1")} 为真。
+     */
     @Test
     void testInvokeWithIllegalMessage() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -121,6 +146,9 @@ class SelectTelnetTest {
         defaultAttributeMap.attr(InvokeTelnet.INVOKE_METHOD_LIST_KEY).remove();
     }
 
+    /**
+     * 验证 {@code result.contains("Please input the index of the method you want to invoke")} 为真。
+     */
     @Test
     void testInvokeWithNull() throws RemotingException {
         defaultAttributeMap.attr(ChangeTelnet.SERVICE_KEY).set(DemoService.class.getName());
@@ -140,6 +168,12 @@ class SelectTelnetTest {
         defaultAttributeMap.attr(InvokeTelnet.INVOKE_METHOD_LIST_KEY).remove();
     }
 
+    /**
+     * 注册提供者。相关处理委托给 {@code repository.registerService}。
+     *
+     * @param key 键
+     * @param interfaceClass 服务接口类型
+     */
     private void registerProvider(String key, Object impl, Class<?> interfaceClass) {
         ServiceDescriptor serviceDescriptor = repository.registerService(interfaceClass);
         repository.registerProvider(key, impl, serviceDescriptor, null, null);

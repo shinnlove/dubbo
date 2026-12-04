@@ -31,18 +31,30 @@ import org.mockito.MockitoAnnotations;
 
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.pu.DubboWireProtocol} 的测试。
+ * 可从 {@code testConfigServerProtocolHandler} 查看测试输入和断言。
+ */
 class DubboWireProtocolTest {
+    /** 注入测试替身后执行断言的被测对象。 */
     @InjectMocks
     private DubboWireProtocol dubboWireProtocol;
 
+    /** 测试替身，用于控制 {@code ChannelOperator} 的返回行为或验证调用。 */
     @Mock
     private ChannelOperator channelOperator;
 
+    /**
+     * 执行用例前调用 {@code MockitoAnnotations.openMocks}，准备测试环境。
+     */
     @BeforeEach
     void setUp() throws Exception {
         MockitoAnnotations.openMocks(this).close();
     }
 
+    /**
+     * 本用例执行 {@code dubboWireProtocol.configServerProtocolHandler}。
+     */
     @Test
     void testConfigServerProtocolHandler() {
         URL url = URL.valueOf("dubbo://localhost:20880");

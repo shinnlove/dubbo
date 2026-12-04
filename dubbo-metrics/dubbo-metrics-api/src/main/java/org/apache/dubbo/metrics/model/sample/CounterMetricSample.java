@@ -21,21 +21,46 @@ import org.apache.dubbo.metrics.model.key.MetricsKeyWrapper;
 
 import java.util.Map;
 
+/**
+ * 运行指标采集中的 {@code CounterMetricSample}。
+ * 承接 {@link org.apache.dubbo.metrics.model.sample.MetricSample} 的约定。
+ */
 public class CounterMetricSample<T extends Number> extends MetricSample {
 
+    /** 值。保存 {@link #getValue} 返回的值。 */
     private final T value;
 
+    /**
+     * 构造时保存值。
+     *
+     * @param name 名称
+     * @param description 描述
+     * @param tags 标签集合
+     * @param value 值
+     */
     public CounterMetricSample(
             String name, String description, Map<String, String> tags, MetricsCategory category, T value) {
         super(name, description, tags, Type.COUNTER, category);
         this.value = value;
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code metricsKeyWrapper.targetKey(), metricsKeyWrapper.targetDesc(), tags, category, value} 作为委托参数。
+     *
+     * @param metricsKeyWrapper 指标键包装器
+     * @param tags 标签集合
+     * @param value 值
+     */
     public CounterMetricSample(
             MetricsKeyWrapper metricsKeyWrapper, Map<String, String> tags, MetricsCategory category, T value) {
         this(metricsKeyWrapper.targetKey(), metricsKeyWrapper.targetDesc(), tags, category, value);
     }
 
+    /**
+     * 读取值。
+     *
+     * @return 值
+     */
     public T getValue() {
         return value;
     }

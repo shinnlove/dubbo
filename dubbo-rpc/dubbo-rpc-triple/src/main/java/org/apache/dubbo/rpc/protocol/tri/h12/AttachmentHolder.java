@@ -18,9 +18,22 @@ package org.apache.dubbo.rpc.protocol.tri.h12;
 
 import java.util.Map;
 
+/**
+ * Triple 协议调用的接口。调用方可通过 {@code setResponseAttachments} 使用这一契约。
+ */
 public interface AttachmentHolder {
 
+    /**
+     * 设置响应调用附加信息。
+     *
+     * @param attachments 调用附加信息
+     */
     void setResponseAttachments(Map<String, Object> attachments);
 
+    /**
+     * 读取响应调用附加信息。
+     *
+     * @return 响应调用附加信息
+     */
     Map<String, Object> getResponseAttachments();
 }

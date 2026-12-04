@@ -42,16 +42,24 @@ import static org.apache.dubbo.remoting.Constants.BUFFER_KEY;
 import static org.apache.dubbo.remoting.Constants.DEFAULT_BUFFER_SIZE;
 
 /**
+ * {@code PerformanceServer} 的测试。可从 {@code testServer} 查看测试输入和断言。
+ *
  * PerformanceServer
  * <p>
  * mvn clean test -Dtest=*PerformanceServerTest -Dport=9911
  */
 class PerformanceServerTest {
 
+    /** 记录 PerformanceServerTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(PerformanceServerTest.class);
+
+    /** 由 {@link #restartServer} 更新，{@link #statServer} 读取。 */
     private static ExchangeServer server = null;
 
+    /**
+     * 内部调用 {@link #statServer}。
+     */
     private static void restartServer(int times, int alive, int sleep) throws Exception {
         if (server != null && !server.isClosed()) {
             server.close();
@@ -69,6 +77,9 @@ class PerformanceServerTest {
         server = statServer();
     }
 
+    /**
+     * 相关处理委托给 {@code PerformanceUtils.getIntProperty}。
+     */
     private static ExchangeServer statServer() throws Exception {
         final int port = PerformanceUtils.getIntProperty("port", 9911);
         final String transporter =
@@ -111,6 +122,11 @@ class PerformanceServerTest {
         return server;
     }
 
+    /**
+     * 相关处理委托给 {@code Exchangers.bind}。
+     *
+     * @param port 端口
+     */
     private static ExchangeServer statTelnetServer(int port) throws Exception {
         // Start server
         ExchangeServer telnetserver = Exchangers.bind(
@@ -157,6 +173,10 @@ class PerformanceServerTest {
         return telnetserver;
     }
 
+    /**
+     * 本用例执行 {@code PerformanceServerTest.class.wait}。
+     * 同时涉及 {@code PerformanceUtils.getProperty}。
+     */
     @Test
     void testServer() throws Exception {
         // Read port from property

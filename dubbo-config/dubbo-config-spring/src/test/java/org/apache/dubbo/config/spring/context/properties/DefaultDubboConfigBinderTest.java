@@ -33,20 +33,31 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@link org.apache.dubbo.config.spring.context.properties.DefaultDubboConfigBinder} 的测试。
+ * 可从 {@code testBinder} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @TestPropertySource(locations = "classpath:/dubbo-binder.properties")
 @ContextConfiguration(classes = DefaultDubboConfigBinder.class)
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 class DefaultDubboConfigBinderTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code DubboConfigBinder}。 */
     @Autowired
     private DubboConfigBinder dubboConfigBinder;
 
+    /**
+     * 核对 {@code protocolConfig.getPort()} 的结果，预期为 {@code Integer.valueOf(20881)}。
+     */
     @Test
     void testBinder() {
 

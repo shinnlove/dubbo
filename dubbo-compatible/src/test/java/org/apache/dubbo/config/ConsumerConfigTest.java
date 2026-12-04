@@ -26,7 +26,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@code ConsumerConfig} 的测试。可从 {@code testTimeout} 查看测试输入和断言。
+ */
 class ConsumerConfigTest {
+    /**
+     * 本用例执行 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     * 同时涉及 {@code SystemPropertyConfigUtils.clearSystemProperty}。
+     */
     @Test
     void testTimeout() throws Exception {
         try {
@@ -40,6 +47,9 @@ class ConsumerConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code consumer.isDefault}。同时涉及 {@code consumer.setDefault}。
+     */
     @Test
     void testDefault() throws Exception {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -47,6 +57,9 @@ class ConsumerConfigTest {
         assertThat(consumer.isDefault(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code consumer.getClient}。同时涉及 {@code consumer.setClient}。
+     */
     @Test
     void testClient() throws Exception {
         ConsumerConfig consumer = new ConsumerConfig();

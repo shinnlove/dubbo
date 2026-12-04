@@ -20,12 +20,28 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory;
 import org.apache.dubbo.registry.client.ServiceDiscovery;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code xds} 登记到 {@link org.apache.dubbo.registry.client.ServiceDiscoveryFactory}。
+ * 所在模块负责服务注册与发现。
+ */
 public final class XdsServiceDiscoveryFactory extends AbstractServiceDiscoveryFactory {
+    /**
+     * 新建并返回 {@code XdsServiceDiscovery}。
+     *
+     * @param registryURL 注册中心URL
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory#createDiscovery
+     */
     @Override
     protected ServiceDiscovery createDiscovery(URL registryURL) {
         return new XdsServiceDiscovery(registryURL.getOrDefaultApplicationModel(), registryURL);
     }
 
+    /**
+     * 创建注册中心缓存键。结果取自 {@code url.toFullString()}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscoveryFactory#createRegistryCacheKey
+     */
     @Override
     protected String createRegistryCacheKey(URL url) {
         return url.toFullString();

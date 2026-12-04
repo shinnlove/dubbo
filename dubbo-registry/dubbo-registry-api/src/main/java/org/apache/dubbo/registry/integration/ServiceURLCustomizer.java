@@ -24,16 +24,21 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import static org.apache.dubbo.common.extension.ExtensionScope.APPLICATION;
 
 /**
+ * 注册中心与协议的衔接的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Customize parameters for interface-level registration
  */
 @SPI(scope = APPLICATION)
 public interface ServiceURLCustomizer extends Prioritized {
 
     /**
+     * 实现 {@code customize} 时以服务URL、应用作用域模型为输入，返回 {@code URL} 类型的结果。
+     *
      * Customizes {@link URL the service url}
      *
      * @param serviceURL {@link URL the service url}
      * @return new service url
+     * @param applicationModel 应用作用域模型
      */
     URL customize(URL serviceURL, ApplicationModel applicationModel);
 }

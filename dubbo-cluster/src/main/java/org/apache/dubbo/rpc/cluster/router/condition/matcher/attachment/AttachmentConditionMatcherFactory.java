@@ -21,15 +21,33 @@ import org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcher;
 import org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory;
 import org.apache.dubbo.rpc.model.ModuleModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code attachment} 登记到 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory}。
+ * 所在模块负责消费者的候选地址路由。
+ */
 @Activate(order = 200)
 public class AttachmentConditionMatcherFactory implements ConditionMatcherFactory {
+    /** 字符串常量，取值为 {@code "attachments"}。 */
     private static final String ATTACHMENTS = "attachments";
 
+    /**
+     * 判断是否应匹配。判定条件为 {@code key.startsWith(ATTACHMENTS)}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory#shouldMatch
+     */
     @Override
     public boolean shouldMatch(String key) {
         return key.startsWith(ATTACHMENTS);
     }
 
+    /**
+     * 新建并返回 {@code AttachmentConditionMatcher}。
+     *
+     * @param key 键
+     * @param model 模型
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory#createMatcher
+     */
     @Override
     public ConditionMatcher createMatcher(String key, ModuleModel model) {
         return new AttachmentConditionMatcher(key, model);

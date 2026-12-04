@@ -26,12 +26,20 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 
 /**
+ * Spring Boot 集成中的处理器。承接 {@code BeanPostProcessor} 的约定。
+ *
  * registry observationHandlers to observationConfig
  */
 public class ObservationRegistryPostProcessor implements BeanPostProcessor {
+    /** 在 {@link #postProcessAfterInitialization} 中通过 {@code ifAvailable} 访问的 {@code ObjectProvider}。 */
     private final ObjectProvider<ObservationHandlerGrouping> observationHandlerGrouping;
+
+    /** 在 {@link #postProcessAfterInitialization} 中通过 {@code orderedStream} 访问的 {@code ObjectProvider}。 */
     private final ObjectProvider<ObservationHandler<?>> observationHandlers;
 
+    /**
+     * 构造时保存{@code observationHandlerGrouping}、{@code observationHandlers}。
+     */
     public ObservationRegistryPostProcessor(
             ObjectProvider<ObservationHandlerGrouping> observationHandlerGrouping,
             ObjectProvider<ObservationHandler<?>> observationHandlers) {
@@ -39,6 +47,12 @@ public class ObservationRegistryPostProcessor implements BeanPostProcessor {
         this.observationHandlers = observationHandlers;
     }
 
+    /**
+     * 相关处理委托给 {@code observationHandlers.orderedStream}。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
         if (bean instanceof ObservationRegistry) {

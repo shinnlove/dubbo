@@ -23,14 +23,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 保存QoS 管理命令所需的框架作用域模型。
+ */
 public class CommandHelper {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CommandHelper(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 检查当前对象是否包含命令。相关处理委托给 {@code frameworkModel.getExtensionLoader}。
+     *
+     * @param commandName 命令名称
+     * @return 条件是否成立
+     */
     public boolean hasCommand(String commandName) {
 
         BaseCommand command;
@@ -43,6 +58,9 @@ public class CommandHelper {
         return command != null;
     }
 
+    /**
+     * 通过 {@code classes} 追加条目。
+     */
     public List<Class<?>> getAllCommandClass() {
         final Set<String> commandList =
                 frameworkModel.getExtensionLoader(BaseCommand.class).getSupportedExtensions();
@@ -57,6 +75,12 @@ public class CommandHelper {
         return classes;
     }
 
+    /**
+     * 读取命令类。其中检查当前对象是否包含命令的步骤交给 {@link #hasCommand}。
+     *
+     * @param commandName 命令名称
+     * @return 命令类
+     */
     public Class<?> getCommandClass(String commandName) {
         if (hasCommand(commandName)) {
             return frameworkModel

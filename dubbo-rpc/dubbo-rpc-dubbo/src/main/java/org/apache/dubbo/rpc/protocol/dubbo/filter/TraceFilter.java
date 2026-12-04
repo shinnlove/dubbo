@@ -43,17 +43,32 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_PARSE;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code trace} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责经典 Dubbo 协议调用。
+ */
 @Activate(group = CommonConstants.PROVIDER)
 public class TraceFilter implements Filter {
 
+    /** 记录 TraceFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(TraceFilter.class);
 
+    /** 字符串常量，取值为 {@code "trace.max"}。 */
     private static final String TRACE_MAX = "trace.max";
 
+    /** 字符串常量，取值为 {@code "trace.count"}。 */
     private static final String TRACE_COUNT = "trace.count";
 
     private static final ConcurrentMap<String, Set<Channel>> TRACERS = new ConcurrentHashMap<>();
 
+    /**
+     * 相关处理委托给 {@code channel.setAttribute}。
+     *
+     * @param type 类型
+     * @param method 方法
+     * @param channel 通道
+     * @param max 最大值
+     */
     public static void addTracer(Class<?> type, String method, Channel channel, int max) {
         channel.setAttribute(TRACE_MAX, max);
         channel.setAttribute(TRACE_COUNT, new AtomicInteger());
@@ -62,6 +77,13 @@ public class TraceFilter implements Filter {
         channels.add(channel);
     }
 
+    /**
+     * 相关处理委托给 {@code channel.removeAttribute}。
+     *
+     * @param type 类型
+     * @param method 方法
+     * @param channel 通道
+     */
     public static void removeTracer(Class<?> type, String method, Channel channel) {
         channel.removeAttribute(TRACE_MAX);
         channel.removeAttribute(TRACE_COUNT);
@@ -72,6 +94,13 @@ public class TraceFilter implements Filter {
         }
     }
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         long start = System.currentTimeMillis();

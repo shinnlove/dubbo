@@ -25,6 +25,8 @@ import java.lang.reflect.Method;
 import java.util.Map;
 
 /**
+ * QoS 管理命令中的 {@code ReflectiveLoggerLevelAccess}。可从 {@code resolve} 查看具体处理。
+ *
  * Only used by an explicit QoS operation. No backend class literals, static probing, provider
  * discovery, configuration reload, or new logging dependencies. All access failures are handled
  * by the control-plane manager, including linkage errors from incompatible application libraries.
@@ -32,6 +34,11 @@ import java.util.Map;
 final class ReflectiveLoggerLevelAccess {
     private ReflectiveLoggerLevelAccess() {}
 
+    /**
+     * 内部调用 {@link #currentAdapter}。
+     *
+     * @param name 名称
+     */
     static LoggerLevelAccess resolve(String name) throws Exception {
         LoggerAdapter adapter = currentAdapter();
         String type = adapter.getClass().getName();
@@ -43,10 +50,19 @@ final class ReflectiveLoggerLevelAccess {
         return forLogger(logger, () -> currentAdapter() == adapter && nativeLogger(adapter, name) == logger);
     }
 
+    /**
+     * 内部调用 {@link #field}。
+     */
     private static LoggerAdapter currentAdapter() throws Exception {
         return (LoggerAdapter) field(LoggerFactory.class, "loggerAdapter").get(null);
     }
 
+    /**
+     * 内部调用 {@link #field}。
+     *
+     * @param adapter 适配器
+     * @param name 名称
+     */
     private static Object nativeLogger(LoggerAdapter adapter, String name) throws Exception {
         Object wrapper = adapter.getLogger(name);
         Object logger = field(wrapper.getClass(), "logger").get(wrapper);
@@ -56,6 +72,12 @@ final class ReflectiveLoggerLevelAccess {
         return logger;
     }
 
+    /**
+     * 其中判断类型条件是否成立的步骤交给 {@link #isType}。
+     *
+     * @param logger 日志记录器
+     * @param current 当前
+     */
     static LoggerLevelAccess forLogger(Object logger, Current current) throws Exception {
         if (logger.getClass().getName().equals("ch.qos.logback.classic.Logger")) {
             return new LogbackAccess(logger, current);
@@ -67,6 +89,13 @@ final class ReflectiveLoggerLevelAccess {
                 "Unsupported active logger: " + logger.getClass().getName());
     }
 
+    /**
+     * 判断类型条件是否成立。相关处理委托给 {@code candidate.getSuperclass}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @return 条件是否成立
+     */
     private static boolean isType(Class<?> type, String name) {
         for (Class<?> candidate = type; candidate != null; candidate = candidate.getSuperclass()) {
             if (candidate.getName().equals(name)) {
@@ -76,6 +105,12 @@ final class ReflectiveLoggerLevelAccess {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code field.setAccessible}。
+     *
+     * @param type 类型
+     * @param name 名称
+     */
     private static Field field(Class<?> type, String name) throws Exception {
         for (Class<?> candidate = type; candidate != null; candidate = candidate.getSuperclass()) {
             try {
@@ -89,32 +124,77 @@ final class ReflectiveLoggerLevelAccess {
         throw new NoSuchFieldException(type.getName() + "." + name);
     }
 
+    /**
+     * 返回路径中使用 {@code value == null ? "INHERITED" : value.toString()} 作为结果。
+     *
+     * @param value 值
+     */
     private static String level(Object value) {
         return value == null ? "INHERITED" : value.toString();
     }
 
+    /**
+     * {@code !condition} 成立时抛出 {@code IllegalStateException}。
+     */
     private static void check(boolean condition) {
         if (!condition) {
             throw new IllegalStateException("Logger adapter, context or configuration changed");
         }
     }
 
+    /**
+     * QoS 管理命令的接口。调用方可通过 {@code check} 使用这一契约。
+     */
     interface Current {
+        /**
+         * 实现 {@code check} 时返回 {@code boolean} 类型的结果。
+         *
+         * @return 条件是否成立
+         */
         boolean check() throws Exception;
     }
 
+    /**
+     * QoS 管理命令中的 {@code LogbackAccess}。
+     * 承接 {@link org.apache.dubbo.qos.logging.LoggerLevelAccess} 的约定。
+     */
     private static final class LogbackAccess implements LoggerLevelAccess {
+        /** 日志记录器。 */
         private final Object logger;
+
+        /** 上下文。 */
         private final Object context;
+
+        /** 当前。 */
         private final Current current;
+
+        /** 由 构造函数 查询的字段。 */
         private final Field resets;
+
+        /** 在 {@link #isCurrent} 中通过 {@code equals} 访问的 {@code Object}。 */
         private final Object generation;
+
+        /** 由 构造函数 执行调用的方法。 */
         private final Method getLevel;
+
+        /** 由 {@link #effectiveLevel} 执行调用的方法。 */
         private final Method effective;
+
+        /** 集合级别。 */
         private final Method setLevel;
+
+        /** 级别类。 */
         private final Class<?> levelClass;
+
+        /** 原始。 */
         private final Object original;
 
+        /**
+         * 构造时保存日志记录器、当前。
+         *
+         * @param logger 日志记录器
+         * @param current 当前
+         */
         LogbackAccess(Object logger, Current current) throws Exception {
             this.logger = logger;
             this.current = current;
@@ -131,31 +211,63 @@ final class ReflectiveLoggerLevelAccess {
             original = getLevel.invoke(logger);
         }
 
+        /**
+         * 该实现固定返回 {@code "LOGBACK"}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#backend
+         */
         @Override
         public String backend() {
             return "LOGBACK";
         }
 
+        /**
+         * 结果取自 {@code level(original)}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#originalConfiguredLevel
+         */
         @Override
         public String originalConfiguredLevel() {
             return level(original);
         }
 
+        /**
+         * 结果取自 {@code level(getLevel.invoke(logger))}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#configuredLevel
+         */
         @Override
         public String configuredLevel() throws Exception {
             return level(getLevel.invoke(logger));
         }
 
+        /**
+         * 结果取自 {@code level(effective.invoke(logger))}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#effectiveLevel
+         */
         @Override
         public String effectiveLevel() throws Exception {
             return level(effective.invoke(logger));
         }
 
+        /**
+         * 判断当前条件是否成立。
+         * 判定条件为 {@code current.check() && generation.equals(resets.get(context))}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#isCurrent
+         */
         @Override
         public boolean isCurrent() throws Exception {
             return current.check() && generation.equals(resets.get(context));
         }
 
+        /**
+         * 设置级别。其中判断当前条件是否成立的步骤交给 {@link #isCurrent}。
+         *
+         * @param level 级别
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#setLevel
+         */
         @Override
         public void setLevel(String level) throws Exception {
             check(isCurrent());
@@ -165,6 +277,11 @@ final class ReflectiveLoggerLevelAccess {
             setLevel.invoke(logger, value);
         }
 
+        /**
+         * 其中判断当前条件是否成立的步骤交给 {@link #isCurrent}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#restore
+         */
         @Override
         public void restore() throws Exception {
             check(isCurrent());
@@ -172,27 +289,73 @@ final class ReflectiveLoggerLevelAccess {
         }
     }
 
+    /**
+     * QoS 管理命令中的 {@code Log4j2Access}。
+     * 承接 {@link org.apache.dubbo.qos.logging.LoggerLevelAccess} 的约定。
+     */
     private static final class Log4j2Access implements LoggerLevelAccess {
+        /** 日志记录器。 */
         private final Object logger;
+
+        /** 上下文。 */
         private final Object context;
+
+        /** 配置。 */
         private final Object configuration;
+
+        /** 当前。 */
         private final Current current;
+
+        /** 名称。 */
         private final String name;
+
+        /** 由 构造函数 执行调用的方法。 */
         private final Method getConfiguration;
+
+        /** 由 {@link #exactConfig} 执行调用的方法。 */
         private final Method getLoggers;
+
+        /** 由 {@link #effectiveLevel} 执行调用的方法。 */
         private final Method effective;
+
+        /** 由 {@link #setLevel} 执行调用的方法。 */
         private final Method update;
+
+        /** 集合级别。 */
         private final Method setLevel;
+
+        /** 由 {@link #explicit} 执行调用的方法。 */
         private final Method explicitLevel;
+
+        /** 由 {@link #explicit} 查询的字段。 */
         private final Field explicitLevelFallback;
+
+        /** 由 {@link #setLevel} 执行调用的方法。 */
         private final Method add;
+
+        /** 由 {@link #restore} 执行调用的方法。 */
         private final Method remove;
+
+        /** 在 {@link #setLevel} 中通过 {@code newInstance} 访问的 {@code Constructor}。 */
         private final Constructor<?> constructor;
+
+        /** 级别类。 */
         private final Class<?> levelClass;
+
+        /** 原始配置。 */
         private final Object originalConfig;
+
+        /** 原始级别。 */
         private final Object originalLevel;
+
         private Object ownedConfig;
 
+        /**
+         * 构造时保存日志记录器、当前。
+         *
+         * @param logger 日志记录器
+         * @param current 当前
+         */
         Log4j2Access(Object logger, Current current) throws Exception {
             this.logger = logger;
             this.current = current;
@@ -224,40 +387,79 @@ final class ReflectiveLoggerLevelAccess {
             ownedConfig = originalConfig;
         }
 
+        /**
+         * 通过 {@code getLoggers} 委托执行调用。
+         */
         private Object exactConfig() throws Exception {
             return ((Map<?, ?>) getLoggers.invoke(configuration)).get(name);
         }
 
+        /**
+         * 通过 {@code explicitLevel} 委托执行调用。
+         *
+         * @param config 配置
+         */
         private Object explicit(Object config) throws Exception {
             return explicitLevel != null ? explicitLevel.invoke(config) : explicitLevelFallback.get(config);
         }
 
+        /**
+         * 该实现固定返回 {@code "LOG4J2"}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#backend
+         */
         @Override
         public String backend() {
             return "LOG4J2";
         }
 
+        /**
+         * 结果取自 {@code level(originalLevel)}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#originalConfiguredLevel
+         */
         @Override
         public String originalConfiguredLevel() {
             return level(originalLevel);
         }
 
+        /**
+         * 内部调用 {@link #exactConfig}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#configuredLevel
+         */
         @Override
         public String configuredLevel() throws Exception {
             Object config = exactConfig();
             return level(config == null ? null : explicit(config));
         }
 
+        /**
+         * 结果取自 {@code level(effective.invoke(logger))}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#effectiveLevel
+         */
         @Override
         public String effectiveLevel() throws Exception {
             return level(effective.invoke(logger));
         }
 
+        /**
+         * 判断当前条件是否成立。内部调用 {@link #exactConfig}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#isCurrent
+         */
         @Override
         public boolean isCurrent() throws Exception {
             return current.check() && getConfiguration.invoke(context) == configuration && exactConfig() == ownedConfig;
         }
 
+        /**
+         * 设置级别。其中判断当前条件是否成立的步骤交给 {@link #isCurrent}。
+         *
+         * @param level 级别
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#setLevel
+         */
         @Override
         public void setLevel(String level) throws Exception {
             check(isCurrent());
@@ -274,6 +476,11 @@ final class ReflectiveLoggerLevelAccess {
             update.invoke(context);
         }
 
+        /**
+         * 内部调用 {@link #exactConfig}。
+         *
+         * @see org.apache.dubbo.qos.logging.LoggerLevelAccess#restore
+         */
         @Override
         public void restore() throws Exception {
             check(current.check() && getConfiguration.invoke(context) == configuration);

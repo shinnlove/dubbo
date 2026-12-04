@@ -36,8 +36,15 @@ import static org.apache.dubbo.common.constants.CommonConstants.HEARTBEAT_EVENT;
 import static org.apache.dubbo.common.constants.CommonConstants.READONLY_EVENT;
 
 // TODO response test
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.header.HeaderExchangeHandler} 的测试。
+ * 可从 {@code testReceivedRequestOneway} 查看测试输入和断言。
+ */
 class HeaderExchangeHandlerTest {
 
+    /**
+     * 本用例执行 {@code headExHandler.received}。同时涉及 {@code request.setTwoWay}。
+     */
     @Test
     void testReceivedRequestOneway() throws RemotingException {
         final Channel mockChannel = new MockedChannel();
@@ -57,6 +64,9 @@ class HeaderExchangeHandlerTest {
         headExHandler.received(mockChannel, request);
     }
 
+    /**
+     * 核对 {@code count.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testReceivedRequestTwoway() throws RemotingException {
         final Person requestData = new Person("charles");
@@ -93,11 +103,17 @@ class HeaderExchangeHandlerTest {
         Assertions.assertEquals(1, count.get());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testReceivedRequestTwowayErrorWithNullHandler() throws RemotingException {
         Assertions.assertThrows(IllegalArgumentException.class, () -> new HeaderExchangeHandler(null));
     }
 
+    /**
+     * 核对 {@code count.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testReceivedRequestTwowayErrorReply() throws RemotingException {
         final Person requestData = new Person("charles");
@@ -129,6 +145,9 @@ class HeaderExchangeHandlerTest {
         Assertions.assertEquals(1, count.get());
     }
 
+    /**
+     * 核对 {@code count.get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testReceivedRequestTwowayErrorRequestBroken() throws RemotingException {
         final Request request = new Request();
@@ -154,6 +173,9 @@ class HeaderExchangeHandlerTest {
         Assertions.assertEquals(1, count.get());
     }
 
+    /**
+     * 验证 {@code mockChannel.hasAttribute(Constants.CHANNEL_ATTRIBUTE_READONLY_KEY)} 为真。
+     */
     @Test
     void testReceivedRequestEventReadonly() throws RemotingException {
         final Request request = new Request();
@@ -166,6 +188,10 @@ class HeaderExchangeHandlerTest {
         Assertions.assertTrue(mockChannel.hasAttribute(Constants.CHANNEL_ATTRIBUTE_READONLY_KEY));
     }
 
+    /**
+     * 本用例执行 {@code headerExchangeHandler.received}。
+     * 同时涉及 {@code request.setTwoWay}。
+     */
     @Test
     void testReceivedRequestEventOtherDiscard() throws RemotingException {
         final Request request = new Request();
@@ -195,6 +221,10 @@ class HeaderExchangeHandlerTest {
         headerExchangeHandler.received(mockChannel, request);
     }
 
+    /**
+     * 本用例执行 {@code headerExchangeHandler.received}。
+     * 同时涉及 {@code response.setStatus}。
+     */
     @Test
     void testReceivedResponseHeartbeatEvent() throws Exception {
         Channel mockChannel = new MockedChannel();
@@ -206,6 +236,9 @@ class HeaderExchangeHandlerTest {
         headerExchangeHandler.received(mockChannel, response);
     }
 
+    /**
+     * 核对 {@code "MOCK_DATA"} 的结果，预期为 {@code result.toString()}。
+     */
     @Test
     void testReceivedResponse() throws Exception {
         Request request = new Request(1);
@@ -223,10 +256,17 @@ class HeaderExchangeHandlerTest {
         Assertions.assertEquals(result.toString(), "MOCK_DATA");
     }
 
+    /**
+     * 测试使用的 {@code BizException}，以 {@code RuntimeException} 作为协作契约。
+     */
     private class BizException extends RuntimeException {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = 1L;
     }
 
+    /**
+     * 测试使用的 {@code MockedExchangeHandler}，以 {@link org.apache.dubbo.remoting.handler.MockedChannelHandler} 作为协作契约。
+     */
     private class MockedExchangeHandler extends MockedChannelHandler implements ExchangeHandler {
 
         public String telnet(Channel channel, String message) throws RemotingException {
@@ -239,13 +279,22 @@ class HeaderExchangeHandlerTest {
     }
 
     private class Person {
+        /** 测试使用的名称。 */
         private String name;
 
+        /**
+         * 构造时保存名称。
+         *
+         * @param name 名称
+         */
         public Person(String name) {
             super();
             this.name = name;
         }
 
+        /**
+         * 转换为字符串。
+         */
         @Override
         public String toString() {
             return "Person [name=" + name + "]";

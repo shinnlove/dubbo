@@ -75,27 +75,57 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.remoting.zookeeper.curator5.Curator5ZookeeperClient} 的测试。
+ * 可从 {@code testCheckExists} 查看测试输入和断言。
+ */
 class Curator5ZookeeperClientTest {
+    /** 测试使用的Curator客户端。 */
     private static Curator5ZookeeperClient curatorClient;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private static int zookeeperServerMockPort1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private static String zookeeperConnectionAddress1;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private static MockedStatic<CuratorFrameworkFactory> curatorFrameworkFactoryMockedStatic;
 
     CuratorFrameworkFactory.Builder spyBuilder = CuratorFrameworkFactory.builder();
 
+    /** 由 {@link #init} 更新的状态。 */
     private CuratorFramework mockCuratorFramework;
+
+    /** 由 {@link #init} 更新的状态。 */
     private CreateBuilder mockCreateBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ExistsBuilder mockExistsBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private GetChildrenBuilder mockGetChildrenBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private DeleteBuilder mockDeleteBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private GetDataBuilder mockGetDataBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private SetDataBuilder mockSetDataBuilder;
+
+    /** 由 {@link #init} 更新的状态。 */
     private CuratorZookeeperClient mockCuratorZookeeperClient;
+
+    /** 由 {@link #init} 更新的状态。 */
     private WatcherRemoveCuratorFramework mockWatcherRemoveCuratorFramework;
+
     private Answer<String> createAnswer;
 
+    /**
+     * 执行用例前调用 {@code CuratorFrameworkFactory.builder}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() throws Exception {
         zookeeperServerMockPort1 = 2181;
@@ -112,6 +142,9 @@ class Curator5ZookeeperClientTest {
                 .thenReturn(spyBuilder);
     }
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void init() throws Exception {
         mockCreateBuilder = mock(CreateBuilder.class);
@@ -167,6 +200,9 @@ class Curator5ZookeeperClientTest {
                 URL.valueOf(zookeeperConnectionAddress1 + "/org.apache.dubbo.registry.RegistryService"));
     }
 
+    /**
+     * 本用例执行 {@code curatorClient.checkExists}。同时涉及 {@code curatorClient.create}。
+     */
     @Test
     void testCheckExists() {
         String path = "/dubbo/org.apache.dubbo.demo.DemoService/providers";
@@ -175,6 +211,9 @@ class Curator5ZookeeperClientTest {
         assertThat(curatorClient.checkExists(path + "/noneexits"), is(false));
     }
 
+    /**
+     * 本用例执行 {@code children.size}。同时涉及 {@code mockGetChildrenBuilder.forPath}。
+     */
     @Test
     void testChildrenPath() throws Exception {
         when(mockGetChildrenBuilder.forPath(any())).thenReturn(Lists.newArrayList("provider1", "provider2"));
@@ -187,6 +226,9 @@ class Curator5ZookeeperClientTest {
         assertThat(children.size(), is(2));
     }
 
+    /**
+     * 本用例执行 {@code countDownLatch.await}。同时涉及 {@code curatorClient.create}。
+     */
     @Test
     @Timeout(value = 2)
     public void testChildrenListener() throws Exception {
@@ -208,6 +250,9 @@ class Curator5ZookeeperClientTest {
         countDownLatch.await();
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testWithInvalidServer() throws InterruptedException {
         when(mockCuratorFramework.blockUntilConnected(anyInt(), any())).thenReturn(false);
@@ -217,6 +262,9 @@ class Curator5ZookeeperClientTest {
         });
     }
 
+    /**
+     * 本例涉及 {@code mockCuratorFramework.blockUntilConnected}，并用 {@code Assertions.assertDoesNotThrow} 检查异常约定。
+     */
     @Test
     void testWithInvalidServerWithoutCheck() throws InterruptedException {
         when(mockCuratorFramework.blockUntilConnected(anyInt(), any())).thenReturn(false);
@@ -227,6 +275,10 @@ class Curator5ZookeeperClientTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code curatorClient.removeChildListener}。
+     * 同时涉及 {@code mockGetChildrenBuilder.usingWatcher}。
+     */
     @Test
     void testRemoveChildrenListener() throws Exception {
         ChildListener childListener = mock(ChildListener.class);
@@ -236,12 +288,19 @@ class Curator5ZookeeperClientTest {
         curatorClient.removeChildListener("/children", childListener);
     }
 
+    /**
+     * 本用例执行 {@code curatorClient.create}。
+     */
     @Test
     void testCreateExistingPath() {
         curatorClient.create("/pathOne", false, true);
         curatorClient.create("/pathOne", false, true);
     }
 
+    /**
+     * 本用例执行 {@code curatorClient.isConnected}。
+     * 同时涉及 {@code curatorClient.createEphemeral}。
+     */
     @Test
     void testConnectedStatus() {
         curatorClient.createEphemeral("/testPath", true);
@@ -249,6 +308,9 @@ class Curator5ZookeeperClientTest {
         assertThat(connected, is(true));
     }
 
+    /**
+     * 核对 {@code content} 的结果，预期为 {@code curatorClient.getContent(path)}。
+     */
     @Test
     void testCreateContent4Persistent() throws Exception {
         String path = "/curatorTest4CrContent/content.data";
@@ -263,6 +325,9 @@ class Curator5ZookeeperClientTest {
         assertEquals(curatorClient.getContent(path), content);
     }
 
+    /**
+     * 核对 {@code content} 的结果，预期为 {@code curatorClient.getContent(path)}。
+     */
     @Test
     void testCreateContent4Temp() throws Exception {
         String path = "/curatorTest4CrContent/content.data";
@@ -277,6 +342,9 @@ class Curator5ZookeeperClientTest {
         assertEquals(curatorClient.getContent(path), content);
     }
 
+    /**
+     * 验证 {@code curatorClient.checkExists(path)} 为真。
+     */
     @Test
     void testCreatePersistentFailed() {
         String path = "/dubbo/test/path";
@@ -296,6 +364,9 @@ class Curator5ZookeeperClientTest {
         Assertions.assertTrue(curatorClient.checkExists(path));
     }
 
+    /**
+     * 验证 {@code curatorClient.checkExists(path)} 为真。
+     */
     @Test
     void testCreateEphemeralFailed() {
         String path = "/dubbo/test/path";
@@ -315,6 +386,9 @@ class Curator5ZookeeperClientTest {
         Assertions.assertTrue(curatorClient.checkExists(path));
     }
 
+    /**
+     * 验证 {@code valueFromCache} 为空。
+     */
     @Test
     void testAddTargetDataListener() throws Exception {
         String listenerPath = "/dubbo/service.name/configuration";
@@ -367,6 +441,9 @@ class Curator5ZookeeperClientTest {
         mockedConstruction.close();
     }
 
+    /**
+     * 核对 {@code curatorClient.getContent(path)} 的结果，预期为 {@code "version 2"}。
+     */
     @Test
     void testPersistentCas1() throws Exception {
         // test create failed when others create success
@@ -467,6 +544,9 @@ class Curator5ZookeeperClientTest {
         curatorClient.close();
     }
 
+    /**
+     * 核对 {@code curatorClient.getContent(path)} 的结果，预期为 {@code "version x"}。
+     */
     @Test
     void testPersistentCas2() throws Exception {
         // test update failed when others create success
@@ -484,6 +564,9 @@ class Curator5ZookeeperClientTest {
         curatorClient.close();
     }
 
+    /**
+     * 核对 {@code curatorClient.getContent(path)} 的结果，预期为 {@code "version 3"}。
+     */
     @Test
     void testPersistentNonVersion() throws Exception {
         String path = "/dubbo/metadata/org.apache.dubbo.demo.DemoService";
@@ -559,6 +642,9 @@ class Curator5ZookeeperClientTest {
         curatorClient.close();
     }
 
+    /**
+     * 核对 {@code curatorClient.getContent(path)} 的结果，预期为 {@code "version 2"}。
+     */
     @Test
     void testEphemeralCas1() throws Exception {
         // test create failed when others create success
@@ -658,6 +744,9 @@ class Curator5ZookeeperClientTest {
         curatorClient.close();
     }
 
+    /**
+     * 核对 {@code curatorClient.getContent(path)} 的结果，预期为 {@code "version x"}。
+     */
     @Test
     void testEphemeralCas2() throws Exception {
         // test update failed when others create success
@@ -675,6 +764,9 @@ class Curator5ZookeeperClientTest {
         curatorClient.close();
     }
 
+    /**
+     * 核对 {@code curatorClient.getContent(path)} 的结果，预期为 {@code "version 3"}。
+     */
     @Test
     void testEphemeralNonVersion() throws Exception {
         String path = "/dubbo/metadata/org.apache.dubbo.demo.DemoService";
@@ -735,6 +827,9 @@ class Curator5ZookeeperClientTest {
         curatorClient.close();
     }
 
+    /**
+     * 用例结束后调用 {@code curatorFrameworkFactoryMockedStatic.close}，完成测试清理。
+     */
     @AfterAll
     public static void testWithStoppedServer() {
         curatorFrameworkFactoryMockedStatic.close();

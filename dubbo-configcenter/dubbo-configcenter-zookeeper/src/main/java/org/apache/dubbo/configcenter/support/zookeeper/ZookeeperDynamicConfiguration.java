@@ -39,17 +39,35 @@ import org.apache.zookeeper.data.Stat;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_CONNECT_REGISTRY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_ZOOKEEPER_EXCEPTION;
 
+/**
+ * Dubbo 配置中的 {@code ZookeeperDynamicConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration} 的约定。
+ */
 public class ZookeeperDynamicConfiguration extends TreePathDynamicConfiguration {
 
+    /** 执行器。 */
     private final Executor executor;
+
+    /** 由 {@link #doClose} 更新的状态。 */
     private ZookeeperClient zkClient;
 
+    /** 缓存监听器。 */
     private final CacheListener cacheListener;
+
     private static final int DEFAULT_ZK_EXECUTOR_THREADS_NUM = 1;
     private static final int DEFAULT_QUEUE = 10000;
     private static final Long THREAD_KEEP_ALIVE_TIME = 0L;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param zookeeperClientManager ZooKeeper客户端管理器
+     * @param applicationModel 应用作用域模型
+     */
     ZookeeperDynamicConfiguration(
             URL url, ZookeeperClientManager zookeeperClientManager, ApplicationModel applicationModel) {
         super(url);
@@ -88,14 +106,22 @@ public class ZookeeperDynamicConfiguration extends TreePathDynamicConfiguration 
     }
 
     /**
+     * 读取内部属性。结果取自 {@code zkClient.getContent(buildPathKey("", key))}。
+     *
      * @param key e.g., {service}.configurators, {service}.tagrouters, {group}.dubbo.properties
      * @return
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfiguration#getInternalProperty
      */
     @Override
     public String getInternalProperty(String key) {
         return zkClient.getContent(buildPathKey("", key));
     }
 
+    /**
+     * 相关处理委托给 {@code zkClient.removeDataListener}。
+     *
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfiguration#doClose
+     */
     @Override
     protected void doClose() throws Exception {
         // remove data listener
@@ -112,12 +138,27 @@ public class ZookeeperDynamicConfiguration extends TreePathDynamicConfiguration 
         zkClient = null;
     }
 
+    /**
+     * 发布配置。相关处理委托给 {@code zkClient.createOrUpdate}。
+     *
+     * @param pathKey 路径键
+     * @param content 内容
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doPublishConfig
+     */
     @Override
     protected boolean doPublishConfig(String pathKey, String content) throws Exception {
         zkClient.createOrUpdate(pathKey, content, false);
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code zkClient.createOrUpdate}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param content 内容
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#publishConfigCas
+     */
     @Override
     public boolean publishConfigCas(String key, String group, String content, Object ticket) {
         try {
@@ -133,28 +174,62 @@ public class ZookeeperDynamicConfiguration extends TreePathDynamicConfiguration 
         }
     }
 
+    /**
+     * 读取配置。结果取自 {@code zkClient.getContent(pathKey)}。
+     *
+     * @param pathKey 路径键
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doGetConfig(String)
+     */
     @Override
     protected String doGetConfig(String pathKey) throws Exception {
         return zkClient.getContent(pathKey);
     }
 
+    /**
+     * 相关处理委托给 {@code zkClient.getConfigItem}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#getConfigItem
+     */
     @Override
     public ConfigItem getConfigItem(String key, String group) {
         String pathKey = buildPathKey(group, key);
         return zkClient.getConfigItem(pathKey);
     }
 
+    /**
+     * 移除配置。相关处理委托给 {@code zkClient.delete}。
+     *
+     * @param pathKey 路径键
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doRemoveConfig(String)
+     */
     @Override
     protected boolean doRemoveConfig(String pathKey) throws Exception {
         zkClient.delete(pathKey);
         return true;
     }
 
+    /**
+     * 读取配置键集合。结果取自 {@code zkClient.getChildren(groupPath)}。
+     *
+     * @param groupPath 分组路径
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doGetConfigKeys
+     */
     @Override
     protected Collection<String> doGetConfigKeys(String groupPath) {
         return zkClient.getChildren(groupPath);
     }
 
+    /**
+     * 添加监听器。相关处理委托给 {@code cachedListener.addListener}。
+     *
+     * @param pathKey 路径键
+     * @param listener 监听器
+     * @param key 键
+     * @param group 分组
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doAddListener
+     */
     @Override
     protected void doAddListener(String pathKey, ConfigurationListener listener, String key, String group) {
         ZookeeperDataListener cachedListener = cacheListener.getCachedListener(pathKey);
@@ -167,6 +242,13 @@ public class ZookeeperDynamicConfiguration extends TreePathDynamicConfiguration 
         }
     }
 
+    /**
+     * 移除监听器。相关处理委托给 {@code cacheListener.removeListener}。
+     *
+     * @param pathKey 路径键
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.config.configcenter.TreePathDynamicConfiguration#doRemoveListener
+     */
     @Override
     protected void doRemoveListener(String pathKey, ConfigurationListener listener) {
         ZookeeperDataListener zookeeperDataListener = cacheListener.removeListener(pathKey, listener);

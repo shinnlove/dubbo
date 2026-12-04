@@ -18,17 +18,33 @@ package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination;
 
 import org.apache.dubbo.rpc.cluster.router.mesh.rule.BaseRule;
 
+/**
+ * 服务网格路由规则中的 {@code DestinationRule}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.BaseRule} 的约定。
+ */
 public class DestinationRule extends BaseRule {
+    /** 由 {@link #setSpec} 更新，{@link #getSpec} 读取。 */
     private DestinationRuleSpec spec;
 
+    /**
+     * 返回字段 {@code spec}。
+     */
     public DestinationRuleSpec getSpec() {
         return spec;
     }
 
+    /**
+     * 将 {@code spec} 保存到字段 {@code spec}。
+     */
     public void setSpec(DestinationRuleSpec spec) {
         this.spec = spec;
     }
 
+    /**
+     * 转换为字符串。
+     *
+     * @see org.apache.dubbo.rpc.cluster.router.mesh.rule.BaseRule#toString
+     */
     @Override
     public String toString() {
         return "DestinationRule{" + "base=" + super.toString() + ", spec=" + spec + '}';

@@ -48,13 +48,18 @@ import static org.apache.dubbo.common.constants.CommonConstants.UNDERLINE_SEPARA
 import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_JSON_CONVERT_EXCEPTION;
 
+/**
+ * 框架公共工具中的 {@code StringUtils}。可从 {@code parseInteger} 查看具体处理。
+ */
 public final class StringUtils {
 
     public static final String EMPTY_STRING = "";
     public static final int INDEX_NOT_FOUND = -1;
     public static final String[] EMPTY_STRING_ARRAY = new String[0];
 
+    /** 记录 StringUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(StringUtils.class);
+
     private static final Pattern KVP_PATTERN =
             Pattern.compile("([_.a-zA-Z0-9][-_.a-zA-Z0-9]*)[=](.*)"); // key value pair pattern.
     private static final Pattern NUM_PATTERN = Pattern.compile("^\\d+$");
@@ -62,7 +67,10 @@ public final class StringUtils {
             Pattern.compile("^\\[((\\s*\\{\\s*[\\w_\\-\\.]+\\s*:\\s*.+?\\s*\\}\\s*,?\\s*)+)\\s*\\]$");
     private static final Pattern PAIR_PARAMETERS_PATTERN =
             Pattern.compile("^\\{\\s*([\\w-_\\.]+)\\s*:\\s*(.+)\\s*\\}$");
+
+    /** {@code PAD_LIMIT}的取值为 {@code 8192}。 */
     private static final int PAD_LIMIT = 8192;
+
     private static final byte[] HEX2B;
 
     /**
@@ -122,6 +130,8 @@ public final class StringUtils {
     private StringUtils() {}
 
     /**
+     * 相关处理委托给 {@code cs.length}。
+     *
      * Gets a CharSequence length or {@code 0} if the CharSequence is
      * {@code null}.
      *
@@ -134,6 +144,8 @@ public final class StringUtils {
     }
 
     /**
+     * {@code str}为空时返回 {@code null}。相关处理委托给 {@code str.length}。
+     *
      * <p>Repeat a String {@code repeat} times to form a
      * new String.</p>
      *
@@ -191,6 +203,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code str == null || separator == null} 成立时返回 {@code repeat(str, repeat)}。
+     * 内部调用 {@link #removeEnd}。
+     *
      * <p>Repeat a String {@code repeat} times to form a
      * new String, with a String separator injected each time. </p>
      *
@@ -220,6 +235,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isAnyEmpty(str, remove)} 成立时返回 {@code str}。
+     * 内部调用 {@link #isAnyEmpty}。
+     *
      * <p>Removes a substring only if it is at the end of a source string,
      * otherwise returns the source string.</p>
      *
@@ -253,6 +271,8 @@ public final class StringUtils {
     }
 
     /**
+     * 构造 {@code String} 并返回给调用方。
+     *
      * <p>Returns padding using the specified delimiter repeated
      * to a given length.</p>
      *
@@ -283,6 +303,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code str == null || (end = str.length()) == 0} 成立时返回 {@code str}。
+     * 相关处理委托给 {@code str.length}。
+     *
      * <p>Strips any of a set of characters from the end of a String.</p>
      *
      * <p>A {@code null} input String returns {@code null}.
@@ -328,6 +351,8 @@ public final class StringUtils {
     }
 
     /**
+     * 结果取自 {@code replace(text, searchString, replacement, -1)}。
+     *
      * <p>Replaces all occurrences of a String within another String.</p>
      *
      * <p>A {@code null} reference passed to this method is a no-op.</p>
@@ -355,6 +380,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isAnyEmpty(text, searchString) || replacement == null || max == 0} 成立时返回 {@code text}。
+     * 内部调用 {@link #isAnyEmpty}。
+     *
      * <p>Replaces a String with another String inside a larger String,
      * for the first {@code max} values of the search String.</p>
      *
@@ -408,6 +436,12 @@ public final class StringUtils {
         return buf.toString();
     }
 
+    /**
+     * {@code cs == null || (strLen = cs.length()) == 0} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code cs.length}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isBlank(CharSequence cs) {
         int strLen;
         if (cs == null || (strLen = cs.length()) == 0) {
@@ -422,6 +456,8 @@ public final class StringUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !isBlank(cs)}。
+     *
      * is not blank string.
      *
      * @param cs source string.
@@ -432,6 +468,8 @@ public final class StringUtils {
     }
 
     /**
+     * 检查当前对象是否包含文本。判定条件为 {@code !isBlank(cs)}。
+     *
      * Check the cs String whether contains non whitespace characters.
      *
      * @param cs
@@ -442,6 +480,8 @@ public final class StringUtils {
     }
 
     /**
+     * 判断空值条件是否成立。判定条件为 {@code str == null || str.isEmpty()}。
+     *
      * is empty string.
      *
      * @param str source string.
@@ -452,6 +492,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code ArrayUtils.isEmpty(ss)} 成立时返回 {@code false}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * <p>Checks if the strings contain empty or null elements. <p/>
      *
      * <pre>
@@ -481,6 +524,8 @@ public final class StringUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !isNoneEmpty(ss)}。
+     *
      * <p>Checks if the strings contain at least on empty or null element. <p/>
      *
      * <pre>
@@ -502,6 +547,8 @@ public final class StringUtils {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code !isEmpty(str)}。
+     *
      * is not empty string.
      *
      * @param str source string.
@@ -512,6 +559,8 @@ public final class StringUtils {
     }
 
     /**
+     * {@code s1 == null && s2 == null} 成立时返回 {@code true}。
+     *
      * if s1 is null and s2 is null, then return true
      *
      * @param s1 str1
@@ -529,6 +578,9 @@ public final class StringUtils {
     }
 
     /**
+     * 判断数值条件是否成立。
+     * 判定条件为 {@code isNotEmpty(str) && NUM_PATTERN.matcher(str).matches()}。
+     *
      * is positive integer or zero string.
      *
      * @param str a string
@@ -539,6 +591,8 @@ public final class StringUtils {
     }
 
     /**
+     * 其中判断数值条件是否成立的步骤交给 {@link #isNumber}。
+     *
      * parse str to Integer(if str is not number or n < 0, then return 0)
      *
      * @param str a number str
@@ -549,6 +603,8 @@ public final class StringUtils {
     }
 
     /**
+     * 解析长整型。其中判断数值条件是否成立的步骤交给 {@link #isNumber}。
+     *
      * parse str to Long(if str is not number or n < 0, then return 0)
      *
      * @param str a number str
@@ -559,8 +615,13 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(s) || !Character.isJavaIdentifierStart(s.charAt(0))} 成立时返回 {@code false}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Returns true if s is a legal Java identifier.<p>
      * <a href="http://www.exampledepot.com/egs/java.lang/IsJavaId.html">more info.</a>
+     *
+     * @return 条件是否成立
      */
     public static boolean isJavaIdentifier(String s) {
         if (isEmpty(s) || !Character.isJavaIdentifierStart(s.charAt(0))) {
@@ -574,19 +635,39 @@ public final class StringUtils {
         return true;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code isNotEmpty(values) && isContains(COMMA_SPLIT_PATTERN.split(values), value)}。
+     *
+     * @param values 多个值
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isContains(String values, String value) {
         return isNotEmpty(values) && isContains(COMMA_SPLIT_PATTERN.split(values), value);
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code isNotEmpty(str) && str.indexOf(ch) >= 0}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isContains(String str, char ch) {
         return isNotEmpty(str) && str.indexOf(ch) >= 0;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code !isContains(str, ch)}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isNotContains(String str, char ch) {
         return !isContains(str, ch);
     }
 
     /**
+     * 内部调用 {@link #isNotEmpty}。
+     *
      * @param values
      * @param value
      * @return contains
@@ -602,6 +683,12 @@ public final class StringUtils {
         return false;
     }
 
+    /**
+     * {@code str == null || str.isEmpty()} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code str.length}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isNumeric(String str, boolean allowDot) {
         if (str == null || str.isEmpty()) {
             return false;
@@ -624,6 +711,8 @@ public final class StringUtils {
     }
 
     /**
+     * 转换为字符串。执行期间关闭 {@code p}。
+     *
      * @param e
      * @return string
      */
@@ -644,6 +733,8 @@ public final class StringUtils {
     }
 
     /**
+     * 转换为字符串。相关处理委托给 {@code w.write}。
+     *
      * @param msg
      * @param e
      * @return string
@@ -661,6 +752,8 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(src)} 成立时返回 {@code src}。其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * translate.
      *
      * @param src  source string.
@@ -696,6 +789,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code EMPTY_STRING_ARRAY}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * split.
      *
      * @param ch char.
@@ -708,6 +804,9 @@ public final class StringUtils {
         return splitToList0(str, ch).toArray(EMPTY_STRING_ARRAY);
     }
 
+    /**
+     * 通过 {@code result} 追加条目。
+     */
     private static List<String> splitToList0(String str, char ch) {
         List<String> result = new ArrayList<>();
         int ix = 0, len = str.length();
@@ -725,6 +824,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code Collections.emptyList()}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Splits String around matches of the given character.
      * <p>
      * Note: Compare with {@link StringUtils#split(String, char)}, this method reduce memory copy.
@@ -737,6 +839,8 @@ public final class StringUtils {
     }
 
     /**
+     * 结果取自 {@code splitToSet(value, separatorChar, false)}。
+     *
      * Split the specified value to be a {@link Set}
      *
      * @param value         the content to be split
@@ -749,6 +853,8 @@ public final class StringUtils {
     }
 
     /**
+     * {@code size < 1} 成立时返回 {@code emptySet()}。内部调用 {@link #splitToList}。
+     *
      * Split the specified value to be a {@link Set}
      *
      * @param value         the content to be split
@@ -773,6 +879,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code ArrayUtils.isEmpty(array)} 成立时返回 {@code EMPTY_STRING}。
+     * 相关处理委托给 {@code sb.append}。
+     *
      * join string.
      *
      * @param array String array.
@@ -790,6 +899,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code ArrayUtils.isEmpty(array)} 成立时返回 {@code EMPTY_STRING}。
+     * 相关处理委托给 {@code sb.append}。
+     *
      * join string like javascript.
      *
      * @param array String array.
@@ -811,6 +923,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code ArrayUtils.isEmpty(array)} 成立时返回 {@code EMPTY_STRING}。
+     * 相关处理委托给 {@code sb.append}。
+     *
      * join string like javascript.
      *
      * @param array String array.
@@ -831,6 +946,10 @@ public final class StringUtils {
         return sb.toString();
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(coll)} 成立时返回 {@code EMPTY_STRING}。
+     * 相关处理委托给 {@code sb.append}。
+     */
     public static String join(Collection<String> coll, String split) {
         if (CollectionUtils.isEmpty(coll)) {
             return EMPTY_STRING;
@@ -849,6 +968,13 @@ public final class StringUtils {
         return sb.toString();
     }
 
+    /**
+     * {@code ArrayUtils.isEmpty(array)} 成立时返回 {@code EMPTY_STRING}。
+     * 相关处理委托给 {@code sb.append}。
+     *
+     * @param array 数组
+     * @param startIndex 启动下标
+     */
     public static String join(final Object[] array, final char delimiter, final int startIndex, final int endIndex) {
         if (ArrayUtils.isEmpty(array)) {
             return EMPTY_STRING;
@@ -867,6 +993,8 @@ public final class StringUtils {
     }
 
     /**
+     * 通过 {@code map} 记录键值映射。
+     *
      * parse key-value pair.
      *
      * @param str           string.
@@ -886,12 +1014,20 @@ public final class StringUtils {
         return map;
     }
 
+    /**
+     * 读取查询参数字符串值。其中解析查询字符串的步骤交给 {@link #parseQueryString}。
+     *
+     * @param key 键
+     * @return 查询参数字符串值
+     */
     public static String getQueryStringValue(String qs, String key) {
         Map<String, String> map = parseQueryString(qs);
         return map.get(key);
     }
 
     /**
+     * 解析查询字符串。{@code isEmpty(qs)} 成立时返回 {@code new HashMap<>()}。
+     *
      * parse query string to Parameters.
      *
      * @param qs query string.
@@ -904,6 +1040,11 @@ public final class StringUtils {
         return parseKeyValuePair(qs, "\\&");
     }
 
+    /**
+     * 读取服务键。内部调用 {@link #isNotEmpty}。
+     *
+     * @return 服务键
+     */
     public static String getServiceKey(Map<String, String> ps) {
         StringBuilder buf = new StringBuilder();
         String group = ps.get(GROUP_KEY);
@@ -918,6 +1059,9 @@ public final class StringUtils {
         return buf.toString();
     }
 
+    /**
+     * 转换为查询字符串。内部调用 {@link #isNoneEmpty}。
+     */
     public static String toQueryString(Map<String, String> ps) {
         StringBuilder buf = new StringBuilder();
         if (ps != null && ps.size() > 0) {
@@ -937,6 +1081,10 @@ public final class StringUtils {
         return buf.toString();
     }
 
+    /**
+     * {@code isEmpty(camelName)} 成立时返回 {@code camelName}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     */
     public static String camelToSplitName(String camelName, String split) {
         if (isEmpty(camelName)) {
             return camelName;
@@ -971,6 +1119,12 @@ public final class StringUtils {
         return buf == null ? camelName.toLowerCase() : buf.toString().toLowerCase();
     }
 
+    /**
+     * {@code str}为空时返回 {@code false}。相关处理委托给 {@code str.chars}。
+     *
+     * @param separator 分隔符
+     * @return 条件是否成立
+     */
     private static boolean isSplitCase(String str, char separator) {
         if (str == null) {
             return false;
@@ -978,6 +1132,11 @@ public final class StringUtils {
         return str.chars().allMatch(ch -> (ch == separator) || isWord((char) ch));
     }
 
+    /**
+     * {@code str}为空时返回 {@code false}。相关处理委托给 {@code str.chars}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isWord(String str) {
         if (str == null) {
             return false;
@@ -993,6 +1152,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isSnakeCase(snakeName)} 成立时返回 {@code replace(lowerCase, "_", split)}。
+     * 内部调用 {@link #isSnakeCase}。
+     *
      * Convert snake_case or SNAKE_CASE to kebab-case.
      * <p>
      * NOTE: Return itself if it's not a snake case.
@@ -1009,11 +1171,19 @@ public final class StringUtils {
         return snakeName;
     }
 
+    /**
+     * 相关处理委托给 {@code str.contains}。
+     *
+     * @return 条件是否成立
+     */
     protected static boolean isSnakeCase(String str) {
         return str.contains("_") || str.equals(str.toLowerCase()) || str.equals(str.toUpperCase());
     }
 
     /**
+     * {@code isSnakeCase(str)} 成立时返回 {@code snakeToSplitName(str, split)}。
+     * 内部调用 {@link #isSnakeCase}。
+     *
      * Convert camelCase or snake_case/SNAKE_CASE to kebab-case
      *
      * @param str
@@ -1028,6 +1198,11 @@ public final class StringUtils {
         }
     }
 
+    /**
+     * 转换为实参字符串。相关处理委托给 {@code buf.length}。
+     *
+     * @param args 实参数组
+     */
     public static String toArgumentString(Object[] args) {
         StringBuilder buf = new StringBuilder();
         for (Object arg : args) {
@@ -1048,14 +1223,28 @@ public final class StringUtils {
         return buf.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code str.trim}。
+     */
     public static String trim(String str) {
         return str == null ? null : str.trim();
     }
 
+    /**
+     * 转换为URL键。
+     * 结果取自 {@code key.toLowerCase().replaceAll(SEPARATOR_REGEX, HIDE_KEY_PREFIX)}。
+     *
+     * @param key 键
+     */
     public static String toURLKey(String key) {
         return key.toLowerCase().replaceAll(SEPARATOR_REGEX, HIDE_KEY_PREFIX);
     }
 
+    /**
+     * 相关处理委托给 {@code key.toUpperCase}。
+     *
+     * @param key 键
+     */
     public static String toOSStyleKey(String key) {
         key = key.toUpperCase().replaceAll(DOT_REGEX, UNDERLINE_SEPARATOR);
         if (!key.startsWith("DUBBO_")) {
@@ -1064,6 +1253,11 @@ public final class StringUtils {
         return key;
     }
 
+    /**
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isAllUpperCase(String str) {
         if (str != null && !isEmpty(str)) {
             int sz = str.length();
@@ -1080,10 +1274,16 @@ public final class StringUtils {
         }
     }
 
+    /**
+     * 结果取自 {@code delimitedListToStringArray(str, delimiter, (String) null)}。
+     */
     public static String[] delimitedListToStringArray(String str, String delimiter) {
         return delimitedListToStringArray(str, delimiter, (String) null);
     }
 
+    /**
+     * {@code str}为空时返回 {@code new String[0]}。内部调用 {@link #deleteAny}。
+     */
     public static String[] delimitedListToStringArray(String str, String delimiter, String charsToDelete) {
         if (str == null) {
             return new String[0];
@@ -1111,6 +1311,10 @@ public final class StringUtils {
         }
     }
 
+    /**
+     * {@code ArrayUtils.isEmpty(arr)} 成立时返回 {@code ""}。
+     * 内部调用 {@link #nullSafeToString}。
+     */
     public static String arrayToDelimitedString(Object[] arr, String delim) {
         if (ArrayUtils.isEmpty(arr)) {
             return "";
@@ -1131,6 +1335,9 @@ public final class StringUtils {
         }
     }
 
+    /**
+     * 内部调用 {@link #isNotEmpty}。
+     */
     public static String deleteAny(String inString, String charsToDelete) {
         if (isNotEmpty(inString) && isNotEmpty(charsToDelete)) {
             StringBuilder sb = new StringBuilder(inString.length());
@@ -1148,10 +1355,20 @@ public final class StringUtils {
         }
     }
 
+    /**
+     * 转换为字符串数组。相关处理委托给 {@code collection.toArray}。
+     *
+     * @param collection 集合
+     */
     public static String[] toStringArray(Collection<String> collection) {
         return (String[]) collection.toArray(new String[0]);
     }
 
+    /**
+     * 对象为空时返回 {@code "null"}。
+     *
+     * @param obj 对象
+     */
     public static String nullSafeToString(Object obj) {
         if (obj == null) {
             return "null";
@@ -1164,6 +1381,9 @@ public final class StringUtils {
     }
 
     /**
+     * 解析参数集合。
+     * {@code StringUtils.isBlank(rawParameters)} 成立时返回 {@code Collections.emptyMap()}。
+     *
      * Decode parameters string to map
      *
      * @param rawParameters format like '[{a:b},{c:d}]'
@@ -1192,6 +1412,8 @@ public final class StringUtils {
     }
 
     /**
+     * 编码参数集合。{@code params == null || params.isEmpty()} 成立时返回 {@code null}。
+     *
      * Encode parameters map to string, like '[{a:b},{c:d}]'
      *
      * @param params
@@ -1218,6 +1440,9 @@ public final class StringUtils {
         return sb.toString();
     }
 
+    /**
+     * 返回路径中使用 {@code c < hex2b.length ? hex2b[c] : -1} 作为结果。
+     */
     public static int decodeHexNibble(final char c) {
         // Character.digit() is not used here, as it addresses a larger
         // set of characters (both ASCII and full-width latin letters).
@@ -1226,6 +1451,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code hi == -1 || lo == -1} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #decodeHexNibble}。
+     *
      * Decode a 2-digit hex byte from within a string.
      */
     public static byte decodeHexByte(CharSequence s, int pos) {
@@ -1239,6 +1467,8 @@ public final class StringUtils {
     }
 
     /**
+     * {@code one}为空时返回 {@code null}。内部调用 {@link #arrayToDelimitedString}。
+     *
      * Creates a comma-delimited string from one or more string values.
      *
      * @param one    the first string value
@@ -1258,7 +1488,13 @@ public final class StringUtils {
     }
 
     /**
+     * {@code str == null || prefix == null || str.length() < prefix.length()} 成立时返回 {@code false}。
+     * 相关处理委托给 {@code str.length}。
+     *
      * Test str whether starts with the prefix ignore case.
+     *
+     * @param prefix 前缀
+     * @return 条件是否成立
      */
     public static boolean startsWithIgnoreCase(String str, String prefix) {
         if (str == null || prefix == null || str.length() < prefix.length()) {
@@ -1269,6 +1505,8 @@ public final class StringUtils {
     }
 
     /**
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Returns the default string if the input string is empty, otherwise returns
      * the input string itself
      */
@@ -1277,8 +1515,12 @@ public final class StringUtils {
     }
 
     /**
+     * {@code str}为空时返回 {@code null}。相关处理委托给 {@code str.substring}。
+     *
      * Gets a substring from the specified String avoiding exceptions. If end index
      * is not found, returns substring from start to the end
+     *
+     * @param start 启动
      */
     public static String substring(String str, int start, int end) {
         if (str == null) {
@@ -1288,8 +1530,12 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code str}。其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Gets the substring before the first occurrence of a separator.
      * <p>If nothing is found, returns the original string</p>
+     *
+     * @param separator 分隔符
      */
     public static String substringBefore(String str, int separator) {
         if (isEmpty(str)) {
@@ -1300,8 +1546,12 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code str}。其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Gets the substring after the first occurrence of a separator.
      * <p>If nothing is found, the empty string is returned.</p>
+     *
+     * @param separator 分隔符
      */
     public static String substringAfter(String str, int separator) {
         if (isEmpty(str)) {
@@ -1312,8 +1562,12 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code str}。其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Gets the substring before the last occurrence of a separator.
      * <p>If nothing is found, returns the original string</p>
+     *
+     * @param separator 分隔符
      */
     public static String substringBeforeLast(String str, int separator) {
         if (isEmpty(str)) {
@@ -1324,8 +1578,12 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code str}。其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Gets the substring after the last occurrence of a separator.
      * <p>If nothing is found, the empty string is returned.</p>
+     *
+     * @param separator 分隔符
      */
     public static String substringAfterLast(String str, int separator) {
         if (isEmpty(str)) {
@@ -1336,6 +1594,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code EMPTY_STRING_ARRAY}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Tokenize the given String into a String array.
      * Trims tokens and omits empty tokens.
      */
@@ -1347,6 +1608,9 @@ public final class StringUtils {
     }
 
     /**
+     * {@code isEmpty(str)} 成立时返回 {@code Collections.emptyList()}。
+     * 其中判断空值条件是否成立的步骤交给 {@link #isEmpty}。
+     *
      * Splits a string into a list of tokens using specified separators, trimming whitespace
      * and ignoring empty tokens. Uses comma as default separator if none provided.
      */
@@ -1397,9 +1661,14 @@ public final class StringUtils {
     }
 
     /**
+     * 转换为布尔值。{@code isEmpty(value)} 成立时返回 {@code null}。
+     *
      * Converts string to Boolean based on common boolean representations.
      * Supports values like 'true'/'false', 'yes'/'no', 'on'/'off', '1'/'0', etc.
      * Returns null if the input cannot be parsed.
+     *
+     * @param value 值
+     * @return 布尔结果
      */
     public static Boolean toBoolean(String value) {
         if (isEmpty(value)) {
@@ -1446,6 +1715,13 @@ public final class StringUtils {
         return null;
     }
 
+    /**
+     * 转换为布尔值。
+     *
+     * @param value 值
+     * @param defaultValue 缺省值
+     * @return 条件是否成立
+     */
     public static boolean toBoolean(String value, boolean defaultValue) {
         Boolean result = toBoolean(value);
         return result == null ? defaultValue : result;

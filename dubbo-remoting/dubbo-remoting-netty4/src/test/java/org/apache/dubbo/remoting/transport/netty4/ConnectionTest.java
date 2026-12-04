@@ -42,14 +42,23 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@code Connection} 的测试。可从 {@code testGetChannel} 查看测试输入和断言。
+ */
 public class ConnectionTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private static URL url;
 
+    /** 由 {@link #init} 更新的状态。 */
     private static NettyPortUnificationServer server;
 
+    /** 测试使用的连接管理器。 */
     private static ConnectionManager connectionManager;
 
+    /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     */
     @BeforeAll
     public static void init() throws Throwable {
         int port = NetUtils.getAvailablePort();
@@ -72,6 +81,9 @@ public class ConnectionTest {
                 .getExtension(MultiplexProtocolConnectionManager.NAME);
     }
 
+    /**
+     * 用例结束后调用 {@code server.close}，完成测试清理。
+     */
     @AfterAll
     public static void close() {
         try {
@@ -81,6 +93,9 @@ public class ConnectionTest {
         }
     }
 
+    /**
+     * 验证 {@code connectionClient} 有值。
+     */
     @Test
     void testGetChannel() {
         final AbstractConnectionClient connectionClient = connectionManager.connect(url, new DefaultPuHandler());
@@ -88,6 +103,9 @@ public class ConnectionTest {
         connectionClient.close();
     }
 
+    /**
+     * 核对 {@code latch.getCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRefCnt0() throws InterruptedException {
         final AbstractConnectionClient connectionClient = connectionManager.connect(url, new DefaultPuHandler());
@@ -99,6 +117,9 @@ public class ConnectionTest {
         Assertions.assertEquals(0, latch.getCount());
     }
 
+    /**
+     * 核对 {@code latch.getCount()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testRefCnt1() {
         DefaultPuHandler handler = new DefaultPuHandler();
@@ -113,6 +134,9 @@ public class ConnectionTest {
         connectionClient.close();
     }
 
+    /**
+     * 核对 {@code latch.getCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testRefCnt2() throws InterruptedException {
         final AbstractConnectionClient connectionClient = connectionManager.connect(url, new DefaultPuHandler());
@@ -125,6 +149,9 @@ public class ConnectionTest {
         Assertions.assertEquals(0, latch.getCount());
     }
 
+    /**
+     * 验证 {@code connectionClient.isAvailable()} 为假。
+     */
     @Test
     void connectSyncTest() throws Throwable {
         int port = NetUtils.getAvailablePort();
@@ -148,6 +175,9 @@ public class ConnectionTest {
         nettyPortUnificationServer.close();
     }
 
+    /**
+     * 核对 {@code failedCount.get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testMultiConnect() throws Throwable {
         ExecutorService service = Executors.newFixedThreadPool(10);

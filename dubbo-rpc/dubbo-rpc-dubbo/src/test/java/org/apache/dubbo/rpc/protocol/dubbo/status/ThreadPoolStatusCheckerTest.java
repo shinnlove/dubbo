@@ -31,10 +31,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.status.ThreadPoolStatusChecker} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ThreadPoolStatusChecker}
  */
 class ThreadPoolStatusCheckerTest {
 
+    /**
+     * 本用例执行 {@code dataStore.remove}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test() {
         DataStore dataStore =

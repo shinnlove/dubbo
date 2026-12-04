@@ -31,23 +31,34 @@ import java.util.stream.Collectors;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
 /**
+ * 网络传输与通道事件中的 {@code ChannelHandlerDispatcher}。
+ * 承接 {@link org.apache.dubbo.remoting.ChannelHandler} 的约定。
+ *
  * ChannelListenerDispatcher
  */
 public class ChannelHandlerDispatcher implements ChannelHandler {
 
+    /** 记录 ChannelHandlerDispatcher 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ChannelHandlerDispatcher.class);
 
+    /** 保存 {@link #getChannelHandlers} 返回的值。 */
     private final Collection<ChannelHandler> channelHandlers = new CopyOnWriteArraySet<>();
 
     public ChannelHandlerDispatcher() {}
 
+    /**
+     * 沿用本类的构造流程，以 {@code handlers == null ? null : Arrays.asList(handlers)} 作为委托参数。
+     */
     public ChannelHandlerDispatcher(ChannelHandler... handlers) {
         // if varargs is used, the type of handlers is ChannelHandler[] and it is not null
         // so we should filter the null object
         this(handlers == null ? null : Arrays.asList(handlers));
     }
 
+    /**
+     * 使用{@code handlers} 创建 {@code ChannelHandlerDispatcher}。
+     */
     public ChannelHandlerDispatcher(Collection<ChannelHandler> handlers) {
         if (CollectionUtils.isNotEmpty(handlers)) {
             // filter null object
@@ -56,20 +67,39 @@ public class ChannelHandlerDispatcher implements ChannelHandler {
         }
     }
 
+    /**
+     * 返回字段 {@code channelHandlers}。
+     */
     public Collection<ChannelHandler> getChannelHandlers() {
         return channelHandlers;
     }
 
+    /**
+     * 添加通道处理器。通过 {@code this.channelHandlers} 追加条目。
+     *
+     * @param handler 处理器
+     */
     public ChannelHandlerDispatcher addChannelHandler(ChannelHandler handler) {
         this.channelHandlers.add(handler);
         return this;
     }
 
+    /**
+     * 移除通道处理器。通过 {@code this.channelHandlers} 移除相应条目。
+     *
+     * @param handler 处理器
+     */
     public ChannelHandlerDispatcher removeChannelHandler(ChannelHandler handler) {
         this.channelHandlers.remove(handler);
         return this;
     }
 
+    /**
+     * 相关处理委托给 {@code listener.connected}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.ChannelHandler#connected
+     */
     @Override
     public void connected(Channel channel) {
         for (ChannelHandler listener : channelHandlers) {
@@ -81,6 +111,12 @@ public class ChannelHandlerDispatcher implements ChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code listener.disconnected}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.ChannelHandler#disconnected
+     */
     @Override
     public void disconnected(Channel channel) {
         for (ChannelHandler listener : channelHandlers) {
@@ -92,6 +128,13 @@ public class ChannelHandlerDispatcher implements ChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code listener.sent}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.ChannelHandler#sent
+     */
     @Override
     public void sent(Channel channel, Object message) {
         for (ChannelHandler listener : channelHandlers) {
@@ -103,6 +146,13 @@ public class ChannelHandlerDispatcher implements ChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code listener.received}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.ChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) {
         for (ChannelHandler listener : channelHandlers) {
@@ -114,6 +164,13 @@ public class ChannelHandlerDispatcher implements ChannelHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code listener.caught}。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     * @see org.apache.dubbo.remoting.ChannelHandler#caught
+     */
     @Override
     public void caught(Channel channel, Throwable exception) {
         for (ChannelHandler listener : channelHandlers) {

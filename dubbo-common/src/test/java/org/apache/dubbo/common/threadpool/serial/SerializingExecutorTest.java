@@ -31,17 +31,30 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.serial.SerializingExecutor} 的测试。
+ * 可从 {@code testSerial} 查看测试输入和断言。
+ */
 class SerializingExecutorTest {
 
+    /** 由 {@link #before} 更新的状态。 */
     private ExecutorService service;
+
+    /** 由 {@link #before} 更新的状态。 */
     private SerializingExecutor serializingExecutor;
 
+    /**
+     * 执行用例前调用 {@code Executors.newFixedThreadPool}，准备测试环境。
+     */
     @BeforeEach
     public void before() {
         service = Executors.newFixedThreadPool(4);
         serializingExecutor = new SerializingExecutor(service);
     }
 
+    /**
+     * 验证 {@code failed.get()} 为假。
+     */
     @Test
     void testSerial() throws InterruptedException {
         int total = 10000;
@@ -78,6 +91,9 @@ class SerializingExecutorTest {
         Assertions.assertFalse(failed.get());
     }
 
+    /**
+     * 验证 {@code failed.get()} 为真。
+     */
     @Test
     void testNonSerial() {
         int total = 10;

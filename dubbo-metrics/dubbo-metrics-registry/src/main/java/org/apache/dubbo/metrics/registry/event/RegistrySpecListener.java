@@ -42,20 +42,33 @@ import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_REGISTER;
 
 /**
+ * 服务注册与发现中的监听器。
+ *
  * Different from the general-purpose listener constructor {@link MetricsApplicationListener} ,
  * it provides registry custom listeners
  */
 public class RegistrySpecListener {
 
     /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onEvent}。
+     *
      * Perform auto-increment on the monitored key,
      * Can use a custom listener instead of this generic operation
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
      */
     public static AbstractMetricsKeyListener onPost(MetricsKey metricsKey, CombMetricsCollector<?> collector) {
         return AbstractMetricsKeyListener.onEvent(
                 metricsKey, event -> ((RegistryMetricsCollector) collector).incrMetricsNum(metricsKey, getRgs(event)));
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onFinish}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onFinish(MetricsKey metricsKey, CombMetricsCollector<?> collector) {
         return AbstractMetricsKeyListener.onFinish(metricsKey, event -> ((RegistryMetricsCollector) collector)
                 .incrRegisterFinishNum(
@@ -65,6 +78,12 @@ public class RegistrySpecListener {
                         event.getTimePair().calc()));
     }
 
+    /**
+     * 处理错误。相关处理委托给 {@code AbstractMetricsKeyListener.onError}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onError(MetricsKey metricsKey, CombMetricsCollector<?> collector) {
         return AbstractMetricsKeyListener.onError(metricsKey, event -> ((RegistryMetricsCollector) collector)
                 .incrRegisterFinishNum(
@@ -74,6 +93,12 @@ public class RegistrySpecListener {
                         event.getTimePair().calc()));
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onEvent}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onPostOfService(
             MetricsKey metricsKey, MetricsPlaceValue placeType, CombMetricsCollector<?> collector) {
         return AbstractMetricsKeyListener.onEvent(metricsKey, event -> ((RegistryMetricsCollector) collector)
@@ -84,6 +109,12 @@ public class RegistrySpecListener {
                         getSize(event)));
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onFinish}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onFinishOfService(
             MetricsKey metricsKey, MetricsPlaceValue placeType, CombMetricsCollector<?> collector) {
         return AbstractMetricsKeyListener.onFinish(metricsKey, event -> ((RegistryMetricsCollector) collector)
@@ -95,6 +126,12 @@ public class RegistrySpecListener {
                         event.getTimePair().calc()));
     }
 
+    /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onError}。
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
+     */
     public static AbstractMetricsKeyListener onErrorOfService(
             MetricsKey metricsKey, MetricsPlaceValue placeType, CombMetricsCollector<?> collector) {
         return AbstractMetricsKeyListener.onError(metricsKey, event -> ((RegistryMetricsCollector) collector)
@@ -107,7 +144,12 @@ public class RegistrySpecListener {
     }
 
     /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onFinish}。
+     *
      * Every time an event is triggered, multiple serviceKey related to notify are increment
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
      */
     public static AbstractMetricsKeyListener onFinishOfNotify(
             MetricsKey metricsKey, MetricsPlaceValue placeType, CombMetricsCollector<?> collector) {
@@ -121,7 +163,12 @@ public class RegistrySpecListener {
     }
 
     /**
+     * 相关处理委托给 {@code AbstractMetricsKeyListener.onEvent}。
+     *
      * Every time an event is triggered, multiple fixed key related to directory are increment, which has nothing to do with the monitored key
+     *
+     * @param metricsKey 指标键
+     * @param collector 采集器
      */
     public static AbstractMetricsKeyListener onPostOfDirectory(
             MetricsKey metricsKey, CombMetricsCollector<?> collector) {
@@ -145,19 +192,34 @@ public class RegistrySpecListener {
     }
 
     /**
+     * 结果取自 {@code event.getAttachmentValue(RegistryMetricsConstants.ATTACHMENT_REGISTRY_KEY)}。
+     *
      * Get the number of multiple registries
+     *
+     * @param event 事件
      */
     public static List<String> getRgs(MetricsEvent event) {
         return event.getAttachmentValue(RegistryMetricsConstants.ATTACHMENT_REGISTRY_KEY);
     }
 
     /**
+     * 读取大小。结果取自 {@code event.getAttachmentValue(ATTACHMENT_KEY_SIZE)}。
+     *
      * Get the exposed number of the protocol
+     *
+     * @param event 事件
+     * @return 大小
      */
     public static int getSize(MetricsEvent event) {
         return event.getAttachmentValue(ATTACHMENT_KEY_SIZE);
     }
 
+    /**
+     * 读取服务键。结果取自 {@code event.getAttachmentValue(ATTACHMENT_KEY_SERVICE)}。
+     *
+     * @param event 事件
+     * @return 服务键
+     */
     public static String getServiceKey(MetricsEvent event) {
         return event.getAttachmentValue(ATTACHMENT_KEY_SERVICE);
     }

@@ -24,10 +24,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code Router} 的测试。可从 {@code testCompareTo} 查看测试输入和断言。
+ */
 class RouterTest {
 
+    /** 测试使用的路由器集合。 */
     private static List<Router> routers = new ArrayList<>();
 
+    /**
+     * 执行用例前调用 {@code routers.add}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         CompatibleRouter compatibleRouter = new CompatibleRouter();

@@ -54,6 +54,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_SKIP_UNUSED_STREAM;
 
 /**
+ * 解析请求与应答共享的交换层帧头，根据标志与长度交给具体协议处理消息体。也负责将 Request 和 Response 编码为传输字节。
+ *
  * ExchangeCodec.
  */
 public class ExchangeCodec extends TelnetCodec {
@@ -69,12 +71,26 @@ public class ExchangeCodec extends TelnetCodec {
     protected static final byte FLAG_TWOWAY = (byte) 0x40;
     protected static final byte FLAG_EVENT = (byte) 0x20;
     protected static final int SERIALIZATION_MASK = 0x1f;
+
+    /** 记录 ExchangeCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ExchangeCodec.class);
 
+    /**
+     * 返回字段 {@code MAGIC}。
+     */
     public Short getMagicCode() {
         return MAGIC;
     }
 
+    /**
+     * 其中编码请求的步骤交给 {@link #encodeRequest}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param msg 消息
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.telnet.codec.TelnetCodec#encode
+     */
     @Override
     public void encode(Channel channel, ChannelBuffer buffer, Object msg) throws IOException {
         if (msg instanceof Request) {
@@ -86,6 +102,14 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code buffer.readableBytes}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.telnet.codec.TelnetCodec#decode(org.apache.dubbo.remoting.Channel,org.apache.dubbo.remoting.buffer.ChannelBuffer)
+     */
     @Override
     public Object decode(Channel channel, ChannelBuffer buffer) throws IOException {
         int readable = buffer.readableBytes();
@@ -101,6 +125,16 @@ public class ExchangeCodec extends TelnetCodec {
         return decode(channel, buffer, readable, header);
     }
 
+    /**
+     * {@code readable < HEADER_LENGTH} 成立时返回 {@code DecodeResult.NEED_MORE_INPUT}。
+     * 内部调用 {@link #finishRespWhenOverPayload}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param header 首部
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.telnet.codec.TelnetCodec#decode(org.apache.dubbo.remoting.Channel,org.apache.dubbo.remoting.buffer.ChannelBuffer,int,byte[])
+     */
     @Override
     protected Object decode(Channel channel, ChannelBuffer buffer, int readable, byte[] header) throws IOException {
         // check magic number.
@@ -158,6 +192,13 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 解码消息体。其中解码事件数据的步骤交给 {@link #decodeEventData}。
+     *
+     * @param channel 通道
+     * @param header 首部
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeBody(Channel channel, InputStream is, byte[] header) throws IOException {
         byte flag = header[2], proto = (byte) (flag & SERIALIZATION_MASK);
         // get request id.
@@ -240,6 +281,14 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 读取请求数据。相关处理委托给 {@code DefaultFuture.getFuture}。
+     *
+     * @param channel 通道
+     * @param response 响应
+     * @param id 标识
+     * @return 请求数据
+     */
     protected Object getRequestData(Channel channel, Response response, long id) {
         DefaultFuture future = DefaultFuture.getFuture(id);
         if (future != null) {
@@ -263,6 +312,14 @@ public class ExchangeCodec extends TelnetCodec {
         throw new IllegalArgumentException("Failed to find any request match the response, response id: " + id);
     }
 
+    /**
+     * 编码请求。其中编码事件数据的步骤交给 {@code encodeEventData}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param req 请求
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeRequest(Channel channel, ChannelBuffer buffer, Request req) throws IOException {
         try {
             Serialization serialization = getSerialization(channel, req);
@@ -332,6 +389,14 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 编码响应。其中编码事件数据的步骤交给 {@code encodeEventData}。
+     *
+     * @param channel 通道
+     * @param buffer 缓冲区
+     * @param res 响应
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeResponse(Channel channel, ChannelBuffer buffer, Response res) throws IOException {
         int savedWriteIndex = buffer.writerIndex();
         try {
@@ -464,11 +529,22 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 解码数据。结果取自 {@code decodeRequestData(in)}。
+     *
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.transport.codec.TransportCodec#decodeData(org.apache.dubbo.common.serialize.ObjectInput)
+     */
     @Override
     protected Object decodeData(ObjectInput in) throws IOException {
         return decodeRequestData(in);
     }
 
+    /**
+     * 解码请求数据。相关处理委托给 {@code in.readObject}。
+     *
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeRequestData(ObjectInput in) throws IOException {
         try {
             return in.readObject();
@@ -477,6 +553,11 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 解码响应数据。相关处理委托给 {@code in.readObject}。
+     *
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeResponseData(ObjectInput in) throws IOException {
         try {
             return in.readObject();
@@ -485,33 +566,78 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 编码数据。具体调用 {@code encodeRequestData(out, data)}。
+     *
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.transport.codec.TransportCodec#encodeData(org.apache.dubbo.common.serialize.ObjectOutput,Object)
+     */
     @Override
     protected void encodeData(ObjectOutput out, Object data) throws IOException {
         encodeRequestData(out, data);
     }
 
+    /**
+     * 编码事件数据。具体调用 {@code out.writeEvent((String) data)}。
+     *
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     private void encodeEventData(ObjectOutput out, Object data) throws IOException {
         out.writeEvent((String) data);
     }
 
+    /**
+     * 编码心跳间隔数据。具体调用 {@code encodeEventData(out, data)}。
+     *
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     @Deprecated
     protected void encodeHeartbeatData(ObjectOutput out, Object data) throws IOException {
         encodeEventData(out, data);
     }
 
+    /**
+     * 编码请求数据。具体调用 {@code out.writeObject(data)}。
+     *
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeRequestData(ObjectOutput out, Object data) throws IOException {
         out.writeObject(data);
     }
 
+    /**
+     * 编码响应数据。具体调用 {@code out.writeObject(data)}。
+     *
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeResponseData(ObjectOutput out, Object data) throws IOException {
         out.writeObject(data);
     }
 
+    /**
+     * 解码数据。结果取自 {@code decodeRequestData(channel, in)}。
+     *
+     * @param channel 通道
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.transport.codec.TransportCodec#decodeData(org.apache.dubbo.remoting.Channel,org.apache.dubbo.common.serialize.ObjectInput)
+     */
     @Override
     protected Object decodeData(Channel channel, ObjectInput in) throws IOException {
         return decodeRequestData(channel, in);
     }
 
+    /**
+     * 解码事件数据。相关处理委托给 {@code ConfigurationUtils.getSystemConfiguration}。
+     *
+     * @param channel 通道
+     * @param eventBytes 事件字节数据
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeEventData(Channel channel, ObjectInput in, byte[] eventBytes) throws IOException {
         try {
             if (eventBytes != null) {
@@ -530,50 +656,128 @@ public class ExchangeCodec extends TelnetCodec {
         }
     }
 
+    /**
+     * 解码请求数据。结果取自 {@code decodeRequestData(in)}。
+     *
+     * @param channel 通道
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeRequestData(Channel channel, ObjectInput in) throws IOException {
         return decodeRequestData(in);
     }
 
+    /**
+     * 解码响应数据。结果取自 {@code decodeResponseData(in)}。
+     *
+     * @param channel 通道
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeResponseData(Channel channel, ObjectInput in) throws IOException {
         return decodeResponseData(in);
     }
 
+    /**
+     * 解码响应数据。结果取自 {@code decodeResponseData(channel, in)}。
+     *
+     * @param channel 通道
+     * @param requestData 请求数据
+     * @throws IOException 底层输入输出操作失败
+     */
     protected Object decodeResponseData(Channel channel, ObjectInput in, Object requestData) throws IOException {
         return decodeResponseData(channel, in);
     }
 
+    /**
+     * 编码数据。具体调用 {@code encodeRequestData(channel, out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     * @see org.apache.dubbo.remoting.transport.codec.TransportCodec#encodeData(org.apache.dubbo.remoting.Channel,org.apache.dubbo.common.serialize.ObjectOutput,Object)
+     */
     @Override
     protected void encodeData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeRequestData(channel, out, data);
     }
 
+    /**
+     * 编码事件数据。具体调用 {@code encodeEventData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     private void encodeEventData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeEventData(out, data);
     }
 
+    /**
+     * 编码心跳间隔数据。具体调用 {@code encodeHeartbeatData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     @Deprecated
     protected void encodeHeartbeatData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeHeartbeatData(out, data);
     }
 
+    /**
+     * 编码请求数据。具体调用 {@code encodeRequestData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeRequestData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeRequestData(out, data);
     }
 
+    /**
+     * 编码响应数据。具体调用 {@code encodeResponseData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeResponseData(Channel channel, ObjectOutput out, Object data) throws IOException {
         encodeResponseData(out, data);
     }
 
+    /**
+     * 编码请求数据。具体调用 {@code encodeRequestData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @param version 版本
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeRequestData(Channel channel, ObjectOutput out, Object data, String version)
             throws IOException {
         encodeRequestData(out, data);
     }
 
+    /**
+     * 编码响应数据。具体调用 {@code encodeResponseData(out, data)}。
+     *
+     * @param channel 通道
+     * @param data 数据
+     * @param version 版本
+     * @throws IOException 底层输入输出操作失败
+     */
     protected void encodeResponseData(Channel channel, ObjectOutput out, Object data, String version)
             throws IOException {
         encodeResponseData(out, data);
     }
 
+    /**
+     * 相关处理委托给 {@code res.setEvent}。
+     *
+     * @param channel 通道
+     * @param size 大小
+     * @param header 首部
+     */
     private Object finishRespWhenOverPayload(Channel channel, long size, byte[] header) {
         byte flag = header[2];
         if ((flag & FLAG_REQUEST) == 0) {

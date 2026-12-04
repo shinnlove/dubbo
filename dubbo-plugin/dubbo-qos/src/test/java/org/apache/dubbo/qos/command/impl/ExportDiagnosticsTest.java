@@ -50,18 +50,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.ExportDiagnostics} 的测试。
+ * 可从 {@code omittedApplicationExportsDefaultRecordsAndHonorsServiceFilter} 查看测试输入和断言。
+ */
 class ExportDiagnosticsTest {
+    /** 测试使用的调用目录。 */
     @TempDir
     Path directory;
 
+    /** 测试中创建并持有的 {@code FrameworkModel} 实例。 */
     private final FrameworkModel framework = new FrameworkModel();
+
+    /** 测试使用的应用。 */
     private final ApplicationModel application = framework.newApplication();
 
+    /**
+     * 用例结束后调用 {@code framework.destroy}，完成测试清理。
+     */
     @AfterEach
     void cleanup() {
         framework.destroy();
     }
 
+    /**
+     * 验证 {@code json.contains("other-app")} 为假。
+     */
     @Test
     void omittedApplicationExportsDefaultRecordsAndHonorsServiceFilter() throws Exception {
         application
@@ -110,6 +124,9 @@ class ExportDiagnosticsTest {
         assertFalse(json.contains("other-app"));
     }
 
+    /**
+     * 验证 {@code Paths.get((String) complete.get("path")).startsWith(directory)} 为真。
+     */
     @Test
     void explicitApplicationExportDoesNotUseDefaultApplication() throws Exception {
         ApplicationModel other = framework.newApplication();
@@ -134,6 +151,9 @@ class ExportDiagnosticsTest {
         assertTrue(Paths.get((String) complete.get("path")).startsWith(directory));
     }
 
+    /**
+     * 验证 {@code Files.size(report) <= 2 * 1024 * 1024} 为真。
+     */
     @Test
     void reportIsWrittenOffTheCommandThreadAndCanBeQueriedByJobId() throws Exception {
         application
@@ -172,6 +192,9 @@ class ExportDiagnosticsTest {
         assertTrue(Files.size(report) <= 2 * 1024 * 1024);
     }
 
+    /**
+     * 验证 {@code ((Number) contents.get("nextSequence")).longValue() > 0} 为真。
+     */
     @Test
     void reportLimitProducesValidJsonWithVisibleTruncationAndResumeCursors() throws Exception {
         Map<String, String> configuration = new LinkedHashMap<>();
@@ -200,6 +223,10 @@ class ExportDiagnosticsTest {
         assertTrue(((Number) contents.get("nextSequence")).longValue() > 0);
     }
 
+    /**
+     * 本用例执行 {@code Files.getPosixFilePermissions}。
+     * 同时涉及 {@code directory.resolve}。
+     */
     @Test
     void retentionCleansInactiveProcessReportsButProtectsActiveWriters() throws Exception {
         Path old = directory.resolve("process-11-100");
@@ -235,6 +262,9 @@ class ExportDiagnosticsTest {
         }
     }
 
+    /**
+     * 核对 {@code context.getHttpCode()} 的结果，预期为 {@code 404}。
+     */
     @Test
     void permissionAndMissingApplicationChecksApplyBeforeCreatingAFile() {
         assertEquals(
@@ -245,6 +275,9 @@ class ExportDiagnosticsTest {
         assertEquals(404, context.getHttpCode());
     }
 
+    /**
+     * 验证 {@code Files.exists(Paths.get((String) job.get("path")))} 为真。
+     */
     @Test
     void currentProcessReportHistoryIsBoundedAndUnrelatedFilesArePreserved() throws Exception {
         Path process = directory.resolve(DiagnosticPaths.processId());

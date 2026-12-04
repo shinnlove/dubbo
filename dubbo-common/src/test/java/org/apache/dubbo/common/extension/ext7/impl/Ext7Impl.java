@@ -19,7 +19,15 @@ package org.apache.dubbo.common.extension.ext7.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.ext7.InitErrorExt;
 
+/**
+ * 测试使用的 {@code Ext7Impl}，以 {@link org.apache.dubbo.common.extension.ext7.InitErrorExt} 作为协作契约。
+ */
 public class Ext7Impl implements InitErrorExt {
+    /**
+     * 该实现固定返回 {@code ""}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return "";
     }

@@ -18,9 +18,15 @@ package org.apache.dubbo.remoting.http12;
 
 import org.apache.dubbo.common.stream.StreamObserver;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.StreamObserver} 的约定。
+ */
 public interface FlowControlStreamObserver<T> extends StreamObserver<T> {
 
     /**
+     * 实现 {@code request} 时以数量为输入。
+     *
      * Requests the peer to produce {@code count} more messages to be delivered to the 'inbound'
      * {@link StreamObserver}.
      *
@@ -30,6 +36,11 @@ public interface FlowControlStreamObserver<T> extends StreamObserver<T> {
      */
     void request(int count);
 
+    /**
+     * 实现 {@code isAutoRequestN} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     boolean isAutoRequestN();
 
     /**

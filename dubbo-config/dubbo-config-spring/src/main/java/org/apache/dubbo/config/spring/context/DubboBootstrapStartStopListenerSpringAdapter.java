@@ -24,6 +24,9 @@ import org.apache.dubbo.config.spring.context.event.DubboBootstrapStopedEvent;
 import org.springframework.context.ApplicationContext;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.config.bootstrap.DubboBootstrapStartStopListener}。
+ * 所在模块负责Spring 容器中的服务配置。
+ *
  * convcert Dubbo bootstrap event to spring environment.
  *
  * @scene 2.7.9
@@ -31,8 +34,15 @@ import org.springframework.context.ApplicationContext;
 @Deprecated
 public class DubboBootstrapStartStopListenerSpringAdapter implements DubboBootstrapStartStopListener {
 
+    /** Spring应用上下文。 */
     static ApplicationContext applicationContext;
 
+    /**
+     * 处理启动。相关处理委托给 {@code applicationContext.publishEvent}。
+     *
+     * @param bootstrap 启动
+     * @see org.apache.dubbo.config.bootstrap.DubboBootstrapStartStopListener#onStart
+     */
     @Override
     public void onStart(DubboBootstrap bootstrap) {
         if (applicationContext != null) {
@@ -40,6 +50,12 @@ public class DubboBootstrapStartStopListenerSpringAdapter implements DubboBootst
         }
     }
 
+    /**
+     * 处理停止。相关处理委托给 {@code applicationContext.publishEvent}。
+     *
+     * @param bootstrap 启动
+     * @see org.apache.dubbo.config.bootstrap.DubboBootstrapStartStopListener#onStop
+     */
     @Override
     public void onStop(DubboBootstrap bootstrap) {
         if (applicationContext != null) {

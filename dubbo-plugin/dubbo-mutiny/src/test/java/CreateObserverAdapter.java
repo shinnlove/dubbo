@@ -26,11 +26,21 @@ import static org.mockito.Mockito.doAnswer;
 
 public class CreateObserverAdapter {
 
+    /** 保存 {@link #getResponseObserver} 返回的值。 */
     private ServerStreamObserver<String> responseObserver;
+
+    /** 保存 {@link #getNextCounter} 返回的值。 */
     private AtomicInteger nextCounter;
+
+    /** 保存 {@link #getCompleteCounter} 返回的值。 */
     private AtomicInteger completeCounter;
+
+    /** 保存 {@link #getErrorCounter} 返回的值。 */
     private AtomicInteger errorCounter;
 
+    /**
+     * 初始化 {@code CreateObserverAdapter}。
+     */
     CreateObserverAdapter() {
 
         nextCounter = new AtomicInteger();
@@ -43,18 +53,30 @@ public class CreateObserverAdapter {
         doAnswer(o -> errorCounter.incrementAndGet()).when(responseObserver).onError(any(Throwable.class));
     }
 
+    /**
+     * 返回字段 {@code completeCounter}。
+     */
     public AtomicInteger getCompleteCounter() {
         return completeCounter;
     }
 
+    /**
+     * 返回字段 {@code nextCounter}。
+     */
     public AtomicInteger getNextCounter() {
         return nextCounter;
     }
 
+    /**
+     * 返回字段 {@code errorCounter}。
+     */
     public AtomicInteger getErrorCounter() {
         return errorCounter;
     }
 
+    /**
+     * 返回字段 {@code responseObserver}。
+     */
     public ServerStreamObserver<String> getResponseObserver() {
         return this.responseObserver;
     }

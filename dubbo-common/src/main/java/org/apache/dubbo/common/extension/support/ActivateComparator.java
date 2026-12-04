@@ -33,22 +33,40 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Dubbo SPI 扩展加载中的 {@code ActivateComparator}。承接 {@code Comparator} 的约定。
+ * 主要处理入口为 {@code parseActivate}。
+ *
  * OrderComparator
  */
 public class ActivateComparator implements Comparator<Class<?>> {
 
+    /** 由 构造函数 添加元素的列表扩展管理器。 */
     private final List<ExtensionDirector> extensionDirectors;
+
+    /** {@code activateInfoMap}的索引，映射类型为 {@code Map<Class<?>, ActivateInfo>}。 */
     private final Map<Class<?>, ActivateInfo> activateInfoMap = new ConcurrentHashMap<>();
 
+    /**
+     * 使用扩展管理器 创建 {@code ActivateComparator}。
+     *
+     * @param extensionDirector 扩展管理器
+     */
     public ActivateComparator(ExtensionDirector extensionDirector) {
         extensionDirectors = new ArrayList<>();
         extensionDirectors.add(extensionDirector);
     }
 
+    /**
+     * 构造时保存{@code extensionDirectors}。
+     */
     public ActivateComparator(List<ExtensionDirector> extensionDirectors) {
         this.extensionDirectors = extensionDirectors;
     }
 
+    /**
+     * {@code o1 == null && o2 == null} 成立时返回 {@code 0}。
+     * 其中查找SPI的步骤交给 {@link #findSpi}。
+     */
     @Override
     public int compare(Class o1, Class o2) {
         if (o1 == null && o2 == null) {
@@ -123,6 +141,12 @@ public class ActivateComparator implements Comparator<Class<?>> {
         }
     }
 
+    /**
+     * 查找SPI。{@code clazz.getInterfaces().length == 0} 成立时返回 {@code null}。
+     *
+     * @param clazz Java类型
+     * @return 对应的 Java 类型
+     */
     private Class<?> findSpi(Class<?> clazz) {
         if (clazz.getInterfaces().length == 0) {
             return null;
@@ -141,6 +165,11 @@ public class ActivateComparator implements Comparator<Class<?>> {
         return null;
     }
 
+    /**
+     * 信息有值时返回 {@code info}。通过 {@code activateInfoMap} 记录键值映射。
+     *
+     * @param clazz Java类型
+     */
     @SuppressWarnings("deprecation")
     private ActivateInfo parseActivate(Class<?> clazz) {
         ActivateInfo info = activateInfoMap.get(clazz);
@@ -167,19 +196,42 @@ public class ActivateComparator implements Comparator<Class<?>> {
         return info;
     }
 
+    /**
+     * 保存Dubbo SPI 扩展加载所需的{@code before}、{@code after}、顺序。
+     */
     private static class ActivateInfo {
         private String[] before;
         private String[] after;
+
+        /** 顺序。 */
         private int order;
 
+        /**
+         * 检查当前状态。
+         * 判定条件为 {@code ArrayUtils.isNotEmpty(before) || ArrayUtils.isNotEmpty(after)}。
+         *
+         * @return 条件是否成立
+         */
         private boolean applicableToCompare() {
             return ArrayUtils.isNotEmpty(before) || ArrayUtils.isNotEmpty(after);
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code Arrays.asList(before).contains(name)}。
+         *
+         * @param name 名称
+         * @return 条件是否成立
+         */
         private boolean isLess(String name) {
             return Arrays.asList(before).contains(name);
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code Arrays.asList(after).contains(name)}。
+         *
+         * @param name 名称
+         * @return 条件是否成立
+         */
         private boolean isMore(String name) {
             return Arrays.asList(after).contains(name);
         }

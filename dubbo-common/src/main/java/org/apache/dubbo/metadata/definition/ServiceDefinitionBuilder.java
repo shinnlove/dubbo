@@ -32,14 +32,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 服务元数据中的构建器。处理入口为 {@code build}。
+ *
  * 2015/1/27.
  */
 public final class ServiceDefinitionBuilder {
 
     /**
+     * 返回路径中使用 {@code sd} 作为结果。
+     *
      * Describe a Java interface in {@link ServiceDefinition}.
      *
      * @return Service description
+     * @param interfaceClass 服务接口类型
      */
     public static ServiceDefinition build(final Class<?> interfaceClass) {
         ServiceDefinition sd = new ServiceDefinition();
@@ -47,12 +52,23 @@ public final class ServiceDefinitionBuilder {
         return sd;
     }
 
+    /**
+     * 构造完整定义。内部调用 {@code build}。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public static FullServiceDefinition buildFullDefinition(final Class<?> interfaceClass) {
         FullServiceDefinition sd = new FullServiceDefinition();
         build(sd, interfaceClass);
         return sd;
     }
 
+    /**
+     * 构造完整定义。内部调用 {@code build}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param params 参数集合
+     */
     public static FullServiceDefinition buildFullDefinition(final Class<?> interfaceClass, Map<String, String> params) {
         FullServiceDefinition sd = new FullServiceDefinition();
         build(sd, interfaceClass);
@@ -60,6 +76,11 @@ public final class ServiceDefinitionBuilder {
         return sd;
     }
 
+    /**
+     * 内部调用 {@link #annotationToStringList}。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public static <T extends ServiceDefinition> void build(T sd, final Class<?> interfaceClass) {
         sd.setCanonicalName(interfaceClass.getCanonicalName());
         sd.setCodeSource(ClassUtils.getCodeSource(interfaceClass));
@@ -96,6 +117,11 @@ public final class ServiceDefinitionBuilder {
         sd.setTypes(builder.getTypeDefinitions());
     }
 
+    /**
+     * 注解集合为空时返回 {@code Collections.emptyList()}。通过 {@code list} 追加条目。
+     *
+     * @param annotations 注解集合
+     */
     private static List<String> annotationToStringList(Annotation[] annotations) {
         if (annotations == null) {
             return Collections.emptyList();
@@ -108,9 +134,12 @@ public final class ServiceDefinitionBuilder {
     }
 
     /**
+     * 内部调用 {@code build}。
+     *
      * Describe a Java interface in Json schema.
      *
      * @return Service description
+     * @param clazz Java类型
      */
     public static String schema(final Class<?> clazz) {
         ServiceDefinition sd = build(clazz);

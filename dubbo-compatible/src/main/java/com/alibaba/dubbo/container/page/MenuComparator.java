@@ -19,10 +19,18 @@ package com.alibaba.dubbo.container.page;
 import java.io.Serializable;
 import java.util.Comparator;
 
+/**
+ * com.alibaba.dubbo.container.page中的 {@code MenuComparator}。
+ * 承接 {@code Comparator} 的约定。
+ */
 public class MenuComparator implements Comparator<PageHandler>, Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -3161526932904414029L;
 
+    /**
+     * {@code o1 == null && o2 == null} 成立时返回 {@code 0}。
+     */
     @Override
     public int compare(PageHandler o1, PageHandler o2) {
         if (o1 == null && o2 == null) {

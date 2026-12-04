@@ -20,12 +20,23 @@ import java.util.Objects;
 
 public class TrustedNotSerializable {
 
+    /** 测试使用的数据。 */
     private final double data;
 
+    /**
+     * 构造时保存数据。
+     *
+     * @param data 数据
+     */
     public TrustedNotSerializable(double data) {
         this.data = data;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -34,6 +45,9 @@ public class TrustedNotSerializable {
         return Objects.equals(data, that.data);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(data)}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(data);

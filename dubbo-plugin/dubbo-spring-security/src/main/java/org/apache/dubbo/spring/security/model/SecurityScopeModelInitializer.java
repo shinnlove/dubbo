@@ -33,6 +33,10 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.OBJECT_MAPPER
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SECURITY_CONTEXT_HOLDER_CLASS_NAME;
 import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE_CLASS_NAME;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code securityApplicationScopeModelInitializer} 登记到 {@link org.apache.dubbo.rpc.model.ScopeModelInitializer}。
+ * 所在模块负责Spring Security 集成。
+ */
 @Activate(
         onClass = {
             SECURITY_CONTEXT_HOLDER_CLASS_NAME,
@@ -43,8 +47,15 @@ import static org.apache.dubbo.spring.security.utils.SecurityNames.SIMPLE_MODULE
         })
 public class SecurityScopeModelInitializer implements ScopeModelInitializer {
 
+    /** 记录 SecurityScopeModelInitializer 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /**
+     * 初始化框架作用域模型。相关处理委托给 {@code beanFactory.registerBean}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelInitializer#initializeFrameworkModel
+     */
     @Override
     public void initializeFrameworkModel(FrameworkModel frameworkModel) {
         ScopeBeanFactory beanFactory = frameworkModel.getBeanFactory();

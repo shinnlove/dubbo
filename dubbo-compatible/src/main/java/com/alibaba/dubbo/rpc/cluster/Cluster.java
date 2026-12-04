@@ -20,12 +20,26 @@ import org.apache.dubbo.rpc.Invoker;
 import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.cluster.Directory;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.Cluster}。
+ */
 @Deprecated
 public interface Cluster extends org.apache.dubbo.rpc.cluster.Cluster {
 
+    /**
+     * 实现 {@code join} 时以调用目录为输入，返回 {@code com.alibaba.dubbo.rpc.Invoker<T>} 类型的结果。
+     *
+     * @param directory 调用目录
+     */
     <T> com.alibaba.dubbo.rpc.Invoker<T> join(com.alibaba.dubbo.rpc.cluster.Directory<T> directory)
             throws com.alibaba.dubbo.rpc.RpcException;
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param directory 调用目录
+     * @see org.apache.dubbo.rpc.cluster.Cluster#join
+     */
     @Override
     default <T> Invoker<T> join(Directory<T> directory, boolean buildFilterChain) throws RpcException {
         return null;

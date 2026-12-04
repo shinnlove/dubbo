@@ -31,12 +31,24 @@ import java.nio.channels.FileChannel;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code log} 登记到 {@link org.apache.dubbo.remoting.telnet.TelnetHandler}。
+ * 所在模块负责远程通信。
+ */
 @Activate
 @Help(parameter = "level", summary = "Change log level or show log ", detail = "Change log level or show log")
 public class LogTelnetHandler implements TelnetHandler {
 
+    /** 参数键，取值为 {@code "telnet.log"}。 */
     public static final String SERVICE_KEY = "telnet.log";
 
+    /**
+     * 相关处理委托给 {@code LoggerFactory.setLevel}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         long size = 0;

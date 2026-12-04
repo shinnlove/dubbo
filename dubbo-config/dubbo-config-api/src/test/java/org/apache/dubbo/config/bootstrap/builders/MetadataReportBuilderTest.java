@@ -24,8 +24,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.MetadataReportBuilder} 的测试。
+ * 可从 {@code address} 查看测试输入和断言。
+ */
 class MetadataReportBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getAddress()} 的结果，预期为 {@code "address"}。
+     */
     @Test
     void address() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -33,6 +40,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals("address", builder.build().getAddress());
     }
 
+    /**
+     * 核对 {@code builder.build().getUsername()} 的结果，预期为 {@code "username"}。
+     */
     @Test
     void username() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -40,6 +50,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals("username", builder.build().getUsername());
     }
 
+    /**
+     * 核对 {@code builder.build().getPassword()} 的结果，预期为 {@code "password"}。
+     */
     @Test
     void password() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -47,6 +60,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals("password", builder.build().getPassword());
     }
 
+    /**
+     * 核对 {@code builder.build().getTimeout()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void timeout() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -54,6 +70,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals(1000, builder.build().getTimeout());
     }
 
+    /**
+     * 核对 {@code builder.build().getGroup()} 的结果，预期为 {@code "group"}。
+     */
     @Test
     void group() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -61,6 +80,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals("group", builder.build().getGroup());
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameter() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -72,6 +94,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code parameters.get("num")} 的结果，预期为 {@code "ONE"}。
+     */
     @Test
     void appendParameters() {
         Map<String, String> source = new HashMap<>();
@@ -87,6 +112,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals("ONE", parameters.get("num"));
     }
 
+    /**
+     * 核对 {@code builder.build().getRetryTimes()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void retryTimes() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -94,6 +122,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals(1, builder.build().getRetryTimes());
     }
 
+    /**
+     * 核对 {@code builder.build().getRetryPeriod()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void retryPeriod() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -101,6 +132,9 @@ class MetadataReportBuilderTest {
         Assertions.assertEquals(2, builder.build().getRetryPeriod());
     }
 
+    /**
+     * 验证 {@code builder.build().getCycleReport()} 为空。
+     */
     @Test
     void cycleReport() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -112,6 +146,9 @@ class MetadataReportBuilderTest {
         Assertions.assertNull(builder.build().getCycleReport());
     }
 
+    /**
+     * 验证 {@code builder.build().getSyncReport()} 为空。
+     */
     @Test
     void syncReport() {
         MetadataReportBuilder builder = new MetadataReportBuilder();
@@ -123,6 +160,9 @@ class MetadataReportBuilderTest {
         Assertions.assertNull(builder.build().getSyncReport());
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         MetadataReportBuilder builder = new MetadataReportBuilder();

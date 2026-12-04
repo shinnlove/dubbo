@@ -26,10 +26,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.model.ModuleModel} 的测试。
+ * 可从 {@code testInitialize} 查看测试输入和断言。
+ *
  * {@link ModuleModel}
  */
 class ModuleModelTest {
 
+    /**
+     * 验证 {@code moduleModelBeanFactory.getBean(ConfigurationCache.class)} 有值。
+     */
     @Test
     void testInitialize() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -55,6 +61,9 @@ class ModuleModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code modelEnvironment} 有值。
+     */
     @Test
     void testModelEnvironment() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -67,6 +76,9 @@ class ModuleModelTest {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code frameworkModel.isDestroyed()} 为真。
+     */
     @Test
     void testDestroy() {
         FrameworkModel frameworkModel = new FrameworkModel();

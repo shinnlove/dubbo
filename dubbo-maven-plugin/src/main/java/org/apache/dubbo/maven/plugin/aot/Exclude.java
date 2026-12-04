@@ -17,6 +17,9 @@
 package org.apache.dubbo.maven.plugin.aot;
 
 /**
+ * 预编译元数据中的 {@code Exclude}。
+ * 承接 {@link org.apache.dubbo.maven.plugin.aot.FilterableDependency} 的约定。
+ *
  * A model for a dependency to exclude.
  */
 public class Exclude extends FilterableDependency {

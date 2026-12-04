@@ -19,6 +19,8 @@ package org.apache.dubbo.rpc;
 import org.apache.dubbo.common.Node;
 
 /**
+ * Dubbo 对“可执行目标”的统一抽象。消费端可代表远端节点或整个集群，提供端可代表本地业务实现。上层只传 Invocation、取 Result。
+ *
  * Invoker. (API/SPI, Prototype, ThreadSafe)
  *
  * @see org.apache.dubbo.rpc.Protocol#refer(Class, org.apache.dubbo.common.URL)
@@ -28,6 +30,8 @@ import org.apache.dubbo.common.Node;
 public interface Invoker<T> extends Node {
 
     /**
+     * 读取接口。
+     *
      * get service interface.
      *
      * @return service interface.
@@ -35,6 +39,9 @@ public interface Invoker<T> extends Node {
     Class<T> getInterface();
 
     /**
+     * 执行一次描述在 Invocation 中的调用。
+     * 沿消费端 <a href="https://github.com/shinnlove/dubbo/blob/3f7cd67fce4352e3e1c612b5f5f1e8e906adf0cc/dubbo-rpc/dubbo-rpc-dubbo/src/main/java/org/apache/dubbo/rpc/protocol/dubbo/DubboInvoker.java#L64">DubboInvoker</a> 和提供端 {@link org.apache.dubbo.rpc.proxy.AbstractProxyInvoker} 对照，可看到相同契约怎样跨过网络边界。
+     *
      * invoke.
      *
      * @param invocation

@@ -33,15 +33,32 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metrics_default} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(name = "metrics_default", summary = "display metrics information")
 public class DefaultMetricsReporterCmd implements BaseCommand {
 
+    /** 框架作用域模型。 */
     public FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DefaultMetricsReporterCmd(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 内部调用 {@link #notSpecifyApplication}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         List<ApplicationModel> models = frameworkModel.getApplicationModels();
@@ -56,10 +73,22 @@ public class DefaultMetricsReporterCmd implements BaseCommand {
         return result;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code args == null || args.length == 0}。
+     *
+     * @param args 实参数组
+     * @return 条件是否成立
+     */
     private boolean notSpecifyApplication(String[] args) {
         return args == null || args.length == 0;
     }
 
+    /**
+     * 内部调用 {@link #getResponseByApplication}。
+     *
+     * @param result 结果
+     * @param metricsName 指标名称
+     */
     private String useFirst(List<ApplicationModel> models, String result, String metricsName) {
         for (ApplicationModel model : models) {
             String current = getResponseByApplication(model, metricsName);
@@ -71,6 +100,13 @@ public class DefaultMetricsReporterCmd implements BaseCommand {
         return result;
     }
 
+    /**
+     * {@code "application_all".equals(appName)} 成立时返回 {@code allApplication(models)}。
+     * 内部调用 {@link #allApplication}。
+     *
+     * @param appName 应用名称
+     * @param metricsName 指标名称
+     */
     private String specifyApplication(String appName, List<ApplicationModel> models, String metricsName) {
         if ("application_all".equals(appName)) {
             return allApplication(models);
@@ -79,6 +115,13 @@ public class DefaultMetricsReporterCmd implements BaseCommand {
         }
     }
 
+    /**
+     * {@code modelOptional.isPresent()} 成立时返回 {@code getResponseByApplication(modelOptional.get(), metricsName)}。
+     * 内部调用 {@link #getResponseByApplication}。
+     *
+     * @param appName 应用名称
+     * @param metricsName 指标名称
+     */
     private String specifySingleApplication(String appName, List<ApplicationModel> models, String metricsName) {
         Optional<ApplicationModel> modelOptional = models.stream()
                 .filter(applicationModel -> appName.equals(applicationModel.getApplicationName()))
@@ -90,6 +133,9 @@ public class DefaultMetricsReporterCmd implements BaseCommand {
         }
     }
 
+    /**
+     * 内部调用 {@link #getResponseByApplication}。
+     */
     private String allApplication(List<ApplicationModel> models) {
         Map<String, String> appResultMap = new HashMap<>();
         for (ApplicationModel model : models) {
@@ -98,6 +144,12 @@ public class DefaultMetricsReporterCmd implements BaseCommand {
         return JsonUtils.toJson(appResultMap);
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param metricsName 指标名称
+     */
     private String getResponseByApplication(ApplicationModel applicationModel, String metricsName) {
         String response = "DefaultMetricsReporter not init";
         MetricsReporter metricsReporter = applicationModel.getBeanFactory().getBean(DefaultMetricsReporter.class);
@@ -108,6 +160,11 @@ public class DefaultMetricsReporterCmd implements BaseCommand {
         return response;
     }
 
+    /**
+     * 执行期间关闭 {@code lnr}。
+     *
+     * @param content 内容
+     */
     private static long getLineNumber(String content) {
         LineNumberReader lnr = new LineNumberReader(new CharArrayReader(content.toCharArray()));
         try {

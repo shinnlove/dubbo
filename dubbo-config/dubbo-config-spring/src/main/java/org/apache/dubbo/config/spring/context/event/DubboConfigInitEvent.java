@@ -22,11 +22,16 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEvent;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboConfigInitEvent}。
+ * 承接 {@code ApplicationEvent} 的约定。
+ *
  * An {@link ApplicationEvent} to trigger init {@link DubboConfigBeanInitializer}.
  *
  */
 public class DubboConfigInitEvent extends ApplicationEvent {
     /**
+     * 将 {@code source} 传给父类构造器。
+     *
      * Create a new {@code ApplicationEvent}.
      *
      * @param source the object on which the event initially occurred or with
@@ -37,7 +42,11 @@ public class DubboConfigInitEvent extends ApplicationEvent {
     }
 
     /**
+     * 读取Spring应用上下文。
+     *
      * Get the {@code ApplicationContext} that the event was raised for.
+     *
+     * @return Spring应用上下文
      */
     public final ApplicationContext getApplicationContext() {
         return (ApplicationContext) getSource();

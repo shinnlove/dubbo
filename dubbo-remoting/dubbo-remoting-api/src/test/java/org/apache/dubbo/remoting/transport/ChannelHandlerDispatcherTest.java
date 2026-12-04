@@ -29,13 +29,23 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.ChannelHandlerDispatcher} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ChannelHandlerDispatcherTest {
 
+    /**
+     * 用例结束后调用 {@code MockChannelHandler.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         MockChannelHandler.reset();
     }
 
+    /**
+     * 验证 {@code channelHandlerDispatcher.getChannelHandlers().contains(channelHandler1)} 为假。
+     */
     @Test
     void test() {
         ChannelHandlerDispatcher channelHandlerDispatcher = new ChannelHandlerDispatcher();
@@ -64,6 +74,9 @@ class ChannelHandlerDispatcherTest {
         Assertions.assertFalse(channelHandlerDispatcher.getChannelHandlers().contains(channelHandler1));
     }
 
+    /**
+     * 核对 {@code channelHandlerDispatcher4.getChannelHandlers().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void constructorNullObjectTest() {
         ChannelHandlerDispatcher channelHandlerDispatcher = new ChannelHandlerDispatcher(null, null);
@@ -88,59 +101,118 @@ class ChannelHandlerDispatcherTest {
     }
 }
 
+/**
+ * 测试使用的 {@code MockChannelHandler}，以 {@link org.apache.dubbo.remoting.transport.ChannelHandlerAdapter} 作为协作契约。
+ */
 class MockChannelHandler extends ChannelHandlerAdapter {
+    /** 由 {@link #reset} 更新，{@link #getSentCount} 读取。 */
     private static int sentCount = 0;
+
+    /** 由 {@link #reset} 更新，{@link #getConnectedCount} 读取。 */
     private static int connectedCount = 0;
+
+    /** 由 {@link #reset} 更新，{@link #getDisconnectedCount} 读取。 */
     private static int disconnectedCount = 0;
+
+    /** 由 {@link #reset} 更新，{@link #getReceivedCount} 读取。 */
     private static int receivedCount = 0;
+
+    /** 由 {@link #reset} 更新，{@link #getCaughtCount} 读取。 */
     private static int caughtCount = 0;
 
+    /**
+     * 相关处理委托给 {@code super.connected}。
+     *
+     * @param channel 通道
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {
         connectedCount++;
         super.connected(channel);
     }
 
+    /**
+     * 相关处理委托给 {@code super.disconnected}。
+     *
+     * @param channel 通道
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         disconnectedCount++;
         super.disconnected(channel);
     }
 
+    /**
+     * 相关处理委托给 {@code super.sent}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @Override
     public void sent(Channel channel, Object message) throws RemotingException {
         sentCount++;
         super.sent(channel, message);
     }
 
+    /**
+     * 相关处理委托给 {@code super.received}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         receivedCount++;
         super.received(channel, message);
     }
 
+    /**
+     * 相关处理委托给 {@code super.caught}。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     */
     @Override
     public void caught(Channel channel, Throwable exception) throws RemotingException {
         caughtCount++;
         super.caught(channel, exception);
     }
 
+    /**
+     * 返回字段 {@code sentCount}。
+     */
     public static int getSentCount() {
         return sentCount;
     }
 
+    /**
+     * 读取已连接数量。
+     *
+     * @return 已连接数量
+     */
     public static int getConnectedCount() {
         return connectedCount;
     }
 
+    /**
+     * 读取断连数量。
+     *
+     * @return 断连数量
+     */
     public static int getDisconnectedCount() {
         return disconnectedCount;
     }
 
+    /**
+     * 返回字段 {@code receivedCount}。
+     */
     public static int getReceivedCount() {
         return receivedCount;
     }
 
+    /**
+     * 返回字段 {@code caughtCount}。
+     */
     public static int getCaughtCount() {
         return caughtCount;
     }

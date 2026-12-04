@@ -31,6 +31,9 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 /**
+ * org.apache.dubbo.mutiny.calls中的 {@code MutinyServerCalls}。
+ * 可从 {@code oneToOne} 查看具体处理。
+ *
  * A collection of methods to convert server-side stream calls to Mutiny calls.
  */
 public class MutinyServerCalls {
@@ -38,6 +41,8 @@ public class MutinyServerCalls {
     private MutinyServerCalls() {}
 
     /**
+     * 内部调用 {@link #doOnResponseHasException}。
+     *
      * Implements a unary -> unary call as Uni -> Uni
      *
      * @param request request
@@ -63,11 +68,14 @@ public class MutinyServerCalls {
     }
 
     /**
+     * 内部调用 {@link #doOnResponseHasException}。
+     *
      * Implements a unary -> stream call as Uni -> Multi
      *
      * @param request request
      * @param responseObserver response StreamObserver
      * @param func service implementation
+     * @return 表示后续完成结果的 Future
      */
     public static <T, R> CompletableFuture<List<R>> oneToMany(
             T request, StreamObserver<R> responseObserver, Function<Uni<T>, Multi<R>> func) {
@@ -86,6 +94,8 @@ public class MutinyServerCalls {
     }
 
     /**
+     * 相关处理委托给 {@code func.apply}。
+     *
      * Implements a stream -> unary call as Multi -> Uni
      *
      * @param responseObserver response StreamObserver
@@ -123,6 +133,8 @@ public class MutinyServerCalls {
     }
 
     /**
+     * 通过 {@code responseMulti} 登记订阅。
+     *
      * Implements a stream -> stream call as Multi -> Multi
      *
      * @param responseObserver response StreamObserver
@@ -145,6 +157,11 @@ public class MutinyServerCalls {
         return serverPublisher;
     }
 
+    /**
+     * 相关处理委托给 {@code TriRpcStatus.getStatus}。
+     *
+     * @param throwable 异常对象
+     */
     private static void doOnResponseHasException(Throwable throwable, StreamObserver<?> responseObserver) {
         StatusRpcException statusRpcException =
                 TriRpcStatus.getStatus(throwable).asException();

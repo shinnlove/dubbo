@@ -31,6 +31,8 @@ import static org.apache.dubbo.metadata.annotation.processing.util.MethodUtils.g
 import static org.apache.dubbo.metadata.annotation.processing.util.MethodUtils.getReturnType;
 
 /**
+ * 服务元数据的接口。实现者通过 {@code build} 参与处理。
+ *
  * A Builder class for {@link MethodDefinition}
  *
  * @see MethodDefinition
@@ -38,6 +40,12 @@ import static org.apache.dubbo.metadata.annotation.processing.util.MethodUtils.g
  */
 public interface MethodDefinitionBuilder {
 
+    /**
+     * 其中读取方法参数集合的步骤交给 {@link #getMethodParameters}。
+     *
+     * @param method 方法
+     * @param typeCache 类型缓存
+     */
     static MethodDefinition build(
             ProcessingEnvironment processingEnv, ExecutableElement method, Map<String, TypeDefinition> typeCache) {
         MethodDefinition methodDefinition = new MethodDefinition();
@@ -48,6 +56,13 @@ public interface MethodDefinitionBuilder {
         return methodDefinition;
     }
 
+    /**
+     * 读取方法参数集合。相关处理委托给 {@code method.getParameters}。
+     *
+     * @param method 方法
+     * @param typeCache 类型缓存
+     * @return 方法参数集合
+     */
     static List<TypeDefinition> getMethodParameters(
             ProcessingEnvironment processingEnv, ExecutableElement method, Map<String, TypeDefinition> typeCache) {
         return method.getParameters().stream()

@@ -28,7 +28,14 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 
+/**
+ * {@link org.apache.dubbo.validation.support.jvalidation.JValidation} 的测试。
+ * 可从 {@code testReturnTypeWithInvalidValidationProvider} 查看测试输入和断言。
+ */
 class JValidationTest {
+    /**
+     * 验证该场景会抛出 {@code ValidationException.class} 对应的异常。
+     */
     @Test
     void testReturnTypeWithInvalidValidationProvider() {
         Assertions.assertThrows(ValidationException.class, () -> {
@@ -39,6 +46,9 @@ class JValidationTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code jValidation.getValidator}。
+     */
     @Test
     void testReturnTypeWithDefaultValidatorProvider() {
         Validation jValidation = new JValidation();

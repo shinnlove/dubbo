@@ -46,9 +46,16 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.GENERIC_SERIALIZATION_BEAN;
 import static org.apache.dubbo.common.constants.CommonConstants.GENERIC_SERIALIZATION_NATIVE_JAVA;
 
+/**
+ * {@code GenericService} 的测试。
+ * 可从 {@code testGenericServiceException} 查看测试输入和断言。
+ */
 @Disabled("Keeps failing on Travis, but can not be reproduced locally.")
 class GenericServiceTest {
 
+    /**
+     * 本用例执行 {@code bootstrap.start}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testGenericServiceException() {
         ServiceConfig<GenericService> service = new ServiceConfig<GenericService>();
@@ -103,6 +110,9 @@ class GenericServiceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code bootstrap.start}。同时涉及 {@code service.setInterface}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testGenericReferenceException() {
@@ -142,6 +152,9 @@ class GenericServiceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code bootstrap.start}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testGenericSerializationJava() throws Exception {
         ServiceConfig<DemoService> service = new ServiceConfig<DemoService>();
@@ -224,6 +237,9 @@ class GenericServiceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code bootstrap.start}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testGenericInvokeWithBeanSerialization() {
         ServiceConfig<DemoService> service = new ServiceConfig<DemoService>();
@@ -268,6 +284,9 @@ class GenericServiceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code bootstrap.start}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testGenericImplementationWithBeanSerialization() {
         final AtomicReference reference = new AtomicReference();
@@ -339,10 +358,13 @@ class GenericServiceTest {
 
     protected static class GenericParameter {
 
+        /** 测试使用的方法。 */
         String method;
 
+        /** 测试使用的方法的形参类型数组。 */
         String[] parameterTypes;
 
+        /** 测试使用的实参数组。 */
         Object[] arguments;
     }
 }

@@ -18,4 +18,8 @@ package org.apache.dubbo.remoting.http3;
 
 import org.apache.dubbo.remoting.http12.h2.Http2TransportListener;
 
+/**
+ * 远程通信的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.Http2TransportListener} 的约定。
+ */
 public interface Http3TransportListener extends Http2TransportListener {}

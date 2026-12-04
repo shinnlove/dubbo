@@ -19,12 +19,23 @@ package org.apache.dubbo.common.beans.model;
 import org.apache.dubbo.rpc.model.ModuleModel;
 
 public class FooBeanWithModuleModel {
+    /** 保存 {@link #getModuleModel} 返回的值。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public FooBeanWithModuleModel(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;
     }
 
+    /**
+     * 读取模块作用域模型。
+     *
+     * @return 模块作用域模型
+     */
     public ModuleModel getModuleModel() {
         return moduleModel;
     }

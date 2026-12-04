@@ -22,34 +22,65 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * 保存Dubbo 公共组件所需的队列、定时调度、{@code chunkSize}。
+ */
 public class BatchExecutorQueue<T> {
 
+    /** 默认队列大小的取值为 {@code 128}。 */
     static final int DEFAULT_QUEUE_SIZE = 128;
+
+    /** 队列。 */
     private final Queue<T> queue;
+
+    /** 定时调度。 */
     private final AtomicBoolean scheduled;
+
     private final int chunkSize;
 
+    /**
+     * 沿用本类的构造流程，以 {@code DEFAULT_QUEUE_SIZE} 作为委托参数。
+     */
     public BatchExecutorQueue() {
         this(DEFAULT_QUEUE_SIZE);
     }
 
+    /**
+     * 构造时保存{@code chunkSize}。
+     */
     public BatchExecutorQueue(int chunkSize) {
         this.queue = new ConcurrentLinkedQueue<>();
         this.scheduled = new AtomicBoolean(false);
         this.chunkSize = chunkSize;
     }
 
+    /**
+     * 内部调用 {@link #scheduleFlush}。
+     *
+     * @param message 消息
+     * @param executor 执行器
+     */
     public void enqueue(T message, Executor executor) {
         queue.add(message);
         scheduleFlush(executor);
     }
 
+    /**
+     * 相关处理委托给 {@code executor.execute}。
+     *
+     * @param executor 执行器
+     */
     protected void scheduleFlush(Executor executor) {
         if (scheduled.compareAndSet(false, true)) {
             executor.execute(() -> this.run(executor));
         }
     }
 
+    /**
+     * 内部调用 {@link #flush}。
+     *
+     * @param executor 执行器
+     */
     private void run(Executor executor) {
         try {
             Queue<T> snapshot = new LinkedList<>();
@@ -84,7 +115,13 @@ public class BatchExecutorQueue<T> {
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     protected void prepare(T item) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     protected void flush(T item) {}
 }

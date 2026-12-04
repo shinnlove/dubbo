@@ -22,13 +22,30 @@ import org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFac
 import org.apache.dubbo.rpc.model.ModuleModel;
 
 // Make sure this is the last matcher being executed.
+/**
+ * 在 Dubbo SPI 配置中以 {@code param} 登记到 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory}。
+ * 所在模块负责消费者的候选地址路由。
+ */
 @Activate(order = Integer.MAX_VALUE)
 public class UrlParamConditionMatcherFactory implements ConditionMatcherFactory {
+    /**
+     * 判断是否应匹配。该实现固定返回 {@code true}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory#shouldMatch
+     */
     @Override
     public boolean shouldMatch(String key) {
         return true;
     }
 
+    /**
+     * 新建并返回 {@code UrlParamConditionMatcher}。
+     *
+     * @param key 键
+     * @param model 模型
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.ConditionMatcherFactory#createMatcher
+     */
     @Override
     public ConditionMatcher createMatcher(String key, ModuleModel model) {
         return new UrlParamConditionMatcher(key, model);

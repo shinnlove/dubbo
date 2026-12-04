@@ -16,11 +16,15 @@
  */
 package org.apache.dubbo.test.check.exception;
 /**
+ * 测试基础设施中传递的异常类型。
+ *
  * Define a specified exception when test.
  */
 public class DubboTestException extends RuntimeException {
 
     /**
+     * 将 {@code message} 传给父类构造器。
+     *
      * Constructs a new {@link DubboTestException} with the specified detail message.
      *
      * @param message the detail message. The detail message is saved for later retrieval by the {@link #getMessage()} method.
@@ -30,6 +34,8 @@ public class DubboTestException extends RuntimeException {
     }
 
     /**
+     * 将 {@code message, cause} 传给父类构造器。
+     *
      * Constructs a new {@link DubboTestException} with the specified detail message and cause.
      *
      * @param message the detail message. The detail message is saved for later retrieval by the {@link #getMessage()} method.

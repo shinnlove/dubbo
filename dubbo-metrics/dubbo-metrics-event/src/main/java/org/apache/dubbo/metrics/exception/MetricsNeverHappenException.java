@@ -16,8 +16,16 @@
  */
 package org.apache.dubbo.metrics.exception;
 
+/**
+ * 运行指标采集中传递的异常类型。
+ */
 public class MetricsNeverHappenException extends RuntimeException {
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public MetricsNeverHappenException(String message) {
         super(message);
     }

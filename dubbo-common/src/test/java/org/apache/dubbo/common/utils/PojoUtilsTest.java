@@ -63,6 +63,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.PojoUtils} 的测试。
+ * 可从 {@code test_primitive} 查看测试输入和断言。
+ */
 class PojoUtilsTest {
 
     BigPerson bigPerson;
@@ -97,6 +101,11 @@ class PojoUtilsTest {
         bigPerson.setInfoProfile(pi);
     }
 
+    /**
+     * 新建子级。相关处理委托给 {@code result.setName}。
+     *
+     * @param name 名称
+     */
     private static Child newChild(String name, int age) {
         Child result = new Child();
         result.setName(name);
@@ -104,16 +113,32 @@ class PojoUtilsTest {
         return result;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code assertObject(data, null)}。
+     *
+     * @param data 数据
+     */
     public void assertObject(Object data) {
         assertObject(data, null);
     }
 
+    /**
+     * 相关处理委托给 {@code PojoUtils.generalize}。
+     *
+     * @param data 数据
+     * @param type 类型
+     */
     public void assertObject(Object data, Type type) {
         Object generalize = PojoUtils.generalize(data);
         Object realize = PojoUtils.realize(generalize, data.getClass(), type);
         assertEquals(data, realize);
     }
 
+    /**
+     * 相关处理委托给 {@code PojoUtils.generalize}。
+     *
+     * @param data 数据
+     */
     public <T> void assertArrayObject(T[] data) {
         Object generalize = PojoUtils.generalize(data);
         @SuppressWarnings("unchecked")
@@ -153,6 +178,9 @@ class PojoUtilsTest {
         assertObject(new User(1, "fibbery"));
     }
 
+    /**
+     * 核对 {@code realize} 的结果，预期为 {@code map}。
+     */
     @Test
     void test_Map_List_pojo() throws Exception {
         Map<String, List<Object>> map = new HashMap<String, List<Object>>();
@@ -216,6 +244,9 @@ class PojoUtilsTest {
         assertArrayObject(new Integer[] {37, -39, 12456});
     }
 
+    /**
+     * 本用例执行 {@code person.setName}。
+     */
     @Test
     void test_PojoArray() throws Exception {
         Person[] array = new Person[2];
@@ -228,6 +259,9 @@ class PojoUtilsTest {
         assertArrayObject(array);
     }
 
+    /**
+     * 核对 {@code person2} 的结果，预期为 {@code ((List) o).get(1)}。
+     */
     @Test
     void testArrayToCollection() throws Exception {
         Person[] array = new Person[2];
@@ -243,6 +277,9 @@ class PojoUtilsTest {
         assertEquals(((List) o).get(1), person2);
     }
 
+    /**
+     * 核对 {@code person2} 的结果，预期为 {@code ((Person[]) o)[1]}。
+     */
     @Test
     void testCollectionToArray() throws Exception {
         Person person1 = new Person();
@@ -258,6 +295,9 @@ class PojoUtilsTest {
         assertEquals(((Person[]) o)[1], person2);
     }
 
+    /**
+     * 核对 {@code Day.MONDAY} 的结果，预期为 {@code o}。
+     */
     @Test
     void testMapToEnum() throws Exception {
         Map map = new HashMap();
@@ -266,6 +306,9 @@ class PojoUtilsTest {
         assertEquals(o, Day.MONDAY);
     }
 
+    /**
+     * 核对 {@code "SATURDAY"} 的结果，预期为 {@code ((String[]) o)[1]}。
+     */
     @Test
     void testGeneralizeEnumArray() throws Exception {
         Object days = new Enum[] {Day.FRIDAY, Day.SATURDAY};
@@ -275,6 +318,9 @@ class PojoUtilsTest {
         assertEquals(((String[]) o)[1], "SATURDAY");
     }
 
+    /**
+     * 核对 {@code 2} 的结果，预期为 {@code ((Object[]) o).length}。
+     */
     @Test
     void testGeneralizePersons() throws Exception {
         Object persons = new Person[] {new Person(), new Person()};
@@ -283,6 +329,9 @@ class PojoUtilsTest {
         assertEquals(((Object[]) o).length, 2);
     }
 
+    /**
+     * 验证 {@code message.isUrgent()} 为真。
+     */
     @Test
     void testMapToInterface() throws Exception {
         Map map = new HashMap();
@@ -296,6 +345,9 @@ class PojoUtilsTest {
         assertTrue(message.isUrgent());
     }
 
+    /**
+     * 核对 {@code value.get(1)} 的结果，预期为 {@code "test"}。
+     */
     @Test
     void testJsonObjectToMap() throws Exception {
         Method method = PojoUtilsTest.class.getMethod("setMap", Map.class);
@@ -309,6 +361,9 @@ class PojoUtilsTest {
         assertEquals("test", value.get(1));
     }
 
+    /**
+     * 核对 {@code result.get(0).get(1)} 的结果，预期为 {@code "test"}。
+     */
     @Test
     void testListJsonObjectToListMap() throws Exception {
         Method method = PojoUtilsTest.class.getMethod("setListMap", List.class);
@@ -324,10 +379,23 @@ class PojoUtilsTest {
         assertEquals("test", result.get(0).get(1));
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param map 映射表
+     */
     public void setMap(Map<Integer, Object> map) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param list 列表
+     */
     public void setListMap(List<Map<Integer, Object>> list) {}
 
+    /**
+     * 核对 {@code "dubbo exception"} 的结果，预期为 {@code ((Throwable) o).getMessage()}。
+     */
     @Test
     void testException() throws Exception {
         Map map = new HashMap();
@@ -336,6 +404,9 @@ class PojoUtilsTest {
         assertEquals(((Throwable) o).getMessage(), "dubbo exception");
     }
 
+    /**
+     * 验证 {@code PojoUtils.isPojo(Person.class)} 为真。
+     */
     @Test
     void testIsPojo() throws Exception {
         assertFalse(PojoUtils.isPojo(boolean.class));
@@ -344,14 +415,26 @@ class PojoUtilsTest {
         assertTrue(PojoUtils.isPojo(Person.class));
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     public List<Person> returnListPersonMethod() {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     public BigPerson returnBigPersonMethod() {
         return null;
     }
 
+    /**
+     * 读取类型。相关处理委托给 {@code method.getGenericReturnType}。
+     *
+     * @param methodName 方法名
+     * @return 类型
+     */
     public Type getType(String methodName) {
         Method method;
         try {
@@ -363,6 +446,9 @@ class PojoUtilsTest {
         return gtype;
     }
 
+    /**
+     * 本用例执行 {@code person.setName}。同时涉及 {@code list.add}。
+     */
     @Test
     void test_simpleCollection() throws Exception {
         Type gtype = getType("returnListPersonMethod");
@@ -376,6 +462,9 @@ class PojoUtilsTest {
         assertObject(list, gtype);
     }
 
+    /**
+     * 核对 {@code realize} 的结果，预期为 {@code bigPerson}。
+     */
     @Test
     void test_total() throws Exception {
         Object generalize = PojoUtils.generalize(bigPerson);
@@ -384,6 +473,9 @@ class PojoUtilsTest {
         assertEquals(bigPerson, realize);
     }
 
+    /**
+     * 核对 {@code realize} 的结果，预期为 {@code persons}。
+     */
     @Test
     void test_total_Array() throws Exception {
         Object[] persons = new Object[] {bigPerson, bigPerson, bigPerson};
@@ -393,6 +485,9 @@ class PojoUtilsTest {
         assertArrayEquals(persons, realize);
     }
 
+    /**
+     * 验证{@code parent.getChild().getParent()} 与 {@code parent} 引用同一对象。
+     */
     @Test
     void test_Loop_pojo() throws Exception {
         Parent p = new Parent();
@@ -415,6 +510,9 @@ class PojoUtilsTest {
         assertSame(parent, parent.getChild().getParent());
     }
 
+    /**
+     * 验证{@code ret.get("m")} 与 {@code ret} 引用同一对象。
+     */
     @Test
     void test_Loop_Map() throws Exception {
         Map<String, Object> map = new HashMap<String, Object>();
@@ -430,6 +528,9 @@ class PojoUtilsTest {
         assertSame(ret, ret.get("m"));
     }
 
+    /**
+     * 验证{@code parent.getChild().getParent()} 与 {@code parent} 引用同一对象。
+     */
     @Test
     void test_LoopPojoInMap() throws Exception {
         Parent p = new Parent();
@@ -459,6 +560,9 @@ class PojoUtilsTest {
         assertSame(parent, parent.getChild().getParent());
     }
 
+    /**
+     * 验证 {@code ((List) objects[0]).get(0) instanceof Parent} 为真。
+     */
     @Test
     void test_LoopPojoInList() throws Exception {
         Parent p = new Parent();
@@ -491,6 +595,9 @@ class PojoUtilsTest {
         assertTrue(((List) objects[0]).get(0) instanceof Parent);
     }
 
+    /**
+     * 核对 {@code parent.getName()} 的结果，预期为 {@code "jerry"}。
+     */
     @Test
     void test_PojoInList() throws Exception {
         Parent p = new Parent();
@@ -510,19 +617,38 @@ class PojoUtilsTest {
         assertEquals("jerry", parent.getName());
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void setLong(long l) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void setInt(int l) {}
 
+    /**
+     * 读取列表泛化调用标记类型。该实现固定返回 {@code null}。
+     *
+     * @return 列表泛化调用标记类型
+     */
     public List<Parent> getListGenericType() {
         return null;
     }
 
+    /**
+     * 读取映射表泛化调用标记类型。该实现固定返回 {@code null}。
+     *
+     * @return 映射表泛化调用标记类型
+     */
     public Map<String, Parent> getMapGenericType() {
         return null;
     }
 
     // java.lang.IllegalArgumentException: argument type mismatch
+    /**
+     * 验证 {@code method} 有值。
+     */
     @Test
     void test_realize_LongPararmter_IllegalArgumentException() throws Exception {
         Method method = PojoUtilsTest.class.getMethod("setLong", long.class);
@@ -535,6 +661,9 @@ class PojoUtilsTest {
     }
 
     // java.lang.IllegalArgumentException: argument type mismatch
+    /**
+     * 验证 {@code method} 有值。
+     */
     @Test
     void test_realize_IntPararmter_IllegalArgumentException() throws Exception {
         Method method = PojoUtilsTest.class.getMethod("setInt", int.class);
@@ -545,6 +674,9 @@ class PojoUtilsTest {
         method.invoke(new PojoUtilsTest(), value);
     }
 
+    /**
+     * 核对 {@code realize.getName()} 的结果，预期为 {@code name}。
+     */
     @Test
     void testStackOverflow() throws Exception {
         Parent parent = Parent.getNewParent();
@@ -562,6 +694,9 @@ class PojoUtilsTest {
         assertEquals(name, realize.getName());
     }
 
+    /**
+     * 核对 {@code real} 的结果，预期为 {@code int[].class}。
+     */
     @Test
     void testGenerializeAndRealizeClass() throws Exception {
         Object generalize = PojoUtils.generalize(Integer.class);
@@ -575,6 +710,9 @@ class PojoUtilsTest {
         assertEquals(int[].class, real);
     }
 
+    /**
+     * 验证 {@code realizedParent.email} 为空。
+     */
     @Test
     void testPublicField() throws Exception {
         Parent parent = new Parent();
@@ -595,6 +733,9 @@ class PojoUtilsTest {
         Assertions.assertNull(realizedParent.email);
     }
 
+    /**
+     * 核对 {@code realizadData.getList().get(0).getAge()} 的结果，预期为 {@code data.getList().get(0).getAge()}。
+     */
     @Test
     void testMapField() throws Exception {
         TestData data = new TestData();
@@ -632,6 +773,9 @@ class PojoUtilsTest {
                 data.getList().get(0).getAge(), realizadData.getList().get(0).getAge());
     }
 
+    /**
+     * 核对 {@code outputObject} 的结果，预期为 {@code objects[0]}。
+     */
     @Test
     void testRealize() throws Exception {
         Map<String, String> map = new LinkedHashMap<String, String>();
@@ -645,6 +789,9 @@ class PojoUtilsTest {
         assertEquals(objects[0], outputObject);
     }
 
+    /**
+     * 验证 {@code output instanceof LinkedList} 为真。
+     */
     @Test
     void testRealizeLinkedList() throws Exception {
         LinkedList<Person> input = new LinkedList<Person>();
@@ -658,6 +805,9 @@ class PojoUtilsTest {
         assertTrue(output instanceof LinkedList);
     }
 
+    /**
+     * 核对 {@code realizeParent.getAge()} 的结果，预期为 {@code parent.getAge()}。
+     */
     @Test
     void testPojoList() throws Exception {
         ListResult<Parent> result = new ListResult<Parent>();
@@ -680,6 +830,9 @@ class PojoUtilsTest {
         Assertions.assertEquals(parent.getAge(), realizeParent.getAge());
     }
 
+    /**
+     * 核对 {@code realizeParent.getAge()} 的结果，预期为 {@code parent.getAge()}。
+     */
     @Test
     void testListPojoListPojo() throws Exception {
         InnerPojo<Parent> parentList = new InnerPojo<Parent>();
@@ -707,6 +860,9 @@ class PojoUtilsTest {
         Assertions.assertEquals(parent.getAge(), realizeParent.getAge());
     }
 
+    /**
+     * 核对 {@code new SimpleDateFormat(dateFormat[0]).format(timestamp)} 的结果，预期为 {@code dateTimeStr}。
+     */
     @Test
     void testDateTimeTimestamp() throws Exception {
         String dateStr = "2018-09-12";
@@ -735,6 +891,9 @@ class PojoUtilsTest {
         assertEquals(dateTimeStr, new SimpleDateFormat(dateFormat[0]).format(timestamp));
     }
 
+    /**
+     * 验证 {@code personInfo.isFemale()} 为假。
+     */
     @Test
     void testIntToBoolean() throws Exception {
         Map<String, Object> map = new HashMap<>();
@@ -749,6 +908,9 @@ class PojoUtilsTest {
         assertFalse(personInfo.isFemale());
     }
 
+    /**
+     * 核对 {@code setStr} 的结果，预期为 {@code setResult}。
+     */
     @Test
     void testRealizeCollectionWithNullElement() {
         LinkedList<String> listStr = new LinkedList<>();
@@ -767,6 +929,9 @@ class PojoUtilsTest {
         assertEquals(setResult, setStr);
     }
 
+    /**
+     * 核对 {@code localTime.toString()} 的结果，预期为 {@code localTimeGen}。
+     */
     @Test
     void testJava8Time() {
 
@@ -783,6 +948,9 @@ class PojoUtilsTest {
         assertEquals(localTimeGen, localTime.toString());
     }
 
+    /**
+     * 核对 {@code result.getClass()} 的结果，预期为 {@code PersonMap.class}。
+     */
     @Test
     public void testJSONObjectToPersonMapPojo() {
         JSONObject jsonObject = new JSONObject();
@@ -792,24 +960,43 @@ class PojoUtilsTest {
         assertEquals(PersonMap.class, result.getClass());
     }
 
+    /**
+     * 相关处理委托给 {@code dataPerson.setName}。
+     *
+     * @param name 名称
+     */
     protected PersonInfo createPersonInfoByName(String name) {
         PersonInfo dataPerson = new PersonInfo();
         dataPerson.setName(name);
         return dataPerson;
     }
 
+    /**
+     * 内部调用 {@link #createPersonInfoByName}。
+     *
+     * @param name 名称
+     */
     protected Ageneric<PersonInfo> createAGenericPersonInfo(String name) {
         Ageneric<PersonInfo> ret = new Ageneric();
         ret.setData(createPersonInfoByName(name));
         return ret;
     }
 
+    /**
+     * 内部调用 {@link #createPersonInfoByName}。
+     *
+     * @param name 名称
+     */
     protected Bgeneric<PersonInfo> createBGenericPersonInfo(String name) {
         Bgeneric<PersonInfo> ret = new Bgeneric();
         ret.setData(createPersonInfoByName(name));
         return ret;
     }
 
+    /**
+     * 本用例执行 {@code PojoUtilsTest.class.getDeclaredMethod}。
+     * 同时涉及 {@code JSON.toJSON}。
+     */
     @Test
     public void testPojoGeneric1() throws NoSuchMethodException {
         String personName = "testName";
@@ -858,18 +1045,32 @@ class PojoUtilsTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #createAGenericPersonInfo}。
+     *
+     * @param name 名称
+     */
     protected Ageneric<Ageneric<PersonInfo>> createAGenericLoop(String name) {
         Ageneric<Ageneric<PersonInfo>> ret = new Ageneric();
         ret.setData(createAGenericPersonInfo(name));
         return ret;
     }
 
+    /**
+     * 内部调用 {@link #createAGenericPersonInfo}。
+     *
+     * @param name 名称
+     */
     protected Bgeneric<Ageneric<PersonInfo>> createBGenericWithAgeneric(String name) {
         Bgeneric<Ageneric<PersonInfo>> ret = new Bgeneric();
         ret.setData(createAGenericPersonInfo(name));
         return ret;
     }
 
+    /**
+     * 本用例执行 {@code PojoUtilsTest.class.getDeclaredMethod}。
+     * 同时涉及 {@code JSON.toJSON}。
+     */
     @Test
     public void testPojoGeneric2() throws NoSuchMethodException {
         String personName = "testName";
@@ -920,6 +1121,11 @@ class PojoUtilsTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #createPersonInfoByName}。
+     *
+     * @param name 名称
+     */
     protected Cgeneric<PersonInfo> createCGenericPersonInfo(String name) {
         Cgeneric<PersonInfo> ret = new Cgeneric();
         ret.setData(createPersonInfoByName(name));
@@ -928,6 +1134,10 @@ class PojoUtilsTest {
         return ret;
     }
 
+    /**
+     * 本用例执行 {@code PojoUtilsTest.class.getDeclaredMethod}。
+     * 同时涉及 {@code JSON.toJSON}。
+     */
     @Test
     public void testPojoGeneric3() throws NoSuchMethodException {
         String personName = "testName";
@@ -959,6 +1169,11 @@ class PojoUtilsTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #createAGenericPersonInfo}。
+     *
+     * @param name 名称
+     */
     protected Dgeneric<Ageneric<PersonInfo>, Bgeneric<PersonInfo>, Cgeneric<PersonInfo>> createDGenericPersonInfo(
             String name) {
         Dgeneric<Ageneric<PersonInfo>, Bgeneric<PersonInfo>, Cgeneric<PersonInfo>> ret = new Dgeneric();
@@ -968,6 +1183,10 @@ class PojoUtilsTest {
         return ret;
     }
 
+    /**
+     * 本用例执行 {@code PojoUtilsTest.class.getDeclaredMethod}。
+     * 同时涉及 {@code JSON.toJSON}。
+     */
     @Test
     public void testPojoGeneric4() throws NoSuchMethodException {
         String personName = "testName";
@@ -1005,6 +1224,9 @@ class PojoUtilsTest {
         }
     }
 
+    /**
+     * 核对 {@code target2} 的结果，预期为 {@code origin}。
+     */
     @Test
     void testNameNotMatch() {
         NameNotMatch origin = new NameNotMatch();
@@ -1029,26 +1251,49 @@ class PojoUtilsTest {
         Assertions.assertEquals(origin, target2);
     }
 
+    /**
+     * 测试使用的 {@code NameNotMatch}，以 {@code Serializable} 作为协作契约。
+     */
     class NameNotMatch implements Serializable {
+        /** 由 {@link #setNameA} 更新，{@link #getNameA} 读取。 */
         private String NameA;
+
+        /** 由 {@link #setNameB} 更新，{@link #getNameB} 读取。 */
         private String NameAbsent;
 
+        /**
+         * 将 {@code nameA} 保存到字段 {@code NameA}。
+         */
         public void setNameA(String nameA) {
             this.NameA = nameA;
         }
 
+        /**
+         * 返回字段 {@code NameA}。
+         */
         public String getNameA() {
             return NameA;
         }
 
+        /**
+         * 将 {@code nameB} 保存到字段 {@code NameAbsent}。
+         */
         public void setNameB(String nameB) {
             this.NameAbsent = nameB;
         }
 
+        /**
+         * 返回字段 {@code NameAbsent}。
+         */
         public String getNameB() {
             return NameAbsent;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -1057,6 +1302,9 @@ class PojoUtilsTest {
             return Objects.equals(NameA, that.NameA) && Objects.equals(NameAbsent, that.NameAbsent);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code Objects.hash(NameA, NameAbsent)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(NameA, NameAbsent);
@@ -1073,6 +1321,9 @@ class PojoUtilsTest {
         SATURDAY
     }
 
+    /**
+     * 测试使用的 {@code BasicTestData}，以 {@code Serializable} 作为协作契约。
+     */
     public static class BasicTestData implements Serializable {
 
         public boolean a;
@@ -1084,6 +1335,9 @@ class PojoUtilsTest {
         public float g;
         public double h;
 
+        /**
+         * 构造时保存{@code a}、{@code b}、{@code c}。
+         */
         public BasicTestData(boolean a, char b, byte c, short d, int e, long f, float g, double h) {
             this.a = a;
             this.b = b;
@@ -1095,6 +1349,9 @@ class PojoUtilsTest {
             this.h = h;
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         */
         @Override
         public int hashCode() {
             final int prime = 31;
@@ -1110,6 +1367,12 @@ class PojoUtilsTest {
             return result;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
@@ -1141,149 +1404,310 @@ class PojoUtilsTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code Parent}，以 {@code Serializable} 作为协作契约。
+     */
     public static class Parent implements Serializable {
         public String gender;
         public String email;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         String name;
+
+        /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
         int age;
+
+        /** 由 {@link #setChild} 更新，{@link #getChild} 读取。 */
         Child child;
+
+        /** 由 {@link #setEmail} 更新，{@link #getEmail} 读取。 */
         private String securityEmail;
 
+        /**
+         * 新建并返回 {@code Parent}。
+         */
         public static Parent getNewParent() {
             return new Parent();
         }
 
+        /**
+         * 返回字段 {@code securityEmail}。
+         */
         public String getEmail() {
             return this.securityEmail;
         }
 
+        /**
+         * 将 {@code email} 保存到字段 {@code securityEmail}。
+         */
         public void setEmail(String email) {
             this.securityEmail = email;
         }
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 返回字段 {@code age}。
+         */
         public int getAge() {
             return age;
         }
 
+        /**
+         * 将 {@code age} 保存到字段 {@code age}。
+         */
         public void setAge(int age) {
             this.age = age;
         }
 
+        /**
+         * 读取子级。
+         *
+         * @return 子级
+         */
         public Child getChild() {
             return child;
         }
 
+        /**
+         * 设置子级。
+         *
+         * @param child 子级
+         */
         public void setChild(Child child) {
             this.child = child;
         }
     }
 
+    /**
+     * 测试使用的 {@code Child}，以 {@code Serializable} 作为协作契约。
+     */
     public static class Child implements Serializable {
         public String gender;
+
+        /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
         public int age;
+
+        /** 由 {@link #setToy} 更新，{@link #getToy} 读取。 */
         String toy;
+
+        /** 由 {@link #setParent} 更新，{@link #getParent} 读取。 */
         Parent parent;
+
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         private String name;
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 返回字段 {@code age}。
+         */
         public int getAge() {
             return age;
         }
 
+        /**
+         * 将 {@code age} 保存到字段 {@code age}。
+         */
         public void setAge(int age) {
             this.age = age;
         }
 
+        /**
+         * 返回字段 {@code toy}。
+         */
         public String getToy() {
             return toy;
         }
 
+        /**
+         * 将 {@code toy} 保存到字段 {@code toy}。
+         */
         public void setToy(String toy) {
             this.toy = toy;
         }
 
+        /**
+         * 读取父级。
+         *
+         * @return 父级
+         */
         public Parent getParent() {
             return parent;
         }
 
+        /**
+         * 设置父级。
+         *
+         * @param parent 父级
+         */
         public void setParent(Parent parent) {
             this.parent = parent;
         }
     }
 
+    /**
+     * 测试使用的 {@code TestData}，以 {@code Serializable} 作为协作契约。
+     */
     public static class TestData implements Serializable {
+        /** 保存 {@link #getChildren} 返回的值。 */
         private Map<String, Child> children = new HashMap<String, Child>();
+
+        /** 保存 {@link #getList} 返回的值。 */
         private List<Child> list = new ArrayList<Child>();
 
+        /**
+         * 读取列表。
+         *
+         * @return 列表
+         */
         public List<Child> getList() {
             return list;
         }
 
+        /**
+         * 设置列表。相关处理委托给 {@code this.list.addAll}。
+         *
+         * @param list 列表
+         */
         public void setList(List<Child> list) {
             if (CollectionUtils.isNotEmpty(list)) {
                 this.list.addAll(list);
             }
         }
 
+        /**
+         * 读取子节点。
+         *
+         * @return 子节点
+         */
         public Map<String, Child> getChildren() {
             return children;
         }
 
+        /**
+         * 设置子节点。相关处理委托给 {@code this.children.putAll}。
+         *
+         * @param children 子节点
+         */
         public void setChildren(Map<String, Child> children) {
             if (CollectionUtils.isNotEmptyMap(children)) {
                 this.children.putAll(children);
             }
         }
 
+        /**
+         * 添加子级。具体调用 {@code this.children.put(child.getName(), child)}。
+         *
+         * @param child 子级
+         */
         public void addChild(Child child) {
             this.children.put(child.getName(), child);
         }
     }
 
+    /**
+     * 测试使用的 {@code InnerPojo}，以 {@code Serializable} 作为协作契约。
+     */
     public static class InnerPojo<T> implements Serializable {
+        /** 由 {@link #setList} 更新，{@link #getList} 读取。 */
         private List<T> list;
 
+        /**
+         * 读取列表。
+         *
+         * @return 列表
+         */
         public List<T> getList() {
             return list;
         }
 
+        /**
+         * 设置列表。
+         *
+         * @param list 列表
+         */
         public void setList(List<T> list) {
             this.list = list;
         }
     }
 
+    /**
+     * 测试使用的 {@code ListResult}，以 {@code Serializable} 作为协作契约。
+     */
     public static class ListResult<T> implements Serializable {
+        /** 由 {@link #setResult} 更新，{@link #getResult} 读取。 */
         List<T> result;
 
+        /**
+         * 读取结果。
+         *
+         * @return 结果
+         */
         public List<T> getResult() {
             return result;
         }
 
+        /**
+         * 设置结果。
+         *
+         * @param result 结果
+         */
         public void setResult(List<T> result) {
             this.result = result;
         }
     }
 
     interface Message {
+        /**
+         * 测试服务的 {@code getContent} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @return 内容
+         */
         String getContent();
 
+        /**
+         * 测试服务的 {@code getFrom} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String getFrom();
 
+        /**
+         * 测试服务的 {@code isUrgent} 契约。调用方接收 {@code boolean} 类型的结果。
+         *
+         * @return 条件是否成立
+         */
         boolean isUrgent();
     }
 }

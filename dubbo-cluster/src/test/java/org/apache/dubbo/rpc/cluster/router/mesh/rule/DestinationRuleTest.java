@@ -31,8 +31,15 @@ import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.V
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.destination.DestinationRule} 的测试。
+ * 可从 {@code parserTest} 查看测试输入和断言。
+ */
 class DestinationRuleTest {
 
+    /**
+     * 核对 {@code destinationRule.getSpec().getTrafficPolicy().getLoadBalancer().getConsistentHash()} 的结果，预期为 {@code null}。
+     */
     @Test
     void parserTest() {
         Yaml yaml = new Yaml();
@@ -89,6 +96,9 @@ class DestinationRuleTest {
                 destinationRule.getSpec().getTrafficPolicy().getLoadBalancer().getConsistentHash());
     }
 
+    /**
+     * 本用例执行 {@code yaml2.dump}。同时涉及 {@code yaml.loadAll}。
+     */
     @Test
     void parserMultiRuleTest() {
         Yaml yaml = new Yaml();

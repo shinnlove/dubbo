@@ -18,8 +18,17 @@ package org.apache.dubbo.metadata;
 
 import org.apache.dubbo.rpc.model.BuiltinServiceDetector;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metadata} 登记到 {@link org.apache.dubbo.rpc.model.BuiltinServiceDetector}。
+ * 所在模块负责服务元数据。
+ */
 public class MetadataServiceDetector implements BuiltinServiceDetector {
 
+    /**
+     * 读取服务。
+     *
+     * @see org.apache.dubbo.rpc.model.BuiltinServiceDetector#getService
+     */
     @Override
     public Class<?> getService() {
         return MetadataService.class;

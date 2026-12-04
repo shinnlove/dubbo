@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * Dubbo 配置使用的注解。作为标记附着在声明上。
+ *
  * Nested Class Parameter
  */
 @Documented

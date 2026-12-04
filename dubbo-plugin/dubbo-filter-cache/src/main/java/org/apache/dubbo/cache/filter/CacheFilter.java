@@ -35,6 +35,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.PROVIDER;
 import static org.apache.dubbo.common.constants.FilterConstants.CACHE_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code cache} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责调用结果缓存。
+ *
  * CacheFilter is a core component of dubbo.Enabling <b>cache</b> key of service,method,consumer or provider dubbo will cache method return value.
  * Along with cache key we need to configure cache type. Dubbo default implemented cache types are
  * <li>lru</li>
@@ -69,9 +72,12 @@ import static org.apache.dubbo.common.constants.FilterConstants.CACHE_KEY;
         value = CACHE_KEY)
 public class CacheFilter implements Filter {
 
+    /** 缓存工厂。由 {@link #setCacheFactory} 更新的状态。 */
     private CacheFactory cacheFactory;
 
     /**
+     * 设置缓存工厂。
+     *
      * Dubbo will populate and set the cache factory instance based on service/method/consumer/provider configured
      * cache attribute value. Dubbo will search for the class name implementing configured <b>cache</b> in file org.apache.dubbo.cache.CacheFactory
      * under META-INF sub folders.
@@ -83,6 +89,9 @@ public class CacheFilter implements Filter {
     }
 
     /**
+     * 缓存为空时返回 {@code invoker.invoke(invocation)}。
+     * 其中处理缓存值存在标志的步骤交给 {@link #onCacheValuePresent}。
+     *
      * If cache is configured, dubbo will invoke method on each method call. If cache value is returned by cache store
      * then it will return otherwise call the remote method and return value. If remote method's return value has error
      * then it will not cache the value.
@@ -90,6 +99,7 @@ public class CacheFilter implements Filter {
      * @param invocation invocation.
      * @return Cache returned value if found by the underlying cache store. If cache miss it will call target method.
      * @throws RpcException
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
      */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
@@ -108,6 +118,13 @@ public class CacheFilter implements Filter {
                 : onCacheValueNotPresent(invoker, invocation, cache, key);
     }
 
+    /**
+     * 处理缓存值存在标志。相关处理委托给 {@code AsyncRpcResult.newDefaultAsyncResult}。
+     *
+     * @param invocation 本次调用描述
+     * @param value 值
+     * @return 此次调用的 Dubbo 结果
+     */
     private Result onCacheValuePresent(Invocation invocation, Object value) {
         if (value instanceof ValueWrapper) {
             return AsyncRpcResult.newDefaultAsyncResult(((ValueWrapper) value).get(), invocation);
@@ -115,6 +132,15 @@ public class CacheFilter implements Filter {
         return AsyncRpcResult.newDefaultAsyncResult(value, invocation);
     }
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param cache 缓存
+     * @param key 键
+     * @return 此次调用的 Dubbo 结果
+     */
     private Result onCacheValueNotPresent(Invoker<?> invoker, Invocation invocation, Cache cache, String key) {
         Result result = invoker.invoke(invocation);
         if (!result.hasException()) {
@@ -124,18 +150,30 @@ public class CacheFilter implements Filter {
     }
 
     /**
+     * 调用结果缓存中的包装器。承接 {@code Serializable} 的约定。
+     *
      * Cache value wrapper.
      */
     static class ValueWrapper implements Serializable {
 
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = -1777337318019193256L;
 
+        /** 值。保存 {@link #get} 返回的值。 */
         private final Object value;
 
+        /**
+         * 构造时保存值。
+         *
+         * @param value 值
+         */
         public ValueWrapper(Object value) {
             this.value = value;
         }
 
+        /**
+         * 读取值。
+         */
         public Object get() {
             return this.value;
         }

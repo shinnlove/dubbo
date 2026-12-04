@@ -17,9 +17,17 @@
 package org.apache.dubbo.qos.server;
 
 /**
+ * QoS 管理命令中传递的异常类型。
+ *
  * Indicate that if Qos Start failed
  */
 public class QosBindException extends RuntimeException {
+    /**
+     * 将 {@code message, cause} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public QosBindException(String message, Throwable cause) {
         super(message, cause);
     }

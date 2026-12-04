@@ -16,9 +16,15 @@
  */
 package org.apache.dubbo.rpc.cluster.support;
 
+/**
+ * 测试使用的 {@code GreetingMock2}，以 {@link org.apache.dubbo.rpc.cluster.support.Greeting} 作为协作契约。
+ */
 public class GreetingMock2 implements Greeting {
     private GreetingMock2() {}
 
+    /**
+     * 该实现固定返回 {@code "mock"}。
+     */
     @Override
     public String hello() {
         return "mock";

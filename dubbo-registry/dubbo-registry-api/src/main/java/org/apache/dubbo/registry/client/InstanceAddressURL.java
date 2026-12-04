@@ -45,59 +45,120 @@ import static org.apache.dubbo.common.constants.CommonConstants.VERSION_KEY;
 import static org.apache.dubbo.common.utils.StringUtils.isEmpty;
 import static org.apache.dubbo.common.utils.StringUtils.isEquals;
 
+/**
+ * 应用级服务发现中的 {@code InstanceAddressURL}。
+ * 承接 {@link org.apache.dubbo.common.URL} 的约定。
+ */
 public class InstanceAddressURL extends URL {
+    /** 实例。保存 {@link #getInstance} 返回的值。 */
     private final ServiceInstance instance;
+
+    /** 服务元数据。保存 {@link #getMetadataInfo} 返回的值。 */
     private final MetadataInfo metadataInfo;
 
     // cached numbers
+    /** 提供者首项参数集合。由 {@link #setProviderFirstParams} 更新，{@link #getProviderFirstParams} 读取。 */
     private transient volatile Set<String> providerFirstParams;
     // one instance address url serves only one protocol.
+    /** 协议。保存 {@link #getProtocol} 返回的值。 */
     private final transient String protocol;
 
+    /**
+     * 沿用本类的构造流程，以 {@code null, null, null} 作为委托参数。
+     */
     protected InstanceAddressURL() {
         this(null, null, null);
     }
 
+    /**
+     * 构造时保存实例、服务元数据。
+     *
+     * @param instance 实例
+     * @param metadataInfo 服务元数据
+     */
     public InstanceAddressURL(ServiceInstance instance, MetadataInfo metadataInfo) {
         this.instance = instance;
         this.metadataInfo = metadataInfo;
         this.protocol = DUBBO;
     }
 
+    /**
+     * 构造时保存实例、服务元数据、协议。
+     *
+     * @param instance 实例
+     * @param metadataInfo 服务元数据
+     * @param protocol 协议
+     */
     public InstanceAddressURL(ServiceInstance instance, MetadataInfo metadataInfo, String protocol) {
         this.instance = instance;
         this.metadataInfo = metadataInfo;
         this.protocol = protocol;
     }
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public ServiceInstance getInstance() {
         return instance;
     }
 
+    /**
+     * 读取服务元数据。
+     *
+     * @return 服务元数据
+     */
     public MetadataInfo getMetadataInfo() {
         return metadataInfo;
     }
 
+    /**
+     * 读取服务接口。结果取自 {@code RpcContext.getServiceContext().getInterfaceName()}。
+     *
+     * @see org.apache.dubbo.common.URL#getServiceInterface
+     */
     @Override
     public String getServiceInterface() {
         return RpcContext.getServiceContext().getInterfaceName();
     }
 
+    /**
+     * 读取分组。结果取自 {@code RpcContext.getServiceContext().getGroup()}。
+     *
+     * @see org.apache.dubbo.common.URL#getGroup()
+     */
     @Override
     public String getGroup() {
         return RpcContext.getServiceContext().getGroup();
     }
 
+    /**
+     * 读取版本。结果取自 {@code RpcContext.getServiceContext().getVersion()}。
+     *
+     * @see org.apache.dubbo.common.URL#getVersion()
+     */
     @Override
     public String getVersion() {
         return RpcContext.getServiceContext().getVersion();
     }
 
+    /**
+     * 读取协议。
+     *
+     * @see org.apache.dubbo.common.URL#getProtocol
+     */
     @Override
     public String getProtocol() {
         return protocol;
     }
 
+    /**
+     * 读取带协议的服务键。
+     * {@code isEquals(consumerProtocol, CONSUMER)} 成立时返回 {@code RpcContext.getServiceContext().getServiceKey()}。
+     *
+     * @see org.apache.dubbo.common.URL#getProtocolServiceKey
+     */
     @Override
     public String getProtocolServiceKey() {
         // if protocol is not specified on consumer side, return serviceKey.
@@ -112,65 +173,129 @@ public class InstanceAddressURL extends URL {
         }
     }
 
+    /**
+     * 读取服务键。结果取自 {@code RpcContext.getServiceContext().getServiceKey()}。
+     *
+     * @see org.apache.dubbo.common.URL#getServiceKey
+     */
     @Override
     public String getServiceKey() {
         return RpcContext.getServiceContext().getServiceKey();
     }
 
+    /**
+     * 新建并返回 {@code ServiceConfigURL}。设置协议。
+     *
+     * @param protocol 协议
+     * @see org.apache.dubbo.common.URL#setProtocol
+     */
     @Override
     public URL setProtocol(String protocol) {
         return new ServiceConfigURL(
                 protocol, getUsername(), getPassword(), getHost(), getPort(), getPath(), getParameters(), attributes);
     }
 
+    /**
+     * 新建并返回 {@code ServiceConfigURL}。设置主机名。
+     *
+     * @param host 主机名
+     * @see org.apache.dubbo.common.URL#setHost
+     */
     @Override
     public URL setHost(String host) {
         return new ServiceConfigURL(
                 getProtocol(), getUsername(), getPassword(), host, getPort(), getPath(), getParameters(), attributes);
     }
 
+    /**
+     * 新建并返回 {@code ServiceConfigURL}。设置端口。
+     *
+     * @param port 端口
+     * @see org.apache.dubbo.common.URL#setPort
+     */
     @Override
     public URL setPort(int port) {
         return new ServiceConfigURL(
                 getProtocol(), getUsername(), getPassword(), getHost(), port, getPath(), getParameters(), attributes);
     }
 
+    /**
+     * 新建并返回 {@code ServiceConfigURL}。设置路径。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.common.URL#setPath
+     */
     @Override
     public URL setPath(String path) {
         return new ServiceConfigURL(
                 getProtocol(), getUsername(), getPassword(), getHost(), getPort(), path, getParameters(), attributes);
     }
 
+    /**
+     * 读取地址。结果取自 {@code instance.getAddress()}。
+     *
+     * @see org.apache.dubbo.common.URL#getAddress
+     */
     @Override
     public String getAddress() {
         return instance.getAddress();
     }
 
+    /**
+     * 读取主机名。结果取自 {@code instance.getHost()}。
+     *
+     * @see org.apache.dubbo.common.URL#getHost
+     */
     @Override
     public String getHost() {
         return instance.getHost();
     }
 
+    /**
+     * 读取端口。结果取自 {@code instance.getPort()}。
+     *
+     * @see org.apache.dubbo.common.URL#getPort()
+     */
     @Override
     public int getPort() {
         return instance.getPort();
     }
 
+    /**
+     * 结果取自 {@code instance.getHost()}。
+     *
+     * @see org.apache.dubbo.common.URL#getIp
+     */
     @Override
     public String getIp() {
         return instance.getHost();
     }
 
+    /**
+     * 读取远端应用。结果取自 {@code instance.getServiceName()}。
+     *
+     * @see org.apache.dubbo.common.URL#getRemoteApplication
+     */
     @Override
     public String getRemoteApplication() {
         return instance.getServiceName();
     }
 
+    /**
+     * 返回路径中使用 {@code CONSUMER_SIDE} 作为结果。
+     *
+     * @see org.apache.dubbo.common.URL#getSide()
+     */
     @Override
     public String getSide() {
         return CONSUMER_SIDE;
     }
 
+    /**
+     * 读取路径。服务信息为空时返回 {@code getServiceInterface()}。
+     *
+     * @see org.apache.dubbo.common.URL#getPath
+     */
     @Override
     public String getPath() {
         MetadataInfo.ServiceInfo serviceInfo = null;
@@ -184,6 +309,12 @@ public class InstanceAddressURL extends URL {
         return serviceInfo.getPath();
     }
 
+    /**
+     * 读取原始参数。{@code VERSION_KEY.equals(key)} 成立时返回 {@code getVersion()}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.URL#getOriginalParameter
+     */
     @Override
     public String getOriginalParameter(String key) {
         if (VERSION_KEY.equals(key)) {
@@ -205,6 +336,12 @@ public class InstanceAddressURL extends URL {
         return getServiceParameter(protocolServiceKey, key);
     }
 
+    /**
+     * 读取参数。{@code VERSION_KEY.equals(key)} 成立时返回 {@code getVersion()}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.URL#getParameter(String)
+     */
     @Override
     public String getParameter(String key) {
         if (VERSION_KEY.equals(key)) {
@@ -236,6 +373,13 @@ public class InstanceAddressURL extends URL {
         return getServiceParameter(protocolServiceKey, key);
     }
 
+    /**
+     * 读取原始服务参数。其中读取实例参数的步骤交给 {@link #getInstanceParameter}。
+     *
+     * @param service 服务
+     * @param key 键
+     * @see org.apache.dubbo.common.URL#getOriginalServiceParameter
+     */
     @Override
     public String getOriginalServiceParameter(String service, String key) {
         if (metadataInfo != null) {
@@ -248,6 +392,13 @@ public class InstanceAddressURL extends URL {
         return getInstanceParameter(key);
     }
 
+    /**
+     * 读取服务参数。内部调用 {@link #consumerParamFirst}。
+     *
+     * @param service 服务
+     * @param key 键
+     * @see org.apache.dubbo.common.URL#getServiceParameter(String,String)
+     */
     @Override
     public String getServiceParameter(String service, String key) {
         if (consumerParamFirst(key)) {
@@ -271,11 +422,15 @@ public class InstanceAddressURL extends URL {
     }
 
     /**
+     * 读取服务方法参数。{@code null == serviceInfo} 成立时返回 {@code getParameter(key)}。
+     *
      * method parameter only exists in ServiceInfo
      *
      * @param method
      * @param key
      * @return
+     * @param protocolServiceKey 带协议的服务键
+     * @see org.apache.dubbo.common.URL#getServiceMethodParameter(String,String,String)
      */
     @Override
     public String getServiceMethodParameter(String protocolServiceKey, String method, String key) {
@@ -301,6 +456,13 @@ public class InstanceAddressURL extends URL {
         return getParameter(key);
     }
 
+    /**
+     * 读取方法参数。{@code isEmpty(protocolServiceKey)} 成立时返回 {@code null}。
+     *
+     * @param method 方法
+     * @param key 键
+     * @see org.apache.dubbo.common.URL#getMethodParameter(String,String)
+     */
     @Override
     public String getMethodParameter(String method, String key) {
         if (consumerParamFirst(key)) {
@@ -321,11 +483,15 @@ public class InstanceAddressURL extends URL {
     }
 
     /**
+     * 检查当前对象是否包含服务方法参数。{@code null == serviceInfo} 成立时返回 {@code false}。
+     *
      * method parameter only exists in ServiceInfo
      *
      * @param method
      * @param key
      * @return
+     * @param protocolServiceKey 带协议的服务键
+     * @see org.apache.dubbo.common.URL#hasServiceMethodParameter(String,String,String)
      */
     @Override
     public boolean hasServiceMethodParameter(String protocolServiceKey, String method, String key) {
@@ -366,6 +532,13 @@ public class InstanceAddressURL extends URL {
         return serviceInfo.hasMethodParameter(method, key);
     }
 
+    /**
+     * 检查当前对象是否包含方法参数。{@code isEmpty(protocolServiceKey)} 成立时返回 {@code false}。
+     *
+     * @param method 方法
+     * @param key 键
+     * @see org.apache.dubbo.common.URL#hasMethodParameter(String,String)
+     */
     @Override
     public boolean hasMethodParameter(String method, String key) {
         if (consumerParamFirst(key)) {
@@ -385,10 +558,14 @@ public class InstanceAddressURL extends URL {
     }
 
     /**
+     * 检查当前对象是否包含服务方法参数。{@code null == serviceInfo} 成立时返回 {@code false}。
+     *
      * method parameter only exists in ServiceInfo
      *
      * @param method
      * @return
+     * @param protocolServiceKey 带协议的服务键
+     * @see org.apache.dubbo.common.URL#hasServiceMethodParameter(String,String)
      */
     @Override
     public boolean hasServiceMethodParameter(String protocolServiceKey, String method) {
@@ -407,6 +584,12 @@ public class InstanceAddressURL extends URL {
         return serviceInfo.hasMethodParameter(method);
     }
 
+    /**
+     * 检查当前对象是否包含方法参数。{@code isEmpty(protocolServiceKey)} 成立时返回 {@code false}。
+     *
+     * @param method 方法
+     * @see org.apache.dubbo.common.URL#hasMethodParameter(String)
+     */
     @Override
     public boolean hasMethodParameter(String method) {
         URL consumerUrl = RpcContext.getServiceContext().getConsumerUrl();
@@ -423,6 +606,12 @@ public class InstanceAddressURL extends URL {
         return hasServiceMethodParameter(protocolServiceKey, method);
     }
 
+    /**
+     * 读取原始服务参数集合。其中读取实例的步骤交给 {@link #getInstance}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @see org.apache.dubbo.common.URL#getOriginalServiceParameters
+     */
     @Override
     public Map<String, String> getOriginalServiceParameters(String protocolServiceKey) {
         Map<String, String> instanceParams = getInstance().getAllParams();
@@ -442,9 +631,13 @@ public class InstanceAddressURL extends URL {
     }
 
     /**
+     * 读取服务参数集合。其中读取实例的步骤交给 {@link #getInstance}。
+     *
      * Avoid calling this method in RPC call.
      *
      * @return
+     * @param protocolServiceKey 带协议的服务键
+     * @see org.apache.dubbo.common.URL#getServiceParameters
      */
     @Override
     public Map<String, String> getServiceParameters(String protocolServiceKey) {
@@ -472,6 +665,12 @@ public class InstanceAddressURL extends URL {
         return params;
     }
 
+    /**
+     * 读取原始参数集合。
+     * {@code isEmpty(protocolServiceKey)} 成立时返回 {@code getInstance().getAllParams()}。
+     *
+     * @see org.apache.dubbo.common.URL#getOriginalParameters
+     */
     @Override
     public Map<String, String> getOriginalParameters() {
         String protocolServiceKey = getProtocolServiceKey();
@@ -481,6 +680,12 @@ public class InstanceAddressURL extends URL {
         return getOriginalServiceParameters(protocolServiceKey);
     }
 
+    /**
+     * 读取参数集合。
+     * {@code isEmpty(protocolServiceKey)} 成立时返回 {@code getInstance().getAllParams()}。
+     *
+     * @see org.apache.dubbo.common.URL#getParameters()
+     */
     @Override
     public Map<String, String> getParameters() {
         String protocolServiceKey = getProtocolServiceKey();
@@ -490,6 +695,13 @@ public class InstanceAddressURL extends URL {
         return getServiceParameters(protocolServiceKey);
     }
 
+    /**
+     * 添加参数。{@code isEmpty(key) || isEmpty(value)} 成立时返回 {@code this}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.common.URL#addParameter(String,String)
+     */
     @Override
     public URL addParameter(String key, String value) {
         if (isEmpty(key) || isEmpty(value)) {
@@ -500,6 +712,14 @@ public class InstanceAddressURL extends URL {
         return this;
     }
 
+    /**
+     * {@code isEmpty(key) || isEmpty(value)} 成立时返回 {@code this}。
+     * 其中读取实例的步骤交给 {@link #getInstance}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.common.URL#addParameterIfAbsent
+     */
     @Override
     public URL addParameterIfAbsent(String key, String value) {
         if (isEmpty(key) || isEmpty(value)) {
@@ -510,6 +730,14 @@ public class InstanceAddressURL extends URL {
         return this;
     }
 
+    /**
+     * 添加服务参数。{@code isEmpty(key) || isEmpty(value)} 成立时返回 {@code this}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @param key 键
+     * @param value 值
+     * @return 本次操作得到的 URL
+     */
     public URL addServiceParameter(String protocolServiceKey, String key, String value) {
         if (isEmpty(key) || isEmpty(value)) {
             return this;
@@ -523,6 +751,15 @@ public class InstanceAddressURL extends URL {
         return this;
     }
 
+    /**
+     * {@code isEmpty(key) || isEmpty(value)} 成立时返回 {@code this}。
+     * 其中读取服务信息的步骤交给 {@link #getServiceInfo}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @param key 键
+     * @param value 值
+     * @return 本次操作得到的 URL
+     */
     public URL addServiceParameterIfAbsent(String protocolServiceKey, String key, String value) {
         if (isEmpty(key) || isEmpty(value)) {
             return this;
@@ -536,6 +773,13 @@ public class InstanceAddressURL extends URL {
         return this;
     }
 
+    /**
+     * 添加消费者参数集合。其中读取服务信息的步骤交给 {@link #getServiceInfo}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @param params 参数集合
+     * @return 本次操作得到的 URL
+     */
     public URL addConsumerParams(String protocolServiceKey, Map<String, String> params) {
         MetadataInfo.ServiceInfo serviceInfo = getServiceInfo(protocolServiceKey);
         if (null != serviceInfo) {
@@ -546,10 +790,13 @@ public class InstanceAddressURL extends URL {
     }
 
     /**
+     * 内部调用 {@link #consumerParamFirst}。
+     *
      * Gets method level value of the specified key.
      *
      * @param key
      * @return
+     * @see org.apache.dubbo.common.URL#getAnyMethodParameter
      */
     @Override
     public String getAnyMethodParameter(String key) {
@@ -580,20 +827,42 @@ public class InstanceAddressURL extends URL {
         return null;
     }
 
+    /**
+     * 读取URL参数。
+     *
+     * @see org.apache.dubbo.common.URL#getUrlParam
+     */
     @Override
     public URLParam getUrlParam() {
         throw new UnsupportedOperationException("URLParam is replaced with MetadataInfo in instance url");
     }
 
+    /**
+     * 读取URL地址。
+     *
+     * @see org.apache.dubbo.common.URL#getUrlAddress
+     */
     @Override
     public URLAddress getUrlAddress() {
         throw new UnsupportedOperationException("URLAddress is replaced with ServiceInstance in instance url");
     }
 
+    /**
+     * 读取服务信息。结果取自 {@code metadataInfo.getValidServiceInfo(protocolServiceKey)}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @return 服务信息
+     */
     private MetadataInfo.ServiceInfo getServiceInfo(String protocolServiceKey) {
         return metadataInfo.getValidServiceInfo(protocolServiceKey);
     }
 
+    /**
+     * 读取实例参数。{@code StringUtils.isNotEmpty(value)} 成立时返回 {@code value}。
+     *
+     * @param key 键
+     * @return 实例参数
+     */
     private String getInstanceParameter(String key) {
         String value = this.instance.getMetadata().get(key);
         if (StringUtils.isNotEmpty(value)) {
@@ -602,25 +871,50 @@ public class InstanceAddressURL extends URL {
         return this.instance.getExtendParam(key);
     }
 
+    /**
+     * 读取实例元数据。结果取自 {@code this.instance.getMetadata()}。
+     *
+     * @return 实例元数据
+     */
     private Map<String, String> getInstanceMetadata() {
         return this.instance.getMetadata();
     }
 
+    /**
+     * 结果取自 {@code instance.getOrDefaultApplicationModel().getFrameworkModel()}。
+     *
+     * @see org.apache.dubbo.common.URL#getOrDefaultFrameworkModel
+     */
     @Override
     public FrameworkModel getOrDefaultFrameworkModel() {
         return instance.getOrDefaultApplicationModel().getFrameworkModel();
     }
 
+    /**
+     * 结果取自 {@code instance.getOrDefaultApplicationModel()}。
+     *
+     * @see org.apache.dubbo.common.URL#getOrDefaultApplicationModel
+     */
     @Override
     public ApplicationModel getOrDefaultApplicationModel() {
         return instance.getOrDefaultApplicationModel();
     }
 
+    /**
+     * 读取应用作用域模型。结果取自 {@code instance.getApplicationModel()}。
+     *
+     * @see org.apache.dubbo.common.URL#getApplicationModel
+     */
     @Override
     public ApplicationModel getApplicationModel() {
         return instance.getApplicationModel();
     }
 
+    /**
+     * 读取当前作用域模型。相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @see org.apache.dubbo.common.URL#getScopeModel
+     */
     @Override
     public ScopeModel getScopeModel() {
         return Optional.ofNullable(RpcContext.getServiceContext().getConsumerUrl())
@@ -628,19 +922,42 @@ public class InstanceAddressURL extends URL {
                 .orElse(super.getScopeModel());
     }
 
+    /**
+     * 读取服务模型。
+     * 结果取自 {@code RpcContext.getServiceContext().getConsumerUrl().getServiceModel()}。
+     *
+     * @see org.apache.dubbo.common.URL#getServiceModel
+     */
     @Override
     public ServiceModel getServiceModel() {
         return RpcContext.getServiceContext().getConsumerUrl().getServiceModel();
     }
 
+    /**
+     * 读取提供者首项参数集合。
+     *
+     * @return 提供者首项参数集合
+     */
     public Set<String> getProviderFirstParams() {
         return providerFirstParams;
     }
 
+    /**
+     * 设置提供者首项参数集合。
+     *
+     * @param providerFirstParams 提供者首项参数集合
+     */
     public void setProviderFirstParams(Set<String> providerFirstParams) {
         this.providerFirstParams = providerFirstParams;
     }
 
+    /**
+     * {@code CollectionUtils.isNotEmpty(providerFirstParams)} 成立时返回 {@code !providerFirstParams.contains(key)}。
+     * 相关处理委托给 {@code providerFirstParams.contains}。
+     *
+     * @param key 键
+     * @return 条件是否成立
+     */
     private boolean consumerParamFirst(String key) {
         if (CollectionUtils.isNotEmpty(providerFirstParams)) {
             return !providerFirstParams.contains(key);
@@ -649,6 +966,12 @@ public class InstanceAddressURL extends URL {
         }
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param obj 对象
+     * @see org.apache.dubbo.common.URL#equals
+     */
     @Override
     public boolean equals(Object obj) {
         // instance metadata equals
@@ -664,11 +987,21 @@ public class InstanceAddressURL extends URL {
         return this.getInstance().equals(that.getInstance());
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。结果取自 {@code getInstance().hashCode()}。
+     *
+     * @see org.apache.dubbo.common.URL#hashCode
+     */
     @Override
     public int hashCode() {
         return getInstance().hashCode();
     }
 
+    /**
+     * 转换为字符串。服务元数据为空时返回 {@code instance.toString()}。
+     *
+     * @see org.apache.dubbo.common.URL#toString()
+     */
     @Override
     public String toString() {
         if (instance == null) {

@@ -21,8 +21,15 @@ import java.net.UnknownHostException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.utils.CIDRUtils} 的测试。
+ * 可从 {@code testIpv4} 查看测试输入和断言。
+ */
 class CIDRUtilsTest {
 
+    /**
+     * 验证 {@code cidrUtils.isInRange("192.168.1.190")} 为假。
+     */
     @Test
     void testIpv4() throws UnknownHostException {
         CIDRUtils cidrUtils = new CIDRUtils("192.168.1.0/26");
@@ -34,6 +41,9 @@ class CIDRUtilsTest {
         Assertions.assertFalse(cidrUtils.isInRange("192.168.1.190"));
     }
 
+    /**
+     * 验证 {@code cidrUtils.isInRange("1FFE:FFFE:0:CC00::dd")} 为假。
+     */
     @Test
     void testIpv6() throws UnknownHostException {
         CIDRUtils cidrUtils = new CIDRUtils("234e:0:4567::3d/64");

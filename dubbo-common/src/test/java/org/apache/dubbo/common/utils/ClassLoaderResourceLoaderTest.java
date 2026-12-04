@@ -29,10 +29,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.common.utils.ClassLoaderResourceLoader} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ClassLoaderResourceLoader}
  */
 class ClassLoaderResourceLoaderTest {
 
+    /**
+     * 验证 {@code ClassLoaderResourceLoader.getClassLoaderResourcesCache()} 为空。
+     */
     @Test
     void test() throws InterruptedException {
         DubboInternalLoadingStrategy dubboInternalLoadingStrategy = new DubboInternalLoadingStrategy();

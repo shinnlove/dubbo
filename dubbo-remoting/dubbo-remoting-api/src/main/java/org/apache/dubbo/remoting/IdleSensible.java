@@ -17,12 +17,16 @@
 package org.apache.dubbo.remoting;
 
 /**
+ * 远程通信的接口。调用方可通过 {@code canHandleIdle} 使用这一契约。
+ *
  * Indicate whether the implementation (for both server and client) has the ability to sense and handle idle connection.
  * If the server has the ability to handle idle connection, it should close the connection when it happens, and if
  * the client has the ability to handle idle connection, it should send the heartbeat to the server.
  */
 public interface IdleSensible {
     /**
+     * 此实现固定返回 {@code false}。
+     *
      * Whether the implementation can sense and handle the idle connection. By default, it's false, the implementation
      * relies on dedicated timer to take care of idle connection.
      *

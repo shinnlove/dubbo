@@ -31,6 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code ServiceDiscoveryDirectoryStatus} 的测试。
+ * 可从 {@code nativeBinaryEmptyAddressesAreUnavailableWithEitherRegistryUrlForm} 查看测试输入和断言。
+ */
 class ServiceDiscoveryDirectoryStatusTest {
     @Test
     void nativeBinaryEmptyAddressesAreUnavailableWithEitherRegistryUrlForm() {
@@ -48,6 +52,13 @@ class ServiceDiscoveryDirectoryStatusTest {
         assertEmptyStatus("xds", "tri", RpcException.FORBIDDEN_EXCEPTION);
     }
 
+    /**
+     * 相关处理委托给 {@code registry.addParameter}。
+     *
+     * @param registryProtocol 注册中心协议
+     * @param protocol 协议
+     * @param expected 期望值
+     */
     private static void assertEmptyStatus(String registryProtocol, String protocol, int expected) {
         FrameworkModel framework = new FrameworkModel();
         ApplicationModel application = framework.newApplication();
@@ -79,7 +90,15 @@ class ServiceDiscoveryDirectoryStatusTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code EmptyDirectory}，以 {@link org.apache.dubbo.registry.client.ServiceDiscoveryRegistryDirectory} 作为协作契约。
+     */
     private static final class EmptyDirectory extends ServiceDiscoveryRegistryDirectory<Runnable> {
+        /**
+         * 使用URL 创建 {@code EmptyDirectory}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         EmptyDirectory(URL url) {
             super(Runnable.class, url);
             forbidden = true;

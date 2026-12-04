@@ -18,8 +18,19 @@ package org.apache.dubbo.common.extension;
 
 import com.alibaba.dubbo.common.extension.ExtensionFactory;
 
+/**
+ * 测试使用的 {@code MyExtensionFactory}，以 {@link com.alibaba.dubbo.common.extension.ExtensionFactory} 作为协作契约。
+ */
 public class MyExtensionFactory implements ExtensionFactory {
 
+    /**
+     * 读取扩展。
+     * {@code type == InjectObject.class} 成立时返回 {@code (T) new InjectObject(name)}。
+     *
+     * @param type 类型
+     * @param name 名称
+     * @return 扩展
+     */
     @Override
     public <T> T getExtension(final Class<T> type, final String name) {
         if (type == InjectObject.class) {
@@ -30,8 +41,14 @@ public class MyExtensionFactory implements ExtensionFactory {
 
     public static class InjectObject {
 
+        /** 测试使用的名称。 */
         private final String name;
 
+        /**
+         * 构造时保存名称。
+         *
+         * @param name 名称
+         */
         public InjectObject(final String name) {
             this.name = name;
         }

@@ -20,6 +20,8 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * QoS 管理命令的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * A probe to indicate whether program is startup
  * </p>
  * If one or more spi return false, 'startup' command in dubbo-qos
@@ -31,6 +33,8 @@ import org.apache.dubbo.common.extension.SPI;
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface StartupProbe {
     /**
+     * 实现 {@code check} 时返回 {@code boolean} 类型的结果。
+     *
      * Check if program has been startup
      *
      * @return {@link boolean} result of probe

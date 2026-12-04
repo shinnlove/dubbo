@@ -42,6 +42,10 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@code LocalCallMultipleReferenceAnnotations} 的测试。
+ * 可从 {@code testLocalCall} 查看测试输入和断言。
+ */
 @EnableDubbo
 @ExtendWith(SpringExtension.class)
 @PropertySource("classpath:/org/apache/dubbo/config/spring/reference/localcallam/local-call-config.properties")
@@ -54,20 +58,29 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @TestPropertySource(properties = {"dubbo.metrics.enabled=false", "dubbo.metrics.protocol=disabled"})
 class LocalCallMultipleReferenceAnnotationsTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService helloService;
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService demoHelloService;
 
+    /** 从测试用 Spring 容器注入的 {@code ApplicationContext}。 */
     @Autowired
     private ApplicationContext applicationContext;
 
+    /**
+     * 验证{@code demoHelloServiceReferenceBean} 与 {@code helloService3ReferenceBean} 引用同一对象。
+     */
     @Test
     void testLocalCall() {
         // see also: org.apache.dubbo.rpc.protocol.injvm.InjvmInvoker.doInvoke
@@ -99,6 +112,9 @@ class LocalCallMultipleReferenceAnnotationsTest {
         Assertions.assertSame(helloService3ReferenceBean, demoHelloServiceReferenceBean);
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code LocalCallConfiguration}。
+     */
     @Configuration
     public static class LocalCallConfiguration {
         @DubboReference
@@ -128,8 +144,16 @@ class LocalCallMultipleReferenceAnnotationsTest {
         private HelloService demoHelloService;
     }
 
+    /**
+     * 测试使用的 {@code AnotherLocalHelloServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+     */
     @DubboService
     public static class AnotherLocalHelloServiceImpl implements HelloService {
+        /**
+         * 相关处理委托给 {@code RpcContext.getContext}。
+         *
+         * @param name 名称
+         */
         @Override
         public String sayHello(String name) {
             return "Hello " + name + ", response from provider: "
@@ -137,8 +161,16 @@ class LocalCallMultipleReferenceAnnotationsTest {
         }
     }
 
+    /**
+     * 测试使用的 {@code DemoHelloServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+     */
     @DubboService(group = "demo", version = "2.0.0")
     public static class DemoHelloServiceImpl implements HelloService {
+        /**
+         * 相关处理委托给 {@code RpcContext.getContext}。
+         *
+         * @param name 名称
+         */
         @Override
         public String sayHello(String name) {
             return "Hello " + name + ", response from provider: "

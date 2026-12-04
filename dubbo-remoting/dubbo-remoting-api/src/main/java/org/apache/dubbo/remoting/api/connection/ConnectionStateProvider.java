@@ -18,12 +18,25 @@ package org.apache.dubbo.remoting.api.connection;
 
 import java.util.function.Consumer;
 
-/** Local transport state. Listeners must return promptly and never block or execute application callbacks. */
+/**
+ * 远程通信的接口。调用方可通过 {@code getConnectivityState} 使用这一契约。
+ *
+ * Local transport state. Listeners must return promptly and never block or execute application callbacks.
+ */
 public interface ConnectionStateProvider {
+    /** 字符串常量，取值为 {@code "connection.state-provider"}。 */
     String ATTRIBUTE = "connection.state-provider";
+
+    /** 字符串常量，取值为 {@code "connection.exponential-backoff"}。 */
     String BACKOFF_ATTRIBUTE = "connection.exponential-backoff";
+
+    /** 字符串常量，取值为 {@code "connection.async-initial-connect"}。 */
     String ASYNC_CONNECT_ATTRIBUTE = "connection.async-initial-connect";
 
+    /**
+     * 远程通信使用的枚举。
+     * 可选值包括 {@code IDLE}、{@code CONNECTING}、{@code READY}、{@code TRANSIENT_FAILURE}。
+     */
     enum State {
         IDLE,
         CONNECTING,
@@ -32,12 +45,20 @@ public interface ConnectionStateProvider {
         SHUTDOWN
     }
 
-    /** Reads the latest state without initiating or waiting for a connection. */
+    /**
+     * 实现 {@code getConnectivityState} 时返回 {@code State} 类型的结果。
+     *
+     * Reads the latest state without initiating or waiting for a connection.
+     */
     State getConnectivityState();
 
     /**
+     * 实现 {@code addConnectivityListener} 时以监听器为输入，返回 {@code AutoCloseable} 类型的结果。
+     *
      * Reports the current state and, for transports supporting notifications, subsequent transitions.
      * Closing a subscription stops that subscription independently of other subscribers.
+     *
+     * @param listener 监听器
      */
     AutoCloseable addConnectivityListener(Consumer<State> listener);
 }

@@ -45,46 +45,102 @@ import static org.apache.dubbo.remoting.Constants.CONNECTIONS_KEY;
 import static org.apache.dubbo.rpc.protocol.dubbo.Constants.LAZY_REQUEST_WITH_WARNING_KEY;
 import static org.apache.dubbo.rpc.protocol.dubbo.Constants.SHARE_CONNECTIONS_KEY;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.ReferenceCountExchangeClient} 的测试。
+ * 可从 {@code test_share_connect} 查看测试输入和断言。
+ */
 class ReferenceCountExchangeClientTest {
 
+    /** 测试使用的代理对象。 */
     public static ProxyFactory proxy =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
+
+    /** 由 {@link #init} 更新的状态。 */
     Exporter<?> demoExporter;
+
+    /** 由 {@link #init} 更新的状态。 */
     Exporter<?> helloExporter;
+
+    /** 由 {@link #init} 更新的状态。 */
     Invoker<IDemoService> demoServiceInvoker;
+
     Invoker<IHelloService> helloServiceInvoker;
+
+    /** 由 {@link #init} 更新的状态。 */
     IDemoService demoService;
+
+    /** 由 {@link #init} 更新的状态。 */
     IHelloService helloService;
+
+    /** 由 {@link #init} 更新的状态。 */
     ExchangeClient demoClient;
+
+    /** 由 {@link #init} 更新的状态。 */
     ExchangeClient helloClient;
+
+    /** 测试使用的错误消息。 */
     String errorMsg = "safe guard client , should not be called ,must have a bug";
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeAll
     public static void setUpBeforeClass() throws Exception {}
 
+    /**
+     * 用例结束后调用 {@code ProtocolUtils.closeAll}，完成测试清理。
+     */
     @AfterAll
     public static void tearDownAfterClass() {
         ProtocolUtils.closeAll();
     }
 
+    /**
+     * 引用调用器。结果取自 {@code DubboProtocol.getDubboProtocol().refer(type, url)}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     */
     public static Invoker<?> referInvoker(Class<?> type, URL url) {
         return DubboProtocol.getDubboProtocol().refer(type, url);
     }
 
+    /**
+     * 结果取自 {@code export(instance, type, URL.valueOf(url))}。
+     *
+     * @param instance 实例
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 对应协议端点的导出句柄
+     */
     public static <T> Exporter<T> export(T instance, Class<T> type, String url) {
         return export(instance, type, URL.valueOf(url));
     }
 
+    /**
+     * 相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
+     * @param instance 实例
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 对应协议端点的导出句柄
+     */
     public static <T> Exporter<T> export(T instance, Class<T> type, URL url) {
         return ExtensionLoader.getExtensionLoader(Protocol.class)
                 .getExtension(DubboProtocol.NAME)
                 .export(proxy.getInvoker(instance, type, url));
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeEach
     public void setUp() throws Exception {}
 
     /**
+     * 核对 {@code helloClient} 的结果，预期为 {@code demoClient}。
+     *
      * test connection sharing
      */
     @Test
@@ -96,6 +152,9 @@ class ReferenceCountExchangeClientTest {
     }
 
     /**
+     * 本用例执行 {@code helloClient.getLocalAddress}。
+     * 同时涉及 {@code demoClient.getLocalAddress}。
+     *
      * test connection not sharing
      */
     @Test
@@ -107,6 +166,8 @@ class ReferenceCountExchangeClientTest {
     }
 
     /**
+     * 核对 {@code helloClient} 的结果，预期为 {@code demoClient}。
+     *
      * test using multiple shared connections
      */
     @Test
@@ -132,6 +193,8 @@ class ReferenceCountExchangeClientTest {
     }
 
     /**
+     * 核对 {@code helloService.hello()} 的结果，预期为 {@code "hello"}。
+     *
      * test counter won't count down incorrectly when invoker is destroyed for multiple times
      */
     @Test
@@ -149,6 +212,8 @@ class ReferenceCountExchangeClientTest {
     }
 
     /**
+     * 核对 {@code helloService.hello()} 的结果，预期为 {@code "hello"}。
+     *
      * Test against invocation still succeed even if counter has error
      */
     @Test
@@ -213,6 +278,9 @@ class ReferenceCountExchangeClientTest {
         destroy();
     }
 
+    /**
+     * 内部调用 {@code export}。
+     */
     @SuppressWarnings("unchecked")
     private void init(int connections, int shareConnections) {
         Assertions.assertTrue(connections >= 0);
@@ -240,6 +308,9 @@ class ReferenceCountExchangeClientTest {
         helloClient = getClient(helloServiceInvoker);
     }
 
+    /**
+     * 执行期间释放 {@code demoServiceInvoker}。
+     */
     private void destroy() {
         demoServiceInvoker.destroy();
         helloServiceInvoker.destroy();
@@ -247,6 +318,13 @@ class ReferenceCountExchangeClientTest {
         helloExporter.getInvoker().destroy();
     }
 
+    /**
+     * 读取客户端。
+     * {@code invoker.getUrl().getParameter(CONNECTIONS_KEY, 1) == 1} 成立时返回 {@code getInvokerClient(invoker)}。
+     *
+     * @param invoker 调用器
+     * @return 客户端
+     */
     private ExchangeClient getClient(Invoker<?> invoker) {
         if (invoker.getUrl().getParameter(CONNECTIONS_KEY, 1) == 1) {
             return getInvokerClient(invoker);
@@ -264,10 +342,22 @@ class ReferenceCountExchangeClientTest {
         }
     }
 
+    /**
+     * 读取服务引用客户端。结果取自 {@code getReferenceClientList(invoker).get(0)}。
+     *
+     * @param invoker 调用器
+     * @return 服务引用客户端
+     */
     private ReferenceCountExchangeClient getReferenceClient(Invoker<?> invoker) {
         return getReferenceClientList(invoker).get(0);
     }
 
+    /**
+     * 读取服务引用客户端列表。其中读取调用器客户端列表的步骤交给 {@link #getInvokerClientList}。
+     *
+     * @param invoker 调用器
+     * @return 服务引用客户端列表
+     */
     private List<ReferenceCountExchangeClient> getReferenceClientList(Invoker<?> invoker) {
         List<ExchangeClient> invokerClientList = getInvokerClientList(invoker);
 
@@ -280,10 +370,22 @@ class ReferenceCountExchangeClientTest {
         return referenceCountExchangeClientList;
     }
 
+    /**
+     * 读取调用器客户端。结果取自 {@code getInvokerClientList(invoker).get(0)}。
+     *
+     * @param invoker 调用器
+     * @return 调用器客户端
+     */
     private ExchangeClient getInvokerClient(Invoker<?> invoker) {
         return getInvokerClientList(invoker).get(0);
     }
 
+    /**
+     * 读取调用器客户端列表。相关处理委托给 {@code clientField.setAccessible}。
+     *
+     * @param invoker 调用器
+     * @return 调用器客户端列表
+     */
     private List<ExchangeClient> getInvokerClientList(Invoker<?> invoker) {
         @SuppressWarnings("rawtypes")
         DubboInvoker dInvoker = (DubboInvoker) invoker;
@@ -310,21 +412,45 @@ class ReferenceCountExchangeClientTest {
         }
     }
 
+    /**
+     * 供经典 Dubbo 协议调用测试使用的 {@code IDemoService}。可从 {@code demo} 访问这个对象。
+     */
     public interface IDemoService {
+        /**
+         * 测试服务的 {@code demo} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String demo();
     }
 
+    /**
+     * 供经典 Dubbo 协议调用测试使用的 {@code IHelloService}。可从 {@code hello} 访问这个对象。
+     */
     public interface IHelloService {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         */
         String hello();
     }
 
+    /**
+     * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.ReferenceCountExchangeClientTest.IDemoService} 作为协作契约。
+     */
     public class DemoServiceImpl implements IDemoService {
+        /**
+         * 该实现固定返回 {@code "demo"}。
+         */
         public String demo() {
             return "demo";
         }
     }
 
+    /**
+     * 测试使用的 {@code HelloServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.dubbo.ReferenceCountExchangeClientTest.IHelloService} 作为协作契约。
+     */
     public class HelloServiceImpl implements IHelloService {
+        /**
+         * 该实现固定返回 {@code "hello"}。
+         */
         public String hello() {
             return "hello";
         }

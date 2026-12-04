@@ -21,6 +21,9 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.apache.dubbo.rpc.model.ModuleModel;
 
 /**
+ * Dubbo SPI 扩展加载使用的枚举。
+ * 可选值包括 {@code FRAMEWORK}、{@code APPLICATION}、{@code MODULE}、{@code SELF}。
+ *
  * Extension SPI Scope
  * @see SPI
  * @see ExtensionDirector

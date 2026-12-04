@@ -22,10 +22,19 @@ import java.util.function.Predicate;
 import com.google.re2j.Pattern;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.type.matcher.v3.StringMatcher;
 
-/** RE2 matching prevents unbounded backtracking in control-plane regular expressions. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsMatchers}。可从 {@code string} 查看具体处理。
+ *
+ * RE2 matching prevents unbounded backtracking in control-plane regular expressions.
+ */
 public final class XdsMatchers {
     private XdsMatchers() {}
 
+    /**
+     * 相关处理委托给 {@code SecurityFields.only}。
+     *
+     * @param matcher 匹配器
+     */
     public static Predicate<String> string(StringMatcher matcher) {
         SecurityFields.only(matcher, "exact", "prefix", "suffix", "contains", "safe_regex", "ignore_case");
         final boolean ignoreCase = matcher.getIgnoreCase();

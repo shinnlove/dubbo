@@ -30,21 +30,39 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.apache.dubbo.common.constants.CommonConstants.COMMA_SPLIT_PATTERN;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code consistenthash} 登记到 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ * 所在模块负责提供者节点选择。
+ */
 public class ConsistentHashLoadBalance extends AbstractLoadBalance {
+    /** 字符串常量，取值为 {@code "consistenthash"}。 */
     public static final String NAME = "consistenthash";
 
     /**
+     * 字符串常量，取值为 {@code "hash.nodes"}。
+     *
      * Hash nodes name
      */
     public static final String HASH_NODES = "hash.nodes";
 
     /**
+     * 字符串常量，取值为 {@code "hash.arguments"}。
+     *
      * Hash arguments name
      */
     public static final String HASH_ARGUMENTS = "hash.arguments";
 
+    /** {@code selectors}的索引，映射类型为 {@code ConcurrentMap<String, ConsistentHashSelector<?>>}。 */
     private final ConcurrentMap<String, ConsistentHashSelector<?>> selectors = new ConcurrentHashMap<>();
 
+    /**
+     * 相关处理委托给 {@code oldSelector0.select}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance#doSelect
+     */
     @SuppressWarnings("unchecked")
     @Override
     protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
@@ -67,16 +85,27 @@ public class ConsistentHashLoadBalance extends AbstractLoadBalance {
         return selector.select(invocation);
     }
 
+    /**
+     * 保存提供者节点选择所需的{@code virtualInvokers}、{@code replicaNumber}、{@code identityHashCode}。
+     */
     private static final class ConsistentHashSelector<T> {
 
+        /** 由 构造函数 写入的{@code TreeMap<Long, Invoker<T>>}。 */
         private final TreeMap<Long, Invoker<T>> virtualInvokers;
 
         private final int replicaNumber;
 
         private final int identityHashCode;
 
+        /** 实参下标。 */
         private final int[] argumentIndex;
 
+        /**
+         * 构造时保存{@code identityHashCode}。
+         *
+         * @param invokers 候选调用器集合
+         * @param methodName 方法名
+         */
         ConsistentHashSelector(List<Invoker<T>> invokers, String methodName, int identityHashCode) {
             this.virtualInvokers = new TreeMap<>();
             this.identityHashCode = identityHashCode;
@@ -99,6 +128,12 @@ public class ConsistentHashLoadBalance extends AbstractLoadBalance {
             }
         }
 
+        /**
+         * 其中转换为键的步骤交给 {@link #toKey}。
+         *
+         * @param invocation 本次调用描述
+         * @return 供上层发起调用的 Invoker
+         */
         public Invoker<T> select(Invocation invocation) {
             String key = toKey(RpcUtils.getArguments(invocation));
 
@@ -106,6 +141,11 @@ public class ConsistentHashLoadBalance extends AbstractLoadBalance {
             return selectForKey(hash(digest, 0));
         }
 
+        /**
+         * 转换为键。相关处理委托给 {@code buf.append}。
+         *
+         * @param args 实参数组
+         */
         private String toKey(Object[] args) {
             StringBuilder buf = new StringBuilder();
             for (int i : argumentIndex) {
@@ -116,6 +156,11 @@ public class ConsistentHashLoadBalance extends AbstractLoadBalance {
             return buf.toString();
         }
 
+        /**
+         * 相关处理委托给 {@code virtualInvokers.ceilingEntry}。
+         *
+         * @return 供上层发起调用的 Invoker
+         */
         private Invoker<T> selectForKey(long hash) {
             Map.Entry<Long, Invoker<T>> entry = virtualInvokers.ceilingEntry(hash);
             if (entry == null) {

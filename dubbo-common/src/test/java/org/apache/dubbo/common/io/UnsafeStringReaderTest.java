@@ -24,7 +24,14 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.io.UnsafeStringReader} 的测试。
+ * 可从 {@code testRead} 查看测试输入和断言。
+ */
 class UnsafeStringReaderTest {
+    /**
+     * 本用例执行 {@code reader.close}。同时涉及 {@code reader.markSupported}。
+     */
     @Test
     void testRead() throws IOException {
         UnsafeStringReader reader = new UnsafeStringReader("abc");
@@ -46,6 +53,9 @@ class UnsafeStringReaderTest {
         assertThat(chars[1], is('c'));
     }
 
+    /**
+     * 本用例执行 {@code reader.read}。同时涉及 {@code reader.ready}。
+     */
     @Test
     void testSkip() throws IOException {
         UnsafeStringReader reader = new UnsafeStringReader("abc");
@@ -54,6 +64,9 @@ class UnsafeStringReaderTest {
         assertThat(reader.read(), is((int) 'b'));
     }
 
+    /**
+     * 本用例执行 {@code reader.skip}。
+     */
     @Test
     void testSkipTooLong() throws IOException {
         UnsafeStringReader reader = new UnsafeStringReader("abc");
@@ -64,6 +77,9 @@ class UnsafeStringReaderTest {
         assertThat(skip, is(0L));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testWrongLength() throws IOException {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {

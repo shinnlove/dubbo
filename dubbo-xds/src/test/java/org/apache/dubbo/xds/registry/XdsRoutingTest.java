@@ -61,14 +61,26 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code XdsRouting} 的测试。
+ * 可从 {@code actualTripleCallsHonorPathAuthorityHeaderAndLiveWeightsWithoutRecreatingInvokers} 查看测试输入和断言。
+ */
 class XdsRoutingTest {
     private static final String BLUE = "outbound|7070|blue|echo.test.svc.cluster.local";
     private static final String GREEN = "outbound|7070|green|echo.test.svc.cluster.local";
 
     public interface Business {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param name 名称
+         */
         String hello(String name);
     }
 
+    /**
+     * 本用例执行 {@code directory.subscribe}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     void actualTripleCallsHonorPathAuthorityHeaderAndLiveWeightsWithoutRecreatingInvokers() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -201,6 +213,9 @@ class XdsRoutingTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #weight}。
+     */
     private static RouteConfiguration routes(int blue, int green) {
         String path = "/" + Business.class.getName() + "/hello";
         Route header = Route.newBuilder()
@@ -227,6 +242,12 @@ class XdsRoutingTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code WeightedCluster.ClusterWeight.newBuilder}。
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private static WeightedCluster.ClusterWeight weight(String name, int value) {
         return WeightedCluster.ClusterWeight.newBuilder()
                 .setName(name)
@@ -234,6 +255,12 @@ class XdsRoutingTest {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #export}。
+     *
+     * @param port 端口
+     * @param version 版本
+     */
     private static void publish(int port, String version, List<Exporter<?>> providers, List<AutoCloseable> scopes) {
         FrameworkModel framework = new FrameworkModel();
         ApplicationModel application = framework.newApplication();
@@ -267,6 +294,11 @@ class XdsRoutingTest {
                 URL.valueOf("tri://127.0.0.1:" + port + "/" + Business.class.getName())));
     }
 
+    /**
+     * 相关处理委托给 {@code url.setScopeModel}。
+     *
+     * @return 对应协议端点的导出句柄
+     */
     static <T> Exporter<T> export(
             ApplicationModel application,
             Protocol protocol,
@@ -287,6 +319,9 @@ class XdsRoutingTest {
         return protocol.export(proxy.getInvoker(implementation, type, url.setServiceModel(provider)));
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) {

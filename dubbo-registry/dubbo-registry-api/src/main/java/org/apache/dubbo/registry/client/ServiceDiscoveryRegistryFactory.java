@@ -25,13 +25,29 @@ import org.apache.dubbo.registry.support.AbstractRegistryFactory;
 import static org.apache.dubbo.common.constants.RegistryConstants.REGISTRY_KEY;
 import static org.apache.dubbo.registry.Constants.DEFAULT_REGISTRY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code service-discovery-registry} 登记到 {@link org.apache.dubbo.registry.RegistryFactory}。
+ * 所在模块负责应用级服务发现。
+ */
 public class ServiceDiscoveryRegistryFactory extends AbstractRegistryFactory {
 
+    /**
+     * 创建注册中心缓存键。结果取自 {@code url.toFullString()}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#createRegistryCacheKey
+     */
     @Override
     protected String createRegistryCacheKey(URL url) {
         return url.toFullString();
     }
 
+    /**
+     * 创建注册中心。相关处理委托给 {@code url.setProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistryFactory#createRegistry
+     */
     @Override
     protected Registry createRegistry(URL url) {
         if (UrlUtils.hasServiceDiscoveryRegistryProtocol(url)) {

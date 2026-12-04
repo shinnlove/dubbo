@@ -23,8 +23,14 @@ import com.google.protobuf.Descriptors.FileDescriptor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code MessageService} 的测试。可从 {@code testMessageGenerator} 查看测试输入和断言。
+ */
 public class MessageServiceTest {
 
+    /**
+     * 核对 {@code schemaDescriptor.getName()} 的结果，预期为 {@code "message.proto"}。
+     */
     @Test
     public void testMessageGenerator() {
         try {

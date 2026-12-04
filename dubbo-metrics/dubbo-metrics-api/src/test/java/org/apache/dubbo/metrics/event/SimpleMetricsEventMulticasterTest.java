@@ -29,13 +29,27 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
+/**
+ * {@link org.apache.dubbo.metrics.event.SimpleMetricsEventMulticaster} 的测试。
+ * 可从 {@code testPublishFinishEvent} 查看测试输入和断言。
+ */
 public class SimpleMetricsEventMulticasterTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private SimpleMetricsEventMulticaster eventMulticaster;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private Object[] objects;
+
+    /** 测试中创建并持有的 {@code Object} 实例。 */
     private final Object obj = new Object();
+
+    /** 由 {@link #setup} 更新的状态。 */
     private TimeCounterEvent requestEvent;
 
+    /**
+     * 执行用例前调用 {@code eventMulticaster.addListener}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         eventMulticaster = new SimpleMetricsEventMulticaster();
@@ -56,11 +70,17 @@ public class SimpleMetricsEventMulticasterTest {
         requestEvent = new TimeCounterEvent(applicationModel, null) {};
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void destroy() {
         ApplicationModel.defaultModel().destroy();
     }
 
+    /**
+     * 验证{@code objects[0]} 与 {@code obj} 引用同一对象。
+     */
     @Test
     void testPublishFinishEvent() {
 

@@ -46,21 +46,33 @@ import io.netty.util.concurrent.ScheduledFuture;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_TIMEOUT_SERVER;
 
+/**
+ * HTTP 消息与传输中的编解码器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class NettyHttp2FrameCodec extends ChannelDuplexHandler {
 
+    /** 记录 NettyHttp2FrameCodec 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(NettyHttp2FrameCodec.class);
 
+    /** {@code SETTINGS_FRAME_ARRIVAL_TIMEOUT}的取值为 {@code 3}。 */
     private static final long SETTINGS_FRAME_ARRIVAL_TIMEOUT = 3;
 
+    /** 在 构造函数 中通过 {@code subscribeSettingsFrameArrival} 访问的 {@code NettyHttp2SettingsHandler}。 */
     private final NettyHttp2SettingsHandler nettyHttp2SettingsHandler;
 
+    /** 缓存的消息列表。 */
     private final List<CachedMsg> cachedMsgList = new LinkedList<>();
 
+    /** 由 {@link #notifySettingsFrameArrival} 更新的状态。 */
     private boolean settingsFrameArrived;
 
+    /** 由 {@link #notifySettingsFrameArrival} 取消任务的定时调度异步结果。 */
     private ScheduledFuture<?> settingsFrameArrivalTimeoutFuture;
 
+    /**
+     * 构造时保存{@code nettyHttp2SettingsHandler}。
+     */
     public NettyHttp2FrameCodec(NettyHttp2SettingsHandler nettyHttp2SettingsHandler) {
         this.nettyHttp2SettingsHandler = nettyHttp2SettingsHandler;
         if (!nettyHttp2SettingsHandler.subscribeSettingsFrameArrival(this)) {
@@ -68,6 +80,12 @@ public class NettyHttp2FrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 内部调用 {@link #onHttp2HeadersFrame}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof Http2HeadersFrame) {
@@ -79,6 +97,13 @@ public class NettyHttp2FrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 内部调用 {@link #encodeHttp2HeadersFrame}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (settingsFrameArrived) {
@@ -117,6 +142,10 @@ public class NettyHttp2FrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * {@code settingsFrameArrived} 成立时直接结束处理。
+     * 内部调用 {@link #encodeHttp2HeadersFrame}。
+     */
     public void notifySettingsFrameArrival() throws Exception {
         if (settingsFrameArrived) {
             return;
@@ -151,22 +180,41 @@ public class NettyHttp2FrameCodec extends ChannelDuplexHandler {
         cachedMsgList.clear();
     }
 
+    /**
+     * 新建并返回 {@code Http2MetadataFrame}。
+     *
+     * @param headersFrame 首部集合帧
+     */
     private Http2Header onHttp2HeadersFrame(Http2HeadersFrame headersFrame) {
         return new Http2MetadataFrame(
                 headersFrame.stream().id(), new DefaultHttpHeaders(headersFrame.headers()), headersFrame.isEndStream());
     }
 
+    /**
+     * 新建并返回 {@code Http2InputMessageFrame}。
+     *
+     * @param dataFrame 数据帧
+     */
     private Http2InputMessage onHttp2DataFrame(Http2DataFrame dataFrame) {
         return new Http2InputMessageFrame(
                 dataFrame.stream().id(), new ByteBufInputStream(dataFrame.content(), true), dataFrame.isEndStream());
     }
 
+    /**
+     * 新建并返回 {@code DefaultHttp2HeadersFrame}。
+     */
     @SuppressWarnings("unchecked")
     private Http2HeadersFrame encodeHttp2HeadersFrame(Http2Header http2Header) {
         return new DefaultHttp2HeadersFrame(
                 ((NettyHttpHeaders<Http2Headers>) http2Header.headers()).getHeaders(), http2Header.isEndStream());
     }
 
+    /**
+     * 消息体为空时返回 {@code new DefaultHttp2DataFrame(outputMessage.isEndStream())}。
+     * 相关处理委托给 {@code outputMessage.getBody}。
+     *
+     * @param outputMessage 输出消息
+     */
     private Http2DataFrame encodeHttp2DataFrame(Http2OutputMessage outputMessage) {
         OutputStream body = outputMessage.getBody();
         if (body == null) {
@@ -179,11 +227,26 @@ public class NettyHttp2FrameCodec extends ChannelDuplexHandler {
         throw new IllegalArgumentException("Http2OutputMessage body must be ByteBufOutputStream");
     }
 
+    /**
+     * 保存HTTP 消息与传输所需的当前上下文、消息、异步写入凭据。
+     */
     private static class CachedMsg {
+        /** 当前上下文。 */
         private final ChannelHandlerContext ctx;
+
+        /** 消息。 */
         private final Object msg;
+
+        /** 异步写入凭据。 */
         private final ChannelPromise promise;
 
+        /**
+         * 构造时保存当前上下文、消息、异步写入凭据。
+         *
+         * @param ctx 当前上下文
+         * @param msg 消息
+         * @param promise 异步写入凭据
+         */
         public CachedMsg(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) {
             this.ctx = ctx;
             this.msg = msg;

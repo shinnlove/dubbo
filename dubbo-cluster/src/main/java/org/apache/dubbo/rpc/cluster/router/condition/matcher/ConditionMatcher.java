@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 消费者的候选地址路由的接口。调用方可通过 {@code isMatch} 使用这一契约。
+ *
  * ConditionMatcher represents a specific match condition of a condition rule.
  * <p>
  * The following condition rule '=bar&arguments[0]=hello* => region=hangzhou' consists of three ConditionMatchers:
@@ -35,6 +37,8 @@ import java.util.Set;
 public interface ConditionMatcher {
 
     /**
+     * 判断匹配条件是否成立。
+     *
      * Determines if the patterns of this matcher matches with request context.
      *
      * @param sample          request context in provider url
@@ -46,6 +50,8 @@ public interface ConditionMatcher {
     boolean isMatch(Map<String, String> sample, URL param, Invocation invocation, boolean isWhenCondition);
 
     /**
+     * 实现 {@code getMatches} 时返回 {@code Set<String>} 类型的结果。
+     *
      * match patterns extracted from when condition
      *
      * @return
@@ -53,6 +59,8 @@ public interface ConditionMatcher {
     Set<String> getMatches();
 
     /**
+     * 实现 {@code getMismatches} 时返回 {@code Set<String>} 类型的结果。
+     *
      * mismatch patterns extracted from then condition
      *
      * @return

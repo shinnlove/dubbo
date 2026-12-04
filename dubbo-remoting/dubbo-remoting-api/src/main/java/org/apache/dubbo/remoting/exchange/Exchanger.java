@@ -25,6 +25,8 @@ import org.apache.dubbo.remoting.RemotingException;
 import org.apache.dubbo.remoting.exchange.support.header.HeaderExchanger;
 
 /**
+ * 请求与应答的关联的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Exchanger. (SPI, Singleton, ThreadSafe)
  * <p>
  * <a href="http://en.wikipedia.org/wiki/Message_Exchange_Pattern">Message Exchange Pattern</a>
@@ -34,6 +36,8 @@ import org.apache.dubbo.remoting.exchange.support.header.HeaderExchanger;
 public interface Exchanger {
 
     /**
+     * 实现 {@code bind} 时以URL、处理器为输入，返回 {@code ExchangeServer} 类型的结果。
+     *
      * bind.
      *
      * @param url
@@ -44,6 +48,8 @@ public interface Exchanger {
     ExchangeServer bind(URL url, ExchangeHandler handler) throws RemotingException;
 
     /**
+     * 实现 {@code connect} 时以URL、处理器为输入，返回 {@code ExchangeClient} 类型的结果。
+     *
      * connect.
      *
      * @param url

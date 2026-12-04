@@ -47,6 +47,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code XdsBootstrap} 的测试。
+ * 可从 {@code normalBootstrapExportsRealMetadataAndReferenceUsesNativeDiscoveryTlsAndRouting} 查看测试输入和断言。
+ */
 class XdsBootstrapTest {
     private static final String CLUSTER = "outbound|7070||echo.test.svc.cluster.local";
 
@@ -54,8 +58,19 @@ class XdsBootstrapTest {
     Path certificates;
 
     public interface Business {
+        /**
+         * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String echo(String value);
 
+        /**
+         * 测试服务的 {@code asyncEcho} 契约。调用方接收 {@code CompletableFuture<String>} 类型的结果。
+         *
+         * @param value 值
+         * @return 表示后续完成结果的 Future
+         */
         CompletableFuture<String> asyncEcho(String value);
     }
 
@@ -69,6 +84,9 @@ class XdsBootstrapTest {
         normalBootstrap(true);
     }
 
+    /**
+     * 内部调用 {@link #registry}。
+     */
     private void normalBootstrap(boolean dual) throws Exception {
         NativeSecurityTestSupport.writeIdentity(certificates);
         FrameworkModel providerFramework = new FrameworkModel();
@@ -219,12 +237,20 @@ class XdsBootstrapTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code metrics.setExportMetricsService}。
+     */
     private static MetricsConfig metrics() {
         MetricsConfig metrics = new MetricsConfig();
         metrics.setExportMetricsService(false);
         return metrics;
     }
 
+    /**
+     * 相关处理委托给 {@code config.setRegisterMode}。
+     *
+     * @param bootstrap 启动
+     */
     private static RegistryConfig registry(String bootstrap) {
         RegistryConfig config = new RegistryConfig("xds://localhost");
         config.setRegisterMode("instance");
@@ -238,6 +264,9 @@ class XdsBootstrapTest {
         return config;
     }
 
+    /**
+     * 相关处理委托给 {@code condition.getAsBoolean}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + 5_000_000_000L;
         while (!condition.getAsBoolean() && System.nanoTime() < deadline) Thread.sleep(25);

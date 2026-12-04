@@ -20,9 +20,14 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.Invocation;
 
+/**
+ * 消费者的候选地址路由的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface ValuePattern {
     /**
+     * 判断是否应匹配。
+     *
      * Is the input pattern of a specific form, for example, range pattern '1~100', wildcard pattern 'hello*', etc.
      *
      * @param pattern the match or mismatch pattern
@@ -31,6 +36,8 @@ public interface ValuePattern {
     boolean shouldMatch(String pattern);
 
     /**
+     * 实现 {@code match} 时以模式、值为输入，返回 {@code boolean} 类型的结果。
+     *
      * Is the pattern matches with the request context
      *
      * @param pattern         pattern value extracted from condition rule

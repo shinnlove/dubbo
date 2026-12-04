@@ -29,14 +29,24 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.cache.support.jcache.JCacheFactory} 的测试。
+ * 可从 {@code testJCacheFactory} 查看测试输入和断言。
+ */
 class JCacheFactoryTest extends AbstractCacheFactoryTest {
 
+    /**
+     * 本用例执行 {@code super.constructCache}。
+     */
     @Test
     void testJCacheFactory() {
         Cache cache = super.constructCache();
         assertThat(cache instanceof JCache, is(true));
     }
 
+    /**
+     * 验证 {@code cache.get("testKey")} 为空。
+     */
     @Test
     void testJCacheGetExpired() throws Exception {
         URL url = URL.valueOf("test://test:12/test?cache=jacache&cache.write.expire=1");
@@ -48,6 +58,11 @@ class JCacheFactoryTest extends AbstractCacheFactoryTest {
         assertNull(cache.get("testKey"));
     }
 
+    /**
+     * 新建并返回 {@code JCacheFactory}。读取缓存工厂。
+     *
+     * @return 缓存工厂
+     */
     @Override
     protected AbstractCacheFactory getCacheFactory() {
         return new JCacheFactory();

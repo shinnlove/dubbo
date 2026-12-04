@@ -17,6 +17,9 @@
 package org.apache.dubbo.metrics.model;
 
 /**
+ * 运行指标采集使用的枚举。
+ * 可选值包括 {@code RT}、{@code QPS}、{@code REQUESTS}、{@code APPLICATION}。
+ *
  * Metric category.
  */
 public enum MetricsCategory {

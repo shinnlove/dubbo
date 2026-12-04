@@ -20,31 +20,59 @@ import org.apache.dubbo.metrics.model.MethodMetric;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
 /**
+ * 运行指标采集中的 {@code AbstractMetricsExport}。
+ * 承接 {@link org.apache.dubbo.metrics.report.MetricsExport} 的约定。
+ *
  * Store public information such as application
  */
 public abstract class AbstractMetricsExport implements MetricsExport {
 
+    /** 服务级别。保存 {@link #getServiceLevel} 返回的值。 */
     private volatile Boolean serviceLevel;
 
+    /** 应用作用域模型。保存 {@link #getApplicationModel} 返回的值。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public AbstractMetricsExport(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     public ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 读取应用名称。结果取自 {@code getApplicationModel().getApplicationName()}。
+     *
+     * @return 应用名称
+     */
     public String getAppName() {
         return getApplicationModel().getApplicationName();
     }
 
+    /**
+     * 读取服务级别。其中初始化服务级别配置的步骤交给 {@link #initServiceLevelConfig}。
+     *
+     * @return 服务级别
+     */
     protected boolean getServiceLevel() {
         initServiceLevelConfig();
         return this.serviceLevel;
     }
 
+    /**
+     * 初始化服务级别配置。其中读取应用作用域模型的步骤交给 {@link #getApplicationModel}。
+     */
     private void initServiceLevelConfig() {
         if (serviceLevel == null) {
             synchronized (this) {

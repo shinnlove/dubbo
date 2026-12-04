@@ -26,8 +26,15 @@ import java.util.Locale;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.http12.HttpUtils} 的测试。
+ * 可从 {@code testParseCharset} 查看测试输入和断言。
+ */
 public class HttpUtilsTest {
 
+    /**
+     * 核对 {@code charset} 的结果，预期为 {@code "utf-8"}。
+     */
     @Test
     void testParseCharset() {
         String charset = HttpUtils.parseCharset("text/html;charset=utf-8");
@@ -40,6 +47,9 @@ public class HttpUtilsTest {
         Assertions.assertEquals("utf-8", charset);
     }
 
+    /**
+     * 核对 {@code HttpUtils.parseQuality("ja", -1)} 的结果，预期为 {@code 1.0F}。
+     */
     @Test
     void testParseQuality() {
         Assertions.assertEquals(0.7F, HttpUtils.parseQuality("en-US;q=0.7;level=1", 5));
@@ -48,6 +58,9 @@ public class HttpUtilsTest {
         Assertions.assertEquals(1.0F, HttpUtils.parseQuality("ja", -1));
     }
 
+    /**
+     * 核对 {@code HttpUtils.parseAcceptLanguage(null)} 的结果，预期为 {@code Collections.emptyList()}。
+     */
     @Test
     void testParseAcceptLanguage() {
         List<Locale> locales = HttpUtils.parseAcceptLanguage("en;q=0.5, zh-CN;q=0.9, fr-FR; q=0.8, ja");

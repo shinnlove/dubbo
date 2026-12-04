@@ -21,7 +21,13 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.qos.textui.TTable} 的测试。可从 {@code test1} 查看测试输入和断言。
+ */
 class TTableTest {
+    /**
+     * 本用例执行 {@code table.rendering}。同时涉及 {@code table.addRow}。
+     */
     @Test
     void test1() throws Exception {
         TTable table = new TTable(4);
@@ -36,6 +42,9 @@ class TTableTest {
         assertThat(result, equalTo(expected));
     }
 
+    /**
+     * 本用例执行 {@code table.rendering}。同时涉及 {@code table.addRow}。
+     */
     @Test
     void test2() throws Exception {
         TTable table = new TTable(new TTable.ColumnDefine[] {

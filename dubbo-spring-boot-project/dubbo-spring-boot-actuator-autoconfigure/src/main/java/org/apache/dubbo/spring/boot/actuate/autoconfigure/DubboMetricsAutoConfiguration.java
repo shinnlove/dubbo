@@ -30,11 +30,18 @@ import org.springframework.context.annotation.Configuration;
 
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
+/**
+ * Spring Boot 集成中的 {@code DubboMetricsAutoConfiguration}。
+ * 可从 {@code dubboMetricsBinder} 查看具体处理。
+ */
 @ConditionalOnProperty(prefix = DUBBO_PREFIX, name = "enabled", matchIfMissing = true)
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnWebApplication
 @AutoConfigureAfter(CompositeMeterRegistryAutoConfiguration.class)
 public class DubboMetricsAutoConfiguration {
+    /**
+     * 新建并返回 {@code DubboMetricsBinder}。
+     */
     @Bean
     @ConditionalOnBean({MeterRegistry.class})
     @ConditionalOnMissingBean({DubboMetricsBinder.class})

@@ -21,8 +21,15 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.compiler.support.AdaptiveCompiler} 的测试。
+ * 可从 {@code testAvailableCompiler} 查看测试输入和断言。
+ */
 class AdaptiveCompilerTest extends JavaCodeTest {
 
+    /**
+     * 核对 {@code helloService.sayHello()} 的结果，预期为 {@code "Hello world!"}。
+     */
     @Test
     void testAvailableCompiler() throws Exception {
         AdaptiveCompiler.setDefaultCompiler("jdk");

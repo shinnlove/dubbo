@@ -35,9 +35,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code ResultMerger} 的测试。
+ * 可从 {@code testMergerFactoryIllegalArgumentException} 查看测试输入和断言。
+ */
 class ResultMergerTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private MergerFactory mergerFactory;
 
+    /**
+     * 执行用例前调用 {@code mergerFactory.setScopeModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         mergerFactory = new MergerFactory();
@@ -45,6 +53,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 本用例执行 {@code exception.getMessage}。同时涉及 {@code mergerFactory.getMerger}。
+     *
      * MergerFactory test
      */
     @Test
@@ -58,6 +68,9 @@ class ResultMergerTest {
     }
 
     /**
+     * 本用例执行 {@code exception.getMessage}。
+     * 同时涉及 {@code ArrayMerger.INSTANCE.merge}。
+     *
      * ArrayMerger test
      */
     @Test
@@ -73,6 +86,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code Array.getLength(result)} 的结果，预期为 {@code 0}。
+     *
      * ArrayMerger test
      */
     @Test
@@ -112,6 +127,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * BooleanArrayMerger test
      */
     @Test
@@ -133,6 +150,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * ByteArrayMerger test
      */
     @Test
@@ -154,6 +173,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * CharArrayMerger test
      */
     @Test
@@ -175,6 +196,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * DoubleArrayMerger test
      */
     @Test
@@ -196,6 +219,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * FloatArrayMerger test
      */
     @Test
@@ -217,6 +242,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * IntArrayMerger test
      */
     @Test
@@ -238,6 +265,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 0}。
+     *
      * ListMerger test
      */
     @Test
@@ -277,6 +306,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 0}。
+     *
      * LongArrayMerger test
      */
     @Test
@@ -313,6 +344,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * LongArrayMerger test
      */
     @Test
@@ -334,6 +367,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 0}。
+     *
      * SetMerger test
      */
     @Test
@@ -375,6 +410,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code result.length} 的结果，预期为 {@code 0}。
+     *
      * ShortArrayMerger test
      */
     @Test
@@ -396,6 +433,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code merger.merge(intArr)} 的结果，预期为 {@code 0}。
+     *
      * IntSumMerger test
      */
     @Test
@@ -409,6 +448,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code merger.merge(doubleArr)} 的结果，预期为 {@code 0}。
+     *
      * DoubleSumMerger test
      */
     @Test
@@ -423,6 +464,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code merger.merge(floatArr)} 的结果，预期为 {@code 0}。
+     *
      * FloatSumMerger test
      */
     @Test
@@ -436,6 +479,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 核对 {@code merger.merge(longArr)} 的结果，预期为 {@code 0}。
+     *
      * LongSumMerger test
      */
     @Test
@@ -449,6 +494,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 验证 {@code merger.merge(intArr)} 为空。
+     *
      * IntFindAnyMerger test
      */
     @Test
@@ -462,6 +509,8 @@ class ResultMergerTest {
     }
 
     /**
+     * 验证 {@code merger.merge(intArr)} 为空。
+     *
      * IntFindFirstMerger test
      */
     @Test

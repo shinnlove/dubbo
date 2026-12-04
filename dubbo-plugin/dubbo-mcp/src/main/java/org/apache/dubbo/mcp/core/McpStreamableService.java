@@ -22,9 +22,15 @@ import org.apache.dubbo.remoting.http12.rest.Mapping;
 
 import static org.apache.dubbo.mcp.McpConstant.SETTINGS_MCP_PATHS_MESSAGE;
 
+/**
+ * MCP 服务适配的接口。调用方可通过 {@code streamable} 使用这一契约。
+ */
 @Mapping("")
 public interface McpStreamableService {
 
+    /**
+     * 实现 {@code streamable} 时以{@code responseObserver}为输入。
+     */
     @Mapping(value = "//${" + SETTINGS_MCP_PATHS_MESSAGE + ":/mcp/streamable/message}")
     void streamable(StreamObserver<ServerSentEvent<byte[]>> responseObserver);
 }

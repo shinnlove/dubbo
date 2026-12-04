@@ -33,6 +33,10 @@ import com.alibaba.dubbo.container.page.Menu;
 import com.alibaba.dubbo.container.page.Page;
 import com.alibaba.dubbo.container.page.PageHandler;
 
+/**
+ * com.alibaba.dubbo.container.page.pages中的处理器。
+ * 承接 {@link com.alibaba.dubbo.container.page.PageHandler} 的约定。
+ */
 @Menu(name = "System", desc = "Show system environment information.", order = Integer.MAX_VALUE - 10000)
 public class SystemPageHandler implements PageHandler {
 
@@ -41,6 +45,12 @@ public class SystemPageHandler implements PageHandler {
     private static final long HOUR = 60 * MINUTE;
     private static final long DAY = 24 * HOUR;
 
+    /**
+     * 内部调用 {@link #formatUptime}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see com.alibaba.dubbo.container.page.PageHandler#handle
+     */
     @Override
     public Page handle(URL url) {
         List<List<String>> rows = new ArrayList<>();
@@ -98,6 +108,9 @@ public class SystemPageHandler implements PageHandler {
         return new Page("System", "System", new String[] {"Property", "Value"}, rows);
     }
 
+    /**
+     * 相关处理委托给 {@code buf.append}。
+     */
     private String formatUptime(long uptime) {
         StringBuilder buf = new StringBuilder();
         if (uptime > DAY) {

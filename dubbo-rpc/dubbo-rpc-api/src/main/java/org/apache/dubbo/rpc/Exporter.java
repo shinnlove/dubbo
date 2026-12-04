@@ -17,6 +17,8 @@
 package org.apache.dubbo.rpc;
 
 /**
+ * RPC 调用的接口。调用方可通过 {@code getInvoker} 使用这一契约。
+ *
  * Exporter. (API/SPI, Prototype, ThreadSafe)
  *
  * @see org.apache.dubbo.rpc.Protocol#export(Invoker)
@@ -26,6 +28,8 @@ package org.apache.dubbo.rpc;
 public interface Exporter<T> {
 
     /**
+     * 读取调用器。
+     *
      * get invoker.
      *
      * @return invoker

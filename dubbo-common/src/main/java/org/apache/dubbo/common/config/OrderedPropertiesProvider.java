@@ -22,6 +22,8 @@ import org.apache.dubbo.common.extension.SPI;
 import java.util.Properties;
 
 /**
+ * Dubbo 配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  *
  * The smaller value, the higher priority
  *
@@ -29,6 +31,8 @@ import java.util.Properties;
 @SPI(scope = ExtensionScope.MODULE)
 public interface OrderedPropertiesProvider {
     /**
+     * 实现 {@code priority} 时返回 {@code int} 类型的结果。
+     *
      * order
      *
      * @return
@@ -36,6 +40,8 @@ public interface OrderedPropertiesProvider {
     int priority();
 
     /**
+     * 初始化属性集合。
+     *
      * load the properties
      *
      * @return

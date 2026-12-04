@@ -22,10 +22,20 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.remoting.Transporters} 的测试。
+ * 可从 {@code testBind} 查看测试输入和断言。
+ */
 class TransportersTest {
+    /** 测试使用的URL。 */
     private String url = "dubbo://127.0.0.1:12345?transporter=mockTransporter";
+
+    /** 测试替身，用于控制 {@code ChannelHandler} 的返回行为或验证调用。 */
     private ChannelHandler channel = Mockito.mock(ChannelHandler.class);
 
+    /**
+     * 验证 {@code Transporters.bind(url, channel, channel)} 有值。
+     */
     @Test
     void testBind() throws RemotingException {
         Assertions.assertThrows(RuntimeException.class, () -> Transporters.bind((String) null));
@@ -35,6 +45,9 @@ class TransportersTest {
         Assertions.assertNotNull(Transporters.bind(url, channel, channel));
     }
 
+    /**
+     * 验证 {@code Transporters.connect(url, channel, channel)} 有值。
+     */
     @Test
     void testConnect() throws RemotingException {
         Assertions.assertThrows(RuntimeException.class, () -> Transporters.connect((String) null));

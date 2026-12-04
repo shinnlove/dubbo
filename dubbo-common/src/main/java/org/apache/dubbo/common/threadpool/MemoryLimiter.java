@@ -23,28 +23,43 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 保存线程池与任务调度所需的{@code inst}、{@code memoryLimit}、{@code memory}。
+ *
  * memory limiter.
  */
 public class MemoryLimiter {
 
+    /** 在 {@code acquire} 中通过 {@code getObjectSize} 访问的 {@code Instrumentation}。 */
     private final Instrumentation inst;
 
+    /** 由 {@link #setMemoryLimit} 更新，{@link #getMemoryLimit} 读取。 */
     private long memoryLimit;
 
+    /** 由 {@code acquire} 添加元素的{@code LongAdder}。 */
     private final LongAdder memory = new LongAdder();
 
+    /** 由 {@link #signalNotLimited} 加锁的{@code ReentrantLock}。 */
     private final ReentrantLock acquireLock = new ReentrantLock();
 
+    /** 在 {@link #signalNotLimited} 中通过 {@code signal} 访问的 {@code Condition}。 */
     private final Condition notLimited = acquireLock.newCondition();
 
+    /** 由 {@link #signalNotEmpty} 加锁的{@code ReentrantLock}。 */
     private final ReentrantLock releaseLock = new ReentrantLock();
 
+    /** 在 {@link #signalNotEmpty} 中通过 {@code signal} 访问的 {@code Condition}。 */
     private final Condition notEmpty = releaseLock.newCondition();
 
+    /**
+     * 沿用本类的构造流程，以 {@code Integer.MAX_VALUE, inst} 作为委托参数。
+     */
     public MemoryLimiter(Instrumentation inst) {
         this(Integer.MAX_VALUE, inst);
     }
 
+    /**
+     * 构造时保存{@code memoryLimit}、{@code inst}。
+     */
     public MemoryLimiter(long memoryLimit, Instrumentation inst) {
         if (memoryLimit <= 0) {
             throw new IllegalArgumentException();
@@ -53,6 +68,9 @@ public class MemoryLimiter {
         this.inst = inst;
     }
 
+    /**
+     * 将 {@code memoryLimit} 保存到字段 {@code memoryLimit}。
+     */
     public void setMemoryLimit(long memoryLimit) {
         if (memoryLimit <= 0) {
             throw new IllegalArgumentException();
@@ -60,18 +78,30 @@ public class MemoryLimiter {
         this.memoryLimit = memoryLimit;
     }
 
+    /**
+     * 返回字段 {@code memoryLimit}。
+     */
     public long getMemoryLimit() {
         return memoryLimit;
     }
 
+    /**
+     * 结果取自 {@code memory.sum()}。
+     */
     public long getCurrentMemory() {
         return memory.sum();
     }
 
+    /**
+     * 结果取自 {@code getMemoryLimit() - getCurrentMemory()}。
+     */
     public long getCurrentRemainMemory() {
         return getMemoryLimit() - getCurrentMemory();
     }
 
+    /**
+     * 相关处理委托给 {@code releaseLock.lock}。
+     */
     private void signalNotEmpty() {
         releaseLock.lock();
         try {
@@ -81,6 +111,9 @@ public class MemoryLimiter {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code acquireLock.lock}。
+     */
     private void signalNotLimited() {
         acquireLock.lock();
         try {
@@ -91,6 +124,8 @@ public class MemoryLimiter {
     }
 
     /**
+     * 相关处理委托给 {@code acquireLock.lock}。
+     *
      * Locks to prevent both acquires and releases.
      */
     private void fullyLock() {
@@ -99,6 +134,8 @@ public class MemoryLimiter {
     }
 
     /**
+     * 相关处理委托给 {@code releaseLock.unlock}。
+     *
      * Unlocks to allow both acquires and releases.
      */
     private void fullyUnlock() {
@@ -106,6 +143,11 @@ public class MemoryLimiter {
         acquireLock.unlock();
     }
 
+    /**
+     * {@code e}为空时抛出 {@code NullPointerException}。内部调用 {@link #signalNotEmpty}。
+     *
+     * @return 条件是否成立
+     */
     public boolean acquire(Object e) {
         if (e == null) {
             throw new NullPointerException();
@@ -134,6 +176,9 @@ public class MemoryLimiter {
         return true;
     }
 
+    /**
+     * {@code e}为空时抛出 {@code NullPointerException}。内部调用 {@link #signalNotEmpty}。
+     */
     public void acquireInterruptibly(Object e) throws InterruptedException {
         if (e == null) {
             throw new NullPointerException();
@@ -157,6 +202,12 @@ public class MemoryLimiter {
         }
     }
 
+    /**
+     * {@code e}为空时抛出 {@code NullPointerException}。内部调用 {@link #signalNotEmpty}。
+     *
+     * @param timeout 超时时间
+     * @return 条件是否成立
+     */
     public boolean acquire(Object e, long timeout, TimeUnit unit) throws InterruptedException {
         if (e == null) {
             throw new NullPointerException();
@@ -184,6 +235,9 @@ public class MemoryLimiter {
         return true;
     }
 
+    /**
+     * {@code null == e} 成立时直接结束处理。内部调用 {@link #signalNotLimited}。
+     */
     public void release(Object e) {
         if (null == e) {
             return;
@@ -208,6 +262,9 @@ public class MemoryLimiter {
         }
     }
 
+    /**
+     * {@code null == e} 成立时直接结束处理。内部调用 {@link #signalNotLimited}。
+     */
     public void releaseInterruptibly(Object e) throws InterruptedException {
         if (null == e) {
             return;
@@ -230,6 +287,11 @@ public class MemoryLimiter {
         }
     }
 
+    /**
+     * {@code null == e} 成立时直接结束处理。内部调用 {@link #signalNotLimited}。
+     *
+     * @param timeout 超时时间
+     */
     public void releaseInterruptibly(Object e, long timeout, TimeUnit unit) throws InterruptedException {
         if (null == e) {
             return;
@@ -256,6 +318,9 @@ public class MemoryLimiter {
         }
     }
 
+    /**
+     * 内部调用 {@link #fullyLock}。
+     */
     public void clear() {
         fullyLock();
         try {

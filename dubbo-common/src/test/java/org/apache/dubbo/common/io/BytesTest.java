@@ -29,6 +29,10 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.io.Bytes} 的测试。
+ * 可从 {@code testMain} 查看测试输入和断言。
+ */
 class BytesTest {
     private final byte[] b1 =
             "adpfioha;eoh;aldfadl;kfadslkfdajfio123431241235123davas;odvwe;lmzcoqpwoewqogineopwqihwqetup\n\tejqf;lajsfd中文字符0da0gsaofdsf==adfasdfs"
@@ -37,6 +41,9 @@ class BytesTest {
     private byte[] bytes1 = {3, 12, 14, 41, 12, 2, 3, 12, 4, 67, 23};
     private byte[] bytes2 = {3, 12, 14, 41, 12, 2, 3, 12, 4, 67};
 
+    /**
+     * 本用例执行 {@code str.length}。同时涉及 {@code Bytes.bytes2short}。
+     */
     @Test
     void testMain() {
         short s = (short) 0xabcd;
@@ -71,28 +78,43 @@ class BytesTest {
         assertThat(Bytes.base642bytes("dubbo", 0, 0, new char[0]), is("".getBytes()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testWrongBase64Code() {
         Assertions.assertThrows(
                 IllegalArgumentException.class, () -> Bytes.bytes2base64("dubbo".getBytes(), 0, 1, new char[] {'a'}));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testWrongOffSet() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> Bytes.bytes2base64("dubbo".getBytes(), -1, 1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testLargeLength() {
         Assertions.assertThrows(
                 IndexOutOfBoundsException.class, () -> Bytes.bytes2base64("dubbo".getBytes(), 0, 100000));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testSmallLength() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> Bytes.bytes2base64("dubbo".getBytes(), 0, -1));
     }
 
+    /**
+     * 本用例执行 {@code Bytes.base642bytes}。同时涉及 {@code Bytes.bytes2base64}。
+     */
     @Test
     void testBase64S2b2sFailCaseLog() {
         String s1 = Bytes.bytes2base64(bytes1);
@@ -104,6 +126,9 @@ class BytesTest {
         assertThat(bytes2, is(out2));
     }
 
+    /**
+     * 本用例执行 {@code C64.toCharArray}。同时涉及 {@code Bytes.base642bytes}。
+     */
     @Test
     void testBase642bCharArrCall() {
         byte[] stringCall = Bytes.base642bytes("ZHViYm8=", C64);
@@ -112,18 +137,27 @@ class BytesTest {
         assertThat(stringCall, is(charArrCall));
     }
 
+    /**
+     * 本用例执行 {@code Bytes.hex2bytes}。同时涉及 {@code Bytes.bytes2hex}。
+     */
     @Test
     void testHex() {
         String str = Bytes.bytes2hex(b1);
         assertThat(b1, is(Bytes.hex2bytes(str)));
     }
 
+    /**
+     * 本用例执行 {@code Bytes.base642bytes}。同时涉及 {@code Bytes.getMD5}。
+     */
     @Test
     void testMD5ForString() {
         byte[] md5 = Bytes.getMD5("dubbo");
         assertThat(md5, is(Bytes.base642bytes("qk4bjCzJ3u2W/gEu8uB1Kg==")));
     }
 
+    /**
+     * 本用例执行 {@code file.toPath}。同时涉及 {@code Bytes.getMD5}。
+     */
     @Test
     void testMD5ForFile() throws IOException {
         File file = new File(
@@ -136,6 +170,9 @@ class BytesTest {
         assertThat(md5, is(Bytes.getMD5(Files.readAllBytes(file.toPath()))));
     }
 
+    /**
+     * 本用例执行 {@code Bytes.getMD5}。
+     */
     @Test
     void testMD5ForStreamWithShortFinalRead() throws IOException {
         byte[] source = new byte[1024 * 8 + 17];
@@ -143,6 +180,9 @@ class BytesTest {
         assertThat(Bytes.getMD5(new ByteArrayInputStream(source)), is(Bytes.getMD5(source)));
     }
 
+    /**
+     * 本用例执行 {@code Bytes.getMD5}。
+     */
     @Test
     void testMD5ForStreamWithZeroAvailable() throws IOException {
         byte[] source = new byte[1024];
@@ -163,6 +203,9 @@ class BytesTest {
         assertThat(Bytes.getMD5(is), is(Bytes.getMD5(source)));
     }
 
+    /**
+     * 本用例执行 {@code Bytes.unzip}。同时涉及 {@code Bytes.zip}。
+     */
     @Test
     void testZip() throws IOException {
         String s = "hello world";
@@ -171,16 +214,25 @@ class BytesTest {
         assertThat(unzip, is(s.getBytes()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testBytes2HexWithWrongOffset() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> Bytes.bytes2hex("hello".getBytes(), -1, 1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testBytes2HexWithWrongLength() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> Bytes.bytes2hex("hello".getBytes(), 0, 6));
     }
 
+    /**
+     * 返回路径中使用 {@code bb} 作为结果。
+     */
     private byte[] int2bytes(int x) {
         byte[] bb = new byte[4];
         bb[0] = (byte) (x >> 24);
@@ -190,6 +242,9 @@ class BytesTest {
         return bb;
     }
 
+    /**
+     * 返回路径中使用 {@code bb} 作为结果。
+     */
     private byte[] long2bytes(long x) {
         byte[] bb = new byte[8];
         bb[0] = (byte) (x >> 56);

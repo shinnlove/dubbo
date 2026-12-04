@@ -40,10 +40,18 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code ConditionStateRouterTestV31} 的测试。
+ * 可从 {@code testParseRawRule} 查看测试输入和断言。
+ */
 public class ConditionStateRouterTestV31 {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private static BitList<Invoker<String>> invokers;
 
+    /**
+     * 执行用例前调用 {@code Arrays.asList}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
 
@@ -96,6 +104,9 @@ public class ConditionStateRouterTestV31 {
         invokers = new BitList<>(invokerList);
     }
 
+    /**
+     * 核对 {@code 1} 的结果，预期为 {@code rule.getConditions().get(1).getTo().size()}。
+     */
     @Test
     public void testParseRawRule() {
         String config =
@@ -115,6 +126,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(rule.getConditions().get(1).getTo().size(), 1);
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code count}。
+     */
     @Test
     public void testMultiplyConditionRoute() {
 
@@ -154,6 +168,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(count, result.size());
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code count}。
+     */
     @Test
     public void testRemoveDuplicatesCondition() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"
@@ -196,6 +213,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(count, result.size());
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code count}。
+     */
     @Test
     public void testConsequentCondition() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"
@@ -244,6 +264,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(count, result.size());
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code count}。
+     */
     @Test
     public void testUnMatchCondition() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"
@@ -290,6 +313,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(count, result.size());
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     public void testMatchAndRouteZero() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"
@@ -328,6 +354,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(0, result.size());
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code count}。
+     */
     @Test
     public void testMatchRouteZeroAndIgnore() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"
@@ -374,6 +403,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(count, result.size());
     }
 
+    /**
+     * 核对 {@code result.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     public void testTrafficDisabledAndIgnoreConditionRouteForce() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"
@@ -409,6 +441,9 @@ public class ConditionStateRouterTestV31 {
         Assertions.assertEquals(0, result.size());
     }
 
+    /**
+     * 核对 {@code 1000} 的结果，预期为 {@code sum}。
+     */
     @Test
     public void testMultiplyDestination() {
         String rawRule = "configVersion: v3.1\n" + "scope: service\n"

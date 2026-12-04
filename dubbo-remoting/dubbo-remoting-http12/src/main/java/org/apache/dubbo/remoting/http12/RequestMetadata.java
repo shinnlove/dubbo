@@ -16,9 +16,19 @@
  */
 package org.apache.dubbo.remoting.http12;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.HttpMetadata} 的约定。
+ */
 public interface RequestMetadata extends HttpMetadata {
 
+    /**
+     * 实现 {@code method} 时返回 {@code String} 类型的结果。
+     */
     String method();
 
+    /**
+     * 实现 {@code path} 时返回 {@code String} 类型的结果。
+     */
     String path();
 }

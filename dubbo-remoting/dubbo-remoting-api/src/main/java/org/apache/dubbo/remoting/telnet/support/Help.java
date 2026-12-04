@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 远程通信使用的注解。可通过 {@code parameter、summary、detail} 指定相应的元数据。
+ *
  * Help
  */
 @Documented
@@ -30,9 +32,18 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE})
 public @interface Help {
 
+    /**
+     * 声明注解属性 {@code parameter}。缺省值为 {@code ""}。
+     */
     String parameter() default "";
 
+    /**
+     * 实现 {@code summary} 时返回 {@code String} 类型的结果。
+     */
     String summary();
 
+    /**
+     * 声明注解属性 {@code detail}。缺省值为 {@code ""}。
+     */
     String detail() default "";
 }

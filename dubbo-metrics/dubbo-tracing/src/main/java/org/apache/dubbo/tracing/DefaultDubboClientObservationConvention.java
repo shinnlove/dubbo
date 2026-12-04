@@ -30,6 +30,9 @@ import static org.apache.dubbo.tracing.DubboObservationDocumentation.LowCardinal
 import static org.apache.dubbo.tracing.DubboObservationDocumentation.LowCardinalityKeyNames.NET_PEER_PORT;
 
 /**
+ * 分布式追踪中的 {@code DefaultDubboClientObservationConvention}。
+ * 承接 {@link org.apache.dubbo.tracing.AbstractDefaultDubboObservationConvention} 的约定。
+ *
  * Default implementation of the {@link DubboClientObservationConvention}.
  */
 public class DefaultDubboClientObservationConvention extends AbstractDefaultDubboObservationConvention
@@ -39,21 +42,44 @@ public class DefaultDubboClientObservationConvention extends AbstractDefaultDubb
      */
     private static final DubboClientObservationConvention INSTANCE = new DefaultDubboClientObservationConvention();
 
+    /**
+     * 读取实例。
+     *
+     * @return 实例
+     */
     public static DubboClientObservationConvention getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 读取名称。该实现固定返回 {@code "rpc.client.duration"}。
+     *
+     * @return 名称
+     */
     @Override
     public String getName() {
         return "rpc.client.duration";
     }
 
+    /**
+     * 内部调用 {@code withRemoteHostPort}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.tracing.AbstractDefaultDubboObservationConvention#getLowCardinalityKeyValues
+     */
     @Override
     public KeyValues getLowCardinalityKeyValues(DubboClientContext context) {
         KeyValues keyValues = super.getLowCardinalityKeyValues(context.getInvocation());
         return withRemoteHostPort(keyValues, context);
     }
 
+    /**
+     * {@code invokedInvokers.isEmpty()} 成立时返回 {@code keyValues}。
+     * 内部调用 {@link #remoteHost}。
+     *
+     * @param keyValues 键多个值
+     * @param context 上下文
+     */
     private KeyValues withRemoteHostPort(KeyValues keyValues, DubboClientContext context) {
         List<Invoker<?>> invokedInvokers = context.getInvocation().getInvokedInvokers();
         if (invokedInvokers.isEmpty()) {
@@ -68,11 +94,21 @@ public class DefaultDubboClientObservationConvention extends AbstractDefaultDubb
         return withRemoteHostPort(keyValues, remoteHost, remotePort);
     }
 
+    /**
+     * 相关处理委托给 {@code url.getHost}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String remoteHost(RpcContextAttachment rpcContextAttachment, URL url) {
         String remoteHost = url != null ? url.getHost() : null;
         return remoteHost != null ? remoteHost : rpcContextAttachment.getRemoteHost();
     }
 
+    /**
+     * 对端端口有值时返回 {@code remotePort}。相关处理委托给 {@code url.getPort}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private int remotePort(RpcContextAttachment rpcContextAttachment, URL url) {
         Integer remotePort = url != null ? url.getPort() : null;
         if (remotePort != null) {
@@ -83,6 +119,13 @@ public class DefaultDubboClientObservationConvention extends AbstractDefaultDubb
                 : rpcContextAttachment.getLocalPort();
     }
 
+    /**
+     * {@code remotePort == 0} 成立时返回 {@code keyValues}。
+     *
+     * @param keyValues 键多个值
+     * @param remoteHostName 远端主机名名称
+     * @param remotePort 对端端口
+     */
     private KeyValues withRemoteHostPort(KeyValues keyValues, String remoteHostName, int remotePort) {
         keyValues = appendNonNull(keyValues, NET_PEER_NAME, remoteHostName);
         if (remotePort == 0) {
@@ -91,6 +134,12 @@ public class DefaultDubboClientObservationConvention extends AbstractDefaultDubb
         return appendNonNull(keyValues, NET_PEER_PORT, String.valueOf(remotePort));
     }
 
+    /**
+     * 结果取自 {@code super.getContextualName(context.getInvocation())}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.tracing.AbstractDefaultDubboObservationConvention#getContextualName
+     */
     @Override
     public String getContextualName(DubboClientContext context) {
         return super.getContextualName(context.getInvocation());

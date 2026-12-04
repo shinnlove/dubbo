@@ -22,20 +22,40 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+/**
+ * 保存Spring Boot 集成所需的Dubbo。
+ */
 @Component
 @ConfigurationProperties(prefix = "management.endpoint")
 public class DubboActuatorProperties {
 
+    /** Dubbo的索引，映射类型为 {@code Map<String, Boolean>}。 */
     private Map<String, Boolean> dubbo;
 
+    /**
+     * 读取Dubbo。
+     *
+     * @return Dubbo
+     */
     public Map<String, Boolean> getDubbo() {
         return dubbo;
     }
 
+    /**
+     * 设置Dubbo。
+     *
+     * @param dubbo Dubbo
+     */
     public void setDubbo(Map<String, Boolean> dubbo) {
         this.dubbo = dubbo;
     }
 
+    /**
+     * 判断启用条件是否成立。
+     *
+     * @param command 命令
+     * @return 条件是否成立
+     */
     public boolean isEnabled(String command) {
         if (StringUtils.hasText(command)) {
             Boolean enabled = dubbo.get(command + ".enabled");

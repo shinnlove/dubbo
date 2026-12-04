@@ -32,6 +32,9 @@ import java.util.Optional;
 import static org.apache.dubbo.common.serialize.Constants.HESSIAN2_SERIALIZATION_ID;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code hessian2} 登记到 {@link org.apache.dubbo.common.serialize.Serialization}。
+ * 所在模块负责对象序列化。
+ *
  * Hessian2 serialization implementation, hessian2 is the default serialization protocol for dubbo
  *
  * <pre>
@@ -39,6 +42,7 @@ import static org.apache.dubbo.common.serialize.Constants.HESSIAN2_SERIALIZATION
  * </pre>
  */
 public class Hessian2Serialization implements Serialization {
+    /** 记录 Hessian2Serialization 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(Hessian2Serialization.class);
 
     static {
@@ -54,16 +58,32 @@ public class Hessian2Serialization implements Serialization {
         }
     }
 
+    /**
+     * 读取内容类型标识。
+     *
+     * @see org.apache.dubbo.common.serialize.Serialization#getContentTypeId
+     */
     @Override
     public byte getContentTypeId() {
         return HESSIAN2_SERIALIZATION_ID;
     }
 
+    /**
+     * 读取内容类型。该实现固定返回 {@code "x-application/hessian2"}。
+     *
+     * @see org.apache.dubbo.common.serialize.Serialization#getContentType
+     */
     @Override
     public String getContentType() {
         return "x-application/hessian2";
     }
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.serialize.Serialization#serialize
+     */
     @Override
     public ObjectOutput serialize(URL url, OutputStream out) throws IOException {
         Hessian2FactoryManager hessian2FactoryManager = Optional.ofNullable(url)
@@ -74,6 +94,12 @@ public class Hessian2Serialization implements Serialization {
         return new Hessian2ObjectOutput(out, hessian2FactoryManager);
     }
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.serialize.Serialization#deserialize
+     */
     @Override
     public ObjectInput deserialize(URL url, InputStream is) throws IOException {
         Hessian2FactoryManager hessian2FactoryManager = Optional.ofNullable(url)

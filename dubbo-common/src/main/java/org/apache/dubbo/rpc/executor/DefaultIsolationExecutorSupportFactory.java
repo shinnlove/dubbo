@@ -18,7 +18,17 @@ package org.apache.dubbo.rpc.executor;
 
 import org.apache.dubbo.common.URL;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory}。
+ * 所在模块负责RPC 调用。
+ */
 public class DefaultIsolationExecutorSupportFactory implements IsolationExecutorSupportFactory {
+    /**
+     * 新建并返回 {@code DefaultExecutorSupport}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.executor.IsolationExecutorSupportFactory#createIsolationExecutorSupport
+     */
     @Override
     public ExecutorSupport createIsolationExecutorSupport(URL url) {
         return new DefaultExecutorSupport(url);

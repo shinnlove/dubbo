@@ -28,6 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 测试使用的 {@code RpcMessageHandler}，以 {@link org.apache.dubbo.remoting.exchange.support.Replier} 作为协作契约。
+ *
  * RpcMessageHandler.
  */
 public class RpcMessageHandler implements Replier<RpcMessage> {
@@ -48,18 +50,35 @@ public class RpcMessageHandler implements Replier<RpcMessage> {
     };
     private ServiceProvider mProvider;
 
+    /**
+     * 沿用本类的构造流程，以 {@code DEFAULT_PROVIDER} 作为委托参数。
+     */
     public RpcMessageHandler() {
         this(DEFAULT_PROVIDER);
     }
 
+    /**
+     * 构造时保存{@code mProvider}。
+     */
     public RpcMessageHandler(ServiceProvider prov) {
         mProvider = prov;
     }
 
+    /**
+     * 返回路径中使用 {@code RpcMessage.class} 作为结果。
+     *
+     * @return 对应的 Java 类型
+     */
     public Class<RpcMessage> interest() {
         return RpcMessage.class;
     }
 
+    /**
+     * 相关处理委托给 {@code wrap.invokeMethod}。
+     *
+     * @param channel 通道
+     * @param msg 消息
+     */
     public Object reply(ExchangeChannel channel, RpcMessage msg) throws RemotingException {
         String desc = msg.getMethodDesc();
         Object[] args = msg.getArguments();
@@ -74,7 +93,16 @@ public class RpcMessageHandler implements Replier<RpcMessage> {
         }
     }
 
+    /**
+     * 供Netty 4 传输测试使用的 {@code ServiceProvider}。
+     * 可从 {@code getImplementation} 访问这个对象。
+     */
     public interface ServiceProvider {
+        /**
+         * 测试服务的 {@code getImplementation} 契约。调用方接收 {@code Object} 类型的结果。
+         *
+         * @param service 服务
+         */
         Object getImplementation(String service);
     }
 }

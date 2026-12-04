@@ -21,7 +21,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.CommonConstants.HEARTBEAT_EVENT;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.Response} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ResponseTest {
+    /**
+     * 核对 {@code "errorMsg"} 的结果，预期为 {@code response.getErrorMessage()}。
+     */
     @Test
     void test() {
         Response response = new Response();

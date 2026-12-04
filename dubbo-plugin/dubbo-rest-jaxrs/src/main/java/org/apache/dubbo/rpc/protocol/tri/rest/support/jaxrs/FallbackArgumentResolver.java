@@ -31,20 +31,44 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils;
 
 import java.io.IOException;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code jaxrs-fallback} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver}。
+ * 所在模块负责JAX-RS 注解适配。
+ */
 @Activate(order = Integer.MAX_VALUE - 10000, onClass = "javax.ws.rs.Path")
 public class FallbackArgumentResolver extends AbstractArgumentResolver {
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code param.getToolKit().getDialect() == RestConstants.DIALECT_JAXRS}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.ArgumentResolver#accept
+     */
     @Override
     public boolean accept(ParameterMeta param) {
         return param.getToolKit().getDialect() == RestConstants.DIALECT_JAXRS;
     }
 
+    /**
+     * 相关处理委托给 {@code param.isAnnotated}。
+     *
+     * @param param 参数
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.AbstractArgumentResolver#createNamedValueMeta
+     */
     @Override
     protected NamedValueMeta createNamedValueMeta(ParameterMeta param) {
         return new NamedValueMeta(null, param.isAnnotated(Annotations.Nonnull), Helper.defaultValue(param))
                 .setParamType(param.isSimple() ? null : ParamType.Body);
     }
 
+    /**
+     * 解析值。值有值时返回 {@code value}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveValue
+     */
     @Override
     protected Object resolveValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Object value = RequestUtils.decodeBody(request, meta.genericType());
@@ -60,6 +84,13 @@ public class FallbackArgumentResolver extends AbstractArgumentResolver {
         return null;
     }
 
+    /**
+     * 解析集合值。值有值时返回 {@code value}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveCollectionValue
+     */
     @Override
     protected Object resolveCollectionValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Class<?> type = meta.type();
@@ -80,6 +111,13 @@ public class FallbackArgumentResolver extends AbstractArgumentResolver {
         return null;
     }
 
+    /**
+     * 解析映射表值。值有值时返回 {@code value}。
+     *
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.argument.NamedValueArgumentResolverSupport#resolveMapValue
+     */
     @Override
     protected Object resolveMapValue(NamedValueMeta meta, HttpRequest request, HttpResponse response) {
         Object value = RequestUtils.decodeBody(request, meta.genericType());

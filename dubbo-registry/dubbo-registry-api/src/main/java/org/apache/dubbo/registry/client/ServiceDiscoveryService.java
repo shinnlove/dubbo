@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.registry.client;
 
+/**
+ * 应用级服务发现的接口。调用方可通过 {@code register} 使用这一契约。
+ */
 public interface ServiceDiscoveryService {
     void register() throws RuntimeException;
 

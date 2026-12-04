@@ -39,7 +39,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.auth.filter.ProviderAuthFilter} 的测试。
+ * 可从 {@code testAuthDisabled} 查看测试输入和断言。
+ */
 class ProviderAuthFilterTest {
+    /**
+     * 本用例执行 {@code providerAuthFilter.invoke}。同时涉及 {@code invoker.getUrl}。
+     */
     @Test
     void testAuthDisabled() {
         URL url = mock(URL.class);
@@ -51,6 +58,9 @@ class ProviderAuthFilterTest {
         verify(url, never()).getParameter(eq(Constants.AUTHENTICATOR_KEY), eq(Constants.DEFAULT_AUTHENTICATOR));
     }
 
+    /**
+     * 本用例执行 {@code providerAuthFilter.invoke}。同时涉及 {@code invoker.getUrl}。
+     */
     @Test
     void testAuthEnabled() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -67,6 +77,9 @@ class ProviderAuthFilterTest {
         verify(invocation, atLeastOnce()).getAttachment(anyString());
     }
 
+    /**
+     * 验证 {@code result.hasException()} 为真。
+     */
     @Test
     void testAuthFailed() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -85,6 +98,9 @@ class ProviderAuthFilterTest {
         assertTrue(result.hasException());
     }
 
+    /**
+     * 验证 {@code result.hasException()} 为真。
+     */
     @Test
     void testAuthFailedWhenNoSignature() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -103,6 +119,9 @@ class ProviderAuthFilterTest {
         assertTrue(result.hasException());
     }
 
+    /**
+     * 验证 {@code result.getException() instanceof RpcAuthenticationException} 为真。
+     */
     @Test
     void testAuthFailedWhenNoAccessKeyPair() {
         URL url = URL.valueOf("dubbo://10.10.10.10:2181")
@@ -123,6 +142,9 @@ class ProviderAuthFilterTest {
         assertTrue(result.getException() instanceof RpcAuthenticationException);
     }
 
+    /**
+     * 验证 {@code result.getException() instanceof RpcAuthenticationException} 为真。
+     */
     @Test
     void testAuthFailedWhenParameterError() {
         String service = "org.apache.dubbo.DemoService";
@@ -163,6 +185,9 @@ class ProviderAuthFilterTest {
         assertTrue(result.getException() instanceof RpcAuthenticationException);
     }
 
+    /**
+     * 验证 {@code result} 为空。
+     */
     @Test
     void testAuthSuccessfully() {
         String service = "org.apache.dubbo.DemoService";

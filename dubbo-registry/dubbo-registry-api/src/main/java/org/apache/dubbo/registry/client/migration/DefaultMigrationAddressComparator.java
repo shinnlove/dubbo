@@ -33,18 +33,37 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_PROPERTY_TYPE_MISMATCH;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.registry.client.migration.MigrationAddressComparator}。
+ * 所在模块负责服务发现模式迁移。
+ */
 public class DefaultMigrationAddressComparator implements MigrationAddressComparator {
+    /** 记录 DefaultMigrationAddressComparator 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DefaultMigrationAddressComparator.class);
+
+    /** 字符串常量，取值为 {@code "dubbo.application.migration.threshold"}。 */
     private static final String MIGRATION_THRESHOLD = "dubbo.application.migration.threshold";
+
     private static final String DEFAULT_THRESHOLD_STRING = "0.0";
     private static final float DEFAULT_THREAD = 0f;
 
+    /** 字符串常量，取值为 {@code "OLD_ADDRESS_SIZE"}。 */
     public static final String OLD_ADDRESS_SIZE = "OLD_ADDRESS_SIZE";
+
+    /** 字符串常量，取值为 {@code "NEW_ADDRESS_SIZE"}。 */
     public static final String NEW_ADDRESS_SIZE = "NEW_ADDRESS_SIZE";
 
+    /** {@code serviceMigrationData}的索引，映射类型为 {@code ConcurrentMap<String, Map<String, Integer>>}。 */
     private final ConcurrentMap<String, Map<String, Integer>> serviceMigrationData = new ConcurrentHashMap<>();
 
+    /**
+     * {@code newAddressSize != 0 && oldAddressSize == 0} 成立时返回 {@code true}。
+     * 其中读取地址大小的步骤交给 {@code getAddressSize}。
+     *
+     * @param rule 规则
+     * @see org.apache.dubbo.registry.client.migration.MigrationAddressComparator#shouldMigrate
+     */
     @Override
     public <T> boolean shouldMigrate(ClusterInvoker<T> newInvoker, ClusterInvoker<T> oldInvoker, MigrationRule rule) {
         Map<String, Integer> migrationData = ConcurrentHashMapUtils.computeIfAbsent(
@@ -99,6 +118,12 @@ public class DefaultMigrationAddressComparator implements MigrationAddressCompar
         return ((float) newAddressSize / (float) oldAddressSize) >= threshold;
     }
 
+    /**
+     * 读取地址大小。调用器为空时返回 {@code -1}。
+     *
+     * @param invoker 调用器
+     * @return 地址大小
+     */
     private <T> int getAddressSize(ClusterInvoker<T> invoker) {
         if (invoker == null) {
             return -1;
@@ -107,11 +132,22 @@ public class DefaultMigrationAddressComparator implements MigrationAddressCompar
         return CollectionUtils.isNotEmpty(invokers) ? invokers.size() : 0;
     }
 
+    /**
+     * 读取地址大小。结果取自 {@code serviceMigrationData.get(displayServiceKey)}。
+     *
+     * @see org.apache.dubbo.registry.client.migration.MigrationAddressComparator#getAddressSize
+     */
     @Override
     public Map<String, Integer> getAddressSize(String displayServiceKey) {
         return serviceMigrationData.get(displayServiceKey);
     }
 
+    /**
+     * 读取调用器类型。{@code invoker.isServiceDiscovery()} 成立时返回 {@code "instance"}。
+     *
+     * @param invoker 调用器
+     * @return 调用器类型
+     */
     private String getInvokerType(ClusterInvoker<?> invoker) {
         if (invoker.isServiceDiscovery()) {
             return "instance";

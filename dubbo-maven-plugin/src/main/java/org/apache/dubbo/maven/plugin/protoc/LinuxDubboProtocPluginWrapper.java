@@ -24,8 +24,17 @@ import java.util.List;
 
 import org.apache.maven.plugin.logging.Log;
 
+/**
+ * Dubbo 的 Maven 构建中的包装器。
+ * 承接 {@link org.apache.dubbo.maven.plugin.protoc.DubboProtocPluginWrapper} 的约定。
+ */
 public class LinuxDubboProtocPluginWrapper implements DubboProtocPluginWrapper {
 
+    /**
+     * 内部调用 {@link #createPluginDirectory}。
+     *
+     * @see org.apache.dubbo.maven.plugin.protoc.DubboProtocPluginWrapper#createProtocPlugin
+     */
     @Override
     public File createProtocPlugin(DubboProtocPlugin dubboProtocPlugin, Log log) {
         List<File> resolvedJars = dubboProtocPlugin.getResolvedJars();
@@ -71,6 +80,10 @@ public class LinuxDubboProtocPluginWrapper implements DubboProtocPluginWrapper {
         }
     }
 
+    /**
+     * {@code !pluginDirectory.isDirectory()} 成立时抛出 {@code RuntimeException}。
+     * 相关处理委托给 {@code pluginDirectory.mkdirs}。
+     */
     private void createPluginDirectory(File pluginDirectory) {
         pluginDirectory.mkdirs();
         if (!pluginDirectory.isDirectory()) {

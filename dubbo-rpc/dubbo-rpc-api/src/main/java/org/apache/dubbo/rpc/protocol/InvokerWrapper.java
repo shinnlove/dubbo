@@ -23,39 +23,75 @@ import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 
 /**
+ * RPC 协议适配中的包装器。承接 {@link org.apache.dubbo.rpc.Invoker} 的约定。
+ *
  * InvokerWrapper
  */
 public class InvokerWrapper<T> implements Invoker<T> {
 
+    /** 调用器。 */
     protected final Invoker<T> invoker;
 
+    /** URL。保存 {@link #getUrl} 返回的值。 */
     private final URL url;
 
+    /**
+     * 构造时保存调用器、URL。
+     *
+     * @param invoker 调用器
+     * @param url 本次操作使用的 URL
+     */
     public InvokerWrapper(Invoker<T> invoker, URL url) {
         this.invoker = invoker;
         this.url = url;
     }
 
+    /**
+     * 读取接口。结果取自 {@code invoker.getInterface()}。
+     *
+     * @see org.apache.dubbo.rpc.Invoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return invoker.getInterface();
     }
 
+    /**
+     * 读取URL。
+     *
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return url;
     }
 
+    /**
+     * 判断可用状态条件是否成立。判定条件为 {@code invoker.isAvailable()}。
+     *
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return invoker.isAvailable();
     }
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.Invoker#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code invoker.destroy()}。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {
         invoker.destroy();

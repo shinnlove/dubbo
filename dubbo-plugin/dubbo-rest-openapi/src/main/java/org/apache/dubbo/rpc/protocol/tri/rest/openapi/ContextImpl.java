@@ -23,19 +23,41 @@ import org.apache.dubbo.remoting.http12.rest.OpenAPIRequest;
 import org.apache.dubbo.rpc.RpcContext;
 import org.apache.dubbo.rpc.protocol.tri.rest.openapi.model.OpenAPI;
 
+/**
+ * REST 接口的 OpenAPI 描述中的 {@code ContextImpl}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.AbstractContext} 的约定。
+ */
 final class ContextImpl extends AbstractContext implements Context {
 
+    /** 请求。保存 {@link #getRequest} 返回的值。 */
     private final OpenAPIRequest request;
 
+    /** 保存 {@link #isOpenAPI31} 返回的值。 */
     private Boolean openAPI31;
+
+    /** HTTP请求。 */
     private Holder<HttpRequest> httpRequest;
+
+    /** HTTP响应。 */
     private Holder<HttpResponse> httpResponse;
 
+    /**
+     * 构造时保存请求。
+     *
+     * @param openAPI 打开API
+     * @param schemaResolver 模式定义解析器
+     * @param request 请求
+     */
     ContextImpl(OpenAPI openAPI, SchemaResolver schemaResolver, ExtensionFactory extFactory, OpenAPIRequest request) {
         super(openAPI, schemaResolver, extFactory);
         this.request = request;
     }
 
+    /**
+     * 相关处理委托给 {@code request.getOpenapi}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.Context#isOpenAPI31
+     */
     @Override
     public boolean isOpenAPI31() {
         if (openAPI31 == null) {
@@ -45,11 +67,21 @@ final class ContextImpl extends AbstractContext implements Context {
         return openAPI31;
     }
 
+    /**
+     * 读取请求。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.Context#getRequest
+     */
     @Override
     public OpenAPIRequest getRequest() {
         return request;
     }
 
+    /**
+     * 读取HTTP请求。相关处理委托给 {@code holder.set}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.Context#getHttpRequest
+     */
     @Override
     public HttpRequest getHttpRequest() {
         Holder<HttpRequest> holder = httpRequest;
@@ -61,6 +93,11 @@ final class ContextImpl extends AbstractContext implements Context {
         return holder.get();
     }
 
+    /**
+     * 读取HTTP响应。相关处理委托给 {@code holder.set}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.Context#getHttpResponse
+     */
     @Override
     public HttpResponse getHttpResponse() {
         Holder<HttpResponse> holder = httpResponse;

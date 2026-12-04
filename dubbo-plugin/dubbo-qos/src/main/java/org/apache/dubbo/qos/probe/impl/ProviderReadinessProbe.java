@@ -24,11 +24,23 @@ import org.apache.dubbo.rpc.model.ProviderModel;
 
 import java.util.Collection;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code provider} 登记到 {@link org.apache.dubbo.qos.probe.ReadinessProbe}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Activate
 public class ProviderReadinessProbe implements ReadinessProbe {
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 服务仓库。 */
     private final FrameworkServiceRepository serviceRepository;
 
+    /**
+     * 使用框架作用域模型 创建 {@code ProviderReadinessProbe}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public ProviderReadinessProbe(FrameworkModel frameworkModel) {
         if (frameworkModel != null) {
             this.frameworkModel = frameworkModel;
@@ -38,6 +50,12 @@ public class ProviderReadinessProbe implements ReadinessProbe {
         this.serviceRepository = this.frameworkModel.getServiceRepository();
     }
 
+    /**
+     * {@code providerModelList.isEmpty()} 成立时返回 {@code true}。
+     * 相关处理委托给 {@code serviceRepository.allProviderModels}。
+     *
+     * @see org.apache.dubbo.qos.probe.ReadinessProbe#check
+     */
     @Override
     public boolean check() {
         Collection<ProviderModel> providerModelList = serviceRepository.allProviderModels();

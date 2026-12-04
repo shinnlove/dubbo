@@ -20,10 +20,16 @@ import org.apache.dubbo.config.nested.CorsConfig;
 import org.apache.dubbo.config.nested.RestConfig;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.CorsMeta;
 
+/**
+ * Triple 协议调用中的 {@code CorsUtils}。可从 {@code getGlobalCorsMeta} 查看具体处理。
+ */
 public class CorsUtils {
 
     private CorsUtils() {}
 
+    /**
+     * 相关处理委托给 {@code restConfig.getCorsOrDefault}。
+     */
     public static CorsMeta getGlobalCorsMeta(RestConfig restConfig) {
         CorsConfig config = restConfig.getCorsOrDefault();
         return CorsMeta.builder()
@@ -36,6 +42,11 @@ public class CorsUtils {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code value.trim}。
+     *
+     * @param value 值
+     */
     public static String formatOrigin(String value) {
         value = value.trim();
         int last = value.length() - 1;

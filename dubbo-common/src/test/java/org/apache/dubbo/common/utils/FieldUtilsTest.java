@@ -26,12 +26,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
+ * {@code FieldUtils} 的测试。可从 {@code testGetDeclaredField} 查看测试输入和断言。
+ *
  * {@link FieldUtils} Test-cases
  *
  * @since 2.7.6
  */
 class FieldUtilsTest {
 
+    /**
+     * 验证 {@code getDeclaredField(C.class, "a")} 为空。
+     */
     @Test
     void testGetDeclaredField() {
         assertEquals("a", getDeclaredField(A.class, "a").getName());
@@ -41,6 +46,9 @@ class FieldUtilsTest {
         assertNull(getDeclaredField(C.class, "a"));
     }
 
+    /**
+     * 核对 {@code findField(C.class, "c").getName()} 的结果，预期为 {@code "c"}。
+     */
     @Test
     void testFindField() {
         assertEquals("a", findField(A.class, "a").getName());
@@ -52,6 +60,9 @@ class FieldUtilsTest {
         assertEquals("c", findField(C.class, "c").getName());
     }
 
+    /**
+     * 核对 {@code getFieldValue(new C(), "c")} 的结果，预期为 {@code "c"}。
+     */
     @Test
     void testGetFieldValue() {
         assertEquals("a", getFieldValue(new A(), "a"));
@@ -62,6 +73,9 @@ class FieldUtilsTest {
         assertEquals("c", getFieldValue(new C(), "c"));
     }
 
+    /**
+     * 核对 {@code getFieldValue(a, "a")} 的结果，预期为 {@code "x"}。
+     */
     @Test
     void setSetFieldValue() {
         A a = new A();
@@ -75,11 +89,17 @@ class A {
     private String a = "a";
 }
 
+/**
+ * 测试使用的 {@code B}，以 {@link org.apache.dubbo.common.utils.A} 作为协作契约。
+ */
 class B extends A {
 
     private String b = "b";
 }
 
+/**
+ * 测试使用的 {@code C}，以 {@link org.apache.dubbo.common.utils.B} 作为协作契约。
+ */
 class C extends B {
 
     private String c = "c";

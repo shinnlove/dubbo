@@ -21,7 +21,13 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.qos.textui.TTree} 的测试。可从 {@code test} 查看测试输入和断言。
+ */
 class TTreeTest {
+    /**
+     * 本用例执行 {@code tree.rendering}。同时涉及 {@code tree.begin}。
+     */
     @Test
     void test() throws Exception {
         TTree tree = new TTree(false, "root");

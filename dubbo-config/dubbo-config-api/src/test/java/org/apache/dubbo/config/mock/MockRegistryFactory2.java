@@ -20,9 +20,19 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.registry.Registry;
 import org.apache.dubbo.registry.RegistryFactory;
 
+/**
+ * 测试使用的 {@code MockRegistryFactory2}，以 {@link org.apache.dubbo.registry.RegistryFactory} 作为协作契约。
+ */
 public class MockRegistryFactory2 implements RegistryFactory {
+    /** 保存 {@link #getRegistry} 返回的值。 */
     public static Registry registry;
 
+    /**
+     * 读取注册中心。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心
+     */
     @Override
     public Registry getRegistry(URL url) {
         return registry;

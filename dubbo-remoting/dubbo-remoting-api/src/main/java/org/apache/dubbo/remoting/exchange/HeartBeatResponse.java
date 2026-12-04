@@ -16,17 +16,34 @@
  */
 package org.apache.dubbo.remoting.exchange;
 
+/**
+ * 请求与应答的关联中的 {@code HeartBeatResponse}。
+ * 承接 {@link org.apache.dubbo.remoting.exchange.Response} 的约定。
+ */
 public class HeartBeatResponse extends Response {
+    /** 由 {@link #setProto} 更新，{@link #getProto} 读取。 */
     private byte proto;
 
+    /**
+     * 将 {@code id, version} 传给父类构造器。
+     *
+     * @param id 标识
+     * @param version 版本
+     */
     public HeartBeatResponse(long id, String version) {
         super(id, version);
     }
 
+    /**
+     * 返回字段 {@code proto}。
+     */
     public byte getProto() {
         return proto;
     }
 
+    /**
+     * 将 {@code proto} 保存到字段 {@code proto}。
+     */
     public void setProto(byte proto) {
         this.proto = proto;
     }

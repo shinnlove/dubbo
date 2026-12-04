@@ -24,13 +24,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.rpc.model.ScopeModelAwareExtensionProcessor} 的测试。
+ * 可从 {@code testInitialize} 查看测试输入和断言。
+ *
  * {@link ScopeModelAwareExtensionProcessor}
  */
 class ScopeModelAwareExtensionProcessorTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = new FrameworkModel();
@@ -38,11 +49,17 @@ class ScopeModelAwareExtensionProcessorTest {
         moduleModel = applicationModel.newModule();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 核对 {@code frameworkModel} 的结果，预期为 {@code processor2.getFrameworkModel()}。
+     */
     @Test
     void testInitialize() {
         ScopeModelAwareExtensionProcessor processor1 = new ScopeModelAwareExtensionProcessor(frameworkModel);
@@ -64,6 +81,9 @@ class ScopeModelAwareExtensionProcessorTest {
         Assertions.assertEquals(processor2.getFrameworkModel(), frameworkModel);
     }
 
+    /**
+     * 核对 {@code moduleModel} 的结果，预期为 {@code mockScopeModelAware.getModuleModel()}。
+     */
     @Test
     void testPostProcessAfterInitialization() throws Exception {
         ScopeModelAwareExtensionProcessor processor = new ScopeModelAwareExtensionProcessor(moduleModel);

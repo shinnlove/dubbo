@@ -20,12 +20,16 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * RPC 调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * ExporterListener. (SPI, Singleton, ThreadSafe)
  */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ExporterListener {
 
     /**
+     * 实现 {@code exported} 时以导出句柄为输入。
+     *
      * The exporter exported.
      *
      * @param exporter
@@ -35,6 +39,8 @@ public interface ExporterListener {
     void exported(Exporter<?> exporter) throws RpcException;
 
     /**
+     * 实现 {@code unexported} 时以导出句柄为输入。
+     *
      * The exporter unexported.
      *
      * @param exporter

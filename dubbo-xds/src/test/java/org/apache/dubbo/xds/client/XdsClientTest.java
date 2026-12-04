@@ -65,7 +65,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.xds.client.XdsClient} 的测试。
+ * 可从 {@code resourceDiagnosticsDistinguishRequestsRejectionsLastGoodAndExplicitDeletion} 查看测试输入和断言。
+ */
 class XdsClientTest {
+    /**
+     * 本用例执行 {@code server.send}。同时涉及 {@code server.bootstrap}。
+     */
     @Test
     void resourceDiagnosticsDistinguishRequestsRejectionsLastGoodAndExplicitDeletion() throws Exception {
         try (FakeAds server = new FakeAds();
@@ -120,6 +127,9 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code server.send}。同时涉及 {@code server.bootstrap}。
+     */
     @Test
     void subscriptionValidationRejectsCachedPoliciesNacksUpdatesAndEndsWithItsOwner() throws Exception {
         try (FakeAds server = new FakeAds();
@@ -169,6 +179,9 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code server.send}。同时涉及 {@code server.bootstrap}。
+     */
     @Test
     void sharedWatchersNackKeepsLastGoodAndExplicitDeletionRemovesIt() throws Exception {
         try (FakeAds server = new FakeAds();
@@ -201,6 +214,9 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code server.send}。同时涉及 {@code server.bootstrap}。
+     */
     @Test
     void anOlderFullStateResponseDoesNotDeclareANewSubscriptionAbsent() throws Exception {
         try (FakeAds server = new FakeAds();
@@ -226,6 +242,9 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code one.close}，并用 {@code assertThrows} 检查异常约定。
+     */
     @Test
     void poolSharesAcrossOwnersRejectsConflictingIdentityAndReleasesLastOwner() throws Exception {
         try (FakeAds server = new FakeAds()) {
@@ -247,6 +266,9 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code server.send}。同时涉及 {@code server.bootstrap}。
+     */
     @Test
     void reconnectRestoresSubscriptionsAndVersionWithFreshNonce() throws Exception {
         try (FakeAds server = new FakeAds();
@@ -266,6 +288,9 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code server.send}。同时涉及 {@code server.bootstrap}。
+     */
     @Test
     void dependencyGraphWaitsForBothWeightedClustersAndReleasesUnusedSubscriptions() throws Exception {
         try (FakeAds server = new FakeAds();
@@ -337,6 +362,11 @@ class XdsClientTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #ads}。
+     *
+     * @param name 名称
+     */
     private static Listener listenerResource(String name) {
         HttpConnectionManager hcm = HttpConnectionManager.newBuilder()
                 .setRds(Rds.newBuilder().setRouteConfigName("route").setConfigSource(ads()))
@@ -347,6 +377,11 @@ class XdsClientTest {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #ads}。
+     *
+     * @param name 名称
+     */
     private static Cluster clusterResource(String name) {
         return Cluster.newBuilder()
                 .setName(name)
@@ -355,12 +390,21 @@ class XdsClientTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code ConfigSource.newBuilder}。
+     */
     private static ConfigSource ads() {
         return ConfigSource.newBuilder()
                 .setAds(AggregatedConfigSource.getDefaultInstance())
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code WeightedCluster.ClusterWeight.newBuilder}。
+     *
+     * @param name 名称
+     * @param weight 权重
+     */
     private static WeightedCluster.ClusterWeight weight(String name, int weight) {
         return WeightedCluster.ClusterWeight.newBuilder()
                 .setName(name)
@@ -368,6 +412,11 @@ class XdsClientTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     *
+     * @param queue 队列
+     */
     private static <T> T await(BlockingQueue<T> queue, Predicate<T> predicate) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (System.nanoTime() < deadline) {
@@ -379,33 +428,59 @@ class XdsClientTest {
         throw new AssertionError("Timed out awaiting protocol state");
     }
 
+    /**
+     * 测试使用的 {@code Watcher}，以 {@link org.apache.dubbo.xds.client.XdsClient.ResourceWatcher} 作为协作契约。
+     */
     private static final class Watcher<T> implements ResourceWatcher<T> {
         final BlockingQueue<T> updates = new LinkedBlockingQueue<>();
         final BlockingQueue<Boolean> absent = new LinkedBlockingQueue<>();
         final BlockingQueue<Throwable> errors = new LinkedBlockingQueue<>();
 
+        /**
+         * 处理变化。具体调用 {@code updates.add(resource)}。
+         *
+         * @param resource 资源
+         */
         @Override
         public void onChanged(T resource) {
             updates.add(resource);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code absent.add(true)}。
+         */
         @Override
         public void onAbsent() {
             absent.add(true);
         }
 
+        /**
+         * 处理错误。具体调用 {@code errors.add(error)}。
+         *
+         * @param error 错误
+         */
         @Override
         public void onError(Throwable error) {
             errors.add(error);
         }
     }
 
+    /**
+     * 测试使用的 {@code FakeAds}，以 {@code AutoCloseable} 作为协作契约。
+     */
     private static final class FakeAds implements AutoCloseable {
         final BlockingQueue<DiscoveryRequest> requests = new LinkedBlockingQueue<>();
         final CopyOnWriteArrayList<StreamObserver<DiscoveryResponse>> responses = new CopyOnWriteArrayList<>();
+
+        /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
         final AtomicInteger streams = new AtomicInteger();
+
+        /** 测试使用的服务端。 */
         final Server server;
 
+        /**
+         * 初始化 {@code FakeAds}。相关处理委托给 {@code NettyServerBuilder.forPort}。
+         */
         FakeAds() throws Exception {
             server = NettyServerBuilder.forPort(0)
                     .addService(new AggregatedDiscoveryServiceGrpc.AggregatedDiscoveryServiceImplBase() {
@@ -434,20 +509,38 @@ class XdsClientTest {
                     .start();
         }
 
+        /**
+         * 相关处理委托给 {@code Bootstrapper.parse}。
+         *
+         * @param node 节点
+         */
         BootstrapInfo bootstrap(String node) throws Exception {
             return Bootstrapper.parse("{\"xds_servers\":[{\"server_uri\":\"localhost:" + server.getPort()
                     + "\",\"channel_creds\":[{\"type\":\"insecure\"}],\"server_features\":[\"xds_v3\"]}],"
                     + "\"node\":{\"id\":\"" + node + "\"}}");
         }
 
+        /**
+         * 结果取自 {@code XdsClientTest.await(requests, predicate)}。
+         */
         DiscoveryRequest await(Predicate<DiscoveryRequest> predicate) throws Exception {
             return XdsClientTest.await(requests, predicate);
         }
 
+        /**
+         * 结果取自 {@code responses.get(responses.size() - 1)}。
+         */
         StreamObserver<DiscoveryResponse> current() {
             return responses.get(responses.size() - 1);
         }
 
+        /**
+         * 内部调用 {@link #current}。
+         *
+         * @param type 类型
+         * @param version 版本
+         * @param resources 资源集合
+         */
         void send(XdsResourceType<?> type, String version, String nonce, Message... resources) {
             DiscoveryResponse.Builder response = DiscoveryResponse.newBuilder()
                     .setTypeUrl(type.getTypeUrl())
@@ -459,6 +552,10 @@ class XdsClientTest {
             current().onNext(response.build());
         }
 
+        /**
+         * 将处理委托给下层对象。
+         * 具体调用 {@code server.shutdownNow().awaitTermination(5, TimeUnit.SECONDS)}。
+         */
         @Override
         public void close() throws Exception {
             server.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);

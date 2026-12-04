@@ -34,19 +34,44 @@ import com.pojo.DemoException1;
 import com.pojo.DemoException3;
 
 public interface DemoService1<T extends Demo8> {
+    /**
+     * 测试服务的 {@code getDemo1} 契约。调用方接收 {@code Demo1} 类型的结果。
+     */
     Demo1 getDemo1();
 
+    /**
+     * 测试服务的 {@code setDemo2} 契约。
+     */
     void setDemo2(Demo2 demo2);
 
+    /**
+     * 测试服务的 {@code getDemo4s} 契约。调用方接收 {@code List<Demo4>} 类型的结果。
+     */
     List<Demo4> getDemo4s();
 
+    /**
+     * 测试服务的 {@code getDemo5s} 契约。
+     * 调用方接收 {@code List<HashSet<LinkedList<Set<Vector<Map<? extends Demo5, ? super Demo6>>>>>>} 类型的结果。
+     */
     List<HashSet<LinkedList<Set<Vector<Map<? extends Demo5, ? super Demo6>>>>>> getDemo5s();
 
+    /**
+     * 测试服务的 {@code getDemo7s} 契约。调用方接收 {@code List<Demo7>[]} 类型的结果。
+     */
     List<Demo7>[] getDemo7s();
 
+    /**
+     * 测试服务的 {@code getTs} 契约。调用方接收 {@code List<T>} 类型的结果。
+     */
     List<T> getTs();
 
+    /**
+     * 测试服务的 {@code echo1} 契约。
+     */
     void echo1() throws DemoException1;
 
+    /**
+     * 测试服务的 {@code echo2} 契约。
+     */
     void echo2() throws DemoException3;
 }

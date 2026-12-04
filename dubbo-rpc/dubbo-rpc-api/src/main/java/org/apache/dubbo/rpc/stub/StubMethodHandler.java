@@ -19,6 +19,8 @@ package org.apache.dubbo.rpc.stub;
 import java.util.concurrent.CompletableFuture;
 
 /**
+ * RPC 调用的接口。实现者通过 {@code invoke} 参与处理。
+ *
  * A generic methodHandler for stub invocation
  *
  * @param <T> Request Type
@@ -27,6 +29,8 @@ import java.util.concurrent.CompletableFuture;
 public interface StubMethodHandler<T, R> {
 
     /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
      * Invoke method
      *
      * @param arguments may contain {@link org.apache.dubbo.common.stream.StreamObserver} or just

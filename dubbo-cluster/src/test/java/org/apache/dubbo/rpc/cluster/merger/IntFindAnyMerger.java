@@ -20,8 +20,14 @@ import org.apache.dubbo.rpc.cluster.Merger;
 
 import java.util.Arrays;
 
+/**
+ * 测试使用的 {@code IntFindAnyMerger}，以 {@link org.apache.dubbo.rpc.cluster.Merger} 作为协作契约。
+ */
 public class IntFindAnyMerger implements Merger<Integer> {
 
+    /**
+     * 结果取自 {@code Arrays.stream(items).findAny().orElse(null)}。
+     */
     @Override
     public Integer merge(Integer... items) {
         return Arrays.stream(items).findAny().orElse(null);

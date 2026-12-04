@@ -16,4 +16,7 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination;
 
+/**
+ * 服务网格路由规则中的 {@code ConnectionPoolSettings}。
+ */
 public class ConnectionPoolSettings {}

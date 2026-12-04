@@ -17,5 +17,8 @@
 package org.apache.dubbo.rpc.cluster.support;
 
 public interface DemoServiceB {
+    /**
+     * 测试服务的 {@code methodB} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String methodB();
 }

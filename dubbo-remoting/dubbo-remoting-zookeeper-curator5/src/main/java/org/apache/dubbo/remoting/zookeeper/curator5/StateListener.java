@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.remoting.zookeeper.curator5;
 
+/**
+ * ZooKeeper 客户端适配的接口。调用方可通过 {@code stateChanged} 使用这一契约。
+ */
 public interface StateListener {
 
     int SESSION_LOST = 0;
@@ -28,5 +31,10 @@ public interface StateListener {
 
     int NEW_SESSION_CREATED = 4;
 
+    /**
+     * 实现 {@code stateChanged} 时以已连接为输入。
+     *
+     * @param connected 已连接
+     */
     void stateChanged(int connected);
 }

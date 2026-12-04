@@ -22,12 +22,22 @@ import org.springframework.beans.MutablePropertyValues;
 import org.springframework.validation.DataBinder;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DefaultConfigurationBeanBinder}。
+ * 承接 {@link org.apache.dubbo.config.spring.context.config.ConfigurationBeanBinder} 的约定。
+ *
  * The default {@link ConfigurationBeanBinder} implementation
  *
  * @see ConfigurationBeanBinder
  */
 public class DefaultConfigurationBeanBinder implements ConfigurationBeanBinder {
 
+    /**
+     * 相关处理委托给 {@code dataBinder.setIgnoreInvalidFields}。
+     *
+     * @param configurationProperties 配置属性集合
+     * @param configurationBean 配置Bean对象
+     * @see org.apache.dubbo.config.spring.context.config.ConfigurationBeanBinder#bind
+     */
     @Override
     public void bind(
             Map<String, Object> configurationProperties,

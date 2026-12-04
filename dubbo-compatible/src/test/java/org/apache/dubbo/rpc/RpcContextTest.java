@@ -26,9 +26,16 @@ import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code RpcContext} 的测试。可从 {@code testSetFuture} 查看测试输入和断言。
+ */
 class RpcContextTest {
+    /** 记录 RpcContextTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(RpcContextTest.class);
 
+    /**
+     * 核对 {@code completableFuture} 的结果，预期为 {@code result}。
+     */
     @Test
     void testSetFuture() {
         CompletableFuture completableFuture = new CompletableFuture();
@@ -38,6 +45,9 @@ class RpcContextTest {
         assertEquals(result, completableFuture);
     }
 
+    /**
+     * 本用例执行 {@code RpcContext.getContext}。
+     */
     @Test
     void testSetFutureAlibaba() {
         CompletableFuture completableFuture = new CompletableFuture();

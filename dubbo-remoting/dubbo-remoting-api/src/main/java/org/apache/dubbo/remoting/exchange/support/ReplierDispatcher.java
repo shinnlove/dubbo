@@ -23,20 +23,35 @@ import org.apache.dubbo.remoting.exchange.ExchangeChannel;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 请求与应答的关联中的 {@code ReplierDispatcher}。
+ * 承接 {@link org.apache.dubbo.remoting.exchange.support.Replier} 的约定。
+ */
 public class ReplierDispatcher implements Replier<Object> {
 
+    /** 保存 {@link #getReplier} 返回的值。 */
     private final Replier<?> defaultReplier;
 
+    /** {@code repliers}的索引，映射类型为 {@code Map<Class<?>, Replier<?>>}。 */
     private final Map<Class<?>, Replier<?>> repliers = new ConcurrentHashMap<>();
 
+    /**
+     * 沿用本类的构造流程，以 {@code null, null} 作为委托参数。
+     */
     public ReplierDispatcher() {
         this(null, null);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code defaultReplier, null} 作为委托参数。
+     */
     public ReplierDispatcher(Replier<?> defaultReplier) {
         this(defaultReplier, null);
     }
 
+    /**
+     * 构造时保存{@code defaultReplier}。
+     */
     public ReplierDispatcher(Replier<?> defaultReplier, Map<Class<?>, Replier<?>> repliers) {
         this.defaultReplier = defaultReplier;
         if (CollectionUtils.isNotEmptyMap(repliers)) {
@@ -44,16 +59,32 @@ public class ReplierDispatcher implements Replier<Object> {
         }
     }
 
+    /**
+     * 通过 {@code repliers} 记录键值映射。
+     *
+     * @param type 类型
+     */
     public <T> ReplierDispatcher addReplier(Class<T> type, Replier<T> replier) {
         repliers.put(type, replier);
         return this;
     }
 
+    /**
+     * 通过 {@code repliers} 移除相应条目。
+     *
+     * @param type 类型
+     */
     public <T> ReplierDispatcher removeReplier(Class<T> type) {
         repliers.remove(type);
         return this;
     }
 
+    /**
+     * {@code defaultReplier}有值时返回 {@code defaultReplier}。
+     * 相关处理委托给 {@code repliers.entrySet}。
+     *
+     * @param type 类型
+     */
     private Replier<?> getReplier(Class<?> type) {
         for (Map.Entry<Class<?>, Replier<?>> entry : repliers.entrySet()) {
             if (entry.getKey().isAssignableFrom(type)) {
@@ -66,6 +97,13 @@ public class ReplierDispatcher implements Replier<Object> {
         throw new IllegalStateException("Replier not found, Unsupported message object: " + type);
     }
 
+    /**
+     * 内部调用 {@link #getReplier}。
+     *
+     * @param channel 通道
+     * @param request 请求
+     * @see org.apache.dubbo.remoting.exchange.support.Replier#reply
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Object reply(ExchangeChannel channel, Object request) throws RemotingException {

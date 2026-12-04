@@ -25,10 +25,18 @@ import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.rpc.stub.StubSuppliers} 的测试。
+ * 可从 {@code addDescriptor} 查看测试输入和断言。
+ */
 class StubSuppliersTest {
 
+    /** 测试使用的服务名。 */
     private final String serviceName = "service";
 
+    /**
+     * 核对 {@code StubSuppliers.getServiceDescriptor(serviceName)} 的结果，预期为 {@code descriptor}。
+     */
     @Test
     void addDescriptor() {
         ServiceDescriptor descriptor = Mockito.mock(ServiceDescriptor.class);
@@ -36,6 +44,9 @@ class StubSuppliersTest {
         Assertions.assertEquals(descriptor, StubSuppliers.getServiceDescriptor(serviceName));
     }
 
+    /**
+     * 核对 {@code StubSuppliers.createStub(serviceName, invoker)} 的结果，预期为 {@code invoker}。
+     */
     @Test
     void addSupplier() {
         Invoker<?> invoker = Mockito.mock(Invoker.class);
@@ -44,6 +55,9 @@ class StubSuppliersTest {
         Assertions.assertEquals(invoker, StubSuppliers.createStub(serviceName, invoker));
     }
 
+    /**
+     * 本用例执行 {@code StubSuppliers.createStub}。
+     */
     @Test
     void createStub() {
         Invoker<?> invoker = Mockito.mock(Invoker.class);
@@ -55,6 +69,9 @@ class StubSuppliersTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code StubSuppliers.getServiceDescriptor}。
+     */
     @Test
     void getServiceDescriptor() {
         try {

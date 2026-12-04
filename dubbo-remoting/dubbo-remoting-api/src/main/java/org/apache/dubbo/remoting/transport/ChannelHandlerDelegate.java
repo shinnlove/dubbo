@@ -18,6 +18,14 @@ package org.apache.dubbo.remoting.transport;
 
 import org.apache.dubbo.remoting.ChannelHandler;
 
+/**
+ * 网络传输与通道事件的接口。承接 {@link org.apache.dubbo.remoting.ChannelHandler} 的约定。
+ */
 public interface ChannelHandlerDelegate extends ChannelHandler {
+    /**
+     * 读取处理器。
+     *
+     * @return 处理器
+     */
     ChannelHandler getHandler();
 }

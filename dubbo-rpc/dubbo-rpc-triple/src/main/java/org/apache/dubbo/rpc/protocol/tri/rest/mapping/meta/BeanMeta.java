@@ -45,48 +45,99 @@ import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.FieldDescriptor;
 import com.google.protobuf.Message;
 
+/**
+ * REST 请求到处理方法的映射中的 {@code BeanMeta}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta} 的约定。
+ * 主要处理入口为 {@code resolveConstructor}。
+ */
 public final class BeanMeta extends ParameterMeta {
 
     private static final boolean HAS_PB = ClassUtils.hasProtobuf();
 
+    /** 类型。保存 {@link #getType} 返回的值。 */
     private final Class<?> type;
+
     private final boolean flatten;
+
+    /** 保存 {@link #getConstructor} 返回的值。 */
     private ConstructorMeta constructor;
+
+    /** 属性映射表的索引，映射类型为 {@code Map<String, PropertyMeta>}。 */
     private Map<String, PropertyMeta> propertyMap;
 
+    /**
+     * 构造时保存类型、{@code flatten}。
+     *
+     * @param prefix 前缀
+     * @param type 类型
+     */
     public BeanMeta(RestToolKit toolKit, String prefix, Class<?> type, boolean flatten) {
         super(toolKit, prefix, null);
         this.type = type;
         this.flatten = flatten;
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code toolKit, null, type, flatten} 作为委托参数。
+     *
+     * @param type 类型
+     */
     public BeanMeta(RestToolKit toolKit, Class<?> type, boolean flatten) {
         this(toolKit, null, type, flatten);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code toolKit, prefix, type, true} 作为委托参数。
+     *
+     * @param prefix 前缀
+     * @param type 类型
+     */
     public BeanMeta(RestToolKit toolKit, String prefix, Class<?> type) {
         this(toolKit, prefix, type, true);
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code toolKit, null, type, true} 作为委托参数。
+     *
+     * @param type 类型
+     */
     public BeanMeta(RestToolKit toolKit, Class<?> type) {
         this(toolKit, null, type, true);
     }
 
+    /**
+     * 读取类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getType
+     */
     @Override
     public Class<?> getType() {
         return type;
     }
 
+    /**
+     * 读取类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getGenericType
+     */
     @Override
     public Type getGenericType() {
         return type;
     }
 
+    /**
+     * 读取类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationSupport#getAnnotatedElement
+     */
     @Override
     protected AnnotatedElement getAnnotatedElement() {
         return type;
     }
 
+    /**
+     * 内部调用 {@link #resolveConstructor}。
+     */
     public ConstructorMeta getConstructor() {
         if (constructor == null) {
             constructor = resolveConstructor(getToolKit(), getPrefix(), type);
@@ -94,14 +145,30 @@ public final class BeanMeta extends ParameterMeta {
         return constructor;
     }
 
+    /**
+     * 读取属性集合。结果取自 {@code getPropertiesMap().values()}。
+     *
+     * @return 属性集合
+     */
     public Collection<PropertyMeta> getProperties() {
         return getPropertiesMap().values();
     }
 
+    /**
+     * 读取属性。结果取自 {@code getPropertiesMap().get(name)}。
+     *
+     * @param name 名称
+     * @return 属性
+     */
     public PropertyMeta getProperty(String name) {
         return getPropertiesMap().get(name);
     }
 
+    /**
+     * 读取属性集合映射表。其中解析属性映射表的步骤交给 {@link #resolvePropertyMap}。
+     *
+     * @return 属性集合映射表
+     */
     private Map<String, PropertyMeta> getPropertiesMap() {
         Map<String, PropertyMeta> propertyMap = this.propertyMap;
         if (propertyMap == null) {
@@ -112,10 +179,20 @@ public final class BeanMeta extends ParameterMeta {
         return propertyMap;
     }
 
+    /**
+     * 新建实例。结果取自 {@code getConstructor().newInstance()}。
+     */
     public Object newInstance() {
         return getConstructor().newInstance();
     }
 
+    /**
+     * {@code ct}为空时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code type.getConstructors}。
+     *
+     * @param prefix 前缀
+     * @param type 类型
+     */
     public static ConstructorMeta resolveConstructor(RestToolKit toolKit, String prefix, Class<?> type) {
         Constructor<?>[] constructors = type.getConstructors();
         Constructor<?> ct = null;
@@ -133,6 +210,14 @@ public final class BeanMeta extends ParameterMeta {
         return new ConstructorMeta(toolKit, prefix, ct);
     }
 
+    /**
+     * 解析属性映射表。
+     * {@code type == null || type == Object.class || TypeUtils.isSystemType(type)} 成立时直接结束处理。
+     *
+     * @param prefix 前缀
+     * @param type 类型
+     * @param propertyMap 属性映射表
+     */
     public static void resolvePropertyMap(
             RestToolKit toolKit, String prefix, Class<?> type, boolean flatten, Map<String, PropertyMeta> propertyMap) {
         if (type == null || type == Object.class || TypeUtils.isSystemType(type)) {
@@ -223,24 +308,52 @@ public final class BeanMeta extends ParameterMeta {
         }
     }
 
+    /**
+     * 转换为名称。
+     * 结果取自 {@code Character.toLowerCase(name.charAt(index)) + name.substring(index + 1)}。
+     *
+     * @param name 名称
+     * @param index 下标
+     */
     private static String toName(String name, int index) {
         return Character.toLowerCase(name.charAt(index)) + name.substring(index + 1);
     }
 
+    /**
+     * 保存REST 请求到处理方法的映射所需的{@code constructor}、参数集合。
+     */
     public static final class ConstructorMeta {
 
+        /** 在 {@link #newInstance} 中通过 {@code newInstance} 访问的 {@code Constructor}。 */
         private final Constructor<?> constructor;
+
+        /** 参数集合。保存 {@link #getParameters} 返回的值。 */
         private final ConstructorParameterMeta[] parameters;
 
+        /**
+         * 构造时保存{@code constructor}。
+         *
+         * @param prefix 前缀
+         */
         ConstructorMeta(RestToolKit toolKit, String prefix, Constructor<?> constructor) {
             this.constructor = constructor;
             parameters = initParameters(toolKit, prefix, constructor);
         }
 
+        /**
+         * 读取参数集合。
+         *
+         * @return 参数集合
+         */
         public ConstructorParameterMeta[] getParameters() {
             return parameters;
         }
 
+        /**
+         * 初始化参数集合。{@code len == 0} 成立时返回 {@code new ConstructorParameterMeta[0]}。
+         *
+         * @param prefix 前缀
+         */
         private ConstructorParameterMeta[] initParameters(RestToolKit toolKit, String prefix, Constructor<?> ct) {
             Parameter[] cps = ct.getParameters();
             int len = cps.length;
@@ -256,6 +369,11 @@ public final class BeanMeta extends ParameterMeta {
             return parameters;
         }
 
+        /**
+         * 新建实例。相关处理委托给 {@code constructor.newInstance}。
+         *
+         * @param args 实参数组
+         */
         public Object newInstance(Object... args) {
             try {
                 return constructor.newInstance(args);
@@ -265,45 +383,94 @@ public final class BeanMeta extends ParameterMeta {
         }
     }
 
+    /**
+     * REST 请求到处理方法的映射中的 {@code ConstructorParameterMeta}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta} 的约定。
+     */
     public static final class ConstructorParameterMeta extends ParameterMeta {
 
+        /** 参数。保存 {@link #getAnnotatedElement} 返回的值。 */
         private final Parameter parameter;
 
+        /**
+         * 构造时保存参数。
+         *
+         * @param parameter 参数
+         * @param prefix 前缀
+         * @param name 名称
+         */
         ConstructorParameterMeta(RestToolKit toolKit, Parameter parameter, String prefix, String name) {
             super(toolKit, prefix, name == null && parameter.isNamePresent() ? parameter.getName() : name);
             this.parameter = parameter;
         }
 
+        /**
+         * 读取参数。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationSupport#getAnnotatedElement
+         */
         @Override
         protected AnnotatedElement getAnnotatedElement() {
             return parameter;
         }
 
+        /**
+         * 读取类型。结果取自 {@code parameter.getType()}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getType
+         */
         @Override
         public Class<?> getType() {
             return parameter.getType();
         }
 
+        /**
+         * 读取泛化调用标记类型。结果取自 {@code parameter.getParameterizedType()}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getGenericType
+         */
         @Override
         public Type getGenericType() {
             return parameter.getParameterizedType();
         }
 
+        /**
+         * 读取描述。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getDescription
+         */
         @Override
         public String getDescription() {
             return "ConstructorParameter{" + parameter + '}';
         }
     }
 
+    /**
+     * REST 请求到处理方法的映射中的 {@code NestableParameterMeta}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta} 的约定。
+     */
     public abstract static class NestableParameterMeta extends ParameterMeta {
 
+        /** 保存 {@link #getNestedMeta} 返回的值。 */
         private NestableParameterMeta nestedMeta;
+
         private String finalName;
 
+        /**
+         * 将 {@code toolKit, prefix, name} 传给父类构造器。
+         *
+         * @param prefix 前缀
+         * @param name 名称
+         */
         public NestableParameterMeta(RestToolKit toolKit, String prefix, String name) {
             super(toolKit, prefix, name);
         }
 
+        /**
+         * 读取名称。相关处理委托给 {@code param.getValue}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getName
+         */
         @Nullable
         @Override
         public final String getName() {
@@ -321,16 +488,34 @@ public final class BeanMeta extends ParameterMeta {
             return name;
         }
 
+        /**
+         * 读取值。该实现固定返回 {@code null}。
+         *
+         * @param bean Bean对象
+         * @return 值
+         */
         public Object getValue(Object bean) {
             return null;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param bean Bean对象
+         * @param value 值
+         */
         public void setValue(Object bean, Object value) {}
 
+        /**
+         * 返回字段 {@code nestedMeta}。
+         */
         public final NestableParameterMeta getNestedMeta() {
             return nestedMeta;
         }
 
+        /**
+         * 相关处理委托给 {@code Map.class.isAssignableFrom}。
+         */
         protected final void initNestedMeta() {
             Type nestedType = null;
             Class<?> type = getType();
@@ -350,14 +535,30 @@ public final class BeanMeta extends ParameterMeta {
         }
     }
 
+    /**
+     * REST 请求到处理方法的映射中的 {@code PropertyMeta}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.BeanMeta.NestableParameterMeta} 的约定。
+     */
     public static final class PropertyMeta extends NestableParameterMeta {
 
+        /** 字段。保存 {@link #getField} 返回的值。 */
         private final Field field;
+
+        /** 保存 {@link #getGetMethod} 返回的值。 */
         private final Method getMethod;
+
+        /** 集合方法。保存 {@link #getSetMethod} 返回的值。 */
         private final Method setMethod;
+
+        /** 参数。保存 {@link #getParameter} 返回的值。 */
         private final Parameter parameter;
+
+        /** 保存 {@link #getVisibility} 返回的值。 */
         private final int visibility;
 
+        /**
+         * 构造时保存{@code visibility}、字段、{@code getMethod}。
+         */
         PropertyMeta(RestToolKit toolKit, Field f, Method gm, Method sm, String prefix, String name, int visibility) {
             super(toolKit, prefix, name);
             this.visibility = visibility;
@@ -368,26 +569,52 @@ public final class BeanMeta extends ParameterMeta {
             initNestedMeta();
         }
 
+        /**
+         * 返回字段 {@code visibility}。
+         */
         public int getVisibility() {
             return visibility;
         }
 
+        /**
+         * 读取字段。
+         *
+         * @return 字段
+         */
         public Field getField() {
             return field;
         }
 
+        /**
+         * 返回字段 {@code getMethod}。
+         */
         public Method getGetMethod() {
             return getMethod;
         }
 
+        /**
+         * 读取集合方法。
+         *
+         * @return 集合方法
+         */
         public Method getSetMethod() {
             return setMethod;
         }
 
+        /**
+         * 读取参数。
+         *
+         * @return 参数
+         */
         public Parameter getParameter() {
             return parameter;
         }
 
+        /**
+         * 读取类型。字段有值时返回 {@code field.getType()}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getType
+         */
         @Override
         public Class<?> getType() {
             if (field != null) {
@@ -399,6 +626,11 @@ public final class BeanMeta extends ParameterMeta {
             return getMethod.getReturnType();
         }
 
+        /**
+         * 读取泛化调用标记类型。字段有值时返回 {@code field.getGenericType()}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getGenericType
+         */
         @Override
         public Type getGenericType() {
             if (field != null) {
@@ -410,6 +642,11 @@ public final class BeanMeta extends ParameterMeta {
             return getMethod.getGenericReturnType();
         }
 
+        /**
+         * 字段有值时返回 {@code field}。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationSupport#getAnnotatedElement
+         */
         @Override
         protected AnnotatedElement getAnnotatedElement() {
             if (field != null) {
@@ -421,6 +658,11 @@ public final class BeanMeta extends ParameterMeta {
             return getMethod;
         }
 
+        /**
+         * 通过 {@code elements} 追加条目。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationSupport#getAnnotatedElements
+         */
         @Override
         public List<? extends AnnotatedElement> getAnnotatedElements() {
             List<AnnotatedElement> elements = new ArrayList<>(3);
@@ -436,6 +678,12 @@ public final class BeanMeta extends ParameterMeta {
             return elements;
         }
 
+        /**
+         * 读取值。通过 {@code getMethod} 委托执行调用。
+         *
+         * @param bean Bean对象
+         * @return 值
+         */
         public Object getValue(Object bean) {
             if (getMethod != null) {
                 try {
@@ -453,6 +701,12 @@ public final class BeanMeta extends ParameterMeta {
             return null;
         }
 
+        /**
+         * 设置值。通过 {@code setMethod} 委托执行调用。
+         *
+         * @param bean Bean对象
+         * @param value 值
+         */
         public void setValue(Object bean, Object value) {
             if (setMethod != null) {
                 try {
@@ -469,21 +723,43 @@ public final class BeanMeta extends ParameterMeta {
             }
         }
 
+        /**
+         * 读取描述。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getDescription
+         */
         @Override
         public String getDescription() {
             return "PropertyMeta{" + (field == null ? (parameter == null ? getMethod : parameter) : field) + '}';
         }
 
+        /**
+         * 判断能否集合值。判定条件为 {@code setMethod != null || field != null}。
+         *
+         * @return 条件是否成立
+         */
         public boolean canSetValue() {
             return setMethod != null || field != null;
         }
     }
 
+    /**
+     * REST 请求到处理方法的映射中的 {@code NestedMeta}。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.BeanMeta.NestableParameterMeta} 的约定。
+     */
     private static final class NestedMeta extends NestableParameterMeta {
 
+        /** 类型。保存 {@link #getType} 返回的值。 */
         private final Class<?> type;
+
+        /** 泛化调用标记类型。保存 {@link #getGenericType} 返回的值。 */
         private final Type genericType;
 
+        /**
+         * 构造时保存泛化调用标记类型。
+         *
+         * @param genericType 泛化调用标记类型
+         */
         NestedMeta(RestToolKit toolKit, Type genericType) {
             super(toolKit, null, null);
             type = TypeUtils.getActualType(genericType);
@@ -491,21 +767,41 @@ public final class BeanMeta extends ParameterMeta {
             initNestedMeta();
         }
 
+        /**
+         * 读取类型。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getType
+         */
         @Override
         public Class<?> getType() {
             return type;
         }
 
+        /**
+         * 读取泛化调用标记类型。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getGenericType
+         */
         @Override
         public Type getGenericType() {
             return genericType;
         }
 
+        /**
+         * 读取类型。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.AnnotationSupport#getAnnotatedElement
+         */
         @Override
         protected AnnotatedElement getAnnotatedElement() {
             return type;
         }
 
+        /**
+         * 读取描述。
+         *
+         * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ParameterMeta#getDescription
+         */
         @Override
         public String getDescription() {
             return "NestedParameter{" + (genericType == null ? type : genericType) + '}';

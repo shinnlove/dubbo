@@ -25,27 +25,85 @@ import org.apache.dubbo.rpc.model.ServiceDescriptor;
 
 import java.util.Map;
 
+/**
+ * Triple 协议调用的接口。调用方可通过 {@code getInvoker} 使用这一契约。
+ */
 public interface RpcInvocationBuildContext {
 
+    /**
+     * 读取调用器。
+     *
+     * @return 用于执行目标调用的 Invoker
+     */
     Invoker<?> getInvoker();
 
+    /**
+     * 实现 {@code isHasStub} 时返回 {@code boolean} 类型的结果。
+     *
+     * @return 条件是否成立
+     */
     boolean isHasStub();
 
+    /**
+     * 读取方法名。
+     *
+     * @return 方法名
+     */
     String getMethodName();
 
+    /**
+     * 读取方法元数据。
+     *
+     * @return 方法元数据
+     */
     MethodMetadata getMethodMetadata();
 
+    /**
+     * 设置方法元数据。
+     *
+     * @param methodMetadata 方法元数据
+     */
     void setMethodMetadata(MethodMetadata methodMetadata);
 
+    /**
+     * 读取方法描述符。
+     *
+     * @return 方法描述符
+     */
     MethodDescriptor getMethodDescriptor();
 
+    /**
+     * 设置方法描述符。
+     *
+     * @param methodDescriptor 方法描述符
+     */
     void setMethodDescriptor(MethodDescriptor methodDescriptor);
 
+    /**
+     * 读取服务描述符。
+     *
+     * @return 服务描述符
+     */
     ServiceDescriptor getServiceDescriptor();
 
+    /**
+     * 读取HTTP消息解码器。
+     *
+     * @return HTTP消息解码器
+     */
     HttpMessageDecoder getHttpMessageDecoder();
 
+    /**
+     * 读取HTTP消息编码器。
+     *
+     * @return HTTP消息编码器
+     */
     HttpMessageEncoder getHttpMessageEncoder();
 
+    /**
+     * 读取属性集合。
+     *
+     * @return 属性集合
+     */
     Map<String, Object> getAttributes();
 }

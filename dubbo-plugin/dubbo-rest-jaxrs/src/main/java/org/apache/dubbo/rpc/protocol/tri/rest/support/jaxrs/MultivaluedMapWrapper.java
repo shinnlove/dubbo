@@ -23,12 +23,23 @@ import javax.ws.rs.core.AbstractMultivaluedMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * JAX-RS 注解适配中的包装器。承接 {@code AbstractMultivaluedMap} 的约定。
+ */
 public final class MultivaluedMapWrapper<K, V> extends AbstractMultivaluedMap<K, V> {
 
+    /**
+     * 将 {@code store} 传给父类构造器。
+     */
     public MultivaluedMapWrapper(Map<K, List<V>> store) {
         super(store);
     }
 
+    /**
+     * 将 {@code (Map) headers.asMap()} 传给父类构造器。
+     *
+     * @param headers 首部集合
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public MultivaluedMapWrapper(HttpHeaders headers) {
         super((Map) headers.asMap());

@@ -24,13 +24,22 @@ import org.apache.dubbo.registry.client.ServiceDiscoveryRegistry;
 
 import static org.apache.dubbo.config.integration.Constants.MULTIPLE_CONFIG_CENTER_SERVICE_DISCOVERY_REGISTRY;
 
+/**
+ * 测试使用的 {@code MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListener}，以 {@link org.apache.dubbo.registry.RegistryServiceListener} 作为协作契约。
+ */
 @Activate(value = MULTIPLE_CONFIG_CENTER_SERVICE_DISCOVERY_REGISTRY)
 public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListener implements RegistryServiceListener {
 
+    /** 保存 {@link #getStorage} 返回的值。 */
     private ServiceDiscoveryRegistryStorage storage = new ServiceDiscoveryRegistryStorage();
 
     /**
+     * 创建服务发现注册中心信息包装器。
+     * 相关处理委托给 {@code serviceDiscoveryRegistryInfoWrapper.setHost}。
+     *
      * Create an {@link ServiceDiscoveryRegistryInfoWrapper} instance.
+     *
+     * @param serviceDiscoveryRegistry 服务发现注册中心
      */
     private ServiceDiscoveryRegistryInfoWrapper createServiceDiscoveryRegistryInfoWrapper(
             ServiceDiscoveryRegistry serviceDiscoveryRegistry) {
@@ -47,7 +56,12 @@ public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListen
     }
 
     /**
+     * 相关处理委托给 {@code registry.getUrl}。
+     *
      * Checks if the registry is checked application
+     *
+     * @param registry 注册中心
+     * @return 条件是否成立
      */
     private boolean isCheckedApplication(Registry registry) {
         return registry.getUrl()
@@ -55,6 +69,12 @@ public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListen
                 .equals(MultipleRegistryCenterServiceDiscoveryRegistryIntegrationTest.PROVIDER_APPLICATION_NAME);
     }
 
+    /**
+     * 处理注册。内部调用 {@link #isCheckedApplication}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     public void onRegister(URL url, Registry registry) {
         if (registry instanceof ServiceDiscoveryRegistry && isCheckedApplication(registry)) {
             ServiceDiscoveryRegistry serviceDiscoveryRegistry = (ServiceDiscoveryRegistry) registry;
@@ -67,6 +87,12 @@ public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListen
         }
     }
 
+    /**
+     * 处理撤销注册。内部调用 {@link #isCheckedApplication}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     public void onUnregister(URL url, Registry registry) {
         if (registry instanceof ServiceDiscoveryRegistry && isCheckedApplication(registry)) {
             String host = registry.getUrl().getHost();
@@ -75,6 +101,12 @@ public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListen
         }
     }
 
+    /**
+     * 处理订阅。内部调用 {@link #isCheckedApplication}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     public void onSubscribe(URL url, Registry registry) {
         if (registry instanceof ServiceDiscoveryRegistry && isCheckedApplication(registry)) {
             ServiceDiscoveryRegistry serviceDiscoveryRegistry = (ServiceDiscoveryRegistry) registry;
@@ -87,6 +119,12 @@ public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListen
         }
     }
 
+    /**
+     * 内部调用 {@link #isCheckedApplication}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     */
     public void onUnsubscribe(URL url, Registry registry) {
         if (registry instanceof ServiceDiscoveryRegistry && isCheckedApplication(registry)) {
             String host = registry.getUrl().getHost();
@@ -96,6 +134,8 @@ public class MultipleRegistryCenterServiceDiscoveryRegistryRegistryServiceListen
     }
 
     /**
+     * 返回字段 {@code storage}。
+     *
      * Return the stored {@link ServiceDiscoveryRegistryInfoWrapper} instances.
      */
     public ServiceDiscoveryRegistryStorage getStorage() {

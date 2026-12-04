@@ -21,6 +21,8 @@ import org.apache.dubbo.config.AbstractConfig;
 import org.springframework.context.EnvironmentAware;
 
 /**
+ * Spring 容器中的服务配置的接口。承接 {@code EnvironmentAware} 的约定。
+ *
  * {@link AbstractConfig DubboConfig} Binder
  *
  * @see AbstractConfig
@@ -30,6 +32,8 @@ import org.springframework.context.EnvironmentAware;
 public interface DubboConfigBinder extends EnvironmentAware {
 
     /**
+     * 实现 {@code setIgnoreUnknownFields} 时以{@code ignoreUnknownFields}为输入。
+     *
      * Set whether to ignore unknown fields, that is, whether to ignore bind
      * parameters that do not have corresponding fields in the target object.
      * <p>Default is "true". Turn this off to enforce that all bind parameters
@@ -40,6 +44,8 @@ public interface DubboConfigBinder extends EnvironmentAware {
     void setIgnoreUnknownFields(boolean ignoreUnknownFields);
 
     /**
+     * 实现 {@code setIgnoreInvalidFields} 时以{@code ignoreInvalidFields}为输入。
+     *
      * Set whether to ignore invalid fields, that is, whether to ignore bind
      * parameters that have corresponding fields in the target object which are
      * not accessible (for example because of null values in the nested path).
@@ -50,6 +56,8 @@ public interface DubboConfigBinder extends EnvironmentAware {
     void setIgnoreInvalidFields(boolean ignoreInvalidFields);
 
     /**
+     * 实现 {@code bind} 时以前缀、Dubbo配置为输入。
+     *
      * Bind the properties to Dubbo Config Object under specified prefix.
      *
      * @param prefix

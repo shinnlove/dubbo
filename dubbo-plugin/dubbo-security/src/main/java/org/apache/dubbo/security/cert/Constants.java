@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.security.cert;
 
+/**
+ * org.apache.dubbo.security.cert使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface Constants {
+    /** 默认刷新间隔的取值为 {@code 30_000}。 */
     int DEFAULT_REFRESH_INTERVAL = 30_000;
 }

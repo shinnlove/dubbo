@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.common.utils;
 
+/**
+ * 框架公共工具使用的枚举。可选值包括 {@code DISABLE}、{@code WARN}、{@code STRICT}。
+ */
 public enum SerializeCheckStatus {
     /**
      * Disable serialize check for all classes
@@ -32,12 +35,21 @@ public enum SerializeCheckStatus {
      */
     STRICT(2);
 
+    /** 级别。保存 {@link #level} 返回的值。 */
     private final int level;
 
+    /**
+     * 构造时保存级别。
+     *
+     * @param level 级别
+     */
     SerializeCheckStatus(int level) {
         this.level = level;
     }
 
+    /**
+     * 读取级别。
+     */
     public int level() {
         return level;
     }

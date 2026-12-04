@@ -21,34 +21,66 @@ import java.util.Objects;
 
 public class Book {
 
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
+
+    /** 由 {@link #setPrice} 更新，{@link #getPrice} 读取。 */
     private int price;
+
+    /** 由 {@link #setPublishDate} 更新，{@link #getPublishDate} 读取。 */
     private Date publishDate;
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 返回字段 {@code price}。
+     */
     public int getPrice() {
         return price;
     }
 
+    /**
+     * 将 {@code price} 保存到字段 {@code price}。
+     */
     public void setPrice(int price) {
         this.price = price;
     }
 
+    /**
+     * 返回字段 {@code publishDate}。
+     */
     public Date getPublishDate() {
         return publishDate;
     }
 
+    /**
+     * 将 {@code publishDate} 保存到字段 {@code publishDate}。
+     */
     public void setPublishDate(Date publishDate) {
         this.publishDate = publishDate;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {

@@ -32,6 +32,9 @@ import java.util.Optional;
 import static org.apache.dubbo.common.serialize.Constants.FASTJSON2_SERIALIZATION_ID;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code fastjson2} 登记到 {@link org.apache.dubbo.common.serialize.Serialization}。
+ * 所在模块负责对象序列化。
+ *
  * FastJson serialization implementation
  *
  * <pre>
@@ -39,6 +42,7 @@ import static org.apache.dubbo.common.serialize.Constants.FASTJSON2_SERIALIZATIO
  * </pre>
  */
 public class FastJson2Serialization implements Serialization {
+    /** 记录 FastJson2Serialization 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(FastJson2Serialization.class);
 
     static {
@@ -53,16 +57,33 @@ public class FastJson2Serialization implements Serialization {
         }
     }
 
+    /**
+     * 读取内容类型标识。
+     *
+     * @see org.apache.dubbo.common.serialize.Serialization#getContentTypeId
+     */
     @Override
     public byte getContentTypeId() {
         return FASTJSON2_SERIALIZATION_ID;
     }
 
+    /**
+     * 读取内容类型。该实现固定返回 {@code "text/jsonb"}。
+     *
+     * @see org.apache.dubbo.common.serialize.Serialization#getContentType
+     */
     @Override
     public String getContentType() {
         return "text/jsonb";
     }
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param output 输出
+     * @see org.apache.dubbo.common.serialize.Serialization#serialize
+     */
     @Override
     public ObjectOutput serialize(URL url, OutputStream output) throws IOException {
         Fastjson2CreatorManager fastjson2CreatorManager = Optional.ofNullable(url)
@@ -79,6 +100,13 @@ public class FastJson2Serialization implements Serialization {
         return new FastJson2ObjectOutput(fastjson2CreatorManager, fastjson2SecurityManager, output);
     }
 
+    /**
+     * 相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param input 输入
+     * @see org.apache.dubbo.common.serialize.Serialization#deserialize
+     */
     @Override
     public ObjectInput deserialize(URL url, InputStream input) throws IOException {
         Fastjson2CreatorManager fastjson2CreatorManager = Optional.ofNullable(url)

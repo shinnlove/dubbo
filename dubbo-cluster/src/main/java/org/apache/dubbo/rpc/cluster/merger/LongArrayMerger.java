@@ -22,8 +22,17 @@ import org.apache.dubbo.rpc.cluster.Merger;
 import java.util.Arrays;
 import java.util.Objects;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code long} 登记到 {@link org.apache.dubbo.rpc.cluster.Merger}。
+ * 所在模块负责多个调用结果的合并。
+ */
 public class LongArrayMerger implements Merger<long[]> {
 
+    /**
+     * {@code ArrayUtils.isEmpty(items)} 成立时返回 {@code new long[0]}。
+     *
+     * @see org.apache.dubbo.rpc.cluster.Merger#merge
+     */
     @Override
     public long[] merge(long[]... items) {
         if (ArrayUtils.isEmpty(items)) {

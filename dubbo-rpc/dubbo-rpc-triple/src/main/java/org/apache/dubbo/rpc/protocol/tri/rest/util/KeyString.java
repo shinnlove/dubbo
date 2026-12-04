@@ -22,23 +22,41 @@ import io.netty.util.internal.MathUtil;
 import io.netty.util.internal.PlatformDependent;
 
 /**
+ * 保存Triple 协议调用所需的值、偏移量、长度。
+ *
  * Zero-copy string as map key.
  */
 public final class KeyString implements CharSequence {
 
     public static final KeyString EMPTY = new KeyString("");
 
+    /** 值。保存 {@link #array} 返回的值。 */
     private final byte[] value;
+
+    /** 偏移量。保存 {@link #offset} 返回的值。 */
     private final int offset;
+
+    /** 长度。保存 {@link #length} 返回的值。 */
     private final int length;
+
     private final boolean caseSensitive;
 
     private int hash;
 
+    /**
+     * 沿用本类的构造流程，以 {@code value, false} 作为委托参数。
+     *
+     * @param value 值
+     */
     public KeyString(CharSequence value) {
         this(value, false);
     }
 
+    /**
+     * 构造时保存{@code caseSensitive}。
+     *
+     * @param value 值
+     */
     public KeyString(CharSequence value, boolean caseSensitive) {
         this.value = toBytes(value);
         offset = 0;
@@ -46,6 +64,12 @@ public final class KeyString implements CharSequence {
         this.caseSensitive = caseSensitive;
     }
 
+    /**
+     * 构造时保存值、偏移量、{@code caseSensitive}。
+     *
+     * @param value 值
+     * @param start 启动
+     */
     private KeyString(byte[] value, int start, int end, boolean caseSensitive) {
         this.value = value;
         offset = start;
@@ -53,11 +77,20 @@ public final class KeyString implements CharSequence {
         this.caseSensitive = caseSensitive;
     }
 
+    /**
+     * 读取长度。
+     */
     @Override
     public int length() {
         return length;
     }
 
+    /**
+     * {@code index < 0 || index >= length} 成立时抛出 {@code IndexOutOfBoundsException}。
+     * 相关处理委托给 {@code PlatformDependent.getByte}。
+     *
+     * @param index 下标
+     */
     @Override
     public char charAt(int index) {
         if (index < 0 || index >= length) {
@@ -66,18 +99,35 @@ public final class KeyString implements CharSequence {
         return (char) (PlatformDependent.getByte(value, index + offset) & 0xFF);
     }
 
+    /**
+     * 读取值。
+     */
     public byte[] array() {
         return value;
     }
 
+    /**
+     * 读取偏移量。
+     */
     public int offset() {
         return offset;
     }
 
+    /**
+     * 结果取自 {@code subSequence(start, length)}。
+     *
+     * @param start 启动
+     */
     public KeyString subSequence(int start) {
         return subSequence(start, length);
     }
 
+    /**
+     * {@code MathUtil.isOutOfBounds(start, end - start, len)} 成立时抛出 {@code IndexOutOfBoundsException}。
+     * 相关处理委托给 {@code MathUtil.isOutOfBounds}。
+     *
+     * @param start 启动
+     */
     public KeyString subSequence(int start, int end) {
         int len = length;
         if (end < 0) {
@@ -130,10 +180,26 @@ public final class KeyString implements CharSequence {
         return -1;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code regionMatches(start, other, 0, other.length())}。
+     *
+     * @param start 启动
+     * @param other 比较对象
+     * @return 条件是否成立
+     */
     public boolean regionMatches(int start, KeyString other) {
         return regionMatches(start, other, 0, other.length());
     }
 
+    /**
+     * 比较对象为空时抛出 {@code NullPointerException}。内部调用 {@link #length}。
+     *
+     * @param start 启动
+     * @param other 比较对象
+     * @param otherStart 比较对象启动
+     * @param length 长度
+     * @return 条件是否成立
+     */
     public boolean regionMatches(int start, KeyString other, int otherStart, int length) {
         if (other == null) {
             throw new NullPointerException("other");
@@ -160,6 +226,9 @@ public final class KeyString implements CharSequence {
         return true;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。相关处理委托给 {@code PlatformDependent.hashCodeAscii}。
+     */
     @Override
     public int hashCode() {
         int h = hash;
@@ -170,6 +239,13 @@ public final class KeyString implements CharSequence {
         return h;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     * {@code obj == null || obj.getClass() != KeyString.class} 成立时返回 {@code false}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (obj == null || obj.getClass() != KeyString.class) {
@@ -199,15 +275,28 @@ public final class KeyString implements CharSequence {
         return true;
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code toString(0, length)}。
+     */
     @Override
     public String toString() {
         return toString(0, length);
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code toString(start, length)}。
+     *
+     * @param start 启动
+     */
     public String toString(int start) {
         return toString(start, length);
     }
 
+    /**
+     * 转换为字符串。{@code count == 0} 成立时返回 {@code ""}。
+     *
+     * @param start 启动
+     */
     @SuppressWarnings("deprecation")
     public String toString(int start, int end) {
         int len = length;
@@ -225,6 +314,12 @@ public final class KeyString implements CharSequence {
         return new String(value, 0, start + offset, count);
     }
 
+    /**
+     * 转换为字节数据。
+     * {@code value.getClass() == String.class} 成立时返回 {@code ((String) value).getBytes(StandardCharsets.ISO_8859_1)}。
+     *
+     * @param value 值
+     */
     private static byte[] toBytes(CharSequence value) {
         if (value.getClass() == String.class) {
             return ((String) value).getBytes(StandardCharsets.ISO_8859_1);
@@ -238,6 +333,11 @@ public final class KeyString implements CharSequence {
         return array;
     }
 
+    /**
+     * 返回路径中使用 {@code value >= 'A' && value <= 'Z' ? (byte) (value + 32) : value} 作为结果。
+     *
+     * @param value 值
+     */
     private static byte toLowerCase(byte value) {
         return value >= 'A' && value <= 'Z' ? (byte) (value + 32) : value;
     }

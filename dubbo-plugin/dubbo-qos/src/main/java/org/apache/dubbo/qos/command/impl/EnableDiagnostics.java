@@ -24,6 +24,10 @@ import org.apache.dubbo.qos.api.PermissionLevel;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code enableDiagnostics} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "enableDiagnostics",
         summary = "Enable detailed capture for a service and optional method for a bounded duration.",
@@ -33,12 +37,25 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
         },
         requiredPermissionLevel = PermissionLevel.PRIVATE)
 public class EnableDiagnostics implements BaseCommand {
+    /** 框架。 */
     private final FrameworkModel framework;
 
+    /**
+     * 构造时保存框架。
+     *
+     * @param framework 框架
+     */
     public EnableDiagnostics(FrameworkModel framework) {
         this.framework = framework;
     }
 
+    /**
+     * 相关处理委托给 {@code selection.select}。
+     *
+     * @param context 上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext context, String[] args) {
         try {

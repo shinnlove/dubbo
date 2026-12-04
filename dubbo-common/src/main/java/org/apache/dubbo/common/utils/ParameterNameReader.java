@@ -22,10 +22,21 @@ import org.apache.dubbo.common.extension.SPI;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
+/**
+ * 框架公共工具的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ParameterNameReader {
 
+    /**
+     * 读取参数名称集合。
+     *
+     * @param method 方法
+     */
     String[] readParameterNames(Method method);
 
+    /**
+     * 读取参数名称集合。
+     */
     String[] readParameterNames(Constructor<?> ctor);
 }

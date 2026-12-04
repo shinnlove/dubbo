@@ -26,23 +26,46 @@ import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 示例服务中的 {@code GreeterServiceImpl}。
+ * 承接 {@link org.apache.dubbo.springboot.demo.servlet.GreeterService} 的约定。
+ */
 @DubboService
 public class GreeterServiceImpl implements GreeterService {
 
+    /** 记录 GreeterServiceImpl 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(GreeterServiceImpl.class);
 
+    /**
+     * 内部调用 {@link #toReply}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.springboot.demo.servlet.GreeterService#sayHello
+     */
     @Override
     public HelloReply sayHello(HelloRequest request) {
         LOGGER.info("Received sayHello request: {}", request.getName());
         return toReply("Hello " + request.getName());
     }
 
+    /**
+     * 相关处理委托给 {@code CompletableFuture.supplyAsync}。
+     *
+     * @param name 名称
+     * @see org.apache.dubbo.springboot.demo.servlet.GreeterService#sayHelloAsync
+     */
     @Override
     public CompletableFuture<String> sayHelloAsync(String name) {
         LOGGER.info("Received sayHelloAsync request: {}", name);
         return CompletableFuture.supplyAsync(() -> "Hello " + name);
     }
 
+    /**
+     * 内部调用 {@link #toReply}。
+     *
+     * @param request 请求
+     * @see org.apache.dubbo.springboot.demo.servlet.GreeterService#sayHelloServerStream
+     */
     @Override
     public void sayHelloServerStream(HelloRequest request, StreamObserver<HelloReply> responseObserver) {
         LOGGER.info("Received sayHelloServerStream request");
@@ -54,6 +77,11 @@ public class GreeterServiceImpl implements GreeterService {
         responseObserver.onCompleted();
     }
 
+    /**
+     * 内部调用 {@link #toReply}。
+     *
+     * @see org.apache.dubbo.springboot.demo.servlet.GreeterService#sayHelloServerStreamNoParameter
+     */
     @Override
     public void sayHelloServerStreamNoParameter(StreamObserver<HelloReply> responseObserver) {
         LOGGER.info("Received sayHelloServerStreamNoParameter request");
@@ -65,6 +93,11 @@ public class GreeterServiceImpl implements GreeterService {
         responseObserver.onCompleted();
     }
 
+    /**
+     * 内部调用 {@link #toReply}。
+     *
+     * @see org.apache.dubbo.springboot.demo.servlet.GreeterService#sayHelloServerStreamSSE
+     */
     @Override
     public void sayHelloServerStreamSSE(StreamObserver<ServerSentEvent<HelloReply>> responseObserver) {
         LOGGER.info("Received sayHelloServerStreamSSE request");
@@ -85,6 +118,11 @@ public class GreeterServiceImpl implements GreeterService {
         responseObserver.onCompleted();
     }
 
+    /**
+     * 构造 {@code StreamObserver} 并返回给调用方。
+     *
+     * @see org.apache.dubbo.springboot.demo.servlet.GreeterService#sayHelloBiStream
+     */
     @Override
     public StreamObserver<HelloRequest> sayHelloBiStream(StreamObserver<HelloReply> responseObserver) {
         LOGGER.info("Received sayHelloBiStream request");
@@ -107,6 +145,11 @@ public class GreeterServiceImpl implements GreeterService {
         };
     }
 
+    /**
+     * 相关处理委托给 {@code reply.setMessage}。
+     *
+     * @param message 消息
+     */
     private static HelloReply toReply(String message) {
         HelloReply reply = new HelloReply();
         reply.setMessage(message);

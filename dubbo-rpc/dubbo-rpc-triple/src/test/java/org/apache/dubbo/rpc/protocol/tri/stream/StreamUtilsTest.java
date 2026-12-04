@@ -37,8 +37,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/**
+ * {@code StreamUtils} 的测试。可从 {@code encodeBase64ASCII} 查看测试输入和断言。
+ */
 class StreamUtilsTest {
 
+    /**
+     * 核对 {@code httpHeaders.getFirst("app-metadata")} 的结果，预期为 {@code "forwarded"}。
+     *
+     * @param key 键
+     */
     @ParameterizedTest
     @ValueSource(strings = {"content-length", "Content-Length"})
     void preservesTransportContentLengthWhenWritingAttachments(String key) {
@@ -58,6 +66,11 @@ class StreamUtilsTest {
         Assertions.assertEquals("forwarded", httpHeaders.getFirst("app-metadata"));
     }
 
+    /**
+     * 验证 {@code StreamUtils.toAttachments(Collections.singletonMap(key, "42")).isEmpty()} 为真。
+     *
+     * @param key 键
+     */
     @ParameterizedTest
     @ValueSource(strings = {"content-length", "Content-Length"})
     void excludesContentLengthFromIncomingAttachments(String key) {
@@ -71,6 +84,9 @@ class StreamUtilsTest {
                 StreamUtils.toAttachments(Collections.singletonMap(key, "42")).isEmpty());
     }
 
+    /**
+     * 本用例执行 {@code StreamUtils.encodeBase64ASCII}。同时涉及 {@code content.getBytes}。
+     */
     @Test
     void encodeBase64ASCII() {
         String content = "😯";
@@ -79,6 +95,9 @@ class StreamUtilsTest {
                 StreamUtils.decodeASCIIByte(StreamUtils.encodeBase64ASCII(content.getBytes(StandardCharsets.UTF_8))));
     }
 
+    /**
+     * 核对 {@code latch.getCount()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testConvertAttachment() throws InterruptedException {
         ExecutorService executorService = Executors.newFixedThreadPool(10);

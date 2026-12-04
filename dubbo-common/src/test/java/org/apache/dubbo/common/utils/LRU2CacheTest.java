@@ -23,7 +23,14 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.LRU2Cache} 的测试。
+ * 可从 {@code testCache} 查看测试输入和断言。
+ */
 class LRU2CacheTest {
+    /**
+     * 验证 {@code cache.containsKey("six")} 为假。
+     */
     @Test
     void testCache() {
         LRU2Cache<String, Integer> cache = new LRU2Cache<String, Integer>(3);
@@ -60,6 +67,9 @@ class LRU2CacheTest {
         assertFalse(cache.containsKey("six"));
     }
 
+    /**
+     * 本用例执行 {@code cache.setMaxCapacity}。同时涉及 {@code cache.getMaxCapacity}。
+     */
     @Test
     void testCapacity() {
         LRU2Cache<String, Integer> cache = new LRU2Cache<String, Integer>();
@@ -68,6 +78,9 @@ class LRU2CacheTest {
         assertThat(cache.getMaxCapacity(), equalTo(10));
     }
 
+    /**
+     * 验证 {@code cache.containsKey("2")} 为假。
+     */
     @Test
     void testTrimWhenCapacityReduced() {
         LRU2Cache<String, Integer> cache = new LRU2Cache<>(5);
@@ -101,6 +114,9 @@ class LRU2CacheTest {
         assertFalse(cache.containsKey("2"));
     }
 
+    /**
+     * 验证 {@code cache.size() <= 2} 为真。
+     */
     @Test
     void testPreCacheTrimWhenCapacityReduced() {
         LRU2Cache<String, Integer> cache = new LRU2Cache<>(5);

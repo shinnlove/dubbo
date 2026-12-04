@@ -19,8 +19,16 @@ package org.apache.dubbo.config.spring.reference.localcall;
 import org.apache.dubbo.config.spring.api.HelloService;
 import org.apache.dubbo.rpc.RpcContext;
 
+/**
+ * 测试使用的 {@code LocalHelloServiceImpl}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ */
 public class LocalHelloServiceImpl implements HelloService {
 
+    /**
+     * 相关处理委托给 {@code RpcContext.getContext}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return "Hello " + name + ", response from provider: "

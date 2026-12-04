@@ -24,18 +24,35 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code MockRegistryFactory}，以 {@link org.apache.dubbo.registry.RegistryFactory} 作为协作契约。
+ */
 public class MockRegistryFactory implements RegistryFactory {
 
     private static final Map<URL, Registry> REGISTRIES = new HashMap<URL, Registry>();
 
+    /**
+     * 读取缓存的注册中心。结果取自 {@code REGISTRIES.values()}。
+     *
+     * @return 缓存的注册中心
+     */
     public static Collection<Registry> getCachedRegistry() {
         return REGISTRIES.values();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code REGISTRIES.clear()}。
+     */
     public static void cleanCachedRegistry() {
         REGISTRIES.clear();
     }
 
+    /**
+     * 读取注册中心。通过 {@code REGISTRIES} 记录键值映射。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心
+     */
     @Override
     public Registry getRegistry(URL url) {
         MockRegistry registry = new MockRegistry(url);

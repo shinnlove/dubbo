@@ -34,10 +34,16 @@ import static org.apache.dubbo.common.status.reporter.FrameworkStatusReportServi
 import static org.apache.dubbo.common.status.reporter.FrameworkStatusReportService.REGISTRATION_STATUS;
 
 /**
+ * {@link org.apache.dubbo.common.status.reporter.FrameworkStatusReportService} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link FrameworkStatusReportService}
  */
 class FrameworkStatusReportServiceTest {
 
+    /**
+     * 核对 {@code "Group"} 的结果，预期为 {@code migrationStepStatusMap.get("group")}。
+     */
     @Test
     void test() {
         FrameworkModel frameworkModel = new FrameworkModel();

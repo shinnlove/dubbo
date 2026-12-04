@@ -55,21 +55,32 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code DubboTelnetDecode} 的测试。可从 {@code testDubboDecode} 查看测试输入和断言。
+ *
  * These junit tests aim to test unpack and stick pack of dubbo and telnet
  */
 class DubboTelnetDecodeTest {
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static AtomicInteger dubbo = new AtomicInteger(0);
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static AtomicInteger telnet = new AtomicInteger(0);
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static AtomicInteger telnetDubbo = new AtomicInteger(0);
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static AtomicInteger dubboDubbo = new AtomicInteger(0);
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static AtomicInteger dubboTelnet = new AtomicInteger(0);
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static AtomicInteger telnetTelnet = new AtomicInteger(0);
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeAll
     public static void setup() {
         ModuleServiceRepository serviceRepository =
@@ -77,12 +88,17 @@ class DubboTelnetDecodeTest {
         serviceRepository.registerService(DemoService.class);
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.defaultModel}，完成测试清理。
+     */
     @AfterAll
     public static void teardown() {
         FrameworkModel.defaultModel().destroy();
     }
 
     /**
+     * 核对 {@code dubbo.get()} 的结果，预期为 {@code 1}。
+     *
      * just dubbo request
      *
      * @throws InterruptedException
@@ -128,6 +144,8 @@ class DubboTelnetDecodeTest {
     }
 
     /**
+     * 核对 {@code telnet.get()} 的结果，预期为 {@code 1}。
+     *
      * just telnet request
      *
      * @throws InterruptedException
@@ -174,6 +192,8 @@ class DubboTelnetDecodeTest {
     }
 
     /**
+     * 核对 {@code telnetDubbo.get()} 的结果，预期为 {@code 2}。
+     *
      * telnet and dubbo request
      *
      * <p>
@@ -240,6 +260,8 @@ class DubboTelnetDecodeTest {
     }
 
     /**
+     * 核对 {@code telnetTelnet.get()} 的结果，预期为 {@code 2}。
+     *
      * NOTE: This test case actually will fail, but the probability of this case is very small,
      * and users should use telnet in new QOS port(default port is 22222) since dubbo 2.5.8,
      * so we could ignore this problem.
@@ -306,6 +328,8 @@ class DubboTelnetDecodeTest {
     }
 
     /**
+     * 核对 {@code dubboDubbo.get()} 的结果，预期为 {@code 2}。
+     *
      * dubbo and dubbo request
      *
      * <p>
@@ -373,6 +397,8 @@ class DubboTelnetDecodeTest {
     }
 
     /**
+     * 核对 {@code dubboTelnet.get()} 的结果，预期为 {@code 2}。
+     *
      * dubbo and telnet request
      *
      * <p>
@@ -441,6 +467,9 @@ class DubboTelnetDecodeTest {
         Assertions.assertEquals(2, dubboTelnet.get());
     }
 
+    /**
+     * 创建Dubbo字节缓冲区。相关处理委托给 {@code rpcInvocation.setMethodName}。
+     */
     private ByteBuf createDubboByteBuf() throws IOException {
         Request request = new Request();
         RpcInvocation rpcInvocation = new RpcInvocation();
@@ -478,6 +507,12 @@ class DubboTelnetDecodeTest {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code invocation.getMethodName}。
+     *
+     * @param msg 消息
+     * @return 条件是否成立
+     */
     private static boolean checkDubboDecoded(Object msg) {
         if (msg instanceof DecodeableRpcInvocation) {
             DecodeableRpcInvocation invocation = (DecodeableRpcInvocation) msg;
@@ -495,6 +530,11 @@ class DubboTelnetDecodeTest {
         return false;
     }
 
+    /**
+     * 读取默认异步结果。相关处理委托给 {@code result.setValue}。
+     *
+     * @return 默认异步结果
+     */
     private static CompletableFuture<Object> getDefaultFuture() {
         CompletableFuture<Object> future = new CompletableFuture<>();
         AppResponse result = new AppResponse();

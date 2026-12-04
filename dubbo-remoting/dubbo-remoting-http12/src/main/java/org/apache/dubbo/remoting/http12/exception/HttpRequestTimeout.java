@@ -18,25 +18,43 @@ package org.apache.dubbo.remoting.http12.exception;
 
 import org.apache.dubbo.remoting.http12.HttpStatus;
 
+/**
+ * HTTP 消息与传输中的 {@code HttpRequestTimeout}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.exception.HttpStatusException} 的约定。
+ */
 public class HttpRequestTimeout extends HttpStatusException {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
+    /** 保存 {@link #getSide} 返回的值。 */
     private final String side;
 
+    /**
+     * 构造时保存{@code side}。
+     */
     private HttpRequestTimeout(String side) {
         super(HttpStatus.REQUEST_TIMEOUT.getCode());
         this.side = side;
     }
 
+    /**
+     * 返回字段 {@code side}。
+     */
     public String getSide() {
         return side;
     }
 
+    /**
+     * 新建并返回 {@code HttpRequestTimeout}。
+     */
     public static HttpRequestTimeout serverSide() {
         return new HttpRequestTimeout("server");
     }
 
+    /**
+     * 新建并返回 {@code HttpRequestTimeout}。
+     */
     public static HttpRequestTimeout clientSide() {
         return new HttpRequestTimeout("client");
     }

@@ -26,12 +26,19 @@ import java.lang.reflect.Method;
 public class RpcConfigGetSetProxy {
 
     private static final String RPC_CONFIG_BASECLASS = AbstractConfig.class.getName();
+
+    /** 记录 RpcConfigGetSetProxy 的运行日志。 */
     private static final Logger log = LoggerFactory.getLogger(RpcConfigGetSetProxy.class);
 
     private Object proxiee = null;
     private Class<?> proxieeClass = null;
+
+    /** 保存 {@link #isOk} 返回的值。 */
     private Boolean isOk = false;
 
+    /**
+     * 构造时保存{@code proxiee}。
+     */
     public RpcConfigGetSetProxy(Object p) {
 
         if (p == null) {
@@ -48,6 +55,12 @@ public class RpcConfigGetSetProxy {
         isOk = true;
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @param type 类型
+     * @return 条件是否成立
+     */
     public static boolean isKindOf(Class<?> c, String type) {
 
         // get the class def for obj and type
@@ -68,10 +81,21 @@ public class RpcConfigGetSetProxy {
         return false;
     }
 
+    /**
+     * 返回字段 {@code isOk}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isOk() {
         return isOk;
     }
 
+    /**
+     * 设置值。{@code !isOk()} 成立时返回 {@code null}。
+     *
+     * @param key 键
+     * @param value 值
+     */
     public Object setValue(String key, Object value) {
 
         if (!isOk()) {
@@ -82,6 +106,12 @@ public class RpcConfigGetSetProxy {
         return invoke(m, value);
     }
 
+    /**
+     * 读取值。{@code !isOk()} 成立时返回 {@code null}。
+     *
+     * @param key 键
+     * @return 值
+     */
     public Object getValue(String key) {
 
         if (!isOk()) {
@@ -92,6 +122,11 @@ public class RpcConfigGetSetProxy {
         return invoke(m, null);
     }
 
+    /**
+     * {@code m}为空时返回 {@code null}。通过 {@code m} 委托执行调用。
+     *
+     * @param value 值
+     */
     private Object invoke(Method m, Object value) {
 
         if (m == null) {
@@ -116,6 +151,12 @@ public class RpcConfigGetSetProxy {
         }
     }
 
+    /**
+     * {@code m}有值时返回 {@code m}。其中查找方法的步骤交给 {@link #findMethod}。
+     *
+     * @param key 键
+     * @param clazz Java类型
+     */
     private Method findGetMethod(String key, Class<?> clazz) {
 
         Method m = findMethod(key, null, "get", clazz);
@@ -126,11 +167,26 @@ public class RpcConfigGetSetProxy {
         return findMethod(key, null, "is", clazz);
     }
 
+    /**
+     * 查找集合方法。结果取自 {@code findMethod(key, value, "set", clazz)}。
+     *
+     * @param key 键
+     * @param value 值
+     * @param clazz Java类型
+     */
     private Method findSetMethod(String key, Object value, Class<?> clazz) {
 
         return findMethod(key, value, "set", clazz);
     }
 
+    /**
+     * 读取方法。相关处理委托给 {@code clazz.getMethod}。
+     *
+     * @param methodName 方法名
+     * @param value 值
+     * @param clazz Java类型
+     * @return 方法
+     */
     private Method getMethod(String methodName, Object value, Class<?> clazz) {
 
         try {
@@ -148,6 +204,14 @@ public class RpcConfigGetSetProxy {
         }
     }
 
+    /**
+     * 查找方法。{@code key.length() < 2} 成立时返回 {@code null}。
+     *
+     * @param key 键
+     * @param value 值
+     * @param prefix 前缀
+     * @param clazz Java类型
+     */
     private Method findMethod(String key, Object value, String prefix, Class<?> clazz) {
 
         if (key.length() < 2) {

@@ -34,33 +34,66 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.TypeUtils;
 
 import java.lang.reflect.Method;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code basic} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class BasicRequestMappingResolver implements RequestMappingResolver {
 
+    /** 保存 {@link #getRestToolKit} 返回的值。 */
     private final RestToolKit toolKit;
+
+    /** 由 {@link #setRestConfig} 更新的状态。 */
     private RestConfig restConfig;
+
     private CorsMeta globalCorsMeta;
 
+    /**
+     * 使用框架作用域模型 创建 {@code BasicRequestMappingResolver}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public BasicRequestMappingResolver(FrameworkModel frameworkModel) {
         toolKit = new BasicRestToolKit(frameworkModel);
     }
 
+    /**
+     * 返回字段 {@code toolKit}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#getRestToolKit
+     */
     @Override
     public RestToolKit getRestToolKit() {
         return toolKit;
     }
 
+    /**
+     * 将 {@code restConfig} 保存到字段 {@code restConfig}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#setRestConfig
+     */
     @Override
     public void setRestConfig(RestConfig restConfig) {
         this.restConfig = restConfig;
     }
 
+    /**
+     * 相关处理委托给 {@code methodMeta.findAnnotation}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#accept(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.MethodMeta)
+     */
     @Override
     public boolean accept(MethodMeta methodMeta) {
         AnnotationMeta<Mapping> mapping = methodMeta.findAnnotation(Mapping.class);
         return mapping != null ? mapping.getAnnotation().enabled() : methodMeta.getMethodDescriptor() != null;
     }
 
+    /**
+     * 内部调用 {@link #builder}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.ServiceMeta)
+     */
     @Override
     public RequestMapping resolve(ServiceMeta serviceMeta) {
         AnnotationMeta<Mapping> mapping = serviceMeta.findAnnotation(Mapping.class);
@@ -78,6 +111,11 @@ public class BasicRequestMappingResolver implements RequestMappingResolver {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #builder}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingResolver#resolve(org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.MethodMeta)
+     */
     @Override
     public RequestMapping resolve(MethodMeta methodMeta) {
         Method method = methodMeta.getMethod();
@@ -112,6 +150,11 @@ public class BasicRequestMappingResolver implements RequestMappingResolver {
                 .build();
     }
 
+    /**
+     * 映射为空时返回 {@code builder}。相关处理委托给 {@code RequestMapping.builder}。
+     *
+     * @param mapping 映射
+     */
     private Builder builder(AnnotationMeta<?> mapping) {
         Builder builder = RequestMapping.builder();
         if (mapping == null) {
@@ -125,6 +168,12 @@ public class BasicRequestMappingResolver implements RequestMappingResolver {
         return builder;
     }
 
+    /**
+     * 映射为空时返回 {@code StringUtils.EMPTY_STRING_ARRAY}。
+     * 相关处理委托给 {@code mapping.getStringArray}。
+     *
+     * @param mapping 映射
+     */
     private static String[] resolvePaths(AnnotationMeta<?> mapping) {
         if (mapping == null) {
             return StringUtils.EMPTY_STRING_ARRAY;

@@ -22,11 +22,22 @@ import org.apache.dubbo.remoting.Channel;
 import org.apache.dubbo.remoting.telnet.TelnetHandler;
 import org.apache.dubbo.remoting.telnet.support.Help;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code clear} 登记到 {@link org.apache.dubbo.remoting.telnet.TelnetHandler}。
+ * 所在模块负责远程通信。
+ */
 @Activate
 @Help(parameter = "[lines]", summary = "Clear screen.", detail = "Clear screen.")
 public class ClearTelnetHandler implements TelnetHandler {
     private static final int MAX_LINES = 1000;
 
+    /**
+     * 相关处理委托给 {@code message.length}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         int lines = 100;

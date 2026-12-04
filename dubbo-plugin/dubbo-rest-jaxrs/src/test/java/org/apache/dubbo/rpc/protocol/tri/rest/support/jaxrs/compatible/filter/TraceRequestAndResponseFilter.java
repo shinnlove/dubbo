@@ -25,15 +25,27 @@ import javax.ws.rs.container.ContainerResponseFilter;
 
 import java.io.IOException;
 
+/**
+ * 测试使用的 {@code TraceRequestAndResponseFilter}，以 {@code ContainerRequestFilter} 作为协作契约。
+ */
 @Priority(Priorities.USER)
 public class TraceRequestAndResponseFilter implements ContainerRequestFilter, ContainerResponseFilter {
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code requestContext.getHeaders().add("test-response", "header-result")}。
+     *
+     * @param requestContext 请求上下文
+     */
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
 
         requestContext.getHeaders().add("test-response", "header-result");
     }
 
+    /**
+     * 相关处理委托给 {@code containerResponseContext.setEntity}。
+     */
     @Override
     public void filter(
             ContainerRequestContext containerRequestContext, ContainerResponseContext containerResponseContext)

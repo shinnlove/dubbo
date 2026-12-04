@@ -26,7 +26,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.internal.verification.VerificationModeFactory.times;
 
+/**
+ * {@link org.apache.dubbo.common.logger.slf4j.Slf4jLogger} 的测试。
+ * 可从 {@code testLocationAwareLogger} 查看测试输入和断言。
+ */
 class Slf4jLoggerTest {
+    /**
+     * 本用例执行 {@code locationAwareLogger.isTraceEnabled}。
+     * 同时涉及 {@code locationAwareLogger.isErrorEnabled}。
+     */
     @Test
     void testLocationAwareLogger() {
         LocationAwareLogger locationAwareLogger = mock(LocationAwareLogger.class);

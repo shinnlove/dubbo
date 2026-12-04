@@ -45,11 +45,23 @@ import static org.apache.dubbo.common.constants.CommonConstants.ANY_VALUE;
 import static org.apache.dubbo.common.constants.CommonConstants.TAG_KEY;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.tag.TagStateRouter} 的测试。
+ * 可从 {@code testTagRoutePickInvokers} 查看测试输入和断言。
+ */
 class TagStateRouterTest {
+    /** 测试场景使用的端点及参数。 */
     private URL url;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleModel originModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 执行用例前调用 {@code ApplicationModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         originModel = ApplicationModel.defaultModel().getDefaultModule();
@@ -62,6 +74,9 @@ class TagStateRouterTest {
         url = URL.valueOf("test://localhost/DemoInterface").setScopeModel(moduleModel);
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(0)} 的结果，预期为 {@code invoker1}。
+     */
     @Test
     void testTagRoutePickInvokers() {
         StateRouter router = new TagStateRouterFactory().getRouter(TagRouterRule.class, url);
@@ -88,6 +103,9 @@ class TagStateRouterTest {
         Assertions.assertEquals(invoker1, filteredInvokers.get(0));
     }
 
+    /**
+     * 核对 {@code filteredInvokers.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testTagRouteWithDynamicRuleV3() {
         TagStateRouter router = (TagStateRouter) new TagStateRouterFactory().getRouter(TagRouterRule.class, url);
@@ -122,6 +140,9 @@ class TagStateRouterTest {
     }
 
     /**
+     * 本用例执行 {@code tagRouterRule.getTagnameToAddresses}。
+     * 同时涉及 {@code TagRuleParser.parse}。
+     *
      * TagRouterRule parse test when the tags addresses is null
      *
      * <pre>
@@ -168,6 +189,10 @@ class TagStateRouterTest {
         assert tagRouterRule.getAddresses().size() == 1;
     }
 
+    /**
+     * 本用例执行 {@code tagRouterRule.getTagnameToAddresses}。
+     * 同时涉及 {@code TagRuleParser.parse}。
+     */
     @Test
     void tagRouterRuleParseTestV3() {
         String tagRouterRuleConfig = "---\n" + "configVersion: v3.0\n"
@@ -229,6 +254,11 @@ class TagStateRouterTest {
         assert tagRouterRule.getTagnameToAddresses().get("tag4") == null;
     }
 
+    /**
+     * 读取候选调用器集合。通过 {@code originInvokers} 追加条目。
+     *
+     * @return 候选调用器集合
+     */
     public BitList<Invoker<String>> getInvokers() {
         List<Invoker<String>> originInvokers = new ArrayList<Invoker<String>>();
         Invoker<String> invoker1 = new MockInvoker<String>(
@@ -241,6 +271,11 @@ class TagStateRouterTest {
         return invokers;
     }
 
+    /**
+     * 读取标签规则。相关处理委托给 {@code TagRuleParser.parse}。
+     *
+     * @return 标签规则
+     */
     private TagRouterRule getTagRule() {
         String tagRouterRuleConfig = "---\n" + "configVersion: v3.0\n"
                 + "force: false\n"
@@ -260,6 +295,9 @@ class TagStateRouterTest {
         return tagRouterRule;
     }
 
+    /**
+     * 核对 {@code TagStateRouter.selectAddressByTagLevel(tagAddresses, tagSelector, false)} 的结果，预期为 {@code address2}。
+     */
     @Test
     public void tagMultiLevelTest() {
         String tagSelector = "beta|team1|partner1";
@@ -291,6 +329,9 @@ class TagStateRouterTest {
         Assertions.assertEquals(address2, TagStateRouter.selectAddressByTagLevel(tagAddresses, tagSelector, false));
     }
 
+    /**
+     * 核对 {@code selectedAddresses} 的结果，预期为 {@code addresses}。
+     */
     @Test
     public void tagLevelForceTest() {
         Set<String> addresses = Sets.newHashSet("192.168.1.223:20880");
@@ -300,6 +341,9 @@ class TagStateRouterTest {
         Assertions.assertEquals(addresses, selectedAddresses);
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(3)} 的结果，预期为 {@code invoker4}。
+     */
     @Test
     void testTagRouteWithWildcardShouldReturnAllProviders() {
         StateRouter<TagRouterRule> router = new TagStateRouterFactory().getRouter(TagRouterRule.class, url);
@@ -338,6 +382,9 @@ class TagStateRouterTest {
         Assertions.assertEquals(invoker4, filteredInvokers.get(3));
     }
 
+    /**
+     * 核对 {@code filteredInvokers.get(2)} 的结果，预期为 {@code invoker3}。
+     */
     @Test
     void testTagRouteWithDynamicRuleWildcardShouldReturnAllProviders() {
         TagStateRouter router = (TagStateRouter) new TagStateRouterFactory().getRouter(TagRouterRule.class, url);

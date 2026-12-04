@@ -26,16 +26,30 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http2.Http2SettingsFrame;
 import io.netty.util.concurrent.Promise;
 
+/**
+ * Netty 4 传输中的处理器。承接 {@code SimpleChannelInboundHandler} 的约定。
+ */
 public class Http2ClientSettingsHandler extends SimpleChannelInboundHandler<Http2SettingsFrame> {
 
+    /** 记录 Http2ClientSettingsHandler 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(Http2ClientSettingsHandler.class);
 
+    /** 由 {@link #channelRead0} 查询的{@code AtomicReference<Promise<Void>>}。 */
     private final AtomicReference<Promise<Void>> connectionPrefaceReceivedPromiseRef;
 
+    /**
+     * 构造时保存{@code connectionPrefaceReceivedPromiseRef}。
+     */
     public Http2ClientSettingsHandler(AtomicReference<Promise<Void>> connectionPrefaceReceivedPromiseRef) {
         this.connectionPrefaceReceivedPromiseRef = connectionPrefaceReceivedPromiseRef;
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.channel}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Http2SettingsFrame msg) throws Exception {
         if (logger.isDebugEnabled()) {

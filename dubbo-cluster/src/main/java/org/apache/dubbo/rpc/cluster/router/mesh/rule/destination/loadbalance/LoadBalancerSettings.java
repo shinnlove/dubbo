@@ -16,26 +16,51 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.destination.loadbalance;
 
+/**
+ * 保存服务网格路由规则所需的简单、{@code consistentHash}。
+ */
 public class LoadBalancerSettings {
+    /** 简单。由 {@link #setSimple} 更新，{@link #getSimple} 读取。 */
     private SimpleLB simple;
+
+    /** 由 {@link #setConsistentHash} 更新，{@link #getConsistentHash} 读取。 */
     private ConsistentHashLB consistentHash;
 
+    /**
+     * 读取简单。
+     *
+     * @return 简单
+     */
     public SimpleLB getSimple() {
         return simple;
     }
 
+    /**
+     * 设置简单。
+     *
+     * @param simple 简单
+     */
     public void setSimple(SimpleLB simple) {
         this.simple = simple;
     }
 
+    /**
+     * 返回字段 {@code consistentHash}。
+     */
     public ConsistentHashLB getConsistentHash() {
         return consistentHash;
     }
 
+    /**
+     * 将 {@code consistentHash} 保存到字段 {@code consistentHash}。
+     */
     public void setConsistentHash(ConsistentHashLB consistentHash) {
         this.consistentHash = consistentHash;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "LoadBalancerSettings{" + "simple=" + simple + ", consistentHash=" + consistentHash + '}';

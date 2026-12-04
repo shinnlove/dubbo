@@ -23,7 +23,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.dubbo.pu.DubboDetector} 的测试。
+ * 可从 {@code testDetect_Recognized} 查看测试输入和断言。
+ */
 class DubboDetectorTest {
+    /**
+     * 核对 {@code detector.detect(in)} 的结果，预期为 {@code DubboDetector.Result.recognized()}。
+     */
     @Test
     void testDetect_Recognized() {
         DubboDetector detector = new DubboDetector();
@@ -31,6 +38,9 @@ class DubboDetectorTest {
         assertEquals(DubboDetector.Result.recognized(), detector.detect(in));
     }
 
+    /**
+     * 核对 {@code detector.detect(in)} 的结果，预期为 {@code DubboDetector.Result.unrecognized()}。
+     */
     @Test
     void testDetect_Unrecognized() {
         DubboDetector detector = new DubboDetector();
@@ -38,6 +48,9 @@ class DubboDetectorTest {
         assertEquals(DubboDetector.Result.unrecognized(), detector.detect(in));
     }
 
+    /**
+     * 核对 {@code detector.detect(in)} 的结果，预期为 {@code DubboDetector.Result.needMoreData()}。
+     */
     @Test
     void testDetect_NeedMoreData() {
         DubboDetector detector = new DubboDetector();

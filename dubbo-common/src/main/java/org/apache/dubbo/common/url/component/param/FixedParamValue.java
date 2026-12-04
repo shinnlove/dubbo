@@ -23,12 +23,23 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
+ * Dubbo URL 参数模型中的 {@code FixedParamValue}。
+ * 承接 {@link org.apache.dubbo.common.url.component.param.ParamValue} 的约定。
+ *
  * In lower case
  */
 public class FixedParamValue implements ParamValue {
+    /** 多个值。 */
     private final String[] values;
+
+    /** {@code val2Index}的索引，映射类型为 {@code Map<String, Integer>}。 */
     private final Map<String, Integer> val2Index;
 
+    /**
+     * 构造时保存多个值。
+     *
+     * @param values 多个值
+     */
     public FixedParamValue(String... values) {
         if (values.length == 0) {
             throw new IllegalArgumentException("the array size of values should be larger than 0");
@@ -44,14 +55,23 @@ public class FixedParamValue implements ParamValue {
     }
 
     /**
+     * 返回路径中使用 {@code values[n]} 作为结果。
+     *
      * DEFAULT value will be returned if n = 0
      * @param n
+     * @see org.apache.dubbo.common.url.component.param.ParamValue#getN
      */
     @Override
     public String getN(int n) {
         return values[n];
     }
 
+    /**
+     * 读取下标。偏移量为空时抛出 {@code IllegalArgumentException}。
+     *
+     * @param value 值
+     * @see org.apache.dubbo.common.url.component.param.ParamValue#getIndex
+     */
     @Override
     public int getIndex(String value) {
         Integer offset = val2Index.get(value.toLowerCase(Locale.ROOT));

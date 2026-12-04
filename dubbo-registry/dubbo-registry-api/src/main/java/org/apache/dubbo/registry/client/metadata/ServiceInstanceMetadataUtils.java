@@ -55,6 +55,8 @@ import static org.apache.dubbo.registry.integration.InterfaceCompatibleRegistryP
 import static org.apache.dubbo.rpc.Constants.DEPRECATED_KEY;
 
 /**
+ * 在应用部署器与各个 ServiceDiscovery 之间分发实例登记和元数据刷新。管理实例携带的端点及 revision 等字段。
+ *
  * The Utilities class for the {@link ServiceInstance#getMetadata() metadata of the service instance}
  *
  * @see StandardMetadataServiceURLBuilder
@@ -64,14 +66,18 @@ import static org.apache.dubbo.rpc.Constants.DEPRECATED_KEY;
  * @since 2.7.5
  */
 public class ServiceInstanceMetadataUtils {
+    /** 记录 ServiceInstanceMetadataUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER =
             LoggerFactory.getErrorTypeAwareLogger(ServiceInstanceMetadataUtils.class);
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.metadata-service."}。
+     *
      * The prefix of {@link MetadataService} : "dubbo.metadata-service."
      */
     public static final String METADATA_SERVICE_PREFIX = "dubbo.metadata-service.";
 
+    /** 字符串常量，取值为 {@code "dubbo.endpoints"}。 */
     public static final String ENDPOINTS = "dubbo.endpoints";
 
     /**
@@ -87,19 +93,31 @@ public class ServiceInstanceMetadataUtils {
     public static final String METADATA_SERVICE_URLS_PROPERTY_NAME = METADATA_SERVICE_PREFIX + "urls";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.metadata.revision"}。
+     *
      * The property name of The revision for all exported Dubbo services.
      */
     public static final String EXPORTED_SERVICES_REVISION_PROPERTY_NAME = "dubbo.metadata.revision";
 
     /**
+     * 字符串常量，取值为 {@code "dubbo.metadata.storage-type"}。
+     *
      * The property name of metadata storage type.
      */
     public static final String METADATA_STORAGE_TYPE_PROPERTY_NAME = "dubbo.metadata.storage-type";
 
+    /** 字符串常量，取值为 {@code "meta-v"}。 */
     public static final String METADATA_SERVICE_VERSION_NAME = "meta-v";
 
+    /** 字符串常量，取值为 {@code "dubbo.metadata.cluster"}。 */
     public static final String METADATA_CLUSTER_PROPERTY_NAME = "dubbo.metadata.cluster";
 
+    /**
+     * 读取元数据服务参数。URL为空时返回 {@code ""}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 元数据服务参数
+     */
     public static String getMetadataServiceParameter(URL url) {
         if (url == null) {
             return "";
@@ -114,6 +132,12 @@ public class ServiceInstanceMetadataUtils {
         return JsonUtils.toJson(params);
     }
 
+    /**
+     * 读取参数集合。其中设置默认参数集合的步骤交给 {@link #setDefaultParams}。
+     *
+     * @param providerURL 提供者URL
+     * @return 参数集合
+     */
     private static Map<String, String> getParams(URL providerURL) {
         Map<String, String> params = new LinkedHashMap<>();
         setDefaultParams(params, providerURL);
@@ -123,6 +147,8 @@ public class ServiceInstanceMetadataUtils {
     }
 
     /**
+     * 读取导出标志服务集合元数据版本标识。相关处理委托给 {@code Optional.ofNullable}。
+     *
      * The revision for all exported Dubbo services from the specified {@link ServiceInstance}.
      *
      * @param serviceInstance the specified {@link ServiceInstance}
@@ -136,6 +162,8 @@ public class ServiceInstanceMetadataUtils {
     }
 
     /**
+     * 相关处理委托给 {@code registryURL.getParameter}。
+     *
      * Get metadata's storage type
      *
      * @param registryURL the {@link URL} to connect the registry
@@ -146,9 +174,12 @@ public class ServiceInstanceMetadataUtils {
     }
 
     /**
+     * 相关处理委托给 {@code serviceInstance.getMetadata}。
+     *
      * Get the metadata storage type specified by the peer instance.
      *
      * @return storage type, remote or local
+     * @param serviceInstance 服务实例
      */
     public static String getMetadataStorageType(ServiceInstance serviceInstance) {
         Map<String, String> metadata = serviceInstance.getMetadata();
@@ -156,6 +187,8 @@ public class ServiceInstanceMetadataUtils {
     }
 
     /**
+     * 通过 {@code metadata} 记录键值映射。
+     *
      * Set the metadata storage type in specified {@link ServiceInstance service instance}
      *
      * @param serviceInstance {@link ServiceInstance service instance}
@@ -166,15 +199,33 @@ public class ServiceInstanceMetadataUtils {
         metadata.put(METADATA_STORAGE_TYPE_PROPERTY_NAME, metadataType);
     }
 
+    /**
+     * 读取远端集群。相关处理委托给 {@code serviceInstance.getMetadata}。
+     *
+     * @param serviceInstance 服务实例
+     * @return 远端集群
+     */
     public static String getRemoteCluster(ServiceInstance serviceInstance) {
         Map<String, String> metadata = serviceInstance.getMetadata();
         return metadata.get(METADATA_CLUSTER_PROPERTY_NAME);
     }
 
+    /**
+     * 检查当前对象是否包含端点集合。
+     * 判定条件为 {@code StringUtils.isNotEmpty(serviceInstance.getMetadata().get(ENDPOINTS))}。
+     *
+     * @param serviceInstance 服务实例
+     * @return 条件是否成立
+     */
     public static boolean hasEndpoints(ServiceInstance serviceInstance) {
         return StringUtils.isNotEmpty(serviceInstance.getMetadata().get(ENDPOINTS));
     }
 
+    /**
+     * 设置端点集合。通过 {@code metadata} 记录键值映射。
+     *
+     * @param serviceInstance 服务实例
+     */
     public static void setEndpoints(ServiceInstance serviceInstance, Map<String, Integer> protocolPorts) {
         Map<String, String> metadata = serviceInstance.getMetadata();
         List<Endpoint> endpoints = new ArrayList<>();
@@ -187,6 +238,8 @@ public class ServiceInstanceMetadataUtils {
     }
 
     /**
+     * 读取端点。相关处理委托给 {@code endpoint.getProtocol}。
+     *
      * Get the property value of port by the specified {@link ServiceInstance#getMetadata() the metadata of
      * service instance} and protocol
      *
@@ -206,6 +259,11 @@ public class ServiceInstanceMetadataUtils {
         return null;
     }
 
+    /**
+     * 其中读取服务发现名称的步骤交给 {@link #getServiceDiscoveryName}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static void registerMetadataAndInstance(ApplicationModel applicationModel) {
         RegistryManager registryManager = applicationModel.getBeanFactory().getBean(RegistryManager.class);
         // register service instance
@@ -225,6 +283,12 @@ public class ServiceInstanceMetadataUtils {
         }
     }
 
+    /**
+     * 读取服务发现名称。相关处理委托给 {@code serviceDiscovery.getUrl}。
+     *
+     * @param serviceDiscovery 服务发现组件
+     * @return 服务发现名称
+     */
     private static String getServiceDiscoveryName(ServiceDiscovery serviceDiscovery) {
         return serviceDiscovery
                 .getUrl()
@@ -233,12 +297,22 @@ public class ServiceInstanceMetadataUtils {
                         serviceDiscovery.getUrl().getParameter(REGISTRY_KEY));
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static void refreshMetadataAndInstance(ApplicationModel applicationModel) {
         RegistryManager registryManager = applicationModel.getBeanFactory().getBean(RegistryManager.class);
         // update service instance revision
         registryManager.getServiceDiscoveries().forEach(ServiceDiscovery::update);
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getBeanFactory}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static void unregisterMetadataAndInstance(ApplicationModel applicationModel) {
         RegistryManager registryManager = applicationModel.getBeanFactory().getBean(RegistryManager.class);
         registryManager.getServiceDiscoveries().forEach(serviceDiscovery -> {
@@ -250,6 +324,12 @@ public class ServiceInstanceMetadataUtils {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code instance.getOrDefaultApplicationModel}。
+     *
+     * @param instance 实例
+     * @param applicationModel 应用作用域模型
+     */
     public static void customizeInstance(ServiceInstance instance, ApplicationModel applicationModel) {
         ExtensionLoader<ServiceInstanceCustomizer> loader =
                 instance.getOrDefaultApplicationModel().getExtensionLoader(ServiceInstanceCustomizer.class);
@@ -260,11 +340,20 @@ public class ServiceInstanceMetadataUtils {
         });
     }
 
+    /**
+     * 判断有效实例条件是否成立。
+     * 判定条件为 {@code instance != null && instance.getHost() != null && instance.getPort() != 0}。
+     *
+     * @param instance 实例
+     * @return 条件是否成立
+     */
     public static boolean isValidInstance(ServiceInstance instance) {
         return instance != null && instance.getHost() != null && instance.getPort() != 0;
     }
 
     /**
+     * 设置默认参数集合。通过 {@code params} 记录键值映射。
+     *
      * Set the default parameters via the specified {@link URL providerURL}
      *
      * @param params      the parameters

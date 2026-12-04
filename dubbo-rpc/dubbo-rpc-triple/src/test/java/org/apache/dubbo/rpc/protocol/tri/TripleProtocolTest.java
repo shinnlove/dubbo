@@ -44,8 +44,15 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.rpc.protocol.tri.support.IGreeter.SERVER_MSG;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.TripleProtocol} 的测试。
+ * 可从 {@code testDemoProtocol} 查看测试输入和断言。
+ */
 class TripleProtocolTest {
 
+    /**
+     * 核对 {@code 1234} 的结果，预期为 {@code echo.$echo(1234)}。
+     */
     @Test
     void testDemoProtocol() throws Exception {
         IGreeterImpl serviceImpl = new IGreeterImpl();

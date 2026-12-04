@@ -26,16 +26,29 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.service.HealthStatusManager} 的测试。
+ * 可从 {@code getHealthService} 查看测试输入和断言。
+ */
 class HealthStatusManagerTest {
 
+    /** 测试中创建并持有的 {@code TriHealthImpl} 实例。 */
     private final TriHealthImpl health = new TriHealthImpl();
+
+    /** 测试中创建并持有的 {@code HealthStatusManager} 实例。 */
     private final HealthStatusManager manager = new HealthStatusManager(health);
 
+    /**
+     * 验证 {@code manager.getHealthService()} 有值。
+     */
     @Test
     void getHealthService() {
         Assertions.assertNotNull(manager.getHealthService());
     }
 
+    /**
+     * 核对 {@code stored} 的结果，预期为 {@code ServingStatus.SERVING}。
+     */
     @Test
     void setStatus() {
         String service = "serv0";
@@ -46,6 +59,9 @@ class HealthStatusManagerTest {
         Assertions.assertEquals(ServingStatus.SERVING, stored);
     }
 
+    /**
+     * 核对 {@code stored} 的结果，预期为 {@code ServingStatus.SERVING}。
+     */
     @Test
     void clearStatus() {
         String service = "serv1";
@@ -64,6 +80,9 @@ class HealthStatusManagerTest {
         }
     }
 
+    /**
+     * 核对 {@code stored2} 的结果，预期为 {@code ServingStatus.NOT_SERVING}。
+     */
     @Test
     void enterTerminalState() {
         String service = "serv2";

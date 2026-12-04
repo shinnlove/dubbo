@@ -31,13 +31,21 @@ import org.junit.jupiter.api.Test;
 import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEMENT_MODE_DEFAULT;
 
 /**
+ * {@code NettyString} 的测试。可从 {@code testHandler} 查看测试输入和断言。
+ *
  * Date: 4/26/11
  * Time: 4:13 PM
  */
 class NettyStringTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     static ExchangeServer server;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static ExchangeChannel client;
 
+    /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() throws Exception {
         // int port = (int) (1000 * Math.random() + 10000);
@@ -56,6 +64,9 @@ class NettyStringTest {
         client = Exchangers.connect(clientURL, new TelnetClientHandler());
     }
 
+    /**
+     * 用例结束后调用 {@code server.close}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() {
         try {

@@ -25,17 +25,26 @@ import org.apache.dubbo.metrics.model.sample.MetricSample;
 import java.util.List;
 
 /**
+ * 运行指标采集的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Metrics Collector.
  * An interface of collector to collect framework internal metrics.
  */
 @SPI
 public interface MetricsCollector<E extends TimeCounterEvent> extends MetricsLifeListener<E> {
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     default boolean isCollectEnabled() {
         return false;
     }
 
     /**
+     * 实现 {@code collect} 时返回 {@code List<MetricSample>} 类型的结果。
+     *
      * Collect metrics as {@link MetricSample}
      *
      * @return List of MetricSample
@@ -43,6 +52,8 @@ public interface MetricsCollector<E extends TimeCounterEvent> extends MetricsLif
     List<MetricSample> collect();
 
     /**
+     * 实现 {@code calSamplesChanged} 时返回 {@code boolean} 类型的结果。
+     *
      * Check if samples have been changed.
      * Note that this method will reset the changed flag to false using CAS.
      *
@@ -50,6 +61,11 @@ public interface MetricsCollector<E extends TimeCounterEvent> extends MetricsLif
      */
     boolean calSamplesChanged();
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param event 事件
+     */
     default void initMetrics(MetricsEvent event) {}
     ;
 }

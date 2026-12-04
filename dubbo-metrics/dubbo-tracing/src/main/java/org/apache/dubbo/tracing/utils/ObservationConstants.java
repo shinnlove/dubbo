@@ -16,7 +16,11 @@
  */
 package org.apache.dubbo.tracing.utils;
 
+/**
+ * 分布式追踪使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public class ObservationConstants {
 
+    /** 字符串常量，取值为 {@code "dubbo-application"}。 */
     public static final String DEFAULT_APPLICATION_NAME = "dubbo-application";
 }

@@ -20,6 +20,10 @@ import org.apache.dubbo.common.utils.StringUtils;
 
 import java.util.Arrays;
 
+/**
+ * QoS 管理命令使用的枚举。
+ * 可选值包括 {@code PUBLIC}、{@code PROTECTED}、{@code PRIVATE}、{@code NONE}。
+ */
 public enum PermissionLevel {
     /**
      * the lowest permission level (default), can access with
@@ -40,12 +44,24 @@ public enum PermissionLevel {
      */
     NONE(Integer.MIN_VALUE),
     ;
+
+    /** 级别。保存 {@link #getLevel} 返回的值。 */
     private final int level;
 
+    /**
+     * 构造时保存级别。
+     *
+     * @param level 级别
+     */
     PermissionLevel(int level) {
         this.level = level;
     }
 
+    /**
+     * 读取级别。
+     *
+     * @return 级别
+     */
     public int getLevel() {
         return level;
     }

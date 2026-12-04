@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.rpc;
 
+/**
+ * RPC 调用使用的枚举。可选值包括 {@code SYNC}、{@code ASYNC}、{@code FUTURE}。
+ */
 public enum InvokeMode {
     SYNC,
     ASYNC,

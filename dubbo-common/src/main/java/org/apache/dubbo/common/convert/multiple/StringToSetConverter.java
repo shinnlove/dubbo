@@ -22,15 +22,29 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code string-to-set} 登记到 {@link org.apache.dubbo.common.convert.multiple.MultiValueConverter}。
+ * 所在模块负责配置值类型转换。
+ *
  * The class to convert {@link String} to {@link Set}-based value
  *
  * @since 2.7.6
  */
 public class StringToSetConverter extends StringToIterableConverter<Set> {
+    /**
+     * 将 {@code frameworkModel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public StringToSetConverter(FrameworkModel frameworkModel) {
         super(frameworkModel);
     }
 
+    /**
+     * 新建并返回 {@code HashSet}。
+     *
+     * @param size 大小
+     * @see org.apache.dubbo.common.convert.multiple.StringToIterableConverter#createMultiValue
+     */
     @Override
     protected Set createMultiValue(int size, Class<?> multiValueType) {
         return new HashSet(size);

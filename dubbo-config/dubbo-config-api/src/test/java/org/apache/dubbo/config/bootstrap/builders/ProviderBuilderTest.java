@@ -21,8 +21,15 @@ import org.apache.dubbo.config.ProviderConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ProviderBuilder} 的测试。
+ * 可从 {@code setHost} 查看测试输入和断言。
+ */
 class ProviderBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getHost()} 的结果，预期为 {@code "host"}。
+     */
     @Test
     void setHost() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -30,6 +37,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("host", builder.build().getHost());
     }
 
+    /**
+     * 核对 {@code builder.build().getPort()} 的结果，预期为 {@code 8080}。
+     */
     @Test
     void port() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -37,6 +47,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(8080, builder.build().getPort());
     }
 
+    /**
+     * 核对 {@code builder.build().getContextpath()} 的结果，预期为 {@code "contextpath"}。
+     */
     @Test
     void contextPath() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -44,6 +57,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("contextpath", builder.build().getContextpath());
     }
 
+    /**
+     * 核对 {@code builder.build().getThreadpool()} 的结果，预期为 {@code "mockthreadpool"}。
+     */
     @Test
     void threadPool() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -51,6 +67,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mockthreadpool", builder.build().getThreadpool());
     }
 
+    /**
+     * 核对 {@code builder.build().getThreads()} 的结果，预期为 {@code 20}。
+     */
     @Test
     void threads() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -58,6 +77,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(20, builder.build().getThreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getIothreads()} 的结果，预期为 {@code 25}。
+     */
     @Test
     void ioThreads() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -65,6 +87,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(25, builder.build().getIothreads());
     }
 
+    /**
+     * 核对 {@code builder.build().getQueues()} 的结果，预期为 {@code 30}。
+     */
     @Test
     void queues() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -72,6 +97,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(30, builder.build().getQueues());
     }
 
+    /**
+     * 核对 {@code builder.build().getAccepts()} 的结果，预期为 {@code 35}。
+     */
     @Test
     void accepts() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -79,6 +107,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(35, builder.build().getAccepts());
     }
 
+    /**
+     * 核对 {@code builder.build().getCodec()} 的结果，预期为 {@code "mockcodec"}。
+     */
     @Test
     void codec() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -86,6 +117,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mockcodec", builder.build().getCodec());
     }
 
+    /**
+     * 核对 {@code builder.build().getCharset()} 的结果，预期为 {@code "utf-8"}。
+     */
     @Test
     void charset() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -93,6 +127,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("utf-8", builder.build().getCharset());
     }
 
+    /**
+     * 核对 {@code builder.build().getPayload()} 的结果，预期为 {@code 40}。
+     */
     @Test
     void payload() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -100,6 +137,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(40, builder.build().getPayload());
     }
 
+    /**
+     * 核对 {@code builder.build().getBuffer()} 的结果，预期为 {@code 1024}。
+     */
     @Test
     void buffer() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -107,6 +147,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(1024, builder.build().getBuffer());
     }
 
+    /**
+     * 核对 {@code builder.build().getTransporter()} 的结果，预期为 {@code "mocktransporter"}。
+     */
     @Test
     void transporter() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -114,6 +157,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mocktransporter", builder.build().getTransporter());
     }
 
+    /**
+     * 核对 {@code builder.build().getExchanger()} 的结果，预期为 {@code "mockexchanger"}。
+     */
     @Test
     void exchanger() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -121,6 +167,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mockexchanger", builder.build().getExchanger());
     }
 
+    /**
+     * 核对 {@code builder.build().getDispatcher()} 的结果，预期为 {@code "mockdispatcher"}。
+     */
     @Test
     void dispatcher() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -128,6 +177,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mockdispatcher", builder.build().getDispatcher());
     }
 
+    /**
+     * 核对 {@code builder.build().getNetworker()} 的结果，预期为 {@code "networker"}。
+     */
     @Test
     void networker() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -135,6 +187,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("networker", builder.build().getNetworker());
     }
 
+    /**
+     * 核对 {@code builder.build().getServer()} 的结果，预期为 {@code "server"}。
+     */
     @Test
     void server() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -142,6 +197,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("server", builder.build().getServer());
     }
 
+    /**
+     * 核对 {@code builder.build().getClient()} 的结果，预期为 {@code "client"}。
+     */
     @Test
     void client() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -149,6 +207,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("client", builder.build().getClient());
     }
 
+    /**
+     * 核对 {@code builder.build().getTelnet()} 的结果，预期为 {@code "mocktelnethandler"}。
+     */
     @Test
     void telnet() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -156,6 +217,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mocktelnethandler", builder.build().getTelnet());
     }
 
+    /**
+     * 核对 {@code builder.build().getPrompt()} 的结果，预期为 {@code "prompt"}。
+     */
     @Test
     void prompt() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -163,6 +227,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("prompt", builder.build().getPrompt());
     }
 
+    /**
+     * 核对 {@code builder.build().getStatus()} 的结果，预期为 {@code "mockstatuschecker"}。
+     */
     @Test
     void status() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -170,6 +237,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals("mockstatuschecker", builder.build().getStatus());
     }
 
+    /**
+     * 核对 {@code builder.build().getWait()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void Wait() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -177,6 +247,9 @@ class ProviderBuilderTest {
         Assertions.assertEquals(1000, builder.build().getWait());
     }
 
+    /**
+     * 验证 {@code builder.build().isDefault()} 为真。
+     */
     @Test
     void isDefault() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();
@@ -184,6 +257,9 @@ class ProviderBuilderTest {
         Assertions.assertTrue(builder.build().isDefault());
     }
 
+    /**
+     * 核对 {@code config.getId()} 的结果，预期为 {@code "id"}。
+     */
     @Test
     void build() {
         ProviderBuilder builder = ProviderBuilder.newBuilder();

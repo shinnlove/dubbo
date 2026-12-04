@@ -150,7 +150,11 @@ import static org.apache.dubbo.rpc.Constants.THROW_PREFIX;
 import static org.apache.dubbo.rpc.Constants.TOKEN_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.REFER_KEY;
 
+/**
+ * Dubbo 配置中的 {@code ConfigValidationUtils}。可从 {@code loadRegistries} 查看具体处理。
+ */
 public class ConfigValidationUtils {
+    /** 记录 ConfigValidationUtils 的运行日志。 */
     private static ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ConfigValidationUtils.class);
     /**
      * The maximum length of a <b>parameter's value</b>
@@ -196,6 +200,12 @@ public class ConfigValidationUtils {
 
     public static final String IPV6_END_MARK = "]";
 
+    /**
+     * 其中提取注册中心类型的步骤交给 {@link #extractRegistryType}。
+     *
+     * @param interfaceConfig 接口配置
+     * @param provider 提供者
+     */
     public static List<URL> loadRegistries(AbstractInterfaceConfig interfaceConfig, boolean provider) {
         // check && override if necessary
         List<URL> registryList = new ArrayList<>();
@@ -250,6 +260,13 @@ public class ConfigValidationUtils {
         return genCompatibleRegistries(interfaceConfig.getScopeModel(), registryList, provider);
     }
 
+    /**
+     * 相关处理委托给 {@code registryList.forEach}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param registryList 注册中心列表
+     * @param provider 提供者
+     */
     private static List<URL> genCompatibleRegistries(ScopeModel scopeModel, List<URL> registryList, boolean provider) {
         List<URL> result = new ArrayList<>(registryList.size());
         registryList.forEach(registryURL -> {
@@ -309,6 +326,13 @@ public class ConfigValidationUtils {
         return result;
     }
 
+    /**
+     * 判断有效注册模式条件是否成立。
+     * 相关处理委托给 {@code DEFAULT_REGISTER_MODE_INTERFACE.equalsIgnoreCase}。
+     *
+     * @param mode 模式
+     * @return 条件是否成立
+     */
     private static boolean isValidRegisterMode(String mode) {
         return isNotEmpty(mode)
                 && (DEFAULT_REGISTER_MODE_INTERFACE.equalsIgnoreCase(mode)
@@ -316,12 +340,27 @@ public class ConfigValidationUtils {
                         || DEFAULT_REGISTER_MODE_ALL.equalsIgnoreCase(mode));
     }
 
+    /**
+     * 相关处理委托给 {@code registryList.stream}。
+     *
+     * @param registryURL 注册中心URL
+     * @param registryList 注册中心列表
+     * @param registryType 注册中心类型
+     * @return 条件是否成立
+     */
     private static boolean registryNotExists(URL registryURL, List<URL> registryList, String registryType) {
         return registryList.stream()
                 .noneMatch(url -> registryType.equals(url.getProtocol())
                         && registryURL.getBackupAddress().equals(url.getBackupAddress()));
     }
 
+    /**
+     * 加载监控器。通过 {@code map} 记录键值映射。
+     *
+     * @param interfaceConfig 接口配置
+     * @param registryURL 注册中心URL
+     * @return 本次操作得到的 URL
+     */
     public static URL loadMonitor(AbstractInterfaceConfig interfaceConfig, URL registryURL) {
         Map<String, String> map = new HashMap<>();
         map.put(INTERFACE_KEY, MonitorService.class.getName());
@@ -377,6 +416,11 @@ public class ConfigValidationUtils {
         return null;
     }
 
+    /**
+     * 校验抽象接口配置。其中检查名称的步骤交给 {@link #checkName}。
+     *
+     * @param config 配置
+     */
     public static void validateAbstractInterfaceConfig(AbstractInterfaceConfig config) {
         checkName(LOCAL_KEY, config.getLocal());
         checkName("stub", config.getStub());
@@ -397,6 +441,11 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 校验服务发布配置。其中检查键的步骤交给 {@link #checkKey}。
+     *
+     * @param config 配置
+     */
     public static void validateServiceConfig(ServiceConfig config) {
         checkKey(VERSION_KEY, config.getVersion());
         checkKey(GROUP_KEY, config.getGroup());
@@ -427,6 +476,11 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 校验消费者引用配置。内部调用 {@code checkMultiExtension}。
+     *
+     * @param config 配置
+     */
     public static void validateReferenceConfig(ReferenceConfig config) {
         checkMultiExtension(config.getScopeModel(), InvokerListener.class, "listener", config.getListener());
         checkKey(VERSION_KEY, config.getVersion());
@@ -448,12 +502,22 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 其中检查参数名称的步骤交给 {@link #checkParameterName}。
+     *
+     * @param config 配置
+     */
     public static void validateConfigCenterConfig(ConfigCenterConfig config) {
         if (config != null) {
             checkParameterName(config.getParameters());
         }
     }
 
+    /**
+     * 校验应用配置。配置为空时直接结束处理。
+     *
+     * @param config 配置
+     */
     public static void validateApplicationConfig(ApplicationConfig config) {
         if (config == null) {
             return;
@@ -486,6 +550,11 @@ public class ConfigValidationUtils {
         checkQosDependency(config);
     }
 
+    /**
+     * 相关处理委托给 {@code config.getQosEnable}。
+     *
+     * @param config 配置
+     */
     private static void checkQosDependency(ApplicationConfig config) {
         if (!Boolean.FALSE.equals(config.getQosEnable())) {
             try {
@@ -497,6 +566,11 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 校验模块配置。其中检查名称的步骤交给 {@link #checkName}。
+     *
+     * @param config 配置
+     */
     public static void validateModuleConfig(ModuleConfig config) {
         if (config != null) {
             checkName(NAME, config.getName());
@@ -505,6 +579,11 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 判断有效元数据配置条件是否成立。{@code metadataReportConfig}为空时返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isValidMetadataConfig(MetadataReportConfig metadataReportConfig) {
         if (metadataReportConfig == null) {
             return false;
@@ -518,6 +597,9 @@ public class ConfigValidationUtils {
         return !isEmpty(metadataReportConfig.getAddress());
     }
 
+    /**
+     * 校验元数据配置。{@code !isValidMetadataConfig(metadataReportConfig)} 成立时直接结束处理。
+     */
     public static void validateMetadataConfig(MetadataReportConfig metadataReportConfig) {
         if (!isValidMetadataConfig(metadataReportConfig)) {
             return;
@@ -532,24 +614,42 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 校验指标配置。指标配置为空时直接结束处理。
+     *
+     * @param metricsConfig 指标配置
+     */
     public static void validateMetricsConfig(MetricsConfig metricsConfig) {
         if (metricsConfig == null) {
             return;
         }
     }
 
+    /**
+     * {@code tracingConfig}为空时直接结束处理。
+     */
     public static void validateTracingConfig(TracingConfig tracingConfig) {
         if (tracingConfig == null) {
             return;
         }
     }
 
+    /**
+     * 校验SSL配置。SSL配置为空时直接结束处理。
+     *
+     * @param sslConfig SSL配置
+     */
     public static void validateSslConfig(SslConfig sslConfig) {
         if (sslConfig == null) {
             return;
         }
     }
 
+    /**
+     * 校验监控器配置。其中检查参数名称的步骤交给 {@link #checkParameterName}。
+     *
+     * @param config 配置
+     */
     public static void validateMonitorConfig(MonitorConfig config) {
         if (config != null) {
             if (!config.isValid()) {
@@ -561,6 +661,11 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 校验协议配置。其中检查名称的步骤交给 {@link #checkName}。
+     *
+     * @param config 配置
+     */
     public static void validateProtocolConfig(ProtocolConfig config) {
         if (config != null) {
             String name = config.getName();
@@ -591,6 +696,11 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 校验提供者配置。其中检查路径名称的步骤交给 {@link #checkPathName}。
+     *
+     * @param config 配置
+     */
     public static void validateProviderConfig(ProviderConfig config) {
         checkPathName(CONTEXTPATH_KEY, config.getContextpath());
         checkExtension(config.getScopeModel(), ThreadPool.class, THREADPOOL_KEY, config.getThreadpool());
@@ -603,12 +713,22 @@ public class ConfigValidationUtils {
                 config.getScopeModel(), Serialization.class, PREFER_SERIALIZATION_KEY, config.getPreferSerialization());
     }
 
+    /**
+     * 校验消费者配置。配置为空时直接结束处理。
+     *
+     * @param config 配置
+     */
     public static void validateConsumerConfig(ConsumerConfig config) {
         if (config == null) {
             return;
         }
     }
 
+    /**
+     * 校验注册中心配置。其中检查名称的步骤交给 {@link #checkName}。
+     *
+     * @param config 配置
+     */
     public static void validateRegistryConfig(RegistryConfig config) {
         checkName(PROTOCOL_KEY, config.getProtocol());
         checkName(USERNAME_KEY, config.getUsername());
@@ -620,6 +740,11 @@ public class ConfigValidationUtils {
         checkParameterName(config.getParameters());
     }
 
+    /**
+     * 校验方法配置。其中检查扩展的步骤交给 {@link #checkExtension}。
+     *
+     * @param config 配置
+     */
     public static void validateMethodConfig(MethodConfig config) {
         checkExtension(config.getScopeModel(), LoadBalance.class, LOADBALANCE_KEY, config.getLoadbalance());
         checkParameterName(config.getParameters());
@@ -637,17 +762,36 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 提取注册中心类型。其中读取注册中心协议类型的步骤交给 {@link #getRegistryProtocolType}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private static String extractRegistryType(URL url) {
         return UrlUtils.hasServiceDiscoveryRegistryTypeKey(url)
                 ? SERVICE_REGISTRY_PROTOCOL
                 : getRegistryProtocolType(url);
     }
 
+    /**
+     * 读取注册中心协议类型。相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 注册中心协议类型
+     */
     private static String getRegistryProtocolType(URL url) {
         String registryProtocol = url.getParameter(REGISTRY_PROTOCOL_TYPE);
         return isNotEmpty(registryProtocol) ? registryProtocol : REGISTRY_PROTOCOL;
     }
 
+    /**
+     * 检查扩展。其中检查名称的步骤交给 {@link #checkName}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param type 类型
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkExtension(ScopeModel scopeModel, Class<?> type, String property, String value) {
         checkName(property, value);
         if (isNotEmpty(value) && !scopeModel.getExtensionLoader(type).hasExtension(value)) {
@@ -656,17 +800,29 @@ public class ConfigValidationUtils {
     }
 
     /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code checkMultiExtension(scopeModel, Collections.singletonList(type), property, value)}。
+     *
      * Check whether there is a <code>Extension</code> who's name (property) is <code>value</code> (special treatment is
      * required)
      *
      * @param type     The Extension type
      * @param property The extension key
      * @param value    The Extension name
+     * @param scopeModel 当前作用域模型
      */
     public static void checkMultiExtension(ScopeModel scopeModel, Class<?> type, String property, String value) {
         checkMultiExtension(scopeModel, Collections.singletonList(type), property, value);
     }
 
+    /**
+     * 内部调用 {@link #checkMultiName}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param types 类型集合
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkMultiExtension(ScopeModel scopeModel, List<Class<?>> types, String property, String value) {
         checkMultiName(property, value);
         if (isNotEmpty(value)) {
@@ -693,18 +849,43 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 检查长度。具体调用 {@code checkProperty(property, value, MAX_LENGTH, null)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkLength(String property, String value) {
         checkProperty(property, value, MAX_LENGTH, null);
     }
 
+    /**
+     * 检查路径长度。具体调用 {@code checkProperty(property, value, MAX_PATH_LENGTH, null)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkPathLength(String property, String value) {
         checkProperty(property, value, MAX_PATH_LENGTH, null);
     }
 
+    /**
+     * 检查名称。
+     * 具体调用 {@code checkProperty(property, value, MAX_LENGTH, PATTERN_NAME)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkName(String property, String value) {
         checkProperty(property, value, MAX_LENGTH, PATTERN_NAME);
     }
 
+    /**
+     * 检查主机名。{@code StringUtils.isEmpty(value)} 成立时直接结束处理。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkHost(String property, String value) {
         if (StringUtils.isEmpty(value)) {
             return;
@@ -721,26 +902,65 @@ public class ConfigValidationUtils {
         checkName(property, value);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code checkProperty(property, value, MAX_LENGTH, PATTERN_NAME_HAS_SYMBOL)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkNameHasSymbol(String property, String value) {
         checkProperty(property, value, MAX_LENGTH, PATTERN_NAME_HAS_SYMBOL);
     }
 
+    /**
+     * 检查键。具体调用 {@code checkProperty(property, value, MAX_LENGTH, PATTERN_KEY)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkKey(String property, String value) {
         checkProperty(property, value, MAX_LENGTH, PATTERN_KEY);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code checkProperty(property, value, MAX_LENGTH, PATTERN_MULTI_NAME)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkMultiName(String property, String value) {
         checkProperty(property, value, MAX_LENGTH, PATTERN_MULTI_NAME);
     }
 
+    /**
+     * 检查路径名称。
+     * 具体调用 {@code checkProperty(property, value, MAX_PATH_LENGTH, PATTERN_PATH)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkPathName(String property, String value) {
         checkProperty(property, value, MAX_PATH_LENGTH, PATTERN_PATH);
     }
 
+    /**
+     * 检查方法名。
+     * 具体调用 {@code checkProperty(property, value, MAX_LENGTH, PATTERN_METHOD_NAME)}。
+     *
+     * @param property 属性
+     * @param value 值
+     */
     public static void checkMethodName(String property, String value) {
         checkProperty(property, value, MAX_LENGTH, PATTERN_METHOD_NAME);
     }
 
+    /**
+     * 检查参数名称。{@code CollectionUtils.isEmptyMap(parameters)} 成立时直接结束处理。
+     *
+     * @param parameters 参数集合
+     */
     public static void checkParameterName(Map<String, String> parameters) {
         if (CollectionUtils.isEmptyMap(parameters)) {
             return;
@@ -759,6 +979,13 @@ public class ConfigValidationUtils {
         }
     }
 
+    /**
+     * 检查属性。{@code StringUtils.isEmpty(value)} 成立时直接结束处理。
+     *
+     * @param property 属性
+     * @param value 值
+     * @param pattern 模式
+     */
     public static void checkProperty(String property, String value, int maxlength, Pattern pattern) {
         if (StringUtils.isEmpty(value)) {
             return;

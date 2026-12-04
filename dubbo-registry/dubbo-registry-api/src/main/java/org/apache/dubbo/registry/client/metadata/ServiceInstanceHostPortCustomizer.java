@@ -31,12 +31,24 @@ import java.util.Set;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_INIT_SERIALIZATION_OPTIMIZER;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code port} 登记到 {@link org.apache.dubbo.registry.client.ServiceInstanceCustomizer}。
+ * 所在模块负责应用实例元数据。
+ *
  * The {@link ServiceInstanceCustomizer} to customize the {@link ServiceInstance#getPort() port} of service instance.
  */
 public class ServiceInstanceHostPortCustomizer implements ServiceInstanceCustomizer {
+    /** 记录 ServiceInstanceHostPortCustomizer 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ServiceInstanceHostPortCustomizer.class);
 
+    /**
+     * {@code serviceInstance.getPort() > 0} 成立时直接结束处理。
+     * 相关处理委托给 {@code instance.setHost}。
+     *
+     * @param serviceInstance 服务实例
+     * @param applicationModel 应用作用域模型
+     * @see org.apache.dubbo.registry.client.ServiceInstanceCustomizer#customize
+     */
     @Override
     public void customize(ServiceInstance serviceInstance, ApplicationModel applicationModel) {
         if (serviceInstance.getPort() > 0) {

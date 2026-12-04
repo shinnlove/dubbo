@@ -18,31 +18,61 @@ package org.apache.dubbo.common.utils.json;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code Teacher}，以 {@code Serializable} 作为协作契约。
+ */
 public class Teacher implements Serializable {
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
+
+    /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
     private Integer age;
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 返回字段 {@code age}。
+     */
     public Integer getAge() {
         return age;
     }
 
+    /**
+     * 将 {@code age} 保存到字段 {@code age}。
+     */
     public void setAge(Integer age) {
         this.age = age;
     }
 
+    /**
+     * 构造时保存名称、{@code age}。
+     *
+     * @param name 名称
+     */
     public Teacher(String name, Integer age) {
         this.name = name;
         this.age = age;
     }
 
+    /**
+     * 转换为字符串。
+     */
     @Override
     public String toString() {
         return "Teacher{" + "name='" + name + '\'' + ", age=" + age + '}';

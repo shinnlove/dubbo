@@ -16,7 +16,13 @@
  */
 package org.apache.dubbo.common.compiler.support;
 
+/**
+ * 供自适应扩展的运行时编译测试使用的 {@code HelloService}。可从 {@code sayHello} 访问这个对象。
+ */
 public interface HelloService {
 
+    /**
+     * 测试服务的 {@code sayHello} 契约。调用方接收 {@code String} 类型的结果。
+     */
     String sayHello();
 }

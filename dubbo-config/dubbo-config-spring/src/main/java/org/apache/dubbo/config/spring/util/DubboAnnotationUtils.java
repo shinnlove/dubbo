@@ -36,6 +36,9 @@ import static org.springframework.util.ClassUtils.getAllInterfacesForClass;
 import static org.springframework.util.StringUtils.hasText;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboAnnotationUtils}。
+ * 可从 {@code resolveInterfaceName} 查看具体处理。
+ *
  * Dubbo Annotation Utilities Class
  *
  * @see org.springframework.core.annotation.AnnotationUtils
@@ -43,6 +46,12 @@ import static org.springframework.util.StringUtils.hasText;
  */
 public class DubboAnnotationUtils {
 
+    /**
+     * 解析接口全名。相关处理委托给 {@code service.interfaceName}。
+     *
+     * @param service 服务
+     * @param defaultInterfaceClass 默认接口类
+     */
     @Deprecated
     public static String resolveInterfaceName(Service service, Class<?> defaultInterfaceClass)
             throws IllegalStateException {
@@ -63,6 +72,8 @@ public class DubboAnnotationUtils {
     }
 
     /**
+     * 解析接口全名。相关处理委托给 {@code AnnotationUtils.getAttribute}。
+     *
      * Resolve the service interface name from @Service annotation attributes.
      * <p/>
      * Note: the service interface class maybe not found locally if is a generic service.
@@ -113,6 +124,12 @@ public class DubboAnnotationUtils {
         return interfaceClass.getName();
     }
 
+    /**
+     * 解析接口全名。相关处理委托给 {@code reference.interfaceName}。
+     *
+     * @param reference 服务引用
+     * @param defaultInterfaceClass 默认接口类
+     */
     @Deprecated
     public static String resolveInterfaceName(Reference reference, Class<?> defaultInterfaceClass)
             throws IllegalStateException {
@@ -133,6 +150,9 @@ public class DubboAnnotationUtils {
     }
 
     /**
+     * 转换参数集合。
+     * {@code ArrayUtils.isEmpty(parameters)} 成立时返回 {@code new HashMap<>()}。
+     *
      * Resolve the parameters of {@link org.apache.dubbo.config.annotation.DubboService}
      * and {@link org.apache.dubbo.config.annotation.DubboReference} from the specified.
      * It iterates elements in order.The former element plays as key or key&value role, it would be

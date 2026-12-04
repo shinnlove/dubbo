@@ -23,7 +23,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.json.GsonUtils} 的测试。
+ * 可从 {@code test1} 查看测试输入和断言。
+ */
 class GsonUtilsTest {
+    /**
+     * 核对 {@code ((User) user).getAge()} 的结果，预期为 {@code 24}。
+     */
     @Test
     void test1() {
         Object user = GsonUtils.fromJson("{'name':'Tom','age':24}", User.class);
@@ -42,6 +49,9 @@ class GsonUtilsTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ex.getMessage}。同时涉及 {@code removedPackages.set}。
+     */
     @Test
     void test2() {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();
@@ -74,21 +84,40 @@ class GsonUtilsTest {
     }
 
     private static class User {
+        /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
         String name;
+
+        /** 由 {@link #setAge} 更新，{@link #getAge} 读取。 */
         int age;
 
+        /**
+         * 读取名称。
+         *
+         * @return 名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 设置名称。
+         *
+         * @param name 名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
+        /**
+         * 返回字段 {@code age}。
+         */
         public int getAge() {
             return age;
         }
 
+        /**
+         * 将 {@code age} 保存到字段 {@code age}。
+         */
         public void setAge(int age) {
             this.age = age;
         }

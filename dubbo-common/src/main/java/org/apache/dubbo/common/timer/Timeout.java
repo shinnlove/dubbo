@@ -17,34 +17,50 @@
 package org.apache.dubbo.common.timer;
 
 /**
+ * Dubbo 公共组件的接口。调用方可通过 {@code timer} 使用这一契约。
+ *
  * A handle associated with a {@link TimerTask} that is returned by a
  * {@link Timer}.
  */
 public interface Timeout {
 
     /**
+     * 实现 {@code timer} 时返回 {@code Timer} 类型的结果。
+     *
      * Returns the {@link Timer} that created this handle.
      */
     Timer timer();
 
     /**
+     * 实现 {@code task} 时返回 {@code TimerTask} 类型的结果。
+     *
      * Returns the {@link TimerTask} which is associated with this handle.
      */
     TimerTask task();
 
     /**
+     * 实现 {@code isExpired} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns {@code true} if and only if the {@link TimerTask} associated
      * with this handle has been expired.
+     *
+     * @return 条件是否成立
      */
     boolean isExpired();
 
     /**
+     * 实现 {@code isCancelled} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns {@code true} if and only if the {@link TimerTask} associated
      * with this handle has been cancelled.
+     *
+     * @return 条件是否成立
      */
     boolean isCancelled();
 
     /**
+     * 实现 {@code cancel} 时返回 {@code boolean} 类型的结果。
+     *
      * Attempts to cancel the {@link TimerTask} associated with this handle.
      * If the task has been executed or cancelled already, it will return with
      * no side effect.

@@ -24,17 +24,35 @@ import org.apache.dubbo.remoting.RemotingServer;
 import org.apache.dubbo.remoting.Transporter;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code netty4} 登记到 {@link org.apache.dubbo.remoting.Transporter}。
+ * 所在模块负责Netty 4 传输。
+ *
  * Default extension of {@link Transporter} using netty4.x.
  */
 public class NettyTransporter implements Transporter {
 
+    /** 字符串常量，取值为 {@code "netty"}。 */
     public static final String NAME = "netty";
 
+    /**
+     * 新建并返回 {@code NettyServer}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.Transporter#bind
+     */
     @Override
     public RemotingServer bind(URL url, ChannelHandler handler) throws RemotingException {
         return new NettyServer(url, handler);
     }
 
+    /**
+     * 新建并返回 {@code NettyClient}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.Transporter#connect
+     */
     @Override
     public Client connect(URL url, ChannelHandler handler) throws RemotingException {
         return new NettyClient(url, handler);

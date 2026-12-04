@@ -33,12 +33,17 @@ import io.grpc.health.v1.HealthCheckResponse;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_CLOSED_SERVER;
 
+/**
+ * 保存Triple 协议调用所需的状态映射表、{@code watchLock}、{@code watchers}。
+ */
 public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
 
+    /** 记录 TriHealthImpl 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(TriHealthImpl.class);
 
     // Due to the latency of rpc calls, synchronization of the map does not help with consistency.
     // However, need use ConcurrentHashMap to allow concurrent reading by check().
+    /** 状态映射表的索引，映射类型为 {@code Map<String, HealthCheckResponse.ServingStatus>}。 */
     private final Map<String, HealthCheckResponse.ServingStatus> statusMap = new ConcurrentHashMap<>();
 
     private final Object watchLock = new Object();
@@ -47,22 +52,35 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
     // user-defined equals() doesn't confuse our book-keeping of the StreamObservers.  Constructing
     // such Multimap would require extra lines and the end result is not significantly simpler, thus I
     // would rather not have the Guava collections dependency.
+    /** {@code watchers}的索引，映射类型为 {@code HashMap<String, IdentityHashMap<StreamObserver<HealthCheckResponse>, Boolean>>}。 */
     private final HashMap<String, IdentityHashMap<StreamObserver<HealthCheckResponse>, Boolean>> watchers =
             new HashMap<>();
     // Indicates if future status changes should be ignored.
     private boolean terminal;
 
+    /**
+     * 初始化 {@code TriHealthImpl}。通过 {@code statusMap} 记录键值映射。
+     */
     public TriHealthImpl() {
         // Copy of what Go and C++ do.
         statusMap.put(HealthStatusManager.SERVICE_NAME_ALL_SERVICES, HealthCheckResponse.ServingStatus.SERVING);
     }
 
+    /**
+     * 相关处理委托给 {@code HealthCheckResponse.newBuilder}。
+     */
     private static HealthCheckResponse getResponseForWatch(HealthCheckResponse.ServingStatus recordedStatus) {
         return HealthCheckResponse.newBuilder()
                 .setStatus(recordedStatus == null ? HealthCheckResponse.ServingStatus.SERVICE_UNKNOWN : recordedStatus)
                 .build();
     }
 
+    /**
+     * 状态有值时返回 {@code HealthCheckResponse.newBuilder().setStatus(status).build()}。
+     * 相关处理委托给 {@code request.getService}。
+     *
+     * @param request 请求
+     */
     @Override
     public HealthCheckResponse check(HealthCheckRequest request) {
         HealthCheckResponse.ServingStatus status = statusMap.get(request.getService());
@@ -74,6 +92,11 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
                 .asException();
     }
 
+    /**
+     * 内部调用 {@link #getResponseForWatch}。
+     *
+     * @param request 请求
+     */
     @Override
     public void watch(HealthCheckRequest request, StreamObserver<HealthCheckResponse> responseObserver) {
         final String service = request.getService();
@@ -100,6 +123,12 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
         });
     }
 
+    /**
+     * 设置状态。其中设置状态内部的步骤交给 {@link #setStatusInternal}。
+     *
+     * @param service 服务
+     * @param status 状态
+     */
     void setStatus(String service, HealthCheckResponse.ServingStatus status) {
         synchronized (watchLock) {
             if (terminal) {
@@ -110,6 +139,12 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
         }
     }
 
+    /**
+     * 设置状态内部。内部调用 {@link #notifyWatchers}。
+     *
+     * @param service 服务
+     * @param status 状态
+     */
     private void setStatusInternal(String service, HealthCheckResponse.ServingStatus status) {
         HealthCheckResponse.ServingStatus prevStatus = statusMap.put(service, status);
         if (prevStatus != status) {
@@ -117,6 +152,11 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
         }
     }
 
+    /**
+     * 清除状态。内部调用 {@link #notifyWatchers}。
+     *
+     * @param service 服务
+     */
     void clearStatus(String service) {
         synchronized (watchLock) {
             if (terminal) {
@@ -130,6 +170,9 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
         }
     }
 
+    /**
+     * 其中设置状态内部的步骤交给 {@link #setStatusInternal}。
+     */
     void enterTerminalState() {
         synchronized (watchLock) {
             if (terminal) {
@@ -143,6 +186,12 @@ public class TriHealthImpl extends DubboHealthTriple.HealthImplBase {
         }
     }
 
+    /**
+     * 内部调用 {@link #getResponseForWatch}。
+     *
+     * @param service 服务
+     * @param status 状态
+     */
     private void notifyWatchers(String service, HealthCheckResponse.ServingStatus status) {
         HealthCheckResponse response = getResponseForWatch(status);
         IdentityHashMap<StreamObserver<HealthCheckResponse>, Boolean> serviceWatchers = watchers.get(service);

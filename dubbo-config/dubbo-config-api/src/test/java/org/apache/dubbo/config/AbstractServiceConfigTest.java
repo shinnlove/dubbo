@@ -34,7 +34,15 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * {@link org.apache.dubbo.config.AbstractServiceConfig} 的测试。
+ * 可从 {@code testVersion} 查看测试输入和断言。
+ */
 class AbstractServiceConfigTest {
+    /**
+     * 本用例执行 {@code serviceConfig.getVersion}。
+     * 同时涉及 {@code serviceConfig.setVersion}。
+     */
     @Test
     void testVersion() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -42,6 +50,9 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getVersion(), equalTo("version"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getGroup}。同时涉及 {@code serviceConfig.setGroup}。
+     */
     @Test
     void testGroup() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -49,6 +60,9 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getGroup(), equalTo("group"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getDelay}。同时涉及 {@code serviceConfig.setDelay}。
+     */
     @Test
     void testDelay() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -56,6 +70,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getDelay(), equalTo(1000));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getExport}。
+     * 同时涉及 {@code serviceConfig.setExport}。
+     */
     @Test
     void testExport() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -63,6 +81,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getExport(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getWeight}。
+     * 同时涉及 {@code serviceConfig.setWeight}。
+     */
     @Test
     void testWeight() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -70,6 +92,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getWeight(), equalTo(500));
     }
 
+    /**
+     * 本用例执行 {@code AbstractServiceConfig.appendParameters}。
+     * 同时涉及 {@code serviceConfig.setDocument}。
+     */
     @Test
     void testDocument() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -80,6 +106,9 @@ class AbstractServiceConfigTest {
         assertThat(parameters, hasEntry("document", "http%3A%2F%2Fdubbo.apache.org"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getToken}。同时涉及 {@code serviceConfig.setToken}。
+     */
     @Test
     void testToken() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -91,6 +120,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getToken(), is("true"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.isDeprecated}。
+     * 同时涉及 {@code serviceConfig.setDeprecated}。
+     */
     @Test
     void testDeprecated() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -98,6 +131,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.isDeprecated(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.isDynamic}。
+     * 同时涉及 {@code serviceConfig.setDynamic}。
+     */
     @Test
     void testDynamic() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -105,6 +142,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.isDynamic(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getProtocols}。
+     * 同时涉及 {@code serviceConfig.getProtocol}。
+     */
     @Test
     void testProtocol() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -115,6 +156,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getProtocols(), hasSize(1));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getAccesslog}。
+     * 同时涉及 {@code serviceConfig.setAccesslog}。
+     */
     @Test
     void testAccesslog() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -126,6 +171,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getAccesslog(), equalTo("true"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getExecutes}。
+     * 同时涉及 {@code serviceConfig.setExecutes}。
+     */
     @Test
     void testExecutes() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -133,6 +182,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getExecutes(), equalTo(10));
     }
 
+    /**
+     * 本用例执行 {@code AbstractServiceConfig.appendParameters}。
+     * 同时涉及 {@code serviceConfig.setFilter}。
+     */
     @Test
     void testFilter() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -144,6 +197,10 @@ class AbstractServiceConfigTest {
         assertThat(parameters, hasEntry(SERVICE_FILTER_KEY, "prefilter,mockfilter"));
     }
 
+    /**
+     * 本用例执行 {@code AbstractServiceConfig.appendParameters}。
+     * 同时涉及 {@code serviceConfig.setListener}。
+     */
     @Test
     void testListener() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -155,6 +212,10 @@ class AbstractServiceConfigTest {
         assertThat(parameters, hasEntry(EXPORTER_LISTENER_KEY, "prelistener,mockexporterlistener"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.isRegister}。
+     * 同时涉及 {@code serviceConfig.setRegister}。
+     */
     @Test
     void testRegister() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -162,6 +223,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.isRegister(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getWarmup}。
+     * 同时涉及 {@code serviceConfig.setWarmup}。
+     */
     @Test
     void testWarmup() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -169,6 +234,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getWarmup(), equalTo(100));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getSerialization}。
+     * 同时涉及 {@code serviceConfig.setSerialization}。
+     */
     @Test
     void testSerialization() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -176,6 +245,10 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getSerialization(), equalTo("serialization"));
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.getPreferSerialization}。
+     * 同时涉及 {@code serviceConfig.setPreferSerialization}。
+     */
     @Test
     void testPreferSerialization() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -183,6 +256,9 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getPreferSerialization(), equalTo("preferSerialization"));
     }
 
+    /**
+     * 验证 {@code serviceConfig.getPreferSerialization()} 为空。
+     */
     @Test
     void testPreferSerializationDefault1() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -199,6 +275,9 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getPreferSerialization(), equalTo("x-serialization"));
     }
 
+    /**
+     * 验证 {@code serviceConfig.getPreferSerialization()} 为空。
+     */
     @Test
     void testPreferSerializationDefault2() {
         ServiceConfig serviceConfig = new ServiceConfig();
@@ -215,5 +294,8 @@ class AbstractServiceConfigTest {
         assertThat(serviceConfig.getPreferSerialization(), equalTo("x-serialization"));
     }
 
+    /**
+     * 测试使用的 {@code ServiceConfig}，以 {@link org.apache.dubbo.config.AbstractServiceConfig} 作为协作契约。
+     */
     private static class ServiceConfig extends AbstractServiceConfig {}
 }

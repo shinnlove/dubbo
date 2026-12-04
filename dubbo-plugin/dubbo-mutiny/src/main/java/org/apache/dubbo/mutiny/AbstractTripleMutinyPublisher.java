@@ -24,6 +24,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
+ * org.apache.dubbo.mutiny中的 {@code AbstractTripleMutinyPublisher}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.CancelableStreamObserver} 的约定。
+ * 主要处理入口为 {@code startRequest}。
+ *
  * The middle layer between {@link org.apache.dubbo.common.stream.CallStreamObserver} and Mutiny API. <p>
  * 1. passing the data received by CallStreamObserver to Mutiny consumer <br>
  * 2. passing the request of Mutiny API to CallStreamObserver
@@ -36,34 +40,50 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
     private long requested;
 
     // whether publisher has been subscribed
+    /** 已订阅。 */
     private final AtomicBoolean subscribed = new AtomicBoolean();
 
+    /** 在 {@link #onNext} 中通过 {@code onNext} 访问的 {@code Flow.Subscriber}。 */
     private volatile Flow.Subscriber<? super T> downstream;
 
+    /** 订阅。 */
     protected volatile CallStreamObserver<?> subscription;
 
+    /** 由 {@link #onSubscribe} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean hasSub = new AtomicBoolean();
 
     // cancel status
+    /** 保存 {@link #isCancelled} 返回的值。 */
     private volatile boolean cancelled;
 
     // complete status
+    /** 由 {@link #onError} 更新的状态。 */
     private volatile boolean done;
 
     // to help bind TripleSubscriber
+    /** 在 {@link #onSubscribe} 中通过 {@code accept} 访问的 {@code Consumer}。 */
     private volatile Consumer<CallStreamObserver<?>> onSubscribe;
 
     private volatile Runnable shutdownHook;
 
+    /** 由 {@link #doShutdown} 原子更新的{@code AtomicBoolean}。 */
     private final AtomicBoolean calledShutdown = new AtomicBoolean();
 
     public AbstractTripleMutinyPublisher() {}
 
+    /**
+     * 构造时保存{@code onSubscribe}、{@code shutdownHook}。
+     */
     public AbstractTripleMutinyPublisher(Consumer<CallStreamObserver<?>> onSubscribe, Runnable shutdownHook) {
         this.onSubscribe = onSubscribe;
         this.shutdownHook = shutdownHook;
     }
 
+    /**
+     * 处理订阅。相关处理委托给 {@code hasSub.compareAndSet}。
+     *
+     * @param subscription 订阅
+     */
     protected void onSubscribe(CallStreamObserver<?> subscription) {
         if (subscription != null && this.subscription == null && hasSub.compareAndSet(false, true)) {
             this.subscription = subscription;
@@ -76,6 +96,10 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         throw new IllegalStateException(getClass().getSimpleName() + " supports only a single subscription");
     }
 
+    /**
+     * {@code s}为空时抛出 {@code NullPointerException}。
+     * 相关处理委托给 {@code subscribed.compareAndSet}。
+     */
     @Override
     public void subscribe(Flow.Subscriber<? super T> s) {
         if (s == null) {
@@ -88,6 +112,9 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         }
     }
 
+    /**
+     * 相关处理委托给 {@code subscription.request}。
+     */
     @Override
     public void request(long n) {
         synchronized (this) {
@@ -99,6 +126,11 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         }
     }
 
+    /**
+     * 启动请求。相关处理委托给 {@code subscription.request}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.CancelableStreamObserver#startRequest
+     */
     @Override
     public void startRequest() {
         synchronized (this) {
@@ -110,6 +142,9 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         }
     }
 
+    /**
+     * 内部调用 {@link #doShutdown}。
+     */
     @Override
     public void cancel() {
         if (!cancelled) {
@@ -118,6 +153,11 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         }
     }
 
+    /**
+     * 处理下一项。{@code done || cancelled} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.common.stream.StreamObserver#onNext
+     */
     @Override
     public void onNext(T item) {
         if (done || cancelled) {
@@ -126,6 +166,11 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         downstream.onNext(item);
     }
 
+    /**
+     * 处理错误。{@code done || cancelled} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.common.stream.StreamObserver#onError
+     */
     @Override
     public void onError(Throwable t) {
         if (done || cancelled) {
@@ -136,6 +181,11 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         doShutdown();
     }
 
+    /**
+     * 处理完成状态。{@code done || cancelled} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.common.stream.StreamObserver#onCompleted
+     */
     @Override
     public void onCompleted() {
         if (done || cancelled) {
@@ -146,6 +196,9 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         doShutdown();
     }
 
+    /**
+     * 相关处理委托给 {@code calledShutdown.compareAndSet}。
+     */
     private void doShutdown() {
         Runnable r = shutdownHook;
         // CAS to confirm shutdownHook will be run only once.
@@ -155,6 +208,11 @@ public abstract class AbstractTripleMutinyPublisher<T> extends CancelableStreamO
         }
     }
 
+    /**
+     * 返回字段 {@code cancelled}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCancelled() {
         return cancelled;
     }

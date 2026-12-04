@@ -29,12 +29,19 @@ import java.util.function.Consumer;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_ERROR_CLOSE_CLIENT;
 
+/**
+ * 远程通信中的 {@code AbstractConnectionClient}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractClient} 的约定。
+ */
 public abstract class AbstractConnectionClient extends AbstractClient implements ConnectionStateProvider {
 
+    /** 协议。 */
     protected WireProtocol protocol;
 
+    /** 远端。 */
     protected InetSocketAddress remote;
 
+    /** 初始化。 */
     protected AtomicBoolean init;
 
     protected static final Object CONNECTED_OBJECT = new Object();
@@ -44,6 +51,12 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     private static final AtomicLongFieldUpdater<AbstractConnectionClient> COUNTER_UPDATER =
             AtomicLongFieldUpdater.newUpdater(AbstractConnectionClient.class, "counter");
 
+    /**
+     * 将 {@code url, handler} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     protected AbstractConnectionClient(URL url, ChannelHandler handler) throws RemotingException {
         super(url, handler);
     }
@@ -55,6 +68,12 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
         return isClosed() ? State.SHUTDOWN : isConnected() ? State.READY : State.TRANSIENT_FAILURE;
     }
 
+    /**
+     * 内部调用 {@link #getConnectivityState}。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.api.connection.ConnectionStateProvider#addConnectivityListener
+     */
     @Override
     public AutoCloseable addConnectivityListener(Consumer<State> listener) {
         // Compatibility fallback for transports that do not expose repeated state notifications.
@@ -62,15 +81,28 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
         return () -> {};
     }
 
-    /** Called for channel loss; stale channels must not invalidate a replacement connection. */
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * Called for channel loss; stale channels must not invalidate a replacement connection.
+     *
+     * @param channel 通道
+     */
     public void onDisconnected(Object channel) {}
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code COUNTER_UPDATER.set(this, 1L)}。
+     */
     public final void increase() {
         COUNTER_UPDATER.set(this, 1L);
     }
 
     /**
+     * 执行期间递增 {@code COUNTER_UPDATER}。
+     *
      * Increments the reference count by 1.
+     *
+     * @return 条件是否成立
      */
     public final boolean retain() {
         long oldCount = COUNTER_UPDATER.getAndIncrement(this);
@@ -86,7 +118,11 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     }
 
     /**
+     * 内部调用 {@link #destroy}。
+     *
      * Decreases the reference count by 1 and calls {@link this#destroy} if the reference count reaches 0.
+     *
+     * @return 条件是否成立
      */
     public boolean release() {
         long remainingCount = COUNTER_UPDATER.decrementAndGet(this);
@@ -104,11 +140,15 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     }
 
     /**
+     * 初始化连接客户端。
+     *
      * init config and attribute.
      */
     protected abstract void initConnectionClient();
 
     /**
+     * 判断可用状态条件是否成立。
+     *
      * connection is available.
      *
      * @return boolean
@@ -116,6 +156,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract boolean isAvailable();
 
     /**
+     * 添加已连接监听器。
+     *
      * add a listener that will be executed when a connection is established.
      *
      * @param func execute function
@@ -123,6 +165,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract void addConnectedListener(Runnable func);
 
     /**
+     * 添加断连监听器。
+     *
      * Add a listener that will be executed when the connection is disconnected.
      *
      * @param func execute function
@@ -130,6 +174,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract void addDisconnectedListener(Runnable func);
 
     /**
+     * 添加关闭监听器。
+     *
      * add a listener that will be executed when the connection is closed.
      *
      * @param func execute function
@@ -137,6 +183,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract void addCloseListener(Runnable func);
 
     /**
+     * 处理已连接。
+     *
      * when connected, callback.
      *
      * @param channel Channel
@@ -144,6 +192,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract void onConnected(Object channel);
 
     /**
+     * 实现 {@code onGoaway} 时以通道为输入。
+     *
      * when goaway, callback.
      *
      * @param channel Channel
@@ -156,6 +206,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract void destroy();
 
     /**
+     * 读取通道。
+     *
      * if generalizable, return NIOChannel
      * else return Dubbo Channel
      *
@@ -165,6 +217,8 @@ public abstract class AbstractConnectionClient extends AbstractClient implements
     public abstract <T> T getChannel(Boolean generalizable);
 
     /**
+     * 结果取自 {@code COUNTER_UPDATER.get(this)}。
+     *
      * Get counter
      */
     public long getCounter() {

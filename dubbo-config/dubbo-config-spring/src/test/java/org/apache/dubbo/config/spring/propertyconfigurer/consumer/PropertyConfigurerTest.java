@@ -34,8 +34,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+/**
+ * {@code PropertyConfigurer} 的测试。可从 {@code testEarlyInit} 查看测试输入和断言。
+ */
 class PropertyConfigurerTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
@@ -44,12 +50,18 @@ class PropertyConfigurerTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code providerContext.start}。
+     */
     @Test
     void testEarlyInit() {
 
@@ -77,11 +89,20 @@ class PropertyConfigurerTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     * 可从 {@code bizBeanFactoryPostProcessor} 访问这个对象。
+     */
     @Configuration
     @EnableDubbo(scanBasePackages = "org.apache.dubbo.config.spring.propertyconfigurer.consumer")
     @ComponentScan(value = {"org.apache.dubbo.config.spring.propertyconfigurer.consumer"})
     @ImportResource("classpath:/org/apache/dubbo/config/spring/propertyconfigurer/consumer/dubbo-consumer.xml")
     static class ConsumerConfiguration {
+        /**
+         * 新建并返回 {@code DemoBeanFactoryPostProcessor}。
+         *
+         * @param service 服务
+         */
         @Bean
         public DemoBeanFactoryPostProcessor bizBeanFactoryPostProcessor(HelloService service) {
             return new DemoBeanFactoryPostProcessor(service);

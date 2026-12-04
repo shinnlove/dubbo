@@ -25,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 线程池与任务调度中的 {@code MemoryLimitCalculator}。可从 {@code refresh} 查看具体处理。
+ *
  * {@link java.lang.Runtime#freeMemory()} technology is used to calculate the
  * memory limit by using the percentage of the current maximum available memory,
  * which can be used with {@link MemoryLimiter}.
@@ -34,14 +36,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class MemoryLimitCalculator {
 
+    /** 最大值可用状态。由 {@link #refresh} 更新，{@link #maxAvailable} 读取。 */
     private static volatile long maxAvailable;
 
+    /** 刷新已启动。 */
     private static final AtomicBoolean refreshStarted = new AtomicBoolean(false);
 
+    /**
+     * 将 {@code Runtime.getRuntime().freeMemory()} 保存到字段 {@code maxAvailable}。
+     */
     private static void refresh() {
         maxAvailable = Runtime.getRuntime().freeMemory();
     }
 
+    /**
+     * 内部调用 {@link #refresh}。
+     */
     private static void checkAndScheduleRefresh() {
         if (!refreshStarted.get()) {
             // immediately refresh when first call to prevent maxAvailable from being 0
@@ -63,6 +73,8 @@ public class MemoryLimitCalculator {
     }
 
     /**
+     * 内部调用 {@link #checkAndScheduleRefresh}。
+     *
      * Get the maximum available memory of the current JVM.
      *
      * @return maximum available memory
@@ -73,6 +85,9 @@ public class MemoryLimitCalculator {
     }
 
     /**
+     * {@code percentage <= 0 || percentage > 1} 成立时抛出 {@code IllegalArgumentException}。
+     * 内部调用 {@link #checkAndScheduleRefresh}。
+     *
      * Take the current JVM's maximum available memory
      * as a percentage of the result as the limit.
      *
@@ -88,6 +103,8 @@ public class MemoryLimitCalculator {
     }
 
     /**
+     * 内部调用 {@link #checkAndScheduleRefresh}。
+     *
      * By default, it takes 80% of the maximum available memory of the current JVM.
      *
      * @return available memory

@@ -33,7 +33,11 @@ import java.util.List;
 public class MetadataUtils {
 
     /**
+     * 生成元数据。相关处理委托给 {@code sd.setCanonicalName}。
+     *
      * com.taobao.hsf.metadata.store.MetadataInfoStoreServiceRedis.publishClassInfo(ServiceMetadata) 生成元数据的代码
+     *
+     * @param interfaceClass 服务接口类型
      */
     public static ServiceDefinition generateMetadata(Class<?> interfaceClass) {
         ServiceDefinition sd = new ServiceDefinition();

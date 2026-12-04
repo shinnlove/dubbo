@@ -26,15 +26,32 @@ import org.apache.dubbo.rpc.cluster.LoadBalance;
 import java.util.List;
 
 /**
+ * 集群调用与容错中的 {@code AvailableClusterInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * AvailableClusterInvoker
  *
  */
 public class AvailableClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
+    /**
+     * 将 {@code directory} 传给父类构造器。
+     *
+     * @param directory 调用目录
+     */
     public AvailableClusterInvoker(Directory<T> directory) {
         super(directory);
     }
 
+    /**
+     * 相关处理委托给 {@code invoker.isAvailable}。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+     */
     @Override
     public Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
             throws RpcException {

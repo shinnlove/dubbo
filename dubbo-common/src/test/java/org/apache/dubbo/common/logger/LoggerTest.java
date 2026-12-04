@@ -35,6 +35,9 @@ import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.logger.Logger} 的测试。
+ */
 class LoggerTest {
 
     static Stream<Arguments> data() {
@@ -46,6 +49,12 @@ class LoggerTest {
                 Arguments.of(Log4j2LoggerAdapter.class));
     }
 
+    /**
+     * 本用例执行 {@code this.getClass}。
+     * 同时涉及 {@code loggerAdapter.getDeclaredConstructor}。
+     *
+     * @param loggerAdapter 日志记录器适配器
+     */
     @ParameterizedTest
     @MethodSource("data")
     void testAllLogMethod(Class<? extends LoggerAdapter> loggerAdapter) throws Exception {
@@ -84,6 +93,12 @@ class LoggerTest {
         logger.trace("trace:{}", "arg1", new Exception("trace"));
     }
 
+    /**
+     * 本用例执行 {@code this.getClass}。
+     * 同时涉及 {@code loggerAdapter.getDeclaredConstructor}。
+     *
+     * @param loggerAdapter 日志记录器适配器
+     */
     @ParameterizedTest
     @MethodSource("data")
     void testLevelEnable(Class<? extends LoggerAdapter> loggerAdapter)

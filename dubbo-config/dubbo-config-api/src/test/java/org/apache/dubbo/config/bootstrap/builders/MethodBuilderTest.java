@@ -24,8 +24,15 @@ import java.util.Collections;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.MethodBuilder} 的测试。
+ * 可从 {@code name} 查看测试输入和断言。
+ */
 class MethodBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getName()} 的结果，预期为 {@code "name"}。
+     */
     @Test
     void name() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -33,6 +40,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("name", builder.build().getName());
     }
 
+    /**
+     * 核对 {@code builder.build().getStat()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void stat() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -40,6 +50,9 @@ class MethodBuilderTest {
         Assertions.assertEquals(1, builder.build().getStat());
     }
 
+    /**
+     * 验证 {@code builder.build().isRetry()} 为真。
+     */
     @Test
     void retry() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -47,6 +60,9 @@ class MethodBuilderTest {
         Assertions.assertTrue(builder.build().isRetry());
     }
 
+    /**
+     * 验证 {@code builder.build().isReliable()} 为真。
+     */
     @Test
     void reliable() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -54,6 +70,9 @@ class MethodBuilderTest {
         Assertions.assertTrue(builder.build().isReliable());
     }
 
+    /**
+     * 核对 {@code builder.build().getExecutes()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void executes() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -61,6 +80,9 @@ class MethodBuilderTest {
         Assertions.assertEquals(1, builder.build().getExecutes());
     }
 
+    /**
+     * 验证 {@code builder.build().getDeprecated()} 为真。
+     */
     @Test
     void deprecated() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -68,6 +90,9 @@ class MethodBuilderTest {
         Assertions.assertTrue(builder.build().getDeprecated());
     }
 
+    /**
+     * 验证 {@code builder.build().getSticky()} 为真。
+     */
     @Test
     void sticky() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -75,6 +100,9 @@ class MethodBuilderTest {
         Assertions.assertTrue(builder.build().getSticky());
     }
 
+    /**
+     * 验证 {@code builder.build().isReturn()} 为真。
+     */
     @Test
     void isReturn() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -82,6 +110,9 @@ class MethodBuilderTest {
         Assertions.assertTrue(builder.build().isReturn());
     }
 
+    /**
+     * 核对 {@code builder.build().getOninvoke()} 的结果，预期为 {@code "on-invoke-object"}。
+     */
     @Test
     void oninvoke() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -89,6 +120,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("on-invoke-object", builder.build().getOninvoke());
     }
 
+    /**
+     * 核对 {@code builder.build().getOninvokeMethod()} 的结果，预期为 {@code "on-invoke-method"}。
+     */
     @Test
     void oninvokeMethod() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -96,6 +130,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("on-invoke-method", builder.build().getOninvokeMethod());
     }
 
+    /**
+     * 核对 {@code builder.build().getOnreturn()} 的结果，预期为 {@code "on-return-object"}。
+     */
     @Test
     void onreturn() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -103,6 +140,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("on-return-object", builder.build().getOnreturn());
     }
 
+    /**
+     * 核对 {@code builder.build().getOnreturnMethod()} 的结果，预期为 {@code "on-return-method"}。
+     */
     @Test
     void onreturnMethod() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -110,6 +150,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("on-return-method", builder.build().getOnreturnMethod());
     }
 
+    /**
+     * 核对 {@code builder.build().getOnthrow()} 的结果，预期为 {@code "on-throw-object"}。
+     */
     @Test
     void onthrow() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -117,6 +160,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("on-throw-object", builder.build().getOnthrow());
     }
 
+    /**
+     * 核对 {@code builder.build().getOnthrowMethod()} 的结果，预期为 {@code "on-throw-method"}。
+     */
     @Test
     void onthrowMethod() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -124,6 +170,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("on-throw-method", builder.build().getOnthrowMethod());
     }
 
+    /**
+     * 核对 {@code builder.build().getArguments().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addArguments() {
         ArgumentConfig argument = new ArgumentConfig();
@@ -133,6 +182,9 @@ class MethodBuilderTest {
         Assertions.assertEquals(1, builder.build().getArguments().size());
     }
 
+    /**
+     * 核对 {@code builder.build().getArguments().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addArgument() {
         ArgumentConfig argument = new ArgumentConfig();
@@ -142,6 +194,9 @@ class MethodBuilderTest {
         Assertions.assertEquals(1, builder.build().getArguments().size());
     }
 
+    /**
+     * 核对 {@code builder.build().getService()} 的结果，预期为 {@code "service"}。
+     */
     @Test
     void service() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -149,6 +204,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("service", builder.build().getService());
     }
 
+    /**
+     * 核对 {@code builder.build().getServiceId()} 的结果，预期为 {@code "serviceId"}。
+     */
     @Test
     void serviceId() {
         MethodBuilder builder = MethodBuilder.newBuilder();
@@ -156,6 +214,9 @@ class MethodBuilderTest {
         Assertions.assertEquals("serviceId", builder.build().getServiceId());
     }
 
+    /**
+     * 核对 {@code config.getServiceId()} 的结果，预期为 {@code "serviceId"}。
+     */
     @Test
     void build() {
         ArgumentConfig argument = new ArgumentConfig();

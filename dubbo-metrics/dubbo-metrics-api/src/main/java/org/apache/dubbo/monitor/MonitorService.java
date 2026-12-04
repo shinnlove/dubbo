@@ -21,12 +21,16 @@ import org.apache.dubbo.common.URL;
 import java.util.List;
 
 /**
+ * 调用监控的接口。实现者通过 {@code collect} 参与处理。
+ *
  * MonitorService. (SPI, Prototype, ThreadSafe)
  */
 @Deprecated
 public interface MonitorService {
 
     /**
+     * 实现 {@code collect} 时以{@code statistics}为输入。
+     *
      * Collect monitor data
      * 1. support invocation count: count://host/interface?application=foo&method=foo&provider=10.20.153.11:20880&success=12&failure=2&elapsed=135423423
      * 1.1 host,application,interface,group,version,method: record source host/application/interface/method
@@ -38,6 +42,8 @@ public interface MonitorService {
     void collect(URL statistics);
 
     /**
+     * 实现 {@code lookup} 时以查询参数为输入，返回 {@code List<URL>} 类型的结果。
+     *
      * Lookup monitor data
      * 1. support lookup by day: count://host/interface?application=foo&method=foo&side=provider&view=chart&date=2012-07-03
      * 1.1 host,application,interface,group,version,method: query criteria for looking up by host, application, interface, method. When one criterion is not present, it means ALL will be accepted, but 0.0.0.0 is ALL for host

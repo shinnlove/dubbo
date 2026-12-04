@@ -25,10 +25,17 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
+ * 消费者的候选地址路由中的{@code TagRuleParser}。处理入口为 {@code parse}。
+ *
  * Parse raw rule into structured tag rule
  */
 public class TagRuleParser {
 
+    /**
+     * 相关处理委托给 {@code rule.setRawRule}。
+     *
+     * @param rawRule 原始内容规则
+     */
     public static TagRouterRule parse(String rawRule) {
         Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
         Map<String, Object> map = yaml.load(rawRule);

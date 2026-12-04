@@ -19,16 +19,27 @@ package org.apache.dubbo.common.extension.wrapper.impl;
 import org.apache.dubbo.common.extension.Wrapper;
 import org.apache.dubbo.common.extension.wrapper.Demo;
 
+/**
+ * 测试使用的 {@code DemoWrapper2}，以 {@link org.apache.dubbo.common.extension.wrapper.Demo} 作为协作契约。
+ */
 @Wrapper(
         matches = {"demo2"},
         mismatches = {"demo"})
 public class DemoWrapper2 implements Demo {
     private Demo demo;
 
+    /**
+     * 构造时保存{@code demo}。
+     */
     public DemoWrapper2(Demo demo) {
         this.demo = demo;
     }
 
+    /**
+     * 结果取自 {@code demo.echo(msg)}。
+     *
+     * @param msg 消息
+     */
     public String echo(String msg) {
         return demo.echo(msg);
     }

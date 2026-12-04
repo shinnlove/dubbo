@@ -27,6 +27,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 
+/**
+ * Spring Security 集成中的 {@code BearerTokenAuthenticationMixin}。
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
@@ -36,6 +39,9 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 @JsonIgnoreProperties(ignoreUnknown = true)
 abstract class BearerTokenAuthenticationMixin {
 
+    /**
+     * 使用{@code principal}、{@code credentials}、{@code authorities} 创建 {@code BearerTokenAuthenticationMixin}。
+     */
     @JsonCreator
     public BearerTokenAuthenticationMixin(
             @JsonProperty("principal") OAuth2AuthenticatedPrincipal principal,

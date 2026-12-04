@@ -29,17 +29,28 @@ import java.util.function.Consumer;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_FAILED_NOTIFY_EVENT;
 
 /**
+ * RPC 调用中的包装器。承接 {@link org.apache.dubbo.rpc.Exporter} 的约定。
+ *
  * ListenerExporter
  */
 public class ListenerExporterWrapper<T> implements Exporter<T> {
 
+    /** 记录 ListenerExporterWrapper 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ListenerExporterWrapper.class);
 
+    /** 导出句柄。 */
     private final Exporter<T> exporter;
 
+    /** 监听器集合。 */
     private final List<ExporterListener> listeners;
 
+    /**
+     * 构造时保存导出句柄、监听器集合。
+     *
+     * @param exporter 导出句柄
+     * @param listeners 监听器集合
+     */
     public ListenerExporterWrapper(Exporter<T> exporter, List<ExporterListener> listeners) {
         if (exporter == null) {
             throw new IllegalArgumentException("exporter == null");
@@ -49,11 +60,21 @@ public class ListenerExporterWrapper<T> implements Exporter<T> {
         listenerEvent(listener -> listener.exported(this));
     }
 
+    /**
+     * 读取调用器。结果取自 {@code exporter.getInvoker()}。
+     *
+     * @see org.apache.dubbo.rpc.Exporter#getInvoker
+     */
     @Override
     public Invoker<T> getInvoker() {
         return exporter.getInvoker();
     }
 
+    /**
+     * 内部调用 {@link #listenerEvent}。
+     *
+     * @see org.apache.dubbo.rpc.Exporter#unexport
+     */
     @Override
     public void unexport() {
         try {
@@ -63,16 +84,31 @@ public class ListenerExporterWrapper<T> implements Exporter<T> {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code exporter.register()}。
+     *
+     * @see org.apache.dubbo.rpc.Exporter#register
+     */
     @Override
     public void register() {
         exporter.register();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code exporter.unregister()}。
+     *
+     * @see org.apache.dubbo.rpc.Exporter#unregister
+     */
     @Override
     public void unregister() {
         exporter.unregister();
     }
 
+    /**
+     * 相关处理委托给 {@code consumer.accept}。
+     *
+     * @param consumer 消费者
+     */
     private void listenerEvent(Consumer<ExporterListener> consumer) {
         if (CollectionUtils.isNotEmpty(listeners)) {
             RuntimeException exception = null;

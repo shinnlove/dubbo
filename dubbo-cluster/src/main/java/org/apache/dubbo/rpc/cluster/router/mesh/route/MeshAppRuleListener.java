@@ -42,21 +42,39 @@ import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.M
 import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.NAME_KEY;
 import static org.apache.dubbo.rpc.cluster.router.mesh.route.MeshRuleConstants.STANDARD_ROUTER_KEY;
 
+/**
+ * 服务网格路由规则中的监听器。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.ConfigurationListener} 的约定。
+ */
 public class MeshAppRuleListener implements ConfigurationListener {
 
+    /** 记录 MeshAppRuleListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MeshAppRuleListener.class);
 
+    /** 保存 {@link #getMeshRuleDispatcher} 返回的值。 */
     private final MeshRuleDispatcher meshRuleDispatcher;
 
+    /** 应用名称。 */
     private final String appName;
 
+    /** 规则映射表持有者的索引，映射类型为 {@code Map<String, List<Map<String, Object>>>}。 */
     private volatile Map<String, List<Map<String, Object>>> ruleMapHolder;
 
+    /**
+     * 构造时保存应用名称。
+     *
+     * @param appName 应用名称
+     */
     public MeshAppRuleListener(String appName) {
         this.appName = appName;
         this.meshRuleDispatcher = new MeshRuleDispatcher(appName);
     }
 
+    /**
+     * 其中计算规则类型的步骤交给 {@link #computeRuleType}。
+     *
+     * @param configInfo 配置信息
+     */
     @SuppressWarnings("unchecked")
     public void receiveConfigInfo(String configInfo) {
         if (logger.isDebugEnabled()) {
@@ -110,6 +128,11 @@ public class MeshAppRuleListener implements ConfigurationListener {
         }
     }
 
+    /**
+     * 计算规则类型。相关处理委托给 {@code name.contains}。
+     *
+     * @param rule 规则
+     */
     @SuppressWarnings("unchecked")
     private String computeRuleType(Map<String, Object> rule) {
         Object obj = rule.get(METADATA_KEY);
@@ -125,6 +148,9 @@ public class MeshAppRuleListener implements ConfigurationListener {
         return null;
     }
 
+    /**
+     * 通过 {@code meshRuleDispatcher} 登记目标。
+     */
     public <T> void register(MeshRuleListener subscriber) {
         if (ruleMapHolder != null) {
             List<Map<String, Object>> rule = ruleMapHolder.get(subscriber.ruleSuffix());
@@ -135,10 +161,19 @@ public class MeshAppRuleListener implements ConfigurationListener {
         meshRuleDispatcher.register(subscriber);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code meshRuleDispatcher.unregister(subscriber)}。
+     */
     public <T> void unregister(MeshRuleListener subscriber) {
         meshRuleDispatcher.unregister(subscriber);
     }
 
+    /**
+     * 内部调用 {@link #receiveConfigInfo}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.config.configcenter.ConfigurationListener#process
+     */
     @Override
     public void process(ConfigChangedEvent event) {
         if (event.getChangeType() == ConfigChangeType.DELETED) {
@@ -148,11 +183,18 @@ public class MeshAppRuleListener implements ConfigurationListener {
         receiveConfigInfo(event.getContent());
     }
 
+    /**
+     * 判断空值条件是否成立。判定条件为 {@code meshRuleDispatcher.isEmpty()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isEmpty() {
         return meshRuleDispatcher.isEmpty();
     }
 
     /**
+     * 返回字段 {@code meshRuleDispatcher}。
+     *
      * For ut only
      */
     @Deprecated

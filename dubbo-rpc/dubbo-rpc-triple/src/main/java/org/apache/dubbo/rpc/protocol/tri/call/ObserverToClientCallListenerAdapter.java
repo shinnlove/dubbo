@@ -24,6 +24,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
+ * Triple 协议调用中的适配器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener} 的约定。
+ *
  * Adapts a response StreamObserver to a ClientCall.Listener.
  *
  * <p>This follows gRPC's StreamObserverToCallListenerAdapter pattern where
@@ -32,26 +35,52 @@ import java.util.function.Consumer;
  */
 public class ObserverToClientCallListenerAdapter implements ClientCall.Listener {
 
+    /** 委托对象。 */
     private final StreamObserver<Object> delegate;
+
+    /** 由 {@link #onStart} 更新的状态。 */
     private ClientCall call;
+
+    /** 由 {@link #setOnStartConsumer} 更新的状态。 */
     private Consumer<ClientCall> onStartConsumer = clientCall -> {};
+
+    /** 请求适配器。由 {@link #setRequestAdapter} 更新的状态。 */
     private ClientCallToObserverAdapter<?> requestAdapter;
 
+    /**
+     * 构造时保存委托对象。
+     *
+     * @param delegate 委托对象
+     */
     public ObserverToClientCallListenerAdapter(StreamObserver<Object> delegate) {
         this.delegate = delegate;
     }
 
+    /**
+     * 将 {@code onStartConsumer} 保存到字段 {@code onStartConsumer}。
+     */
     public void setOnStartConsumer(Consumer<ClientCall> onStartConsumer) {
         this.onStartConsumer = onStartConsumer;
     }
 
     /**
+     * 设置请求适配器。
+     *
      * Set the request adapter to access onReadyHandler.
+     *
+     * @param requestAdapter 请求适配器
      */
     public void setRequestAdapter(ClientCallToObserverAdapter<?> requestAdapter) {
         this.requestAdapter = requestAdapter;
     }
 
+    /**
+     * 处理消息。相关处理委托给 {@code delegate.onNext}。
+     *
+     * @param message 消息
+     * @param actualContentLength 实际值内容长度
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onMessage
+     */
     @Override
     public void onMessage(Object message, int actualContentLength) {
         delegate.onNext(message);
@@ -60,6 +89,12 @@ public class ObserverToClientCallListenerAdapter implements ClientCall.Listener 
         }
     }
 
+    /**
+     * 处理关闭。相关处理委托给 {@code status.isOk}。
+     *
+     * @param status 状态
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onClose
+     */
     @Override
     public void onClose(TriRpcStatus status, Map<String, Object> trailers, boolean isReturnTriException) {
         if (status.isOk()) {
@@ -69,11 +104,21 @@ public class ObserverToClientCallListenerAdapter implements ClientCall.Listener 
         }
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#streamingResponse
+     */
     @Override
     public boolean streamingResponse() {
         return true;
     }
 
+    /**
+     * 将 {@code call} 保存到字段 {@code call}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onStart
+     */
     @Override
     public void onStart(ClientCall call) {
         this.call = call;
@@ -81,7 +126,11 @@ public class ObserverToClientCallListenerAdapter implements ClientCall.Listener 
     }
 
     /**
+     * 请求适配器为空时直接结束处理。相关处理委托给 {@code requestAdapter.getOnReadyHandler}。
+     *
      * Called when the stream becomes ready for writing.
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.call.ClientCall.Listener#onReady
      */
     @Override
     public void onReady() {

@@ -16,26 +16,60 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.rest;
 
+/**
+ * Triple 协议调用中传递的异常类型。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.RestException} 的约定。
+ */
 public class RestBadRequestException extends RestException {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 将 {@code Messages.BAD_REQUEST, message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public RestBadRequestException(String message) {
         super(Messages.BAD_REQUEST, message);
     }
 
+    /**
+     * 将 {@code cause, Messages.BAD_REQUEST} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     */
     public RestBadRequestException(Throwable cause) {
         super(cause, Messages.BAD_REQUEST);
     }
 
+    /**
+     * 将 {@code cause, Messages.BAD_REQUEST, message} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public RestBadRequestException(String message, Throwable cause) {
         super(cause, Messages.BAD_REQUEST, message);
     }
 
+    /**
+     * 将 {@code message, arguments} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param arguments 实参数组
+     */
     public RestBadRequestException(Messages message, Object... arguments) {
         super(message, arguments);
     }
 
+    /**
+     * 将 {@code cause, message, arguments} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     * @param message 消息
+     * @param arguments 实参数组
+     */
     public RestBadRequestException(Throwable cause, Messages message, Object... arguments) {
         super(cause, message, arguments);
     }

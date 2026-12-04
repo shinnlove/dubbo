@@ -60,6 +60,8 @@ import static org.apache.dubbo.registry.nacos.util.NacosNamingServiceUtils.toIns
 import static org.apache.dubbo.rpc.RpcException.REGISTRY_EXCEPTION;
 
 /**
+ * 应用级 Nacos 适配器。把 Dubbo 实例映射到 Nacos 的服务、分组和实例，并把订阅事件转回 Dubbo 的实例变化通知。
+ *
  * Nacos {@link ServiceDiscovery} implementation
  *
  * @see ServiceDiscovery
@@ -67,16 +69,27 @@ import static org.apache.dubbo.rpc.RpcException.REGISTRY_EXCEPTION;
  */
 public class NacosServiceDiscovery extends AbstractServiceDiscovery {
 
+    /** 记录 NacosServiceDiscovery 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 分组。 */
     private final String group;
 
+    /** 由 {@link #addServiceInstancesChangedListener} 订阅的{@code NacosNamingServiceWrapper}。 */
     private final NacosNamingServiceWrapper namingService;
 
+    /** 参数键，取值为 {@code "dubbo.nacos-service-discovery.use-default-group"}。 */
     private static final String NACOS_SD_USE_DEFAULT_GROUP_KEY = "dubbo.nacos-service-discovery.use-default-group";
 
+    /** 事件监听器集合的索引，映射类型为 {@code ConcurrentHashMap<String, NacosEventListener>}。 */
     private final ConcurrentHashMap<String, NacosEventListener> eventListeners = new ConcurrentHashMap<>();
 
+    /**
+     * 使用应用作用域模型、注册中心URL 创建 {@code NacosServiceDiscovery}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param registryURL 注册中心URL
+     */
     public NacosServiceDiscovery(ApplicationModel applicationModel, URL registryURL) {
         super(applicationModel, registryURL);
         this.namingService = createNamingService(registryURL);
@@ -87,12 +100,23 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
                 : getGroup(registryURL);
     }
 
+    /**
+     * 执行期间清空 {@code this.eventListeners}。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doDestroy
+     */
     @Override
     public void doDestroy() throws Exception {
         this.namingService.shutdown();
         this.eventListeners.clear();
     }
 
+    /**
+     * 转换实例数据后，以服务名和分组调用 Nacos 的 registerInstance。
+     *
+     * @param serviceInstance 服务实例
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doRegister
+     */
     @Override
     public void doRegister(ServiceInstance serviceInstance) {
         execute(namingService, service -> {
@@ -109,6 +133,11 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code oldServiceInstance.getMetadata}。
+     *
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#doUpdate
+     */
     @Override
     protected void doUpdate(ServiceInstance oldServiceInstance, ServiceInstance newServiceInstance)
             throws RuntimeException {
@@ -141,6 +170,12 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 读取服务集合。相关处理委托给 {@code ThrowableFunction.execute}。
+     *
+     * @return 服务集合
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getServices
+     */
     @Override
     public Set<String> getServices() {
         return ThrowableFunction.execute(namingService, service -> {
@@ -149,6 +184,13 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
         });
     }
 
+    /**
+     * 读取实例集合。相关处理委托给 {@code ThrowableFunction.execute}。
+     *
+     * @param serviceName 服务名
+     * @return 实例集合
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#getInstances
+     */
     @Override
     public List<ServiceInstance> getInstances(String serviceName) throws NullPointerException {
         return ThrowableFunction.execute(
@@ -157,6 +199,13 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
                         .collect(Collectors.toList()));
     }
 
+    /**
+     * 添加服务实例集合变化监听器。{@code !instanceListeners.add(listener)} 成立时直接结束处理。
+     *
+     * @param listener 监听器
+     * @throws IllegalArgumentException 输入不符合方法约定
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#addServiceInstancesChangedListener
+     */
     @Override
     public void addServiceInstancesChangedListener(ServiceInstancesChangedListener listener)
             throws NullPointerException, IllegalArgumentException {
@@ -182,6 +231,13 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * 移除服务实例集合变化监听器。{@code !instanceListeners.remove(listener)} 成立时直接结束处理。
+     *
+     * @param listener 监听器
+     * @throws IllegalArgumentException 输入不符合方法约定
+     * @see org.apache.dubbo.registry.client.ServiceDiscovery#removeServiceInstancesChangedListener
+     */
     @Override
     public void removeServiceInstancesChangedListener(ServiceInstancesChangedListener listener)
             throws IllegalArgumentException {
@@ -209,20 +265,33 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
         }
     }
 
+    /**
+     * Nacos 注册与订阅中的监听器。承接 {@code AbstractEventListener} 的约定。
+     */
     public class NacosEventListener extends AbstractEventListener {
+        /** 监听器集合。 */
         private final Set<ServiceInstancesChangedListener> listeners = new ConcurrentHashSet<>();
         // Keep address snapshots for this subscription on the same serial executor.
+        /** 执行器。保存 {@link #getExecutor} 返回的值。 */
         private final Executor executor = applicationModel
                 .getFrameworkModel()
                 .getBeanFactory()
                 .getBean(FrameworkExecutorRepository.class)
                 .getServiceDiscoveryAddressNotificationExecutor();
 
+        /**
+         * 读取执行器。
+         *
+         * @return 执行器
+         */
         @Override
         public Executor getExecutor() {
             return executor;
         }
 
+        /**
+         * 处理事件。{@code isDestroy() || !(e instanceof NamingEvent)} 成立时直接结束处理。
+         */
         @Override
         public void onEvent(Event e) {
             if (isDestroy() || !(e instanceof NamingEvent)) {
@@ -234,24 +303,51 @@ public class NacosServiceDiscovery extends AbstractServiceDiscovery {
             }
         }
 
+        /**
+         * 添加监听器。具体调用 {@code listeners.add(listener)}。
+         *
+         * @param listener 监听器
+         */
         public void addListener(ServiceInstancesChangedListener listener) {
             listeners.add(listener);
         }
 
+        /**
+         * 移除监听器。具体调用 {@code listeners.remove(listener)}。
+         *
+         * @param listener 监听器
+         */
         public void removeListener(ServiceInstancesChangedListener listener) {
             listeners.remove(listener);
         }
 
+        /**
+         * 判断空值条件是否成立。判定条件为 {@code listeners.isEmpty()}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isEmpty() {
             return listeners.isEmpty();
         }
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     * @see org.apache.dubbo.registry.client.AbstractServiceDiscovery#getUrl
+     */
     @Override
     public URL getUrl() {
         return registryURL;
     }
 
+    /**
+     * 处理事件。相关处理委托给 {@code event.getServiceName}。
+     *
+     * @param event 事件
+     * @param listener 监听器
+     */
     private void handleEvent(NamingEvent event, ServiceInstancesChangedListener listener) {
         String serviceName = event.getServiceName();
         RegistryPushTrace trace = RegistryPushTrace.start(

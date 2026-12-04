@@ -26,11 +26,20 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.apache.logging.log4j.spi.ExtendedLogger;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code log4j2} 登记到 {@link org.apache.dubbo.common.logger.LoggerAdapter}。
+ * 所在模块负责框架日志。
+ */
 public class Log4j2LoggerAdapter implements LoggerAdapter {
+    /** 字符串常量，取值为 {@code "log4j2"}。 */
     public static final String NAME = "log4j2";
 
+    /** 级别。由 {@link #setLevel} 更新，{@link #getLevel} 读取。 */
     private Level level;
 
+    /**
+     * 初始化 {@code Log4j2LoggerAdapter}。内部调用 {@link #fromLog4j2Level}。
+     */
     public Log4j2LoggerAdapter() {
         try {
             org.apache.logging.log4j.Logger logger = LogManager.getRootLogger();
@@ -40,6 +49,11 @@ public class Log4j2LoggerAdapter implements LoggerAdapter {
         }
     }
 
+    /**
+     * {@code level == Level.ALL} 成立时返回 {@code org.apache.logging.log4j.Level.ALL}。
+     *
+     * @param level 级别
+     */
     private static org.apache.logging.log4j.Level toLog4j2Level(Level level) {
         if (level == Level.ALL) {
             return org.apache.logging.log4j.Level.ALL;
@@ -62,6 +76,11 @@ public class Log4j2LoggerAdapter implements LoggerAdapter {
         return org.apache.logging.log4j.Level.OFF;
     }
 
+    /**
+     * {@code level == org.apache.logging.log4j.Level.ALL} 成立时返回 {@code Level.ALL}。
+     *
+     * @param level 级别
+     */
     private static Level fromLog4j2Level(org.apache.logging.log4j.Level level) {
         if (level == org.apache.logging.log4j.Level.ALL) {
             return Level.ALL;
@@ -84,47 +103,98 @@ public class Log4j2LoggerAdapter implements LoggerAdapter {
         return Level.OFF;
     }
 
+    /**
+     * 新建并返回 {@code Log4j2Logger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(Class)
+     */
     @Override
     public Logger getLogger(Class<?> key) {
         return new Log4j2Logger((ExtendedLogger) LogManager.getLogger(key));
     }
 
+    /**
+     * 新建并返回 {@code Log4j2Logger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(String)
+     */
     @Override
     public Logger getLogger(String key) {
         return new Log4j2Logger((ExtendedLogger) LogManager.getLogger(key));
     }
 
+    /**
+     * 新建并返回 {@code Log4j2Logger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(String,Class)
+     */
     @Override
     public Logger getLogger(String fqcn, Class<?> key) {
         return new Log4j2Logger(fqcn, (ExtendedLogger) LogManager.getLogger(key));
     }
 
+    /**
+     * 新建并返回 {@code Log4j2Logger}。读取日志记录器。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLogger(String,String)
+     */
     @Override
     public Logger getLogger(String fqcn, String key) {
         return new Log4j2Logger(fqcn, (ExtendedLogger) LogManager.getLogger(key));
     }
 
+    /**
+     * 读取级别。
+     *
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getLevel
+     */
     @Override
     public Level getLevel() {
         return level;
     }
 
+    /**
+     * 设置级别。
+     *
+     * @param level 级别
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#setLevel
+     */
     @Override
     public void setLevel(Level level) {
         this.level = level;
         Configurator.setLevel(LogManager.getRootLogger(), toLog4j2Level(level));
     }
 
+    /**
+     * 读取文件。该实现固定返回 {@code null}。
+     *
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#getFile
+     */
     @Override
     public File getFile() {
         return null;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param file 文件
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#setFile
+     */
     @Override
     public void setFile(File file) {
         // ignore
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.common.logger.LoggerAdapter#isConfigured
+     */
     @Override
     public boolean isConfigured() {
         return true;

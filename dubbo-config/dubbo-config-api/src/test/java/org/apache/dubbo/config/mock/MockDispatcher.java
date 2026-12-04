@@ -20,7 +20,16 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.remoting.ChannelHandler;
 import org.apache.dubbo.remoting.Dispatcher;
 
+/**
+ * 测试使用的 {@code MockDispatcher}，以 {@link org.apache.dubbo.remoting.Dispatcher} 作为协作契约。
+ */
 public class MockDispatcher implements Dispatcher {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public ChannelHandler dispatch(ChannelHandler handler, URL url) {
         return null;

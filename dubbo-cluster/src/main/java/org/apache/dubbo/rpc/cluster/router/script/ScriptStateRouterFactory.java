@@ -21,6 +21,9 @@ import org.apache.dubbo.rpc.cluster.router.state.StateRouter;
 import org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory;
 
 /**
+ * 消费者的候选地址路由中的工厂。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory} 的约定。
+ *
  * ScriptRouterFactory
  * <p>
  * Example URLS used by Script Router Factory：
@@ -35,8 +38,16 @@ import org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory;
  */
 public class ScriptStateRouterFactory implements StateRouterFactory {
 
+    /** 字符串常量，取值为 {@code "script"}。 */
     public static final String NAME = "script";
 
+    /**
+     * 新建并返回 {@code ScriptStateRouter}。读取路由器。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.cluster.router.state.StateRouterFactory#getRouter
+     */
     @Override
     public <T> StateRouter<T> getRouter(Class<T> interfaceClass, URL url) {
         return new ScriptStateRouter<>(url);

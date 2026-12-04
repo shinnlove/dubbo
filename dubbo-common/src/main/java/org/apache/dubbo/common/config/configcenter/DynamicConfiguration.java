@@ -20,6 +20,8 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.config.Configuration;
 
 /**
+ * Dubbo 配置的接口。承接 {@link org.apache.dubbo.common.config.Configuration} 的约定。
+ *
  * Dynamic Configuration
  * <br/>
  * From the use scenario internally inside framework, there are mainly three kinds of methods:
@@ -35,9 +37,12 @@ import org.apache.dubbo.common.config.Configuration;
  */
 public interface DynamicConfiguration extends Configuration, AutoCloseable {
 
+    /** 字符串常量，取值为 {@code "dubbo"}。 */
     String DEFAULT_GROUP = "dubbo";
 
     /**
+     * 添加监听器。具体调用 {@code addListener(key, getDefaultGroup(), listener)}。
+     *
      * {@link #addListener(String, String, ConfigurationListener)}
      *
      * @param key      the key to represent a configuration
@@ -48,6 +53,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 移除监听器。具体调用 {@code removeListener(key, getDefaultGroup(), listener)}。
+     *
      * {@link #removeListener(String, String, ConfigurationListener)}
      *
      * @param key      the key to represent a configuration
@@ -58,6 +65,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 添加监听器。
+     *
      * Register a configuration listener for a specified key
      * The listener only works for service governance purpose, so the target group would always be the value user
      * specifies at startup or 'dubbo' by default. This method will only register listener, which means it will not
@@ -70,6 +79,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     void addListener(String key, String group, ConfigurationListener listener);
 
     /**
+     * 移除监听器。
+     *
      * Stops one listener from listening to value changes in the specified key.
      *
      * @param key      the key to represent a configuration
@@ -79,6 +90,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     void removeListener(String key, String group, ConfigurationListener listener);
 
     /**
+     * 读取配置。结果取自 {@code getConfig(key, group, getDefaultTimeout())}。
+     *
      * Get the configuration mapped to the given key and the given group with {@link #getDefaultTimeout() the default
      * timeout}
      *
@@ -91,6 +104,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 其中读取配置的步骤交给 {@code getConfig}。
+     *
      * get configItem which contains content and stat info.
      *
      * @param key
@@ -103,6 +118,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 读取配置。
+     *
      * Get the configuration mapped to the given key and the given group. If the
      * configuration fails to fetch after timeout exceeds, IllegalStateException will be thrown.
      *
@@ -115,23 +132,37 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     String getConfig(String key, String group, long timeout) throws IllegalStateException;
 
     /**
+     * 读取属性集合。结果取自 {@code getProperties(key, group, getDefaultTimeout())}。
+     *
      * This method are mostly used to get a compound config file with {@link #getDefaultTimeout() the default timeout},
      * such as a complete dubbo.properties file.
+     *
+     * @param key 键
+     * @param group 分组
+     * @return 属性集合
      */
     default String getProperties(String key, String group) throws IllegalStateException {
         return getProperties(key, group, getDefaultTimeout());
     }
 
     /**
+     * 读取属性集合。结果取自 {@code getConfig(key, group, timeout)}。
+     *
      * This method are mostly used to get a compound config file, such as a complete dubbo.properties file.
      *
      * @revision 2.7.4
+     * @param key 键
+     * @param group 分组
+     * @param timeout 超时时间
+     * @return 属性集合
      */
     default String getProperties(String key, String group, long timeout) throws IllegalStateException {
         return getConfig(key, group, timeout);
     }
 
     /**
+     * 发布配置。判定条件为 {@code publishConfig(key, getDefaultGroup(), content)}。
+     *
      * Publish Config mapped to the given key under the {@link #getDefaultGroup() default group}
      *
      * @param key     the key to represent a configuration
@@ -145,6 +176,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 发布配置。该实现固定返回 {@code false}。
+     *
      * Publish Config mapped to the given key and the given group.
      *
      * @param key     the key to represent a configuration
@@ -159,6 +192,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 此实现固定返回 {@code false}。
+     *
      * publish config mapped to this given key and given group with stat.
      *
      * @param key
@@ -174,6 +209,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 读取默认分组。
+     *
      * Get the default group for the operations
      *
      * @return The default value is {@link #DEFAULT_GROUP "dubbo"}
@@ -184,6 +221,8 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 读取默认超时时间。该实现固定返回 {@code -1L}。
+     *
      * Get the default timeout for the operations in milliseconds
      *
      * @return The default value is <code>-1L</code>
@@ -205,15 +244,20 @@ public interface DynamicConfiguration extends Configuration, AutoCloseable {
     }
 
     /**
+     * 读取规则键。结果取自 {@code url.getColonSeparatedKey()}。
+     *
      * The format is '{interfaceName}:[version]:[group]'
      *
      * @return
+     * @param url 本次操作使用的 URL
      */
     static String getRuleKey(URL url) {
         return url.getColonSeparatedKey();
     }
 
     /**
+     * 移除配置。该实现固定返回 {@code true}。
+     *
      * @param key   the key to represent a configuration
      * @param group the group where the key belongs to
      * @return <code>true</code> if success, or <code>false</code>

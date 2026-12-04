@@ -37,22 +37,38 @@ import static java.util.Arrays.asList;
  */
 public class Compiler {
 
+    /** 测试使用的来源调用目录。 */
     private final File sourceDirectory;
 
+    /** 保存 {@code getJavaCompiler} 返回的值。 */
     private final JavaCompiler javaCompiler;
 
     private final StandardJavaFileManager javaFileManager;
 
     private final Set<Processor> processors = new LinkedHashSet<>();
 
+    /**
+     * 沿用本类的构造流程，以 {@code defaultTargetDirectory()} 作为委托参数。
+     */
     public Compiler() throws IOException {
         this(defaultTargetDirectory());
     }
 
+    /**
+     * 沿用本类的构造流程，以 {@code defaultSourceDirectory(), targetDirectory} 作为委托参数。
+     *
+     * @param targetDirectory 目标调用目录
+     */
     public Compiler(File targetDirectory) throws IOException {
         this(defaultSourceDirectory(), targetDirectory);
     }
 
+    /**
+     * 构造时保存来源调用目录。
+     *
+     * @param sourceDirectory 来源调用目录
+     * @param targetDirectory 目标调用目录
+     */
     public Compiler(File sourceDirectory, File targetDirectory) throws IOException {
         this.sourceDirectory = sourceDirectory;
         this.javaCompiler = ToolProvider.getSystemJavaCompiler();
@@ -61,20 +77,35 @@ public class Compiler {
         this.javaFileManager.setLocation(StandardLocation.SOURCE_OUTPUT, Collections.singleton(targetDirectory));
     }
 
+    /**
+     * 新建并返回 {@code File}。
+     */
     private static File defaultSourceDirectory() {
         return new File(defaultRootDirectory(), "src/test/java");
     }
 
+    /**
+     * 结果取自 {@code detectClassPath(Compiler.class).getParentFile().getParentFile()}。
+     */
     private static File defaultRootDirectory() {
         return detectClassPath(Compiler.class).getParentFile().getParentFile();
     }
 
+    /**
+     * 内部调用 {@code defaultRootDirectory}。
+     */
     private static File defaultTargetDirectory() {
         File dir = new File(defaultRootDirectory(), "target/generated-classes");
         dir.mkdirs();
         return dir;
     }
 
+    /**
+     * {@code "file".equals(classFileURL.getProtocol())} 成立时返回 {@code new File(classFileURL.getPath())}。
+     * 相关处理委托给 {@code targetClass.getProtectionDomain}。
+     *
+     * @param targetClass 目标类
+     */
     private static File detectClassPath(Class<?> targetClass) {
         URL classFileURL = targetClass.getProtectionDomain().getCodeSource().getLocation();
         if ("file".equals(classFileURL.getProtocol())) {
@@ -84,11 +115,17 @@ public class Compiler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code this.processors.addAll}。
+     */
     public Compiler processors(Processor... processors) {
         this.processors.addAll(asList(processors));
         return this;
     }
 
+    /**
+     * 内部调用 {@code javaSourceFile}。
+     */
     private Iterable<? extends JavaFileObject> getJavaFileObjects(Class<?>... sourceClasses) {
         int size = sourceClasses == null ? 0 : sourceClasses.length;
         File[] javaSourceFiles = new File[size];
@@ -99,11 +136,21 @@ public class Compiler {
         return javaFileManager.getJavaFileObjects(javaSourceFiles);
     }
 
+    /**
+     * 相关处理委托给 {@code sourceClassName.replace}。
+     *
+     * @param sourceClassName 来源类名称
+     */
     private File javaSourceFile(String sourceClassName) {
         String javaSourceFilePath = sourceClassName.replace('.', '/').concat(".java");
         return new File(sourceDirectory, javaSourceFilePath);
     }
 
+    /**
+     * 内部调用 {@code getJavaFileObjects}。
+     *
+     * @return 条件是否成立
+     */
     public boolean compile(Class<?>... sourceClasses) {
         JavaCompiler.CompilationTask task = javaCompiler.getTask(
                 null,
@@ -119,6 +166,9 @@ public class Compiler {
         return task.call();
     }
 
+    /**
+     * 返回字段 {@code javaCompiler}。
+     */
     public JavaCompiler getJavaCompiler() {
         return javaCompiler;
     }

@@ -24,17 +24,26 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 测试使用的 {@code AbstractRegistryCenterServiceListener}，以 {@link org.apache.dubbo.config.ServiceListener} 作为协作契约。
+ *
  * This implementation of {@link ServiceListener} is to record exported services, which should be extended by different sub-classes.
  */
 public abstract class AbstractRegistryCenterServiceListener implements ServiceListener {
 
+    /** 测试使用的导出标志服务集合。 */
     private List<ServiceConfig> exportedServices = new ArrayList<>(2);
 
     /**
+     * 测试服务的 {@code getInterface} 契约。调用方接收 {@code Class<?>} 类型的结果。
+     *
      * Return the interface name of exported service.
+     *
+     * @return 接口
      */
     protected abstract Class<?> getInterface();
     /**
+     * 通过 {@code exportedServices} 追加条目。
+     *
      * {@inheritDoc}
      */
     @Override
@@ -46,6 +55,8 @@ public abstract class AbstractRegistryCenterServiceListener implements ServiceLi
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code exportedServices.remove(sc)}。
+     *
      * {@inheritDoc}
      */
     @Override
@@ -55,7 +66,11 @@ public abstract class AbstractRegistryCenterServiceListener implements ServiceLi
     }
 
     /**
+     * 读取导出标志服务集合。结果取自 {@code Collections.unmodifiableList(exportedServices)}。
+     *
      * Return all exported services.
+     *
+     * @return 导出标志服务集合
      */
     public List<ServiceConfig> getExportedServices() {
         return Collections.unmodifiableList(exportedServices);

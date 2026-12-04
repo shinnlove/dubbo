@@ -16,9 +16,14 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.compressor;
 
+/**
+ * Triple 协议调用的接口。调用方可通过 {@code getMessageEncoding} 使用这一契约。
+ */
 public interface MessageEncoding {
 
     /**
+     * 读取消息编码方式。
+     *
      * message encoding of current compressor
      *
      * @return return message encoding

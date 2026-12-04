@@ -18,17 +18,36 @@ package org.apache.dubbo.rpc.model;
 
 import org.apache.dubbo.common.extension.ExtensionPostProcessor;
 
+/**
+ * 服务运行时模型中的处理器。
+ * 承接 {@link org.apache.dubbo.common.extension.ExtensionPostProcessor} 的约定。
+ */
 public class ScopeModelAwareExtensionProcessor implements ExtensionPostProcessor, ScopeModelAccessor {
+    /** 当前作用域模型。保存 {@link #getScopeModel} 返回的值。 */
     private ScopeModel scopeModel;
+
+    /** 框架作用域模型。保存 {@link #getFrameworkModel} 返回的值。 */
     private FrameworkModel frameworkModel;
+
+    /** 应用作用域模型。保存 {@link #getApplicationModel} 返回的值。 */
     private ApplicationModel applicationModel;
+
+    /** 模块作用域模型。保存 {@link #getModuleModel} 返回的值。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 构造时保存当前作用域模型。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public ScopeModelAwareExtensionProcessor(ScopeModel scopeModel) {
         this.scopeModel = scopeModel;
         initialize();
     }
 
+    /**
+     * 相关处理委托给 {@code applicationModel.getFrameworkModel}。
+     */
     private void initialize() {
 
         // NOTE: Do not create a new model or use the default application/module model here!
@@ -50,6 +69,13 @@ public class ScopeModelAwareExtensionProcessor implements ExtensionPostProcessor
         }
     }
 
+    /**
+     * 相关处理委托给 {@code modelAware.setScopeModel}。
+     *
+     * @param instance 实例
+     * @param name 名称
+     * @see org.apache.dubbo.common.extension.ExtensionPostProcessor#postProcessAfterInitialization
+     */
     @Override
     public Object postProcessAfterInitialization(Object instance, String name) throws Exception {
         if (instance instanceof ScopeModelAware) {
@@ -68,21 +94,41 @@ public class ScopeModelAwareExtensionProcessor implements ExtensionPostProcessor
         return instance;
     }
 
+    /**
+     * 读取当前作用域模型。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModelAccessor#getScopeModel
+     */
     @Override
     public ScopeModel getScopeModel() {
         return scopeModel;
     }
 
+    /**
+     * 读取框架作用域模型。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModelAccessor#getFrameworkModel
+     */
     @Override
     public FrameworkModel getFrameworkModel() {
         return frameworkModel;
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModelAccessor#getApplicationModel
+     */
     @Override
     public ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 读取模块作用域模型。
+     *
+     * @see org.apache.dubbo.rpc.model.ScopeModelAccessor#getModuleModel
+     */
     @Override
     public ModuleModel getModuleModel() {
         return moduleModel;

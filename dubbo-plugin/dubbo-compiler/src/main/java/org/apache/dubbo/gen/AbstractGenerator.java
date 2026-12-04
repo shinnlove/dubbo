@@ -48,36 +48,70 @@ import com.google.protobuf.DescriptorProtos.SourceCodeInfo.Location;
 import com.google.protobuf.ExtensionRegistry;
 import com.google.protobuf.compiler.PluginProtos;
 
+/**
+ * org.apache.dubbo.gen中的 {@code AbstractGenerator}。
+ * 可从 {@code parseWithExtensions} 查看具体处理。
+ */
 public abstract class AbstractGenerator {
 
     private static final MustacheFactory MUSTACHE_FACTORY = new DefaultMustacheFactory();
     private static final int SERVICE_NUMBER_OF_PATHS = 2;
     private static final int METHOD_NUMBER_OF_PATHS = 4;
 
+    /**
+     * 读取类前缀。
+     *
+     * @return 类前缀
+     */
     protected abstract String getClassPrefix();
 
+    /**
+     * 读取类后缀。
+     *
+     * @return 类后缀
+     */
     protected abstract String getClassSuffix();
 
+    /**
+     * 结果取自 {@code getTemplateFileName()}。
+     */
     protected String getSingleTemplateFileName() {
         return getTemplateFileName();
     }
 
+    /**
+     * 其中读取类前缀的步骤交给 {@link #getClassPrefix}。
+     */
     protected String getTemplateFileName() {
         return getClassPrefix() + getClassSuffix() + "Stub.mustache";
     }
 
+    /**
+     * 其中读取类前缀的步骤交给 {@link #getClassPrefix}。
+     */
     protected String getInterfaceTemplateFileName() {
         return getClassPrefix() + getClassSuffix() + "InterfaceStub.mustache";
     }
 
+    /**
+     * 该实现固定返回 {@code ""}。
+     */
     private String getServiceJavaDocPrefix() {
         return "";
     }
 
+    /**
+     * 该实现固定返回 {@code " "}。
+     */
     private String getMethodJavaDocPrefix() {
         return "    ";
     }
 
+    /**
+     * 其中查找服务集合的步骤交给 {@link #findServices}。
+     *
+     * @param request 请求
+     */
     public List<PluginProtos.CodeGeneratorResponse.File> generateFiles(PluginProtos.CodeGeneratorRequest request) {
         // 1. build ExtensionRegistry and registry
         ExtensionRegistry registry = ExtensionRegistry.newInstance();
@@ -97,6 +131,11 @@ public abstract class AbstractGenerator {
         return generateFiles(services);
     }
 
+    /**
+     * 相关处理委托给 {@code FileDescriptorProto.parseFrom}。
+     *
+     * @param registry 注册中心
+     */
     private FileDescriptorProto parseWithExtensions(FileDescriptorProto protoFile, ExtensionRegistry registry) {
         try {
             return FileDescriptorProto.parseFrom(protoFile.toByteString(), registry);
@@ -105,6 +144,11 @@ public abstract class AbstractGenerator {
         }
     }
 
+    /**
+     * 查找服务集合。相关处理委托给 {@code protos.forEach}。
+     *
+     * @param typeMap 类型映射表
+     */
     private List<ServiceContext> findServices(List<FileDescriptorProto> protos, ProtoTypeMap typeMap) {
         List<ServiceContext> contexts = new ArrayList<>();
 
@@ -132,6 +176,10 @@ public abstract class AbstractGenerator {
         return contexts;
     }
 
+    /**
+     * {@code !Strings.isNullOrEmpty(javaPackage)} 成立时返回 {@code javaPackage}。
+     * 相关处理委托给 {@code proto.getOptions}。
+     */
     private String extractPackageName(FileDescriptorProto proto) {
         FileOptions options = proto.getOptions();
         String javaPackage = options.getJavaPackage();
@@ -142,10 +190,19 @@ public abstract class AbstractGenerator {
         return Strings.nullToEmpty(proto.getPackage());
     }
 
+    /**
+     * 结果取自 {@code Strings.nullToEmpty(proto.getPackage())}。
+     */
     private String extractCommonPackageName(FileDescriptorProto proto) {
         return Strings.nullToEmpty(proto.getPackage());
     }
 
+    /**
+     * 构造服务上下文。其中读取类前缀的步骤交给 {@link #getClassPrefix}。
+     *
+     * @param typeMap 类型映射表
+     * @param serviceNumber 服务数值
+     */
     private ServiceContext buildServiceContext(
             ServiceDescriptorProto serviceProto, ProtoTypeMap typeMap, List<Location> locations, int serviceNumber) {
         ServiceContext serviceContext = new ServiceContext();
@@ -179,6 +236,12 @@ public abstract class AbstractGenerator {
         return serviceContext;
     }
 
+    /**
+     * 构造方法上下文。内部调用 {@link #lowerCaseFirst}。
+     *
+     * @param typeMap 类型映射表
+     * @param methodNumber 方法数值
+     */
     private MethodContext buildMethodContext(
             MethodDescriptorProto methodProto, ProtoTypeMap typeMap, List<Location> locations, int methodNumber) {
         MethodContext methodContext = new MethodContext();
@@ -251,6 +314,9 @@ public abstract class AbstractGenerator {
         return methodContext;
     }
 
+    /**
+     * 解析HTTP规则。相关处理委托给 {@code methodProto.hasOptions}。
+     */
     private HttpRule parseHttpRule(MethodDescriptorProto methodProto) {
         HttpRule rule = null;
         // check methodProto have options
@@ -262,10 +328,18 @@ public abstract class AbstractGenerator {
         return rule;
     }
 
+    /**
+     * 结果取自 {@code Character.toLowerCase(s.charAt(0)) + s.substring(1)}。
+     */
     private String lowerCaseFirst(String s) {
         return Character.toLowerCase(s.charAt(0)) + s.substring(1);
     }
 
+    /**
+     * 其中构造文件的步骤交给 {@link #buildFile}。
+     *
+     * @param services 服务集合
+     */
     private List<PluginProtos.CodeGeneratorResponse.File> generateFiles(List<ServiceContext> services) {
         List<PluginProtos.CodeGeneratorResponse.File> allServiceFiles = new ArrayList<>();
         for (ServiceContext context : services) {
@@ -275,10 +349,20 @@ public abstract class AbstractGenerator {
         return allServiceFiles;
     }
 
+    /**
+     * 此实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean useMultipleTemplate(boolean multipleFiles) {
         return false;
     }
 
+    /**
+     * 构造文件。内部调用 {@link #useMultipleTemplate}。
+     *
+     * @param context 上下文
+     */
     private List<PluginProtos.CodeGeneratorResponse.File> buildFile(ServiceContext context) {
         List<PluginProtos.CodeGeneratorResponse.File> files = new ArrayList<>();
 
@@ -309,6 +393,12 @@ public abstract class AbstractGenerator {
         return files;
     }
 
+    /**
+     * 资源为空时抛出 {@code RuntimeException}。相关处理委托给 {@code template.execute}。
+     *
+     * @param resourcePath 资源路径
+     * @param generatorContext 生成器上下文
+     */
     protected String applyTemplate(@Nonnull String resourcePath, @Nonnull Object generatorContext) {
         Preconditions.checkNotNull(resourcePath, "resourcePath");
         Preconditions.checkNotNull(generatorContext, "generatorContext");
@@ -322,10 +412,21 @@ public abstract class AbstractGenerator {
         }
     }
 
+    /**
+     * 结果取自 {@code ctx.packageName.replace('.', '/')}。
+     *
+     * @param ctx 当前上下文
+     */
     private String absoluteDir(ServiceContext ctx) {
         return ctx.packageName.replace('.', '/');
     }
 
+    /**
+     * 读取文件名称。{@code Strings.isNullOrEmpty(dir)} 成立时返回 {@code fileName}。
+     *
+     * @param fileName 文件名称
+     * @return 文件名称
+     */
     private String getFileName(String dir, String fileName) {
         if (Strings.isNullOrEmpty(dir)) {
             return fileName;
@@ -333,10 +434,18 @@ public abstract class AbstractGenerator {
         return dir + "/" + fileName;
     }
 
+    /**
+     * 相关处理委托给 {@code location.getLeadingComments}。
+     */
     private String getComments(Location location) {
         return location.getLeadingComments().isEmpty() ? location.getTrailingComments() : location.getLeadingComments();
     }
 
+    /**
+     * 相关处理委托给 {@code HtmlEscapers.htmlEscaper}。
+     *
+     * @param prefix 前缀
+     */
     private String getJavaDoc(String comments, String prefix) {
         if (!comments.isEmpty()) {
             StringBuilder builder = new StringBuilder("/**\n").append(prefix).append(" * <pre>\n");
@@ -351,89 +460,147 @@ public abstract class AbstractGenerator {
     }
 
     /**
+     * 保存org.apache.dubbo.gen所需的文件名称、接口文件名称、{@code protoName}。
+     *
      * Template class for proto Service objects.
      */
     private class ServiceContext {
 
         // CHECKSTYLE DISABLE VisibilityModifier FOR 8 LINES
+        /** 文件名称。 */
         public String fileName;
+
+        /** 接口文件名称。 */
         public String interfaceFileName;
+
         public String protoName;
         public String packageName;
         public String commonPackageName;
+
+        /** 类名。 */
         public String className;
+
+        /** 接口类名称。 */
         public String interfaceClassName;
+
+        /** 服务名。 */
         public String serviceName;
+
         public boolean deprecated;
         public String javaDoc;
         public boolean multipleFiles;
 
         public String outerClassName;
+
+        /** 方法集合。保存 {@link #methods} 返回的值。 */
         public List<MethodContext> methods = new ArrayList<>();
 
+        /** 方法类型集合。 */
         public Set<String> methodTypes = new HashSet<>();
 
+        /**
+         * 结果取自 {@code methods.stream().filter(m -> !m.isManyInput).collect(Collectors.toList())}。
+         */
         public List<MethodContext> unaryRequestMethods() {
             return methods.stream().filter(m -> !m.isManyInput).collect(Collectors.toList());
         }
 
+        /**
+         * 相关处理委托给 {@code methods.stream}。
+         */
         public List<MethodContext> unaryMethods() {
             return methods.stream()
                     .filter(m -> (!m.isManyInput && !m.isManyOutput))
                     .collect(Collectors.toList());
         }
 
+        /**
+         * 相关处理委托给 {@code methods.stream}。
+         */
         public List<MethodContext> serverStreamingMethods() {
             return methods.stream()
                     .filter(m -> !m.isManyInput && m.isManyOutput)
                     .collect(Collectors.toList());
         }
 
+        /**
+         * 结果取自 {@code methods.stream().filter(m -> m.isManyInput).collect(Collectors.toList())}。
+         */
         public List<MethodContext> biStreamingMethods() {
             return methods.stream().filter(m -> m.isManyInput).collect(Collectors.toList());
         }
 
+        /**
+         * 相关处理委托给 {@code methods.stream}。
+         */
         public List<MethodContext> biStreamingWithoutClientStreamMethods() {
             return methods.stream().filter(m -> m.isManyInput && m.isManyOutput).collect(Collectors.toList());
         }
 
+        /**
+         * 相关处理委托给 {@code methods.stream}。
+         */
         public List<MethodContext> clientStreamingMethods() {
             return methods.stream()
                     .filter(m -> m.isManyInput && !m.isManyOutput)
                     .collect(Collectors.toList());
         }
 
+        /**
+         * 读取方法集合。
+         */
         public List<MethodContext> methods() {
             return methods;
         }
     }
 
     /**
+     * 保存org.apache.dubbo.gen所需的{@code originMethodName}、方法名、输入类型。
+     *
      * Template class for proto RPC objects.
      */
     private static class MethodContext {
 
         // CHECKSTYLE DISABLE VisibilityModifier FOR 10 LINES
         public String originMethodName;
+
+        /** 方法名。 */
         public String methodName;
+
+        /** 输入类型。 */
         public String inputType;
+
+        /** 输出类型。 */
         public String outputType;
+
         public boolean deprecated;
         public boolean isManyInput;
         public boolean isManyOutput;
         public String reactiveCallsMethodName;
         public String grpcCallsMethodName;
+
+        /** 方法数值。 */
         public int methodNumber;
+
         public String javaDoc;
+
         /**
+         * HTTP请求方法。
+         *
          * The HTTP request method
          */
         public String httpMethod;
+
         /**
+         * 路径。
+         *
          * The HTTP request path
          */
         public String path;
+
         /**
+         * 消息体。
+         *
          * The message field that the HTTP request body mapping to
          */
         public String body;
@@ -448,6 +615,9 @@ public abstract class AbstractGenerator {
 
         // This method mimics the upper-casing method ogf gRPC to ensure compatibility
         // See https://github.com/grpc/grpc-java/blob/v1.8.0/compiler/src/java_plugin/cpp/java_generator.cpp#L58
+        /**
+         * 相关处理委托给 {@code methodName.length}。
+         */
         public String methodNameUpperUnderscore() {
             StringBuilder s = new StringBuilder();
             for (int i = 0; i < methodName.length(); i++) {
@@ -462,11 +632,17 @@ public abstract class AbstractGenerator {
             return s.toString();
         }
 
+        /**
+         * 相关处理委托给 {@code methodName.replace}。
+         */
         public String methodNamePascalCase() {
             String mn = methodName.replace("_", "");
             return String.valueOf(Character.toUpperCase(mn.charAt(0))) + mn.substring(1);
         }
 
+        /**
+         * 相关处理委托给 {@code methodName.replace}。
+         */
         public String methodNameCamelCase() {
             String mn = methodName.replace("_", "");
             return String.valueOf(Character.toLowerCase(mn.charAt(0))) + mn.substring(1);

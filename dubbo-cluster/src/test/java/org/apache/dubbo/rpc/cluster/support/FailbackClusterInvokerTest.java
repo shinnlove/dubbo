@@ -50,6 +50,9 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.rpc.cluster.support.FailbackClusterInvoker} 的测试。
+ * 可从 {@code testInvokeWithIllegalRetriesParam} 查看测试输入和断言。
+ *
  * FailbackClusterInvokerTest
  * <p>
  * add annotation @TestMethodOrder, the testARetryFailed Method must to first execution
@@ -57,14 +60,27 @@ import static org.mockito.Mockito.mock;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class FailbackClusterInvokerTest {
 
+    /** 测试使用的候选调用器集合。 */
     List<Invoker<FailbackClusterInvokerTest>> invokers = new ArrayList<>();
+
+    /** 测试场景使用的端点及参数。 */
     URL url = URL.valueOf("test://test:11/test?retries=2&failbacktasks=2");
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     Invoker<FailbackClusterInvokerTest> invoker = mock(Invoker.class);
+
+    /** 由 {@link #tearDown} 更新的状态。 */
     RpcInvocation invocation = new RpcInvocation();
+
+    /** 由 {@link #setUp} 更新的状态。 */
     Directory<FailbackClusterInvokerTest> dic;
+
+    /** 测试中创建并持有的 {@code Result} 实例。 */
     Result result = new AppResponse();
 
     /**
+     * 执行用例前调用 {@code RpcContext.removeServiceContext}，准备测试环境。
+     *
      * @throws java.lang.Exception
      */
     @BeforeEach
@@ -82,6 +98,9 @@ class FailbackClusterInvokerTest {
         invokers.add(invoker);
     }
 
+    /**
+     * 用例结束后调用 {@code invokers.clear}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
 
@@ -90,18 +109,27 @@ class FailbackClusterInvokerTest {
         invokers.clear();
     }
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     */
     private void resetInvokerToException() {
         given(invoker.invoke(invocation)).willThrow(new RuntimeException());
         given(invoker.getUrl()).willReturn(url);
         given(invoker.getInterface()).willReturn(FailbackClusterInvokerTest.class);
     }
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     */
     private void resetInvokerToNoException() {
         given(invoker.invoke(invocation)).willReturn(result);
         given(invoker.getUrl()).willReturn(url);
         given(invoker.getInterface()).willReturn(FailbackClusterInvokerTest.class);
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getInvoker()} 为空。
+     */
     @Test
     void testInvokeWithIllegalRetriesParam() {
         URL url = URL.valueOf("test://test:11/test?retries=-1&failbacktasks=2");
@@ -118,6 +146,9 @@ class FailbackClusterInvokerTest {
         DubboAppender.clear();
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getInvoker()} 为空。
+     */
     @Test
     void testInvokeWithIllegalFailbacktasksParam() {
         URL url = URL.valueOf("test://test:11/test?retries=2&failbacktasks=-1");
@@ -134,6 +165,9 @@ class FailbackClusterInvokerTest {
         DubboAppender.clear();
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getInvoker()} 为空。
+     */
     @Test
     @Order(1)
     public void testInvokeException() {
@@ -144,6 +178,9 @@ class FailbackClusterInvokerTest {
         DubboAppender.clear();
     }
 
+    /**
+     * 验证{@code ret} 与 {@code result} 引用同一对象。
+     */
     @Test
     @Order(2)
     public void testInvokeNoException() {
@@ -155,6 +192,9 @@ class FailbackClusterInvokerTest {
         Assertions.assertSame(result, ret);
     }
 
+    /**
+     * 本用例执行 {@code invoker.invoke}。同时涉及 {@code dic.getUrl}。
+     */
     @Test
     @Order(3)
     public void testNoInvoke() {
@@ -177,6 +217,9 @@ class FailbackClusterInvokerTest {
         }
     }
 
+    /**
+     * 验证 {@code RpcContext.getServiceContext().getInvoker()} 为空。
+     */
     @Disabled
     @Test
     @Order(4)
@@ -209,12 +252,18 @@ class FailbackClusterInvokerTest {
         // it can be invoke successfully
     }
 
+    /**
+     * 相关处理委托给 {@code retryFailedPeriod.setAccessible}。
+     */
     private long getRetryFailedPeriod() throws NoSuchFieldException, IllegalAccessException {
         Field retryFailedPeriod = FailbackClusterInvoker.class.getDeclaredField("RETRY_FAILED_PERIOD");
         retryFailedPeriod.setAccessible(true);
         return retryFailedPeriod.getLong(FailbackClusterInvoker.class);
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.start}。同时涉及 {@code dic.getConsumerUrl}。
+     */
     @Test
     @Order(5)
     public void testInvokeRetryTimesWithZeroValue()
@@ -240,6 +289,9 @@ class FailbackClusterInvokerTest {
                 "No retry messages allowed");
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.start}。同时涉及 {@code dic.getConsumerUrl}。
+     */
     @Test
     @Order(6)
     public void testInvokeRetryTimesWithTwoValue()
@@ -265,6 +317,9 @@ class FailbackClusterInvokerTest {
                 "Must have two error message ");
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.start}。同时涉及 {@code dic.getConsumerUrl}。
+     */
     @Test
     @Order(7)
     public void testInvokeRetryTimesWithDefaultValue()
@@ -289,6 +344,9 @@ class FailbackClusterInvokerTest {
                 "Must have three error message ");
     }
 
+    /**
+     * 本用例执行 {@code LogUtil.start}。同时涉及 {@code dic.getConsumerUrl}。
+     */
     @Test
     @Order(8)
     public void testInvokeRetryTimesWithIllegalValue()

@@ -20,9 +20,18 @@ public interface IGreeter2 {
     String SERVER_MSG = "HELLO WORLD";
 
     /**
+     * 测试服务的 {@code echo} 契约。调用方接收 {@code String} 类型的结果。
+     *
      * Use request to respond
+     *
+     * @param request 请求
      */
     String echo(String request) throws IGreeterException;
 
+    /**
+     * 测试服务的 {@code echoException} 契约。调用方接收 {@code Exception} 类型的结果。
+     *
+     * @param request 请求
+     */
     Exception echoException(String request);
 }

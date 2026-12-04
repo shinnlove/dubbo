@@ -24,6 +24,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.compressor.Bzip2} 的测试。
+ *
  * test for Bzip2
  */
 class Bzip2Test {
@@ -40,6 +42,11 @@ class Bzip2Test {
         TEST_STR = builder.toString();
     }
 
+    /**
+     * 核对 {@code TEST_STR} 的结果，预期为 {@code new String(decompressedByteArr)}。
+     *
+     * @param compressorName 压缩器名称
+     */
     @ValueSource(strings = {"bzip2"})
     @ParameterizedTest
     void compression(String compressorName) {

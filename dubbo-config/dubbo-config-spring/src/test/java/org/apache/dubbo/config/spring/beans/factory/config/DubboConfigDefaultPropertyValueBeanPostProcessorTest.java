@@ -29,8 +29,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
+/**
+ * {@link org.apache.dubbo.config.spring.beans.factory.config.DubboConfigDefaultPropertyValueBeanPostProcessor} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class DubboConfigDefaultPropertyValueBeanPostProcessorTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         DubboBootstrap.reset();
@@ -39,12 +46,18 @@ class DubboConfigDefaultPropertyValueBeanPostProcessorTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code context.register}。
+     */
     @Test
     void test() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {

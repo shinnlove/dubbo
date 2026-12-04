@@ -40,8 +40,19 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
 import org.junit.jupiter.params.provider.ArgumentsSource;
 
+/**
+ * {@code TypeMatch} 的测试。
+ */
 class TypeMatchTest {
+    /**
+     * 测试使用的 {@code DataProvider}，以 {@code ArgumentsProvider} 作为协作契约。
+     */
     static class DataProvider implements ArgumentsProvider {
+        /**
+         * 通过 {@code datas} 追加条目。
+         *
+         * @param extensionContext 扩展上下文
+         */
         @Override
         public Stream<? extends Arguments> provideArguments(ExtensionContext extensionContext) throws Exception {
             List<Object> datas = new LinkedList<>();
@@ -129,6 +140,14 @@ class TypeMatchTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code output.invoke}。
+     * 同时涉及 {@code frameworkModel.getExtensionLoader}。
+     *
+     * @param data 数据
+     * @param input 输入
+     * @param output 输出
+     */
     @ParameterizedTest
     @ArgumentsSource(DataProvider.class)
     void test(Object data, Method input, Method output) throws Exception {

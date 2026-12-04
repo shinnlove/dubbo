@@ -50,11 +50,22 @@ import static org.apache.dubbo.rpc.Constants.AUTO_ATTACH_INVOCATIONID_KEY;
 import static org.apache.dubbo.rpc.Constants.ID_KEY;
 import static org.apache.dubbo.rpc.Constants.RETURN_KEY;
 
+/**
+ * 从 URL、Invocation 和服务模型中解析方法、调用模式、返回类型及剩余超时。协议与集群实现共用这些规则。
+ */
 public class RpcUtils {
 
+    /** 记录 RpcUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(RpcUtils.class);
+
     private static final AtomicLong INVOKE_ID = new AtomicLong(0);
 
+    /**
+     * 读取返回类型。内部调用 {@link #getMethodByService}。
+     *
+     * @param invocation 本次调用描述
+     * @return 返回类型
+     */
     public static Class<?> getReturnType(Invocation invocation) {
         try {
             if (invocation != null
@@ -74,6 +85,12 @@ public class RpcUtils {
         return null;
     }
 
+    /**
+     * 读取返回类型集合。内部调用 {@link #getMethodByService}。
+     *
+     * @param invocation 本次调用描述
+     * @return 返回类型集合
+     */
     public static Type[] getReturnTypes(Invocation invocation) {
         try {
             if (invocation != null
@@ -105,12 +122,19 @@ public class RpcUtils {
         return null;
     }
 
+    /**
+     * 读取本次调用描述标识。相关处理委托给 {@code inv.getAttachment}。
+     *
+     * @return 本次调用描述标识
+     */
     public static Long getInvocationId(Invocation inv) {
         String id = inv.getAttachment(ID_KEY);
         return id == null ? null : new Long(id);
     }
 
     /**
+     * 内部调用 {@link #isAttachInvocationId}。
+     *
      * Idempotent operation: invocation id will be added in async operation by default
      *
      * @param url
@@ -122,6 +146,14 @@ public class RpcUtils {
         }
     }
 
+    /**
+     * 值为空时返回 {@code isAsync(url, invocation)}。
+     * 其中判断异步条件是否成立的步骤交给 {@link #isAsync}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @return 条件是否成立
+     */
     private static boolean isAttachInvocationId(URL url, Invocation invocation) {
         String value = url.getMethodParameter(invocation.getMethodName(), AUTO_ATTACH_INVOCATIONID_KEY);
         if (value == null) {
@@ -131,6 +163,12 @@ public class RpcUtils {
         return Boolean.TRUE.toString().equalsIgnoreCase(value);
     }
 
+    /**
+     * 读取方法名。相关处理委托给 {@code invocation.getMethodName}。
+     *
+     * @param invocation 本次调用描述
+     * @return 方法名
+     */
     public static String getMethodName(Invocation invocation) {
         if (($INVOKE.equals(invocation.getMethodName()) || $INVOKE_ASYNC.equals(invocation.getMethodName()))
                 && invocation.getArguments() != null
@@ -141,6 +179,12 @@ public class RpcUtils {
         return invocation.getMethodName();
     }
 
+    /**
+     * 读取实参数组。相关处理委托给 {@code invocation.getMethodName}。
+     *
+     * @param invocation 本次调用描述
+     * @return 实参数组
+     */
     public static Object[] getArguments(Invocation invocation) {
         if (($INVOKE.equals(invocation.getMethodName()) || $INVOKE_ASYNC.equals(invocation.getMethodName()))
                 && invocation.getArguments() != null
@@ -151,6 +195,12 @@ public class RpcUtils {
         return invocation.getArguments();
     }
 
+    /**
+     * 读取方法的形参类型数组。相关处理委托给 {@code invocation.getMethodName}。
+     *
+     * @param invocation 本次调用描述
+     * @return 方法的形参类型数组
+     */
     public static Class<?>[] getParameterTypes(Invocation invocation) {
         if (($INVOKE.equals(invocation.getMethodName()) || $INVOKE_ASYNC.equals(invocation.getMethodName()))
                 && invocation.getArguments() != null
@@ -169,6 +219,12 @@ public class RpcUtils {
         return invocation.getParameterTypes();
     }
 
+    /**
+     * 判断异步条件是否成立。其中读取方法名的步骤交给 {@link #getMethodName}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isAsync(URL url, Invocation inv) {
         boolean isAsync;
 
@@ -187,6 +243,11 @@ public class RpcUtils {
         return isAsync;
     }
 
+    /**
+     * 其中读取返回类型的步骤交给 {@link #getReturnType}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isReturnTypeFuture(Invocation inv) {
         Class<?> clazz;
         if (inv instanceof RpcInvocation) {
@@ -197,6 +258,11 @@ public class RpcUtils {
         return (clazz != null && CompletableFuture.class.isAssignableFrom(clazz)) || isGenericAsync(inv);
     }
 
+    /**
+     * 判断泛化调用标记异步条件是否成立。判定条件为 {@code $INVOKE_ASYNC.equals(inv.getMethodName())}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isGenericAsync(Invocation inv) {
         return $INVOKE_ASYNC.equals(inv.getMethodName());
     }
@@ -208,10 +274,23 @@ public class RpcUtils {
     }
 
     // check parameterTypesDesc to fix CVE-2020-1948
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code $ECHO.equals(method) && $ECHO_PARAMETER_DESC.equals(parameterTypesDesc)}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     public static boolean isEcho(String parameterTypesDesc, String method) {
         return $ECHO.equals(method) && $ECHO_PARAMETER_DESC.equals(parameterTypesDesc);
     }
 
+    /**
+     * {@code isReturnTypeFuture(inv)} 成立时返回 {@code InvokeMode.FUTURE}。
+     * 内部调用 {@link #isReturnTypeFuture}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public static InvokeMode getInvokeMode(URL url, Invocation inv) {
         if (inv instanceof RpcInvocation) {
             RpcInvocation rpcInvocation = (RpcInvocation) inv;
@@ -229,6 +308,12 @@ public class RpcUtils {
         }
     }
 
+    /**
+     * 其中读取方法名的步骤交给 {@link #getMethodName}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     public static boolean isOneway(URL url, Invocation inv) {
         boolean isOneway;
         if (Boolean.FALSE.toString().equals(inv.getAttachment(RETURN_KEY))) {
@@ -239,6 +324,14 @@ public class RpcUtils {
         return isOneway;
     }
 
+    /**
+     * {@code method.getReturnType() == void.class} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code invocation.getInvoker}。
+     *
+     * @param invocation 本次调用描述
+     * @param service 服务
+     * @throws NoSuchMethodException 找不到匹配的方法签名
+     */
     private static Method getMethodByService(Invocation invocation, String service) throws NoSuchMethodException {
         Class<?> invokerInterface = invocation.getInvoker().getInterface();
         Class<?> cls = invokerInterface != null ? invokerInterface : ReflectUtils.forName(service);
@@ -249,6 +342,13 @@ public class RpcUtils {
         return method;
     }
 
+    /**
+     * 读取超时时间。内部调用 {@code convertToNumber}。
+     *
+     * @param invocation 本次调用描述
+     * @param defaultTimeout 默认超时时间
+     * @return 超时时间
+     */
     public static long getTimeout(Invocation invocation, long defaultTimeout) {
         long timeout = defaultTimeout;
         Object genericTimeout = invocation.getObjectAttachmentWithoutConvert(TIMEOUT_ATTACHMENT_KEY);
@@ -261,6 +361,16 @@ public class RpcUtils {
         return timeout;
     }
 
+    /**
+     * 读取超时时间。内部调用 {@code convertToNumber}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param methodName 方法名
+     * @param context 上下文
+     * @param invocation 本次调用描述
+     * @param defaultTimeout 默认超时时间
+     * @return 超时时间
+     */
     public static long getTimeout(
             URL url, String methodName, RpcContext context, Invocation invocation, long defaultTimeout) {
         long timeout = defaultTimeout;
@@ -277,7 +387,16 @@ public class RpcUtils {
         return timeout;
     }
 
-    /** Resolve the winning timeout source before calculateTimeout changes invocation attachments. */
+    /**
+     * {@code RpcContext.getClientAttachment().getObjectAttachment(TIMEOUT_KEY) != null} 成立时返回 {@code "client-context"}。
+     * 相关处理委托给 {@code RpcContext.getClientAttachment}。
+     *
+     * Resolve the winning timeout source before calculateTimeout changes invocation attachments.
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @param methodName 方法名
+     */
     public static String timeoutSource(URL url, Invocation invocation, String methodName) {
         if (RpcContext.getClientAttachment().getObjectAttachment(TIME_COUNTDOWN_KEY) != null) {
             return "propagated-countdown";
@@ -297,6 +416,14 @@ public class RpcUtils {
         return "default";
     }
 
+    /**
+     * 计算超时时间。相关处理委托给 {@code invocation.setObjectAttachment}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @param methodName 方法名
+     * @param defaultTimeout 默认超时时间
+     */
     public static int calculateTimeout(URL url, Invocation invocation, String methodName, long defaultTimeout) {
         Object countdown = RpcContext.getClientAttachment().getObjectAttachment(TIME_COUNTDOWN_KEY);
         long timeout = defaultTimeout;
@@ -328,11 +455,22 @@ public class RpcUtils {
         return (int) Math.max(0, Math.min(timeout, Integer.MAX_VALUE));
     }
 
+    /**
+     * 返回路径中使用 {@code timeout == null ? defaultTimeout : timeout} 作为结果。
+     *
+     * @param obj 对象
+     * @param defaultTimeout 默认超时时间
+     */
     public static Long convertToNumber(Object obj, long defaultTimeout) {
         Long timeout = convertToNumber(obj);
         return timeout == null ? defaultTimeout : timeout;
     }
 
+    /**
+     * 相关处理委托给 {@code Long.parseLong}。
+     *
+     * @param obj 对象
+     */
     public static Long convertToNumber(Object obj) {
         Long timeout = null;
         try {

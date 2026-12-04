@@ -38,20 +38,33 @@ import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.S
 import static org.apache.dubbo.common.constants.CommonConstants.ThirdPartyProperty.NETTY_EPOLL_ENABLE_KEY;
 
 /**
+ * {@link org.apache.dubbo.remoting.transport.netty4.NettyEventLoopFactory} 的测试。
+ * 可从 {@code eventLoopGroup} 查看测试输入和断言。
+ *
  * {@link NettyEventLoopFactory}
  */
 class NettyEventLoopFactoryTest {
 
+    /**
+     * 执行用例前调用 {@code SystemPropertyConfigUtils.setSystemProperty}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         SystemPropertyConfigUtils.setSystemProperty(NETTY_EPOLL_ENABLE_KEY, "true");
     }
 
+    /**
+     * 用例结束后调用 {@code SystemPropertyConfigUtils.clearSystemProperty}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         SystemPropertyConfigUtils.clearSystemProperty(NETTY_EPOLL_ENABLE_KEY);
     }
 
+    /**
+     * 本用例执行 {@code NettyEventLoopFactory.serverSocketChannelClass}。
+     * 同时涉及 {@code NettyEventLoopFactory.eventLoopGroup}。
+     */
     @Test
     void eventLoopGroup() {
         if (isEpoll()) {
@@ -78,6 +91,11 @@ class NettyEventLoopFactoryTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     *
+     * @return 条件是否成立
+     */
     private boolean isEpoll() {
         String osName = SystemPropertyConfigUtils.getSystemProperty(SYSTEM_OS_NAME);
         return osName.toLowerCase().contains(OS_LINUX_PREFIX) && Epoll.isAvailable();

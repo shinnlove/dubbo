@@ -30,6 +30,8 @@ import static org.apache.dubbo.config.spring.util.DubboAnnotationUtils.resolveIn
 import static org.springframework.core.annotation.AnnotationUtils.getAnnotationAttributes;
 
 /**
+ * Spring 容器中的服务配置中的构建器。处理入口为 {@code create}。
+ *
  * Dubbo {@link Service @Service} Bean Builder
  *
  * @see Service
@@ -43,24 +45,47 @@ public class ServiceBeanNameBuilder {
     private static final String SEPARATOR = ":";
 
     // Required
+    /** 接口类名称。 */
     private final String interfaceClassName;
 
+    /** 配置环境。 */
     private final Environment environment;
 
     // Optional
+    /** 版本。由 {@link #version} 更新的状态。 */
     private String version;
 
+    /** 分组。由 {@link #group} 更新的状态。 */
     private String group;
 
+    /**
+     * 沿用本类的构造流程，以 {@code interfaceClass.getName(), environment} 作为委托参数。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param environment 配置环境
+     */
     private ServiceBeanNameBuilder(Class<?> interfaceClass, Environment environment) {
         this(interfaceClass.getName(), environment);
     }
 
+    /**
+     * 构造时保存接口类名称、配置环境。
+     *
+     * @param interfaceClassName 接口类名称
+     * @param environment 配置环境
+     */
     private ServiceBeanNameBuilder(String interfaceClassName, Environment environment) {
         this.interfaceClassName = interfaceClassName;
         this.environment = environment;
     }
 
+    /**
+     * 使用属性集合、默认接口类、配置环境 创建 {@code ServiceBeanNameBuilder}。
+     *
+     * @param attributes 属性集合
+     * @param defaultInterfaceClass 默认接口类
+     * @param environment 配置环境
+     */
     private ServiceBeanNameBuilder(
             AnnotationAttributes attributes, Class<?> defaultInterfaceClass, Environment environment) {
         this(resolveInterfaceName(attributes, defaultInterfaceClass), environment);
@@ -69,6 +94,8 @@ public class ServiceBeanNameBuilder {
     }
 
     /**
+     * 新建并返回 {@code ServiceBeanNameBuilder}。
+     *
      * @param attributes
      * @param defaultInterfaceClass
      * @param environment
@@ -80,10 +107,22 @@ public class ServiceBeanNameBuilder {
         return new ServiceBeanNameBuilder(attributes, defaultInterfaceClass, environment);
     }
 
+    /**
+     * 新建并返回 {@code ServiceBeanNameBuilder}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param environment 配置环境
+     */
     public static ServiceBeanNameBuilder create(Class<?> interfaceClass, Environment environment) {
         return new ServiceBeanNameBuilder(interfaceClass, environment);
     }
 
+    /**
+     * 新建并返回 {@code ServiceBeanNameBuilder}。
+     *
+     * @param interfaceClass 服务接口类型
+     * @param environment 配置环境
+     */
     public static ServiceBeanNameBuilder create(String interfaceClass, Environment environment) {
         return new ServiceBeanNameBuilder(interfaceClass, environment);
     }
@@ -96,6 +135,12 @@ public class ServiceBeanNameBuilder {
         return create(getAnnotationAttributes(reference, false, false), interfaceClass, environment);
     }
 
+    /**
+     * 相关处理委托给 {@code builder.append}。
+     *
+     * @param builder 构建器
+     * @param value 值
+     */
     private static void append(StringBuilder builder, String value) {
         builder.append(SEPARATOR);
         if (StringUtils.hasText(value)) {
@@ -103,16 +148,29 @@ public class ServiceBeanNameBuilder {
         }
     }
 
+    /**
+     * 设置分组。返回当前对象以便连续配置。
+     *
+     * @param group 分组
+     */
     public ServiceBeanNameBuilder group(String group) {
         this.group = group;
         return this;
     }
 
+    /**
+     * 设置版本。返回当前对象以便连续配置。
+     *
+     * @param version 版本
+     */
     public ServiceBeanNameBuilder version(String version) {
         this.version = version;
         return this;
     }
 
+    /**
+     * 内部调用 {@link #append}。
+     */
     public String build() {
         StringBuilder beanNameBuilder = new StringBuilder("ServiceBean");
         // Required

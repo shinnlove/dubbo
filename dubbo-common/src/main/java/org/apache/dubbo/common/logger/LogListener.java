@@ -17,9 +17,17 @@
 package org.apache.dubbo.common.logger;
 
 /**
+ * 框架日志的接口。调用方可通过 {@code onMessage} 使用这一契约。
+ *
  * Log Listener, can registered to an {@link ListenableLogger}.
  */
 public interface LogListener {
 
+    /**
+     * 处理消息。
+     *
+     * @param code 代码
+     * @param msg 消息
+     */
     void onMessage(String code, String msg);
 }

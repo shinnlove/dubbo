@@ -30,16 +30,36 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 
 import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code router-snapshot} 登记到 {@link org.apache.dubbo.rpc.cluster.filter.ClusterFilter}。
+ * 所在模块负责消费者的候选地址路由。
+ */
 @Activate(group = {CONSUMER})
 public class RouterSnapshotFilter implements ClusterFilter, BaseFilter.Listener {
 
+    /** 在 {@link #invoke} 中通过 {@code isEnable} 访问的 {@code RouterSnapshotSwitcher}。 */
     private final RouterSnapshotSwitcher switcher;
+
+    /** 记录 RouterSnapshotFilter 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(RouterSnapshotFilter.class);
 
+    /**
+     * 使用框架作用域模型 创建 {@code RouterSnapshotFilter}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public RouterSnapshotFilter(FrameworkModel frameworkModel) {
         this.switcher = frameworkModel.getBeanFactory().getBean(RouterSnapshotSwitcher.class);
     }
 
+    /**
+     * {@code !switcher.isEnable()} 成立时返回 {@code invoker.invoke(invocation)}。
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         if (!switcher.isEnable()) {
@@ -58,11 +78,26 @@ public class RouterSnapshotFilter implements ClusterFilter, BaseFilter.Listener 
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。
+     * 具体调用 {@code RpcContext.getServiceContext().setNeedPrintRouterSnapshot(false)}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         RpcContext.getServiceContext().setNeedPrintRouterSnapshot(false);
     }
 
+    /**
+     * 处理错误。
+     * 具体调用 {@code RpcContext.getServiceContext().setNeedPrintRouterSnapshot(false)}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         RpcContext.getServiceContext().setNeedPrintRouterSnapshot(false);

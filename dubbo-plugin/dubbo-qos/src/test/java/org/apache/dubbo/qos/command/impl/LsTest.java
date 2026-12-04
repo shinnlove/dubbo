@@ -39,11 +39,23 @@ import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * {@link org.apache.dubbo.qos.command.impl.Ls} 的测试。
+ * 可从 {@code testExecute} 查看测试输入和断言。
+ */
 class LsTest {
+    /** 记录 LsTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(LsTest.class);
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 测试使用的仓库。 */
     private ModuleServiceRepository repository;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.newApplication}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         frameworkModel = new FrameworkModel();
@@ -52,11 +64,17 @@ class LsTest {
         registerConsumer();
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void reset() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code ls.execute}。
+     */
     @Test
     void testExecute() {
         Ls ls = new Ls(frameworkModel);
@@ -78,6 +96,9 @@ class LsTest {
          */
     }
 
+    /**
+     * 注册提供者。相关处理委托给 {@code repository.registerService}。
+     */
     private void registerProvider() {
         ServiceDescriptor serviceDescriptor = repository.registerService(DemoService.class);
         ServiceMetadata serviceMetadata = new ServiceMetadata();
@@ -92,6 +113,9 @@ class LsTest {
         repository.registerProvider(providerModel);
     }
 
+    /**
+     * 注册消费者。相关处理委托给 {@code repository.registerService}。
+     */
     private void registerConsumer() {
         ServiceDescriptor serviceDescriptor = repository.registerService(DemoService.class);
         ReferenceConfig referenceConfig = new ReferenceConfig();

@@ -22,6 +22,8 @@ import org.apache.dubbo.common.extension.SPI;
 import java.util.Map;
 
 /**
+ * Dubbo 公共组件的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Used to interact with other systems. Typical use cases are:
  * 1. get extra attributes from underlying infrastructures related to the instance on which Dubbo is currently deploying.
  * 2. get configurations from third-party systems which maybe useful for a specific component.
@@ -30,6 +32,8 @@ import java.util.Map;
 public interface InfraAdapter {
 
     /**
+     * 实现 {@code getExtraAttributes} 时以参数集合为输入，返回 {@code Map<String, String>} 类型的结果。
+     *
      * get extra attributes
      *
      * @param params application name or hostname are most likely to be used as input params.
@@ -38,6 +42,8 @@ public interface InfraAdapter {
     Map<String, String> getExtraAttributes(Map<String, String> params);
 
     /**
+     * 读取属性。
+     *
      * @param key
      * @return
      */

@@ -40,17 +40,30 @@ import static org.apache.dubbo.common.constants.CommonConstants.PROVIDER_ASYNC_K
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_ERROR_ASYNC_RESPONSE;
 
 /**
+ * 提供端的业务执行模板。取出方法与实参，委托子类真正调用实现对象，再把同步值、异步结果或业务异常统一适配成 Dubbo 响应。
+ *
  * This Invoker works on provider side, delegates RPC to interface implementation.
  */
 public abstract class AbstractProxyInvoker<T> implements Invoker<T> {
+    /** 记录 AbstractProxyInvoker 的运行日志。 */
     ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractProxyInvoker.class);
 
+    /** 代理对象。 */
     private final T proxy;
 
+    /** 类型。保存 {@link #getInterface} 返回的值。 */
     private final Class<T> type;
 
+    /** URL。保存 {@link #getUrl} 返回的值。 */
     private final URL url;
 
+    /**
+     * 构造时保存代理对象、类型、URL。
+     *
+     * @param proxy 代理对象
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     */
     public AbstractProxyInvoker(T proxy, Class<T> type, URL url) {
         if (proxy == null) {
             throw new IllegalArgumentException("proxy == null");
@@ -66,24 +79,56 @@ public abstract class AbstractProxyInvoker<T> implements Invoker<T> {
         this.url = url;
     }
 
+    /**
+     * 读取类型。
+     *
+     * @return 接口
+     * @see org.apache.dubbo.rpc.Invoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return type;
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return url;
     }
 
+    /**
+     * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return true;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {}
 
+    /**
+     * 把方法名、参数类型和参数值交给 doInvoke。普通值和 Future 统一包装为异步响应。
+     * InvocationTargetException 解出目标异常再交给上层。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Invoker#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         ProfilerEntry originEntry = null;
@@ -99,9 +144,11 @@ public abstract class AbstractProxyInvoker<T> implements Invoker<T> {
             }
 
             RpcDiagnostics.stage(invocation, "provider.business.start", "pending", "", RpcDiagnostics.fields());
+            // 进入代理工厂提供的具体分派实现。在 JDK 与 Javassist 分支分别设断点可看出差别。
             Object value = doInvoke(
                     proxy, invocation.getMethodName(), invocation.getParameterTypes(), invocation.getArguments());
 
+            // 同步返回值与异步业务结果从这里统一进入应答完成回调。
             CompletableFuture<Object> future = wrapWithFuture(value, invocation);
             CompletableFuture<AppResponse> appResponseFuture = future.handle((obj, t) -> {
                 RpcDiagnostics.stage(
@@ -161,6 +208,13 @@ public abstract class AbstractProxyInvoker<T> implements Invoker<T> {
         }
     }
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param value 值
+     * @param invocation 本次调用描述
+     * @return 表示后续完成结果的 Future
+     */
     private CompletableFuture<Object> wrapWithFuture(Object value, Invocation invocation) {
         if (value instanceof CompletableFuture) {
             invocation.put(PROVIDER_ASYNC_KEY, Boolean.TRUE);
@@ -172,9 +226,21 @@ public abstract class AbstractProxyInvoker<T> implements Invoker<T> {
         return CompletableFuture.completedFuture(value);
     }
 
+    /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
+     * @param proxy 代理对象
+     * @param methodName 方法名
+     * @param parameterTypes 方法的形参类型数组
+     * @param arguments 实参数组
+     */
     protected abstract Object doInvoke(T proxy, String methodName, Class<?>[] parameterTypes, Object[] arguments)
             throws Throwable;
 
+    /**
+     * 转换为字符串。
+     * 结果取自 {@code getInterface() + " -> " + (getUrl() == null ? " " : getUrl().toString())}。
+     */
     @Override
     public String toString() {
         return getInterface() + " -> " + (getUrl() == null ? " " : getUrl().toString());

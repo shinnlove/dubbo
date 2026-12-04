@@ -34,17 +34,31 @@ import org.apache.dubbo.rpc.model.ApplicationModel;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 
+/**
+ * 网络传输与通道事件中的处理器。
+ * 承接 {@link org.apache.dubbo.remoting.transport.ChannelHandlerDelegate} 的约定。
+ */
 public class WrappedChannelHandler implements ChannelHandlerDelegate {
 
+    /** 记录 WrappedChannelHandler 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(WrappedChannelHandler.class);
 
+    /** 处理器。保存 {@link #getHandler} 返回的值。 */
     protected final ChannelHandler handler;
 
+    /** URL。保存 {@link #getUrl} 返回的值。 */
     protected final URL url;
 
+    /** 执行器支持工具。 */
     protected final ExecutorSupport executorSupport;
 
+    /**
+     * 构造时保存处理器、URL。
+     *
+     * @param handler 处理器
+     * @param url 本次操作使用的 URL
+     */
     public WrappedChannelHandler(ChannelHandler handler, URL url) {
         this.handler = handler;
         this.url = url;
@@ -52,33 +66,75 @@ public class WrappedChannelHandler implements ChannelHandlerDelegate {
                 .getExecutorSupport(url);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     public void close() {}
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code handler.connected(channel)}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.ChannelHandler#connected
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {
         handler.connected(channel);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code handler.disconnected(channel)}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.ChannelHandler#disconnected
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         handler.disconnected(channel);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code handler.sent(channel, message)}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.ChannelHandler#sent
+     */
     @Override
     public void sent(Channel channel, Object message) throws RemotingException {
         handler.sent(channel, message);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code handler.received(channel, message)}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.ChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         handler.received(channel, message);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code handler.caught(channel, exception)}。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     * @see org.apache.dubbo.remoting.ChannelHandler#caught
+     */
     @Override
     public void caught(Channel channel, Throwable exception) throws RemotingException {
         handler.caught(channel, exception);
     }
 
+    /**
+     * {@code !request.isTwoWay()} 成立时直接结束处理。相关处理委托给 {@code response.setStatus}。
+     *
+     * @param channel 通道
+     * @param request 请求
+     */
     protected void sendFeedback(Channel channel, Request request, Throwable t) throws RemotingException {
 
         if (!request.isTwoWay()) {
@@ -95,6 +151,12 @@ public class WrappedChannelHandler implements ChannelHandlerDelegate {
         channel.send(response);
     }
 
+    /**
+     * 读取处理器。
+     * {@code handler instanceof ChannelHandlerDelegate} 成立时返回 {@code ((ChannelHandlerDelegate) handler).getHandler()}。
+     *
+     * @see org.apache.dubbo.remoting.transport.ChannelHandlerDelegate#getHandler
+     */
     @Override
     public ChannelHandler getHandler() {
         if (handler instanceof ChannelHandlerDelegate) {
@@ -104,11 +166,18 @@ public class WrappedChannelHandler implements ChannelHandlerDelegate {
         }
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     */
     public URL getUrl() {
         return url;
     }
 
     /**
+     * 其中读取共享执行器服务的步骤交给 {@code getSharedExecutorService}。
+     *
      * Currently, this method is mainly customized to facilitate the thread model on consumer side.
      * 1. Use ThreadlessExecutor, aka., delegate callback directly to the thread initiating the call.
      * 2. Use shared executor to execute the callback.
@@ -137,6 +206,8 @@ public class WrappedChannelHandler implements ChannelHandlerDelegate {
     }
 
     /**
+     * 读取共享执行器服务。相关处理委托给 {@code executorSupport.getExecutor}。
+     *
      * @param msg  msg is the network message body, executorSupport.getExecutor needs it, and gets important information from it to get executor
      * @return
      */
@@ -146,6 +217,9 @@ public class WrappedChannelHandler implements ChannelHandlerDelegate {
     }
 
     /**
+     * 读取共享执行器服务。
+     * {@code url.getApplicationModel() == null || url.getApplicationModel().isDestroyed()} 成立时返回 {@code GlobalResourcesRepository.getGlobalExecutorService()}。
+     *
      * get the shared executor for current Server or Client
      *
      * @return
@@ -171,6 +245,11 @@ public class WrappedChannelHandler implements ChannelHandlerDelegate {
         return executor;
     }
 
+    /**
+     * 读取线程池。结果取自 {@code getSharedExecutorService()}。
+     *
+     * @return 线程池
+     */
     @Deprecated
     public ExecutorService getExecutorService() {
         return getSharedExecutorService();

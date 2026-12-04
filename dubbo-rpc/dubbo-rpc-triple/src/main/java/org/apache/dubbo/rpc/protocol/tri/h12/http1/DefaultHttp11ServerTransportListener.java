@@ -41,19 +41,36 @@ import org.apache.dubbo.rpc.protocol.tri.h12.ServerCallListener;
 import org.apache.dubbo.rpc.protocol.tri.h12.ServerStreamServerCallListener;
 import org.apache.dubbo.rpc.protocol.tri.h12.UnaryServerCallListener;
 
+/**
+ * Triple 协议调用中的监听器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.AbstractServerTransportListener} 的约定。
+ */
 public class DefaultHttp11ServerTransportListener
         extends AbstractServerTransportListener<RequestMetadata, HttpInputMessage>
         implements Http1ServerTransportListener {
 
+    /** HTTP通道。 */
     private final HttpChannel httpChannel;
+
+    /** 保存 {@link #prepareResponseObserver} 返回的值。 */
     private Http1ServerChannelObserver responseObserver;
 
+    /**
+     * 构造时保存HTTP通道。
+     *
+     * @param httpChannel HTTP通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     */
     public DefaultHttp11ServerTransportListener(HttpChannel httpChannel, URL url, FrameworkModel frameworkModel) {
         super(frameworkModel, url, httpChannel);
         this.httpChannel = httpChannel;
         responseObserver = prepareResponseObserver(new Http1UnaryServerChannelObserver(httpChannel));
     }
 
+    /**
+     * 相关处理委托给 {@code responseObserver.setExceptionCustomizer}。
+     */
     private Http1ServerChannelObserver prepareResponseObserver(Http1ServerChannelObserver responseObserver) {
         responseObserver.setExceptionCustomizer(getExceptionCustomizer());
         RpcInvocationBuildContext context = getContext();
@@ -61,6 +78,11 @@ public class DefaultHttp11ServerTransportListener
         return responseObserver;
     }
 
+    /**
+     * 构造HTTP消息监听器。其中启动监听器的步骤交给 {@link #startListener}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.AbstractServerTransportListener#buildHttpMessageListener
+     */
     @Override
     protected HttpMessageListener buildHttpMessageListener() {
         RpcInvocationBuildContext context = getContext();
@@ -74,6 +96,13 @@ public class DefaultHttp11ServerTransportListener
         return new DefaultHttpMessageListener(listeningDecoder);
     }
 
+    /**
+     * 启动监听器。内部调用 {@link #prepareResponseObserver}。
+     *
+     * @param invocation 本次调用描述
+     * @param methodDescriptor 方法描述符
+     * @param invoker 调用器
+     */
     private ServerCallListener startListener(
             RpcInvocation invocation, MethodDescriptor methodDescriptor, Invoker<?> invoker) {
         switch (methodDescriptor.getRpcType()) {
@@ -89,16 +118,35 @@ public class DefaultHttp11ServerTransportListener
         }
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code responseObserver.setResponseEncoder(getContext().getHttpMessageEncoder())}。
+     *
+     * @param metadata 元数据
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.AbstractServerTransportListener#onMetadataCompletion
+     */
     @Override
     protected void onMetadataCompletion(RequestMetadata metadata) {
         responseObserver.setResponseEncoder(getContext().getHttpMessageEncoder());
     }
 
+    /**
+     * 处理错误。具体调用 {@code responseObserver.onError(throwable)}。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.AbstractServerTransportListener#onError(Throwable)
+     */
     @Override
     protected void onError(Throwable throwable) {
         responseObserver.onError(throwable);
     }
 
+    /**
+     * 相关处理委托给 {@code responseObserver.addHeadersCustomizer}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.protocol.tri.h12.AbstractServerTransportListener#initializeAltSvc
+     */
     @Override
     protected void initializeAltSvc(URL url) {
         String protocolId = Http3Exchanger.isEnabled(url) ? "h3" : "h2";
@@ -106,13 +154,29 @@ public class DefaultHttp11ServerTransportListener
         responseObserver.addHeadersCustomizer((hs, t) -> hs.set(HttpHeaderNames.ALT_SVC.getKey(), value));
     }
 
+    /**
+     * Triple 协议调用中的监听器。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.UnaryServerCallListener} 的约定。
+     */
     private static final class AutoCompleteUnaryServerCallListener extends UnaryServerCallListener {
 
+        /**
+         * 将 {@code invocation, invoker, responseObserver} 传给父类构造器。
+         *
+         * @param invocation 本次调用描述
+         * @param invoker 调用器
+         */
         AutoCompleteUnaryServerCallListener(
                 RpcInvocation invocation, Invoker<?> invoker, StreamObserver<Object> responseObserver) {
             super(invocation, invoker, responseObserver);
         }
 
+        /**
+         * 处理消息。相关处理委托给 {@code super.onMessage}。
+         *
+         * @param message 消息
+         * @see org.apache.dubbo.rpc.protocol.tri.h12.UnaryServerCallListener#onMessage
+         */
         @Override
         public void onMessage(Object message) {
             super.onMessage(message);
@@ -120,13 +184,29 @@ public class DefaultHttp11ServerTransportListener
         }
     }
 
+    /**
+     * Triple 协议调用中的监听器。
+     * 承接 {@link org.apache.dubbo.rpc.protocol.tri.h12.ServerStreamServerCallListener} 的约定。
+     */
     private static final class AutoCompleteServerStreamServerCallListener extends ServerStreamServerCallListener {
 
+        /**
+         * 将 {@code invocation, invoker, responseObserver} 传给父类构造器。
+         *
+         * @param invocation 本次调用描述
+         * @param invoker 调用器
+         */
         AutoCompleteServerStreamServerCallListener(
                 RpcInvocation invocation, Invoker<?> invoker, StreamObserver<Object> responseObserver) {
             super(invocation, invoker, responseObserver);
         }
 
+        /**
+         * 处理消息。相关处理委托给 {@code super.onMessage}。
+         *
+         * @param message 消息
+         * @see org.apache.dubbo.rpc.protocol.tri.h12.ServerStreamServerCallListener#onMessage
+         */
         @Override
         public void onMessage(Object message) {
             super.onMessage(message);

@@ -48,23 +48,44 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.filter.support.MetricsClusterFilter} 的测试。
+ * 可从 {@code testNoProvider} 查看测试输入和断言。
+ */
 class MetricsClusterFilterTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsFilter filter;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private MetricsClusterFilter metricsClusterFilter;
+
+    /** 测试使用的采集器。 */
     private DefaultMetricsCollector collector;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private RpcInvocation invocation;
+
+    /** 测试替身，用于控制 {@code Invoker} 的返回行为或验证调用。 */
     private final Invoker<?> invoker = mock(Invoker.class);
 
     private static final String INTERFACE_NAME = "org.apache.dubbo.MockInterface";
     private static final String METHOD_NAME = "mockMethod";
     private static final String GROUP = "mockGroup";
     private static final String VERSION = "1.0.0";
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String side;
 
+    /** 测试中创建并持有的 {@code AtomicBoolean} 实例。 */
     private AtomicBoolean initApplication = new AtomicBoolean(false);
 
+    /**
+     * 执行用例前调用 {@code config.setName}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         ApplicationConfig config = new ApplicationConfig();
@@ -92,11 +113,17 @@ class MetricsClusterFilterTest {
         metricsClusterFilter.setApplicationModel(applicationModel);
     }
 
+    /**
+     * 用例结束后调用 {@code applicationModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         applicationModel.destroy();
     }
 
+    /**
+     * 本用例执行 {@code MetricsKey.METRIC_REQUESTS_SERVICE_UNAVAILABLE_FAILED.getNameByType}。
+     */
     @Test
     public void testNoProvider() {
         testClusterFilterError(
@@ -104,6 +131,12 @@ class MetricsClusterFilterTest {
                 MetricsKey.METRIC_REQUESTS_SERVICE_UNAVAILABLE_FAILED.getNameByType(CommonConstants.CONSUMER));
     }
 
+    /**
+     * 其中初始化参数的步骤交给 {@link #initParam}。
+     *
+     * @param errorCode 错误代码
+     * @param name 名称
+     */
     private void testClusterFilterError(int errorCode, String name) {
         collector.setCollectEnabled(true);
         given(invoker.invoke(invocation)).willThrow(new RpcException(errorCode));
@@ -128,12 +161,20 @@ class MetricsClusterFilterTest {
         teardown();
     }
 
+    /**
+     * 初始化参数。相关处理委托给 {@code invocation.setTargetServiceUniqueName}。
+     */
     private void initParam() {
         invocation.setTargetServiceUniqueName(GROUP + "/" + INTERFACE_NAME + ":" + VERSION);
         invocation.setMethodName(METHOD_NAME);
         invocation.setParameterTypes(new Class[] {String.class});
     }
 
+    /**
+     * 读取指标映射表。通过 {@code samples1} 追加条目。
+     *
+     * @return 指标映射表
+     */
     private Map<String, MetricSample> getMetricsMap() {
         List<MetricSample> samples = collector.collect();
         List<MetricSample> samples1 = new ArrayList<>();
@@ -146,34 +187,64 @@ class MetricsClusterFilterTest {
         return samples1.stream().collect(Collectors.toMap(MetricSample::getName, Function.identity()));
     }
 
+    /**
+     * 测试使用的 {@code TestMetricsInvoker}，以 {@link org.apache.dubbo.rpc.Invoker} 作为协作契约。
+     */
     public class TestMetricsInvoker implements Invoker {
 
         private String side;
 
+        /**
+         * 构造时保存{@code side}。
+         */
         public TestMetricsInvoker(String side) {
             this.side = side;
         }
 
+        /**
+         * 读取接口。该实现固定返回 {@code null}。
+         *
+         * @return 接口
+         */
         @Override
         public Class getInterface() {
             return null;
         }
 
+        /**
+         * 此实现固定返回 {@code null}。
+         *
+         * @param invocation 本次调用描述
+         * @return 此次调用的 Dubbo 结果
+         */
         @Override
         public Result invoke(Invocation invocation) throws RpcException {
             return null;
         }
 
+        /**
+         * 读取URL。相关处理委托给 {@code URL.valueOf}。
+         *
+         * @return URL
+         */
         @Override
         public URL getUrl() {
             return URL.valueOf("test://test:11/test?accesslog=true&group=dubbo&version=1.1&side=" + side);
         }
 
+        /**
+         * 判断可用状态条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isAvailable() {
             return true;
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @Override
         public void destroy() {}
     }

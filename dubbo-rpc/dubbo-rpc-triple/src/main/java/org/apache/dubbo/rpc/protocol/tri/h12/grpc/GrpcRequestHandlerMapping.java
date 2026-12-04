@@ -33,19 +33,40 @@ import org.apache.dubbo.rpc.protocol.tri.TripleHeaderEnum;
 import org.apache.dubbo.rpc.protocol.tri.route.RequestHandler;
 import org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code grpc} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate(order = -3000)
 public final class GrpcRequestHandlerMapping implements RequestHandlerMapping {
 
     public static final GrpcCompositeCodecFactory CODEC_FACTORY = new GrpcCompositeCodecFactory();
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 服务路径解析器。 */
     private final PathResolver pathResolver;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GrpcRequestHandlerMapping(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         pathResolver = frameworkModel.getDefaultExtension(PathResolver.class);
     }
 
+    /**
+     * 读取请求处理器。
+     * {@code !GrpcUtils.isGrpcRequest(request.contentType())} 成立时返回 {@code null}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping#getRequestHandler
+     */
     @Override
     public RequestHandler getRequestHandler(URL url, HttpRequest request, HttpResponse response) {
         if (!GrpcUtils.isGrpcRequest(request.contentType())) {
@@ -75,10 +96,18 @@ public final class GrpcRequestHandlerMapping implements RequestHandlerMapping {
         return handler;
     }
 
+    /**
+     * 新建并返回 {@code HttpStatusException}。
+     */
     private static HttpStatusException notFound() {
         return new HttpStatusException(HttpStatus.NOT_FOUND.getCode(), "Invoker for gRPC not found");
     }
 
+    /**
+     * 读取类型。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.route.RequestHandlerMapping#getType
+     */
     @Override
     public String getType() {
         return TripleConstants.TRIPLE_HANDLER_TYPE_GRPC;

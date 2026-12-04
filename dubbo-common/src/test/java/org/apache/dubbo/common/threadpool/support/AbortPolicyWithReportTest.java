@@ -48,8 +48,13 @@ import static org.apache.dubbo.common.constants.CommonConstants.SystemProperty.U
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.support.AbortPolicyWithReport} 的测试。
+ * 可从 {@code jStackDumpTest} 查看测试输入和断言。
+ */
 class AbortPolicyWithReportTest {
 
+    /** 记录 AbortPolicyWithReportTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(AbortPolicyWithReportTest.class);
 
     @BeforeEach
@@ -57,6 +62,9 @@ class AbortPolicyWithReportTest {
         AbortPolicyWithReport.lastPrintTime = 0;
     }
 
+    /**
+     * 验证 {@code fileOutputStream.get()} 有值。
+     */
     @Test
     void jStackDumpTest() {
         URL url = URL.valueOf(
@@ -80,6 +88,9 @@ class AbortPolicyWithReportTest {
         executorService.shutdown();
     }
 
+    /**
+     * 本用例执行 {@code threadPoolExecutor.shutdown}。同时涉及 {@code futureList.add}。
+     */
     @Test
     void jStack_ConcurrencyDump_Silence_10Min() {
         URL url = URL.valueOf(
@@ -139,6 +150,9 @@ class AbortPolicyWithReportTest {
         threadPoolExecutor.shutdown();
     }
 
+    /**
+     * 核对 {@code abortPolicyWithReport.getDumpPath()} 的结果，预期为 {@code SystemPropertyConfigUtils.getSystemProperty(USER_HOME)}。
+     */
     @Test
     void jStackDumpTest_dumpDirectoryNotExists_cannotBeCreatedTakeUserHome() {
         final String dumpDirectory = dumpDirectoryCannotBeCreated();
@@ -152,6 +166,10 @@ class AbortPolicyWithReportTest {
                 SystemPropertyConfigUtils.getSystemProperty(USER_HOME), abortPolicyWithReport.getDumpPath());
     }
 
+    /**
+     * {@code os.contains(OS_WIN_PREFIX)} 成立时返回 {@code "c:o:n"}。
+     * 相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     */
     private String dumpDirectoryCannotBeCreated() {
         final String os =
                 SystemPropertyConfigUtils.getSystemProperty(SYSTEM_OS_NAME).toLowerCase();
@@ -164,6 +182,9 @@ class AbortPolicyWithReportTest {
         }
     }
 
+    /**
+     * 验证{@code abortPolicyWithReport.getDumpPath()} 与 {@code SystemPropertyConfigUtils.getSystemProperty(USER_HOME)} 取值不同。
+     */
     @Test
     void jStackDumpTest_dumpDirectoryNotExists_canBeCreated() {
         final String dumpDirectory = UUID.randomUUID().toString();
@@ -177,6 +198,9 @@ class AbortPolicyWithReportTest {
                 SystemPropertyConfigUtils.getSystemProperty(USER_HOME), abortPolicyWithReport.getDumpPath());
     }
 
+    /**
+     * 核对 {@code msg} 的结果，预期为 {@code listener.getThreadPoolExhaustedEvent().getMsg()}。
+     */
     @Test
     void test_dispatchThreadPoolExhaustedEvent() {
         URL url = URL.valueOf(
@@ -191,15 +215,27 @@ class AbortPolicyWithReportTest {
         assertEquals(listener.getThreadPoolExhaustedEvent().getMsg(), msg);
     }
 
+    /**
+     * 测试使用的 {@code MyListener}，以 {@link org.apache.dubbo.common.threadpool.event.ThreadPoolExhaustedListener} 作为协作契约。
+     */
     static class MyListener implements ThreadPoolExhaustedListener {
 
+        /** 由 {@link #onEvent} 更新，{@link #getThreadPoolExhaustedEvent} 读取。 */
         private ThreadPoolExhaustedEvent threadPoolExhaustedEvent;
 
+        /**
+         * 将 {@code event} 保存到字段 {@code threadPoolExhaustedEvent}。
+         *
+         * @param event 事件
+         */
         @Override
         public void onEvent(ThreadPoolExhaustedEvent event) {
             this.threadPoolExhaustedEvent = event;
         }
 
+        /**
+         * 返回字段 {@code threadPoolExhaustedEvent}。
+         */
         public ThreadPoolExhaustedEvent getThreadPoolExhaustedEvent() {
             return threadPoolExhaustedEvent;
         }

@@ -22,6 +22,9 @@ import org.apache.dubbo.validation.Validator;
 import org.apache.dubbo.validation.support.AbstractValidation;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code jvalidation-javax} 登记到 {@link org.apache.dubbo.validation.Validation}。
+ * 所在模块负责方法参数校验。
+ *
  * Creates a new instance of {@link Validator} using input argument url.
  * @see AbstractValidation
  * @see Validator
@@ -30,9 +33,12 @@ import org.apache.dubbo.validation.support.AbstractValidation;
 public class JValidation extends AbstractValidation {
 
     /**
+     * 新建并返回 {@code JValidator}。
+     *
      * Return new instance of {@link JValidator}
      * @param url Valid URL instance
      * @return Instance of JValidator
+     * @see org.apache.dubbo.validation.support.AbstractValidation#createValidator
      */
     @Override
     protected Validator createValidator(URL url) {

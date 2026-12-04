@@ -26,17 +26,26 @@ import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Flux;
 
 /**
+ * {@code OneToManyMethodHandler} 的测试。可从 {@code testInvoke} 查看测试输入和断言。
+ *
  * Unit test for OneToManyMethodHandler
  */
 public final class OneToManyMethodHandlerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     private CreateObserverAdapter creator;
 
+    /**
+     * 将 {@code new CreateObserverAdapter()} 保存到字段 {@code creator}。
+     */
     @BeforeEach
     void init() {
         creator = new CreateObserverAdapter();
     }
 
+    /**
+     * 核对 {@code creator.getCompleteCounter().get()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void testInvoke() {
         String request = "1,2,3,4,5,6,7";
@@ -49,6 +58,9 @@ public final class OneToManyMethodHandlerTest {
         Assertions.assertEquals(1, creator.getCompleteCounter().get());
     }
 
+    /**
+     * 核对 {@code creator.getCompleteCounter().get()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testError() {
         String request = "1,2,3,4,5,6,7";

@@ -47,12 +47,19 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
+/**
+ * {@link org.apache.dubbo.config.spring.ConfigCenterBean} 的测试。
+ * 可从 {@code testConfigCenterBeanFromProps} 查看测试输入和断言。
+ */
 class ConfigCenterBeanTest {
 
     private static final String DUBBO_PROPERTIES_FILE =
             "/META-INF/issues/issue9207/dubbo-properties-in-configcenter.properties";
     private static final String DUBBO_EXTERNAL_CONFIG_KEY = "my-dubbo.properties";
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         DubboBootstrap.reset();
@@ -61,12 +68,18 @@ class ConfigCenterBeanTest {
         SysProps.setProperty("dubbo.metrics.protocol", "disabled");
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     void tearDown() {
         DubboBootstrap.reset();
         SysProps.clear();
     }
 
+    /**
+     * 本用例执行 {@code applicationContext.close}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testConfigCenterBeanFromProps() throws IOException {
         SysProps.setProperty("dubbo.config-center.include-spring-env", "true");
@@ -98,10 +111,19 @@ class ConfigCenterBeanTest {
         }
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ProviderConfiguration}。
+     * 可从 {@code envPostProcessor} 访问这个对象。
+     */
     @EnableDubbo(scanBasePackages = "")
     @Configuration
     static class ProviderConfiguration {
 
+        /**
+         * 构造 {@code BeanFactoryPostProcessor} 并返回给调用方。
+         *
+         * @param environment 配置环境
+         */
         @Bean
         public BeanFactoryPostProcessor envPostProcessor(ConfigurableEnvironment environment) {
             return new BeanFactoryPostProcessor() {
@@ -120,6 +142,11 @@ class ConfigCenterBeanTest {
         }
     }
 
+    /**
+     * 读取内容。相关处理委托给 {@code ConfigCenterBeanTest.class.getResourceAsStream}。
+     *
+     * @param file 文件
+     */
     private static String readContent(String file) {
         BufferedReader reader =
                 new BufferedReader(new InputStreamReader(ConfigCenterBeanTest.class.getResourceAsStream(file)));

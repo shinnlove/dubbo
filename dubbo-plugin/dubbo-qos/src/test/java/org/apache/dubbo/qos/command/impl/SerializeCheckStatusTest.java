@@ -24,7 +24,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@code SerializeCheckStatus} 的测试。可从 {@code testNotify} 查看测试输入和断言。
+ */
 class SerializeCheckStatusTest {
+    /**
+     * 验证 {@code serializeCheckStatus.execute(commandContext2, null).contains("Test4321")} 为真。
+     */
     @Test
     void testNotify() {
         FrameworkModel frameworkModel = new FrameworkModel();

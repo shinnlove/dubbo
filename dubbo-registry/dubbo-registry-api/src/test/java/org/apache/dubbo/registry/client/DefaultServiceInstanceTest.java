@@ -33,14 +33,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 /**
+ * {@link org.apache.dubbo.registry.client.DefaultServiceInstance} 的测试。
+ * 可从 {@code testSetAndGetValues} 查看测试输入和断言。
+ *
  * {@link DefaultServiceInstance} Test
  *
  * @since 2.7.5
  */
 class DefaultServiceInstanceTest {
 
+    /** 由 {@link #init} 更新，{@link #createInstance} 读取。 */
     public DefaultServiceInstance instance;
 
+    /**
+     * 创建实例。通过 {@code metadata} 记录键值映射。
+     */
     public static DefaultServiceInstance createInstance() {
         DefaultServiceInstance instance =
                 new DefaultServiceInstance("A", "127.0.0.1", 20880, ApplicationModel.defaultModel());
@@ -56,11 +63,17 @@ class DefaultServiceInstanceTest {
         return instance;
     }
 
+    /**
+     * 执行用例前调用 {@code createInstance}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         instance = createInstance();
     }
 
+    /**
+     * 验证 {@code instance.getMetadata().isEmpty()} 为假。
+     */
     @Test
     void testSetAndGetValues() {
         instance.setEnabled(false);
@@ -74,6 +87,9 @@ class DefaultServiceInstanceTest {
         assertFalse(instance.getMetadata().isEmpty());
     }
 
+    /**
+     * 核对 {@code instance2} 的结果，预期为 {@code instance}。
+     */
     @Test
     void testInstanceOperations() {
         // test multiple protocols

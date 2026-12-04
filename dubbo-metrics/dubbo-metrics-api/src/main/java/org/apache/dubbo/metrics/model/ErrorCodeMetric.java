@@ -23,19 +23,35 @@ import static org.apache.dubbo.common.constants.MetricsConstants.TAG_APPLICATION
 import static org.apache.dubbo.common.constants.MetricsConstants.TAG_ERROR_CODE;
 
 /**
+ * 运行指标采集中的 {@code ErrorCodeMetric}。
+ * 承接 {@link org.apache.dubbo.metrics.model.Metric} 的约定。
+ *
  * ErrorCodeMetric. Provide tags for error code metrics.
  */
 public class ErrorCodeMetric implements Metric {
 
+    /** 错误代码。保存 {@link #getErrorCode} 返回的值。 */
     private final String errorCode;
 
+    /** 应用名称。 */
     private final String applicationName;
 
+    /**
+     * 构造时保存错误代码、应用名称。
+     *
+     * @param applicationName 应用名称
+     * @param errorCode 错误代码
+     */
     public ErrorCodeMetric(String applicationName, String errorCode) {
         this.errorCode = errorCode;
         this.applicationName = applicationName;
     }
 
+    /**
+     * 读取标签集合。通过 {@code tags} 记录键值映射。
+     *
+     * @see org.apache.dubbo.metrics.model.Metric#getTags
+     */
     @Override
     public Map<String, String> getTags() {
         Map<String, String> tags = new HashMap<>();
@@ -44,6 +60,11 @@ public class ErrorCodeMetric implements Metric {
         return tags;
     }
 
+    /**
+     * 读取错误代码。
+     *
+     * @return 错误代码
+     */
     public String getErrorCode() {
         return errorCode;
     }

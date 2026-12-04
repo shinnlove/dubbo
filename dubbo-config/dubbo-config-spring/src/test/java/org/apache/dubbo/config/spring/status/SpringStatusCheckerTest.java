@@ -31,21 +31,34 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.config.spring.status.SpringStatusChecker} 的测试。
+ * 可从 {@code testWithoutApplicationContext} 查看测试输入和断言。
+ */
 class SpringStatusCheckerTest {
 
     //    @Mock
     //    private ApplicationLifeCycle applicationContext;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         // initMocks(this);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         // Mockito.reset(applicationContext);
     }
 
+    /**
+     * 本用例执行 {@code status.getLevel}。同时涉及 {@code springStatusChecker.check}。
+     */
     @Test
     void testWithoutApplicationContext() {
         SpringStatusChecker springStatusChecker = new SpringStatusChecker((ApplicationContext) null);
@@ -54,6 +67,10 @@ class SpringStatusCheckerTest {
         assertThat(status.getLevel(), is(Status.Level.UNKNOWN));
     }
 
+    /**
+     * 本用例执行 {@code status.getMessage}。
+     * 同时涉及 {@code applicationLifeCycle.getConfigLocations}。
+     */
     @Test
     void testWithLifeCycleRunning() {
         ApplicationLifeCycle applicationLifeCycle = mock(ApplicationLifeCycle.class);
@@ -67,6 +84,9 @@ class SpringStatusCheckerTest {
         assertThat(status.getMessage(), is("test1,test2"));
     }
 
+    /**
+     * 本用例执行 {@code status.getLevel}。同时涉及 {@code applicationLifeCycle.isRunning}。
+     */
     @Test
     void testWithoutLifeCycleRunning() {
         ApplicationLifeCycle applicationLifeCycle = mock(ApplicationLifeCycle.class);
@@ -78,11 +98,20 @@ class SpringStatusCheckerTest {
         assertThat(status.getLevel(), is(Status.Level.ERROR));
     }
 
+    /**
+     * 测试使用的 {@code ApplicationLifeCycle}，以 {@code Lifecycle} 作为协作契约。
+     */
     interface ApplicationLifeCycle extends Lifecycle, ApplicationContext {
+        /**
+         * 测试服务的 {@code getConfigLocations} 契约。调用方接收 {@code String[]} 类型的结果。
+         */
         String[] getConfigLocations();
     }
 
     // TODO improve GenericWebApplicationContext test scenario
+    /**
+     * 核对 {@code status.getLevel()} 的结果，预期为 {@code Status.Level.OK}。
+     */
     @Test
     void testGenericWebApplicationContext() {
         GenericWebApplicationContext context = mock(GenericWebApplicationContext.class);

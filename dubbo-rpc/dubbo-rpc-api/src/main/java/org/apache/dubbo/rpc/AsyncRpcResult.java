@@ -40,6 +40,8 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROXY_ERROR_
 import static org.apache.dubbo.common.utils.ReflectUtils.defaultReturn;
 
 /**
+ * 持有最终产出 AppResponse 的 Future，并在消费者或提供者的上下文中衔接后续处理。
+ *
  * This class represents an unfinished RPC call, it will hold some context information for this call, for example RpcContext and Invocation,
  * so that when the call finishes and the result returns, it can guarantee all the contexts being recovered as the same as when the call was made
  * before any callback is invoked.
@@ -54,6 +56,7 @@ import static org.apache.dubbo.common.utils.ReflectUtils.defaultReturn;
  * for compatibility consideration. Because many legacy {@link Filter} implementation are most possibly to call getValue directly.
  */
 public class AsyncRpcResult implements Result {
+    /** 记录 AsyncRpcResult 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AsyncRpcResult.class);
 
     /**
@@ -62,11 +65,16 @@ public class AsyncRpcResult implements Result {
      */
     private RpcContext.RestoreContext storedContext;
 
+    /** 执行器。由 {@link #setExecutor} 更新，{@link #getExecutor} 读取。 */
     private Executor executor;
 
+    /** 本次调用描述。 */
     private final Invocation invocation;
+
+    /** 异步。 */
     private final boolean async;
 
+    /** 响应异步结果。由 {@link #setResponseFuture} 更新，{@link #getResponseFuture} 读取。 */
     private CompletableFuture<AppResponse> responseFuture;
 
     /**
@@ -75,6 +83,12 @@ public class AsyncRpcResult implements Result {
     private static final boolean setFutureWhenSync = Boolean.parseBoolean(SystemPropertyConfigUtils.getSystemProperty(
             CommonConstants.ThirdPartyProperty.SET_FUTURE_IN_SYNC_MODE, "true"));
 
+    /**
+     * 构造时保存响应异步结果、本次调用描述。
+     *
+     * @param future 异步结果
+     * @param invocation 本次调用描述
+     */
     public AsyncRpcResult(CompletableFuture<AppResponse> future, Invocation invocation) {
         this.responseFuture = future;
         this.invocation = invocation;
@@ -89,9 +103,12 @@ public class AsyncRpcResult implements Result {
     }
 
     /**
+     * 读取值。结果取自 {@code getAppResponse().getValue()}。
+     *
      * Notice the return type of {@link #getValue} is the actual type of the RPC method, not {@link AppResponse}
      *
      * @return
+     * @see org.apache.dubbo.rpc.Result#getValue
      */
     @Override
     public Object getValue() {
@@ -99,6 +116,8 @@ public class AsyncRpcResult implements Result {
     }
 
     /**
+     * 设置值。相关处理委托给 {@code appResponse.setValue}。
+     *
      * CompletableFuture can only be completed once, so try to update the result of one completed CompletableFuture will
      * have no effect. To avoid this problem, we check the complete status of this future before update its value.
      * <p>
@@ -107,6 +126,7 @@ public class AsyncRpcResult implements Result {
      * The result is you may lose the value you expected to set.
      *
      * @param value
+     * @see org.apache.dubbo.rpc.Result#setValue
      */
     @Override
     public void setValue(Object value) {
@@ -129,11 +149,22 @@ public class AsyncRpcResult implements Result {
         }
     }
 
+    /**
+     * 读取异常。结果取自 {@code getAppResponse().getException()}。
+     *
+     * @return 异常
+     * @see org.apache.dubbo.rpc.Result#getException
+     */
     @Override
     public Throwable getException() {
         return getAppResponse().getException();
     }
 
+    /**
+     * 设置异常。相关处理委托给 {@code appResponse.setException}。
+     *
+     * @see org.apache.dubbo.rpc.Result#setException
+     */
     @Override
     public void setException(Throwable t) {
         try {
@@ -155,19 +186,40 @@ public class AsyncRpcResult implements Result {
         }
     }
 
+    /**
+     * 检查当前对象是否包含异常。判定条件为 {@code getAppResponse().hasException()}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.Result#hasException
+     */
     @Override
     public boolean hasException() {
         return getAppResponse().hasException();
     }
 
+    /**
+     * 读取响应异步结果。
+     *
+     * @return 响应异步结果
+     */
     public CompletableFuture<AppResponse> getResponseFuture() {
         return responseFuture;
     }
 
+    /**
+     * 设置响应异步结果。
+     *
+     * @param responseFuture 响应异步结果
+     */
     public void setResponseFuture(CompletableFuture<AppResponse> responseFuture) {
         this.responseFuture = responseFuture;
     }
 
+    /**
+     * 读取应用响应。其中创建缺省值的步骤交给 {@link #createDefaultValue}。
+     *
+     * @return 应用响应
+     */
     public Result getAppResponse() {
         try {
             if (responseFuture.isDone()) {
@@ -196,6 +248,8 @@ public class AsyncRpcResult implements Result {
     }
 
     /**
+     * 相关处理委托给 {@code responseFuture.isDone}。
+     *
      * This method will always return after a maximum 'timeout' waiting:
      * 1. if value returns before timeout, return normally.
      * 2. if no value returns after timeout, throw TimeoutException.
@@ -203,6 +257,7 @@ public class AsyncRpcResult implements Result {
      * @return
      * @throws InterruptedException
      * @throws ExecutionException
+     * @see org.apache.dubbo.rpc.Result#get()
      */
     @Override
     public Result get() throws InterruptedException, ExecutionException {
@@ -219,6 +274,16 @@ public class AsyncRpcResult implements Result {
         return responseFuture.get();
     }
 
+    /**
+     * {@code !responseFuture.isDone() && restTime < 0} 成立时抛出 {@code TimeoutException}。
+     * 相关处理委托给 {@code unit.toNanos}。
+     *
+     * @param timeout 超时时间
+     * @return 此次调用的 Dubbo 结果
+     * @throws InterruptedException 等待被其他线程中断
+     * @throws TimeoutException 等待超过允许的时限
+     * @see org.apache.dubbo.rpc.Result#get(long,java.util.concurrent.TimeUnit)
+     */
     @Override
     public Result get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
         long deadline = System.nanoTime() + unit.toNanos(timeout);
@@ -245,6 +310,12 @@ public class AsyncRpcResult implements Result {
         return responseFuture.get(restTime, TimeUnit.NANOSECONDS);
     }
 
+    /**
+     * {@code InvokeMode.FUTURE == rpcInvocation.getInvokeMode()} 成立时返回 {@code RpcContext.getClientAttachment().getFuture()}。
+     * 其中创建缺省值的步骤交给 {@link #createDefaultValue}。
+     *
+     * @see org.apache.dubbo.rpc.Result#recreate
+     */
     @Override
     public Object recreate() throws Throwable {
         RpcInvocation rpcInvocation = (RpcInvocation) invocation;
@@ -257,6 +328,11 @@ public class AsyncRpcResult implements Result {
         return getAppResponse().recreate();
     }
 
+    /**
+     * 相关处理委托给 {@code original.whenComplete}。
+     *
+     * @return 此次调用的 Dubbo 结果
+     */
     public Result whenCompleteWithContext(BiConsumer<Result, Throwable> fn) {
         CompletableFuture<AppResponse> original = this.responseFuture;
         CompletableFuture<AppResponse> observed = original.whenComplete((v, t) -> {
@@ -304,105 +380,237 @@ public class AsyncRpcResult implements Result {
         return this;
     }
 
+    /**
+     * 结果取自 {@code this.responseFuture.thenApply(fn)}。
+     *
+     * @param <U> 此方法使用的类型参数
+     * @return 表示后续完成结果的 Future
+     * @see org.apache.dubbo.rpc.Result#thenApply
+     */
     @Override
     public <U> CompletableFuture<U> thenApply(Function<Result, ? extends U> fn) {
         return this.responseFuture.thenApply(fn);
     }
 
+    /**
+     * 读取调用附加信息。结果取自 {@code getAppResponse().getAttachments()}。
+     *
+     * @return 调用附加信息
+     * @see org.apache.dubbo.rpc.Result#getAttachments
+     */
     @Override
     @Deprecated
     public Map<String, String> getAttachments() {
         return getAppResponse().getAttachments();
     }
 
+    /**
+     * 读取对象调用附加信息。结果取自 {@code getAppResponse().getObjectAttachments()}。
+     *
+     * @return 对象调用附加信息
+     * @see org.apache.dubbo.rpc.Result#getObjectAttachments
+     */
     @Override
     public Map<String, Object> getObjectAttachments() {
         return getAppResponse().getObjectAttachments();
     }
 
+    /**
+     * 设置调用附加信息。具体调用 {@code getAppResponse().setAttachments(map)}。
+     *
+     * @param map 映射表
+     * @see org.apache.dubbo.rpc.Result#setAttachments
+     */
     @Override
     public void setAttachments(Map<String, String> map) {
         getAppResponse().setAttachments(map);
     }
 
+    /**
+     * 设置对象调用附加信息。具体调用 {@code getAppResponse().setObjectAttachments(map)}。
+     *
+     * @param map 映射表
+     * @see org.apache.dubbo.rpc.Result#setObjectAttachments
+     */
     @Override
     public void setObjectAttachments(Map<String, Object> map) {
         getAppResponse().setObjectAttachments(map);
     }
 
+    /**
+     * 添加调用附加信息。具体调用 {@code getAppResponse().addAttachments(map)}。
+     *
+     * @param map 映射表
+     * @see org.apache.dubbo.rpc.Result#addAttachments
+     */
     @Deprecated
     @Override
     public void addAttachments(Map<String, String> map) {
         getAppResponse().addAttachments(map);
     }
 
+    /**
+     * 添加对象调用附加信息。具体调用 {@code getAppResponse().addObjectAttachments(map)}。
+     *
+     * @param map 映射表
+     * @see org.apache.dubbo.rpc.Result#addObjectAttachments
+     */
     @Override
     public void addObjectAttachments(Map<String, Object> map) {
         getAppResponse().addObjectAttachments(map);
     }
 
+    /**
+     * 读取调用附加项。结果取自 {@code getAppResponse().getAttachment(key)}。
+     *
+     * @param key 键
+     * @return 调用附加项
+     * @see org.apache.dubbo.rpc.Result#getAttachment(String)
+     */
     @Override
     public String getAttachment(String key) {
         return getAppResponse().getAttachment(key);
     }
 
+    /**
+     * 读取对象调用附加项。结果取自 {@code getAppResponse().getObjectAttachment(key)}。
+     *
+     * @param key 键
+     * @return 对象调用附加项
+     * @see org.apache.dubbo.rpc.Result#getObjectAttachment(String)
+     */
     @Override
     public Object getObjectAttachment(String key) {
         return getAppResponse().getObjectAttachment(key);
     }
 
+    /**
+     * 读取调用附加项。结果取自 {@code getAppResponse().getAttachment(key, defaultValue)}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 调用附加项
+     * @see org.apache.dubbo.rpc.Result#getAttachment(String,String)
+     */
     @Override
     public String getAttachment(String key, String defaultValue) {
         return getAppResponse().getAttachment(key, defaultValue);
     }
 
+    /**
+     * 读取对象调用附加项。
+     * 结果取自 {@code getAppResponse().getObjectAttachment(key, defaultValue)}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 对象调用附加项
+     * @see org.apache.dubbo.rpc.Result#getObjectAttachment(String,Object)
+     */
     @Override
     public Object getObjectAttachment(String key, Object defaultValue) {
         return getAppResponse().getObjectAttachment(key, defaultValue);
     }
 
+    /**
+     * 设置调用附加项。具体调用 {@code setObjectAttachment(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.rpc.Result#setAttachment(String,String)
+     */
     @Override
     public void setAttachment(String key, String value) {
         setObjectAttachment(key, value);
     }
 
+    /**
+     * 设置调用附加项。具体调用 {@code setObjectAttachment(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.rpc.Result#setAttachment(String,Object)
+     */
     @Override
     public void setAttachment(String key, Object value) {
         setObjectAttachment(key, value);
     }
 
+    /**
+     * 设置对象调用附加项。具体调用 {@code getAppResponse().setAttachment(key, value)}。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.rpc.Result#setObjectAttachment
+     */
     @Override
     public void setObjectAttachment(String key, Object value) {
         getAppResponse().setAttachment(key, value);
     }
 
+    /**
+     * 读取执行器。
+     *
+     * @return 执行器
+     */
     public Executor getExecutor() {
         return executor;
     }
 
+    /**
+     * 设置执行器。
+     *
+     * @param executor 执行器
+     */
     public void setExecutor(Executor executor) {
         this.executor = executor;
     }
 
     /**
+     * 新建并返回 {@code AsyncRpcResult}。
+     *
      * Some utility methods used to quickly generate default AsyncRpcResult instance.
+     *
+     * @param appResponse 应用响应
+     * @param invocation 本次调用描述
      */
     public static AsyncRpcResult newDefaultAsyncResult(AppResponse appResponse, Invocation invocation) {
         return new AsyncRpcResult(CompletableFuture.completedFuture(appResponse), invocation);
     }
 
+    /**
+     * 新建默认异步结果。结果取自 {@code newDefaultAsyncResult(null, null, invocation)}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static AsyncRpcResult newDefaultAsyncResult(Invocation invocation) {
         return newDefaultAsyncResult(null, null, invocation);
     }
 
+    /**
+     * 新建默认异步结果。结果取自 {@code newDefaultAsyncResult(value, null, invocation)}。
+     *
+     * @param value 值
+     * @param invocation 本次调用描述
+     */
     public static AsyncRpcResult newDefaultAsyncResult(Object value, Invocation invocation) {
         return newDefaultAsyncResult(value, null, invocation);
     }
 
+    /**
+     * 新建默认异步结果。结果取自 {@code newDefaultAsyncResult(null, t, invocation)}。
+     *
+     * @param invocation 本次调用描述
+     */
     public static AsyncRpcResult newDefaultAsyncResult(Throwable t, Invocation invocation) {
         return newDefaultAsyncResult(null, t, invocation);
     }
 
+    /**
+     * 新建默认异步结果。相关处理委托给 {@code result.setException}。
+     *
+     * @param value 值
+     * @param invocation 本次调用描述
+     */
     public static AsyncRpcResult newDefaultAsyncResult(Object value, Throwable t, Invocation invocation) {
         CompletableFuture<AppResponse> future = new CompletableFuture<>();
         AppResponse result = new AppResponse(invocation);
@@ -415,6 +623,12 @@ public class AsyncRpcResult implements Result {
         return new AsyncRpcResult(future, invocation);
     }
 
+    /**
+     * 创建缺省值。相关处理委托给 {@code method.getReturnClass}。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     private static Result createDefaultValue(Invocation invocation) {
         ConsumerMethodModel method = (ConsumerMethodModel) invocation.get(Constants.METHOD_MODEL);
         return method != null ? new AppResponse(defaultReturn(method.getReturnClass())) : new AppResponse();

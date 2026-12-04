@@ -25,12 +25,16 @@ import org.springframework.beans.factory.config.BeanPostProcessor;
 import static org.apache.dubbo.common.extension.ExtensionScope.FRAMEWORK;
 
 /**
+ * Spring 容器中的服务配置的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Custom dubbo spring initialization
  */
 @SPI(scope = FRAMEWORK)
 public interface DubboSpringInitCustomizer {
 
     /**
+     * 实现 {@code customize} 时以上下文为输入。
+     *
      * <p>Customize dubbo spring initialization on bean registry processing phase.</p>
      * <p>You can register a {@link BeanFactoryPostProcessor} or {@link BeanPostProcessor} for custom processing.</p>
      * <p>Or change the bind module model via {@link DubboSpringInitContext#setModuleModel(ModuleModel)}.</p>

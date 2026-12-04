@@ -55,17 +55,32 @@ import static org.apache.dubbo.common.constants.CommonConstants.ZOOKEEPER_ENSEMB
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_FAILED_CONNECT_REGISTRY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.REGISTRY_ZOOKEEPER_EXCEPTION;
 
+/**
+ * ZooKeeper 客户端适配中的 {@code Curator5ZookeeperClient}。
+ * 承接 {@link org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient} 的约定。
+ * 主要处理入口为 {@code createPersistent}。
+ */
 public class Curator5ZookeeperClient
         extends AbstractZookeeperClient<
                 Curator5ZookeeperClient.NodeCacheListenerImpl, Curator5ZookeeperClient.CuratorWatcherImpl> {
 
+    /** 记录 Curator5ZookeeperClient 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(Curator5ZookeeperClient.class);
 
     private static final Charset CHARSET = StandardCharsets.UTF_8;
+
+    /** 客户端。保存 {@link #getClient} 返回的值。 */
     private final CuratorFramework client;
+
+    /** 节点缓存映射表的索引，映射类型为 {@code Map<String, NodeCache>}。 */
     private static Map<String, NodeCache> nodeCacheMap = new ConcurrentHashMap<>();
 
+    /**
+     * 使用URL 创建 {@code Curator5ZookeeperClient}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public Curator5ZookeeperClient(URL url) {
         super(url);
         try {
@@ -120,6 +135,12 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 相关处理委托给 {@code client.create}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createPersistent(String,boolean)
+     */
     @Override
     public void createPersistent(String path, boolean faultTolerant) {
         try {
@@ -134,6 +155,12 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 其中删除路径的步骤交给 {@link #deletePath}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createEphemeral(String,boolean)
+     */
     @Override
     public void createEphemeral(String path, boolean faultTolerant) {
         try {
@@ -156,6 +183,13 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 相关处理委托给 {@code client.setData}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createPersistent(String,String,boolean)
+     */
     @Override
     protected void createPersistent(String path, String data, boolean faultTolerant) {
         byte[] dataBytes = data.getBytes(CHARSET);
@@ -178,6 +212,13 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 其中删除路径的步骤交给 {@link #deletePath}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createEphemeral(String,String,boolean)
+     */
     @Override
     protected void createEphemeral(String path, String data, boolean faultTolerant) {
         byte[] dataBytes = data.getBytes(CHARSET);
@@ -201,6 +242,14 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 相关处理委托给 {@code client.setData}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @param version 版本
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#update(String,String,int)
+     */
     @Override
     protected void update(String path, String data, int version) {
         byte[] dataBytes = data.getBytes(CHARSET);
@@ -211,6 +260,13 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 相关处理委托给 {@code client.setData}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#update(String,String)
+     */
     @Override
     protected void update(String path, String data) {
         byte[] dataBytes = data.getBytes(CHARSET);
@@ -221,6 +277,13 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 内部调用 {@link #checkExists}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createOrUpdatePersistent(String,String)
+     */
     @Override
     protected void createOrUpdatePersistent(String path, String data) {
         try {
@@ -234,6 +297,13 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 内部调用 {@link #checkExists}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createOrUpdateEphemeral(String,String)
+     */
     @Override
     protected void createOrUpdateEphemeral(String path, String data) {
         try {
@@ -247,6 +317,14 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 内部调用 {@link #checkExists}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @param version 版本
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient
+     */
     @Override
     protected void createOrUpdatePersistent(String path, String data, Integer version) {
         try {
@@ -260,6 +338,14 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 内部调用 {@link #checkExists}。
+     *
+     * @param path 路径
+     * @param data 数据
+     * @param version 版本
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient
+     */
     @Override
     protected void createOrUpdateEphemeral(String path, String data, Integer version) {
         try {
@@ -273,6 +359,12 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 删除路径。相关处理委托给 {@code client.delete}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#deletePath
+     */
     @Override
     protected void deletePath(String path) {
         try {
@@ -283,6 +375,12 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 读取子节点。相关处理委托给 {@code client.getChildren}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.ZookeeperClient#getChildren
+     */
     @Override
     public List<String> getChildren(String path) {
         try {
@@ -294,6 +392,12 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 相关处理委托给 {@code client.checkExists}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#checkExists
+     */
     @Override
     public boolean checkExists(String path) {
         try {
@@ -305,11 +409,22 @@ public class Curator5ZookeeperClient
         return false;
     }
 
+    /**
+     * 判断已连接条件是否成立。判定条件为 {@code client.getZookeeperClient().isConnected()}。
+     *
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.ZookeeperClient#isConnected
+     */
     @Override
     public boolean isConnected() {
         return client.getZookeeperClient().isConnected();
     }
 
+    /**
+     * 读取内容。相关处理委托给 {@code client.getData}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#doGetContent
+     */
     @Override
     public String doGetContent(String path) {
         try {
@@ -323,6 +438,12 @@ public class Curator5ZookeeperClient
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code client.getData}。
+     *
+     * @param path 路径
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#doGetConfigItem
+     */
     @Override
     public ConfigItem doGetConfigItem(String path) {
         String content;
@@ -339,17 +460,36 @@ public class Curator5ZookeeperClient
         return new ConfigItem(content, stat);
     }
 
+    /**
+     * 执行期间关闭 {@code client}。
+     *
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#doClose
+     */
     @Override
     public void doClose() {
         super.doClose();
         client.close();
     }
 
+    /**
+     * 新建并返回 {@code Curator5ZookeeperClient.CuratorWatcherImpl}。
+     *
+     * @param path 路径
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createTargetChildListener
+     */
     @Override
     public Curator5ZookeeperClient.CuratorWatcherImpl createTargetChildListener(String path, ChildListener listener) {
         return new Curator5ZookeeperClient.CuratorWatcherImpl(client, listener, path);
     }
 
+    /**
+     * 添加目标子级监听器。相关处理委托给 {@code client.getChildren}。
+     *
+     * @param path 路径
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#addTargetChildListener
+     */
     @Override
     public List<String> addTargetChildListener(String path, CuratorWatcherImpl listener) {
         try {
@@ -361,17 +501,40 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 新建并返回 {@code NodeCacheListenerImpl}。
+     *
+     * @param path 路径
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#createTargetDataListener
+     */
     @Override
     protected Curator5ZookeeperClient.NodeCacheListenerImpl createTargetDataListener(
             String path, DataListener listener) {
         return new NodeCacheListenerImpl(client, listener, path);
     }
 
+    /**
+     * 添加目标数据监听器。
+     * 具体调用 {@code this.addTargetDataListener(path, nodeCacheListener, null)}。
+     *
+     * @param path 路径
+     * @param nodeCacheListener 节点缓存监听器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient
+     */
     @Override
     protected void addTargetDataListener(String path, Curator5ZookeeperClient.NodeCacheListenerImpl nodeCacheListener) {
         this.addTargetDataListener(path, nodeCacheListener, null);
     }
 
+    /**
+     * 添加目标数据监听器。通过 {@code nodeCacheMap} 保留先前已登记的值。
+     *
+     * @param path 路径
+     * @param nodeCacheListener 节点缓存监听器
+     * @param executor 执行器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient
+     */
     @Override
     protected void addTargetDataListener(
             String path, Curator5ZookeeperClient.NodeCacheListenerImpl nodeCacheListener, Executor executor) {
@@ -392,6 +555,13 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * 移除目标数据监听器。相关处理委托给 {@code nodeCache.getListenable}。
+     *
+     * @param path 路径
+     * @param nodeCacheListener 节点缓存监听器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#removeTargetDataListener
+     */
     @Override
     protected void removeTargetDataListener(
             String path, Curator5ZookeeperClient.NodeCacheListenerImpl nodeCacheListener) {
@@ -402,27 +572,51 @@ public class Curator5ZookeeperClient
         nodeCacheListener.dataListener = null;
     }
 
+    /**
+     * 移除目标子级监听器。具体调用 {@code listener.unwatch()}。
+     *
+     * @param path 路径
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.zookeeper.curator5.AbstractZookeeperClient#removeTargetChildListener
+     */
     @Override
     public void removeTargetChildListener(String path, CuratorWatcherImpl listener) {
         listener.unwatch();
     }
 
+    /**
+     * ZooKeeper 客户端适配中的 {@code NodeCacheListenerImpl}。
+     * 承接 {@code NodeCacheListener} 的约定。
+     */
     static class NodeCacheListenerImpl implements NodeCacheListener {
 
+        /** 客户端。 */
         private CuratorFramework client;
 
+        /** 数据监听器。 */
         private volatile DataListener dataListener;
 
+        /** 路径。 */
         private String path;
 
         protected NodeCacheListenerImpl() {}
 
+        /**
+         * 构造时保存客户端、数据监听器、路径。
+         *
+         * @param client 客户端
+         * @param dataListener 数据监听器
+         * @param path 路径
+         */
         public NodeCacheListenerImpl(CuratorFramework client, DataListener dataListener, String path) {
             this.client = client;
             this.dataListener = dataListener;
             this.path = path;
         }
 
+        /**
+         * 相关处理委托给 {@code childData.getStat}。
+         */
         @Override
         public void nodeChanged() throws Exception {
             ChildData childData = nodeCacheMap.get(path).getCurrentData();
@@ -441,12 +635,28 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * ZooKeeper 客户端适配中的 {@code CuratorWatcherImpl}。
+     * 承接 {@code CuratorWatcher} 的约定。主要处理入口为 {@code process}。
+     */
     static class CuratorWatcherImpl implements CuratorWatcher {
 
+        /** 客户端。 */
         private CuratorFramework client;
+
+        /** 子级监听器。由 {@link #unwatch} 更新的状态。 */
         private volatile ChildListener childListener;
+
+        /** 路径。 */
         private String path;
 
+        /**
+         * 构造时保存客户端、子级监听器、路径。
+         *
+         * @param client 客户端
+         * @param listener 监听器
+         * @param path 路径
+         */
         public CuratorWatcherImpl(CuratorFramework client, ChildListener listener, String path) {
             this.client = client;
             this.childListener = listener;
@@ -455,10 +665,19 @@ public class Curator5ZookeeperClient
 
         protected CuratorWatcherImpl() {}
 
+        /**
+         * 将 {@code null} 保存到字段 {@code childListener}。
+         */
         public void unwatch() {
             this.childListener = null;
         }
 
+        /**
+         * {@code event.getType() == Watcher.Event.EventType.None} 成立时直接结束处理。
+         * 相关处理委托给 {@code event.getType}。
+         *
+         * @param event 事件
+         */
         @Override
         public void process(WatchedEvent event) throws Exception {
             // if client connect or disconnect to server, zookeeper will queue
@@ -474,18 +693,35 @@ public class Curator5ZookeeperClient
         }
     }
 
+    /**
+     * ZooKeeper 客户端适配中的监听器。承接 {@code ConnectionStateListener} 的约定。
+     */
     private class CuratorConnectionStateListener implements ConnectionStateListener {
         private final long UNKNOWN_SESSION_ID = -1L;
 
         private long lastSessionId;
+
+        /** 超时时间。 */
         private int timeout;
+
         private int sessionExpireMs;
 
+        /**
+         * 使用URL 创建 {@code CuratorConnectionStateListener}。
+         *
+         * @param url 本次操作使用的 URL
+         */
         public CuratorConnectionStateListener(URL url) {
             this.timeout = url.getParameter(TIMEOUT_KEY, DEFAULT_CONNECTION_TIMEOUT_MS);
             this.sessionExpireMs = url.getParameter(SESSION_KEY, DEFAULT_SESSION_TIMEOUT_MS);
         }
 
+        /**
+         * 相关处理委托给 {@code client.getZookeeperClient}。
+         *
+         * @param client 客户端
+         * @param state 状态
+         */
         @Override
         public void stateChanged(CuratorFramework client, ConnectionState state) {
             long sessionId = UNKNOWN_SESSION_ID;
@@ -544,6 +780,8 @@ public class Curator5ZookeeperClient
     }
 
     /**
+     * 读取客户端。
+     *
      * just for unit test
      *
      * @return

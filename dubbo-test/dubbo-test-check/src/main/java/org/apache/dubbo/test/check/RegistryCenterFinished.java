@@ -21,10 +21,16 @@ import org.apache.dubbo.test.check.registrycenter.GlobalRegistryCenter;
 import org.junit.platform.launcher.TestPlan;
 
 /**
+ * 测试基础设施中的 {@code RegistryCenterFinished}。
+ * 承接 {@link org.apache.dubbo.test.check.AbstractRegistryCenterTestExecutionListener} 的约定。
+ *
  * The entrance to terminate the mocked registry center.
  */
 public class RegistryCenterFinished extends AbstractRegistryCenterTestExecutionListener {
 
+    /**
+     * 相关处理委托给 {@code super.testPlanExecutionFinished}。
+     */
     @Override
     public void testPlanExecutionFinished(TestPlan testPlan) {
         super.testPlanExecutionFinished(testPlan);

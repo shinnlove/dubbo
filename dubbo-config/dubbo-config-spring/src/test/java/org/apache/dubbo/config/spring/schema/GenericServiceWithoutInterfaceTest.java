@@ -36,6 +36,10 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@code GenericServiceWithoutInterface} 的测试。
+ * 可从 {@code testGenericWithoutInterface} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = GenericServiceWithoutInterfaceTest.class)
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
@@ -43,20 +47,30 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @TestPropertySource(properties = {"dubbo.metrics.enabled = false", "dubbo.metrics.protocol = disabled"})
 class GenericServiceWithoutInterfaceTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code GenericService}。 */
     @Autowired
     @Qualifier("genericServiceWithoutInterfaceRef")
     private GenericService genericServiceWithoutInterfaceRef;
 
+    /**
+     * 验证该场景会抛出 {@code ClassNotFoundException.class} 对应的异常。
+     */
     @Test
     void testGenericWithoutInterface() {
 

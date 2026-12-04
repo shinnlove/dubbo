@@ -20,7 +20,13 @@ import org.apache.dubbo.common.extension.SPI;
 
 import java.util.Set;
 
+/**
+ * 服务注册与发现的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface ProviderFirstParams {
+    /**
+     * 实现 {@code params} 时返回 {@code Set<String>} 类型的结果。
+     */
     Set<String> params();
 }

@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.registry.nacos.NacosServiceName} 的测试。
+ * 可从 {@code testGetter} 查看测试输入和断言。
+ *
  * {@link NacosServiceName} Test
  *
  * @since 2.7.3
@@ -36,14 +39,21 @@ class NacosServiceNameTest {
 
     private static final String category = DEFAULT_CATEGORY;
 
+    /** 测试使用的服务接口。 */
     private static final String serviceInterface = "org.apache.dubbo.registry.nacos.NacosServiceName";
 
+    /** 测试使用的版本。 */
     private static final String version = "1.0.0";
 
+    /** 测试使用的分组。 */
     private static final String group = "default";
 
+    /** 测试中创建并持有的 {@code NacosServiceName} 实例。 */
     private final NacosServiceName name = new NacosServiceName();
 
+    /**
+     * 执行用例前调用 {@code name.setCategory}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         name.setCategory(category);
@@ -52,6 +62,9 @@ class NacosServiceNameTest {
         name.setGroup(group);
     }
 
+    /**
+     * 核对 {@code name.getValue()} 的结果，预期为 {@code "providers:org.apache.dubbo.registry.nacos.NacosServiceName:1.0.0:default"}。
+     */
     @Test
     void testGetter() {
         assertEquals(category, name.getCategory());
@@ -61,11 +74,17 @@ class NacosServiceNameTest {
         assertEquals("providers:org.apache.dubbo.registry.nacos.NacosServiceName:1.0.0:default", name.getValue());
     }
 
+    /**
+     * 核对 {@code name.toString()} 的结果，预期为 {@code "providers:org.apache.dubbo.registry.nacos.NacosServiceName:1.0.0:default"}。
+     */
     @Test
     void testToString() {
         assertEquals("providers:org.apache.dubbo.registry.nacos.NacosServiceName:1.0.0:default", name.toString());
     }
 
+    /**
+     * 验证 {@code name.isConcrete()} 为真。
+     */
     @Test
     void testIsConcrete() {
 
@@ -84,6 +103,9 @@ class NacosServiceNameTest {
         assertTrue(name.isConcrete());
     }
 
+    /**
+     * 验证 {@code name.isCompatible(concrete)} 为真。
+     */
     @Test
     void testIsCompatible() {
 

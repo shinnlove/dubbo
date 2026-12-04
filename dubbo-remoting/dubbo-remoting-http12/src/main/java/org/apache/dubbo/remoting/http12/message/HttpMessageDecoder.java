@@ -26,10 +26,27 @@ import java.nio.charset.Charset;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+/**
+ * HTTP 消息与传输的接口。实现者通过 {@code decode} 参与处理。
+ */
 public interface HttpMessageDecoder extends CodecMediaType {
 
+    /**
+     * 实现 {@code decode} 时以输入流、目标类型为输入，返回 {@code Object} 类型的结果。
+     *
+     * @param inputStream 输入流
+     * @param targetType 目标类型
+     * @param charset 字符集
+     */
     Object decode(InputStream inputStream, Class<?> targetType, Charset charset) throws DecodeException;
 
+    /**
+     * {@code targetType instanceof Class} 成立时返回 {@code decode(inputStream, (Class<?>) targetType, charset)}。
+     *
+     * @param inputStream 输入流
+     * @param targetType 目标类型
+     * @param charset 字符集
+     */
     default Object decode(InputStream inputStream, Type targetType, Charset charset) throws DecodeException {
         if (targetType instanceof Class) {
             return decode(inputStream, (Class<?>) targetType, charset);
@@ -44,14 +61,32 @@ public interface HttpMessageDecoder extends CodecMediaType {
         return new Object[] {decode(inputStream, ArrayUtils.isEmpty(targetTypes) ? null : targetTypes[0], charset)};
     }
 
+    /**
+     * 结果取自 {@code decode(inputStream, targetType, UTF_8)}。
+     *
+     * @param inputStream 输入流
+     * @param targetType 目标类型
+     */
     default Object decode(InputStream inputStream, Class<?> targetType) throws DecodeException {
         return decode(inputStream, targetType, UTF_8);
     }
 
+    /**
+     * 结果取自 {@code decode(inputStream, targetType, UTF_8)}。
+     *
+     * @param inputStream 输入流
+     * @param targetType 目标类型
+     */
     default Object decode(InputStream inputStream, Type targetType) throws DecodeException {
         return decode(inputStream, targetType, UTF_8);
     }
 
+    /**
+     * 结果取自 {@code decode(inputStream, targetTypes, UTF_8)}。
+     *
+     * @param inputStream 输入流
+     * @param targetTypes 目标类型集合
+     */
     default Object[] decode(InputStream inputStream, Class<?>[] targetTypes) throws DecodeException {
         return decode(inputStream, targetTypes, UTF_8);
     }

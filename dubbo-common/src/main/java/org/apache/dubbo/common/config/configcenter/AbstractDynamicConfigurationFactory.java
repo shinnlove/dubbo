@@ -24,6 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_KEY;
 
 /**
+ * Dubbo 配置中的工厂。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory} 的约定。
+ *
  * Abstract {@link DynamicConfigurationFactory} implementation with cache ability
  *
  * @see DynamicConfigurationFactory
@@ -31,13 +34,25 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_KEY;
  */
 public abstract class AbstractDynamicConfigurationFactory implements DynamicConfigurationFactory {
 
+    /** {@code dynamicConfigurations}的索引，映射类型为 {@code ConcurrentHashMap<String, DynamicConfiguration>}。 */
     private volatile ConcurrentHashMap<String, DynamicConfiguration> dynamicConfigurations = new ConcurrentHashMap<>();
 
+    /**
+     * 读取动态配置。相关处理委托给 {@code url.toServiceString}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory#getDynamicConfiguration
+     */
     @Override
     public final DynamicConfiguration getDynamicConfiguration(URL url) {
         String key = url == null ? DEFAULT_KEY : url.toServiceString();
         return ConcurrentHashMapUtils.computeIfAbsent(dynamicConfigurations, key, k -> createDynamicConfiguration(url));
     }
 
+    /**
+     * 创建动态配置。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract DynamicConfiguration createDynamicConfiguration(URL url);
 }

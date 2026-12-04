@@ -19,11 +19,20 @@ package org.apache.dubbo.qos.command.impl;
 import org.apache.dubbo.qos.api.Cmd;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code online} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "online",
         summary = "online app addresses",
         example = {"online dubbo", "online xx.xx.xxx.service"})
 public class Online extends BaseOnline {
+    /**
+     * 将 {@code frameworkModel} 传给父类构造器。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public Online(FrameworkModel frameworkModel) {
         super(frameworkModel);
     }

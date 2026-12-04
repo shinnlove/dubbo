@@ -33,26 +33,42 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 import static org.apache.dubbo.common.constants.CommonConstants.SHUTDOWN_WAIT_KEY;
 
+/**
+ * 测试基础设施中的 {@code SpringXmlConfigTest}。可从 {@code startProvider} 查看具体处理。
+ */
 @DisabledForJreRange(min = JRE.JAVA_16)
 public class SpringXmlConfigTest {
 
+    /** 提供者上下文。 */
     private static ClassPathXmlApplicationContext providerContext;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code DubboBootstrap.reset()}。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 执行期间关闭 {@code providerContext}。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
         providerContext.close();
     }
 
+    /**
+     * 启动提供者。
+     */
     private void startProvider() {
         providerContext = new ClassPathXmlApplicationContext("/spring/dubbo-demo-provider.xml");
     }
 
+    /**
+     * 其中启动提供者的步骤交给 {@link #startProvider}。
+     */
     @Test
     public void test() {
         SysProps.setProperty(SHUTDOWN_WAIT_KEY, "2000");

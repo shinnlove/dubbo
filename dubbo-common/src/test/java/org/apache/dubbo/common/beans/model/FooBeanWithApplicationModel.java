@@ -19,23 +19,47 @@ package org.apache.dubbo.common.beans.model;
 import org.apache.dubbo.common.resource.Disposable;
 import org.apache.dubbo.rpc.model.ApplicationModel;
 
+/**
+ * 测试使用的 {@code FooBeanWithApplicationModel}，以 {@link org.apache.dubbo.common.resource.Disposable} 作为协作契约。
+ */
 public class FooBeanWithApplicationModel implements Disposable {
+    /** 保存 {@link #getApplicationModel} 返回的值。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #destroy} 更新，{@link #isDestroyed} 读取。 */
     private boolean destroyed;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public FooBeanWithApplicationModel(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 读取应用作用域模型。
+     *
+     * @return 应用作用域模型
+     */
     public ApplicationModel getApplicationModel() {
         return applicationModel;
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code destroyed}。
+     */
     @Override
     public void destroy() {
         this.destroyed = true;
     }
 
+    /**
+     * 读取销毁标志。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDestroyed() {
         return destroyed;
     }

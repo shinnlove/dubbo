@@ -22,11 +22,18 @@ import org.apache.dubbo.common.status.StatusChecker;
 import org.apache.dubbo.common.system.OperatingSystemBeanManager;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code load} 登记到 {@link org.apache.dubbo.common.status.StatusChecker}。
+ *
  * Load Status
  */
 @Activate
 public class LoadStatusChecker implements StatusChecker {
 
+    /**
+     * 相关处理委托给 {@code OperatingSystemBeanManager.getOperatingSystemBean}。
+     *
+     * @see org.apache.dubbo.common.status.StatusChecker#check
+     */
     @Override
     public Status check() {
         double load = OperatingSystemBeanManager.getOperatingSystemBean().getSystemLoadAverage();

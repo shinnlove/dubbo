@@ -17,6 +17,10 @@
 package org.apache.dubbo.metadata;
 
 /**
+ * 服务元数据中的 {@code OpenAPIInfo}。
+ * 承接 {@code com.google.protobuf.GeneratedMessageV3} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ *
  * <pre>
  * OpenAPI information message.
  * </pre>
@@ -27,23 +31,40 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         implements
         // @@protoc_insertion_point(message_implements:org.apache.dubbo.metadata.OpenAPIInfo)
         OpenAPIInfoOrBuilder {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 0L;
 
     // Use OpenAPIInfo.newBuilder() to construct.
+    /**
+     * 将 {@code builder} 传给父类构造器。
+     *
+     * @param builder 构建器
+     */
     private OpenAPIInfo(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
         super(builder);
     }
 
+    /**
+     * 初始化 {@code OpenAPIInfo}。
+     */
     private OpenAPIInfo() {
         definition_ = "";
     }
 
+    /**
+     * 新建并返回 {@code OpenAPIInfo}。
+     */
     @Override
     @SuppressWarnings({"unused"})
     protected Object newInstance(UnusedPrivateParameter unused) {
         return new OpenAPIInfo();
     }
 
+    /**
+     * 读取描述符。
+     *
+     * @return 描述符
+     */
     public static final com.google.protobuf.Descriptors.Descriptor getDescriptor() {
         return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_OpenAPIInfo_descriptor;
     }
@@ -56,16 +77,20 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
 
     public static final int DEFINITION_FIELD_NUMBER = 1;
 
+    /** 定义。 */
     @SuppressWarnings("serial")
     private volatile Object definition_ = "";
 
     /**
+     * 读取定义。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The OpenAPI definition.
      * </pre>
      *
      * <code>string definition = 1;</code>
      * @return The definition.
+     * @see org.apache.dubbo.metadata.OpenAPIInfoOrBuilder#getDefinition
      */
     @Override
     public String getDefinition() {
@@ -81,12 +106,15 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取定义字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The OpenAPI definition.
      * </pre>
      *
      * <code>string definition = 1;</code>
      * @return The bytes for definition.
+     * @see org.apache.dubbo.metadata.OpenAPIInfoOrBuilder#getDefinitionBytes
      */
     @Override
     public com.google.protobuf.ByteString getDefinitionBytes() {
@@ -100,8 +128,14 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         }
     }
 
+    /** 由 {@link #isInitialized} 更新的状态。 */
     private byte memoizedIsInitialized = -1;
 
+    /**
+     * 判断初始化条件是否成立。{@code isInitialized == 1} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public final boolean isInitialized() {
         byte isInitialized = memoizedIsInitialized;
@@ -116,6 +150,11 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         return true;
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.writeString}。
+     *
+     * @param output 输出
+     */
     @Override
     public void writeTo(com.google.protobuf.CodedOutputStream output) throws java.io.IOException {
         if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(definition_)) {
@@ -124,6 +163,10 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         getUnknownFields().writeTo(output);
     }
 
+    /**
+     * {@code size != -1} 成立时返回 {@code size}。
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.isStringEmpty}。
+     */
     @Override
     public int getSerializedSize() {
         int size = memoizedSize;
@@ -140,6 +183,12 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         return size;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(final Object obj) {
         if (obj == this) {
@@ -159,6 +208,10 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         return true;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * {@code memoizedHashCode != 0} 成立时返回 {@code memoizedHashCode}。
+     */
     @Override
     public int hashCode() {
         if (memoizedHashCode != 0) {
@@ -173,85 +226,168 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         return hash;
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static OpenAPIInfo parseFrom(java.nio.ByteBuffer data)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static OpenAPIInfo parseFrom(
             java.nio.ByteBuffer data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static OpenAPIInfo parseFrom(com.google.protobuf.ByteString data)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static OpenAPIInfo parseFrom(
             com.google.protobuf.ByteString data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static OpenAPIInfo parseFrom(byte[] data) throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static OpenAPIInfo parseFrom(byte[] data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input)}。
+     *
+     * @param input 输入
+     */
     public static OpenAPIInfo parseFrom(java.io.InputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static OpenAPIInfo parseFrom(
             java.io.InputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException}。
+     *
+     * @param input 输入
+     */
     public static OpenAPIInfo parseDelimitedFrom(java.io.InputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static OpenAPIInfo parseDelimitedFrom(
             java.io.InputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input)}。
+     *
+     * @param input 输入
+     */
     public static OpenAPIInfo parseFrom(com.google.protobuf.CodedInputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static OpenAPIInfo parseFrom(
             com.google.protobuf.CodedInputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code newBuilder()}。
+     */
     @Override
     public Builder newBuilderForType() {
         return newBuilder();
     }
 
+    /**
+     * 新建构建器。结果取自 {@code DEFAULT_INSTANCE.toBuilder()}。
+     */
     public static Builder newBuilder() {
         return DEFAULT_INSTANCE.toBuilder();
     }
 
+    /**
+     * 新建构建器。结果取自 {@code DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype)}。
+     */
     public static Builder newBuilder(OpenAPIInfo prototype) {
         return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
 
+    /**
+     * 转换为构建器。
+     */
     @Override
     public Builder toBuilder() {
         return this == DEFAULT_INSTANCE ? new Builder() : new Builder().mergeFrom(this);
     }
 
+    /**
+     * 返回路径中使用 {@code builder} 作为结果。
+     *
+     * @param parent 父级
+     */
     @Override
     protected Builder newBuilderForType(BuilderParent parent) {
         Builder builder = new Builder(parent);
@@ -259,6 +395,8 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 服务元数据中的构建器。承接 {@code com.google.protobuf.GeneratedMessageV3.Builder} 的约定。
+     *
      * <pre>
      * OpenAPI information message.
      * </pre>
@@ -269,6 +407,11 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             implements
             // @@protoc_insertion_point(builder_implements:org.apache.dubbo.metadata.OpenAPIInfo)
             OpenAPIInfoOrBuilder {
+        /**
+         * 读取描述符。
+         *
+         * @return 描述符
+         */
         public static final com.google.protobuf.Descriptors.Descriptor getDescriptor() {
             return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_OpenAPIInfo_descriptor;
         }
@@ -282,10 +425,18 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         // Construct using org.apache.dubbo.metadata.OpenAPIInfo.newBuilder()
         private Builder() {}
 
+        /**
+         * 将 {@code parent} 传给父类构造器。
+         *
+         * @param parent 父级
+         */
         private Builder(BuilderParent parent) {
             super(parent);
         }
 
+        /**
+         * 执行期间清空 {@code super}。
+         */
         @Override
         public Builder clear() {
             super.clear();
@@ -299,11 +450,17 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_OpenAPIInfo_descriptor;
         }
 
+        /**
+         * 结果取自 {@code OpenAPIInfo.getDefaultInstance()}。
+         */
         @Override
         public OpenAPIInfo getDefaultInstanceForType() {
             return OpenAPIInfo.getDefaultInstance();
         }
 
+        /**
+         * 内部调用 {@link #buildPartial}。
+         */
         @Override
         public OpenAPIInfo build() {
             OpenAPIInfo result = buildPartial();
@@ -313,6 +470,9 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             return result;
         }
 
+        /**
+         * 内部调用 {@link #buildPartial0}。
+         */
         @Override
         public OpenAPIInfo buildPartial() {
             OpenAPIInfo result = new OpenAPIInfo(this);
@@ -330,37 +490,73 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * 建立此对象的副本。结果取自 {@code super.clone()}。
+         */
         @Override
         public Builder clone() {
             return super.clone();
         }
 
+        /**
+         * 设置字段。结果取自 {@code super.setField(field, value)}。
+         *
+         * @param field 字段
+         * @param value 值
+         */
         @Override
         public Builder setField(com.google.protobuf.Descriptors.FieldDescriptor field, Object value) {
             return super.setField(field, value);
         }
 
+        /**
+         * 清除字段。结果取自 {@code super.clearField(field)}。
+         *
+         * @param field 字段
+         */
         @Override
         public Builder clearField(com.google.protobuf.Descriptors.FieldDescriptor field) {
             return super.clearField(field);
         }
 
+        /**
+         * 结果取自 {@code super.clearOneof(oneof)}。
+         */
         @Override
         public Builder clearOneof(com.google.protobuf.Descriptors.OneofDescriptor oneof) {
             return super.clearOneof(oneof);
         }
 
+        /**
+         * 结果取自 {@code super.setRepeatedField(field, index, value)}。
+         *
+         * @param field 字段
+         * @param index 下标
+         * @param value 值
+         */
         @Override
         public Builder setRepeatedField(
                 com.google.protobuf.Descriptors.FieldDescriptor field, int index, Object value) {
             return super.setRepeatedField(field, index, value);
         }
 
+        /**
+         * 结果取自 {@code super.addRepeatedField(field, value)}。
+         *
+         * @param field 字段
+         * @param value 值
+         */
         @Override
         public Builder addRepeatedField(com.google.protobuf.Descriptors.FieldDescriptor field, Object value) {
             return super.addRepeatedField(field, value);
         }
 
+        /**
+         * {@code other instanceof OpenAPIInfo} 成立时返回 {@code mergeFrom((OpenAPIInfo) other)}。
+         * 相关处理委托给 {@code super.mergeFrom}。
+         *
+         * @param other 比较对象
+         */
         @Override
         public Builder mergeFrom(com.google.protobuf.Message other) {
             if (other instanceof OpenAPIInfo) {
@@ -371,6 +567,12 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * {@code other == OpenAPIInfo.getDefaultInstance()} 成立时返回 {@code this}。
+         * 内部调用 {@link #mergeUnknownFields}。
+         *
+         * @param other 比较对象
+         */
         public Builder mergeFrom(OpenAPIInfo other) {
             if (other == OpenAPIInfo.getDefaultInstance()) {
                 return this;
@@ -385,11 +587,22 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /**
+         * 判断初始化条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public final boolean isInitialized() {
             return true;
         }
 
+        /**
+         * 扩展注册中心为空时抛出 {@code NullPointerException}。相关处理委托给 {@code input.readTag}。
+         *
+         * @param input 输入
+         * @param extensionRegistry 扩展注册中心
+         */
         @Override
         public Builder mergeFrom(
                 com.google.protobuf.CodedInputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
@@ -426,11 +639,15 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 由 {@link #clear} 更新的状态。 */
         private int bitField0_;
 
+        /** 定义。由 {@link #clear} 更新的状态。 */
         private Object definition_ = "";
 
         /**
+         * 读取定义。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The OpenAPI definition.
          * </pre>
@@ -451,6 +668,8 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取定义字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The OpenAPI definition.
          * </pre>
@@ -470,6 +689,8 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置定义。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The OpenAPI definition.
          * </pre>
@@ -489,6 +710,8 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除定义。
+         *
          * <pre>
          * The OpenAPI definition.
          * </pre>
@@ -504,6 +727,8 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置定义字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The OpenAPI definition.
          * </pre>
@@ -523,11 +748,17 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /**
+         * 结果取自 {@code super.setUnknownFields(unknownFields)}。
+         */
         @Override
         public final Builder setUnknownFields(final com.google.protobuf.UnknownFieldSet unknownFields) {
             return super.setUnknownFields(unknownFields);
         }
 
+        /**
+         * 结果取自 {@code super.mergeUnknownFields(unknownFields)}。
+         */
         @Override
         public final Builder mergeUnknownFields(final com.google.protobuf.UnknownFieldSet unknownFields) {
             return super.mergeUnknownFields(unknownFields);
@@ -543,6 +774,11 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
         DEFAULT_INSTANCE = new OpenAPIInfo();
     }
 
+    /**
+     * 读取默认实例。
+     *
+     * @return 默认实例
+     */
     public static OpenAPIInfo getDefaultInstance() {
         return DEFAULT_INSTANCE;
     }
@@ -569,15 +805,24 @@ public final class OpenAPIInfo extends com.google.protobuf.GeneratedMessageV3
                 }
             };
 
+    /**
+     * 返回字段 {@code PARSER}。
+     */
     public static com.google.protobuf.Parser<OpenAPIInfo> parser() {
         return PARSER;
     }
 
+    /**
+     * 返回字段 {@code PARSER}。
+     */
     @Override
     public com.google.protobuf.Parser<OpenAPIInfo> getParserForType() {
         return PARSER;
     }
 
+    /**
+     * 读取默认实例。
+     */
     @Override
     public OpenAPIInfo getDefaultInstanceForType() {
         return DEFAULT_INSTANCE;

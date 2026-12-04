@@ -16,22 +16,48 @@
  */
 package org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.destination;
 
+/**
+ * 保存服务网格路由规则所需的目的地、权重。
+ */
 public class DubboRouteDestination {
+    /** 目的地。由 {@link #setDestination} 更新，{@link #getDestination} 读取。 */
     private DubboDestination destination;
+
+    /** 权重。由 {@link #setWeight} 更新，{@link #getWeight} 读取。 */
     private int weight;
 
+    /**
+     * 读取目的地。
+     *
+     * @return 目的地
+     */
     public DubboDestination getDestination() {
         return destination;
     }
 
+    /**
+     * 设置目的地。
+     *
+     * @param destination 目的地
+     */
     public void setDestination(DubboDestination destination) {
         this.destination = destination;
     }
 
+    /**
+     * 读取权重。
+     *
+     * @return 权重
+     */
     public int getWeight() {
         return weight;
     }
 
+    /**
+     * 设置权重。
+     *
+     * @param weight 权重
+     */
     public void setWeight(int weight) {
         this.weight = weight;
     }

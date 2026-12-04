@@ -19,8 +19,14 @@ package org.apache.dubbo.rpc.support;
 import org.apache.dubbo.rpc.model.ScopeModel;
 import org.apache.dubbo.rpc.model.ScopeModelDestroyListener;
 
+/**
+ * 测试使用的 {@code MockScopeModelDestroyListener}，以 {@link org.apache.dubbo.rpc.model.ScopeModelDestroyListener} 作为协作契约。
+ */
 public class MockScopeModelDestroyListener implements ScopeModelDestroyListener {
+    /** 由 {@link #onDestroy} 更新，{@link #isDestroyed} 读取。 */
     private boolean destroyed = false;
+
+    /** 由 {@link #onDestroy} 更新，{@link #getScopeModel} 读取。 */
     private ScopeModel scopeModel;
 
     @Override
@@ -29,10 +35,20 @@ public class MockScopeModelDestroyListener implements ScopeModelDestroyListener 
         this.scopeModel = scopeModel;
     }
 
+    /**
+     * 读取销毁标志。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDestroyed() {
         return destroyed;
     }
 
+    /**
+     * 读取当前作用域模型。
+     *
+     * @return 当前作用域模型
+     */
     public ScopeModel getScopeModel() {
         return scopeModel;
     }

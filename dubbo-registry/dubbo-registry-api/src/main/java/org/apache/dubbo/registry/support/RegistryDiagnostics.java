@@ -24,10 +24,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Scalar registry lifecycle evidence. Remote acceptance is asserted only at the remote operation boundary. */
+/**
+ * 服务注册与发现中的 {@code RegistryDiagnostics}。可从 {@code record} 查看具体处理。
+ *
+ * Scalar registry lifecycle evidence. Remote acceptance is asserted only at the remote operation boundary.
+ */
 public final class RegistryDiagnostics {
     private RegistryDiagnostics() {}
 
+    /**
+     * 通过 {@code details} 记录键值映射。
+     */
     public static void record(
             URL registry, URL service, String operation, String outcome, String reason, Map<String, ?> extra) {
         try {

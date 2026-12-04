@@ -58,13 +58,18 @@ import static org.apache.dubbo.rpc.cluster.Constants.DEFAULT_CLUSTER_AVAILABLE_C
 import static org.apache.dubbo.rpc.cluster.Constants.DEFAULT_CLUSTER_STICKY;
 
 /**
+ * 集群调用的模板，合并调用上下文、从目录取候选、初始化负载均衡策略，最后把失败处理交给具体子类。
+ * 沿 {@link org.apache.dubbo.rpc.cluster.support.FailoverClusterInvoker#doInvoke} 看一次重试。
+ *
  * AbstractClusterInvoker
  */
 public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
 
+    /** 记录 AbstractClusterInvoker 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbstractClusterInvoker.class);
 
+    /** 调用目录。保存 {@link #getDirectory} 返回的值。 */
     protected Directory<T> directory;
 
     protected boolean availableCheck;
@@ -73,16 +78,29 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
 
     private volatile boolean enableConnectivityValidation = true;
 
+    /** 销毁标志。 */
     private final AtomicBoolean destroyed = new AtomicBoolean(false);
 
+    /** 保存 {@link #select} 返回的值。 */
     private volatile Invoker<T> stickyInvoker = null;
 
     public AbstractClusterInvoker() {}
 
+    /**
+     * 沿用本类的构造流程，以 {@code directory, directory.getUrl()} 作为委托参数。
+     *
+     * @param directory 调用目录
+     */
     public AbstractClusterInvoker(Directory<T> directory) {
         this(directory, directory.getUrl());
     }
 
+    /**
+     * 构造时保存调用目录。
+     *
+     * @param directory 调用目录
+     * @param url 本次操作使用的 URL
+     */
     public AbstractClusterInvoker(Directory<T> directory, URL url) {
         if (directory == null) {
             throw new IllegalArgumentException("service directory == null");
@@ -96,21 +114,45 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         this.enableConnectivityValidation = configuration.getBoolean(ENABLE_CONNECTIVITY_VALIDATION, true);
     }
 
+    /**
+     * 读取接口。结果取自 {@code getDirectory().getInterface()}。
+     *
+     * @return 接口
+     * @see org.apache.dubbo.rpc.Invoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return getDirectory().getInterface();
     }
 
+    /**
+     * 读取URL。结果取自 {@code getDirectory().getConsumerUrl()}。
+     *
+     * @return URL
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return getDirectory().getConsumerUrl();
     }
 
+    /**
+     * 读取注册中心URL。结果取自 {@code getDirectory().getUrl()}。
+     *
+     * @return 注册中心URL
+     * @see org.apache.dubbo.rpc.cluster.ClusterInvoker#getRegistryUrl
+     */
     @Override
     public URL getRegistryUrl() {
         return getDirectory().getUrl();
     }
 
+    /**
+     * 判断可用状态条件是否成立。调用器有值时返回 {@code invoker.isAvailable()}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         Invoker<T> invoker = stickyInvoker;
@@ -120,11 +162,22 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         return getDirectory().isAvailable();
     }
 
+    /**
+     * 读取调用目录。
+     *
+     * @return 调用目录
+     * @see org.apache.dubbo.rpc.cluster.ClusterInvoker#getDirectory
+     */
     @Override
     public Directory<T> getDirectory() {
         return directory;
     }
 
+    /**
+     * 其中读取调用目录的步骤交给 {@link #getDirectory}。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {
         if (destroyed.compareAndSet(false, true)) {
@@ -132,12 +185,20 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         }
     }
 
+    /**
+     * 判断销毁条件是否成立。判定条件为 {@code destroyed.get()}。
+     *
+     * @return 条件是否成立
+     * @see org.apache.dubbo.rpc.cluster.ClusterInvoker#isDestroyed
+     */
     @Override
     public boolean isDestroyed() {
         return destroyed.get();
     }
 
     /**
+     * 处理粘滞选择和重选。负载均衡给出初选结果后，已尝试节点及节点可用性仍可能影响最终选择。
+     *
      * Select a invoker using loadbalance policy.</br>
      * a) Firstly, select an invoker using loadbalance. If this invoker is in previously selected list, or,
      * if this invoker is unavailable, then continue step b (reselect), otherwise return the first selected invoker</br>
@@ -209,6 +270,15 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         return invoker;
     }
 
+    /**
+     * 先处理空集合或单节点情况。多节点时负载均衡给出初选，若节点已尝试过或不符合可用性检查，再尝试重选。
+     *
+     * @param loadbalance 负载均衡策略
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @return 供上层发起调用的 Invoker
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     */
     private Invoker<T> doSelect(
             LoadBalance loadbalance, Invocation invocation, List<Invoker<T>> invokers, List<Invoker<T>> selected)
             throws RpcException {
@@ -265,6 +335,9 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
     }
 
     /**
+     * {@code !reselectInvokers.isEmpty()} 成立时返回 {@code loadbalance.select(reselectInvokers, getUrl(), invocation)}。
+     * 内部调用 {@link #invalidateInvoker}。
+     *
      * Reselect, use invokers not in `selected` first, if all invokers are in `selected`,
      * just pick an available one using loadbalance policy.
      *
@@ -352,12 +425,22 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         return null;
     }
 
+    /**
+     * 内部调用 {@link #invalidateInvoker}。
+     *
+     * @param invoker 调用器
+     */
     private void checkShouldInvalidateInvoker(Invoker<T> invoker) {
         if (availableCheck && !invoker.isAvailable()) {
             invalidateInvoker(invoker);
         }
     }
 
+    /**
+     * 其中读取调用目录的步骤交给 {@link #getDirectory}。
+     *
+     * @param invoker 调用器
+     */
     private void invalidateInvoker(Invoker<T> invoker) {
         if (enableConnectivityValidation) {
             if (getDirectory() != null) {
@@ -366,6 +449,14 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         }
     }
 
+    /**
+     * 准备调用上下文并查当前目录，选择方法配置指定的负载均衡器，再进入容错子类。这里拿到的是候选集合，还没有发出网络请求。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     * @see org.apache.dubbo.rpc.Invoker#invoke
+     */
     @Override
     public Result invoke(final Invocation invocation) throws RpcException {
         RpcDiagnostics.Call diagnosticCall = RpcDiagnostics.start(getUrl(), invocation, "consumer");
@@ -409,6 +500,10 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         }
     }
 
+    /**
+     * {@code destroyed.get()} 成立时抛出 {@code RpcException}。
+     * 相关处理委托给 {@code NetUtils.getLocalHost}。
+     */
     protected void checkWhetherDestroyed() {
         if (destroyed.get()) {
             throw new RpcException(
@@ -418,11 +513,21 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         }
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code getInterface() + " -> " + getUrl().toString()}。
+     */
     @Override
     public String toString() {
         return getInterface() + " -> " + getUrl().toString();
     }
 
+    /**
+     * 检查候选调用器集合。
+     * {@code CollectionUtils.isEmpty(invokers)} 成立时抛出 {@code RpcException}。
+     *
+     * @param invokers 候选调用器集合
+     * @param invocation 本次调用描述
+     */
     protected void checkInvokers(List<Invoker<T>> invokers, Invocation invocation) {
         if (CollectionUtils.isEmpty(invokers)) {
             throw new RpcException(
@@ -439,6 +544,13 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         }
     }
 
+    /**
+     * 其中设置上下文的步骤交给 {@code setContext}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     protected Result invokeWithContext(Invoker<T> invoker, Invocation invocation) {
         RpcDiagnostics.Attempt diagnosticAttempt = RpcDiagnostics.beginAttempt(invoker.getUrl(), invocation);
         Invoker<T> originInvoker = setContext(invoker);
@@ -470,8 +582,13 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
     }
 
     /**
+     * 设置远端。相关处理委托给 {@code invocation.addInvokedInvoker}。
+     *
      * Set the remoteAddress and remoteApplicationName so that filter can get them.
      *
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
      */
     private void setRemote(Invoker<?> invoker, Invocation invocation) {
         invocation.addInvokedInvoker(invoker);
@@ -481,10 +598,15 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
     }
 
     /**
+     * 其中设置上下文的步骤交给 {@code setContext}。
+     *
      * When using a thread pool to fork a child thread, ThreadLocal cannot be passed.
      * In this scenario, please use the invokeWithContextAsync method.
      *
      * @return
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param consumerUrl 消费者URL
      */
     protected Result invokeWithContextAsync(Invoker<T> invoker, Invocation invocation, URL consumerUrl) {
         RpcDiagnostics.Attempt diagnosticAttempt = RpcDiagnostics.beginAttempt(invoker.getUrl(), invocation);
@@ -509,14 +631,31 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         return result;
     }
 
+    /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @return 此次调用的 Dubbo 结果
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     */
     protected abstract Result doInvoke(Invocation invocation, List<Invoker<T>> invokers, LoadBalance loadbalance)
             throws RpcException;
 
+    /**
+     * 结果取自 {@code getDirectory().list(invocation)}。
+     *
+     * @param invocation 本次调用描述
+     * @throws RpcException RPC 调用、引用或导出失败时抛出，具体阶段见错误码及原因
+     */
     protected List<Invoker<T>> list(Invocation invocation) throws RpcException {
         return getDirectory().list(invocation);
     }
 
     /**
+     * 初始化负载均衡策略。相关处理委托给 {@code ScopeModelUtil.getApplicationModel}。
+     *
      * Init LoadBalance.
      * <p>
      * if invokers is not empty, init from the first invoke's url and invocation
@@ -541,10 +680,23 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         }
     }
 
+    /**
+     * 设置上下文。结果取自 {@code setContext(invoker, null)}。
+     *
+     * @param invoker 调用器
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<T> setContext(Invoker<T> invoker) {
         return setContext(invoker, null);
     }
 
+    /**
+     * 设置上下文。相关处理委托给 {@code context.setInvoker}。
+     *
+     * @param invoker 调用器
+     * @param consumerUrl 消费者URL
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker<T> setContext(Invoker<T> invoker, URL consumerUrl) {
         RpcServiceContext context = RpcContext.getServiceContext();
         Invoker<?> originInvoker = context.getInvoker();
@@ -556,6 +708,11 @@ public abstract class AbstractClusterInvoker<T> implements ClusterInvoker<T> {
         return (Invoker<T>) originInvoker;
     }
 
+    /**
+     * 清除上下文。相关处理委托给 {@code context.setInvoker}。
+     *
+     * @param invoker 调用器
+     */
     private void clearContext(Invoker<T> invoker) {
         // do nothing
         RpcContext context = RpcContext.getServiceContext();

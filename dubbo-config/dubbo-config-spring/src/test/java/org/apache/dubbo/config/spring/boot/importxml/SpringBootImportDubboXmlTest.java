@@ -29,6 +29,9 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 
+/**
+ * {@code SpringBootImportDubboXml} 的测试。可从 {@code testConsumer} 查看测试输入和断言。
+ */
 @SpringBootTest(
         properties = {
             "dubbo.registry.protocol=zookeeper",
@@ -42,19 +45,29 @@ import org.springframework.context.annotation.ImportResource;
 @ImportResource("classpath:/org/apache/dubbo/config/spring/boot/importxml/consumer/dubbo-consumer.xml")
 class SpringBootImportDubboXmlTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService helloService;
 
+    /**
+     * 本用例执行 {@code s.contains}。同时涉及 {@code helloService.sayHello}。
+     */
     @Test
     void testConsumer() {
         try {

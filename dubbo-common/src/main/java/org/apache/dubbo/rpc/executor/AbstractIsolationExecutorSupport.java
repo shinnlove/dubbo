@@ -24,17 +24,36 @@ import org.apache.dubbo.rpc.model.ProviderModel;
 import java.util.List;
 import java.util.concurrent.Executor;
 
+/**
+ * RPC 调用中的 {@code AbstractIsolationExecutorSupport}。
+ * 承接 {@link org.apache.dubbo.rpc.executor.ExecutorSupport} 的约定。
+ */
 public abstract class AbstractIsolationExecutorSupport implements ExecutorSupport {
     private final URL url;
+
+    /** 执行器仓库。 */
     private final ExecutorRepository executorRepository;
+
+    /** 框架服务仓库。 */
     private final FrameworkServiceRepository frameworkServiceRepository;
 
+    /**
+     * 构造时保存URL。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public AbstractIsolationExecutorSupport(URL url) {
         this.url = url;
         this.executorRepository = ExecutorRepository.getInstance(url.getOrDefaultApplicationModel());
         this.frameworkServiceRepository = url.getOrDefaultFrameworkModel().getServiceRepository();
     }
 
+    /**
+     * 读取执行器。提供者模型为空时返回 {@code executorRepository.getExecutor(url)}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.rpc.executor.ExecutorSupport#getExecutor
+     */
     @Override
     public Executor getExecutor(Object data) {
 
@@ -56,10 +75,22 @@ public abstract class AbstractIsolationExecutorSupport implements ExecutorSuppor
         return executorRepository.getExecutor(providerModel, serviceUrls.get(0));
     }
 
+    /**
+     * 读取服务键。该实现固定返回 {@code null}。
+     *
+     * @param data 数据
+     * @return 服务键
+     */
     protected String getServiceKey(Object data) {
         return null;
     }
 
+    /**
+     * 读取提供者模型。其中读取服务键的步骤交给 {@link #getServiceKey}。
+     *
+     * @param data 数据
+     * @return 提供者模型
+     */
     protected ProviderModel getProviderModel(Object data) {
         String serviceKey = getServiceKey(data);
         return serviceKey == null ? null : frameworkServiceRepository.lookupExportedService(serviceKey);

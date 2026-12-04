@@ -30,12 +30,21 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code collection-type} 登记到 {@link org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ *
  * {@link TypeBuilder} for Java {@link Collection}
  *
  * @since 2.7.6
  */
 public class CollectionTypeDefinitionBuilder implements DeclaredTypeDefinitionBuilder {
 
+    /**
+     * 相关处理委托给 {@code processingEnv.getElementUtils}。
+     *
+     * @param type 类型
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.DeclaredTypeDefinitionBuilder#accept(javax.annotation.processing.ProcessingEnvironment,javax.lang.model.type.DeclaredType)
+     */
     @Override
     public boolean accept(ProcessingEnvironment processingEnv, DeclaredType type) {
         Elements elements = processingEnv.getElementUtils();
@@ -46,6 +55,13 @@ public class CollectionTypeDefinitionBuilder implements DeclaredTypeDefinitionBu
         return types.isAssignable(erasedType, collectionType);
     }
 
+    /**
+     * 相关处理委托给 {@code type.getTypeArguments}。
+     *
+     * @param type 类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.annotation.processing.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(
             ProcessingEnvironment processingEnv, DeclaredType type, Map<String, TypeDefinition> typeCache) {
@@ -61,6 +77,11 @@ public class CollectionTypeDefinitionBuilder implements DeclaredTypeDefinitionBu
         return typeDefinition;
     }
 
+    /**
+     * 读取优先级。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return MIN_PRIORITY - 5;

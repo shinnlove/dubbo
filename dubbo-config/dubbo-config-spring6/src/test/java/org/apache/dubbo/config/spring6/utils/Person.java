@@ -18,29 +18,55 @@ package org.apache.dubbo.config.spring6.utils;
 
 import java.io.Serializable;
 
+/**
+ * 测试使用的 {@code Person}，以 {@code Serializable} 作为协作契约。
+ */
 public class Person implements Serializable {
 
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
 
+    /** 由 {@link #setSex} 更新，{@link #getSex} 读取。 */
     private SexEnum sex;
 
+    /**
+     * 构造时保存名称、{@code sex}。
+     *
+     * @param name 名称
+     */
     public Person(String name, SexEnum sex) {
         this.name = name;
         this.sex = sex;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 返回字段 {@code sex}。
+     */
     public SexEnum getSex() {
         return sex;
     }
 
+    /**
+     * 将 {@code sex} 保存到字段 {@code sex}。
+     */
     public void setSex(SexEnum sex) {
         this.sex = sex;
     }

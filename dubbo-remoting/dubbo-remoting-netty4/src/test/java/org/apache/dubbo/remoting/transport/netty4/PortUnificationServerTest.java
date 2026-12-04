@@ -44,8 +44,14 @@ import static org.apache.dubbo.common.constants.CommonConstants.EXECUTOR_MANAGEM
 import static org.apache.dubbo.common.constants.CommonConstants.EXT_PROTOCOL;
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@code PortUnificationServer} 的测试。可从 {@code testBind} 查看测试输入和断言。
+ */
 class PortUnificationServerTest {
 
+    /**
+     * 核对 {@code server.getProtocols().size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void testBind() throws Throwable {
         int port = NetUtils.getAvailablePort();
@@ -69,6 +75,9 @@ class PortUnificationServerTest {
         server.close();
     }
 
+    /**
+     * 本用例执行 {@code client.connect}。同时涉及 {@code frameworkModel.newApplication}。
+     */
     @ParameterizedTest
     @NullSource
     @ValueSource(booleans = {true, false})

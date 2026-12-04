@@ -27,8 +27,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.common.cache.FileCacheStoreFactory} 的测试。
+ * 可从 {@code testSafeName} 查看测试输入和断言。
+ */
 class FileCacheStoreFactoryTest {
 
+    /**
+     * 核对 {@code getCacheFilePath(store2)} 的结果，预期为 {@code getDirectoryOfClassPath() + "..%002f..%002f..%002f%4e2d%6587.dubbo.cache"}。
+     */
     @Test
     void testSafeName() throws URISyntaxException {
         FileCacheStore store1 = FileCacheStoreFactory.getInstance(getDirectoryOfClassPath(), "../../../dubbo");
@@ -42,6 +49,9 @@ class FileCacheStoreFactoryTest {
         store2.destroy();
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testPathIsFile() throws URISyntaxException, IOException {
         String basePath = getDirectoryOfClassPath();
@@ -51,6 +61,9 @@ class FileCacheStoreFactoryTest {
         Assertions.assertThrows(RuntimeException.class, () -> FileCacheStoreFactory.getInstance(filePath, "dubbo"));
     }
 
+    /**
+     * 验证 {@code getCacheFilePath(store3)} 有值。
+     */
     @Test
     void testCacheContains() throws URISyntaxException {
         String classPath = getDirectoryOfClassPath();
@@ -70,6 +83,9 @@ class FileCacheStoreFactoryTest {
         store3.destroy();
     }
 
+    /**
+     * 相关处理委托给 {@code resource.toURI}。
+     */
     private String getDirectoryOfClassPath() throws URISyntaxException {
         URL resource = this.getClass().getResource("/log4j2-test.xml");
         String path = Paths.get(resource.toURI()).toFile().getAbsolutePath();
@@ -79,13 +95,21 @@ class FileCacheStoreFactoryTest {
     }
 
     private static class ReflectFieldCache {
+        /** 测试使用的缓存映射表字段。 */
         Field cacheMapField;
 
+        /** 测试使用的缓存文件路径字段。 */
         Field cacheFilePathField;
     }
 
+    /** 测试中创建并持有的 {@code ReflectFieldCache} 实例。 */
     private static final ReflectFieldCache REFLECT_FIELD_CACHE = new ReflectFieldCache();
 
+    /**
+     * 读取缓存映射表。相关处理委托给 {@code REFLECT_FIELD_CACHE.cacheMapField.setAccessible}。
+     *
+     * @return 缓存映射表
+     */
     private Map<String, FileCacheStore> getCacheMap() {
 
         try {
@@ -100,6 +124,12 @@ class FileCacheStoreFactoryTest {
         }
     }
 
+    /**
+     * 读取缓存文件路径。
+     * 相关处理委托给 {@code REFLECT_FIELD_CACHE.cacheFilePathField.setAccessible}。
+     *
+     * @return 缓存文件路径
+     */
     private String getCacheFilePath(FileCacheStore cacheStore) {
         try {
             if (REFLECT_FIELD_CACHE.cacheFilePathField == null) {

@@ -33,8 +33,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * QoS 管理命令中的 {@code ServiceCheckUtils}。可从 {@code getRegisterStatus} 查看具体处理。
+ */
 public class ServiceCheckUtils {
 
+    /**
+     * 读取注册状态。通过 {@code statuses} 追加条目。
+     *
+     * @param providerModel 提供者模型
+     * @return 注册状态
+     */
     public static String getRegisterStatus(ProviderModel providerModel) {
         // check all registries status
         List<String> statuses = new LinkedList<>();
@@ -52,6 +61,12 @@ public class ServiceCheckUtils {
         return String.join("/", statuses.toArray(new String[0]));
     }
 
+    /**
+     * 读取消费者地址数量。通过 {@code nums} 追加条目。
+     *
+     * @param consumerModel 消费者模型
+     * @return 消费者地址数量
+     */
     public static String getConsumerAddressNum(ConsumerModel consumerModel) {
         int num = 0;
         Object object = consumerModel.getServiceMetadata().getAttribute(CommonConstants.CURRENT_CLUSTER_INVOKER_KEY);

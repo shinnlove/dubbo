@@ -61,24 +61,52 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+/**
+ * REST 请求到处理方法的映射中的注册中心。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry} 的约定。
+ */
 public final class DefaultRequestMappingRegistry implements RequestMappingRegistry {
 
+    /** 记录 DefaultRequestMappingRegistry 的运行日志。 */
     private static final FluentLogger LOGGER = FluentLogger.of(DefaultRequestMappingRegistry.class);
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 锁。 */
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
+
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean();
 
+    /** 由 {@link #init} 更新的状态。 */
     private ContentNegotiator contentNegotiator;
+
+    /** 打开API服务。 */
     private OpenAPIService openAPIService;
+
     private List<RequestMappingResolver> resolvers;
+
+    /** 在 {@link #init} 中通过 {@code getCaseSensitiveMatchOrDefault} 访问的 {@code RestConfig}。 */
     private RestConfig restConfig;
+
+    /** 由 {@link #init} 更新的状态。 */
     private RadixTree<Registration> tree;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public DefaultRequestMappingRegistry(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code resolver.setRestConfig}。
+     *
+     * @param invoker 调用器
+     */
     private void init(Invoker<?> invoker) {
         contentNegotiator = frameworkModel.getOrRegisterBean(ContentNegotiator.class);
         if (TripleProtocol.OPENAPI_ENABLED) {
@@ -94,6 +122,12 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         tree = new RadixTree<>(restConfig.getCaseSensitiveMatchOrDefault());
     }
 
+    /**
+     * {@code sd}为空时直接结束处理。内部调用 {@link #init}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry#register
+     */
     @Override
     public void register(Invoker<?> invoker) {
         if (tree == null) {
@@ -174,6 +208,12 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
                 System.currentTimeMillis() - start);
     }
 
+    /**
+     * 相关处理委托给 {@code lock.writeLock}。
+     *
+     * @param mapping 映射
+     * @param handler 处理器
+     */
     private void register0(RequestMapping mapping, HandlerMeta handler, AtomicInteger counter) {
         lock.writeLock().lock();
         try {
@@ -195,6 +235,12 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         }
     }
 
+    /**
+     * {@code tree}为空时直接结束处理。其中处理映射变化的步骤交给 {@link #onMappingChanged}。
+     *
+     * @param invoker 调用器
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry#unregister
+     */
     @Override
     public void unregister(Invoker<?> invoker) {
         if (tree == null) {
@@ -210,6 +256,11 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         }
     }
 
+    /**
+     * {@code tree}为空时直接结束处理。相关处理委托给 {@code lock.writeLock}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry#destroy
+     */
     @Override
     public void destroy() {
         if (tree == null) {
@@ -224,6 +275,11 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         }
     }
 
+    /**
+     * {@code tree}为空时返回 {@code null}。内部调用 {@link #tryMatch}。
+     *
+     * @param request 请求
+     */
     public HandlerMeta lookup(HttpRequest request) {
         if (tree == null) {
             return null;
@@ -319,6 +375,12 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         return handler;
     }
 
+    /**
+     * {@code size == 0} 成立时直接结束处理。通过 {@code candidates} 追加条目。
+     *
+     * @param request 请求
+     * @param path 路径
+     */
     private void tryMatch(
             HttpRequest request, KeyString path, List<Candidate> candidates, List<RequestMapping> partialMatches) {
         List<Match<Registration>> matches = new ArrayList<>();
@@ -353,6 +415,12 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         }
     }
 
+    /**
+     * {@code partialMatches.isEmpty()} 成立时直接结束处理。
+     * 相关处理委托给 {@code mapping.matchMethod}。
+     *
+     * @param request 请求
+     */
     private void handleNoMatch(HttpRequest request, List<RequestMapping> partialMatches) {
         if (partialMatches.isEmpty()) {
             return;
@@ -389,6 +457,13 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         }
     }
 
+    /**
+     * {@code tree}为空时返回 {@code false}。内部调用 {@link #tryExists}。
+     *
+     * @param stringPath 字符串路径
+     * @param method 方法
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry#exists
+     */
     @Override
     public boolean exists(String stringPath, String method) {
         if (tree == null) {
@@ -431,6 +506,11 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code lock.readLock}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMappingRegistry#getRegistrations
+     */
     @Override
     public Collection<Registration> getRegistrations() {
         lock.readLock().lock();
@@ -443,6 +523,13 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         }
     }
 
+    /**
+     * 相关处理委托给 {@code lock.readLock}。
+     *
+     * @param path 路径
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private boolean tryExists(KeyString path, String method) {
         List<Match<Registration>> matches = new ArrayList<>();
         lock.readLock().lock();
@@ -459,19 +546,34 @@ public final class DefaultRequestMappingRegistry implements RequestMappingRegist
         return false;
     }
 
+    /**
+     * 处理映射变化。相关处理委托给 {@code openAPIService.refresh}。
+     */
     private void onMappingChanged() {
         if (openAPIService != null) {
             openAPIService.refresh();
         }
     }
 
+    /**
+     * 保存REST 请求到处理方法的映射所需的映射、{@code meta}、{@code expression}。
+     */
     private static final class Candidate {
 
+        /** 映射。 */
         RequestMapping mapping;
+
+        /** 在 {@link #toString} 中通过 {@code getMethod} 访问的 {@code HandlerMeta}。 */
         HandlerMeta meta;
+
         PathExpression expression;
+
+        /** {@code variableMap}的索引，映射类型为 {@code Map<String, String>}。 */
         Map<String, String> variableMap;
 
+        /**
+         * 转换为字符串。相关处理委托给 {@code meta.getMethod}。
+         */
         @Override
         public String toString() {
             return "Candidate{mapping=" + mapping + ", method=" + meta.getMethod() + '}';

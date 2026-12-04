@@ -50,21 +50,40 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_BOSS_POOL_NAME;
 import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_WORKER_POOL_NAME;
 
+/**
+ * 网络传输与通道事件中的 {@code NettyServer}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractServer} 的约定。
+ */
 public class NettyServer extends AbstractServer implements RemotingServer {
 
+    /** 记录 NettyServer 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(NettyServer.class);
 
     // <ip:port, channel>
+    /** 通道集合的索引，映射类型为 {@code Map<String, Channel>}。 */
     private Map<String, Channel> channels;
 
+    /** 启动。由 {@link #doOpen} 更新的状态。 */
     private ServerBootstrap bootstrap;
 
+    /** 通道。由 {@link #doOpen} 更新的状态。 */
     private org.jboss.netty.channel.Channel channel;
 
+    /**
+     * 将 {@code url, ChannelHandlers.wrap(handler, url)} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyServer(URL url, ChannelHandler handler) throws RemotingException {
         super(url, ChannelHandlers.wrap(handler, url));
     }
 
+    /**
+     * 相关处理委托给 {@code NettyHelper.setNettyLoggerFactory}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doOpen
+     */
     @Override
     protected void doOpen() throws Throwable {
         NettyHelper.setNettyLoggerFactory();
@@ -103,6 +122,11 @@ public class NettyServer extends AbstractServer implements RemotingServer {
         channel = bootstrap.bind(getBindAddress());
     }
 
+    /**
+     * 其中读取通道集合的步骤交给 {@link #getChannels}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doClose
+     */
     @Override
     protected void doClose() throws Throwable {
         try {
@@ -144,11 +168,21 @@ public class NettyServer extends AbstractServer implements RemotingServer {
         }
     }
 
+    /**
+     * 读取通道集合大小。结果取自 {@code channels.size()}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#getChannelsSize
+     */
     @Override
     protected int getChannelsSize() {
         return channels.size();
     }
 
+    /**
+     * 读取通道集合。相关处理委托给 {@code chs.addAll}。
+     *
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannels
+     */
     @Override
     public Collection<Channel> getChannels() {
         Collection<Channel> chs = new ArrayList<>(this.channels.size());
@@ -157,11 +191,22 @@ public class NettyServer extends AbstractServer implements RemotingServer {
         return chs;
     }
 
+    /**
+     * 读取通道。结果取自 {@code channels.get(NetUtils.toAddressString(remoteAddress))}。
+     *
+     * @param remoteAddress 对端地址
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannel
+     */
     @Override
     public Channel getChannel(InetSocketAddress remoteAddress) {
         return channels.get(NetUtils.toAddressString(remoteAddress));
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code channel.isBound()}。
+     *
+     * @see org.apache.dubbo.remoting.RemotingServer#isBound
+     */
     @Override
     public boolean isBound() {
         return channel.isBound();

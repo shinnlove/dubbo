@@ -19,16 +19,35 @@ package org.apache.dubbo.remoting.buffer;
 import java.io.IOException;
 import java.io.InputStream;
 
+/**
+ * 远程通信中的 {@code ChannelBufferInputStream}。承接 {@code InputStream} 的约定。
+ * 主要处理入口为 {@code readBytes}。
+ */
 public class ChannelBufferInputStream extends InputStream {
 
+    /** 缓冲区。 */
     private final ChannelBuffer buffer;
+
+    /** 启动下标。 */
     private final int startIndex;
+
     private final int endIndex;
 
+    /**
+     * 沿用本类的构造流程，以 {@code buffer, buffer.readableBytes()} 作为委托参数。
+     *
+     * @param buffer 缓冲区
+     */
     public ChannelBufferInputStream(ChannelBuffer buffer) {
         this(buffer, buffer.readableBytes());
     }
 
+    /**
+     * 构造时保存缓冲区。
+     *
+     * @param buffer 缓冲区
+     * @param length 长度
+     */
     public ChannelBufferInputStream(ChannelBuffer buffer, int length) {
         if (buffer == null) {
             throw new NullPointerException("buffer");
@@ -46,25 +65,45 @@ public class ChannelBufferInputStream extends InputStream {
         buffer.markReaderIndex();
     }
 
+    /**
+     * 读取字节数据。相关处理委托给 {@code buffer.readerIndex}。
+     */
     public int readBytes() {
         return buffer.readerIndex() - startIndex;
     }
 
+    /**
+     * 相关处理委托给 {@code buffer.readerIndex}。
+     */
     @Override
     public int available() throws IOException {
         return endIndex - buffer.readerIndex();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code buffer.markReaderIndex()}。
+     *
+     * @param readLimit 读上限
+     */
     @Override
     public synchronized void mark(int readLimit) {
         buffer.markReaderIndex();
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean markSupported() {
         return true;
     }
 
+    /**
+     * {@code !buffer.readable()} 成立时返回 {@code -1}。
+     * 相关处理委托给 {@code buffer.readable}。
+     */
     @Override
     public int read() throws IOException {
         if (!buffer.readable()) {
@@ -73,6 +112,9 @@ public class ChannelBufferInputStream extends InputStream {
         return buffer.readByte() & 0xff;
     }
 
+    /**
+     * {@code available == 0} 成立时返回 {@code -1}。内部调用 {@link #available}。
+     */
     @Override
     public int read(byte[] b, int off, int len) throws IOException {
         int available = available();
@@ -85,11 +127,18 @@ public class ChannelBufferInputStream extends InputStream {
         return len;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code buffer.resetReaderIndex()}。
+     */
     @Override
     public synchronized void reset() throws IOException {
         buffer.resetReaderIndex();
     }
 
+    /**
+     * {@code n > Integer.MAX_VALUE} 成立时返回 {@code skipBytes(Integer.MAX_VALUE)}。
+     * 内部调用 {@link #skipBytes}。
+     */
     @Override
     public long skip(long n) throws IOException {
         if (n > Integer.MAX_VALUE) {
@@ -99,6 +148,9 @@ public class ChannelBufferInputStream extends InputStream {
         }
     }
 
+    /**
+     * 内部调用 {@link #available}。
+     */
     private int skipBytes(int n) throws IOException {
         int nBytes = Math.min(available(), n);
         buffer.skipBytes(nBytes);

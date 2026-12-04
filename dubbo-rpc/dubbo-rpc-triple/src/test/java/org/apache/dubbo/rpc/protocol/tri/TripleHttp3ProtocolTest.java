@@ -44,8 +44,14 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code TripleHttp3Protocol} 的测试。可从 {@code testDemoProtocol} 查看测试输入和断言。
+ */
 class TripleHttp3ProtocolTest {
 
+    /**
+     * 验证 {@code serverOutboundMessageSubscriber.isOnCompleted()} 为真。
+     */
     @Test
     void testDemoProtocol() throws Exception {
         IGreeterImpl serviceImpl = new IGreeterImpl();
@@ -132,6 +138,11 @@ class TripleHttp3ProtocolTest {
         serviceRepository.destroy();
     }
 
+    /**
+     * 相关处理委托给 {@code TripleHttp3ProtocolTest.class.getResource}。
+     *
+     * @param resourcePath 资源路径
+     */
     private static String getAbsolutePath(String resourcePath) throws Exception {
         java.net.URL resourceUrl = TripleHttp3ProtocolTest.class.getResource(resourcePath);
         Assertions.assertNotNull(resourceUrl, "Cert file '" + resourcePath + "' is required");

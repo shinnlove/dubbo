@@ -21,6 +21,8 @@ import org.apache.dubbo.common.URL;
 import java.net.InetSocketAddress;
 
 /**
+ * 远程通信的接口。实现者通过 {@code startClose} 参与处理。
+ *
  * Endpoint. (API/SPI, Prototype, ThreadSafe)
  *
  *
@@ -31,6 +33,8 @@ import java.net.InetSocketAddress;
 public interface Endpoint {
 
     /**
+     * 读取URL。
+     *
      * get url.
      *
      * @return url
@@ -38,6 +42,8 @@ public interface Endpoint {
     URL getUrl();
 
     /**
+     * 读取通道处理器。
+     *
      * get channel handler.
      *
      * @return channel handler
@@ -45,6 +51,8 @@ public interface Endpoint {
     ChannelHandler getChannelHandler();
 
     /**
+     * 读取本地地址。
+     *
      * get local address.
      *
      * @return local address.
@@ -52,6 +60,8 @@ public interface Endpoint {
     InetSocketAddress getLocalAddress();
 
     /**
+     * 实现 {@code send} 时以消息为输入。
+     *
      * send message.
      *
      * @param message
@@ -60,6 +70,8 @@ public interface Endpoint {
     void send(Object message) throws RemotingException;
 
     /**
+     * 实现 {@code send} 时以消息、{@code sent}为输入。
+     *
      * send message.
      *
      * @param message
@@ -73,13 +85,22 @@ public interface Endpoint {
     void close();
 
     /**
+     * 实现 {@code close} 时以超时时间为输入。
+     *
      * Graceful close the channel.
+     *
+     * @param timeout 超时时间
      */
     void close(int timeout);
 
+    /**
+     * 启动关闭。
+     */
     void startClose();
 
     /**
+     * 判断关闭条件是否成立。
+     *
      * is closed.
      *
      * @return closed

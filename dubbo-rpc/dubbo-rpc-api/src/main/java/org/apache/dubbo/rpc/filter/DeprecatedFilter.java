@@ -34,6 +34,9 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNSUP
 import static org.apache.dubbo.rpc.Constants.DEPRECATED_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code deprecated} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * DeprecatedFilter logs error message if a invoked method has been marked as deprecated. To check whether a method
  * is deprecated or not it looks for <b>deprecated</b> attribute value and consider it is deprecated it value is <b>true</b>
  *
@@ -42,10 +45,18 @@ import static org.apache.dubbo.rpc.Constants.DEPRECATED_KEY;
 @Activate(group = CommonConstants.CONSUMER, value = DEPRECATED_KEY)
 public class DeprecatedFilter implements Filter {
 
+    /** 记录 DeprecatedFilter 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = LoggerFactory.getErrorTypeAwareLogger(DeprecatedFilter.class);
 
     private static final Set<String> LOGGED = new ConcurrentHashSet<>();
 
+    /**
+     * 内部调用 {@link #getMethodSignature}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         String key = invoker.getInterface().getName() + "." + RpcUtils.getMethodName(invocation);
@@ -63,6 +74,11 @@ public class DeprecatedFilter implements Filter {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 相关处理委托给 {@code RpcUtils.getMethodName}。
+     *
+     * @param invocation 本次调用描述
+     */
     private String getMethodSignature(Invocation invocation) {
         StringBuilder buf = new StringBuilder(RpcUtils.getMethodName(invocation));
         buf.append('(');

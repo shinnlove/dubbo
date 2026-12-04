@@ -21,13 +21,25 @@ import org.apache.dubbo.common.logger.LoggerFactory;
 import org.apache.dubbo.common.utils.ClassUtils;
 import org.apache.dubbo.rpc.model.BuiltinServiceDetector;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code metadataV2} 登记到 {@link org.apache.dubbo.rpc.model.BuiltinServiceDetector}。
+ * 所在模块负责服务元数据。
+ */
 public class MetadataServiceV2Detector implements BuiltinServiceDetector {
 
+    /** 记录 MetadataServiceV2Detector 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(MetadataServiceV2Detector.class);
 
+    /** 字符串常量，取值为 {@code "metadataV2"}。 */
     public static final String NAME = "metadataV2";
 
+    /**
+     * 读取服务。
+     * {@code ClassUtils.hasProtobuf()} 成立时返回 {@code MetadataServiceV2.class}。
+     *
+     * @see org.apache.dubbo.rpc.model.BuiltinServiceDetector#getService
+     */
     @Override
     public Class<?> getService() {
         if (ClassUtils.hasProtobuf()) {
@@ -37,6 +49,11 @@ public class MetadataServiceV2Detector implements BuiltinServiceDetector {
         return null;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code ClassUtils.hasProtobuf()}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean support() {
         return ClassUtils.hasProtobuf();
     }

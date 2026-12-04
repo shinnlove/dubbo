@@ -30,48 +30,87 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code roundrobin} 登记到 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ * 所在模块负责提供者节点选择。
+ *
  * Round robin load balance.
  */
 public class RoundRobinLoadBalance extends AbstractLoadBalance {
+    /** 字符串常量，取值为 {@code "roundrobin"}。 */
     public static final String NAME = "roundrobin";
 
     private static final int RECYCLE_PERIOD = 60000;
 
+    /** 方法权重映射表的索引，映射类型为 {@code ConcurrentMap<String, ConcurrentMap<String, WeightedRoundRobin>>}。 */
     private final ConcurrentMap<String, ConcurrentMap<String, WeightedRoundRobin>> methodWeightMap =
             new ConcurrentHashMap<>();
 
+    /**
+     * 保存提供者节点选择所需的权重、当前、{@code lastUpdate}。
+     */
     protected static class WeightedRoundRobin {
+        /** 权重。由 {@link #setWeight} 更新，{@link #getWeight} 读取。 */
         private int weight;
+
+        /** 当前。 */
         private final AtomicLong current = new AtomicLong(0);
+
+        /** 由 {@link #setLastUpdate} 更新，{@link #getLastUpdate} 读取。 */
         private long lastUpdate;
 
+        /**
+         * 读取权重。
+         *
+         * @return 权重
+         */
         public int getWeight() {
             return weight;
         }
 
+        /**
+         * 设置权重。
+         *
+         * @param weight 权重
+         */
         public void setWeight(int weight) {
             this.weight = weight;
             current.set(0);
         }
 
+        /**
+         * 结果取自 {@code current.addAndGet(weight)}。
+         */
         public long increaseCurrent() {
             return current.addAndGet(weight);
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code current.addAndGet(-1 * total)}。
+         *
+         * @param total 总数
+         */
         public void sel(int total) {
             current.addAndGet(-1 * total);
         }
 
+        /**
+         * 返回字段 {@code lastUpdate}。
+         */
         public long getLastUpdate() {
             return lastUpdate;
         }
 
+        /**
+         * 将 {@code lastUpdate} 保存到字段 {@code lastUpdate}。
+         */
         public void setLastUpdate(long lastUpdate) {
             this.lastUpdate = lastUpdate;
         }
     }
 
     /**
+     * 映射表有值时返回 {@code map.keySet()}。相关处理委托给 {@code RpcUtils.getMethodName}。
+     *
      * get invoker addr list cached for specified invocation
      * <p>
      * <b>for unit test only</b>
@@ -89,6 +128,14 @@ public class RoundRobinLoadBalance extends AbstractLoadBalance {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code weightedRoundRobin.setWeight}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance#doSelect
+     */
     @Override
     protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         String key = invokers.get(0).getUrl().getServiceKey() + "." + RpcUtils.getMethodName(invocation);

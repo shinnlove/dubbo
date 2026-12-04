@@ -22,6 +22,8 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 
 /**
+ * 远程通信的接口。实现者通过 {@code readable} 参与处理。
+ *
  * A random and sequential accessible sequence of zero or more bytes (octets).
  * This interface provides an abstract view for one or more primitive byte
  * arrays ({@code byte[]}) and {@linkplain ByteBuffer NIO buffers}.
@@ -203,6 +205,8 @@ import java.nio.ByteBuffer;
 public interface ChannelBuffer extends Comparable<ChannelBuffer> {
 
     /**
+     * 实现 {@code capacity} 时返回 {@code int} 类型的结果。
+     *
      * Returns the number of bytes (octets) this buffer can contain.
      */
     int capacity();
@@ -219,6 +223,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void clear();
 
     /**
+     * 实现 {@code copy} 时返回 {@code ChannelBuffer} 类型的结果。
+     *
      * Returns a copy of this buffer's readable bytes.  Modifying the content of
      * the returned buffer or this buffer does not affect each other at all.
      * This method is identical to {@code buf.copy(buf.readerIndex(),
@@ -228,10 +234,15 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     ChannelBuffer copy();
 
     /**
+     * 实现 {@code copy} 时以下标、长度为输入，返回 {@code ChannelBuffer} 类型的结果。
+     *
      * Returns a copy of this buffer's sub-region.  Modifying the content of the
      * returned buffer or this buffer does not affect each other at all. This
      * method does not modify {@code readerIndex} or {@code writerIndex} of this
      * buffer.
+     *
+     * @param index 下标
+     * @param length 长度
      */
     ChannelBuffer copy(int index, int length);
 
@@ -246,6 +257,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void discardReadBytes();
 
     /**
+     * 实现 {@code ensureWritableBytes} 时以{@code writableBytes}为输入。
+     *
      * Makes sure the number of {@linkplain #writableBytes() the writable bytes}
      * is equal to or greater than the specified value.  If there is enough
      * writable bytes in this buffer, this method returns with no side effect.
@@ -265,6 +278,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void ensureWritableBytes(int writableBytes);
 
     /**
+     * 按本类型的相等规则比较两个对象。
+     *
      * Determines if the content of the specified buffer is identical to the
      * content of this array.  'Identical' here means: <ul> <li>the size of the
      * contents of the two buffers are same and</li> <li>every single byte of
@@ -272,17 +287,23 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      * does not compare {@link #readerIndex()} nor {@link #writerIndex()}.  This
      * method also returns {@code false} for {@code null} and an object which is
      * not an instance of {@link ChannelBuffer} type.
+     *
+     * @return 条件是否成立
      */
     @Override
     boolean equals(Object o);
 
     /**
+     * 实现 {@code factory} 时返回 {@code ChannelBufferFactory} 类型的结果。
+     *
      * Returns the factory which creates a {@link ChannelBuffer} whose type and
      * default {@link java.nio.ByteOrder} are same with this buffer.
      */
     ChannelBufferFactory factory();
 
     /**
+     * 读取字节。
+     *
      * Gets a byte at the specified absolute {@code index} in this buffer. This
      * method does not modify {@code readerIndex} or {@code writerIndex} of this
      * buffer.
@@ -290,10 +311,14 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      * @throws IndexOutOfBoundsException if the specified {@code index} is less
      *                                   than {@code 0} or {@code index + 1} is
      *                                   greater than {@code this.capacity}
+     * @param index 下标
+     * @return 字节
      */
     byte getByte(int index);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of this buffer
@@ -302,10 +327,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   than {@code 0} or if {@code index +
      *                                   dst.length} is greater than {@code
      *                                   this.capacity}
+     * @param index 下标
      */
     void getBytes(int index, byte[] dst);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of this buffer.
@@ -319,10 +347,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   {@code this.capacity}, or if {@code
      *                                   dstIndex + length} is greater than
      *                                   {@code dst.length}
+     * @param index 下标
      */
     void getBytes(int index, byte[] dst, int dstIndex, int length);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * specified absolute {@code index} until the destination's position reaches
      * its limit. This method does not modify {@code readerIndex} or {@code
@@ -333,10 +364,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   than {@code 0} or if {@code index +
      *                                   dst.remaining()} is greater than {@code
      *                                   this.capacity}
+     * @param index 下标
      */
     void getBytes(int index, ByteBuffer dst);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * specified absolute {@code index} until the destination becomes
      * non-writable.  This method is basically same with {@link #getBytes(int,
@@ -350,10 +384,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   than {@code 0} or if {@code index +
      *                                   dst.writableBytes} is greater than
      *                                   {@code this.capacity}
+     * @param index 下标
      */
     void getBytes(int index, ChannelBuffer dst);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * specified absolute {@code index}.  This method is basically same with
      * {@link #getBytes(int, ChannelBuffer, int, int)}, except that this method
@@ -368,10 +405,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   length} is greater than {@code
      *                                   this.capacity}, or if {@code length} is
      *                                   greater than {@code dst.writableBytes}
+     * @param index 下标
      */
     void getBytes(int index, ChannelBuffer dst, int length);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of both the source (i.e. {@code
@@ -386,10 +426,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   {@code this.capacity}, or if {@code
      *                                   dstIndex + length} is greater than
      *                                   {@code dst.capacity}
+     * @param index 下标
      */
     void getBytes(int index, ChannelBuffer dst, int dstIndex, int length);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified stream starting at the
      * specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of this buffer.
@@ -401,12 +444,17 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   this.capacity}
      * @throws IOException               if the specified stream threw an
      *                                   exception during I/O
+     * @param index 下标
      */
     void getBytes(int index, OutputStream dst, int length) throws IOException;
 
     /**
+     * 实现 {@code isDirect} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns {@code true} if and only if this buffer is backed by an NIO
      * direct buffer.
+     *
+     * @return 条件是否成立
      */
     boolean isDirect();
 
@@ -427,18 +475,26 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void markWriterIndex();
 
     /**
+     * 实现 {@code readable} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns {@code true} if and only if {@code (this.writerIndex -
      * this.readerIndex)} is greater than {@code 0}.
+     *
+     * @return 条件是否成立
      */
     boolean readable();
 
     /**
+     * 实现 {@code readableBytes} 时返回 {@code int} 类型的结果。
+     *
      * Returns the number of readable bytes which is equal to {@code
      * (this.writerIndex - this.readerIndex)}.
      */
     int readableBytes();
 
     /**
+     * 读取字节。
+     *
      * Gets a byte at the current {@code readerIndex} and increases the {@code
      * readerIndex} by {@code 1} in this buffer.
      *
@@ -448,6 +504,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     byte readByte();
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * current {@code readerIndex} and increases the {@code readerIndex} by the
      * number of the transferred bytes (= {@code dst.length}).
@@ -458,6 +516,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void readBytes(byte[] dst);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * current {@code readerIndex} and increases the {@code readerIndex} by the
      * number of the transferred bytes (= {@code length}).
@@ -473,6 +533,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void readBytes(byte[] dst, int dstIndex, int length);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * current {@code readerIndex} until the destination's position reaches its
      * limit, and increases the {@code readerIndex} by the number of the
@@ -484,6 +546,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void readBytes(ByteBuffer dst);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * current {@code readerIndex} until the destination becomes non-writable,
      * and increases the {@code readerIndex} by the number of the transferred
@@ -499,6 +563,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void readBytes(ChannelBuffer dst);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * current {@code readerIndex} and increases the {@code readerIndex} by the
      * number of the transferred bytes (= {@code length}).  This method is
@@ -511,10 +577,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   {@code this.readableBytes} or if {@code
      *                                   length} is greater than {@code
      *                                   dst.writableBytes}
+     * @param length 长度
      */
     void readBytes(ChannelBuffer dst, int length);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified destination starting at the
      * current {@code readerIndex} and increases the {@code readerIndex} by the
      * number of the transferred bytes (= {@code length}).
@@ -530,6 +599,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void readBytes(ChannelBuffer dst, int dstIndex, int length);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to a newly created buffer starting at the
      * current {@code readerIndex} and increases the {@code readerIndex} by the
      * number of the transferred bytes (= {@code length}). The returned buffer's
@@ -544,6 +615,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     ChannelBuffer readBytes(int length);
 
     /**
+     * 重置读取器下标。
+     *
      * Repositions the current {@code readerIndex} to the marked {@code
      * readerIndex} in this buffer.
      *
@@ -554,6 +627,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void resetReaderIndex();
 
     /**
+     * 重置写入器下标。
+     *
      * Marks the current {@code writerIndex} in this buffer.  You can reposition
      * the current {@code writerIndex} to the marked {@code writerIndex} by
      * calling {@link #resetWriterIndex()}. The initial value of the marked
@@ -562,20 +637,27 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void resetWriterIndex();
 
     /**
+     * 实现 {@code readerIndex} 时返回 {@code int} 类型的结果。
+     *
      * Returns the {@code readerIndex} of this buffer.
      */
     int readerIndex();
 
     /**
+     * 实现 {@code readerIndex} 时以读取器下标为输入。
+     *
      * Sets the {@code readerIndex} of this buffer.
      *
      * @throws IndexOutOfBoundsException if the specified {@code readerIndex} is
      *                                   less than {@code 0} or greater than
      *                                   {@code this.writerIndex}
+     * @param readerIndex 读取器下标
      */
     void readerIndex(int readerIndex);
 
     /**
+     * 读取字节数据。
+     *
      * Transfers this buffer's data to the specified stream starting at the
      * current {@code readerIndex}.
      *
@@ -588,6 +670,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void readBytes(OutputStream dst, int length) throws IOException;
 
     /**
+     * 设置字节。
+     *
      * Sets the specified byte at the specified absolute {@code index} in this
      * buffer.  The 24 high-order bits of the specified value are ignored. This
      * method does not modify {@code readerIndex} or {@code writerIndex} of this
@@ -596,10 +680,14 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      * @throws IndexOutOfBoundsException if the specified {@code index} is less
      *                                   than {@code 0} or {@code index + 1} is
      *                                   greater than {@code this.capacity}
+     * @param index 下标
+     * @param value 值
      */
     void setByte(int index, int value);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the specified source array's data to this buffer starting at
      * the specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of this buffer.
@@ -608,10 +696,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   than {@code 0} or if {@code index +
      *                                   src.length} is greater than {@code
      *                                   this.capacity}
+     * @param index 下标
      */
     void setBytes(int index, byte[] src);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the specified source array's data to this buffer starting at
      * the specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of this buffer.
@@ -623,10 +714,14 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   {@code this.capacity}, or if {@code
      *                                   srcIndex + length} is greater than
      *                                   {@code src.length}
+     * @param index 下标
+     * @param length 长度
      */
     void setBytes(int index, byte[] src, int srcIndex, int length);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the specified absolute {@code index} until the source buffer's position
      * reaches its limit. This method does not modify {@code readerIndex} or
@@ -636,10 +731,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   than {@code 0} or if {@code index +
      *                                   src.remaining()} is greater than {@code
      *                                   this.capacity}
+     * @param index 下标
      */
     void setBytes(int index, ByteBuffer src);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the specified absolute {@code index} until the source buffer becomes
      * unreadable.  This method is basically same with {@link #setBytes(int,
@@ -653,10 +751,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   than {@code 0} or if {@code index +
      *                                   src.readableBytes} is greater than
      *                                   {@code this.capacity}
+     * @param index 下标
      */
     void setBytes(int index, ChannelBuffer src);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the specified absolute {@code index}.  This method is basically same with
      * {@link #setBytes(int, ChannelBuffer, int, int)}, except that this method
@@ -671,10 +772,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   length} is greater than {@code
      *                                   this.capacity}, or if {@code length} is
      *                                   greater than {@code src.readableBytes}
+     * @param index 下标
      */
     void setBytes(int index, ChannelBuffer src, int length);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the specified absolute {@code index}. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of both the source (i.e. {@code
@@ -689,10 +793,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   {@code this.capacity}, or if {@code
      *                                   srcIndex + length} is greater than
      *                                   {@code src.capacity}
+     * @param index 下标
      */
     void setBytes(int index, ChannelBuffer src, int srcIndex, int length);
 
     /**
+     * 设置字节数据。
+     *
      * Transfers the content of the specified source stream to this buffer
      * starting at the specified absolute {@code index}. This method does not
      * modify {@code readerIndex} or {@code writerIndex} of this buffer.
@@ -706,10 +813,13 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   this.capacity}
      * @throws IOException               if the specified stream threw an
      *                                   exception during I/O
+     * @param index 下标
      */
     int setBytes(int index, InputStream src, int length) throws IOException;
 
     /**
+     * 设置下标。
+     *
      * Sets the {@code readerIndex} and {@code writerIndex} of this buffer in
      * one shot.  This method is useful when you have to worry about the
      * invocation order of {@link #readerIndex(int)} and {@link
@@ -761,19 +871,26 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
      *                                   {@code readerIndex} or if the specified
      *                                   {@code writerIndex} is greater than
      *                                   {@code this.capacity}
+     * @param readerIndex 读取器下标
+     * @param writerIndex 写入器下标
      */
     void setIndex(int readerIndex, int writerIndex);
 
     /**
+     * 实现 {@code skipBytes} 时以长度为输入。
+     *
      * Increases the current {@code readerIndex} by the specified {@code length}
      * in this buffer.
      *
      * @throws IndexOutOfBoundsException if {@code length} is greater than
      *                                   {@code this.readableBytes}
+     * @param length 长度
      */
     void skipBytes(int length);
 
     /**
+     * 转换为字节缓冲区。
+     *
      * Converts this buffer's readable bytes into a NIO buffer.  The returned
      * buffer might or might not share the content with this buffer, while they
      * have separate indexes and marks.  This method is identical to {@code
@@ -784,36 +901,52 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     ByteBuffer toByteBuffer();
 
     /**
+     * 转换为字节缓冲区。
+     *
      * Converts this buffer's sub-region into a NIO buffer.  The returned buffer
      * might or might not share the content with this buffer, while they have
      * separate indexes and marks. This method does not modify {@code
      * readerIndex} or {@code writerIndex} of this buffer.
+     *
+     * @param index 下标
+     * @param length 长度
      */
     ByteBuffer toByteBuffer(int index, int length);
 
     /**
+     * 实现 {@code writable} 时返回 {@code boolean} 类型的结果。
+     *
      * Returns {@code true} if and only if {@code (this.capacity -
      * this.writerIndex)} is greater than {@code 0}.
+     *
+     * @return 条件是否成立
      */
     boolean writable();
 
     /**
+     * 实现 {@code writableBytes} 时返回 {@code int} 类型的结果。
+     *
      * Returns the number of writable bytes which is equal to {@code
      * (this.capacity - this.writerIndex)}.
      */
     int writableBytes();
 
     /**
+     * 写入字节。
+     *
      * Sets the specified byte at the current {@code writerIndex} and increases
      * the {@code writerIndex} by {@code 1} in this buffer. The 24 high-order
      * bits of the specified value are ignored.
      *
      * @throws IndexOutOfBoundsException if {@code this.writableBytes} is less
      *                                   than {@code 1}
+     * @param value 值
      */
     void writeByte(int value);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the specified source array's data to this buffer starting at
      * the current {@code writerIndex} and increases the {@code writerIndex} by
      * the number of the transferred bytes (= {@code src.length}).
@@ -824,6 +957,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void writeBytes(byte[] src);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the specified source array's data to this buffer starting at
      * the current {@code writerIndex} and increases the {@code writerIndex} by
      * the number of the transferred bytes (= {@code length}).
@@ -839,6 +974,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void writeBytes(byte[] src, int index, int length);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the current {@code writerIndex} until the source buffer's position
      * reaches its limit, and increases the {@code writerIndex} by the number of
@@ -850,6 +987,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void writeBytes(ByteBuffer src);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the current {@code writerIndex} until the source buffer becomes
      * unreadable, and increases the {@code writerIndex} by the number of the
@@ -865,6 +1004,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void writeBytes(ChannelBuffer src);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the current {@code writerIndex} and increases the {@code writerIndex} by
      * the number of the transferred bytes (= {@code length}).  This method is
@@ -882,6 +1023,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void writeBytes(ChannelBuffer src, int length);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the specified source buffer's data to this buffer starting at
      * the current {@code writerIndex} and increases the {@code writerIndex} by
      * the number of the transferred bytes (= {@code length}).
@@ -897,6 +1040,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     void writeBytes(ChannelBuffer src, int srcIndex, int length);
 
     /**
+     * 写入字节数据。
+     *
      * Transfers the content of the specified stream to this buffer starting at
      * the current {@code writerIndex} and increases the {@code writerIndex} by
      * the number of the transferred bytes.
@@ -911,20 +1056,27 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     int writeBytes(InputStream src, int length) throws IOException;
 
     /**
+     * 实现 {@code writerIndex} 时返回 {@code int} 类型的结果。
+     *
      * Returns the {@code writerIndex} of this buffer.
      */
     int writerIndex();
 
     /**
+     * 实现 {@code writerIndex} 时以写入器下标为输入。
+     *
      * Sets the {@code writerIndex} of this buffer.
      *
      * @throws IndexOutOfBoundsException if the specified {@code writerIndex} is
      *                                   less than {@code this.readerIndex} or
      *                                   greater than {@code this.capacity}
+     * @param writerIndex 写入器下标
      */
     void writerIndex(int writerIndex);
 
     /**
+     * 实现 {@code array} 时返回 {@code byte[]} 类型的结果。
+     *
      * Returns the backing byte array of this buffer.
      *
      * @throws UnsupportedOperationException if there is no accessible backing byte
@@ -933,13 +1085,19 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     byte[] array();
 
     /**
+     * 检查当前对象是否包含数组。
+     *
      * Returns {@code true} if and only if this buffer has a backing byte array.
      * If this method returns true, you can safely call {@link #array()} and
      * {@link #arrayOffset()}.
+     *
+     * @return 条件是否成立
      */
     boolean hasArray();
 
     /**
+     * 实现 {@code arrayOffset} 时返回 {@code int} 类型的结果。
+     *
      * Returns the offset of the first byte within the backing byte array of
      * this buffer.
      *
@@ -949,6 +1107,8 @@ public interface ChannelBuffer extends Comparable<ChannelBuffer> {
     int arrayOffset();
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * If this buffer is backed by an NIO direct buffer,
      * in some scenarios it may be necessary to manually release.
      */

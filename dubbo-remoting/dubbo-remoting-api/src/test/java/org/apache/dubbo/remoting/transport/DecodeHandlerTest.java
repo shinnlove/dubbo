@@ -27,10 +27,16 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
+ * {@link org.apache.dubbo.remoting.transport.DecodeHandler} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link DecodeHandler}
  */
 class DecodeHandlerTest {
 
+    /**
+     * 验证 {@code mockResponseData.isDecoded()} 为真。
+     */
     @Test
     void test() throws Exception {
         ChannelHandler handler = Mockito.mock(ChannelHandler.class);
@@ -57,12 +63,20 @@ class DecodeHandlerTest {
         decodeHandler.received(channel, mockData);
     }
 
+    /**
+     * 测试使用的 {@code MockData}，以 {@link org.apache.dubbo.remoting.Decodeable} 作为协作契约。
+     */
     class MockData implements Decodeable {
 
+        /** 由 {@link #decode} 更新，{@link #isDecoded} 读取。 */
         private boolean isDecoded = false;
 
+        /** 由 {@link #setThrowEx} 更新的状态。 */
         private boolean throwEx = false;
 
+        /**
+         * 将 {@code true} 保存到字段 {@code isDecoded}。
+         */
         @Override
         public void decode() throws Exception {
             if (throwEx) {
@@ -71,10 +85,18 @@ class DecodeHandlerTest {
             isDecoded = true;
         }
 
+        /**
+         * 返回字段 {@code isDecoded}。
+         *
+         * @return 条件是否成立
+         */
         public boolean isDecoded() {
             return isDecoded;
         }
 
+        /**
+         * 将 {@code throwEx} 保存到字段 {@code throwEx}。
+         */
         public void setThrowEx(boolean throwEx) {
             this.throwEx = throwEx;
         }

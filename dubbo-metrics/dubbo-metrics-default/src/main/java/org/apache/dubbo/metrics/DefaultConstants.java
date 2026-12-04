@@ -38,10 +38,15 @@ import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_TIME
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUESTS_TOTAL_FAILED;
 import static org.apache.dubbo.metrics.model.key.MetricsKey.METRIC_REQUEST_BUSINESS_FAILED;
 
+/**
+ * 运行指标采集使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface DefaultConstants {
 
+    /** 字符串常量，取值为 {@code "metric_filter_event"}。 */
     String METRIC_FILTER_EVENT = "metric_filter_event";
 
+    /** 字符串常量，取值为 {@code "metric_filter_throwable"}。 */
     String METRIC_THROWABLE = "metric_filter_throwable";
 
     List<MetricsKeyWrapper> METHOD_LEVEL_KEYS = Arrays.asList(

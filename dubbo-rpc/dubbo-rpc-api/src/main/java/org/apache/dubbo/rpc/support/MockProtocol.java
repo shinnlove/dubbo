@@ -23,10 +23,18 @@ import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.protocol.AbstractProtocol;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code mock} 登记到 {@link org.apache.dubbo.rpc.Protocol}。
+ * 所在模块负责RPC 调用。
+ *
  * MockProtocol is used for generating a mock invoker by URL and type on consumer side
  */
 public final class MockProtocol extends AbstractProtocol {
 
+    /**
+     * 读取默认端口。该实现固定返回 {@code 0}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getDefaultPort
+     */
     @Override
     public int getDefaultPort() {
         return 0;
@@ -37,6 +45,13 @@ public final class MockProtocol extends AbstractProtocol {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 新建并返回 {@code MockInvoker}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.protocol.AbstractProtocol#protocolBindingRefer
+     */
     @Override
     public <T> Invoker<T> protocolBindingRefer(Class<T> type, URL url) throws RpcException {
         return new MockInvoker<>(url, type);

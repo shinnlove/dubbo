@@ -26,8 +26,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.rpc.stub.FutureToObserverAdaptor} 的测试。
+ * 可从 {@code testAdapt} 查看测试输入和断言。
+ */
 class FutureToObserverAdaptorTest {
 
+    /**
+     * 核对 {@code success.get(1, TimeUnit.SECONDS)} 的结果，预期为 {@code "test"}。
+     */
     @Test
     void testAdapt() throws ExecutionException, InterruptedException, TimeoutException {
         CompletableFuture<String> done = CompletableFuture.completedFuture("a");

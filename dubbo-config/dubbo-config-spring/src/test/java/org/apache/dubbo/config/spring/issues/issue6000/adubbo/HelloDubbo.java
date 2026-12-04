@@ -23,13 +23,22 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class HelloDubbo {
+    /** 由 {@link #setHelloService} 更新的状态。 */
     HelloService helloService;
 
+    /**
+     * 将 {@code helloService} 保存到字段 {@code helloService}。
+     */
     @Autowired
     public void setHelloService(HelloService helloService) {
         this.helloService = helloService;
     }
 
+    /**
+     * 结果取自 {@code helloService.sayHello(name)}。
+     *
+     * @param name 名称
+     */
     public String sayHello(String name) {
         return helloService.sayHello(name);
     }

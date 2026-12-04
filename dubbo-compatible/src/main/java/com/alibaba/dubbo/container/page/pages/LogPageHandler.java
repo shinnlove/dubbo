@@ -36,13 +36,21 @@ import org.apache.log4j.FileAppender;
 import org.apache.log4j.Level;
 import org.apache.log4j.LogManager;
 
+/**
+ * com.alibaba.dubbo.container.page.pages中的处理器。
+ * 承接 {@link com.alibaba.dubbo.container.page.PageHandler} 的约定。
+ */
 @Menu(name = "Log", desc = "Show system log.", order = Integer.MAX_VALUE - 11000)
 public class LogPageHandler implements PageHandler {
 
     private static final int SHOW_LOG_LENGTH = 30000;
 
+    /** 文件。 */
     private File file;
 
+    /**
+     * 初始化 {@code LogPageHandler}。相关处理委托给 {@code LogManager.getRootLogger}。
+     */
     @SuppressWarnings("unchecked")
     public LogPageHandler() {
         try {
@@ -65,6 +73,12 @@ public class LogPageHandler implements PageHandler {
         }
     }
 
+    /**
+     * 通过 {@code row} 追加条目。
+     *
+     * @param url 本次操作使用的 URL
+     * @see com.alibaba.dubbo.container.page.PageHandler#handle
+     */
     @Override
     public Page handle(URL url) {
         long size = 0;

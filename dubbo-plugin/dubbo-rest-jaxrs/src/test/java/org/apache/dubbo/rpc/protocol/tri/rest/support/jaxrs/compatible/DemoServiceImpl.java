@@ -33,11 +33,22 @@ import java.util.Set;
 
 import io.netty.handler.codec.http.DefaultFullHttpRequest;
 
+/**
+ * 测试使用的 {@code DemoServiceImpl}，以 {@link org.apache.dubbo.rpc.protocol.tri.rest.support.jaxrs.compatible.DemoService} 作为协作契约。
+ */
 @Path("/demoService")
 public class DemoServiceImpl implements DemoService {
+    /** 由 {@link #hello} 更新，{@link #getAttachments} 读取。 */
     private static Map<String, Object> context;
+
+    /** 由 {@link #sayHello} 更新，{@link #isCalled} 读取。 */
     private boolean called;
 
+    /**
+     * 将 {@code true} 保存到字段 {@code called}。
+     *
+     * @param name 名称
+     */
     @POST
     @Path("/say")
     @Consumes({MediaType.TEXT_PLAIN})
@@ -47,73 +58,140 @@ public class DemoServiceImpl implements DemoService {
         return "Hello, " + name;
     }
 
+    /**
+     * 返回路径中使用 {@code number} 作为结果。
+     *
+     * @param number 数值
+     */
     @Override
     public Long testFormBody(Long number) {
         return number;
     }
 
+    /**
+     * 返回字段 {@code called}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCalled() {
         return called;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     @Override
     public int primitiveInt(int a, int b) {
         return a + b;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     @Override
     public long primitiveLong(long a, Long b) {
         return a + b;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     @Override
     public long primitiveByte(byte a, Long b) {
         return a + b;
     }
 
+    /**
+     * 返回路径中使用 {@code a + b} 作为结果。
+     */
     @Override
     public long primitiveShort(short a, Long b, int c) {
         return a + b;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param defaultFullHttpRequest 默认完整HTTP请求
+     */
     @Override
     public void request(DefaultFullHttpRequest defaultFullHttpRequest) {}
 
+    /**
+     * 结果取自 {@code params.get("param")}。
+     *
+     * @param params 参数集合
+     */
     @Override
     public String testMapParam(Map<String, String> params) {
         return params.get("param");
     }
 
+    /**
+     * 结果取自 {@code headers.get("header")}。
+     *
+     * @param headers 首部集合
+     */
     @Override
     public String testMapHeader(Map<String, String> headers) {
         return headers.get("header");
     }
 
+    /**
+     * 结果取自 {@code params.get("form")}。
+     *
+     * @param params 参数集合
+     */
     @Override
     public List<String> testMapForm(MultivaluedMap<String, String> params) {
         return params.get("form");
     }
 
+    /**
+     * 返回路径中使用 {@code header} 作为结果。
+     *
+     * @param header 首部
+     */
     @Override
     public String header(String header) {
         return header;
     }
 
+    /**
+     * 返回路径中使用 {@code header} 作为结果。
+     *
+     * @param header 首部
+     */
     @Override
     public int headerInt(int header) {
         return header;
     }
 
+    /**
+     * 返回路径中使用 {@code param} 作为结果。
+     *
+     * @param param 参数
+     */
     @Override
     public String noStringParam(String param) {
         return param;
     }
 
+    /**
+     * 返回路径中使用 {@code header} 作为结果。
+     *
+     * @param header 首部
+     */
     @Override
     public String noStringHeader(String header) {
         return header;
     }
 
+    /**
+     * 返回路径中使用 {@code header} 作为结果。
+     *
+     * @param header 首部
+     */
     @POST
     @Path("/noIntHeader")
     @Consumes({MediaType.TEXT_PLAIN})
@@ -122,6 +200,11 @@ public class DemoServiceImpl implements DemoService {
         return header;
     }
 
+    /**
+     * 返回路径中使用 {@code header} 作为结果。
+     *
+     * @param header 首部
+     */
     @POST
     @Path("/noIntParam")
     @Consumes({MediaType.TEXT_PLAIN})
@@ -130,11 +213,17 @@ public class DemoServiceImpl implements DemoService {
         return header;
     }
 
+    /**
+     * 返回路径中使用 {@code user} 作为结果。
+     */
     @Override
     public User noBodyArg(User user) {
         return user;
     }
 
+    /**
+     * 将 {@code RpcContext.getServerAttachment().getObjectAttachments()} 保存到字段 {@code context}。
+     */
     @GET
     @Path("/hello")
     @Override
@@ -150,35 +239,58 @@ public class DemoServiceImpl implements DemoService {
         throw new RuntimeException("test error");
     }
 
+    /**
+     * 读取上下文。
+     *
+     * @return 调用附加信息
+     */
     public static Map<String, Object> getAttachments() {
         return context;
     }
 
+    /**
+     * 返回路径中使用 {@code users} 作为结果。
+     */
     @Override
     public List<User> list(List<User> users) {
         return users;
     }
 
+    /**
+     * 返回路径中使用 {@code users} 作为结果。
+     */
     @Override
     public Set<User> set(Set<User> users) {
         return users;
     }
 
+    /**
+     * 返回路径中使用 {@code users} 作为结果。
+     */
     @Override
     public User[] array(User[] users) {
         return users;
     }
 
+    /**
+     * 返回路径中使用 {@code userMap} 作为结果。
+     */
     @Override
     public Map<String, User> stringMap(Map<String, User> userMap) {
         return userMap;
     }
 
+    /**
+     * 返回路径中使用 {@code userMap} 作为结果。
+     */
     @Override
     public Map<User, User> userMap(Map<User, User> userMap) {
         return userMap;
     }
 
+    /**
+     * 相关处理委托给 {@code user.setName}。
+     */
     @Override
     public User formBody(User user) {
         user.setName("formBody");

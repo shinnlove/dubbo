@@ -25,7 +25,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.registry.client.migration.MigrationRuleHandler} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MigrationRuleHandlerTest {
+    /**
+     * 本用例执行 {@code rule.getStep}。同时涉及 {@code url.getDisplayServiceKey}。
+     */
     @Test
     void test() {
         MigrationClusterInvoker<?> invoker = Mockito.mock(MigrationClusterInvoker.class);
@@ -61,6 +68,14 @@ class MigrationRuleHandlerTest {
         testMigrationWithStepUnchanged(rule, url, handler, invoker);
     }
 
+    /**
+     * 相关处理委托给 {@code Assertions.assertEquals}。
+     *
+     * @param rule 规则
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @param invoker 调用器
+     */
     private void testMigrationFailed(
             MigrationRule rule, URL url, MigrationRuleHandler<?> handler, MigrationClusterInvoker<?> invoker) {
         Assertions.assertEquals(MigrationStep.FORCE_INTERFACE, handler.getMigrationStep());
@@ -73,6 +88,14 @@ class MigrationRuleHandlerTest {
         Assertions.assertEquals(MigrationStep.FORCE_INTERFACE, handler.getMigrationStep());
     }
 
+    /**
+     * 相关处理委托给 {@code rule.getStep}。
+     *
+     * @param rule 规则
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @param invoker 调用器
+     */
     private void testMigrationWithStepUnchanged(
             MigrationRule rule, URL url, MigrationRuleHandler<?> handler, MigrationClusterInvoker<?> invoker) {
         // set the same as

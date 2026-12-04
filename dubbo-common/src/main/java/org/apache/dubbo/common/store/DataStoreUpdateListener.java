@@ -16,6 +16,15 @@
  */
 package org.apache.dubbo.common.store;
 
+/**
+ * Dubbo 公共组件的接口。调用方可通过 {@code onUpdate} 使用这一契约。
+ */
 public interface DataStoreUpdateListener {
+    /**
+     * 实现 {@code onUpdate} 时以{@code componentName}、键为输入。
+     *
+     * @param key 键
+     * @param value 值
+     */
     void onUpdate(String componentName, String key, Object value);
 }

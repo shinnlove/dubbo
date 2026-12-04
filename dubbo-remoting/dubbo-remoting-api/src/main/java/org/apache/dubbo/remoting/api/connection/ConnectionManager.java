@@ -23,10 +23,24 @@ import org.apache.dubbo.remoting.ChannelHandler;
 
 import java.util.function.Consumer;
 
+/**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface ConnectionManager {
 
+    /**
+     * 实现 {@code connect} 时以URL、处理器为输入，返回 {@code AbstractConnectionClient} 类型的结果。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     AbstractConnectionClient connect(URL url, ChannelHandler handler);
 
+    /**
+     * 实现 {@code forEachConnection} 时以连接消费者为输入。
+     *
+     * @param connectionConsumer 连接消费者
+     */
     void forEachConnection(Consumer<AbstractConnectionClient> connectionConsumer);
 }

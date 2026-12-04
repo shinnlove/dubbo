@@ -25,6 +25,9 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * 代理与字节码生成中的 {@code Mixin}。可从 {@code mixin} 查看具体处理。
+ */
 public abstract class Mixin {
     private static final String PACKAGE_NAME = Mixin.class.getPackage().getName();
     private static final AtomicLong MIXIN_CLASS_COUNTER = new AtomicLong(0);
@@ -57,6 +60,8 @@ public abstract class Mixin {
     }
 
     /**
+     * 结果取自 {@code mixin(ics, dcs, ClassUtils.getCallerClassLoader(Mixin.class))}。
+     *
      * mixin interface and delegates.
      * all class must be public.
      *
@@ -69,6 +74,8 @@ public abstract class Mixin {
     }
 
     /**
+     * 内部调用 {@link #assertInterfaceArray}。
+     *
      * mixin interface and delegates.
      * all class must be public.
      *
@@ -205,6 +212,9 @@ public abstract class Mixin {
         }
     }
 
+    /**
+     * 查找方法。相关处理委托给 {@code cl.getMethods}。
+     */
     private static int findMethod(Class<?>[] dcs, String desc) {
         Class<?> cl;
         Method[] methods;
@@ -229,6 +239,8 @@ public abstract class Mixin {
     }
 
     /**
+     * 新建实例。
+     *
      * new Mixin instance.
      *
      * @param ds delegates instance.
@@ -236,7 +248,15 @@ public abstract class Mixin {
      */
     public abstract Object newInstance(Object[] ds);
 
+    /**
+     * 代理与字节码生成的接口。调用方可通过 {@code setMixinInstance} 使用这一契约。
+     */
     public static interface MixinAware {
+        /**
+         * 实现 {@code setMixinInstance} 时以实例为输入。
+         *
+         * @param instance 实例
+         */
         void setMixinInstance(Object instance);
     }
 }

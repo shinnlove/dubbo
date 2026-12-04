@@ -31,8 +31,15 @@ import static org.apache.dubbo.common.constants.CommonConstants.GENERIC_SERIALIZ
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ServiceBuilder} 的测试。
+ * 可从 {@code path} 查看测试输入和断言。
+ */
 class ServiceBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getPath()} 的结果，预期为 {@code "path"}。
+     */
     @Test
     void path() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -40,6 +47,9 @@ class ServiceBuilderTest {
         Assertions.assertEquals("path", builder.build().getPath());
     }
 
+    /**
+     * 核对 {@code builder.build().getMethods().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addMethod() {
         MethodConfig method = new MethodConfig();
@@ -49,6 +59,9 @@ class ServiceBuilderTest {
         Assertions.assertEquals(1, builder.build().getMethods().size());
     }
 
+    /**
+     * 核对 {@code builder.build().getMethods().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addMethods() {
         MethodConfig method = new MethodConfig();
@@ -58,6 +71,9 @@ class ServiceBuilderTest {
         Assertions.assertEquals(1, builder.build().getMethods().size());
     }
 
+    /**
+     * 验证{@code builder.build().getProvider()} 与 {@code provider} 引用同一对象。
+     */
     @Test
     void provider() {
         ProviderConfig provider = new ProviderConfig();
@@ -66,6 +82,9 @@ class ServiceBuilderTest {
         Assertions.assertSame(provider, builder.build().getProvider());
     }
 
+    /**
+     * 核对 {@code builder.build().getProviderIds()} 的结果，预期为 {@code "providerIds"}。
+     */
     @Test
     void providerIds() {
         ServiceBuilder builder = new ServiceBuilder();
@@ -73,6 +92,9 @@ class ServiceBuilderTest {
         Assertions.assertEquals("providerIds", builder.build().getProviderIds());
     }
 
+    /**
+     * 本用例执行 {@code builder.build}。同时涉及 {@code builder.generic}。
+     */
     @Test
     void generic() throws Exception {
         ServiceBuilder builder = new ServiceBuilder();
@@ -84,6 +106,9 @@ class ServiceBuilderTest {
         assertThat(builder.build().getGeneric(), equalTo(GENERIC_SERIALIZATION_BEAN));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void generic1() throws Exception {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -108,6 +133,9 @@ class ServiceBuilderTest {
     //        });
     //    }
 
+    /**
+     * 核对 {@code config.getMethods().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void build() {
         MethodConfig method = new MethodConfig();

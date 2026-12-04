@@ -30,6 +30,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
+ * Spring Boot 集成中的 {@code DubboShutdownMetadata}。
+ * 承接 {@link org.apache.dubbo.spring.boot.actuate.endpoint.metadata.AbstractDubboMetadata} 的约定。
+ *
  * Dubbo Shutdown
  *
  * @since 2.7.0
@@ -37,9 +40,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class DubboShutdownMetadata extends AbstractDubboMetadata {
 
+    /** 应用作用域模型。 */
     @Autowired
     private ApplicationModel applicationModel;
 
+    /**
+     * 通过 {@code shutdownCountData} 记录键值映射。
+     */
     public Map<String, Object> shutdown() throws Exception {
 
         Map<String, Object> shutdownCountData = new LinkedHashMap<>();

@@ -31,7 +31,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@link org.apache.dubbo.rpc.protocol.tri.call.DeadlineClientCallListener} 的测试。
+ * 可从 {@code deadlineClosesStreamAfterAResponseMessageAndSuppressesLateCallbacks} 查看测试输入和断言。
+ */
 class DeadlineClientCallListenerTest {
+    /**
+     * 本用例执行 {@code executor.shutdownNow}。
+     * 同时涉及 {@code Executors.newSingleThreadExecutor}。
+     */
     @Test
     void deadlineClosesStreamAfterAResponseMessageAndSuppressesLateCallbacks() throws Exception {
         ClientCall call = mock(ClientCall.class);
@@ -62,6 +70,10 @@ class DeadlineClientCallListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code message.start}。
+     * 同时涉及 {@code Executors.newSingleThreadExecutor}。
+     */
     @Test
     void aBlockedObserverDoesNotDelayTransportCancellationOrReceiveConcurrentClose() throws Exception {
         ClientCall call = mock(ClientCall.class);
@@ -107,6 +119,9 @@ class DeadlineClientCallListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expired.onClose}。同时涉及 {@code complete.onClose}。
+     */
     @Test
     void completionBeforeArmingAndExpiredBudgetDoNotProduceDuplicateClose() {
         ClientCall call = mock(ClientCall.class);

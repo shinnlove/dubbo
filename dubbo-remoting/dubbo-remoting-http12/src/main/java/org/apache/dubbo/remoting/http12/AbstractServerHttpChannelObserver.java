@@ -32,35 +32,64 @@ import java.util.function.Function;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.common.logger.LoggerFactory.getErrorTypeAwareLogger;
 
+/**
+ * HTTP 消息与传输中的 {@code AbstractServerHttpChannelObserver}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.ServerHttpChannelObserver} 的约定。
+ * 主要处理入口为 {@code resolveStatusCode}。
+ */
 public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> implements ServerHttpChannelObserver<H> {
 
+    /** 记录 AbstractServerHttpChannelObserver 的运行日志。 */
     private static final ErrorTypeAwareLogger LOGGER = getErrorTypeAwareLogger(AbstractServerHttpChannelObserver.class);
 
+    /** HTTP通道。保存 {@link #getHttpChannel} 返回的值。 */
     private final H httpChannel;
 
+    /** 由 {@link #addHeadersCustomizer} 添加元素的{@code List<BiConsumer<HttpHeaders, Throwable>>}。 */
     private List<BiConsumer<HttpHeaders, Throwable>> headersCustomizers;
 
+    /** 由 {@link #addTrailersCustomizer} 添加元素的{@code List<BiConsumer<HttpHeaders, Throwable>>}。 */
     private List<BiConsumer<HttpHeaders, Throwable>> trailersCustomizers;
 
+    /** 由 {@link #setExceptionCustomizer} 更新的状态。 */
     private Function<Throwable, ?> exceptionCustomizer;
 
+    /** 响应编码器。由 {@link #setResponseEncoder} 更新，{@link #getResponseEncoder} 读取。 */
     private HttpMessageEncoder responseEncoder;
 
+    /** 由 {@link #sendMetadata} 更新，{@link #isHeaderSent} 读取。 */
     private boolean headerSent;
 
+    /** 完成状态。由 {@code onCompleted} 更新的状态。 */
     private boolean completed;
 
+    /** 关闭标志。由 {@link #closed} 更新的状态。 */
     private boolean closed;
 
+    /**
+     * 构造时保存HTTP通道。
+     *
+     * @param httpChannel HTTP通道
+     */
     protected AbstractServerHttpChannelObserver(H httpChannel) {
         this.httpChannel = httpChannel;
     }
 
+    /**
+     * 读取HTTP通道。
+     *
+     * @see org.apache.dubbo.remoting.http12.ServerHttpChannelObserver#getHttpChannel
+     */
     @Override
     public H getHttpChannel() {
         return httpChannel;
     }
 
+    /**
+     * 通过 {@code headersCustomizers} 追加条目。
+     *
+     * @see org.apache.dubbo.remoting.http12.ServerHttpChannelObserver#addHeadersCustomizer
+     */
     @Override
     public void addHeadersCustomizer(BiConsumer<HttpHeaders, Throwable> headersCustomizer) {
         if (headersCustomizers == null) {
@@ -69,6 +98,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         headersCustomizers.add(headersCustomizer);
     }
 
+    /**
+     * 通过 {@code trailersCustomizers} 追加条目。
+     *
+     * @see org.apache.dubbo.remoting.http12.ServerHttpChannelObserver#addTrailersCustomizer
+     */
     @Override
     public void addTrailersCustomizer(BiConsumer<HttpHeaders, Throwable> trailersCustomizer) {
         if (trailersCustomizers == null) {
@@ -77,19 +111,40 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         trailersCustomizers.add(trailersCustomizer);
     }
 
+    /**
+     * 将 {@code exceptionCustomizer} 保存到字段 {@code exceptionCustomizer}。
+     *
+     * @see org.apache.dubbo.remoting.http12.ServerHttpChannelObserver#setExceptionCustomizer
+     */
     @Override
     public void setExceptionCustomizer(Function<Throwable, ?> exceptionCustomizer) {
         this.exceptionCustomizer = exceptionCustomizer;
     }
 
+    /**
+     * 读取响应编码器。
+     *
+     * @return 响应编码器
+     */
     public HttpMessageEncoder getResponseEncoder() {
         return responseEncoder;
     }
 
+    /**
+     * 设置响应编码器。
+     *
+     * @param responseEncoder 响应编码器
+     */
     public void setResponseEncoder(HttpMessageEncoder responseEncoder) {
         this.responseEncoder = responseEncoder;
     }
 
+    /**
+     * 处理下一项。{@code closed} 成立时直接结束处理。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.common.stream.StreamObserver#onNext
+     */
     @Override
     public final void onNext(Object data) {
         if (closed) {
@@ -110,6 +165,12 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         }
     }
 
+    /**
+     * 处理错误。{@code closed} 成立时直接结束处理。
+     *
+     * @param throwable 异常对象
+     * @see org.apache.dubbo.common.stream.StreamObserver#onError
+     */
     @Override
     public final void onError(Throwable throwable) {
         if (closed) {
@@ -134,6 +195,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         onCompleted(throwable);
     }
 
+    /**
+     * 处理完成状态。{@code closed} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.common.stream.StreamObserver#onCompleted
+     */
     @Override
     public final void onCompleted() {
         if (closed) {
@@ -142,6 +208,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         onCompleted(null);
     }
 
+    /**
+     * 处理下一项。其中解析状态代码的步骤交给 {@link #resolveStatusCode}。
+     *
+     * @param data 数据
+     */
     protected void doOnNext(Object data) throws Throwable {
         int statusCode = resolveStatusCode(data);
         if (!headerSent) {
@@ -154,6 +225,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         });
     }
 
+    /**
+     * 解析状态代码。相关处理委托给 {@code HttpStatus.OK.getCode}。
+     *
+     * @param data 数据
+     */
     protected final int resolveStatusCode(Object data) {
         if (data instanceof HttpResult) {
             int status = ((HttpResult<?>) data).getStatus();
@@ -164,6 +240,14 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return HttpStatus.OK.getCode();
     }
 
+    /**
+     * 构造元数据。其中编码HTTP元数据的步骤交给 {@link #encodeHttpMetadata}。
+     *
+     * @param statusCode 状态代码
+     * @param data 数据
+     * @param throwable 异常对象
+     * @param message 消息
+     */
     protected final HttpMetadata buildMetadata(
             int statusCode, Object data, Throwable throwable, HttpOutputMessage message) {
         HttpResponse response = RpcContext.getServiceContext().getResponse(HttpResponse.class);
@@ -186,6 +270,9 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return metadata;
     }
 
+    /**
+     * 编码HTTP元数据。
+     */
     protected abstract HttpMetadata encodeHttpMetadata(boolean endStream);
 
     protected void customizeHeaders(HttpHeaders headers, Throwable throwable, HttpOutputMessage message) {
@@ -197,6 +284,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         }
     }
 
+    /**
+     * 发送元数据。{@code headerSent} 成立时直接结束处理。
+     *
+     * @param metadata 元数据
+     */
     protected final void sendMetadata(HttpMetadata metadata) {
         if (headerSent) {
             return;
@@ -208,6 +300,13 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         }
     }
 
+    /**
+     * 构造消息。
+     * {@code statusCode < 200 || statusCode == 204 || statusCode == 304} 成立时返回 {@code null}。
+     *
+     * @param statusCode 状态代码
+     * @param data 数据
+     */
     protected HttpOutputMessage buildMessage(int statusCode, Object data) throws Throwable {
         if (statusCode < 200 || statusCode == 204 || statusCode == 304) {
             return null;
@@ -242,10 +341,21 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return message;
     }
 
+    /**
+     * 编码HTTP输出消息。结果取自 {@code getHttpChannel().newOutputMessage()}。
+     *
+     * @param data 数据
+     */
     protected HttpOutputMessage encodeHttpOutputMessage(Object data) {
         return getHttpChannel().newOutputMessage();
     }
 
+    /**
+     * 发送消息。消息为空时返回 {@code CompletableFuture.completedFuture(null)}。
+     *
+     * @param message 消息
+     * @return 表示后续完成结果的 Future
+     */
     protected CompletableFuture<Void> sendMessage(HttpOutputMessage message) throws Throwable {
         if (message == null) {
             return CompletableFuture.completedFuture(null);
@@ -255,10 +365,26 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return future;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param message 消息
+     */
     protected void preOutputMessage(HttpOutputMessage message) throws Throwable {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param message 消息
+     */
     protected void postOutputMessage(HttpOutputMessage message) throws Throwable {}
 
+    /**
+     * {@code exceptionCustomizer}为空时返回 {@code throwable}。
+     * 其中处理下一项的步骤交给 {@link #onNext}。
+     *
+     * @param throwable 异常对象
+     */
     protected Throwable customizeError(Throwable throwable) {
         if (exceptionCustomizer == null) {
             return throwable;
@@ -274,6 +400,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return null;
     }
 
+    /**
+     * 处理错误。其中解析错误状态代码的步骤交给 {@link #resolveErrorStatusCode}。
+     *
+     * @param throwable 异常对象
+     */
     protected void doOnError(Throwable throwable) throws Throwable {
         int statusCode = resolveErrorStatusCode(throwable);
         Object data = buildErrorResponse(statusCode, throwable);
@@ -287,6 +418,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         });
     }
 
+    /**
+     * 解析错误状态代码。异常对象为空时返回 {@code HttpStatus.OK.getCode()}。
+     *
+     * @param throwable 异常对象
+     */
     protected final int resolveErrorStatusCode(Throwable throwable) {
         if (throwable == null) {
             return HttpStatus.OK.getCode();
@@ -297,6 +433,12 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return HttpStatus.INTERNAL_SERVER_ERROR.getCode();
     }
 
+    /**
+     * 构造错误响应。内部调用 {@link #getDisplayMessage}。
+     *
+     * @param statusCode 状态代码
+     * @param throwable 异常对象
+     */
     protected final ErrorResponse buildErrorResponse(int statusCode, Throwable throwable) {
         ErrorResponse errorResponse = new ErrorResponse();
         errorResponse.setStatus(HttpUtils.toStatusString(statusCode));
@@ -308,10 +450,20 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         return errorResponse;
     }
 
+    /**
+     * 该实现固定返回 {@code "Internal Server Error"}。
+     *
+     * @param throwable 异常对象
+     */
     protected String getDisplayMessage(Throwable throwable) {
         return "Internal Server Error";
     }
 
+    /**
+     * 处理完成状态。{@code completed} 成立时直接结束处理。
+     *
+     * @param throwable 异常对象
+     */
     protected void onCompleted(Throwable throwable) {
         if (completed) {
             return;
@@ -320,6 +472,11 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         completed = true;
     }
 
+    /**
+     * 处理完成状态。{@code trailerMetadata}为空时直接结束处理。
+     *
+     * @param throwable 异常对象
+     */
     protected void doOnCompleted(Throwable throwable) {
         HttpMetadata trailerMetadata = encodeTrailers(throwable);
         if (trailerMetadata == null) {
@@ -337,14 +494,29 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         }
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param throwable 异常对象
+     */
     protected HttpMetadata encodeTrailers(Throwable throwable) {
         return null;
     }
 
+    /**
+     * 读取内容类型。结果取自 {@code responseEncoder.contentType()}。
+     *
+     * @return 内容类型
+     */
     protected String getContentType() {
         return responseEncoder.contentType();
     }
 
+    /**
+     * 返回字段 {@code headerSent}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean isHeaderSent() {
         return headerSent;
     }
@@ -358,11 +530,19 @@ public abstract class AbstractServerHttpChannelObserver<H extends HttpChannel> i
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code closed()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.ServerHttpChannelObserver#close
+     */
     @Override
     public void close() {
         closed();
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code closed}。
+     */
     protected final void closed() {
         closed = true;
     }

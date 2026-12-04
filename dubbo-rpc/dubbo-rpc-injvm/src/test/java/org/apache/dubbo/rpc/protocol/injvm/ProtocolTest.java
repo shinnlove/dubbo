@@ -30,8 +30,13 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * {@code Protocol} 的测试。
+ * 可从 {@code test_destroyWontCloseAllProtocol} 查看测试输入和断言。
+ */
 class ProtocolTest {
 
+    /** 测试中创建并持有的 {@code IEcho} 实例。 */
     IEcho echo = new IEcho() {
         public String echo(String e) {
             return e;
@@ -42,15 +47,21 @@ class ProtocolTest {
         InjvmProtocol injvm = InjvmProtocol.getInjvmProtocol(FrameworkModel.defaultModel());
     }
 
+    /** 测试使用的代理工厂。 */
     ProxyFactory proxyFactory =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getExtension("javassist");
 
+    /** 测试场景使用的端点及参数。 */
     URL url = URL.valueOf(
                     "injvm://localhost:0/org.apache.dubbo.rpc.support.IEcho?interface=org.apache.dubbo.rpc.support.IEcho")
             .setScopeModel(ApplicationModel.defaultModel().getDefaultModule());
 
+    /** 测试使用的调用器。 */
     Invoker<IEcho> invoker = proxyFactory.getInvoker(echo, IEcho.class, url);
 
+    /**
+     * 核对 {@code echoProxy.echo("ok2")} 的结果，预期为 {@code "ok2"}。
+     */
     @Test
     void test_destroyWontCloseAllProtocol() throws Exception {
         Protocol autowireProtocol =

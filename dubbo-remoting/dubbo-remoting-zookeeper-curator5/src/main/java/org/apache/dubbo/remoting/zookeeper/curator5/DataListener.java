@@ -17,9 +17,18 @@
 package org.apache.dubbo.remoting.zookeeper.curator5;
 
 /**
+ * ZooKeeper 客户端适配的接口。调用方可通过 {@code dataChanged} 使用这一契约。
+ *
  * 2019-02-26
  */
 public interface DataListener {
 
+    /**
+     * 实现 {@code dataChanged} 时以路径、值为输入。
+     *
+     * @param path 路径
+     * @param value 值
+     * @param eventType 事件类型
+     */
     void dataChanged(String path, Object value, EventType eventType);
 }

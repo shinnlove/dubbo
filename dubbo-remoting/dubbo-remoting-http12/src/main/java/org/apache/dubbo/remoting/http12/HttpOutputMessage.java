@@ -20,6 +20,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
+/**
+ * HTTP 消息与传输的接口。调用方可通过 {@code getBody} 使用这一契约。
+ */
 public interface HttpOutputMessage extends AutoCloseable {
 
     HttpOutputMessage EMPTY_MESSAGE = new HttpOutputMessage() {
@@ -37,15 +40,25 @@ public interface HttpOutputMessage extends AutoCloseable {
         }
     };
 
+    /**
+     * 读取消息体。
+     *
+     * @return 消息体
+     */
     OutputStream getBody();
 
     /**
+     * 实现 {@code messageSize} 时返回 {@code int} 类型的结果。
+     *
      * Returns the size of the message body in bytes.
      *
      * @return the size of the message body, or 0 if unknown
      */
     int messageSize();
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code getBody().close()}。
+     */
     @Override
     default void close() throws IOException {
         getBody().close();

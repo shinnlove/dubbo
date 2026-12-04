@@ -17,11 +17,17 @@
 package org.apache.dubbo.config.integration.multiple.exportprovider;
 
 /**
+ * 测试使用的 {@code MultipleRegistryCenterExportProviderServiceImpl}，以 {@link org.apache.dubbo.config.integration.multiple.exportprovider.MultipleRegistryCenterExportProviderService} 作为协作契约。
+ *
  * The implementation of {@link MultipleRegistryCenterExportProviderService}
  */
 public class MultipleRegistryCenterExportProviderServiceImpl implements MultipleRegistryCenterExportProviderService {
     /**
+     * 返回路径中使用 {@code "Hello " + name} 作为结果。
+     *
      * {@inheritDoc}
+     *
+     * @param name 名称
      */
     @Override
     public String hello(String name) {

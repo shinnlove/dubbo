@@ -31,6 +31,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 自适应扩展的运行时编译中的 {@code ClassUtils}。可从 {@code newInstance} 查看具体处理。
+ *
  * ClassUtils. (Tool, Static, ThreadSafe)
  */
 public class ClassUtils {
@@ -38,10 +40,17 @@ public class ClassUtils {
     public static final String CLASS_EXTENSION = ".class";
 
     public static final String JAVA_EXTENSION = ".java";
+
+    /** {@code JIT_LIMIT}的取值为 {@code 5 * 1024}。 */
     private static final int JIT_LIMIT = 5 * 1024;
 
     private ClassUtils() {}
 
+    /**
+     * 新建实例。内部调用 {@code forName}。
+     *
+     * @param name 名称
+     */
     public static Object newInstance(String name) {
         try {
             return forName(name).getDeclaredConstructor().newInstance();
@@ -53,6 +62,12 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 内部调用 {@link #classForName}。
+     *
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     public static Class<?> forName(String[] packages, String className) {
         try {
             return classForName(className);
@@ -69,6 +84,12 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 内部调用 {@link #classForName}。
+     *
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     public static Class<?> forName(String className) {
         try {
             return classForName(className);
@@ -77,6 +98,12 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 内部调用 {@link #arrayForName}。
+     *
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     public static Class<?> classForName(String className) throws ClassNotFoundException {
         switch (className) {
             case "boolean":
@@ -128,6 +155,12 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code Class.forName}。
+     *
+     * @param className 类名
+     * @return 对应的 Java 类型
+     */
     private static Class<?> arrayForName(String className) throws ClassNotFoundException {
         return Class.forName(
                 className.endsWith("[]") ? "[L" + className.substring(0, className.length() - 2) + ";" : className,
@@ -135,6 +168,12 @@ public class ClassUtils {
                 Thread.currentThread().getContextClassLoader());
     }
 
+    /**
+     * {@code type == boolean.class} 成立时返回 {@code Boolean.class}。
+     *
+     * @param type 类型
+     * @return 对应的 Java 类型
+     */
     public static Class<?> getBoxedClass(Class<?> type) {
         if (type == boolean.class) {
             return Boolean.class;
@@ -157,82 +196,152 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code Boolean.valueOf(v)}。
+     *
+     * @return 布尔结果
+     */
     public static Boolean boxed(boolean v) {
         return Boolean.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Character.valueOf(v)}。
+     */
     public static Character boxed(char v) {
         return Character.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Byte.valueOf(v)}。
+     */
     public static Byte boxed(byte v) {
         return Byte.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Short.valueOf(v)}。
+     */
     public static Short boxed(short v) {
         return Short.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Integer.valueOf(v)}。
+     */
     public static Integer boxed(int v) {
         return Integer.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Long.valueOf(v)}。
+     */
     public static Long boxed(long v) {
         return Long.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Float.valueOf(v)}。
+     */
     public static Float boxed(float v) {
         return Float.valueOf(v);
     }
 
+    /**
+     * 结果取自 {@code Double.valueOf(v)}。
+     */
     public static Double boxed(double v) {
         return Double.valueOf(v);
     }
 
+    /**
+     * 返回路径中使用 {@code v} 作为结果。
+     */
     public static Object boxed(Object v) {
         return v;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code v == null ? false : v.booleanValue()}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean unboxed(Boolean v) {
         return v == null ? false : v.booleanValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.charValue}。
+     */
     public static char unboxed(Character v) {
         return v == null ? '\0' : v.charValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.byteValue}。
+     */
     public static byte unboxed(Byte v) {
         return v == null ? 0 : v.byteValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.shortValue}。
+     */
     public static short unboxed(Short v) {
         return v == null ? 0 : v.shortValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.intValue}。
+     */
     public static int unboxed(Integer v) {
         return v == null ? 0 : v.intValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.longValue}。
+     */
     public static long unboxed(Long v) {
         return v == null ? 0 : v.longValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.floatValue}。
+     */
     public static float unboxed(Float v) {
         return v == null ? 0 : v.floatValue();
     }
 
+    /**
+     * 相关处理委托给 {@code v.doubleValue}。
+     */
     public static double unboxed(Double v) {
         return v == null ? 0 : v.doubleValue();
     }
 
+    /**
+     * 返回路径中使用 {@code v} 作为结果。
+     */
     public static Object unboxed(Object v) {
         return v;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code getSize(object) > 0}。
+     *
+     * @param object 对象
+     * @return 条件是否成立
+     */
     public static boolean isNotEmpty(Object object) {
         return getSize(object) > 0;
     }
 
+    /**
+     * 读取大小。对象为空时返回 {@code 0}。
+     *
+     * @param object 对象
+     * @return 大小
+     */
     public static int getSize(Object object) {
         if (object == null) {
             return 0;
@@ -248,6 +357,11 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 返回路径中使用 {@code new URI(name)} 作为结果。
+     *
+     * @param name 名称
+     */
     public static URI toURI(String name) {
         try {
             return new URI(name);
@@ -265,10 +379,19 @@ public class ClassUtils {
                 || "1.4".equals(javaVersion));
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code isBeforeJava5(javaVersion) || "1.5".equals(javaVersion)}。
+     *
+     * @return 条件是否成立
+     */
     public static boolean isBeforeJava6(String javaVersion) {
         return isBeforeJava5(javaVersion) || "1.5".equals(javaVersion);
     }
 
+    /**
+     * 转换为字符串。执行期间关闭 {@code p}。
+     */
     public static String toString(Throwable e) {
         StringWriter w = new StringWriter();
         PrintWriter p = new PrintWriter(w);
@@ -292,6 +415,11 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 读取大小方法。相关处理委托给 {@code cls.getMethod}。
+     *
+     * @return 大小方法
+     */
     public static String getSizeMethod(Class<?> cls) {
         try {
             return cls.getMethod("size", new Class<?>[0]).getName() + "()";
@@ -312,6 +440,13 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 读取方法名。相关处理委托给 {@code method.getParameterTypes}。
+     *
+     * @param method 方法
+     * @param rightCode 右侧值代码
+     * @return 方法名
+     */
     public static String getMethodName(Method method, Class<?>[] parameterClasses, String rightCode) {
         StringBuilder buf = new StringBuilder(rightCode);
         if (method.getParameterTypes().length > parameterClasses.length) {
@@ -342,6 +477,14 @@ public class ClassUtils {
         return method.getName() + "(" + buf + ")";
     }
 
+    /**
+     * 当前类为空时抛出 {@code NoSuchMethodException}。
+     * 相关处理委托给 {@code currentClass.getMethod}。
+     *
+     * @param currentClass 当前类
+     * @param name 名称
+     * @param parameterTypes 方法的形参类型数组
+     */
     public static Method searchMethod(Class<?> currentClass, String name, Class<?>[] parameterTypes)
             throws NoSuchMethodException {
         if (currentClass == null) {
@@ -374,6 +517,12 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 读取初始化代码。
+     *
+     * @param type 类型
+     * @return 初始化代码
+     */
     public static String getInitCode(Class<?> type) {
         if (byte.class.equals(type)
                 || short.class.equals(type)
@@ -391,6 +540,9 @@ public class ClassUtils {
         }
     }
 
+    /**
+     * 转换为映射表。通过 {@code map} 记录键值映射。
+     */
     public static <K, V> Map<K, V> toMap(Map.Entry<K, V>[] entries) {
         Map<K, V> map = new HashMap<>();
         if (entries != null && entries.length > 0) {
@@ -402,7 +554,12 @@ public class ClassUtils {
     }
 
     /**
+     * 读取简单类名称。{@code null == qualifiedName} 成立时返回 {@code null}。
+     *
      * get simple class name from qualified class name
+     *
+     * @param qualifiedName 全限定名称
+     * @return 简单类名称
      */
     public static String getSimpleClassName(String qualifiedName) {
         if (null == qualifiedName) {

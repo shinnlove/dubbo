@@ -17,6 +17,10 @@
 package org.apache.dubbo.metadata;
 
 /**
+ * 服务元数据中的 {@code ServiceInfoV2}。
+ * 承接 {@code com.google.protobuf.GeneratedMessageV3} 的约定。
+ * 主要处理入口为 {@code writeTo}。
+ *
  * <pre>
  * Service information message.
  * </pre>
@@ -27,13 +31,22 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         implements
         // @@protoc_insertion_point(message_implements:org.apache.dubbo.metadata.ServiceInfoV2)
         ServiceInfoV2OrBuilder {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 0L;
 
     // Use ServiceInfoV2.newBuilder() to construct.
+    /**
+     * 将 {@code builder} 传给父类构造器。
+     *
+     * @param builder 构建器
+     */
     private ServiceInfoV2(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
         super(builder);
     }
 
+    /**
+     * 初始化 {@code ServiceInfoV2}。
+     */
     private ServiceInfoV2() {
         name_ = "";
         group_ = "";
@@ -42,16 +55,29 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         path_ = "";
     }
 
+    /**
+     * 新建并返回 {@code ServiceInfoV2}。
+     */
     @Override
     @SuppressWarnings({"unused"})
     protected Object newInstance(UnusedPrivateParameter unused) {
         return new ServiceInfoV2();
     }
 
+    /**
+     * 读取描述符。
+     *
+     * @return 描述符
+     */
     public static final com.google.protobuf.Descriptors.Descriptor getDescriptor() {
         return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_ServiceInfoV2_descriptor;
     }
 
+    /**
+     * 内部调用 {@link #internalGetParams}。
+     *
+     * @param number 数值
+     */
     @SuppressWarnings({"rawtypes"})
     @Override
     protected com.google.protobuf.MapField internalGetMapField(int number) {
@@ -71,16 +97,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int NAME_FIELD_NUMBER = 1;
 
+    /** 名称。 */
     @SuppressWarnings("serial")
     private volatile Object name_ = "";
 
     /**
+     * 读取名称。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The service name.
      * </pre>
      *
      * <code>string name = 1;</code>
      * @return The name.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getName
      */
     @Override
     public String getName() {
@@ -96,12 +126,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取名称字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The service name.
      * </pre>
      *
      * <code>string name = 1;</code>
      * @return The bytes for name.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getNameBytes
      */
     @Override
     public com.google.protobuf.ByteString getNameBytes() {
@@ -117,16 +150,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int GROUP_FIELD_NUMBER = 2;
 
+    /** 分组。 */
     @SuppressWarnings("serial")
     private volatile Object group_ = "";
 
     /**
+     * 读取分组。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The service group.
      * </pre>
      *
      * <code>string group = 2;</code>
      * @return The group.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getGroup
      */
     @Override
     public String getGroup() {
@@ -142,12 +179,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取分组字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The service group.
      * </pre>
      *
      * <code>string group = 2;</code>
      * @return The bytes for group.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getGroupBytes
      */
     @Override
     public com.google.protobuf.ByteString getGroupBytes() {
@@ -163,16 +203,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int VERSION_FIELD_NUMBER = 3;
 
+    /** 版本。 */
     @SuppressWarnings("serial")
     private volatile Object version_ = "";
 
     /**
+     * 读取版本。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The service version.
      * </pre>
      *
      * <code>string version = 3;</code>
      * @return The version.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getVersion
      */
     @Override
     public String getVersion() {
@@ -188,12 +232,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取版本字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The service version.
      * </pre>
      *
      * <code>string version = 3;</code>
      * @return The bytes for version.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getVersionBytes
      */
     @Override
     public com.google.protobuf.ByteString getVersionBytes() {
@@ -209,16 +256,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int PROTOCOL_FIELD_NUMBER = 4;
 
+    /** 协议。 */
     @SuppressWarnings("serial")
     private volatile Object protocol_ = "";
 
     /**
+     * 读取协议。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The service protocol.
      * </pre>
      *
      * <code>string protocol = 4;</code>
      * @return The protocol.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getProtocol
      */
     @Override
     public String getProtocol() {
@@ -234,12 +285,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取协议字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The service protocol.
      * </pre>
      *
      * <code>string protocol = 4;</code>
      * @return The bytes for protocol.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getProtocolBytes
      */
     @Override
     public com.google.protobuf.ByteString getProtocolBytes() {
@@ -254,15 +308,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     public static final int PORT_FIELD_NUMBER = 5;
+
+    /** 端口。保存 {@link #getPort} 返回的值。 */
     private int port_ = 0;
 
     /**
+     * 读取端口。
+     *
      * <pre>
      * The service port.
      * </pre>
      *
      * <code>int32 port = 5;</code>
      * @return The port.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getPort
      */
     @Override
     public int getPort() {
@@ -271,16 +330,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int PATH_FIELD_NUMBER = 6;
 
+    /** 路径。 */
     @SuppressWarnings("serial")
     private volatile Object path_ = "";
 
     /**
+     * 读取路径。{@code ref instanceof String} 成立时返回 {@code (String) ref}。
+     *
      * <pre>
      * The service path.
      * </pre>
      *
      * <code>string path = 6;</code>
      * @return The path.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getPath
      */
     @Override
     public String getPath() {
@@ -296,12 +359,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取路径字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+     *
      * <pre>
      * The service path.
      * </pre>
      *
      * <code>string path = 6;</code>
      * @return The bytes for path.
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getPathBytes
      */
     @Override
     public com.google.protobuf.ByteString getPathBytes() {
@@ -317,7 +383,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
 
     public static final int PARAMS_FIELD_NUMBER = 7;
 
+    /**
+     * 服务元数据中的 {@code ParamsDefaultEntryHolder}。
+     */
     private static final class ParamsDefaultEntryHolder {
+        /** 默认条目。 */
         static final com.google.protobuf.MapEntry<String, String> defaultEntry =
                 com.google.protobuf.MapEntry.<String, String>newDefaultInstance(
                         MetadataServiceV2OuterClass
@@ -328,9 +398,13 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
                         "");
     }
 
+    /** 参数集合。保存 {@link #internalGetParams} 返回的值。 */
     @SuppressWarnings("serial")
     private com.google.protobuf.MapField<String, String> params_;
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.MapField.emptyMapField}。
+     */
     private com.google.protobuf.MapField<String, String> internalGetParams() {
         if (params_ == null) {
             return com.google.protobuf.MapField.emptyMapField(ParamsDefaultEntryHolder.defaultEntry);
@@ -338,16 +412,26 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return params_;
     }
 
+    /**
+     * 读取参数集合数量。结果取自 {@code internalGetParams().getMap().size()}。
+     *
+     * @return 参数集合数量
+     */
     public int getParamsCount() {
         return internalGetParams().getMap().size();
     }
 
     /**
+     * 检查是否包含参数集合。键为空时抛出 {@code NullPointerException}。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @param key 键
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#containsParams
      */
     @Override
     public boolean containsParams(String key) {
@@ -358,7 +442,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取参数集合。结果取自 {@code getParamsMap()}。
+     *
      * Use {@link #getParamsMap()} instead.
+     *
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParams
      */
     @Override
     @Deprecated
@@ -367,11 +455,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 读取参数集合映射表。结果取自 {@code internalGetParams().getMap()}。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParamsMap
      */
     @Override
     public java.util.Map<String, String> getParamsMap() {
@@ -379,11 +471,17 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetParams}。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParamsOrDefault
      */
     @Override
     public /* nullable */ String getParamsOrDefault(
@@ -398,11 +496,16 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetParams}。
+     *
      * <pre>
      * A map of service parameters.
      * </pre>
      *
      * <code>map&lt;string, string&gt; params = 7;</code>
+     *
+     * @param key 键
+     * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParamsOrThrow
      */
     @Override
     public String getParamsOrThrow(String key) {
@@ -416,8 +519,14 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return map.get(key);
     }
 
+    /** 由 {@link #isInitialized} 更新的状态。 */
     private byte memoizedIsInitialized = -1;
 
+    /**
+     * 判断初始化条件是否成立。{@code isInitialized == 1} 成立时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public final boolean isInitialized() {
         byte isInitialized = memoizedIsInitialized;
@@ -432,6 +541,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return true;
     }
 
+    /**
+     * 内部调用 {@link #internalGetParams}。
+     *
+     * @param output 输出
+     */
     @Override
     public void writeTo(com.google.protobuf.CodedOutputStream output) throws java.io.IOException {
         if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(name_)) {
@@ -457,6 +571,9 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         getUnknownFields().writeTo(output);
     }
 
+    /**
+     * {@code size != -1} 成立时返回 {@code size}。内部调用 {@link #internalGetParams}。
+     */
     @Override
     public int getSerializedSize() {
         int size = memoizedSize;
@@ -497,6 +614,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return size;
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(final Object obj) {
         if (obj == this) {
@@ -534,6 +657,10 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return true;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * {@code memoizedHashCode != 0} 成立时返回 {@code memoizedHashCode}。
+     */
     @Override
     public int hashCode() {
         if (memoizedHashCode != 0) {
@@ -562,85 +689,168 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         return hash;
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static ServiceInfoV2 parseFrom(java.nio.ByteBuffer data)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static ServiceInfoV2 parseFrom(
             java.nio.ByteBuffer data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static ServiceInfoV2 parseFrom(com.google.protobuf.ByteString data)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static ServiceInfoV2 parseFrom(
             com.google.protobuf.ByteString data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data)}。
+     *
+     * @param data 数据
+     */
     public static ServiceInfoV2 parseFrom(byte[] data) throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data);
     }
 
+    /**
+     * 结果取自 {@code PARSER.parseFrom(data, extensionRegistry)}。
+     *
+     * @param data 数据
+     * @param extensionRegistry 扩展注册中心
+     */
     public static ServiceInfoV2 parseFrom(byte[] data, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws com.google.protobuf.InvalidProtocolBufferException {
         return PARSER.parseFrom(data, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input)}。
+     *
+     * @param input 输入
+     */
     public static ServiceInfoV2 parseFrom(java.io.InputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static ServiceInfoV2 parseFrom(
             java.io.InputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException}。
+     *
+     * @param input 输入
+     */
     public static ServiceInfoV2 parseDelimitedFrom(java.io.InputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static ServiceInfoV2 parseDelimitedFrom(
             java.io.InputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseDelimitedWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input)}。
+     *
+     * @param input 输入
+     */
     public static ServiceInfoV2 parseFrom(com.google.protobuf.CodedInputStream input) throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input);
     }
 
+    /**
+     * 相关处理委托给 {@code com.google.protobuf.GeneratedMessageV3.parseWithIOException}。
+     *
+     * @param input 输入
+     * @param extensionRegistry 扩展注册中心
+     */
     public static ServiceInfoV2 parseFrom(
             com.google.protobuf.CodedInputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
             throws java.io.IOException {
         return com.google.protobuf.GeneratedMessageV3.parseWithIOException(PARSER, input, extensionRegistry);
     }
 
+    /**
+     * 结果取自 {@code newBuilder()}。
+     */
     @Override
     public Builder newBuilderForType() {
         return newBuilder();
     }
 
+    /**
+     * 新建构建器。结果取自 {@code DEFAULT_INSTANCE.toBuilder()}。
+     */
     public static Builder newBuilder() {
         return DEFAULT_INSTANCE.toBuilder();
     }
 
+    /**
+     * 新建构建器。结果取自 {@code DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype)}。
+     */
     public static Builder newBuilder(ServiceInfoV2 prototype) {
         return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
     }
 
+    /**
+     * 转换为构建器。
+     */
     @Override
     public Builder toBuilder() {
         return this == DEFAULT_INSTANCE ? new Builder() : new Builder().mergeFrom(this);
     }
 
+    /**
+     * 返回路径中使用 {@code builder} 作为结果。
+     *
+     * @param parent 父级
+     */
     @Override
     protected Builder newBuilderForType(BuilderParent parent) {
         Builder builder = new Builder(parent);
@@ -648,6 +858,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
     }
 
     /**
+     * 服务元数据中的构建器。承接 {@code com.google.protobuf.GeneratedMessageV3.Builder} 的约定。
+     *
      * <pre>
      * Service information message.
      * </pre>
@@ -658,10 +870,20 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             implements
             // @@protoc_insertion_point(builder_implements:org.apache.dubbo.metadata.ServiceInfoV2)
             ServiceInfoV2OrBuilder {
+        /**
+         * 读取描述符。
+         *
+         * @return 描述符
+         */
         public static final com.google.protobuf.Descriptors.Descriptor getDescriptor() {
             return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_ServiceInfoV2_descriptor;
         }
 
+        /**
+         * 内部调用 {@link #internalGetParams}。
+         *
+         * @param number 数值
+         */
         @SuppressWarnings({"rawtypes"})
         protected com.google.protobuf.MapField internalGetMapField(int number) {
             switch (number) {
@@ -672,6 +894,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * 内部调用 {@link #internalGetMutableParams}。
+         *
+         * @param number 数值
+         */
         @SuppressWarnings({"rawtypes"})
         protected com.google.protobuf.MapField internalGetMutableMapField(int number) {
             switch (number) {
@@ -692,10 +919,18 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         // Construct using org.apache.dubbo.metadata.ServiceInfoV2.newBuilder()
         private Builder() {}
 
+        /**
+         * 将 {@code parent} 传给父类构造器。
+         *
+         * @param parent 父级
+         */
         private Builder(BuilderParent parent) {
             super(parent);
         }
 
+        /**
+         * 内部调用 {@link #internalGetMutableParams}。
+         */
         @Override
         public Builder clear() {
             super.clear();
@@ -715,11 +950,17 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return MetadataServiceV2OuterClass.internal_static_org_apache_dubbo_metadata_ServiceInfoV2_descriptor;
         }
 
+        /**
+         * 结果取自 {@code ServiceInfoV2.getDefaultInstance()}。
+         */
         @Override
         public ServiceInfoV2 getDefaultInstanceForType() {
             return ServiceInfoV2.getDefaultInstance();
         }
 
+        /**
+         * 内部调用 {@link #buildPartial}。
+         */
         @Override
         public ServiceInfoV2 build() {
             ServiceInfoV2 result = buildPartial();
@@ -729,6 +970,9 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return result;
         }
 
+        /**
+         * 内部调用 {@link #buildPartial0}。
+         */
         @Override
         public ServiceInfoV2 buildPartial() {
             ServiceInfoV2 result = new ServiceInfoV2(this);
@@ -739,6 +983,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return result;
         }
 
+        /**
+         * 内部调用 {@link #internalGetParams}。
+         *
+         * @param result 结果
+         */
         private void buildPartial0(ServiceInfoV2 result) {
             int from_bitField0_ = bitField0_;
             if (((from_bitField0_ & 0x00000001) != 0)) {
@@ -765,37 +1014,73 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * 建立此对象的副本。结果取自 {@code super.clone()}。
+         */
         @Override
         public Builder clone() {
             return super.clone();
         }
 
+        /**
+         * 设置字段。结果取自 {@code super.setField(field, value)}。
+         *
+         * @param field 字段
+         * @param value 值
+         */
         @Override
         public Builder setField(com.google.protobuf.Descriptors.FieldDescriptor field, Object value) {
             return super.setField(field, value);
         }
 
+        /**
+         * 清除字段。结果取自 {@code super.clearField(field)}。
+         *
+         * @param field 字段
+         */
         @Override
         public Builder clearField(com.google.protobuf.Descriptors.FieldDescriptor field) {
             return super.clearField(field);
         }
 
+        /**
+         * 结果取自 {@code super.clearOneof(oneof)}。
+         */
         @Override
         public Builder clearOneof(com.google.protobuf.Descriptors.OneofDescriptor oneof) {
             return super.clearOneof(oneof);
         }
 
+        /**
+         * 结果取自 {@code super.setRepeatedField(field, index, value)}。
+         *
+         * @param field 字段
+         * @param index 下标
+         * @param value 值
+         */
         @Override
         public Builder setRepeatedField(
                 com.google.protobuf.Descriptors.FieldDescriptor field, int index, Object value) {
             return super.setRepeatedField(field, index, value);
         }
 
+        /**
+         * 结果取自 {@code super.addRepeatedField(field, value)}。
+         *
+         * @param field 字段
+         * @param value 值
+         */
         @Override
         public Builder addRepeatedField(com.google.protobuf.Descriptors.FieldDescriptor field, Object value) {
             return super.addRepeatedField(field, value);
         }
 
+        /**
+         * {@code other instanceof ServiceInfoV2} 成立时返回 {@code mergeFrom((ServiceInfoV2) other)}。
+         * 相关处理委托给 {@code super.mergeFrom}。
+         *
+         * @param other 比较对象
+         */
         @Override
         public Builder mergeFrom(com.google.protobuf.Message other) {
             if (other instanceof ServiceInfoV2) {
@@ -806,6 +1091,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             }
         }
 
+        /**
+         * {@code other == ServiceInfoV2.getDefaultInstance()} 成立时返回 {@code this}。
+         * 其中设置端口的步骤交给 {@link #setPort}。
+         *
+         * @param other 比较对象
+         */
         public Builder mergeFrom(ServiceInfoV2 other) {
             if (other == ServiceInfoV2.getDefaultInstance()) {
                 return this;
@@ -845,11 +1136,23 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /**
+         * 判断初始化条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public final boolean isInitialized() {
             return true;
         }
 
+        /**
+         * 扩展注册中心为空时抛出 {@code NullPointerException}。
+         * 内部调用 {@link #internalGetMutableParams}。
+         *
+         * @param input 输入
+         * @param extensionRegistry 扩展注册中心
+         */
         @Override
         public Builder mergeFrom(
                 com.google.protobuf.CodedInputStream input, com.google.protobuf.ExtensionRegistryLite extensionRegistry)
@@ -918,11 +1221,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 由 {@link #clear} 更新的状态。 */
         private int bitField0_;
 
+        /** 名称。由 {@link #clear} 更新的状态。 */
         private Object name_ = "";
 
         /**
+         * 读取名称。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The service name.
          * </pre>
@@ -943,6 +1250,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取名称字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The service name.
          * </pre>
@@ -962,6 +1271,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置名称。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service name.
          * </pre>
@@ -981,6 +1292,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除名称。
+         *
          * <pre>
          * The service name.
          * </pre>
@@ -996,6 +1309,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置名称字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service name.
          * </pre>
@@ -1015,9 +1330,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 分组。由 {@link #clear} 更新的状态。 */
         private Object group_ = "";
 
         /**
+         * 读取分组。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The service group.
          * </pre>
@@ -1038,6 +1356,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取分组字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The service group.
          * </pre>
@@ -1057,6 +1377,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置分组。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service group.
          * </pre>
@@ -1076,6 +1398,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除分组。
+         *
          * <pre>
          * The service group.
          * </pre>
@@ -1091,6 +1415,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置分组字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service group.
          * </pre>
@@ -1110,9 +1436,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 版本。由 {@link #clear} 更新的状态。 */
         private Object version_ = "";
 
         /**
+         * 读取版本。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The service version.
          * </pre>
@@ -1133,6 +1462,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取版本字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The service version.
          * </pre>
@@ -1152,6 +1483,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置版本。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service version.
          * </pre>
@@ -1171,6 +1504,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除版本。
+         *
          * <pre>
          * The service version.
          * </pre>
@@ -1186,6 +1521,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置版本字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service version.
          * </pre>
@@ -1205,9 +1542,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 协议。由 {@link #clear} 更新的状态。 */
         private Object protocol_ = "";
 
         /**
+         * 读取协议。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The service protocol.
          * </pre>
@@ -1228,6 +1568,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取协议字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The service protocol.
          * </pre>
@@ -1247,6 +1589,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置协议。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service protocol.
          * </pre>
@@ -1266,6 +1610,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除协议。
+         *
          * <pre>
          * The service protocol.
          * </pre>
@@ -1281,6 +1627,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置协议字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service protocol.
          * </pre>
@@ -1300,15 +1648,19 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 端口。由 {@link #clear} 更新，{@link #getPort} 读取。 */
         private int port_;
 
         /**
+         * 读取端口。
+         *
          * <pre>
          * The service port.
          * </pre>
          *
          * <code>int32 port = 5;</code>
          * @return The port.
+         * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getPort
          */
         @Override
         public int getPort() {
@@ -1316,6 +1668,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置端口。
+         *
          * <pre>
          * The service port.
          * </pre>
@@ -1333,6 +1687,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除端口。
+         *
          * <pre>
          * The service port.
          * </pre>
@@ -1347,9 +1703,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 路径。由 {@link #clear} 更新的状态。 */
         private Object path_ = "";
 
         /**
+         * 读取路径。相关处理委托给 {@code bs.toStringUtf8}。
+         *
          * <pre>
          * The service path.
          * </pre>
@@ -1370,6 +1729,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取路径字节数据。相关处理委托给 {@code com.google.protobuf.ByteString.copyFromUtf8}。
+         *
          * <pre>
          * The service path.
          * </pre>
@@ -1389,6 +1750,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置路径。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service path.
          * </pre>
@@ -1408,6 +1771,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 清除路径。
+         *
          * <pre>
          * The service path.
          * </pre>
@@ -1423,6 +1788,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 设置路径字节数据。值为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * The service path.
          * </pre>
@@ -1442,8 +1809,12 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /** 参数集合。保存 {@link #internalGetParams} 返回的值。 */
         private com.google.protobuf.MapField<String, String> params_;
 
+        /**
+         * 相关处理委托给 {@code com.google.protobuf.MapField.emptyMapField}。
+         */
         private com.google.protobuf.MapField<String, String> internalGetParams() {
             if (params_ == null) {
                 return com.google.protobuf.MapField.emptyMapField(ParamsDefaultEntryHolder.defaultEntry);
@@ -1451,6 +1822,9 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return params_;
         }
 
+        /**
+         * 相关处理委托给 {@code com.google.protobuf.MapField.newMapField}。
+         */
         private com.google.protobuf.MapField<String, String> internalGetMutableParams() {
             if (params_ == null) {
                 params_ = com.google.protobuf.MapField.newMapField(ParamsDefaultEntryHolder.defaultEntry);
@@ -1463,16 +1837,26 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return params_;
         }
 
+        /**
+         * 读取参数集合数量。结果取自 {@code internalGetParams().getMap().size()}。
+         *
+         * @return 参数集合数量
+         */
         public int getParamsCount() {
             return internalGetParams().getMap().size();
         }
 
         /**
+         * 检查是否包含参数集合。键为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @param key 键
+         * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#containsParams
          */
         @Override
         public boolean containsParams(String key) {
@@ -1483,7 +1867,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取参数集合。结果取自 {@code getParamsMap()}。
+         *
          * Use {@link #getParamsMap()} instead.
+         *
+         * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParams
          */
         @Override
         @Deprecated
@@ -1492,11 +1880,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 读取参数集合映射表。结果取自 {@code internalGetParams().getMap()}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParamsMap
          */
         @Override
         public java.util.Map<String, String> getParamsMap() {
@@ -1504,11 +1896,17 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetParams}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @param key 键
+         * @param defaultValue 缺省值
+         * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParamsOrDefault
          */
         @Override
         public /* nullable */ String getParamsOrDefault(
@@ -1523,11 +1921,16 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 键为空时抛出 {@code NullPointerException}。内部调用 {@link #internalGetParams}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @param key 键
+         * @see org.apache.dubbo.metadata.ServiceInfoV2OrBuilder#getParamsOrThrow
          */
         @Override
         public String getParamsOrThrow(String key) {
@@ -1541,6 +1944,9 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return map.get(key);
         }
 
+        /**
+         * 清除参数集合。内部调用 {@link #internalGetMutableParams}。
+         */
         public Builder clearParams() {
             bitField0_ = (bitField0_ & ~0x00000040);
             internalGetMutableParams().getMutableMap().clear();
@@ -1548,11 +1954,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 移除参数集合。键为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @param key 键
          */
         public Builder removeParams(String key) {
             if (key == null) {
@@ -1563,6 +1973,8 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 内部调用 {@link #internalGetMutableParams}。
+         *
          * Use alternate mutation accessors instead.
          */
         @Deprecated
@@ -1572,11 +1984,16 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 写入参数集合。键为空时抛出 {@code NullPointerException}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @param key 键
+         * @param value 值
          */
         public Builder putParams(String key, String value) {
             if (key == null) {
@@ -1591,11 +2008,15 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         }
 
         /**
+         * 内部调用 {@link #internalGetMutableParams}。
+         *
          * <pre>
          * A map of service parameters.
          * </pre>
          *
          * <code>map&lt;string, string&gt; params = 7;</code>
+         *
+         * @param values 多个值
          */
         public Builder putAllParams(java.util.Map<String, String> values) {
             internalGetMutableParams().getMutableMap().putAll(values);
@@ -1603,11 +2024,17 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
             return this;
         }
 
+        /**
+         * 结果取自 {@code super.setUnknownFields(unknownFields)}。
+         */
         @Override
         public final Builder setUnknownFields(final com.google.protobuf.UnknownFieldSet unknownFields) {
             return super.setUnknownFields(unknownFields);
         }
 
+        /**
+         * 结果取自 {@code super.mergeUnknownFields(unknownFields)}。
+         */
         @Override
         public final Builder mergeUnknownFields(final com.google.protobuf.UnknownFieldSet unknownFields) {
             return super.mergeUnknownFields(unknownFields);
@@ -1623,6 +2050,11 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
         DEFAULT_INSTANCE = new ServiceInfoV2();
     }
 
+    /**
+     * 读取默认实例。
+     *
+     * @return 默认实例
+     */
     public static ServiceInfoV2 getDefaultInstance() {
         return DEFAULT_INSTANCE;
     }
@@ -1649,15 +2081,24 @@ public final class ServiceInfoV2 extends com.google.protobuf.GeneratedMessageV3
                 }
             };
 
+    /**
+     * 返回字段 {@code PARSER}。
+     */
     public static com.google.protobuf.Parser<ServiceInfoV2> parser() {
         return PARSER;
     }
 
+    /**
+     * 返回字段 {@code PARSER}。
+     */
     @Override
     public com.google.protobuf.Parser<ServiceInfoV2> getParserForType() {
         return PARSER;
     }
 
+    /**
+     * 读取默认实例。
+     */
     @Override
     public ServiceInfoV2 getDefaultInstanceForType() {
         return DEFAULT_INSTANCE;

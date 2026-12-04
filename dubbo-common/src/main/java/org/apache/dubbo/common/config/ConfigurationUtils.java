@@ -45,18 +45,24 @@ import static org.apache.dubbo.common.constants.CommonConstants.SHUTDOWN_WAIT_SE
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_PROPERTY_TYPE_MISMATCH;
 
 /**
+ * Dubbo 配置中的 {@code ConfigurationUtils}。可从 {@code parseProperties} 查看具体处理。
+ *
  * Utilities for manipulating configurations from different sources
  */
 public final class ConfigurationUtils {
 
     /**
+     * 初始化 {@code ConfigurationUtils}。
+     *
      * Forbids instantiation.
      */
     private ConfigurationUtils() {
         throw new UnsupportedOperationException("No instance of 'ConfigurationUtils' for you! ");
     }
 
+    /** 记录 ConfigurationUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ConfigurationUtils.class);
+
     private static final Set<String> securityKey;
 
     private static volatile long expectedShutdownTime = Long.MAX_VALUE;
@@ -72,9 +78,12 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取系统配置。内部调用 {@link #getScopeModelOrDefaultApplicationModel}。
+     *
      * Used to get properties from the jvm
      *
      * @return
+     * @param scopeModel 当前作用域模型
      */
     public static Configuration getSystemConfiguration(ScopeModel scopeModel) {
         return getScopeModelOrDefaultApplicationModel(scopeModel)
@@ -83,9 +92,12 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 内部调用 {@link #getScopeModelOrDefaultApplicationModel}。
+     *
      * Used to get properties from the os environment
      *
      * @return
+     * @param scopeModel 当前作用域模型
      */
     public static Configuration getEnvConfiguration(ScopeModel scopeModel) {
         return getScopeModelOrDefaultApplicationModel(scopeModel)
@@ -94,11 +106,14 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 内部调用 {@link #getScopeModelOrDefaultApplicationModel}。
+     *
      * Used to get a composite property value.
      * <p>
      * Also see {@link Environment#getConfiguration()}
      *
      * @return
+     * @param scopeModel 当前作用域模型
      */
     public static Configuration getGlobalConfiguration(ScopeModel scopeModel) {
         return getScopeModelOrDefaultApplicationModel(scopeModel)
@@ -106,6 +121,11 @@ public final class ConfigurationUtils {
                 .getConfiguration();
     }
 
+    /**
+     * 结果取自 {@code scopeModel.modelEnvironment().getDynamicGlobalConfiguration()}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public static Configuration getDynamicGlobalConfiguration(ScopeModel scopeModel) {
         return scopeModel.modelEnvironment().getDynamicGlobalConfiguration();
     }
@@ -113,9 +133,13 @@ public final class ConfigurationUtils {
     // FIXME
 
     /**
+     * {@code expectedShutdownTime < System.currentTimeMillis()} 成立时返回 {@code 1}。
+     * 内部调用 {@code getGlobalConfiguration}。
+     *
      * Server shutdown wait timeout mills
      *
      * @return
+     * @param scopeModel 当前作用域模型
      */
     @SuppressWarnings("deprecation")
     public static int getServerShutdownTimeout(ScopeModel scopeModel) {
@@ -150,6 +174,11 @@ public final class ConfigurationUtils {
         return timeout;
     }
 
+    /**
+     * {@code expectedShutdownTime < System.currentTimeMillis()} 成立时返回 {@code 1}。
+     *
+     * @param expected 期望值
+     */
     public static int reCalShutdownTime(int expected) {
         // already timeout
         if (expectedShutdownTime < System.currentTimeMillis()) {
@@ -169,6 +198,13 @@ public final class ConfigurationUtils {
         ConfigurationUtils.expectedShutdownTime = expectedShutdownTime;
     }
 
+    /**
+     * 读取缓存的动态属性。内部调用 {@link #getScopeModelOrDefaultApplicationModel}。
+     *
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 缓存的动态属性
+     */
     public static String getCachedDynamicProperty(ScopeModel realScopeModel, String key, String defaultValue) {
         ScopeModel scopeModel = getScopeModelOrDefaultApplicationModel(realScopeModel);
         ConfigurationCache configurationCache = scopeModel.getBeanFactory().getBean(ConfigurationCache.class);
@@ -177,6 +213,10 @@ public final class ConfigurationUtils {
         return StringUtils.isEmpty(value) ? defaultValue : value;
     }
 
+    /**
+     * {@code realScopeModel}为空时返回 {@code ApplicationModel.defaultModel()}。
+     * 相关处理委托给 {@code ApplicationModel.defaultModel}。
+     */
     private static ScopeModel getScopeModelOrDefaultApplicationModel(ScopeModel realScopeModel) {
         if (realScopeModel == null) {
             return ApplicationModel.defaultModel();
@@ -184,26 +224,68 @@ public final class ConfigurationUtils {
         return realScopeModel;
     }
 
+    /**
+     * 读取动态属性。结果取自 {@code getDynamicProperty(scopeModel, property, null)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param property 属性
+     * @return 动态属性
+     */
     public static String getDynamicProperty(ScopeModel scopeModel, String property) {
         return getDynamicProperty(scopeModel, property, null);
     }
 
+    /**
+     * 读取动态属性。内部调用 {@code getDynamicGlobalConfiguration}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param property 属性
+     * @param defaultValue 缺省值
+     * @return 动态属性
+     */
     public static String getDynamicProperty(ScopeModel scopeModel, String property, String defaultValue) {
         return StringUtils.trim(getDynamicGlobalConfiguration(scopeModel).getString(property, defaultValue));
     }
 
+    /**
+     * 读取属性。结果取自 {@code getProperty(scopeModel, property, null)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param property 属性
+     * @return 属性
+     */
     public static String getProperty(ScopeModel scopeModel, String property) {
         return getProperty(scopeModel, property, null);
     }
 
+    /**
+     * 读取属性。内部调用 {@code getGlobalConfiguration}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param property 属性
+     * @param defaultValue 缺省值
+     * @return 属性
+     */
     public static String getProperty(ScopeModel scopeModel, String property, String defaultValue) {
         return StringUtils.trim(getGlobalConfiguration(scopeModel).getString(property, defaultValue));
     }
 
+    /**
+     * 结果取自 {@code getGlobalConfiguration(scopeModel).getInt(property, defaultValue)}。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param property 属性
+     * @param defaultValue 缺省值
+     */
     public static int get(ScopeModel scopeModel, String property, int defaultValue) {
         return getGlobalConfiguration(scopeModel).getInt(property, defaultValue);
     }
 
+    /**
+     * 解析属性集合。相关处理委托给 {@code properties.load}。
+     *
+     * @param content 内容
+     */
     public static Map<String, String> parseProperties(String content) throws IOException {
         Map<String, String> map = new HashMap<>();
         if (StringUtils.isEmpty(content)) {
@@ -231,11 +313,20 @@ public final class ConfigurationUtils {
         return map;
     }
 
+    /**
+     * 判断空值值条件是否成立。
+     * 判定条件为 {@code value == null || value instanceof String && StringUtils.isBlank((String) value)}。
+     *
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isEmptyValue(Object value) {
         return value == null || value instanceof String && StringUtils.isBlank((String) value);
     }
 
     /**
+     * 返回路径中使用 {@code map} 作为结果。
+     *
      * Search props and extract sub properties.
      * <pre>
      * # properties
@@ -264,10 +355,23 @@ public final class ConfigurationUtils {
         return map;
     }
 
+    /**
+     * 结果取自 {@code getSubProperties(configMap, prefix, null)}。
+     *
+     * @param configMap 配置映射表
+     * @param prefix 前缀
+     */
     public static <V extends Object> Map<String, V> getSubProperties(Map<String, V> configMap, String prefix) {
         return getSubProperties(configMap, prefix, null);
     }
 
+    /**
+     * 通过 {@code resultMap} 保留先前已登记的值。
+     *
+     * @param configMap 配置映射表
+     * @param prefix 前缀
+     * @param resultMap 结果映射表
+     */
     private static <V extends Object> Map<String, V> getSubProperties(
             Map<String, V> configMap, String prefix, Map<String, V> resultMap) {
         if (!prefix.endsWith(".")) {
@@ -305,6 +409,12 @@ public final class ConfigurationUtils {
         return resultMap;
     }
 
+    /**
+     * 相关处理委托给 {@code prefix.endsWith}。
+     *
+     * @param prefix 前缀
+     * @return 条件是否成立
+     */
     public static <V extends Object> boolean hasSubProperties(Collection<Map<String, V>> configMaps, String prefix) {
         if (!prefix.endsWith(".")) {
             prefix += ".";
@@ -317,6 +427,13 @@ public final class ConfigurationUtils {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code prefix.endsWith}。
+     *
+     * @param configMap 配置映射表
+     * @param prefix 前缀
+     * @return 条件是否成立
+     */
     public static <V extends Object> boolean hasSubProperties(Map<String, V> configMap, String prefix) {
         if (!prefix.endsWith(".")) {
             prefix += ".";
@@ -338,6 +455,8 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 通过 {@code ids} 追加条目。
+     *
      * Search props and extract config ids
      * <pre>
      * # properties
@@ -385,6 +504,8 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取动态配置工厂。相关处理委托给 {@code extensionAccessor.getExtensionLoader}。
+     *
      * Get an instance of {@link DynamicConfigurationFactory} by the specified name. If not found, take the default
      * extension of {@link DynamicConfigurationFactory}
      *
@@ -400,9 +521,13 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取系统配置。
+     * 结果取自 {@code ApplicationModel.defaultModel().modelEnvironment().getSystemConfiguration()}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getSystemConfiguration(ScopeModel)}
+     * @return 系统配置
      */
     @Deprecated
     public static Configuration getSystemConfiguration() {
@@ -410,6 +535,8 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 相关处理委托给 {@code ApplicationModel.defaultModel}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getEnvConfiguration(ScopeModel)}
@@ -420,6 +547,8 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 结果取自 {@code ApplicationModel.defaultModel().modelEnvironment().getConfiguration()}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getGlobalConfiguration(ScopeModel)}
@@ -430,6 +559,8 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 相关处理委托给 {@code ApplicationModel.defaultModel}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getDynamicGlobalConfiguration(ScopeModel)}
@@ -443,9 +574,15 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取缓存的动态属性。
+     * 结果取自 {@code getCachedDynamicProperty(ApplicationModel.defaultModel(), key, defaultValue)}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getCachedDynamicProperty(ScopeModel, String, String)}
+     * @param key 键
+     * @param defaultValue 缺省值
+     * @return 缓存的动态属性
      */
     @Deprecated
     public static String getCachedDynamicProperty(String key, String defaultValue) {
@@ -453,9 +590,14 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取动态属性。
+     * 结果取自 {@code getDynamicProperty(ApplicationModel.defaultModel(), property)}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getDynamicProperty(ScopeModel, String)}
+     * @param property 属性
+     * @return 动态属性
      */
     @Deprecated
     public static String getDynamicProperty(String property) {
@@ -463,9 +605,15 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取动态属性。
+     * 结果取自 {@code getDynamicProperty(ApplicationModel.defaultModel(), property, defaultValue)}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getDynamicProperty(ScopeModel, String, String)}
+     * @param property 属性
+     * @param defaultValue 缺省值
+     * @return 动态属性
      */
     @Deprecated
     public static String getDynamicProperty(String property, String defaultValue) {
@@ -473,9 +621,13 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取属性。结果取自 {@code getProperty(ApplicationModel.defaultModel(), property)}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getProperty(ScopeModel, String)}
+     * @param property 属性
+     * @return 属性
      */
     @Deprecated
     public static String getProperty(String property) {
@@ -483,9 +635,15 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 读取属性。
+     * 结果取自 {@code getProperty(ApplicationModel.defaultModel(), property, defaultValue)}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#getProperty(ScopeModel, String, String)}
+     * @param property 属性
+     * @param defaultValue 缺省值
+     * @return 属性
      */
     @Deprecated
     public static String getProperty(String property, String defaultValue) {
@@ -493,9 +651,13 @@ public final class ConfigurationUtils {
     }
 
     /**
+     * 结果取自 {@code get(ApplicationModel.defaultModel(), property, defaultValue)}。
+     *
      * For compact single instance
      *
      * @deprecated Replaced to {@link ConfigurationUtils#get(ScopeModel, String, int)}
+     * @param property 属性
+     * @param defaultValue 缺省值
      */
     @Deprecated
     public static int get(String property, int defaultValue) {

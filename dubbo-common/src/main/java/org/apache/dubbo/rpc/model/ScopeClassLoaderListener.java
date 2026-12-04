@@ -16,9 +16,24 @@
  */
 package org.apache.dubbo.rpc.model;
 
+/**
+ * 服务运行时模型的接口。调用方可通过 {@code onAddClassLoader} 使用这一契约。
+ */
 public interface ScopeClassLoaderListener<T extends ScopeModel> {
 
+    /**
+     * 实现 {@code onAddClassLoader} 时以当前作用域模型、类加载器为输入。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     */
     void onAddClassLoader(T scopeModel, ClassLoader classLoader);
 
+    /**
+     * 实现 {@code onRemoveClassLoader} 时以当前作用域模型、类加载器为输入。
+     *
+     * @param scopeModel 当前作用域模型
+     * @param classLoader 类加载器
+     */
     void onRemoveClassLoader(T scopeModel, ClassLoader classLoader);
 }

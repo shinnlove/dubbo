@@ -52,45 +52,85 @@ import static org.apache.dubbo.common.constants.CommonConstants.SHUTDOWN_WAIT_KE
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_DESTROY_INVOKER;
 
 /**
+ * RPC 协议适配中的 {@code AbstractProtocol}。
+ * 承接 {@link org.apache.dubbo.rpc.Protocol} 的约定。
+ * 主要处理入口为 {@code loadServerProperties}。
+ *
  * abstract ProtocolSupport.
  */
 public abstract class AbstractProtocol implements Protocol, ScopeModelAware {
 
+    /** 记录 AbstractProtocol 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+    /** 导出句柄映射表的索引，映射类型为 {@code Map<String, Exporter<?>>}。 */
     protected final Map<String, Exporter<?>> exporterMap = new ConcurrentHashMap<>();
 
     /**
+     * 服务端映射表的索引，映射类型为 {@code ConcurrentMap<String, ProtocolServer>}。
+     *
      * <host:port, ProtocolServer>
      */
     protected final ConcurrentMap<String, ProtocolServer> serverMap = new ConcurrentHashMap<>();
 
     // TODO SoftReference
+    /** 候选调用器集合。 */
     protected final Set<Invoker<?>> invokers = new ConcurrentHashSet<>();
 
+    /** 框架作用域模型。由 {@link #setFrameworkModel} 更新的状态。 */
     protected FrameworkModel frameworkModel;
 
+    /** 由 {@link #optimizeSerialization} 添加元素的集合字符串。 */
     private final Set<String> optimizers = new ConcurrentHashSet<>();
 
+    /**
+     * 设置框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.rpc.model.ScopeModelAware#setFrameworkModel
+     */
     @Override
     public void setFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected static String serviceKey(URL url) {
         int port = url.getParameter(Constants.BIND_PORT_KEY, url.getPort());
         return serviceKey(port, url.getPath(), url.getVersion(), url.getGroup());
     }
 
+    /**
+     * 结果取自 {@code ProtocolUtils.serviceKey(port, serviceName, serviceVersion, serviceGroup)}。
+     *
+     * @param port 端口
+     * @param serviceName 服务名
+     * @param serviceVersion 服务版本
+     * @param serviceGroup 服务分组
+     */
     protected static String serviceKey(int port, String serviceName, String serviceVersion, String serviceGroup) {
         return ProtocolUtils.serviceKey(port, serviceName, serviceVersion, serviceGroup);
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableList(new ArrayList<>(serverMap.values()))}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#getServers
+     */
     @Override
     public List<ProtocolServer> getServers() {
         return Collections.unmodifiableList(new ArrayList<>(serverMap.values()));
     }
 
+    /**
+     * 加载服务端属性集合。相关处理委托给 {@code ConfigurationUtils.getServerShutdownTimeout}。
+     *
+     * @param server 服务端
+     */
     protected void loadServerProperties(ProtocolServer server) {
         // read and hold config before destroy
         int serverShutdownTimeout =
@@ -98,10 +138,20 @@ public abstract class AbstractProtocol implements Protocol, ScopeModelAware {
         server.getAttributes().put(SHUTDOWN_WAIT_KEY, serverShutdownTimeout);
     }
 
+    /**
+     * 相关处理委托给 {@code server.getAttributes}。
+     *
+     * @param server 服务端
+     */
     protected int getServerShutdownTimeout(ProtocolServer server) {
         return (int) server.getAttributes().getOrDefault(SHUTDOWN_WAIT_KEY, DEFAULT_SERVER_SHUTDOWN_TIMEOUT);
     }
 
+    /**
+     * 执行期间释放 {@code invoker}。
+     *
+     * @see org.apache.dubbo.rpc.Protocol#destroy
+     */
     @Override
     public void destroy() {
         for (Invoker<?> invoker : invokers) {
@@ -133,22 +183,50 @@ public abstract class AbstractProtocol implements Protocol, ScopeModelAware {
         exporterMap.clear();
     }
 
+    /**
+     * 结果取自 {@code protocolBindingRefer(type, url)}。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.rpc.Protocol#refer
+     */
     @Override
     public <T> Invoker<T> refer(Class<T> type, URL url) throws RpcException {
         return protocolBindingRefer(type, url);
     }
 
+    /**
+     * 实现 {@code protocolBindingRefer} 时以类型、URL为输入，返回 {@code Invoker<T>} 类型的结果。
+     *
+     * @param type 类型
+     * @param url 本次操作使用的 URL
+     * @return 供上层发起调用的 Invoker
+     */
     @Deprecated
     protected abstract <T> Invoker<T> protocolBindingRefer(Class<T> type, URL url) throws RpcException;
 
+    /**
+     * 读取导出句柄映射表。
+     *
+     * @return 导出句柄映射表
+     */
     public Map<String, Exporter<?>> getExporterMap() {
         return exporterMap;
     }
 
+    /**
+     * 结果取自 {@code Collections.unmodifiableCollection(exporterMap.values())}。
+     */
     public Collection<Exporter<?>> getExporters() {
         return Collections.unmodifiableCollection(exporterMap.values());
     }
 
+    /**
+     * {@code StringUtils.isEmpty(className) || optimizers.contains(className)} 成立时直接结束处理。
+     * 相关处理委托给 {@code SerializableClassRegistry.registerClass}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected void optimizeSerialization(URL url) throws RpcException {
         String className = url.getParameter(OPTIMIZER_KEY, "");
         if (StringUtils.isEmpty(className) || optimizers.contains(className)) {
@@ -184,6 +262,11 @@ public abstract class AbstractProtocol implements Protocol, ScopeModelAware {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected String getAddr(URL url) {
         String bindIp = url.getParameter(org.apache.dubbo.remoting.Constants.BIND_IP_KEY, url.getHost());
         if (url.getParameter(ANYHOST_KEY, false)) {

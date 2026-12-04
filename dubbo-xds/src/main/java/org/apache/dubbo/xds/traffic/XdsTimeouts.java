@@ -22,10 +22,18 @@ import com.google.protobuf.Duration;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.route.v3.RouteAction;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 
-/** gRFC A31 full-stream limits. Envoy's response timer and header offset do not control a client RPC. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsTimeouts}。可从 {@code route} 查看具体处理。
+ *
+ * gRFC A31 full-stream limits. Envoy's response timer and header offset do not control a client RPC.
+ */
 public final class XdsTimeouts {
     private XdsTimeouts() {}
 
+    /**
+     * {@code seconds < 0 || seconds > 315576000000L || nanos < 0 || nanos > 999999999} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code SecurityFields.only}。
+     */
     public static long nanos(Duration duration) {
         SecurityFields.only(duration, "seconds", "nanos");
         long seconds = duration.getSeconds();
@@ -39,12 +47,21 @@ public final class XdsTimeouts {
         return seconds * 1000000000L + nanos;
     }
 
+    /**
+     * 内部调用 {@link #nanos}。
+     */
     public static long listener(HttpConnectionManager hcm) {
         return hcm.getCommonHttpProtocolOptions().hasMaxStreamDuration()
                 ? nanos(hcm.getCommonHttpProtocolOptions().getMaxStreamDuration())
                 : 0;
     }
 
+    /**
+     * {@code !action.hasMaxStreamDuration()} 成立时返回 {@code null}。
+     * 内部调用 {@link #nanos}。
+     *
+     * @param action 操作
+     */
     public static Long route(RouteAction action) {
         if (action.hasTimeout()) {
             nanos(action.getTimeout()); // Validated but intentionally ignored, as in gRPC xDS.

@@ -37,19 +37,38 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@code BroadCastClusterInvoker} 的测试。可从 {@code testNormal} 查看测试输入和断言。
+ *
  * @see BroadcastClusterInvoker
  */
 class BroadCastClusterInvokerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private URL url;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private Directory<DemoService> dic;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private RpcInvocation invocation;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private BroadcastClusterInvoker clusterInvoker;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockInvoker invoker1;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockInvoker invoker2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockInvoker invoker3;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private MockInvoker invoker4;
 
+    /**
+     * 执行用例前调用 {@code mock}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
 
@@ -71,6 +90,9 @@ class BroadCastClusterInvokerTest {
         clusterInvoker = new BroadcastClusterInvoker(dic);
     }
 
+    /**
+     * 验证 {@code invoker4.isInvoked()} 为真。
+     */
     @Test
     void testNormal() {
         given(dic.list(invocation)).willReturn(Arrays.asList(invoker1, invoker2, invoker3, invoker4));
@@ -82,6 +104,9 @@ class BroadCastClusterInvokerTest {
         assertTrue(invoker4.isInvoked());
     }
 
+    /**
+     * 验证 {@code invoker4.isInvoked()} 为真。
+     */
     @Test
     void testEx() {
         given(dic.list(invocation)).willReturn(Arrays.asList(invoker1, invoker2, invoker3, invoker4));
@@ -97,6 +122,9 @@ class BroadCastClusterInvokerTest {
         assertTrue(invoker4.isInvoked());
     }
 
+    /**
+     * 验证 {@code invoker4.isInvoked()} 为假。
+     */
     @Test
     void testFailPercent() {
         given(dic.list(invocation)).willReturn(Arrays.asList(invoker1, invoker2, invoker3, invoker4));
@@ -117,6 +145,9 @@ class BroadCastClusterInvokerTest {
         assertFalse(invoker4.isInvoked());
     }
 
+    /**
+     * 验证 {@code invoker4.isInvoked()} 为假。
+     */
     @Test
     void testZeroFailPercent() {
         given(dic.list(invocation)).willReturn(Arrays.asList(invoker1, invoker2, invoker3, invoker4));
@@ -134,30 +165,64 @@ class BroadCastClusterInvokerTest {
     }
 }
 
+/**
+ * 测试使用的 {@code MockInvoker}，以 {@link org.apache.dubbo.rpc.Invoker} 作为协作契约。
+ */
 class MockInvoker implements Invoker<DemoService> {
+    /** 测试使用的数量。 */
     private static int count = 0;
+
+    /** 保存 {@link #getUrl} 返回的值。 */
     private URL url = URL.valueOf("test://127.0.0.1:8080/test");
+
+    /** 由 {@link #invokeThrowEx} 更新的状态。 */
     private boolean throwEx = false;
+
+    /** 由 {@link #invoke} 更新，{@link #isInvoked} 读取。 */
     private boolean invoked = false;
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     */
     @Override
     public URL getUrl() {
         return url;
     }
 
+    /**
+     * 判断可用状态条件是否成立。该实现固定返回 {@code false}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean isAvailable() {
         return false;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void destroy() {}
 
+    /**
+     * 读取接口。
+     *
+     * @return 接口
+     */
     @Override
     public Class<DemoService> getInterface() {
         return DemoService.class;
     }
 
+    /**
+     * 返回路径中使用 {@code null} 作为结果。
+     *
+     * @param invocation 本次调用描述
+     * @return 此次调用的 Dubbo 结果
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         invoked = true;
@@ -168,10 +233,18 @@ class MockInvoker implements Invoker<DemoService> {
         return null;
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code throwEx}。
+     */
     public void invokeThrowEx() {
         throwEx = true;
     }
 
+    /**
+     * 返回字段 {@code invoked}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isInvoked() {
         return invoked;
     }

@@ -25,14 +25,27 @@ import org.apache.dubbo.qos.api.CommandContext;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_PROFILER_WARN_PERCENT;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code setProfilerWarnPercent} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "setProfilerWarnPercent",
         example = "setProfilerWarnPercent 0.75",
         summary = "Disable Dubbo Invocation Profiler.")
 public class SetProfilerWarnPercent implements BaseCommand {
+    /** 记录 SetProfilerWarnPercent 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(SetProfilerWarnPercent.class);
 
+    /**
+     * {@code args == null || args.length != 1} 成立时返回 {@code "args error. example: setProfilerWarnPercent 0.75"}。
+     * 相关处理委托给 {@code ProfilerSwitch.setWarnPercent}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (args == null || args.length != 1) {

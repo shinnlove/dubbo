@@ -16,14 +16,32 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.rest;
 
+/**
+ * Triple 协议调用中传递的异常类型。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.RestException} 的约定。
+ */
 public final class RestInitializeException extends RestException {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 将 {@code message, arguments} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param arguments 实参数组
+     */
     public RestInitializeException(Messages message, Object... arguments) {
         super(message, arguments);
     }
 
+    /**
+     * 将 {@code cause, message, arguments} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     * @param message 消息
+     * @param arguments 实参数组
+     */
     public RestInitializeException(Throwable cause, Messages message, Object... arguments) {
         super(cause, message, arguments);
     }

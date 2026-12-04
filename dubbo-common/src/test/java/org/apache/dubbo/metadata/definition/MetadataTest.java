@@ -30,18 +30,25 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code Metadata} 的测试。可从 {@code testInnerClassType} 查看测试输入和断言。
+ *
  * TypeDefinitionBuilder
  * <p>
  * 16/9/22.
  */
 class MetadataTest {
 
+    /**
+     * 执行用例前调用 {@code TypeDefinitionBuilder.initBuilders}，准备测试环境。
+     */
     @BeforeAll
     public static void setup() {
         TypeDefinitionBuilder.initBuilders(FrameworkModel.defaultModel());
     }
 
     /**
+     * 验证 {@code containsType} 为真。
+     *
      *
      */
     @Test
@@ -68,6 +75,8 @@ class MetadataTest {
     }
 
     /**
+     * 验证 {@code containsType} 为真。
+     *
      *
      */
     @Test
@@ -95,6 +104,9 @@ class MetadataTest {
         Assertions.assertTrue(containsType);
     }
 
+    /**
+     * 验证 {@code containsType} 为真。
+     */
     @Test
     void testEnum() {
         TypeDefinitionBuilder builder = new TypeDefinitionBuilder();
@@ -121,6 +133,9 @@ class MetadataTest {
         Assertions.assertTrue(containsType);
     }
 
+    /**
+     * 验证 {@code containsType} 为假。
+     */
     @Test
     void testExtendsMap() {
         TypeDefinitionBuilder builder = new TypeDefinitionBuilder();

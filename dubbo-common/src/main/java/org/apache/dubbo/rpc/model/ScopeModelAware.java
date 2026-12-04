@@ -17,29 +17,39 @@
 package org.apache.dubbo.rpc.model;
 
 /**
+ * 服务运行时模型的接口。调用方可通过 {@code setScopeModel} 使用这一契约。
+ *
  * An interface to inject FrameworkModel/ApplicationModel/ModuleModel for SPI extensions and internal beans.
  */
 public interface ScopeModelAware {
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Override this method if you need get the scope model (maybe one of FrameworkModel/ApplicationModel/ModuleModel).
      * @param scopeModel
      */
     default void setScopeModel(ScopeModel scopeModel) {}
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Override this method if you just need framework model
      * @param frameworkModel
      */
     default void setFrameworkModel(FrameworkModel frameworkModel) {}
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Override this method if you just need application model
      * @param applicationModel
      */
     default void setApplicationModel(ApplicationModel applicationModel) {}
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Override this method if you just need module model
      * @param moduleModel
      */

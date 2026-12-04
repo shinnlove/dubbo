@@ -19,10 +19,19 @@ package org.apache.dubbo.qos.command.impl;
 import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.qos.probe.LivenessProbe;
 
+/**
+ * 测试使用的 {@code MockLivenessProbe}，以 {@link org.apache.dubbo.qos.probe.LivenessProbe} 作为协作契约。
+ */
 @Activate
 public class MockLivenessProbe implements LivenessProbe {
+    /** 保存 {@link #check} 返回的值。 */
     private static boolean checkReturnValue = false;
 
+    /**
+     * 返回字段 {@code checkReturnValue}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean check() {
         return checkReturnValue;

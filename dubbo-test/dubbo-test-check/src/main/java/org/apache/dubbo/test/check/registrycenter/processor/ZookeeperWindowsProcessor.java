@@ -22,10 +22,19 @@ import org.apache.dubbo.test.check.registrycenter.Processor;
 import org.apache.dubbo.test.check.registrycenter.context.ZookeeperWindowsContext;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.Processor} 的约定。
+ *
  * The abstract implementation of {@link Processor} is to provide some common methods on Windows OS.
  */
 public abstract class ZookeeperWindowsProcessor implements Processor {
 
+    /**
+     * 内部调用 {@link #doProcess}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.Processor#process
+     */
     @Override
     public void process(Context context) throws DubboTestException {
         ZookeeperWindowsContext zookeeperWindowsContext = (ZookeeperWindowsContext) context;
@@ -33,6 +42,8 @@ public abstract class ZookeeperWindowsProcessor implements Processor {
     }
 
     /**
+     * 实现 {@code doProcess} 时以上下文为输入。
+     *
      * Use {@link Process} to handle the command.
      *
      * @param context    the global zookeeper context.

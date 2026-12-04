@@ -16,10 +16,20 @@
  */
 package org.apache.dubbo.metrics.config;
 
+/**
+ * Dubbo 配置使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public interface ConfigCenterMetricsConstants {
 
+    /** 字符串常量，取值为 {@code "configFileKey"}。 */
     String ATTACHMENT_KEY_CONFIG_FILE = "configFileKey";
+
+    /** 字符串常量，取值为 {@code "configGroup"}。 */
     String ATTACHMENT_KEY_CONFIG_GROUP = "configGroup";
+
+    /** 字符串常量，取值为 {@code "configProtocol"}。 */
     String ATTACHMENT_KEY_CONFIG_PROTOCOL = "configProtocol";
+
+    /** 字符串常量，取值为 {@code "configChangeType"}。 */
     String ATTACHMENT_KEY_CHANGE_TYPE = "configChangeType";
 }

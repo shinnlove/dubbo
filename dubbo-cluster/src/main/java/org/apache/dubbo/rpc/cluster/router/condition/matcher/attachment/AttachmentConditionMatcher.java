@@ -32,20 +32,39 @@ import java.util.regex.Pattern;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_FAILED_EXEC_CONDITION_ROUTER;
 
 /**
+ * 消费者的候选地址路由中的 {@code AttachmentConditionMatcher}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.router.condition.matcher.AbstractConditionMatcher} 的约定。
+ *
  * analysis the arguments in the rule.
  * Examples would be like this:
  * "attachments[foo]=bar", whenCondition is that the attachment value of 'foo' is equal to 'bar'.
  */
 @Activate
 public class AttachmentConditionMatcher extends AbstractConditionMatcher {
+    /** 记录 AttachmentConditionMatcher 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AttachmentConditionMatcher.class);
+
     private static final Pattern ATTACHMENTS_PATTERN = Pattern.compile("attachments\\[(.+)\\]");
 
+    /**
+     * 将 {@code key, model} 传给父类构造器。
+     *
+     * @param key 键
+     * @param model 模型
+     */
     public AttachmentConditionMatcher(String key, ModuleModel model) {
         super(key, model);
     }
 
+    /**
+     * 读取值。相关处理委托给 {@code key.split}。
+     *
+     * @param sample 采样样本
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.router.condition.matcher.AbstractConditionMatcher#getValue
+     */
     @Override
     protected String getValue(Map<String, String> sample, URL url, Invocation invocation) {
         try {

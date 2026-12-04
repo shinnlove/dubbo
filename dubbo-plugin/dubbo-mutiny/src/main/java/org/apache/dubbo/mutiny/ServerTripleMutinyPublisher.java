@@ -19,6 +19,9 @@ package org.apache.dubbo.mutiny;
 import org.apache.dubbo.common.stream.CallStreamObserver;
 
 /**
+ * org.apache.dubbo.mutiny中的 {@code ServerTripleMutinyPublisher}。
+ * 承接 {@link org.apache.dubbo.mutiny.AbstractTripleMutinyPublisher} 的约定。
+ *
  * Used in ManyToOne and ManyToMany in server. <br>
  * It is a Publisher for user subscriber to subscribe. <br>
  * It is a StreamObserver for requestStream. <br>
@@ -26,6 +29,9 @@ import org.apache.dubbo.common.stream.CallStreamObserver;
  */
 public class ServerTripleMutinyPublisher<T> extends AbstractTripleMutinyPublisher<T> {
 
+    /**
+     * 使用{@code callStreamObserver} 创建 {@code ServerTripleMutinyPublisher}。
+     */
     public ServerTripleMutinyPublisher(CallStreamObserver<?> callStreamObserver) {
         super.onSubscribe(callStreamObserver);
     }

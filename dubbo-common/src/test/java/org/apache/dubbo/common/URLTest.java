@@ -42,8 +42,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@code URL} 的测试。可从 {@code test_ignore_pond} 查看测试输入和断言。
+ */
 class URLTest {
 
+    /**
+     * 核对 {@code url.getParameter("id")} 的结果，预期为 {@code "org.apache.dubbo.config.RegistryConfig#0"}。
+     */
     @Test
     void test_ignore_pond() {
         URL url = URL.valueOf(
@@ -61,6 +67,9 @@ class URLTest {
         assertEquals("org.apache.dubbo.config.RegistryConfig#0", url.getParameter("id"));
     }
 
+    /**
+     * 核对 {@code url2.getParameter("default.timeout", 0)} 的结果，预期为 {@code 5678}。
+     */
     @Test
     void testDefault() {
         URL url1 = URL.valueOf("dubbo://127.0.0.1:12345?timeout=1234&default.timeout=5678");
@@ -72,6 +81,9 @@ class URLTest {
         assertEquals(5678, url2.getParameter("default.timeout", 0));
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void test_valueOf_noProtocolAndHost() throws Exception {
         URL url = URL.valueOf("/context/path?version=1.0.0&application=morgan");
@@ -101,6 +113,11 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 相关处理委托给 {@code URL.encode}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void assertURLStrDecoder(URL url) {
         String fullURLStr = url.toFullString();
         URL newUrl = URLStrParser.parseEncodedStr(URL.encode(fullURLStr));
@@ -110,6 +127,9 @@ class URLTest {
         assertEquals(URL.valueOf(fullURLStr), newUrl2);
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void test_valueOf_noProtocol() throws Exception {
         URL url = URL.valueOf("10.20.130.230");
@@ -170,6 +190,9 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 核对 {@code url.getParameters()} 的结果，预期为 {@code params}。
+     */
     @Test
     void test_valueOf_noHost() throws Exception {
         URL url = URL.valueOf("file:///home/user1/router.js");
@@ -248,6 +271,9 @@ class URLTest {
         assertEquals(params, url.getParameters());
     }
 
+    /**
+     * 核对 {@code url.getParameter("noValue")} 的结果，预期为 {@code ""}。
+     */
     @Test
     void test_valueOf_WithProtocolHost() throws Exception {
         URL url = URL.valueOf("dubbo://10.20.130.230");
@@ -325,6 +351,9 @@ class URLTest {
     }
 
     // TODO Do not want to use spaces? See: DUBBO-502, URL class handles special conventions for special characters.
+    /**
+     * 核对 {@code url.getParameter("key")} 的结果，预期为 {@code "value1 value2"}。
+     */
     @Test
     void test_valueOf_spaceSafe() throws Exception {
         URL url = URL.valueOf("http://1.2.3.4:8080/path?key=value1 value2");
@@ -333,6 +362,9 @@ class URLTest {
         assertEquals("value1 value2", url.getParameter("key"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("k0")} 的结果，预期为 {@code ""}。
+     */
     @Test
     void test_noValueKey() throws Exception {
         URL url = URL.valueOf("http://1.2.3.4:8080/path?k0=&k1=v1");
@@ -344,6 +376,9 @@ class URLTest {
         assertEquals("", url.getParameter("k0"));
     }
 
+    /**
+     * 本用例执行 {@code URL.encode}。同时涉及 {@code expected.getMessage}。
+     */
     @Test
     void test_valueOf_Exception_noProtocol() throws Exception {
         try {
@@ -369,6 +404,9 @@ class URLTest {
         }
     }
 
+    /**
+     * 核对 {@code url1.getAddress()} 的结果，预期为 {@code "10.20.130.230:20880"}。
+     */
     @Test
     void test_getAddress() throws Exception {
         URL url1 = URL.valueOf(
@@ -377,6 +415,9 @@ class URLTest {
         assertEquals("10.20.130.230:20880", url1.getAddress());
     }
 
+    /**
+     * 核对 {@code url.getAbsolutePath()} 的结果，预期为 {@code "/home/user1/route.js"}。
+     */
     @Test
     void test_getAbsolutePath() throws Exception {
         URL url = new ServiceConfigURL("p1", "1.2.2.2", 33);
@@ -388,6 +429,9 @@ class URLTest {
         assertEquals("/home/user1/route.js", url.getAbsolutePath());
     }
 
+    /**
+     * 核对 {@code url2} 的结果，预期为 {@code url1}。
+     */
     @Test
     void test_equals() throws Exception {
         URL url1 = URL.valueOf(
@@ -403,6 +447,9 @@ class URLTest {
         assertEquals(url1, url2);
     }
 
+    /**
+     * 本用例执行 {@code url1.toString}。
+     */
     @Test
     void test_toString() throws Exception {
         URL url1 = URL.valueOf(
@@ -415,6 +462,9 @@ class URLTest {
                         equalTo("dubbo://10.20.130.230:20880/context/path?application=morgan&version=1.0.0")));
     }
 
+    /**
+     * 本用例执行 {@code url1.toFullString}。
+     */
     @Test
     void test_toFullString() throws Exception {
         URL url1 = URL.valueOf(
@@ -429,6 +479,9 @@ class URLTest {
                                 "dubbo://admin:hello1234@10.20.130.230:20880/context/path?application=morgan&version=1.0.0")));
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void test_set_methods() throws Exception {
         URL url = URL.valueOf(
@@ -520,6 +573,9 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 验证 {@code url.getParameter("application")} 为空。
+     */
     @Test
     void test_removeParameters() throws Exception {
         URL url = URL.valueOf(
@@ -576,6 +632,9 @@ class URLTest {
         assertNull(url.getParameter("application"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("k1")} 的结果，预期为 {@code "v1"}。
+     */
     @Test
     void test_addParameter() throws Exception {
         URL url = URL.valueOf("dubbo://admin:hello1234@10.20.130.230:20880/context/path?application=morgan");
@@ -594,6 +653,9 @@ class URLTest {
         assertEquals("v1", url.getParameter("k1"));
     }
 
+    /**
+     * 验证{@code url} 与 {@code newUrl} 引用同一对象。
+     */
     @Test
     void test_addParameter_sameKv() throws Exception {
         URL url = URL.valueOf("dubbo://admin:hello1234@10.20.130.230:20880/context/path?application=morgan&k1=v1");
@@ -603,6 +665,9 @@ class URLTest {
         assertSame(newUrl, url);
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "xxx"}。
+     */
     @Test
     void test_addParameters() throws Exception {
         URL url = URL.valueOf("dubbo://admin:hello1234@10.20.130.230:20880/context/path?application=morgan");
@@ -683,6 +748,9 @@ class URLTest {
         assertEquals("xxx", url.getParameter("application"));
     }
 
+    /**
+     * 本用例执行 {@code CollectionUtils.toStringMap}。同时涉及 {@code url.addParameters}。
+     */
     @Test
     void test_addParameters_SameKv() throws Exception {
         {
@@ -702,6 +770,9 @@ class URLTest {
         }
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void test_addParameterIfAbsent() throws Exception {
         URL url = URL.valueOf("dubbo://admin:hello1234@10.20.130.230:20880/context/path?application=morgan");
@@ -719,6 +790,9 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 核对 {@code f4} 的结果，预期为 {@code f0}。
+     */
     @Test
     void test_windowAbsolutePathBeginWithSlashIsValid() throws Exception {
         final String osProperty = SystemPropertyConfigUtils.getSystemProperty(SYSTEM_OS_NAME);
@@ -737,6 +811,9 @@ class URLTest {
         assertEquals(f0, f4);
     }
 
+    /**
+     * 核对 {@code url.getFile()} 的结果，预期为 {@code "/context/path?version=1.0.0&application=morgan"}。
+     */
     @Test
     void test_javaNetUrl() throws Exception {
         java.net.URL url = new java.net.URL(
@@ -754,6 +831,9 @@ class URLTest {
         assertEquals("/context/path?version=1.0.0&application=morgan", url.getFile());
     }
 
+    /**
+     * 验证 {@code url.isAnyHost()} 为真。
+     */
     @Test
     void test_Anyhost() throws Exception {
         URL url = URL.valueOf("dubbo://0.0.0.0:20880");
@@ -762,6 +842,9 @@ class URLTest {
         assertTrue(url.isAnyHost());
     }
 
+    /**
+     * 验证 {@code url.isLocalHost()} 为真。
+     */
     @Test
     void test_Localhost() throws Exception {
         URL url = URL.valueOf("dubbo://127.0.0.1:20880");
@@ -783,6 +866,9 @@ class URLTest {
         assertTrue(url.isLocalHost());
     }
 
+    /**
+     * 核对 {@code url.getPath()} 的结果，预期为 {@code "path"}。
+     */
     @Test
     void test_Path() throws Exception {
         URL url = new ServiceConfigURL("dubbo", "localhost", 20880, "////path");
@@ -790,6 +876,9 @@ class URLTest {
         assertEquals("path", url.getPath());
     }
 
+    /**
+     * 本用例执行 {@code url.addParameters}。同时涉及 {@code parameters.put}。
+     */
     @Test
     void testAddParameters() throws Exception {
         URL url = URL.valueOf("dubbo://127.0.0.1:20880");
@@ -801,6 +890,9 @@ class URLTest {
         assertURLStrDecoder(url);
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void testUserNamePasswordContainsAt() {
         // Test username or password contains "@"
@@ -818,6 +910,9 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void testIpV6Address() {
         // Test username or password contains "@"
@@ -836,6 +931,9 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("application")} 的结果，预期为 {@code "morgan"}。
+     */
     @Test
     void testIpV6AddressWithScopeId() {
         URL url =
@@ -851,12 +949,18 @@ class URLTest {
         assertEquals("morgan", url.getParameter("application"));
     }
 
+    /**
+     * 核对 {@code URL.appendDefaultPort("10.20.153.10", 2181)} 的结果，预期为 {@code "10.20.153.10:2181"}。
+     */
     @Test
     void testDefaultPort() {
         Assertions.assertEquals("10.20.153.10:2181", URL.appendDefaultPort("10.20.153.10:0", 2181));
         Assertions.assertEquals("10.20.153.10:2181", URL.appendDefaultPort("10.20.153.10", 2181));
     }
 
+    /**
+     * 核对 {@code url5.getPathKey()} 的结果，预期为 {@code "group1/context/path:1.0.0"}。
+     */
     @Test
     void testGetServiceKey() {
         URL url1 = URL.valueOf("10.20.130.230:20880/context/path?interface=org.apache.dubbo.test.interfaceName");
@@ -883,6 +987,9 @@ class URLTest {
         Assertions.assertEquals("group1/context/path:1.0.0", url5.getPathKey());
     }
 
+    /**
+     * 核对 {@code url6.getColonSeparatedKey()} 的结果，预期为 {@code "org.apache.dubbo.test.interfaceName1::"}。
+     */
     @Test
     void testGetColonSeparatedKey() {
         URL url1 = URL.valueOf(
@@ -930,6 +1037,8 @@ class URLTest {
     }
 
     /**
+     * 核对 {@code version} 的结果，预期为 {@code "1.0.0"}。
+     *
      * Test {@link URL#getParameters(Predicate)} method
      *
      * @since 2.7.8
@@ -944,6 +1053,9 @@ class URLTest {
         assertEquals("1.0.0", version);
     }
 
+    /**
+     * 核对 {@code url.getParameter("b", Boolean.class)} 的结果，预期为 {@code Boolean.FALSE}。
+     */
     @Test
     void testGetParameter() {
         URL url = URL.valueOf("http://127.0.0.1:8080/path?i=1&b=false");
@@ -951,6 +1063,9 @@ class URLTest {
         assertEquals(Boolean.FALSE, url.getParameter("b", Boolean.class));
     }
 
+    /**
+     * 验证{@code url9} 与 {@code url8} 取值不同。
+     */
     @Test
     void testEquals() {
         URL url1 = URL.valueOf(
@@ -990,6 +1105,9 @@ class URLTest {
         assertNotEquals(url8, url9);
     }
 
+    /**
+     * 验证 {@code actual2} 为真。
+     */
     @Test
     void testEqualsWithPassword() {
         URL url1 = URL.valueOf("ad@min:hello@1234@10.20.130.230:20880/context/path?version=1.0.0&application=morgan");
@@ -1002,6 +1120,9 @@ class URLTest {
         assertTrue(actual2);
     }
 
+    /**
+     * 验证 {@code actual2} 为真。
+     */
     @Test
     void testEqualsWithPath() {
         URL url1 = URL.valueOf("ad@min:hello@1234@10.20.130.230:20880/context/path1?version=1.0.0&application=morgan");
@@ -1014,6 +1135,9 @@ class URLTest {
         assertTrue(actual2);
     }
 
+    /**
+     * 验证 {@code actual2} 为真。
+     */
     @Test
     void testEqualsWithPort() {
         URL url1 = URL.valueOf("ad@min:hello@1234@10.20.130.230:20880/context/path?version=1.0.0&application=morgan");
@@ -1026,6 +1150,9 @@ class URLTest {
         assertTrue(actual2);
     }
 
+    /**
+     * 验证 {@code actual2} 为真。
+     */
     @Test
     void testEqualsWithProtocol() {
         URL url1 = URL.valueOf(
@@ -1041,6 +1168,9 @@ class URLTest {
         assertTrue(actual2);
     }
 
+    /**
+     * 验证 {@code actual2} 为真。
+     */
     @Test
     void testEqualsWithUser() {
         URL url1 = URL.valueOf("ad@min1:hello@1234@10.20.130.230:20880/context/path?version=1.0.0&application=morgan");
@@ -1053,6 +1183,9 @@ class URLTest {
         assertTrue(actual2);
     }
 
+    /**
+     * 验证{@code url4.hashCode()} 与 {@code url3.hashCode()} 取值不同。
+     */
     @Test
     void testHashcode() {
         URL url1 = URL.valueOf("consumer://30.225.20.150/org.apache.dubbo.rpc.service.GenericService?application="
@@ -1074,6 +1207,9 @@ class URLTest {
         assertNotEquals(url3.hashCode(), url4.hashCode());
     }
 
+    /**
+     * 核对 {@code url.getParameter("protocol")} 的结果，预期为 {@code "registry"}。
+     */
     @Test
     void testParameterContainPound() {
         URL url = URL.valueOf(
@@ -1082,6 +1218,9 @@ class URLTest {
         Assertions.assertEquals("registry", url.getParameter("protocol"));
     }
 
+    /**
+     * 核对 {@code url.getParameter("noValue")} 的结果，预期为 {@code ""}。
+     */
     @Test
     void test_valueOfHasNameWithoutValue() throws Exception {
         URL url = URL.valueOf(
@@ -1089,6 +1228,9 @@ class URLTest {
         Assertions.assertEquals("", url.getParameter("noValue"));
     }
 
+    /**
+     * 核对 {@code urlWithoutPort.getAuthority()} 的结果，预期为 {@code "admin1:hello1234@10.20.130.230"}。
+     */
     @Test
     void testGetAuthority() {
         URL url = URL.valueOf("admin1:hello1234@10.20.130.230:20880/context/path?version=1.0.0&application=app1");
@@ -1108,6 +1250,9 @@ class URLTest {
         assertEquals("admin1:hello1234@10.20.130.230", urlWithoutPort.getAuthority());
     }
 
+    /**
+     * 核对 {@code urlWithoutUserInformation.getAuthority()} 的结果，预期为 {@code "10.20.130.230:20880"}。
+     */
     @Test
     void testGetUserInformation() {
         URL url = URL.valueOf("admin1:hello1234@10.20.130.230:20880/context/path?version=1.0.0&application=app1");
@@ -1124,6 +1269,9 @@ class URLTest {
         assertEquals("10.20.130.230:20880", urlWithoutUserInformation.getAuthority());
     }
 
+    /**
+     * 核对 {@code url.getParameter("name")} 的结果，预期为 {@code "apache"}。
+     */
     @Test
     void testIPV6() {
         URL url = URL.valueOf("dubbo://[2408:4004:194:8896:3e8a:82ae:814a:398]:20881?name=apache");
@@ -1132,6 +1280,9 @@ class URLTest {
         assertEquals("apache", url.getParameter("name"));
     }
 
+    /**
+     * 本用例执行 {@code url.toServiceString}。
+     */
     @Test
     void testToServiceString() {
         URL url = URL.valueOf(
@@ -1141,6 +1292,9 @@ class URLTest {
                 url.toServiceString());
     }
 
+    /**
+     * 本用例执行 {@code url.toServiceString}。
+     */
     @Test
     void testToServiceStringWithParameters() {
         URL url = URL.valueOf(

@@ -29,15 +29,26 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
+/**
+ * 保存MCP 服务适配所需的应用配置、服务缓存。相关操作从 {@code execute} 进入。
+ */
 public class DubboMcpGenericCaller {
 
+    /** 记录 DubboMcpGenericCaller 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DubboMcpGenericCaller.class);
 
+    /** 应用配置。 */
     private final ApplicationConfig applicationConfig;
 
+    /** 服务缓存的索引，映射类型为 {@code Map<String, GenericService>}。 */
     private final Map<String, GenericService> serviceCache = new ConcurrentHashMap<>();
 
+    /**
+     * 使用应用作用域模型 创建 {@code DubboMcpGenericCaller}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DubboMcpGenericCaller(ApplicationModel applicationModel) {
         if (applicationModel == null) {
             logger.error(
@@ -54,6 +65,9 @@ public class DubboMcpGenericCaller {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code reference.setApplication}。
+     */
     public Object execute(
             String interfaceName,
             String methodName,

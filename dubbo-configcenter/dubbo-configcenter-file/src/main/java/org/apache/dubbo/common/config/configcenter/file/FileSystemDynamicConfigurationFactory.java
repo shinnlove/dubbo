@@ -22,12 +22,21 @@ import org.apache.dubbo.common.config.configcenter.DynamicConfiguration;
 import org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code file} 登记到 {@link org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory}。
+ * 所在模块负责Dubbo 配置。
+ *
  * File-System based {@link DynamicConfigurationFactory} implementation
  *
  * @since 2.7.5
  */
 public class FileSystemDynamicConfigurationFactory extends AbstractDynamicConfigurationFactory {
 
+    /**
+     * 新建并返回 {@code FileSystemDynamicConfiguration}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationFactory#createDynamicConfiguration
+     */
     @Override
     protected DynamicConfiguration createDynamicConfiguration(URL url) {
         return new FileSystemDynamicConfiguration(url);

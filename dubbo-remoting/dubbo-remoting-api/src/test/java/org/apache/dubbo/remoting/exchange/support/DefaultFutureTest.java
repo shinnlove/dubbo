@@ -40,17 +40,29 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * {@link org.apache.dubbo.remoting.exchange.support.DefaultFuture} 的测试。
+ * 可从 {@code newFuture} 查看测试输入和断言。
+ */
 class DefaultFutureTest {
+    /** 记录 DefaultFutureTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DefaultFutureTest.class);
 
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private static final AtomicInteger index = new AtomicInteger();
 
+    /**
+     * 验证 {@code future} 有值。
+     */
     @Test
     void newFuture() {
         DefaultFuture future = defaultFuture(3000);
         Assertions.assertNotNull(future, "new future return null");
     }
 
+    /**
+     * 验证 {@code future.isDone()} 为真。
+     */
     @Test
     void isDone() {
         DefaultFuture future = defaultFuture(3000);
@@ -62,6 +74,8 @@ class DefaultFutureTest {
     }
 
     /**
+     * 本用例执行 {@code e.getMessage}。同时涉及 {@code DateTimeFormatter.ofPattern}。
+     *
      * for example, it will print like this:
      * before a future is create , time is : 2018-06-21 15:06:17
      * after a future is timeout , time is : 2018-06-21 15:06:22
@@ -95,6 +109,9 @@ class DefaultFutureTest {
         }
     }
 
+    /**
+     * 验证 {@code timeout.getMessage().contains("timeout callback wait: ")} 为真。
+     */
     @Test
     void unsentRequestReportsClientTimeout() {
         Channel channel = new MockedChannel();
@@ -108,6 +125,8 @@ class DefaultFutureTest {
     }
 
     /**
+     * 本用例执行 {@code e.getMessage}。同时涉及 {@code DateTimeFormatter.ofPattern}。
+     *
      * for example, it will print like this:
      * before a future is create , time is : 2018-06-21 15:11:31
      * after a future is timeout , time is : 2018-06-21 15:11:36
@@ -145,6 +164,8 @@ class DefaultFutureTest {
         }
     }
     /**
+     * 验证 {@code future} 为空。
+     *
      * for example, it will print like this:
      * before a future is created , time is : 2021-01-22 10:55:03
      * null
@@ -186,6 +207,9 @@ class DefaultFutureTest {
         Assertions.assertNull(future);
     }
 
+    /**
+     * 验证 {@code executor.isTerminated()} 为假。
+     */
     @Test
     void testClose1() {
         Channel channel = new MockedChannel();
@@ -198,6 +222,9 @@ class DefaultFutureTest {
         Assertions.assertFalse(executor.isTerminated());
     }
 
+    /**
+     * 验证 {@code DefaultFuture.getFuture(999)} 为空。
+     */
     @Test
     void testTimeoutWithRejectedExecution() throws Exception {
         // Create a ThreadPoolExecutor with a queue capacity of 1
@@ -235,6 +262,9 @@ class DefaultFutureTest {
         customExecutor.shutdown();
     }
 
+    /**
+     * 验证 {@code threadlessExecutor.isTerminated()} 为真。
+     */
     @Test
     void testClose2() {
         Channel channel = new MockedChannel();
@@ -246,7 +276,11 @@ class DefaultFutureTest {
     }
 
     /**
+     * 执行期间递增 {@code index}。
+     *
      * mock a default future
+     *
+     * @param timeout 超时时间
      */
     private DefaultFuture defaultFuture(int timeout) {
         Channel channel = new MockedChannel();
@@ -255,15 +289,26 @@ class DefaultFutureTest {
     }
 
     /**
+     * 测试使用的 {@code InterruptThread}，以 {@code Thread} 作为协作契约。
+     *
      * mock a thread interrupt another thread which is waiting waitAndDrain() to return.
      */
     static class InterruptThread extends Thread {
+        /** 测试使用的父级。 */
         private Thread parent;
 
+        /**
+         * 构造时保存父级。
+         *
+         * @param parent 父级
+         */
         public InterruptThread(Thread parent) {
             this.parent = parent;
         }
 
+        /**
+         * 相关处理委托给 {@code super.run}。
+         */
         @Override
         public void run() {
             super.run();

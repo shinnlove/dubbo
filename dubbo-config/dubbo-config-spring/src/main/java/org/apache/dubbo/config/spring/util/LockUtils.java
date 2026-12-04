@@ -21,12 +21,20 @@ import java.lang.reflect.Method;
 import org.springframework.beans.factory.support.DefaultSingletonBeanRegistry;
 import org.springframework.context.ApplicationContext;
 
+/**
+ * Spring 容器中的服务配置中的 {@code LockUtils}。可从 {@code getSingletonMutex} 查看具体处理。
+ */
 public class LockUtils {
 
+    /** 参数键，取值为 {@code "DUBBO_SINGLETON_MUTEX"}。 */
     private static final String DUBBO_SINGLETON_MUTEX_KEY = "DUBBO_SINGLETON_MUTEX";
 
     /**
+     * 相关处理委托给 {@code method.setAccessible}。
+     *
      * Get the mutex to lock the singleton in the specified {@link ApplicationContext}
+     *
+     * @param applicationContext Spring应用上下文
      */
     public static synchronized Object getSingletonMutex(ApplicationContext applicationContext) {
         DefaultSingletonBeanRegistry autowireCapableBeanFactory =

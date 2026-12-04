@@ -21,14 +21,27 @@ import org.apache.dubbo.remoting.exchange.ExchangeChannel;
 import org.apache.dubbo.remoting.exchange.support.Replier;
 
 /**
+ * 测试使用的 {@code WorldHandler}，以 {@link org.apache.dubbo.remoting.exchange.support.Replier} 作为协作契约。
+ *
  * DataHandler
  */
 public class WorldHandler implements Replier<World> {
 
+    /**
+     * 返回路径中使用 {@code World.class} 作为结果。
+     *
+     * @return 对应的 Java 类型
+     */
     public Class<World> interest() {
         return World.class;
     }
 
+    /**
+     * 新建并返回 {@code Hello}。
+     *
+     * @param channel 通道
+     * @param msg 消息
+     */
     public Object reply(ExchangeChannel channel, World msg) throws RemotingException {
         return new Hello("hello," + msg.getName());
     }

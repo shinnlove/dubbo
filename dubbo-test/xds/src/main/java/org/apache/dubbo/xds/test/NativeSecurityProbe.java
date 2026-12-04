@@ -83,10 +83,19 @@ import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslHandler;
 import io.netty.handler.ssl.SslProvider;
 
-/** Test-only direct endpoint checks; credentials remain in the injected Pod and are never reported. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeSecurityProbe}。可从 {@code peer} 查看具体处理。
+ *
+ * Test-only direct endpoint checks; credentials remain in the injected Pod and are never reported.
+ */
 final class NativeSecurityProbe {
     private NativeSecurityProbe() {}
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param command 命令
+     */
     static Map<String, Object> peer(Properties command) throws Exception {
         int port = Integer.parseInt(command.getProperty("port", "7070"));
         DiscoveryTarget target = new DiscoveryTarget(command.getProperty("service", ""), port, "tri");
@@ -144,6 +153,12 @@ final class NativeSecurityProbe {
         }
     }
 
+    /**
+     * 内部调用 {@link #rpc}。
+     *
+     * @param service 服务
+     * @param runtime 运行时
+     */
     static void run(String service, Path runtime) throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         FrameworkModel framework = new FrameworkModel();
@@ -243,6 +258,9 @@ final class NativeSecurityProbe {
         while (!Thread.currentThread().isInterrupted()) Thread.sleep(1000);
     }
 
+    /**
+     * 通过 {@code parameters} 记录键值映射。
+     */
     private static <T> Map<String, Object> rpc(
             ApplicationModel application,
             XdsEndpoint endpoint,
@@ -301,6 +319,12 @@ final class NativeSecurityProbe {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code socket.setSoTimeout}。
+     *
+     * @param endpoint 端点
+     * @param request 请求
+     */
     private static Map<String, Object> plaintext(XdsEndpoint endpoint, byte[] request) throws Exception {
         Map<String, Object> result = new LinkedHashMap<>();
         try (Socket socket = new Socket()) {
@@ -317,6 +341,12 @@ final class NativeSecurityProbe {
         return result;
     }
 
+    /**
+     * 相关处理委托给 {@code socket.setSoTimeout}。
+     *
+     * @param endpoint 端点
+     * @param request 请求
+     */
     private static Map<String, Object> binaryControl(XdsEndpoint endpoint, byte[] request) throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(endpoint.getHost(), 20880), 2000);
@@ -334,6 +364,11 @@ final class NativeSecurityProbe {
         }
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param endpoint 端点
+     */
     private static Map<String, Object> handshake(
             XdsEndpoint endpoint, NativeCertificate certificate, boolean identity, TrustManagerFactory trust)
             throws Exception {

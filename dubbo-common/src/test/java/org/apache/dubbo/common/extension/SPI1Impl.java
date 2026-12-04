@@ -16,8 +16,14 @@
  */
 package org.apache.dubbo.common.extension;
 
+/**
+ * 测试使用的 {@code SPI1Impl}，以 {@link org.apache.dubbo.common.extension.SPI1} 作为协作契约。
+ */
 @Activate
 public class SPI1Impl implements SPI1 {
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public String sayHello() {
         return null;

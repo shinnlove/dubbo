@@ -22,10 +22,18 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 框架公共工具中的 {@code ToStringUtils}。可从 {@code printToString} 查看具体处理。
+ */
 public class ToStringUtils {
 
     private ToStringUtils() {}
 
+    /**
+     * 对象为空时返回 {@code "null"}。相关处理委托给 {@code JsonUtils.toJson}。
+     *
+     * @param obj 对象
+     */
     public static String printToString(Object obj) {
         if (obj == null) {
             return "null";
@@ -40,6 +48,11 @@ public class ToStringUtils {
         }
     }
 
+    /**
+     * 转换为字符串。对象为空时返回 {@code "null"}。
+     *
+     * @param obj 对象
+     */
     public static String toString(Object obj) {
         if (obj == null) {
             return "null";

@@ -30,20 +30,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.env.DubboDefaultPropertiesEnvironmentPostProcessor} 的测试。
+ * 可从 {@code testOrder} 查看测试输入和断言。
+ *
  * {@link DubboDefaultPropertiesEnvironmentPostProcessor} Test
  */
 class DubboDefaultPropertiesEnvironmentPostProcessorTest {
 
+    /** 测试使用的实例。 */
     private DubboDefaultPropertiesEnvironmentPostProcessor instance =
             new DubboDefaultPropertiesEnvironmentPostProcessor();
 
+    /** 测试中创建并持有的 {@code SpringApplication} 实例。 */
     private SpringApplication springApplication = new SpringApplication();
 
+    /**
+     * 核对 {@code instance.getOrder()} 的结果，预期为 {@code Ordered.LOWEST_PRECEDENCE}。
+     */
     @Test
     void testOrder() {
         assertEquals(Ordered.LOWEST_PRECEDENCE, instance.getOrder());
     }
 
+    /**
+     * 核对 {@code environment.getProperty("dubbo.application.qos-enable")} 的结果，预期为 {@code "false"}。
+     */
     @Test
     void testPostProcessEnvironment() {
         MockEnvironment environment = new MockEnvironment();

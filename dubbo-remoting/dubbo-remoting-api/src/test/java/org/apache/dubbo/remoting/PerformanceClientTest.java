@@ -40,15 +40,22 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_UNDEF
 import static org.apache.dubbo.remoting.Constants.CONNECTIONS_KEY;
 
 /**
+ * {@code PerformanceClient} 的测试。可从 {@code testClient} 查看测试输入和断言。
+ *
  * PerformanceClientTest
  * <p>
  * mvn clean test -Dtest=*PerformanceClientTest -Dserver=10.20.153.187:9911
  */
 class PerformanceClientTest {
 
+    /** 记录 PerformanceClientTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(PerformanceClientTest.class);
 
+    /**
+     * 本用例执行 {@code Exchangers.connect}。
+     * 同时涉及 {@code PerformanceUtils.getProperty}。
+     */
     @Test
     @SuppressWarnings("unchecked")
     public void testClient() throws Throwable {
@@ -230,7 +237,13 @@ class PerformanceClientTest {
         PerformanceUtils.printBorder();
     }
 
+    /**
+     * 测试使用的 {@code PeformanceTestHandler}，以 {@link org.apache.dubbo.remoting.exchange.support.ExchangeHandlerAdapter} 作为协作契约。
+     */
     static class PeformanceTestHandler extends ExchangeHandlerAdapter {
+        /**
+         * 将 {@code FrameworkModel.defaultModel()} 传给父类构造器。
+         */
         public PeformanceTestHandler() {
             super(FrameworkModel.defaultModel());
         }

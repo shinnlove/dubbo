@@ -19,9 +19,23 @@ package org.apache.dubbo.rpc;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.model.ServiceDescriptor;
 
+/**
+ * RPC 调用的接口。调用方可通过 {@code getInvoker} 使用这一契约。
+ */
 public interface ServerService<T> {
 
+    /**
+     * 读取调用器。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 用于执行目标调用的 Invoker
+     */
     Invoker<T> getInvoker(URL url);
 
+    /**
+     * 读取服务描述符。
+     *
+     * @return 服务描述符
+     */
     ServiceDescriptor getServiceDescriptor();
 }

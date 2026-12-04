@@ -24,13 +24,25 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.ApplicationListener;
 
+/**
+ * Spring Boot 集成中的 {@code DubboMetricsBinder}。
+ * 承接 {@code ApplicationListener} 的约定。
+ */
 public class DubboMetricsBinder implements ApplicationListener<ApplicationStartedEvent>, DisposableBean {
     private final MeterRegistry meterRegistry;
 
+    /**
+     * 构造时保存{@code meterRegistry}。
+     */
     public DubboMetricsBinder(MeterRegistry meterRegistry) {
         this.meterRegistry = meterRegistry;
     }
 
+    /**
+     * 处理应用事件。相关处理委托给 {@code MetricsGlobalRegistry.setCompositeRegistry}。
+     *
+     * @param applicationStartedEvent 应用已启动事件
+     */
     @Override
     public void onApplicationEvent(ApplicationStartedEvent applicationStartedEvent) {
         if (meterRegistry instanceof CompositeMeterRegistry) {
@@ -40,6 +52,9 @@ public class DubboMetricsBinder implements ApplicationListener<ApplicationStarte
         }
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void destroy() {}
 }

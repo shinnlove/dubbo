@@ -33,16 +33,37 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import io.grpc.xds.shaded.io.envoyproxy.envoy.config.cluster.v3.Cluster;
 
-/** Applies admission at dispatch, including point-to-point native MetadataService calls. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsAdmissionInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.InvokerWrapper} 的约定。
+ * 主要处理入口为 {@code invoke}。
+ *
+ * Applies admission at dispatch, including point-to-point native MetadataService calls.
+ */
 public final class XdsAdmissionInvoker<T> extends InvokerWrapper<T> {
+    /** 端点。 */
     private final XdsEndpoint endpoint;
+
+    /** 由 {@link #invoke} 添加元素的集合取消信号上下文。 */
     private final Set<CancellationContext> ownedStreams = ConcurrentHashMap.newKeySet();
 
+    /**
+     * 构造时保存端点。
+     *
+     * @param delegate 委托对象
+     * @param endpoint 端点
+     */
     public XdsAdmissionInvoker(Invoker<T> delegate, XdsEndpoint endpoint) {
         super(delegate, delegate.getUrl());
         this.endpoint = endpoint;
     }
 
+    /**
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.protocol.InvokerWrapper#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) {
         Snapshot snapshot = endpoint.getSnapshot();
@@ -102,6 +123,11 @@ public final class XdsAdmissionInvoker<T> extends InvokerWrapper<T> {
         }
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.InvokerWrapper#destroy
+     */
     @Override
     public void destroy() {
         ownedStreams.forEach(stream -> stream.cancel(TriRpcStatus.CANCELLED

@@ -46,29 +46,40 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CLUSTER_NO_V
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 
 /**
+ * 保存消费端集群调用所需的候选调用器集合、路由器集合、{@code builtinRouters}。相关操作从 {@code route} 进入。
+ *
  * Router chain
  */
 public class SingleRouterChain<T> {
+    /** 记录 SingleRouterChain 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(SingleRouterChain.class);
 
     /**
+     * 候选调用器集合。由 {@link #setInvokers} 更新的状态。
+     *
      * full list of addresses from registry, classified by method name.
      */
     private volatile BitList<Invoker<T>> invokers = BitList.emptyList();
 
     /**
+     * 路由器集合。由 {@link #initWithRouters} 更新，{@link #getRouters} 读取。
+     *
      * containing all routers, reconstruct every time 'route://' urls change.
      */
     private volatile List<Router> routers = Collections.emptyList();
 
     /**
+     * 由 {@link #initWithRouters} 更新的状态。
+     *
      * Fixed router instances: ConfigConditionRouter, TagRouter, e.g.,
      * the rule for each instance may change but the instance will never delete or recreate.
      */
     private volatile List<Router> builtinRouters = Collections.emptyList();
 
+    /** 由 {@link #initWithStateRouters} 更新，{@link #getHeadStateRouter} 读取。 */
     private volatile StateRouter<T> headStateRouter;
 
+    /** 状态路由器集合。由 {@link #initWithStateRouters} 更新，{@link #getStateRouters} 读取。 */
     private volatile List<StateRouter<T>> stateRouters;
 
     /**
@@ -76,10 +87,18 @@ public class SingleRouterChain<T> {
      */
     private final boolean shouldFailFast;
 
+    /** 在 {@link #printRouterSnapshot} 中通过 {@code isEnable} 访问的 {@code RouterSnapshotSwitcher}。 */
     private final RouterSnapshotSwitcher routerSnapshotSwitcher;
 
+    /** 锁。保存 {@link #getLock} 返回的值。 */
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
+    /**
+     * 构造时保存{@code shouldFailFast}、{@code routerSnapshotSwitcher}。
+     *
+     * @param routers 路由器集合
+     * @param stateRouters 状态路由器集合
+     */
     public SingleRouterChain(
             List<Router> routers,
             List<StateRouter<T>> stateRouters,
@@ -93,6 +112,11 @@ public class SingleRouterChain<T> {
         this.routerSnapshotSwitcher = routerSnapshotSwitcher;
     }
 
+    /**
+     * 相关处理委托给 {@code nextStateRouter.setNextRouter}。
+     *
+     * @param stateRouters 状态路由器集合
+     */
     private void initWithStateRouters(List<StateRouter<T>> stateRouters) {
         StateRouter<T> stateRouter = TailStateRouter.getInstance();
         for (int i = stateRouters.size() - 1; i >= 0; i--) {
@@ -114,6 +138,8 @@ public class SingleRouterChain<T> {
     }
 
     /**
+     * 添加路由器集合。相关处理委托给 {@code newRouters.addAll}。
+     *
      * If we use route:// protocol in version before 2.7.0, each URL will generate a Router instance, so we should
      * keep the routers up to date, that is, each time router URLs changes, we should update the routers list, only
      * keep the builtinRouters which are available all the time and the latest notified routers which are generated
@@ -129,14 +155,30 @@ public class SingleRouterChain<T> {
         this.routers = newRouters;
     }
 
+    /**
+     * 读取路由器集合。
+     *
+     * @return 路由器集合
+     */
     public List<Router> getRouters() {
         return routers;
     }
 
+    /**
+     * 返回字段 {@code headStateRouter}。
+     */
     public StateRouter<T> getHeadStateRouter() {
         return headStateRouter;
     }
 
+    /**
+     * {@code RpcContext.getServiceContext().isNeedPrintRouterSnapshot()} 成立时返回 {@code routeAndPrint(url, availableInvokers, invocation)}。
+     * 内部调用 {@link #routeAndPrint}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
+     */
     public List<Invoker<T>> route(URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
         if (invokers.getOriginList() != availableInvokers.getOriginList()) {
             logger.error(
@@ -154,12 +196,27 @@ public class SingleRouterChain<T> {
         }
     }
 
+    /**
+     * 内部调用 {@link #buildRouterSnapshot}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
+     */
     public List<Invoker<T>> routeAndPrint(URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
         RouterSnapshotNode<T> snapshot = buildRouterSnapshot(url, availableInvokers, invocation);
         logRouterSnapshot(url, invocation, snapshot);
         return snapshot.getChainOutputInvokers();
     }
 
+    /**
+     * {@code routers.isEmpty()} 成立时返回 {@code resultInvokers}。
+     * 内部调用 {@link #printRouterSnapshot}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
+     */
     public List<Invoker<T>> simpleRoute(URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
         BitList<Invoker<T>> resultInvokers = availableInvokers.clone();
 
@@ -207,7 +264,13 @@ public class SingleRouterChain<T> {
     }
 
     /**
+     * 相关处理委托给 {@code routerSnapshotSwitcher.setSnapshot}。
+     *
      * store each router's input and output, log out if empty
+     *
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
      */
     private void printRouterSnapshot(URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
         if (logger.isWarnEnabled()) {
@@ -223,7 +286,13 @@ public class SingleRouterChain<T> {
     }
 
     /**
+     * 相关处理委托给 {@code parentNode.setNodeOutputInvokers}。
+     *
      * Build each router's result
+     *
+     * @param url 本次操作使用的 URL
+     * @param availableInvokers 可用状态候选调用器集合
+     * @param invocation 本次调用描述
      */
     public RouterSnapshotNode<T> buildRouterSnapshot(
             URL url, BitList<Invoker<T>> availableInvokers, Invocation invocation) {
@@ -299,6 +368,12 @@ public class SingleRouterChain<T> {
         return parentNode;
     }
 
+    /**
+     * 相关处理委托给 {@code routerSnapshotSwitcher.setSnapshot}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     private void logRouterSnapshot(URL url, Invocation invocation, RouterSnapshotNode<T> snapshotNode) {
         if (snapshotNode.getChainOutputInvokers() == null
                 || snapshotNode.getChainOutputInvokers().isEmpty()) {
@@ -330,8 +405,12 @@ public class SingleRouterChain<T> {
     }
 
     /**
+     * 设置候选调用器集合。相关处理委托给 {@code BitList.emptyList}。
+     *
      * Notify router chain of the initial addresses from registry at the first time.
      * Notify whenever addresses in registry change.
+     *
+     * @param invokers 候选调用器集合
      */
     public void setInvokers(BitList<Invoker<T>> invokers) {
         this.invokers = (invokers == null ? BitList.emptyList() : invokers);
@@ -340,6 +419,8 @@ public class SingleRouterChain<T> {
     }
 
     /**
+     * 将 {@code headStateRouter} 保存到字段 {@code headStateRouter}。
+     *
      * for uts only
      */
     @Deprecated
@@ -348,17 +429,29 @@ public class SingleRouterChain<T> {
     }
 
     /**
+     * 读取状态路由器集合。
+     *
      * for uts only
+     *
+     * @return 状态路由器集合
      */
     @Deprecated
     public List<StateRouter<T>> getStateRouters() {
         return stateRouters;
     }
 
+    /**
+     * 读取锁。
+     *
+     * @return 锁
+     */
     public ReadWriteLock getLock() {
         return lock;
     }
 
+    /**
+     * 相关处理委托给 {@code BitList.emptyList}。
+     */
     public void destroy() {
         invokers = BitList.emptyList();
         for (Router router : routers) {

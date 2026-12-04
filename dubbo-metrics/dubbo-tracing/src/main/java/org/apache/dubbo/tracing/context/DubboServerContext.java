@@ -23,14 +23,24 @@ import io.micrometer.observation.transport.Kind;
 import io.micrometer.observation.transport.ReceiverContext;
 
 /**
+ * 分布式追踪中的 {@code DubboServerContext}。承接 {@code ReceiverContext} 的约定。
+ *
  * Consumer context for RPC.
  */
 public class DubboServerContext extends ReceiverContext<Invocation> {
 
+    /** 调用器。保存 {@link #getInvoker} 返回的值。 */
     private final Invoker<?> invoker;
 
+    /** 本次调用描述。保存 {@link #getInvocation} 返回的值。 */
     private final Invocation invocation;
 
+    /**
+     * 构造时保存调用器、本次调用描述。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     public DubboServerContext(Invoker<?> invoker, Invocation invocation) {
         super((carrier, s) -> carrier.getAttachment(s), Kind.SERVER);
         this.invoker = invoker;
@@ -38,10 +48,20 @@ public class DubboServerContext extends ReceiverContext<Invocation> {
         setCarrier(invocation);
     }
 
+    /**
+     * 读取调用器。
+     *
+     * @return 用于执行目标调用的 Invoker
+     */
     public Invoker<?> getInvoker() {
         return invoker;
     }
 
+    /**
+     * 读取本次调用描述。
+     *
+     * @return 本次调用描述
+     */
     public Invocation getInvocation() {
         return invocation;
     }

@@ -24,11 +24,22 @@ import java.util.Collections;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.util.StdConverter;
 
+/**
+ * Spring Security 集成中的 {@code UnmodifiableCollectionMixin}。
+ */
 @JsonDeserialize(converter = UnmodifiableCollectionConverter.class)
 abstract class UnmodifiableCollectionMixin {
 
+    /**
+     * Spring Security 集成中的转换器。承接 {@code StdConverter} 的约定。
+     */
     public static class UnmodifiableCollectionConverter extends StdConverter<Collection<Object>, Collection<Object>> {
 
+        /**
+         * 结果取自 {@code Collections.unmodifiableCollection(value)}。
+         *
+         * @param value 值
+         */
         @Override
         public Collection<Object> convert(Collection<Object> value) {
             return Collections.unmodifiableCollection(value);

@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * Dubbo 公共组件使用的注解。可通过 {@code value} 指定相应的元数据。
+ *
  * Marker for extension interface
  * <p/>
  * Changes on extension configuration file <br/>
@@ -59,6 +61,8 @@ import java.lang.annotation.Target;
 public @interface Extension {
 
     /**
+     * 声明注解属性 {@code value}。缺省值为 {@code ""}。
+     *
      * @deprecated
      */
     @Deprecated

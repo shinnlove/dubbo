@@ -22,11 +22,23 @@ import org.apache.dubbo.remoting.websocket.WebSocketServerTransportListenerFacto
 import org.apache.dubbo.remoting.websocket.WebSocketTransportListener;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code default} 登记到 {@link org.apache.dubbo.remoting.websocket.WebSocketServerTransportListenerFactory}。
+ * 所在模块负责Triple 协议调用。
+ */
 public class DefaultWebSocketServerTransportListenerFactory implements WebSocketServerTransportListenerFactory {
 
     public static final WebSocketServerTransportListenerFactory INSTANCE =
             new DefaultWebSocketServerTransportListenerFactory();
 
+    /**
+     * 新建并返回 {@code DefaultWebSocketServerTransportListener}。
+     *
+     * @param streamChannel 流通道
+     * @param url 本次操作使用的 URL
+     * @param frameworkModel 框架作用域模型
+     * @see org.apache.dubbo.remoting.websocket.WebSocketServerTransportListenerFactory#newInstance
+     */
     @Override
     public WebSocketTransportListener newInstance(
             H2StreamChannel streamChannel, URL url, FrameworkModel frameworkModel) {

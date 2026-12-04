@@ -48,6 +48,9 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DubboConfigBeanInitializer}。
+ * 承接 {@code BeanFactoryAware} 的约定。主要处理入口为 {@code loadConfigBeansOfType}。
+ *
  *
  * Dubbo config bean initializer.
  *
@@ -56,27 +59,48 @@ import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
  */
 public class DubboConfigBeanInitializer implements BeanFactoryAware, InitializingBean {
 
+    /** 字符串常量，取值为 {@code "dubboConfigBeanInitializer"}。 */
     public static String BEAN_NAME = "dubboConfigBeanInitializer";
 
+    /** 记录 DubboConfigBeanInitializer 的运行日志。 */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /** 初始化标志。 */
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+
+    /** Spring容器。由 {@link #setBeanFactory} 更新的状态。 */
     private ConfigurableListableBeanFactory beanFactory;
+
+    /** 服务引用Bean对象管理器。 */
     private ReferenceBeanManager referenceBeanManager;
 
+    /** 配置管理器。 */
     private ConfigManager configManager;
+
+    /** 模块作用域模型。 */
     private ModuleModel moduleModel;
 
+    /**
+     * 将 {@code (ConfigurableListableBeanFactory) beanFactory} 保存到字段 {@code beanFactory}。
+     *
+     * @param beanFactory Spring容器
+     */
     @Override
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         this.beanFactory = (ConfigurableListableBeanFactory) beanFactory;
     }
 
+    /**
+     * 在完成后处理属性集合集合。具体调用 {@code init()}。
+     */
     @Override
     public void afterPropertiesSet() throws Exception {
         init();
     }
 
+    /**
+     * 内部调用 {@link #prepareDubboConfigBeans}。
+     */
     private void init() {
         if (initialized.compareAndSet(false, true)) {
             referenceBeanManager = beanFactory.getBean(ReferenceBeanManager.BEAN_NAME, ReferenceBeanManager.class);
@@ -92,6 +116,8 @@ public class DubboConfigBeanInitializer implements BeanFactoryAware, Initializin
     }
 
     /**
+     * 内部调用 {@link #loadConfigBeansOfType}。
+     *
      * Initializes there Dubbo's Config Beans before @Reference bean autowiring
      */
     private void prepareDubboConfigBeans() {
@@ -124,6 +150,12 @@ public class DubboConfigBeanInitializer implements BeanFactoryAware, Initializin
         logger.info("dubbo config beans are loaded.");
     }
 
+    /**
+     * 相关处理委托给 {@code configManager.addConfig}。
+     *
+     * @param configClass 配置类
+     * @param configManager 配置管理器
+     */
     private void loadConfigBeansOfType(
             Class<? extends AbstractConfig> configClass, AbstractConfigManager configManager) {
         String[] beanNames = beanFactory.getBeanNamesForType(configClass, true, false);

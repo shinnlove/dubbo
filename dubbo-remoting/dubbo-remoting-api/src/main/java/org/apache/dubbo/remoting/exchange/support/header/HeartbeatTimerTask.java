@@ -26,12 +26,23 @@ import org.apache.dubbo.remoting.exchange.Request;
 import static org.apache.dubbo.common.constants.CommonConstants.HEARTBEAT_EVENT;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_RESPONSE;
 
+/**
+ * 传输层未提供原生空闲处理时的心跳发送任务。通过最近一次读写时间决定是否发送双向心跳事件。
+ */
 public class HeartbeatTimerTask extends AbstractTimerTask {
 
+    /** 记录 HeartbeatTimerTask 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(HeartbeatTimerTask.class);
 
+    /** 心跳间隔。 */
     private final int heartbeat;
 
+    /**
+     * 构造时保存心跳间隔。
+     *
+     * @param channelProvider 通道提供者
+     * @param heartbeat 心跳间隔
+     */
     HeartbeatTimerTask(
             ChannelProvider channelProvider, HashedWheelTimer hashedWheelTimer, Long heartbeatTick, int heartbeat) {
         super(channelProvider, hashedWheelTimer, heartbeatTick);
@@ -39,6 +50,13 @@ public class HeartbeatTimerTask extends AbstractTimerTask {
         start();
     }
 
+    /**
+     * 读或写时间戳超过心跳间隔时发起双向事件请求。
+     * 对端由 {@link org.apache.dubbo.remoting.exchange.support.header.HeartbeatHandler#received} 回应。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.exchange.support.header.AbstractTimerTask#doTask
+     */
     @Override
     protected void doTask(Channel channel) {
         try {

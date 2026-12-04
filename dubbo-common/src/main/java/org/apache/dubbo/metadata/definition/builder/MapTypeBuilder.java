@@ -29,10 +29,19 @@ import static org.apache.dubbo.common.utils.TypeUtils.isClass;
 import static org.apache.dubbo.common.utils.TypeUtils.isParameterizedType;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code map} 登记到 {@link org.apache.dubbo.metadata.definition.builder.TypeBuilder}。
+ * 所在模块负责服务元数据。
+ *
  * 2015/1/27.
  */
 public class MapTypeBuilder implements TypeBuilder {
 
+    /**
+     * Java类型为空时返回 {@code false}。相关处理委托给 {@code Map.class.isAssignableFrom}。
+     *
+     * @param clazz Java类型
+     * @see org.apache.dubbo.metadata.definition.builder.TypeBuilder#accept
+     */
     @Override
     public boolean accept(Class<?> clazz) {
         if (clazz == null) {
@@ -41,6 +50,15 @@ public class MapTypeBuilder implements TypeBuilder {
         return Map.class.isAssignableFrom(clazz);
     }
 
+    /**
+     * {@code !(type instanceof ParameterizedType)} 成立时返回 {@code new TypeDefinition(clazz.getCanonicalName())}。
+     * 通过 {@code typeCache} 记录键值映射。
+     *
+     * @param type 类型
+     * @param clazz Java类型
+     * @param typeCache 类型缓存
+     * @see org.apache.dubbo.metadata.definition.builder.TypeBuilder#build
+     */
     @Override
     public TypeDefinition build(Type type, Class<?> clazz, Map<String, TypeDefinition> typeCache) {
         if (!(type instanceof ParameterizedType)) {

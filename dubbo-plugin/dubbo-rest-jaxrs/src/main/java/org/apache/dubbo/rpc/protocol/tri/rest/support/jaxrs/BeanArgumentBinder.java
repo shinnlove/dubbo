@@ -35,17 +35,34 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 保存JAX-RS 注解适配所需的缓存、实参解析器。相关操作从 {@code resolveArgument} 进入。
+ */
 final class BeanArgumentBinder {
 
     private static final ThreadLocal<Set<Class<?>>> LOCAL = new ThreadLocal<>();
 
+    /** 缓存的索引，映射类型为 {@code Map<Pair<Class<?>, String>, BeanMeta>}。 */
     private final Map<Pair<Class<?>, String>, BeanMeta> cache = CollectionUtils.newConcurrentHashMap();
+
+    /** 实参解析器。 */
     private final ArgumentResolver argumentResolver;
 
+    /**
+     * 构造时保存实参解析器。
+     *
+     * @param argumentResolver 实参解析器
+     */
     BeanArgumentBinder(CompositeArgumentResolver argumentResolver) {
         this.argumentResolver = argumentResolver;
     }
 
+    /**
+     * 其中解析实参的步骤交给 {@link #resolveArgument}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     public Object bind(ParameterMeta paramMeta, HttpRequest request, HttpResponse response) {
         Set<Class<?>> walked = LOCAL.get();
         if (walked == null) {
@@ -62,6 +79,13 @@ final class BeanArgumentBinder {
         }
     }
 
+    /**
+     * 解析实参。
+     * {@code paramMeta.isSimple()} 成立时返回 {@code argumentResolver.resolve(paramMeta, request, response)}。
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     private Object resolveArgument(ParameterMeta paramMeta, HttpRequest request, HttpResponse response) {
         if (paramMeta.isSimple()) {
             return argumentResolver.resolve(paramMeta, request, response);

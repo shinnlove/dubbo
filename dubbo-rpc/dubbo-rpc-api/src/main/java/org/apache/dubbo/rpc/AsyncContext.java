@@ -17,6 +17,8 @@
 package org.apache.dubbo.rpc;
 
 /**
+ * RPC 调用的接口。实现者通过 {@code write} 参与处理。
+ *
  * AsyncContext works like {@see javax.servlet.AsyncContext} in the Servlet 3.0.
  * An AsyncContext is stated by a call to {@link RpcContext#startAsync()}.
  * <p>
@@ -26,6 +28,8 @@ package org.apache.dubbo.rpc;
 public interface AsyncContext {
 
     /**
+     * 实现 {@code write} 时以值为输入。
+     *
      * write value and complete the async context.
      *
      * @param value invoke result
@@ -33,12 +37,18 @@ public interface AsyncContext {
     void write(Object value);
 
     /**
+     * 判断异步已启动条件是否成立。
+     *
      * @return true if the async context is started
      */
     boolean isAsyncStarted();
 
     /**
+     * 实现 {@code stop} 时返回 {@code boolean} 类型的结果。
+     *
      * change the context state to stop
+     *
+     * @return 条件是否成立
      */
     boolean stop();
 
@@ -76,6 +86,8 @@ public interface AsyncContext {
     void signalContextSwitch();
 
     /**
+     * 重置上下文。
+     *
      * Reset Context is not necessary. Only reset context after result was write back if it is necessary.
      *
      * <code>

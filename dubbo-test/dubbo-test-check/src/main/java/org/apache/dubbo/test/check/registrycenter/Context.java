@@ -17,6 +17,8 @@
 package org.apache.dubbo.test.check.registrycenter;
 
 /**
+ * 服务注册与发现的接口。用于标记具备这一角色的对象。
+ *
  * The global context to store all initialized variables.
  */
 public interface Context {}

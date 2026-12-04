@@ -30,6 +30,8 @@ import static org.springframework.util.ObjectUtils.nullSafeEquals;
 import static org.springframework.util.StringUtils.hasText;
 
 /**
+ * Spring 容器中的服务配置中的处理器。承接 {@code BeanDefinitionRegistryPostProcessor} 的约定。
+ *
  * A Post-Processor class to set the alias of Dubbo Config bean using its {@link AbstractConfig#getId()}
  *
  * @since 2.7.5
@@ -37,28 +39,53 @@ import static org.springframework.util.StringUtils.hasText;
 public class DubboConfigAliasPostProcessor implements BeanDefinitionRegistryPostProcessor, BeanPostProcessor {
 
     /**
+     * 字符串常量，取值为 {@code "dubboConfigAliasPostProcessor"}。
+     *
      * The bean name of {@link DubboConfigConfigurationRegistrar}
      */
     public static final String BEAN_NAME = "dubboConfigAliasPostProcessor";
 
+    /** 注册中心。由 {@link #postProcessBeanDefinitionRegistry} 更新的状态。 */
     private BeanDefinitionRegistry registry;
 
+    /**
+     * 设置注册中心。
+     *
+     * @param registry Spring Bean 定义注册表
+     */
     @Override
     public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) throws BeansException {
         this.registry = registry;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param beanFactory Spring容器
+     */
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
         // DO NOTHING
     }
 
+    /**
+     * 返回路径中使用 {@code bean} 作为结果。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
         // DO NOTHING
         return bean;
     }
 
+    /**
+     * 相关处理委托给 {@code registry.registerAlias}。
+     *
+     * @param bean Bean对象
+     * @param beanName Bean名称
+     */
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
         if (bean instanceof AbstractConfig) {

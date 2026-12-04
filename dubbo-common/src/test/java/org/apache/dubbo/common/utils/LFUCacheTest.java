@@ -22,8 +22,15 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.common.utils.LFUCache} 的测试。
+ * 可从 {@code testCacheEviction} 查看测试输入和断言。
+ */
 class LFUCacheTest {
 
+    /**
+     * 本用例执行 {@code cache.getSize}。同时涉及 {@code cache.put}。
+     */
     @Test
     void testCacheEviction() {
         LFUCache<String, Integer> cache = new LFUCache<>(8, 0.8f);
@@ -45,6 +52,9 @@ class LFUCacheTest {
         assertThat(cache.getSize(), equalTo(2));
     }
 
+    /**
+     * 本用例执行 {@code cache.remove}。同时涉及 {@code cache.put}。
+     */
     @Test
     void testCacheRemove() {
         LFUCache<String, Integer> cache = new LFUCache<>(8, 0.8f);
@@ -65,12 +75,18 @@ class LFUCacheTest {
         assertThat(cache.getSize(), equalTo(5));
     }
 
+    /**
+     * 本用例执行 {@code cache.getCapacity}。
+     */
     @Test
     void testDefaultCapacity() {
         LFUCache<String, Integer> cache = new LFUCache<>();
         assertThat(cache.getCapacity(), equalTo(1000));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testErrorConstructArguments() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> new LFUCache<>(0, 0.8f));

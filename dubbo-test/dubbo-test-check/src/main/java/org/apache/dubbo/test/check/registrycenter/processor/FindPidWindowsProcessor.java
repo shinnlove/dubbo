@@ -35,12 +35,22 @@ import org.apache.commons.exec.Executor;
 import org.apache.commons.exec.PumpStreamHandler;
 
 /**
+ * 服务注册与发现中的处理器。
+ * 承接 {@link org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor} 的约定。
+ *
  * Create a {@link org.apache.dubbo.test.check.registrycenter.Processor} to find pid on Windows OS.
  */
 public class FindPidWindowsProcessor extends ZookeeperWindowsProcessor {
 
+    /** 记录 FindPidWindowsProcessor 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(FindPidWindowsProcessor.class);
 
+    /**
+     * 内部调用 {@link #findPid}。
+     *
+     * @param context 上下文
+     * @see org.apache.dubbo.test.check.registrycenter.processor.ZookeeperWindowsProcessor#doProcess
+     */
     @Override
     protected void doProcess(ZookeeperWindowsContext context) throws DubboTestException {
         for (int clientPort : context.getClientPorts()) {
@@ -49,6 +59,8 @@ public class FindPidWindowsProcessor extends ZookeeperWindowsProcessor {
     }
 
     /**
+     * 内部调用 {@link #check}。
+     *
      * Find the pid of zookeeper instance.
      *
      * @param context    the global context.

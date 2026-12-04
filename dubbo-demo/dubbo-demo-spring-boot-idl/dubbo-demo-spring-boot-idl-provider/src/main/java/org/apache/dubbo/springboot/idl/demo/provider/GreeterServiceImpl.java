@@ -28,17 +28,32 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * 示例服务中的 {@code GreeterServiceImpl}。承接 {@code GreeterService} 的约定。
+ */
 @DubboService
 public class GreeterServiceImpl implements GreeterService {
 
+    /** 记录 GreeterServiceImpl 的运行日志。 */
     private static final Logger LOGGER = LoggerFactory.getLogger(GreeterServiceImpl.class);
 
+    /**
+     * 内部调用 {@link #toReply}。
+     *
+     * @param request 请求
+     */
     @Override
     public HelloReply sayHello(HelloRequest request) {
         LOGGER.info("Received sayHello request: {}", request.getName());
         return toReply("Hello " + request.getName());
     }
 
+    /**
+     * 相关处理委托给 {@code HelloReply.newBuilder}。
+     *
+     * @param request 请求
+     * @return 表示后续完成结果的 Future
+     */
     @Override
     public CompletableFuture<HelloReply> sayHelloAsync(HelloRequest request) {
         LOGGER.info("Received sayHelloAsync request: {}", request.getName());
@@ -47,6 +62,11 @@ public class GreeterServiceImpl implements GreeterService {
                 HelloReply.newBuilder().setMessage("Hello " + request.getName()).build());
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.sleep}。
+     *
+     * @param request 请求
+     */
     @Override
     public void sayHelloStream(HelloRequest request, StreamObserver<HelloReply> responseObserver) {
         LOGGER.info("Received sayHelloStream request: {}", request.getName());
@@ -63,6 +83,11 @@ public class GreeterServiceImpl implements GreeterService {
         responseObserver.onCompleted();
     }
 
+    /**
+     * 结果取自 {@code HelloReply.newBuilder().setMessage(message).build()}。
+     *
+     * @param message 消息
+     */
     private static HelloReply toReply(String message) {
         return HelloReply.newBuilder().setMessage(message).build();
     }

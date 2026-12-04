@@ -25,6 +25,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.context.event.WelcomeLogoApplicationListener} 的测试。
+ * 可从 {@code testOnApplicationEvent} 查看测试输入和断言。
+ *
  * {@link WelcomeLogoApplicationListener} Test
  *
  * @see WelcomeLogoApplicationListener
@@ -34,9 +37,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @SpringBootTest(classes = {WelcomeLogoApplicationListener.class})
 class WelcomeLogoApplicationListenerTest {
 
+    /** 从测试用 Spring 容器注入的 {@code WelcomeLogoApplicationListener}。 */
     @Autowired
     private WelcomeLogoApplicationListener welcomeLogoApplicationListener;
 
+    /**
+     * 验证 {@code welcomeLogoApplicationListener.buildBannerText()} 有值。
+     */
     @Test
     void testOnApplicationEvent() {
 

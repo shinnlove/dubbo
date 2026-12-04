@@ -21,8 +21,15 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.auth.utils.SignatureUtils} 的测试。
+ * 可从 {@code testEncryptWithObject} 查看测试输入和断言。
+ */
 class SignatureUtilsTest {
 
+    /**
+     * 核对 {@code "t6c7PasKguovqSrVRcTQU4wTZt/ybl0jBCUMgAt/zQw="} 的结果，预期为 {@code encryptWithObject}。
+     */
     @Test
     void testEncryptWithObject() {
         Object[] objects = new Object[] {new ArrayList<>(), "temp"};
@@ -30,6 +37,9 @@ class SignatureUtilsTest {
         Assertions.assertEquals(encryptWithObject, "t6c7PasKguovqSrVRcTQU4wTZt/ybl0jBCUMgAt/zQw=");
     }
 
+    /**
+     * 核对 {@code "2DGkTcyXg4plU24rY8MZkEJwOMRW3o+wUP3HssRc3EE="} 的结果，预期为 {@code encryptWithNoParams}。
+     */
     @Test
     void testEncryptWithNoParameters() {
         String encryptWithNoParams = SignatureUtils.sign(null, "TestMethod#hello", "TOKEN");

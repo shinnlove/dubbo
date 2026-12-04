@@ -21,6 +21,8 @@ import org.apache.dubbo.common.extension.SPI;
 import org.apache.dubbo.rpc.model.ModuleModel;
 
 /**
+ * Dubbo 公共组件的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * Module deploy listener
  */
 @SPI(scope = ExtensionScope.MODULE)

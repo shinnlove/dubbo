@@ -16,14 +16,29 @@
  */
 package org.apache.dubbo.rpc.protocol.tri.support;
 
+/**
+ * 测试使用的 {@code IGreeterException}，以 {@code Exception} 作为协作契约。
+ */
 public class IGreeterException extends Exception {
+    /** 测试使用的消息。 */
     private String message;
 
+    /**
+     * 构造时保存消息。
+     *
+     * @param message 消息
+     */
     public IGreeterException(String message) {
         super(message);
         this.message = message;
     }
 
+    /**
+     * 将 {@code message, cause} 传给父类构造器。
+     *
+     * @param message 消息
+     * @param cause 异常原因
+     */
     public IGreeterException(String message, Throwable cause) {
         super(message, cause);
     }

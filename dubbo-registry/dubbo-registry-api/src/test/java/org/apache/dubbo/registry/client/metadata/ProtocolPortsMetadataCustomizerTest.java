@@ -41,22 +41,39 @@ import static org.hamcrest.Matchers.hasProperty;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+/**
+ * {@link org.apache.dubbo.registry.client.metadata.ProtocolPortsMetadataCustomizer} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ProtocolPortsMetadataCustomizerTest {
 
+    /** 由 {@link #init} 更新的状态。 */
     public DefaultServiceInstance instance;
+
+    /** 由 {@link #init} 更新的状态。 */
     private MetadataService mockedMetadataService;
+
     private ApplicationModel mockedApplicationModel;
     private ScopeBeanFactory mockedBeanFactory;
 
+    /**
+     * 新建并返回 {@code DefaultServiceInstance}。
+     */
     public static DefaultServiceInstance createInstance() {
         return new DefaultServiceInstance("A", "127.0.0.1", 20880, ApplicationModel.defaultModel());
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterAll
     public static void clearUp() {
         ApplicationModel.reset();
     }
 
+    /**
+     * 执行用例前调用 {@code createInstance}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         instance = createInstance();
@@ -76,11 +93,17 @@ class ProtocolPortsMetadataCustomizerTest {
         mockedMetadataService = Mockito.mock(MetadataService.class);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code Mockito.framework().clearInlineMocks()}。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         Mockito.framework().clearInlineMocks();
     }
 
+    /**
+     * 核对 {@code endpointList.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void test() {
         ProtocolPortsMetadataCustomizer customizer = new ProtocolPortsMetadataCustomizer();

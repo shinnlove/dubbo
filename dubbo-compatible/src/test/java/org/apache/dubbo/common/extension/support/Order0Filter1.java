@@ -18,5 +18,8 @@ package org.apache.dubbo.common.extension.support;
 
 import org.apache.dubbo.common.extension.Activate;
 
+/**
+ * 测试使用的 {@code Order0Filter1}，以 {@link org.apache.dubbo.common.extension.support.Order0Filter0} 作为协作契约。
+ */
 @Activate
 public class Order0Filter1 implements Order0Filter0 {}

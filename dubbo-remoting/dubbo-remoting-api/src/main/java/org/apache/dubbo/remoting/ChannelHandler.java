@@ -20,6 +20,8 @@ import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
 /**
+ * 远程通信的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ *
  * ChannelHandler. (API, Prototype, ThreadSafe)
  *
  * @see org.apache.dubbo.remoting.Transporter#bind(org.apache.dubbo.common.URL, ChannelHandler)
@@ -29,6 +31,8 @@ import org.apache.dubbo.common.extension.SPI;
 public interface ChannelHandler {
 
     /**
+     * 实现 {@code connected} 时以通道为输入。
+     *
      * on channel connected.
      *
      * @param channel channel.
@@ -36,6 +40,8 @@ public interface ChannelHandler {
     void connected(Channel channel) throws RemotingException;
 
     /**
+     * 实现 {@code disconnected} 时以通道为输入。
+     *
      * on channel disconnected.
      *
      * @param channel channel.
@@ -43,6 +49,8 @@ public interface ChannelHandler {
     void disconnected(Channel channel) throws RemotingException;
 
     /**
+     * 实现 {@code sent} 时以通道、消息为输入。
+     *
      * on message sent.
      *
      * @param channel channel.
@@ -51,6 +59,8 @@ public interface ChannelHandler {
     void sent(Channel channel, Object message) throws RemotingException;
 
     /**
+     * 实现 {@code received} 时以通道、消息为输入。
+     *
      * on message received.
      *
      * @param channel channel.
@@ -59,6 +69,8 @@ public interface ChannelHandler {
     void received(Channel channel, Object message) throws RemotingException;
 
     /**
+     * 实现 {@code caught} 时以通道、异常为输入。
+     *
      * on exception caught.
      *
      * @param channel   channel.

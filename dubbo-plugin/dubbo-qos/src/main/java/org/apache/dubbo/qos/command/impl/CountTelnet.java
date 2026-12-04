@@ -41,17 +41,35 @@ import io.netty.channel.ChannelFuture;
 import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_TIMEOUT;
 import static org.apache.dubbo.qos.server.handler.QosProcessHandler.PROMPT;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code count} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "count",
         summary = "Count the service.",
         example = {"count [service] [method] [times]"})
 public class CountTelnet implements BaseCommand {
+    /** Dubbo协议。 */
     private final DubboProtocol dubboProtocol;
 
+    /**
+     * 使用框架作用域模型 创建 {@code CountTelnet}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public CountTelnet(FrameworkModel frameworkModel) {
         this.dubboProtocol = DubboProtocol.getDubboProtocol(frameworkModel);
     }
 
+    /**
+     * {@code !StringUtils.isNumber(times)} 成立时返回 {@code "Illegal times " + times + ", must be integer."}。
+     * 相关处理委托给 {@code thread.setDaemon}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         Channel channel = commandContext.getRemote();
@@ -126,6 +144,13 @@ public class CountTelnet implements BaseCommand {
         return buf.toString();
     }
 
+    /**
+     * {@code !success} 成立时抛出 {@code RemotingException}。
+     * 相关处理委托给 {@code channel.writeAndFlush}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     public void send(Channel channel, Object message) throws RemotingException {
         boolean success;
         int timeout = 0;
@@ -153,6 +178,12 @@ public class CountTelnet implements BaseCommand {
         }
     }
 
+    /**
+     * 内部调用 {@link #createRow}。
+     *
+     * @param invoker 调用器
+     * @param method 方法
+     */
     private String count(Invoker<?> invoker, String method) {
         URL url = invoker.getUrl();
         List<List<String>> table = new ArrayList<>();
@@ -187,6 +218,12 @@ public class CountTelnet implements BaseCommand {
         return TelnetUtils.toTable(header, table);
     }
 
+    /**
+     * 通过 {@code row} 追加条目。
+     *
+     * @param methodName 方法名
+     * @param count 数量
+     */
     private List<String> createRow(String methodName, RpcStatus count) {
         List<String> row = new ArrayList<>();
         row.add(methodName);

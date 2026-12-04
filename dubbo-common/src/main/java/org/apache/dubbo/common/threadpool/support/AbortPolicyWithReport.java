@@ -51,14 +51,18 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_THREA
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_CREATE_DUMP;
 
 /**
+ * 保存线程池与任务调度所需的线程名、URL、监听器集合。
+ *
  * Abort Policy.
  * Log warn info when abort.
  */
 public class AbortPolicyWithReport extends ThreadPoolExecutor.AbortPolicy {
 
+    /** 记录 AbortPolicyWithReport 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbortPolicyWithReport.class);
 
+    /** 线程名。 */
     private final String threadName;
 
     private final URL url;
@@ -67,17 +71,27 @@ public class AbortPolicyWithReport extends ThreadPoolExecutor.AbortPolicy {
 
     private static final long TEN_MINUTES_MILLS = 10 * 60 * 1000;
 
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd_HH-mm-ss"}。 */
     private static final String WIN_DATETIME_FORMAT = "yyyy-MM-dd_HH-mm-ss";
 
+    /** 字符串常量，取值为 {@code "yyyy-MM-dd_HH:mm:ss"}。 */
     private static final String DEFAULT_DATETIME_FORMAT = "yyyy-MM-dd_HH:mm:ss";
 
+    /** 在 {@link #dumpJStack} 中通过 {@code tryAcquire} 访问的 {@code Semaphore}。 */
     protected static Semaphore guard = new Semaphore(1);
 
     private static final String USER_HOME =
             SystemPropertyConfigUtils.getSystemProperty(CommonConstants.SystemProperty.USER_HOME);
 
+    /** 监听器集合。 */
     private final Set<ThreadPoolExhaustedListener> listeners = new ConcurrentHashSet<>();
 
+    /**
+     * 构造时保存线程名、URL。
+     *
+     * @param threadName 线程名
+     * @param url 本次操作使用的 URL
+     */
     public AbortPolicyWithReport(String threadName, URL url) {
         this.threadName = threadName;
         this.url = url;
@@ -97,6 +111,9 @@ public class AbortPolicyWithReport extends ThreadPoolExecutor.AbortPolicy {
         });
     }
 
+    /**
+     * 内部调用 {@link #dumpJStack}。
+     */
     @Override
     public void rejectedExecution(Runnable r, ThreadPoolExecutor e) {
         String msg = String.format(
@@ -131,15 +148,28 @@ public class AbortPolicyWithReport extends ThreadPoolExecutor.AbortPolicy {
         throw new RejectedExecutionException(msg);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code listeners.add(listener)}。
+     *
+     * @param listener 监听器
+     */
     public void addThreadPoolExhaustedEventListener(ThreadPoolExhaustedListener listener) {
         listeners.add(listener);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code listeners.remove(listener)}。
+     *
+     * @param listener 监听器
+     */
     public void removeThreadPoolExhaustedEventListener(ThreadPoolExhaustedListener listener) {
         listeners.remove(listener);
     }
 
     /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code listeners.forEach(listener -> listener.onEvent(new ThreadPoolExhaustedEvent(msg)))}。
+     *
      * dispatch ThreadPoolExhaustedEvent
      *
      * @param msg
@@ -148,6 +178,10 @@ public class AbortPolicyWithReport extends ThreadPoolExecutor.AbortPolicy {
         listeners.forEach(listener -> listener.onEvent(new ThreadPoolExhaustedEvent(msg)));
     }
 
+    /**
+     * {@code now - lastPrintTime < TEN_MINUTES_MILLS} 成立时直接结束处理。
+     * 相关处理委托给 {@code pool.execute}。
+     */
     private void dumpJStack() {
         long now = System.currentTimeMillis();
 
@@ -200,10 +234,17 @@ public class AbortPolicyWithReport extends ThreadPoolExecutor.AbortPolicy {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code JVMUtil.jstack(jStackStream)}。
+     */
     protected void jstack(FileOutputStream jStackStream) throws Exception {
         JVMUtil.jstack(jStackStream);
     }
 
+    /**
+     * {@code StringUtils.isEmpty(dumpPath)} 成立时返回 {@code USER_HOME}。
+     * 相关处理委托给 {@code url.getParameter}。
+     */
     protected String getDumpPath() {
         final String dumpPath = url.getParameter(DUMP_DIRECTORY);
         if (StringUtils.isEmpty(dumpPath)) {

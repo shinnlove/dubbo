@@ -23,12 +23,18 @@ import static org.apache.dubbo.metadata.annotation.processing.util.LoggerUtils.w
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.util.LoggerUtils} 的测试。
+ * 可从 {@code testLogger} 查看测试输入和断言。
+ *
  * {@link LoggerUtils} Test
  *
  * @since 2.7.6
  */
 class LoggerUtilsTest {
 
+    /**
+     * 验证 {@code LoggerUtils.LOGGER} 有值。
+     */
     @Test
     void testLogger() {
         assertNotNull(LoggerUtils.LOGGER);

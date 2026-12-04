@@ -24,5 +24,8 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MockMethodAnnotation {
+    /**
+     * 测试服务的 {@code value} 契约。调用方接收 {@code int} 类型的结果。
+     */
     int value();
 }

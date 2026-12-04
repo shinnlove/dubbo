@@ -16,6 +16,10 @@
  */
 package org.apache.dubbo.metrics.model.key;
 
+/**
+ * 运行指标采集使用的枚举。
+ * 可选值包括 {@code APPLICATION_METRIC_INFO}、{@code CONFIGCENTER_METRIC_TOTAL}、{@code METRIC_REQUESTS}、{@code METRIC_REQUESTS_SUCCEED}。
+ */
 public enum MetricsKey {
     APPLICATION_METRIC_INFO("dubbo.application.info.total", "Total Application Info"),
 
@@ -27,7 +31,9 @@ public enum MetricsKey {
     METRIC_REQUEST_BUSINESS_FAILED("dubbo.%s.requests.business.failed.total", "Total Failed Business Requests"),
 
     METRIC_REQUESTS_PROCESSING("dubbo.%s.requests.processing.total", "Processing Requests"),
+    /** {@code METRIC_REQUESTS_TIMEOUT}的取值为 {@code ("dubbo.%s.requests.timeout.total", "Total Timeout Failed Requests")}。 */
     METRIC_REQUESTS_TIMEOUT("dubbo.%s.requests.timeout.total", "Total Timeout Failed Requests"),
+    /** {@code METRIC_REQUESTS_LIMIT}的取值为 {@code ("dubbo.%s.requests.limit.total", "Total Limit Failed Requests")}。 */
     METRIC_REQUESTS_LIMIT("dubbo.%s.requests.limit.total", "Total Limit Failed Requests"),
     METRIC_REQUESTS_FAILED("dubbo.%s.requests.unknown.failed.total", "Total Unknown Failed Requests"),
     METRIC_REQUESTS_TOTAL_FAILED("dubbo.%s.requests.failed.total", "Total Failed Requests"),
@@ -89,11 +95,16 @@ public enum MetricsKey {
     NOTIFY_METRIC_REQUESTS("dubbo.registry.notify.requests.total", "Total Notify Requests"),
     NOTIFY_METRIC_NUM_LAST("dubbo.registry.notify.num.last", "Last Notify Nums"),
 
+    /** {@code THREAD_POOL_CORE_SIZE}的取值为 {@code ("dubbo.thread.pool.core.size", "Thread Pool Core Size")}。 */
     THREAD_POOL_CORE_SIZE("dubbo.thread.pool.core.size", "Thread Pool Core Size"),
+    /** {@code THREAD_POOL_LARGEST_SIZE}的取值为 {@code ("dubbo.thread.pool.largest.size", "Thread Pool Largest Size")}。 */
     THREAD_POOL_LARGEST_SIZE("dubbo.thread.pool.largest.size", "Thread Pool Largest Size"),
+    /** 线程池最大值大小的取值为 {@code ("dubbo.thread.pool.max.size", "Thread Pool Max Size")}。 */
     THREAD_POOL_MAX_SIZE("dubbo.thread.pool.max.size", "Thread Pool Max Size"),
+    /** 线程池活跃状态大小的取值为 {@code ("dubbo.thread.pool.active.size", "Thread Pool Active Size")}。 */
     THREAD_POOL_ACTIVE_SIZE("dubbo.thread.pool.active.size", "Thread Pool Active Size"),
     THREAD_POOL_THREAD_COUNT("dubbo.thread.pool.thread.count", "Thread Pool Thread Count"),
+    /** 线程池队列大小的取值为 {@code ("dubbo.thread.pool.queue.size", "Thread Pool Queue Size")}。 */
     THREAD_POOL_QUEUE_SIZE("dubbo.thread.pool.queue.size", "Thread Pool Queue Size"),
     THREAD_POOL_THREAD_REJECT_COUNT("dubbo.thread.pool.reject.thread.count", "Thread Pool Reject Thread Count"),
 
@@ -144,24 +155,45 @@ public enum MetricsKey {
     NETTY_ALLOCATOR_PINNED_HEAP_MEMORY("netty.allocator.pinned.heap.memory", "Netty Allocator Pinned Heap Memory"),
     NETTY_ALLOCATOR_HEAP_ARENAS_NUM("netty.allocator.heap.arenas.num", "Netty Allocator Heap Arenas Num"),
     NETTY_ALLOCATOR_DIRECT_ARENAS_NUM("netty.allocator.direct.arenas.num", "Netty Allocator Direct Arenas Num"),
+    /** {@code NETTY_ALLOCATOR_NORMAL_CACHE_SIZE}的取值为 {@code ("netty.allocator.normal.cache.size", "Netty Allocator Normal Cache Size")}。 */
     NETTY_ALLOCATOR_NORMAL_CACHE_SIZE("netty.allocator.normal.cache.size", "Netty Allocator Normal Cache Size"),
+    /** {@code NETTY_ALLOCATOR_SMALL_CACHE_SIZE}的取值为 {@code ("netty.allocator.small.cache.size", "Netty Allocator Small Cache Size")}。 */
     NETTY_ALLOCATOR_SMALL_CACHE_SIZE("netty.allocator.small.cache.size", "Netty Allocator Small Cache Size"),
     NETTY_ALLOCATOR_THREAD_LOCAL_CACHES_NUM(
             "netty.allocator.thread.local.caches.num", "Netty Allocator Thread Local Caches Num"),
+    /** {@code NETTY_ALLOCATOR_CHUNK_SIZE}的取值为 {@code ("netty.allocator.chunk.size", "Netty Allocator Chunk Size")}。 */
     NETTY_ALLOCATOR_CHUNK_SIZE("netty.allocator.chunk.size", "Netty Allocator Chunk Size"),
     ;
 
+    /** 名称。保存 {@link #getName} 返回的值。 */
     private String name;
+
+    /** 描述。保存 {@link #getDescription} 返回的值。 */
     private String description;
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public final String getName() {
         return this.name;
     }
 
+    /**
+     * 结果取自 {@code String.format(name, type)}。
+     *
+     * @param type 类型
+     */
     public final String getNameByType(String type) {
         return String.format(name, type);
     }
 
+    /**
+     * 相关处理委托给 {@code MetricsKey.values}。
+     *
+     * @param name 名称
+     */
     public static MetricsKey getMetricsByName(String name) {
         for (MetricsKey metricsKey : MetricsKey.values()) {
             if (metricsKey.getName().equals(name)) {
@@ -171,10 +203,21 @@ public enum MetricsKey {
         return null;
     }
 
+    /**
+     * 读取描述。
+     *
+     * @return 描述
+     */
     public final String getDescription() {
         return this.description;
     }
 
+    /**
+     * 构造时保存名称、描述。
+     *
+     * @param name 名称
+     * @param description 描述
+     */
     MetricsKey(String name, String description) {
         this.name = name;
         this.description = description;

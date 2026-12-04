@@ -28,10 +28,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * 保存HTTP 消息与传输所需的JSON工具。相关操作从 {@code convertObject} 进入。
+ */
 public final class HttpJsonUtils {
 
+    /** JSON工具。 */
     private final JsonUtil jsonUtil;
 
+    /**
+     * 使用框架作用域模型 创建 {@code HttpJsonUtils}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public HttpJsonUtils(FrameworkModel frameworkModel) {
         Configuration configuration = ConfigurationUtils.getGlobalConfiguration(frameworkModel.defaultApplication());
         JsonUtil jsonUtil;
@@ -49,30 +58,71 @@ public final class HttpJsonUtils {
         this.jsonUtil = Objects.requireNonNull(jsonUtil, "Dubbo unable to find out any json framework");
     }
 
+    /**
+     * 结果取自 {@code jsonUtil.toJavaObject(json, type)}。
+     *
+     * @param json JSON
+     * @param type 类型
+     */
     public <T> T toJavaObject(String json, Type type) {
         return jsonUtil.toJavaObject(json, type);
     }
 
+    /**
+     * 结果取自 {@code jsonUtil.toJavaList(json, clazz)}。
+     *
+     * @param json JSON
+     * @param clazz Java类型
+     */
     public <T> List<T> toJavaList(String json, Class<T> clazz) {
         return jsonUtil.toJavaList(json, clazz);
     }
 
+    /**
+     * 转换为JSON。结果取自 {@code jsonUtil.toJson(obj)}。
+     *
+     * @param obj 对象
+     */
     public String toJson(Object obj) {
         return jsonUtil.toJson(obj);
     }
 
+    /**
+     * 结果取自 {@code jsonUtil.toPrettyJson(obj)}。
+     *
+     * @param obj 对象
+     */
     public String toPrettyJson(Object obj) {
         return jsonUtil.toPrettyJson(obj);
     }
 
+    /**
+     * 转换对象。结果取自 {@code jsonUtil.convertObject(obj, targetType)}。
+     *
+     * @param obj 对象
+     * @param targetType 目标类型
+     */
     public Object convertObject(Object obj, Type targetType) {
         return jsonUtil.convertObject(obj, targetType);
     }
 
+    /**
+     * 转换对象。结果取自 {@code jsonUtil.convertObject(obj, targetType)}。
+     *
+     * @param obj 对象
+     * @param targetType 目标类型
+     */
     public Object convertObject(Object obj, Class<?> targetType) {
         return jsonUtil.convertObject(obj, targetType);
     }
 
+    /**
+     * 读取字符串。结果取自 {@code jsonUtil.getString(obj, key)}。
+     *
+     * @param obj 对象
+     * @param key 键
+     * @return 字符串
+     */
     public String getString(Map<String, ?> obj, String key) {
         return jsonUtil.getString(obj, key);
     }

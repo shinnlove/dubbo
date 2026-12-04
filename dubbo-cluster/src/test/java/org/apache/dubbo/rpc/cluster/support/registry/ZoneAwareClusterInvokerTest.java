@@ -38,22 +38,44 @@ import static org.apache.dubbo.common.constants.RegistryConstants.ZONE_KEY;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.support.registry.ZoneAwareClusterInvoker} 的测试。
+ * 可从 {@code testPreferredStrategy} 查看测试输入和断言。
+ */
 class ZoneAwareClusterInvokerTest {
 
+    /** 测试替身，用于控制 {@code Directory} 的返回行为或验证调用。 */
     private Directory directory = mock(Directory.class);
+
+    /** 测试替身，用于控制 {@code ClusterInvoker} 的返回行为或验证调用。 */
     private ClusterInvoker firstInvoker = mock(ClusterInvoker.class);
+
+    /** 测试替身，用于控制 {@code ClusterInvoker} 的返回行为或验证调用。 */
     private ClusterInvoker secondInvoker = mock(ClusterInvoker.class);
+
+    /** 测试替身，用于控制 {@code ClusterInvoker} 的返回行为或验证调用。 */
     private ClusterInvoker thirdInvoker = mock(ClusterInvoker.class);
+
+    /** 测试替身，用于控制 {@code Invocation} 的返回行为或验证调用。 */
     private Invocation invocation = mock(Invocation.class);
 
+    /** 由 {@link #testPreferredStrategy} 更新的状态。 */
     private ZoneAwareClusterInvoker<ZoneAwareClusterInvokerTest> zoneAwareClusterInvoker;
 
+    /** 测试场景使用的端点及参数。 */
     private URL url = URL.valueOf("test://test");
+
+    /** 测试场景使用的端点及参数。 */
     private URL registryUrl = URL.valueOf("localhost://test");
 
+    /** 断言中用于比较的预期返回值。 */
     String expectedValue = "expected";
+
     String unexpectedValue = "unexpected";
 
+    /**
+     * 核对 {@code response.getValue()} 的结果，预期为 {@code expectedValue}。
+     */
     @Test
     void testPreferredStrategy() {
         given(invocation.getParameterTypes()).willReturn(new Class<?>[] {});
@@ -96,6 +118,9 @@ class ZoneAwareClusterInvokerTest {
         Assertions.assertEquals(expectedValue, response.getValue());
     }
 
+    /**
+     * 核对 {@code response.getValue()} 的结果，预期为 {@code expectedValue}。
+     */
     @Test
     void testRegistryZoneStrategy() {
         String zoneKey = "zone";
@@ -141,6 +166,9 @@ class ZoneAwareClusterInvokerTest {
         Assertions.assertEquals(expectedValue, response.getValue());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testRegistryZoneForceStrategy() {
         String zoneKey = "zone";
@@ -170,6 +198,9 @@ class ZoneAwareClusterInvokerTest {
         Assertions.assertThrows(IllegalStateException.class, () -> zoneAwareClusterInvoker.invoke(invocation));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RpcException.class} 对应的异常。
+     */
     @Test
     public void testNoAvailableInvoker() {
         given(directory.getUrl()).willReturn(url);
@@ -182,6 +213,9 @@ class ZoneAwareClusterInvokerTest {
         Assertions.assertThrows(RpcException.class, () -> zoneAwareClusterInvoker.invoke(invocation));
     }
 
+    /**
+     * 相关处理委托给 {@code Proxy.newProxyInstance}。
+     */
     private ClusterInvoker newUnexpectedInvoker() {
         return (ClusterInvoker) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[] {ClusterInvoker.class}, (proxy, method, args) -> {

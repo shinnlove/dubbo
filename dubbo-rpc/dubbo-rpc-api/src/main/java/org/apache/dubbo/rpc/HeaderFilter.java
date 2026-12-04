@@ -19,8 +19,17 @@ package org.apache.dubbo.rpc;
 import org.apache.dubbo.common.extension.ExtensionScope;
 import org.apache.dubbo.common.extension.SPI;
 
+/**
+ * RPC 调用的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI(scope = ExtensionScope.FRAMEWORK)
 public interface HeaderFilter {
 
+    /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     RpcInvocation invoke(Invoker<?> invoker, RpcInvocation invocation) throws RpcException;
 }

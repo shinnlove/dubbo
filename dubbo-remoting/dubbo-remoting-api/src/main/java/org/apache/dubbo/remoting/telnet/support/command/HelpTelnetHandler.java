@@ -30,20 +30,39 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code help} 登记到 {@link org.apache.dubbo.remoting.telnet.TelnetHandler}。
+ * 所在模块负责远程通信。
+ */
 @Activate
 @Help(parameter = "[command]", summary = "Show help.", detail = "Show help.")
 public class HelpTelnetHandler implements TelnetHandler {
 
+    /** 扩展加载器。 */
     private final ExtensionLoader<TelnetHandler> extensionLoader;
 
+    /** 字符串常量，取值为 {@code "mainHelp"}。 */
     private static final String MAIN_HELP = "mainHelp";
 
+    /** {@code processedTable}的索引，映射类型为 {@code Map<String, String>}。 */
     private static Map<String, String> processedTable = new WeakHashMap<>();
 
+    /**
+     * 使用框架作用域模型 创建 {@code HelpTelnetHandler}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public HelpTelnetHandler(FrameworkModel frameworkModel) {
         extensionLoader = frameworkModel.getExtensionLoader(TelnetHandler.class);
     }
 
+    /**
+     * 相关处理委托给 {@code message.length}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         if (message.length() > 0) {
@@ -53,6 +72,12 @@ public class HelpTelnetHandler implements TelnetHandler {
         }
     }
 
+    /**
+     * {@code !extensionLoader.hasExtension(message)} 成立时返回 {@code "No such command " + message}。
+     * 相关处理委托给 {@code extensionLoader.hasExtension}。
+     *
+     * @param message 消息
+     */
     private String generateForOneCommand(String message) {
         if (!extensionLoader.hasExtension(message)) {
             return "No such command " + message;
@@ -69,6 +94,11 @@ public class HelpTelnetHandler implements TelnetHandler {
         return buf.toString();
     }
 
+    /**
+     * 通过 {@code row} 追加条目。
+     *
+     * @param channel 通道
+     */
     private String generateForAllCommand(Channel channel) {
         List<List<String>> table = new ArrayList<>();
         List<TelnetHandler> handlers = extensionLoader.getActivateExtension(channel.getUrl(), "telnet");

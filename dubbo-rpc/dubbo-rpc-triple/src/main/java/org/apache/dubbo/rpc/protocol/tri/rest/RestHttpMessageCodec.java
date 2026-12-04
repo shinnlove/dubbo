@@ -37,18 +37,38 @@ import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.util.Optional;
 
+/**
+ * Triple 协议调用中的编解码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.HttpMessageDecoder} 的约定。
+ */
 public final class RestHttpMessageCodec implements HttpMessageDecoder, HttpMessageEncoder {
 
     private static final Object[] EMPTY_ARGS = new Object[0];
 
+    /** 请求。 */
     private final HttpRequest request;
+
+    /** 响应。 */
     private final HttpResponse response;
+
+    /** 参数集合。 */
     private final ParameterMeta[] parameters;
+
+    /** 实参解析器。 */
     private final ArgumentResolver argumentResolver;
+
+    /** 类型转换器。 */
     private final TypeConverter typeConverter;
+
+    /** 消息编码器。保存 {@link #getMessageEncoder} 返回的值。 */
     private final HttpMessageEncoder messageEncoder;
+
+    /** 字符集。 */
     private final Charset charset;
 
+    /**
+     * 构造时保存请求、响应、参数集合。
+     */
     public RestHttpMessageCodec(
             HttpRequest request,
             HttpResponse response,
@@ -65,6 +85,11 @@ public final class RestHttpMessageCodec implements HttpMessageDecoder, HttpMessa
         charset = request.charsetOrDefault();
     }
 
+    /**
+     * 读取消息编码器。
+     *
+     * @return 消息编码器
+     */
     public HttpMessageEncoder getMessageEncoder() {
         return messageEncoder;
     }
@@ -74,6 +99,15 @@ public final class RestHttpMessageCodec implements HttpMessageDecoder, HttpMessa
         return decode(inputStream, new Class<?>[] {targetType}, charset);
     }
 
+    /**
+     * {@code len == 0} 成立时返回 {@code EMPTY_ARGS}。
+     * 其中解码输入流的步骤交给 {@link #decodeInputStream}。
+     *
+     * @param inputStream 输入流
+     * @param targetTypes 目标类型集合
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageDecoder#decode(java.io.InputStream,Class,java.nio.charset.Charset)
+     */
     @Override
     public Object[] decode(InputStream inputStream, Class<?>[] targetTypes, Charset charset) throws DecodeException {
         request.setInputStream(decodeInputStream(inputStream));
@@ -89,11 +123,22 @@ public final class RestHttpMessageCodec implements HttpMessageDecoder, HttpMessa
         return args;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code encode(os, data)}。
+     *
+     * @param data 数据
+     * @param charset 字符集
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#encode(java.io.OutputStream,Object,java.nio.charset.Charset)
+     */
     @Override
     public void encode(OutputStream os, Object data, Charset charset) throws EncodeException {
         encode(os, data);
     }
 
+    /**
+     * 解码输入流。
+     * {@code is.getClass() == ByteArrayInputStream.class} 成立时返回 {@code is}。
+     */
     private InputStream decodeInputStream(InputStream is) {
         if (is.getClass() == ByteArrayInputStream.class) {
             return is;
@@ -107,6 +152,12 @@ public final class RestHttpMessageCodec implements HttpMessageDecoder, HttpMessa
         }
     }
 
+    /**
+     * 相关处理委托给 {@code os.write}。
+     *
+     * @param data 数据
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#encode(java.io.OutputStream,Object)
+     */
     @Override
     public void encode(OutputStream os, Object data) throws EncodeException {
         if (data != null) {
@@ -142,11 +193,21 @@ public final class RestHttpMessageCodec implements HttpMessageDecoder, HttpMessa
         messageEncoder.encode(os, data, charset);
     }
 
+    /**
+     * 结果取自 {@code messageEncoder.mediaType()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.CodecMediaType#mediaType
+     */
     @Override
     public MediaType mediaType() {
         return messageEncoder.mediaType();
     }
 
+    /**
+     * 相关处理委托给 {@code response.contentType}。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.HttpMessageEncoder#contentType
+     */
     @Override
     public String contentType() {
         String contentType = response.contentType();

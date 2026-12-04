@@ -44,25 +44,39 @@ import org.springframework.security.oauth2.server.authorization.settings.OAuth2T
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
 
+/**
+ * {@code Deserialization} 的测试。
+ * 可从 {@code bearerTokenAuthenticationTest} 查看测试输入和断言。
+ */
 @SpringBootTest(
         properties = {"dubbo.registry.address=N/A"},
         classes = {DeserializationTest.class})
 @Configuration
 public class DeserializationTest {
 
+    /** 测试使用的映射器。 */
     private static ObjectMapperCodec mapper;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
         mapper = ApplicationModel.defaultModel().getDefaultModule().getBean(ObjectMapperCodec.class);
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 验证 {@code deserialize} 有值。
+     */
     @Test
     public void bearerTokenAuthenticationTest() {
         BearerTokenAuthentication bearerTokenAuthentication = new BearerTokenAuthentication(
@@ -79,6 +93,9 @@ public class DeserializationTest {
         Assertions.assertNotNull(deserialize);
     }
 
+    /**
+     * 验证 {@code deserialize} 有值。
+     */
     @Test
     public void oauth2ClientAuthenticationTokenTest() {
         OAuth2ClientAuthenticationToken oAuth2ClientAuthenticationToken = new OAuth2ClientAuthenticationToken(
@@ -92,6 +109,9 @@ public class DeserializationTest {
         Assertions.assertNotNull(deserialize);
     }
 
+    /**
+     * 核对 {@code deserialize} 的结果，预期为 {@code registeredClient}。
+     */
     @Test
     public void registeredClientTest() {
         RegisteredClient registeredClient = RegisteredClient.withId("id")
@@ -120,6 +140,9 @@ public class DeserializationTest {
         Assertions.assertEquals(registeredClient, deserialize);
     }
 
+    /**
+     * 供Spring Security 集成测试使用的 {@code OAuth2SecurityTestConfiguration}。
+     */
     @Configuration
     @ImportResource("classpath:/dubbo-test.xml")
     public static class OAuth2SecurityTestConfiguration {}

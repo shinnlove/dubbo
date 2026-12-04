@@ -19,7 +19,15 @@ package org.apache.dubbo.common.extension.adaptive.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.adaptive.HasAdaptiveExt;
 
+/**
+ * 测试使用的 {@code HasAdaptiveExtImpl1}，以 {@link org.apache.dubbo.common.extension.adaptive.HasAdaptiveExt} 作为协作契约。
+ */
 public class HasAdaptiveExtImpl1 implements HasAdaptiveExt {
+    /**
+     * 结果取自 {@code this.getClass().getSimpleName()}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public String echo(URL url, String s) {
         return this.getClass().getSimpleName();
     }

@@ -40,6 +40,10 @@ import static org.apache.dubbo.common.constants.RegistryConstants.REGISTRY_ZONE_
 import static org.apache.dubbo.common.constants.RegistryConstants.ZONE_KEY;
 
 /**
+ * 集群调用与容错中的 {@code ZoneAwareClusterInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker} 的约定。
+ * 主要处理入口为 {@code doInvoke}。
+ *
  * When there are more than one registry for subscription.
  * <p>
  * This extension provides a strategy to decide how to distribute traffics among them:
@@ -49,10 +53,17 @@ import static org.apache.dubbo.common.constants.RegistryConstants.ZONE_KEY;
  */
 public class ZoneAwareClusterInvoker<T> extends AbstractClusterInvoker<T> {
 
+    /** 记录 ZoneAwareClusterInvoker 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ZoneAwareClusterInvoker.class);
 
+    /** 在 {@link #doInvoke} 中通过 {@code getZoneOfCurrentRequest} 访问的 {@code ZoneDetector}。 */
     private ZoneDetector zoneDetector;
 
+    /**
+     * 使用调用目录 创建 {@code ZoneAwareClusterInvoker}。
+     *
+     * @param directory 调用目录
+     */
     public ZoneAwareClusterInvoker(Directory<T> directory) {
         super(directory);
         ExtensionLoader<ZoneDetector> loader =
@@ -62,6 +73,15 @@ public class ZoneAwareClusterInvoker<T> extends AbstractClusterInvoker<T> {
         }
     }
 
+    /**
+     * {@code balancedInvoker != null && balancedInvoker.isAvailable()} 成立时返回 {@code balancedInvoker.invoke(invocation)}。
+     * 通过 {@code clusterInvoker} 委托执行调用。
+     *
+     * @param invocation 本次调用描述
+     * @param invokers 候选调用器集合
+     * @param loadbalance 负载均衡策略
+     * @see org.apache.dubbo.rpc.cluster.support.AbstractClusterInvoker#doInvoke
+     */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Result doInvoke(Invocation invocation, final List<Invoker<T>> invokers, LoadBalance loadbalance)

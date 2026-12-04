@@ -36,11 +36,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.RegistryNotifier} 的测试。
+ * 可从 {@code deliversTheTraceFromTheSamePushAndRestoresTheWorkerContext} 查看测试输入和断言。
+ *
  * Tests registry push coalescing and payload ownership.
  *
  * @date 2026/11/29
  */
 class RegistryNotifierTest {
+    /**
+     * 验证 {@code RegistryPushTrace.current()} 为空。
+     */
     @Test
     void deliversTheTraceFromTheSamePushAndRestoresTheWorkerContext() {
         URL registry = URL.valueOf("nacos://127.0.0.1:8848");
@@ -60,6 +66,9 @@ class RegistryNotifierTest {
     private final List<Runnable> tasks = new ArrayList<>();
     private final List<Object> delivered = new ArrayList<>();
 
+    /**
+     * 核对 {@code delivered} 的结果，预期为 {@code Collections.singletonList("newer")}。
+     */
     @Test
     void runsOnlyLatestPushWhenNotificationsAreQueued() {
         RegistryNotifier notifier = newNotifier(delivered::add);
@@ -72,6 +81,9 @@ class RegistryNotifierTest {
         assertEquals(Collections.singletonList("newer"), delivered);
     }
 
+    /**
+     * 核对 {@code delivered} 的结果，预期为 {@code Arrays.asList("older", "newer")}。
+     */
     @Test
     void finishingAnInFlightRefreshLeavesNewerPushPending() {
         List<Runnable> whileRefreshing = new ArrayList<>();
@@ -90,6 +102,9 @@ class RegistryNotifierTest {
         assertEquals(Arrays.asList("older", "newer"), delivered);
     }
 
+    /**
+     * 相关处理委托给 {@code scheduler.submit}。
+     */
     private RegistryNotifier newNotifier(Consumer<Object> onNotify) {
         ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
         when(scheduler.submit(any(Runnable.class))).thenAnswer(invocation -> {

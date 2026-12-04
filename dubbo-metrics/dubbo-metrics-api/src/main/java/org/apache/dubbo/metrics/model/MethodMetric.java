@@ -32,14 +32,31 @@ import static org.apache.dubbo.common.constants.MetricsConstants.TAG_GROUP_KEY;
 import static org.apache.dubbo.common.constants.MetricsConstants.TAG_VERSION_KEY;
 
 /**
+ * 运行指标采集中的 {@code MethodMetric}。
+ * 承接 {@link org.apache.dubbo.metrics.model.ServiceKeyMetric} 的约定。
+ *
  * Metric class for method.
  */
 public class MethodMetric extends ServiceKeyMetric {
+    /** 由 {@link #setSide} 更新，{@link #getSide} 读取。 */
     private String side;
+
+    /** 方法名。保存 {@link #getMethodName} 返回的值。 */
     private final String methodName;
+
+    /** 分组。由 {@link #setGroup} 更新，{@link #getGroup} 读取。 */
     private String group;
+
+    /** 版本。由 {@link #setVersion} 更新，{@link #getVersion} 读取。 */
     private String version;
 
+    /**
+     * 使用应用作用域模型、本次调用描述、服务级别 创建 {@code MethodMetric}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @param invocation 本次调用描述
+     * @param serviceLevel 服务级别
+     */
     public MethodMetric(ApplicationModel applicationModel, Invocation invocation, boolean serviceLevel) {
         super(applicationModel, MetricsSupport.getInterfaceName(invocation));
         this.side = MetricsSupport.getSide(invocation);
@@ -48,6 +65,12 @@ public class MethodMetric extends ServiceKeyMetric {
         this.methodName = serviceLevel ? null : RpcUtils.getMethodName(invocation);
     }
 
+    /**
+     * 判断服务级别条件是否成立。应用作用域模型为空时返回 {@code false}。
+     *
+     * @param applicationModel 应用作用域模型
+     * @return 条件是否成立
+     */
     public static boolean isServiceLevel(ApplicationModel applicationModel) {
         if (applicationModel == null) {
             return false;
@@ -65,22 +88,47 @@ public class MethodMetric extends ServiceKeyMetric {
         return MetricsLevel.SERVICE.name().equalsIgnoreCase(rpcLevel);
     }
 
+    /**
+     * 读取分组。
+     *
+     * @return 分组
+     */
     public String getGroup() {
         return group;
     }
 
+    /**
+     * 设置分组。
+     *
+     * @param group 分组
+     */
     public void setGroup(String group) {
         this.group = group;
     }
 
+    /**
+     * 读取版本。
+     *
+     * @return 版本
+     */
     public String getVersion() {
         return version;
     }
 
+    /**
+     * 设置版本。
+     *
+     * @param version 版本
+     */
     public void setVersion(String version) {
         this.version = version;
     }
 
+    /**
+     * 读取标签集合。通过 {@code tags} 记录键值映射。
+     *
+     * @return 标签集合
+     */
     public Map<String, String> getTags() {
         Map<String, String> tags = MetricsSupport.methodTags(getApplicationModel(), getServiceKey(), methodName);
         tags.put(TAG_GROUP_KEY, group);
@@ -88,18 +136,34 @@ public class MethodMetric extends ServiceKeyMetric {
         return tags;
     }
 
+    /**
+     * 读取方法名。
+     *
+     * @return 方法名
+     */
     public String getMethodName() {
         return methodName;
     }
 
+    /**
+     * 返回字段 {@code side}。
+     */
     public String getSide() {
         return side;
     }
 
+    /**
+     * 将 {@code side} 保存到字段 {@code side}。
+     */
     public void setSide(String side) {
         this.side = side;
     }
 
+    /**
+     * 转换为字符串。
+     *
+     * @see org.apache.dubbo.metrics.model.ServiceKeyMetric#toString
+     */
     @Override
     public String toString() {
         return "MethodMetric{" + "applicationName='"
@@ -111,6 +175,11 @@ public class MethodMetric extends ServiceKeyMetric {
                 + version + '\'' + '}';
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+     *
+     * @see org.apache.dubbo.metrics.model.ServiceKeyMetric#equals
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -124,8 +193,14 @@ public class MethodMetric extends ServiceKeyMetric {
                 && Objects.equals(version, that.version);
     }
 
+    /** 保存 {@link #hashCode} 返回的值。 */
     private volatile int hashCode = 0;
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     *
+     * @see org.apache.dubbo.metrics.model.ServiceKeyMetric#hashCode
+     */
     @Override
     public int hashCode() {
         if (hashCode == 0) {

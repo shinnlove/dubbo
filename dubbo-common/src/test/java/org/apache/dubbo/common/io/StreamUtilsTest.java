@@ -28,8 +28,14 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+/**
+ * {@code StreamUtils} 的测试。可从 {@code testMarkSupportedInputStream} 查看测试输入和断言。
+ */
 class StreamUtilsTest {
 
+    /**
+     * 核对 {@code is.read()} 的结果，预期为 {@code -1}。
+     */
     @Test
     void testMarkSupportedInputStream() throws Exception {
         InputStream is = StreamUtilsTest.class.getResourceAsStream("/StreamUtilsTest.txt");
@@ -84,6 +90,9 @@ class StreamUtilsTest {
         is.close();
     }
 
+    /**
+     * 核对 {@code is.read()} 的结果，预期为 {@code -1}。
+     */
     @Test
     void testLimitedInputStream() throws Exception {
         InputStream is = StreamUtilsTest.class.getResourceAsStream("/StreamUtilsTest.txt");
@@ -118,6 +127,9 @@ class StreamUtilsTest {
         is.close();
     }
 
+    /**
+     * 验证该场景会抛出 {@code IOException.class} 对应的异常。
+     */
     @Test
     void testMarkInputSupport() {
         Assertions.assertThrows(IOException.class, () -> {
@@ -139,6 +151,10 @@ class StreamUtilsTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code is.close}。
+     * 同时涉及 {@code StreamUtilsTest.class.getResourceAsStream}。
+     */
     @Test
     void testSkipForOriginMarkSupportInput() throws IOException {
         InputStream is = StreamUtilsTest.class.getResourceAsStream("/StreamUtilsTest.txt");
@@ -148,6 +164,9 @@ class StreamUtilsTest {
         is.close();
     }
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testReadEmptyByteArray() {
         Assertions.assertThrows(NullPointerException.class, () -> {
@@ -163,6 +182,9 @@ class StreamUtilsTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testReadWithWrongOffset() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {

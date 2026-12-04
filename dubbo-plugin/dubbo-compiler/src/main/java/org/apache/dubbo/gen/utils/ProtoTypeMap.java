@@ -16,15 +16,28 @@ import com.google.protobuf.DescriptorProtos;
 import javax.annotation.Nonnull;
 import java.util.Collection;
 
+/**
+ * 保存org.apache.dubbo.gen.utils所需的类型集合。相关操作从 {@code convertToCamelCase} 进入。
+ */
 public final class ProtoTypeMap {
     private static final Joiner DOT_JOINER = Joiner.on('.').skipNulls();
+
+    /** 类型集合。 */
     private final ImmutableMap<String, String> types;
 
+    /**
+     * 构造时保存类型集合。
+     *
+     * @param types 类型集合
+     */
     private ProtoTypeMap(@Nonnull ImmutableMap<String, String> types) {
         Preconditions.checkNotNull(types, "types");
         this.types = types;
     }
 
+    /**
+     * 内部调用 {@link #getJavaOuterClassname}。
+     */
     public static ProtoTypeMap of(@Nonnull Collection<DescriptorProtos.FileDescriptorProto> fileDescriptorProtos) {
         Preconditions.checkNotNull(fileDescriptorProtos, "fileDescriptorProtos");
         Preconditions.checkArgument(!fileDescriptorProtos.isEmpty(), "fileDescriptorProtos.isEmpty()");
@@ -46,6 +59,11 @@ public final class ProtoTypeMap {
         return new ProtoTypeMap(types.build());
     }
 
+    /**
+     * 通过 {@code types} 记录键值映射。
+     *
+     * @param types 类型集合
+     */
     private static void recursivelyAddTypes(ImmutableMap.Builder<String, String> types, DescriptorProtos.DescriptorProto m, String protoPackage, String enclosingClassName, String javaPackage) {
         String protoTypeName = protoPackage + "." + m.getName();
         types.put(protoTypeName, DOT_JOINER.join(javaPackage, enclosingClassName, new Object[]{m.getName()}));
@@ -57,11 +75,21 @@ public final class ProtoTypeMap {
         });
     }
 
+    /**
+     * 相关处理委托给 {@code Preconditions.checkNotNull}。
+     */
     public String toJavaTypeName(@Nonnull String protoTypeName) {
         Preconditions.checkNotNull(protoTypeName, "protoTypeName");
         return (String)this.types.get(protoTypeName);
     }
 
+    /**
+     * {@code fileOptions.hasJavaOuterClassname()} 成立时返回 {@code fileOptions.getJavaOuterClassname()}。
+     * 内部调用 {@link #makeInvalidCharactersUnderscores}。
+     *
+     * @param fileDescriptor 文件描述符
+     * @param fileOptions 文件选项
+     */
     public static String getJavaOuterClassname(DescriptorProtos.FileDescriptorProto fileDescriptor, DescriptorProtos.FileOptions fileOptions) {
         if (fileOptions.hasJavaOuterClassname()) {
             return fileOptions.getJavaOuterClassname();
@@ -78,6 +106,9 @@ public final class ProtoTypeMap {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code fd.getEnumTypeList}。
+     */
     private static String appendOuterClassSuffix(String enclosingClassName, DescriptorProtos.FileDescriptorProto fd) {
         return !fd.getEnumTypeList().stream().anyMatch((enumProto) -> {
             return enumProto.getName().equals(enclosingClassName);
@@ -88,6 +119,9 @@ public final class ProtoTypeMap {
         }) ? enclosingClassName : enclosingClassName + "OuterClass";
     }
 
+    /**
+     * 相关处理委托给 {@code filename.toCharArray}。
+     */
     private static String makeInvalidCharactersUnderscores(String filename) {
         char[] filechars = filename.toCharArray();
 
@@ -101,6 +135,11 @@ public final class ProtoTypeMap {
         return new String(filechars);
     }
 
+    /**
+     * 相关处理委托给 {@code sb.append}。
+     *
+     * @param name 名称
+     */
     private static String convertToCamelCase(String name) {
         StringBuilder sb = new StringBuilder();
         sb.append(Character.toUpperCase(name.charAt(0)));

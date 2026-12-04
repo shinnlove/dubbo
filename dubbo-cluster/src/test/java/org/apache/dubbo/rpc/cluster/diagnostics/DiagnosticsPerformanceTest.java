@@ -44,8 +44,16 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Optional repeatable local probe, not a substitute for an end-to-end RPC load test. */
+/**
+ * {@code DiagnosticsPerformance} 的测试。
+ * 可从 {@code compareDisabledDefaultAndDetailedLocalSuccessPaths} 查看测试输入和断言。
+ *
+ * Optional repeatable local probe, not a substitute for an end-to-end RPC load test.
+ */
 class DiagnosticsPerformanceTest {
+    /**
+     * 本用例执行 {@code allocations.invoke}。同时涉及 {@code framework.newApplication}。
+     */
     @Test
     @EnabledIfSystemProperty(named = "dubbo.diagnostics.performance", matches = "true")
     void compareDisabledDefaultAndDetailedLocalSuccessPaths() throws Exception {
@@ -133,6 +141,11 @@ class DiagnosticsPerformanceTest {
         }
     }
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     */
     private static void run(Invoker<Object> invoker, int iterations) {
         for (int index = 0; index < iterations; index++) {
             invoker.invoke(new RpcInvocation("hello", "Demo", "Demo", new Class<?>[0], new Object[0]));

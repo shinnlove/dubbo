@@ -63,6 +63,10 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * {@code XdsMetadataPort} 的测试。
+ * 可从 {@code metadataEntryIdentityIncludesItsServicePortAndProtocol} 查看测试输入和断言。
+ */
 class XdsMetadataPortTest {
     @TempDir
     Path certificateDirectory;
@@ -71,9 +75,17 @@ class XdsMetadataPortTest {
     private static final String METADATA = "outbound|7071||echo.test.svc.cluster.local";
 
     public interface Business {
+        /**
+         * 测试服务的 {@code hello} 契约。调用方接收 {@code String} 类型的结果。
+         *
+         * @param value 值
+         */
         String hello(String value);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void metadataEntryIdentityIncludesItsServicePortAndProtocol() {
         URL registry = URL.valueOf("xds://localhost");
@@ -98,6 +110,9 @@ class XdsMetadataPortTest {
                         reference.addParameter("xds.metadata.service-port", "0"), registry, business));
     }
 
+    /**
+     * 本用例执行 {@code ads.send}。同时涉及 {@code ads.registry}。
+     */
     @Test
     void onlyTheSameWorkloadMetadataEndpointIsQueriedAndAmbiguityIsIsolated() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -156,6 +171,9 @@ class XdsMetadataPortTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code ads.send}。同时涉及 {@code ads.registry}。
+     */
     @Test
     void lateResultsFromThePreviousMetadataPortCannotReviveItsCache() throws Exception {
         FrameworkModel framework = new FrameworkModel();
@@ -213,22 +231,34 @@ class XdsMetadataPortTest {
         realSeparatePorts(false);
     }
 
+    /**
+     * 本用例执行 {@code NativeSecurityTestSupport.writeIdentity}。
+     */
     @Test
     void separateMetadataMutualTlsAndRbacDoNotInheritThePlaintextBusinessPolicy() throws Exception {
         NativeSecurityTestSupport.writeIdentity(certificateDirectory);
         realSeparatePorts(true);
     }
 
+    /**
+     * 本用例执行 {@code NativeSecurityTestSupport.writeIdentity}。
+     */
     @Test
     void crossServiceMetadataUsesItsOwnApplicationGroupPortAndSecurityOnTheSameSocket() throws Exception {
         NativeSecurityTestSupport.writeIdentity(certificateDirectory);
         realSeparatePorts(true, true);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code realSeparatePorts(secured, false)}。
+     */
     private void realSeparatePorts(boolean secured) throws Exception {
         realSeparatePorts(secured, false);
     }
 
+    /**
+     * 内部调用 {@link #application}。
+     */
     private void realSeparatePorts(boolean secured, boolean crossService) throws Exception {
         FrameworkModel framework = new FrameworkModel();
         FrameworkModel peerFramework = new FrameworkModel();
@@ -436,12 +466,24 @@ class XdsMetadataPortTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code framework.newApplication}。
+     *
+     * @param framework 框架
+     * @param name 名称
+     */
     private static ApplicationModel application(FrameworkModel framework, String name) {
         ApplicationModel application = framework.newApplication();
         application.getApplicationConfigManager().setApplication(new ApplicationConfig(name));
         return application;
     }
 
+    /**
+     * 相关处理委托给 {@code error.endsWith}。
+     *
+     * @param discovery 发现
+     * @return 条件是否成立
+     */
     private static boolean metadataFailureRecorded(XdsServiceDiscovery discovery) {
         String error = discovery
                 .inspectTargets()
@@ -451,6 +493,12 @@ class XdsMetadataPortTest {
         return error != null && error.endsWith("Exception");
     }
 
+    /**
+     * 相关处理委托给 {@code URL.valueOf}。
+     *
+     * @param application 应用
+     * @return 本次操作得到的 URL
+     */
     private static URL reference(ApplicationModel application) {
         return URL.valueOf(
                         "tri://localhost/" + Business.class.getName()
@@ -459,6 +507,11 @@ class XdsMetadataPortTest {
                 .addParameter("interface", Business.class.getName());
     }
 
+    /**
+     * 内部调用 {@link #route}。
+     *
+     * @param metadataPort 元数据端口
+     */
     private static void setup(Ads ads, int metadataPort, String... hosts) {
         ads.clusters = Arrays.asList(BUSINESS, METADATA);
         ads.routeOverride = route(BUSINESS);
@@ -466,6 +519,11 @@ class XdsMetadataPortTest {
         ads.clusterAssignments.put(METADATA, assignment(METADATA, metadataPort, hosts));
     }
 
+    /**
+     * 相关处理委托给 {@code RouteConfiguration.newBuilder}。
+     *
+     * @param cluster 集群
+     */
     static RouteConfiguration route(String cluster) {
         return RouteConfiguration.newBuilder()
                 .setName(cluster + "-routes")
@@ -477,6 +535,12 @@ class XdsMetadataPortTest {
                 .build();
     }
 
+    /**
+     * 相关处理委托给 {@code LbEndpoint.newBuilder}。
+     *
+     * @param host 主机名
+     * @param port 端口
+     */
     private static LbEndpoint endpoint(String host, int port) {
         return LbEndpoint.newBuilder()
                 .setEndpoint(Endpoint.newBuilder()
@@ -487,6 +551,12 @@ class XdsMetadataPortTest {
                 .build();
     }
 
+    /**
+     * 内部调用 {@link #endpoint}。
+     *
+     * @param cluster 集群
+     * @param port 端口
+     */
     private static ClusterLoadAssignment assignment(String cluster, int port, String... hosts) {
         LocalityLbEndpoints.Builder locality = LocalityLbEndpoints.newBuilder();
         for (String host : hosts) locality.addLbEndpoints(endpoint(host, port));
@@ -496,10 +566,22 @@ class XdsMetadataPortTest {
                 .build();
     }
 
+    /**
+     * 结果取自 {@code info(business.getPort(), metadataPort)}。
+     *
+     * @param metadataPort 元数据端口
+     * @return 服务元数据
+     */
     private static MetadataInfo metadata(XdsEndpoint business, int metadataPort) {
         return info(business.getPort(), metadataPort);
     }
 
+    /**
+     * 相关处理委托给 {@code metadata.getServices}。
+     *
+     * @param metadataPort 元数据端口
+     * @return 服务元数据
+     */
     private static MetadataInfo info(int businessPort, int metadataPort) {
         MetadataInfo metadata = new MetadataInfo("provider-app");
         MetadataInfo.ServiceInfo service = new MetadataInfo.ServiceInfo(
@@ -514,6 +596,9 @@ class XdsMetadataPortTest {
         return metadata;
     }
 
+    /**
+     * 相关处理委托给 {@code TimeUnit.SECONDS.toNanos}。
+     */
     private static void await(BooleanSupplier condition) throws Exception {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
         while (!condition.getAsBoolean()) {

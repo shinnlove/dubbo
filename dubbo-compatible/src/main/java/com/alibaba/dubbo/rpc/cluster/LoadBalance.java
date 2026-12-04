@@ -26,15 +26,33 @@ import java.util.stream.Collectors;
 
 import com.alibaba.dubbo.common.DelegateURL;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ */
 @Deprecated
 public interface LoadBalance extends org.apache.dubbo.rpc.cluster.LoadBalance {
 
+    /**
+     * 实现 {@code select} 时以候选调用器集合、URL为输入，返回 {@code com.alibaba.dubbo.rpc.Invoker<T>} 类型的结果。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     */
     <T> com.alibaba.dubbo.rpc.Invoker<T> select(
             List<com.alibaba.dubbo.rpc.Invoker<T>> invokers,
             com.alibaba.dubbo.common.URL url,
             com.alibaba.dubbo.rpc.Invocation invocation)
             throws RpcException;
 
+    /**
+     * 相关处理委托给 {@code invokers.stream}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.LoadBalance#select
+     */
     @Override
     default <T> Invoker<T> select(List<Invoker<T>> invokers, URL url, Invocation invocation) throws RpcException {
         List<com.alibaba.dubbo.rpc.Invoker<T>> invs = invokers.stream()

@@ -25,25 +25,38 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToStringConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToStringConverter} Test
  *
  * @since 2.7.6
  */
 class StringToStringConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToStringConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter =
                 (StringToStringConverter) getExtensionLoader(Converter.class).getExtension("string-to-string");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, String.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, String.class));
     }
 
+    /**
+     * 验证 {@code converter.convert(null)} 为空。
+     */
     @Test
     void testConvert() {
         assertEquals("1", converter.convert("1"));

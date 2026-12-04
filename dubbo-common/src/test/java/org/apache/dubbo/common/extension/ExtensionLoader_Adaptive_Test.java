@@ -44,8 +44,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@code ExtensionLoader_Adaptive_} 的测试。
+ * 可从 {@code test_useAdaptiveClass} 查看测试输入和断言。
+ */
 class ExtensionLoader_Adaptive_Test {
 
+    /**
+     * 验证 {@code ext instanceof HasAdaptiveExt_ManualAdaptive} 为真。
+     */
     @Test
     void test_useAdaptiveClass() throws Exception {
         ExtensionLoader<HasAdaptiveExt> loader = ExtensionLoader.getExtensionLoader(HasAdaptiveExt.class);
@@ -53,6 +60,9 @@ class ExtensionLoader_Adaptive_Test {
         assertTrue(ext instanceof HasAdaptiveExt_ManualAdaptive);
     }
 
+    /**
+     * 本用例执行 {@code map.put}。同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_getAdaptiveExtension_defaultAdaptiveKey() throws Exception {
         {
@@ -77,6 +87,9 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 核对 {@code echo} 的结果，预期为 {@code "Ext1Impl3-yell"}。
+     */
     @Test
     void test_getAdaptiveExtension_customizeAdaptiveKey() throws Exception {
         SimpleExt ext = ExtensionLoader.getExtensionLoader(SimpleExt.class).getAdaptiveExtension();
@@ -93,6 +106,10 @@ class ExtensionLoader_Adaptive_Test {
         assertEquals("Ext1Impl3-yell", echo);
     }
 
+    /**
+     * 本用例执行 {@code url.setProtocol}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_getAdaptiveExtension_protocolKey() throws Exception {
         UseProtocolKeyExt ext =
@@ -129,6 +146,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code e.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_getAdaptiveExtension_UrlNpe() throws Exception {
         SimpleExt ext = ExtensionLoader.getExtensionLoader(SimpleExt.class).getAdaptiveExtension();
@@ -141,6 +162,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_getAdaptiveExtension_ExceptionWhenNoAdaptiveMethodOnInterface() throws Exception {
         try {
@@ -170,6 +195,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_getAdaptiveExtension_ExceptionWhenNotAdaptiveMethod() throws Exception {
         SimpleExt ext = ExtensionLoader.getExtensionLoader(SimpleExt.class).getAdaptiveExtension();
@@ -189,6 +218,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_getAdaptiveExtension_ExceptionWhenNoUrlAttribute() throws Exception {
         try {
@@ -202,6 +235,9 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 核对 {@code echo} 的结果，预期为 {@code "Ext2Impl1-echo"}。
+     */
     @Test
     void test_urlHolder_getAdaptiveExtension() throws Exception {
         Ext2 ext = ExtensionLoader.getExtensionLoader(Ext2.class).getAdaptiveExtension();
@@ -217,6 +253,10 @@ class ExtensionLoader_Adaptive_Test {
         assertEquals("Ext2Impl1-echo", echo);
     }
 
+    /**
+     * 本用例执行 {@code url.addParameter}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_urlHolder_getAdaptiveExtension_noExtension() throws Exception {
         Ext2 ext = ExtensionLoader.getExtensionLoader(Ext2.class).getAdaptiveExtension();
@@ -243,6 +283,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code e.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_urlHolder_getAdaptiveExtension_UrlNpe() throws Exception {
         Ext2 ext = ExtensionLoader.getExtensionLoader(Ext2.class).getAdaptiveExtension();
@@ -262,6 +306,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code expected.getMessage}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_urlHolder_getAdaptiveExtension_ExceptionWhenNotAdativeMethod() throws Exception {
         Ext2 ext = ExtensionLoader.getExtensionLoader(Ext2.class).getAdaptiveExtension();
@@ -280,6 +328,10 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 本用例执行 {@code url.addParameter}。
+     * 同时涉及 {@code ExtensionLoader.getExtensionLoader}。
+     */
     @Test
     void test_urlHolder_getAdaptiveExtension_ExceptionWhenNameNotProvided() throws Exception {
         Ext2 ext = ExtensionLoader.getExtensionLoader(Ext2.class).getAdaptiveExtension();
@@ -309,6 +361,9 @@ class ExtensionLoader_Adaptive_Test {
         }
     }
 
+    /**
+     * 核对 {@code ext.echo(url, "ha")} 的结果，预期为 {@code "Ext6Impl1-echo-Ext1Impl2-echo"}。
+     */
     @Test
     void test_getAdaptiveExtension_inject() throws Exception {
         LogUtil.start();
@@ -326,6 +381,9 @@ class ExtensionLoader_Adaptive_Test {
         assertEquals("Ext6Impl1-echo-Ext1Impl2-echo", ext.echo(url, "ha"));
     }
 
+    /**
+     * 验证 {@code impl.getList()} 为空。
+     */
     @Test
     void test_getAdaptiveExtension_InjectNotExtFail() throws Exception {
         Ext6 ext = ExtensionLoader.getExtensionLoader(Ext6.class).getExtension("impl2");

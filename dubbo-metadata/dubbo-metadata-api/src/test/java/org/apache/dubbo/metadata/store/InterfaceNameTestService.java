@@ -17,9 +17,14 @@
 package org.apache.dubbo.metadata.store;
 
 /**
+ * 供服务元数据测试使用的 {@code InterfaceNameTestService}。可从 {@code test} 访问这个对象。
+ *
  * 2018/9/19
  */
 public interface InterfaceNameTestService {
 
+    /**
+     * 测试服务的 {@code test} 契约。
+     */
     void test();
 }

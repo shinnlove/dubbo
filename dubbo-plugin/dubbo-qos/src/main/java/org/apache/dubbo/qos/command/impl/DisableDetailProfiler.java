@@ -25,11 +25,23 @@ import org.apache.dubbo.qos.api.CommandContext;
 
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.QOS_PROFILER_DISABLED;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code disableDetailProfiler} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(name = "disableDetailProfiler", summary = "Disable Dubbo Invocation Profiler.")
 public class DisableDetailProfiler implements BaseCommand {
+    /** 记录 DisableDetailProfiler 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(DisableDetailProfiler.class);
 
+    /**
+     * 相关处理委托给 {@code ProfilerSwitch.disableDetailProfiler}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         ProfilerSwitch.disableDetailProfiler();

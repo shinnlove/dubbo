@@ -53,12 +53,25 @@ import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_SUBSCRIBE;
 import static org.apache.dubbo.metrics.registry.RegistryMetricsConstants.OP_TYPE_SUBSCRIBE_SERVICE;
 
+/**
+ * {@link org.apache.dubbo.metrics.registry.collector.RegistryStatComposite} 的测试。
+ * 可从 {@code testInit} 查看测试输入和断言。
+ */
 public class RegistryStatCompositeTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private ApplicationModel applicationModel;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private String applicationName;
+
     private BaseStatComposite statComposite;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private RegistryStatComposite regStatComposite;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.defaultModel}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel frameworkModel = FrameworkModel.defaultModel();
@@ -94,6 +107,9 @@ public class RegistryStatCompositeTest {
         regStatComposite = new RegistryStatComposite(applicationModel);
     }
 
+    /**
+     * 核对 {@code statComposite.getRtStatComposite().getRtStats().size()} 的结果，预期为 {@code 5 * 5}。
+     */
     @Test
     void testInit() {
         Assertions.assertEquals(
@@ -117,6 +133,10 @@ public class RegistryStatCompositeTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code RegistryConstants.REGISTRY_CLUSTER_KEY.toLowerCase}。
+     * 同时涉及 {@code regStatComposite.incrMetricsNum}。
+     */
     @Test
     void testIncrement() {
         regStatComposite.incrMetricsNum(REGISTER_METRIC_REQUESTS, "beijing");
@@ -132,6 +152,10 @@ public class RegistryStatCompositeTest {
                         .get());
     }
 
+    /**
+     * 本用例执行 {@code subContainer.ifPresent}。
+     * 同时涉及 {@code statComposite.calcApplicationRt}。
+     */
     @Test
     void testCalcRt() {
         statComposite.calcApplicationRt(OP_TYPE_NOTIFY.getType(), 10L);
@@ -145,6 +169,9 @@ public class RegistryStatCompositeTest {
                 10L, v.get(new ApplicationMetric(applicationModel)).longValue()));
     }
 
+    /**
+     * 核对 {@code avgSample.applyAsLong()} 的结果，预期为 {@code (responseTime1 + responseTime2) / 2}。
+     */
     @Test
     @SuppressWarnings("rawtypes")
     void testCalcServiceKeyRt() {

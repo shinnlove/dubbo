@@ -20,19 +20,55 @@ import org.apache.dubbo.remoting.Channel;
 import org.apache.dubbo.remoting.ChannelHandler;
 import org.apache.dubbo.remoting.RemotingException;
 
+/**
+ * 远程通信中的处理器。承接 {@link org.apache.dubbo.remoting.ChannelHandler} 的约定。
+ */
 public class DefaultPuHandler implements ChannelHandler {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.ChannelHandler#connected
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.ChannelHandler#disconnected
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.ChannelHandler#sent
+     */
     @Override
     public void sent(Channel channel, Object message) throws RemotingException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.ChannelHandler#received
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param channel 通道
+     * @param exception 异常
+     * @see org.apache.dubbo.remoting.ChannelHandler#caught
+     */
     @Override
     public void caught(Channel channel, Throwable exception) throws RemotingException {}
 }

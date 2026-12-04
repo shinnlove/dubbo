@@ -16,12 +16,17 @@
  */
 package org.apache.dubbo.metadata;
 
+/**
+ * 服务元数据的接口。承接 {@code com.google.protobuf.MessageOrBuilder} 的约定。
+ */
 public interface MetadataRequestOrBuilder
         extends
         // @@protoc_insertion_point(interface_extends:org.apache.dubbo.metadata.MetadataRequest)
         com.google.protobuf.MessageOrBuilder {
 
     /**
+     * 读取元数据版本标识。
+     *
      * <pre>
      * The revision of the metadata.
      * </pre>
@@ -32,6 +37,8 @@ public interface MetadataRequestOrBuilder
     String getRevision();
 
     /**
+     * 读取元数据版本标识字节数据。
+     *
      * <pre>
      * The revision of the metadata.
      * </pre>

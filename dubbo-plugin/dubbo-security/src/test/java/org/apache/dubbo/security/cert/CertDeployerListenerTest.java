@@ -31,7 +31,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.security.cert.CertDeployerListener} 的测试。
+ * 可从 {@code testEmpty1} 查看测试输入和断言。
+ */
 class CertDeployerListenerTest {
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testEmpty1() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -50,6 +58,10 @@ class CertDeployerListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testEmpty2() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -69,6 +81,10 @@ class CertDeployerListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testCreate() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -91,6 +107,9 @@ class CertDeployerListenerTest {
         }
     }
 
+    /**
+     * 本例涉及 {@code frameworkModel.destroy}，并用 {@code Assertions.assertThrows} 检查异常约定。
+     */
     @Test
     void testFailure() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -114,6 +133,10 @@ class CertDeployerListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testNotFound1() {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();
@@ -146,6 +169,10 @@ class CertDeployerListenerTest {
         Thread.currentThread().setContextClassLoader(originClassLoader);
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testNotFound2() {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();
@@ -178,6 +205,10 @@ class CertDeployerListenerTest {
         Thread.currentThread().setContextClassLoader(originClassLoader);
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testParams1() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -204,6 +235,10 @@ class CertDeployerListenerTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Disabled("Enable me until properties from envs work.")
     @Test
     void testParams2() {

@@ -28,16 +28,28 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
+ * org.apache.dubbo.reactive.handler中的处理器。
+ * 承接 {@link org.apache.dubbo.rpc.stub.StubMethodHandler} 的约定。
+ *
  * The handler of ManyToOne() method for stub invocation.
  */
 public class ManyToOneMethodHandler<T, R> implements StubMethodHandler<T, R> {
 
     private final Function<Flux<T>, Mono<R>> func;
 
+    /**
+     * 构造时保存{@code func}。
+     */
     public ManyToOneMethodHandler(Function<Flux<T>, Mono<R>> func) {
         this.func = func;
     }
 
+    /**
+     * 相关处理委托给 {@code CompletableFuture.completedFuture}。
+     *
+     * @param arguments 实参数组
+     * @see org.apache.dubbo.rpc.stub.StubMethodHandler#invoke
+     */
     @SuppressWarnings("unchecked")
     @Override
     public CompletableFuture<StreamObserver<T>> invoke(Object[] arguments) {

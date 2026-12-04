@@ -16,17 +16,33 @@
  */
 package org.apache.dubbo.remoting.http12.exception;
 
+/**
+ * HTTP 消息与传输中传递的异常类型。
+ * 承接 {@link org.apache.dubbo.remoting.http12.exception.HttpStatusException} 的约定。
+ */
 public class UnsupportedMediaTypeException extends HttpStatusException {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
+    /** 媒体类型。保存 {@link #getMediaType} 返回的值。 */
     private final String mediaType;
 
+    /**
+     * 构造时保存媒体类型。
+     *
+     * @param mediaType 媒体类型
+     */
     public UnsupportedMediaTypeException(String mediaType) {
         super(415, "Unsupported Media Type '" + mediaType + "'");
         this.mediaType = mediaType;
     }
 
+    /**
+     * 读取媒体类型。
+     *
+     * @return 媒体类型
+     */
     public String getMediaType() {
         return mediaType;
     }

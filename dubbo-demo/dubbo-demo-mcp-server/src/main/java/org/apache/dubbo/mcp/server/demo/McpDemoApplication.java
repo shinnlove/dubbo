@@ -21,9 +21,18 @@ import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/**
+ * MCP 服务适配中的 {@code McpDemoApplication}。可从 {@code main} 查看具体处理。
+ */
 @SpringBootApplication
 @EnableDubbo
 public class McpDemoApplication {
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code SpringApplication.run(McpDemoApplication.class, args)}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
         SpringApplication.run(McpDemoApplication.class, args);
     }

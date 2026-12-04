@@ -20,8 +20,15 @@ import org.apache.dubbo.tracing.tracer.brave.BravePropagatorProvider;
 import org.apache.dubbo.tracing.tracer.otel.OTelPropagatorProvider;
 import org.apache.dubbo.tracing.utils.ObservationSupportUtil;
 
+/**
+ * 分布式追踪中的工厂。
+ */
 public class PropagatorProviderFactory {
 
+    /**
+     * {@code ObservationSupportUtil.isSupportOTelTracer()} 成立时返回 {@code new OTelPropagatorProvider()}。
+     * 相关处理委托给 {@code ObservationSupportUtil.isSupportOTelTracer}。
+     */
     public static PropagatorProvider getPropagatorProvider() {
         // If support OTel firstly, return OTel, then Brave.
         if (ObservationSupportUtil.isSupportOTelTracer()) {

@@ -48,13 +48,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.StringUtils} 的测试。
+ * 可从 {@code testLength} 查看测试输入和断言。
+ */
 class StringUtilsTest {
+    /**
+     * 本用例执行 {@code StringUtils.length}。
+     */
     @Test
     void testLength() throws Exception {
         assertThat(StringUtils.length(null), equalTo(0));
         assertThat(StringUtils.length("abc"), equalTo(3));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.repeat}。
+     */
     @Test
     void testRepeat() throws Exception {
         assertThat(StringUtils.repeat(null, 2), nullValue());
@@ -73,6 +83,9 @@ class StringUtilsTest {
         assertThat(StringUtils.repeat('e', 3), equalTo("eee"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.stripEnd}。
+     */
     @Test
     void testStripEnd() throws Exception {
         assertThat(StringUtils.stripEnd(null, "*"), nullValue());
@@ -86,6 +99,9 @@ class StringUtilsTest {
         assertThat(StringUtils.stripEnd("120.00", ".0"), equalTo("12"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.replace}。
+     */
     @Test
     void testReplace() throws Exception {
         assertThat(StringUtils.replace(null, "*", "*"), nullValue());
@@ -109,6 +125,9 @@ class StringUtilsTest {
         assertThat(StringUtils.replace("abaa", "a", "z", 2), equalTo("zbza"));
     }
 
+    /**
+     * 验证 {@code StringUtils.isBlank("abc")} 为假。
+     */
     @Test
     void testIsBlank() throws Exception {
         assertTrue(StringUtils.isBlank(null));
@@ -116,6 +135,9 @@ class StringUtilsTest {
         assertFalse(StringUtils.isBlank("abc"));
     }
 
+    /**
+     * 验证 {@code StringUtils.isEmpty("abc")} 为假。
+     */
     @Test
     void testIsEmpty() throws Exception {
         assertTrue(StringUtils.isEmpty(null));
@@ -123,6 +145,9 @@ class StringUtilsTest {
         assertFalse(StringUtils.isEmpty("abc"));
     }
 
+    /**
+     * 验证 {@code StringUtils.isNoneEmpty("abc", " ")} 为真。
+     */
     @Test
     void testIsNoneEmpty() throws Exception {
         assertFalse(StringUtils.isNoneEmpty(null));
@@ -135,6 +160,9 @@ class StringUtilsTest {
         assertTrue(StringUtils.isNoneEmpty("abc", " "));
     }
 
+    /**
+     * 验证 {@code StringUtils.isAnyEmpty("abc", " ")} 为假。
+     */
     @Test
     void testIsAnyEmpty() throws Exception {
         assertTrue(StringUtils.isAnyEmpty(null));
@@ -147,6 +175,9 @@ class StringUtilsTest {
         assertFalse(StringUtils.isAnyEmpty("abc", " "));
     }
 
+    /**
+     * 验证 {@code StringUtils.isNotEmpty("abc")} 为真。
+     */
     @Test
     void testIsNotEmpty() throws Exception {
         assertFalse(StringUtils.isNotEmpty(null));
@@ -154,6 +185,9 @@ class StringUtilsTest {
         assertTrue(StringUtils.isNotEmpty("abc"));
     }
 
+    /**
+     * 验证 {@code StringUtils.isEquals("abc", "ABC")} 为假。
+     */
     @Test
     void testIsEquals() throws Exception {
         assertTrue(StringUtils.isEquals(null, null));
@@ -162,6 +196,9 @@ class StringUtilsTest {
         assertFalse(StringUtils.isEquals("abc", "ABC"));
     }
 
+    /**
+     * 验证 {@code StringUtils.isNumber("123")} 为真。
+     */
     @Test
     void testIsInteger() throws Exception {
         assertFalse(StringUtils.isNumber(null));
@@ -169,12 +206,18 @@ class StringUtilsTest {
         assertTrue(StringUtils.isNumber("123"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.parseInteger}。
+     */
     @Test
     void testParseInteger() throws Exception {
         assertThat(StringUtils.parseInteger(null), equalTo(0));
         assertThat(StringUtils.parseInteger("123"), equalTo(123));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.isJavaIdentifier}。
+     */
     @Test
     void testIsJavaIdentifier() throws Exception {
         assertThat(StringUtils.isJavaIdentifier(""), is(false));
@@ -183,12 +226,18 @@ class StringUtilsTest {
         assertThat(StringUtils.isJavaIdentifier("abc(23)"), is(false));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.toString}。
+     */
     @Test
     void testExceptionToString() throws Exception {
         assertThat(
                 StringUtils.toString(new RuntimeException("abc")), containsString("java.lang.RuntimeException: abc"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.toString}。
+     */
     @Test
     void testExceptionToStringWithMessage() throws Exception {
         String s = StringUtils.toString("greeting", new RuntimeException("abc"));
@@ -196,6 +245,9 @@ class StringUtilsTest {
         assertThat(s, containsString("java.lang.RuntimeException: abc"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.getQueryStringValue}。
+     */
     @Test
     void testParseQueryString() throws Exception {
         assertThat(StringUtils.getQueryStringValue("key1=value1&key2=value2", "key1"), equalTo("value1"));
@@ -203,6 +255,9 @@ class StringUtilsTest {
         assertThat(StringUtils.getQueryStringValue("", "key1"), isEmptyOrNullString());
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.getServiceKey}。同时涉及 {@code map.put}。
+     */
     @Test
     void testGetServiceKey() throws Exception {
         Map<String, String> map = new HashMap<String, String>();
@@ -212,6 +267,9 @@ class StringUtilsTest {
         assertThat(StringUtils.getServiceKey(map), equalTo("dubbo/a.b.c.Foo:1.0.0"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.toQueryString}。同时涉及 {@code map.put}。
+     */
     @Test
     void testToQueryString() throws Exception {
         Map<String, String> map = new HashMap<String, String>();
@@ -222,6 +280,9 @@ class StringUtilsTest {
         assertThat(queryString, containsString("key2=value2"));
     }
 
+    /**
+     * 核对 {@code "1,2,3"} 的结果，预期为 {@code StringUtils.join(s, ',', 0, 3)}。
+     */
     @Test
     void testJoin() throws Exception {
         String[] s = {"1", "2", "3"};
@@ -234,6 +295,9 @@ class StringUtilsTest {
         assertEquals("", StringUtils.join(s, ',', 2, 0), "1,2");
     }
 
+    /**
+     * 核对 {@code StringUtils.split(null, 'a').length} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testSplit() throws Exception {
         String str = "d,1,2,4";
@@ -248,6 +312,9 @@ class StringUtilsTest {
         assertEquals(0, StringUtils.split(null, 'a').length);
     }
 
+    /**
+     * 核对 {@code splitToList(null, 'a').size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testSplitToList() throws Exception {
         String str = "d,1,2,4";
@@ -263,6 +330,8 @@ class StringUtilsTest {
     }
 
     /**
+     * 核对 {@code values} 的结果，预期为 {@code ofSet("1", "2", "3", "4")}。
+     *
      * Test {@link StringUtils#splitToSet(String, char, boolean)}
      *
      * @since 2.7.8
@@ -277,6 +346,9 @@ class StringUtilsTest {
         assertEquals(ofSet("1", "2", "3", "4"), values);
     }
 
+    /**
+     * 核对 {@code "acad"} 的结果，预期为 {@code StringUtils.translate(s, "123456", "abcd")}。
+     */
     @Test
     void testTranslate() throws Exception {
         String s = "16314";
@@ -284,6 +356,9 @@ class StringUtilsTest {
         assertEquals(StringUtils.translate(s, "123456", "abcd"), "acad");
     }
 
+    /**
+     * 验证 {@code StringUtils.isNotContains(null, 'a')} 为真。
+     */
     @Test
     void testIsContains() throws Exception {
         assertThat(StringUtils.isContains("a,b, c", "b"), is(true));
@@ -302,6 +377,9 @@ class StringUtilsTest {
         assertTrue(StringUtils.isNotContains(null, 'a'));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.isNumeric}。
+     */
     @Test
     void testIsNumeric() throws Exception {
         assertThat(StringUtils.isNumeric("123", false), is(true));
@@ -321,6 +399,9 @@ class StringUtilsTest {
         assertThat(StringUtils.isNumeric("..123", true), is(false));
     }
 
+    /**
+     * 核对 {@code out} 的结果，预期为 {@code "v1:v2:v3"}。
+     */
     @Test
     void testJoinCollectionString() throws Exception {
         List<String> list = new ArrayList<String>();
@@ -335,6 +416,9 @@ class StringUtilsTest {
         assertEquals("v1:v2:v3", out);
     }
 
+    /**
+     * 核对 {@code StringUtils.camelToSplitName("AbCdEf", ".")} 的结果，预期为 {@code "ab.cd.ef"}。
+     */
     @Test
     void testCamelToSplitName() throws Exception {
         assertEquals("ab-cd-ef", StringUtils.camelToSplitName("abCdEf", "-"));
@@ -351,6 +435,9 @@ class StringUtilsTest {
         // assertEquals("ab.cd.ef", StringUtils.camelToSplitName("ab-cd-ef", "."));
     }
 
+    /**
+     * 核对 {@code StringUtils.snakeToSplitName("NAME", "-")} 的结果，预期为 {@code "name"}。
+     */
     @Test
     void testSnakeCaseToSplitName() throws Exception {
         assertEquals("ab-cd-ef", StringUtils.snakeToSplitName("ab_Cd_Ef", "-"));
@@ -362,6 +449,9 @@ class StringUtilsTest {
         assertEquals("name", StringUtils.snakeToSplitName("NAME", "-"));
     }
 
+    /**
+     * 核对 {@code StringUtils.convertToSplitName("Ab-Cd-Ef", "-")} 的结果，预期为 {@code "ab-cd-ef"}。
+     */
     @Test
     void testConvertToSplitName() {
         assertEquals("ab-cd-ef", StringUtils.convertToSplitName("ab_Cd_Ef", "-"));
@@ -379,6 +469,9 @@ class StringUtilsTest {
         assertEquals("ab-cd-ef", StringUtils.convertToSplitName("Ab-Cd-Ef", "-"));
     }
 
+    /**
+     * 本用例执行 {@code StringUtils.toArgumentString}。
+     */
     @Test
     void testToArgumentString() throws Exception {
         String s = StringUtils.toArgumentString(new Object[] {"a", 0, Collections.singletonMap("enabled", true)});
@@ -387,6 +480,9 @@ class StringUtilsTest {
         assertThat(s, containsString("{\"enabled\":true}"));
     }
 
+    /**
+     * 核对 {@code StringUtils.trim(" bi-side blank ")} 的结果，预期为 {@code "bi-side blank"}。
+     */
     @Test
     void testTrim() {
         assertEquals("left blank", StringUtils.trim(" left blank"));
@@ -394,12 +490,18 @@ class StringUtilsTest {
         assertEquals("bi-side blank", StringUtils.trim(" bi-side blank "));
     }
 
+    /**
+     * 核对 {@code StringUtils.toURLKey("dubbo-tag1_tag11")} 的结果，预期为 {@code "dubbo.tag1.tag11"}。
+     */
     @Test
     void testToURLKey() {
         assertEquals("dubbo.tag1", StringUtils.toURLKey("dubbo_tag1"));
         assertEquals("dubbo.tag1.tag11", StringUtils.toURLKey("dubbo-tag1_tag11"));
     }
 
+    /**
+     * 核对 {@code StringUtils.toOSStyleKey("tag1")} 的结果，预期为 {@code "DUBBO_TAG1"}。
+     */
     @Test
     void testToOSStyleKey() {
         assertEquals("DUBBO_TAG1", StringUtils.toOSStyleKey("dubbo_tag1"));
@@ -408,6 +510,9 @@ class StringUtilsTest {
         assertEquals("DUBBO_TAG1", StringUtils.toOSStyleKey("tag1"));
     }
 
+    /**
+     * 核对 {@code emptyMap.size()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testParseParameters() {
         String legalStr = "[{key1:value1},{key2:value2}]";
@@ -447,6 +552,9 @@ class StringUtilsTest {
         assertEquals(0, emptyMap.size());
     }
 
+    /**
+     * 核对 {@code str} 的结果，预期为 {@code "[]"}。
+     */
     @Test
     void testEncodeParameters() {
         Map<String, String> nullValueMap = new LinkedHashMap<>();
@@ -465,11 +573,19 @@ class StringUtilsTest {
         assertEquals("[]", str);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code assertEquals(expect.replaceAll(" ", ""), actual.replaceAll(" ", ""))}。
+     *
+     * @param actual 实际值
+     */
     private void assertEqualsWithoutSpaces(String expect, String actual) {
         assertEquals(expect.replaceAll(" ", ""), actual.replaceAll(" ", ""));
     }
 
     /**
+     * 核对 {@code value} 的结果，预期为 {@code "one,two,three"}。
+     *
      * Test {@link StringUtils#toCommaDelimitedString(String, String...)}
      *
      * @since 2.7.8
@@ -498,6 +614,9 @@ class StringUtilsTest {
         assertEquals("one,two,three", value);
     }
 
+    /**
+     * 验证 {@code startsWithIgnoreCase("Dubbo.application.name", "dubbo.application.")} 为真。
+     */
     @Test
     void testStartsWithIgnoreCase() {
         assertTrue(startsWithIgnoreCase("dubbo.application.name", "dubbo.application."));
@@ -505,6 +624,9 @@ class StringUtilsTest {
         assertTrue(startsWithIgnoreCase("Dubbo.application.name", "dubbo.application."));
     }
 
+    /**
+     * 核对 {@code StringUtils.substringAfter("abc", ':')} 的结果，预期为 {@code ""}。
+     */
     @Test
     void testSubstringAfter() {
         // null or empty input is returned as-is
@@ -519,6 +641,9 @@ class StringUtilsTest {
         assertEquals("", StringUtils.substringAfter("abc", ':'));
     }
 
+    /**
+     * 验证 {@code StringUtils.toBoolean(null, false)} 为假。
+     */
     @Test
     void testToBoolean() {
         // true representations

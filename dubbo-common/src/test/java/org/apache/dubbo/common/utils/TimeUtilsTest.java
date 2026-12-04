@@ -20,8 +20,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.common.utils.TimeUtils} 的测试。
+ * 可从 {@code testCurrentTimeMillis} 查看测试输入和断言。
+ */
 class TimeUtilsTest {
 
+    /**
+     * 验证 {@code 0 < TimeUtils.currentTimeMillis()} 为真。
+     */
     @Test
     void testCurrentTimeMillis() {
         assertTrue(0 < TimeUtils.currentTimeMillis());

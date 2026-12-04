@@ -21,6 +21,8 @@ import java.util.function.Function;
 import com.alibaba.nacos.api.exception.NacosException;
 
 /**
+ * Nacos 注册与订阅的接口。调用方可通过 {@code apply} 使用这一契约。
+ *
  * A function interface for action with {@link NacosException}
  *
  * @see Function
@@ -31,6 +33,8 @@ import com.alibaba.nacos.api.exception.NacosException;
 public interface NacosFunction<R> {
 
     /**
+     * 实现 {@code apply} 时返回 {@code R} 类型的结果。
+     *
      * Applies this function to the given argument.
      *
      * @return the function result

@@ -43,10 +43,14 @@ import org.slf4j.LoggerFactory;
 import static org.apache.dubbo.rpc.Constants.SCOPE_LOCAL;
 
 /**
+ * {@code SingleRegistryCenterExportMetadataIntegration} 的测试。
+ * 可从 {@code integrate} 查看测试输入和断言。
+ *
  * The testcases are only for checking the process of exporting metadata service.
  */
 class SingleRegistryCenterExportMetadataIntegrationTest implements IntegrationTest {
 
+    /** 记录 SingleRegistryCenterExportMetadataIntegrationTest 的运行日志。 */
     private static final Logger logger =
             LoggerFactory.getLogger(SingleRegistryCenterExportMetadataIntegrationTest.class);
 
@@ -64,21 +68,31 @@ class SingleRegistryCenterExportMetadataIntegrationTest implements IntegrationTe
      * Define the protocol's name.
      */
     private static String PROTOCOL_NAME = "injvm";
+
     /**
+     * 由 {@link #setUp} 更新的状态。
+     *
      * Define the {@link ServiceConfig} instance.
      */
     private ServiceConfig<SingleRegistryCenterExportMetadataService> serviceConfig;
 
     /**
+     * 由 {@link #tearDown} 更新的状态。
+     *
      * The listener to record exported services
      */
     private SingleRegistryCenterExportMetadataServiceListener serviceListener;
 
     /**
+     * 测试使用的导出句柄监听器。
+     *
      * The listener to record exported exporters.
      */
     private SingleRegistryCenterExportMetadataExporterListener exporterListener;
 
+    /**
+     * 执行用例前调用 {@code getClass}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         logger.info(getClass().getSimpleName() + " testcase is beginning...");
@@ -100,6 +114,8 @@ class SingleRegistryCenterExportMetadataIntegrationTest implements IntegrationTe
     }
 
     /**
+     * 在执行前处理导出。相关处理委托给 {@code ExtensionLoader.getExtensionLoader}。
+     *
      * Define {@link ServiceListener}, {@link ExporterListener} and {@link Filter} for helping check.
      * <p>Use SPI to load them before exporting.
      * <p>After that, there are some checkpoints need to verify as follow:
@@ -126,6 +142,8 @@ class SingleRegistryCenterExportMetadataIntegrationTest implements IntegrationTe
     }
 
     /**
+     * 本用例执行 {@code DubboBootstrap.getInstance}。
+     *
      * {@inheritDoc}
      */
     @Test
@@ -137,6 +155,8 @@ class SingleRegistryCenterExportMetadataIntegrationTest implements IntegrationTe
     }
 
     /**
+     * 在完成后处理导出。相关处理委托给 {@code Assertions.assertEquals}。
+     *
      * There are some checkpoints need to check after exported as follow:
      * <ul>
      *     <li>The metadata service is only one or not</li>
@@ -162,6 +182,9 @@ class SingleRegistryCenterExportMetadataIntegrationTest implements IntegrationTe
         Assertions.assertEquals(2, injvmExporters.size());
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         DubboBootstrap.reset();

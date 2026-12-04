@@ -32,14 +32,32 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Direct invocation never enters a Registry/Directory or consults a revision cache. */
+/**
+ * 服务注册与发现中的 {@code PointToPointMetadataFetcher}。
+ * 承接 {@link org.apache.dubbo.xds.registry.MetadataFetcher} 的约定。
+ *
+ * Direct invocation never enters a Registry/Directory or consults a revision cache.
+ */
 final class PointToPointMetadataFetcher implements MetadataFetcher {
+    /** 应用。 */
     private final ApplicationModel application;
 
+    /**
+     * 构造时保存应用。
+     *
+     * @param application 应用
+     */
     PointToPointMetadataFetcher(ApplicationModel application) {
         this.application = application;
     }
 
+    /**
+     * 通过 {@code parameters} 记录键值映射。
+     *
+     * @param endpoint 端点
+     * @param options 选项
+     * @see org.apache.dubbo.xds.registry.MetadataFetcher#fetch
+     */
     @Override
     public MetadataInfo fetch(XdsEndpoint business, XdsEndpoint endpoint, MetadataEntryOptions options) {
         Map<String, String> parameters = new HashMap<>();

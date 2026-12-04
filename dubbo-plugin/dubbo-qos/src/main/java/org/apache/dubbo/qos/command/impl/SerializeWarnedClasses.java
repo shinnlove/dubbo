@@ -27,15 +27,32 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code serializeWarnedClasses} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(name = "serializeWarnedClasses", summary = "get serialize warned classes")
 public class SerializeWarnedClasses implements BaseCommand {
 
+    /** 在 {@link #execute} 中通过 {@code getWarnedClasses} 访问的 {@code SerializeCheckUtils}。 */
     private final SerializeCheckUtils serializeCheckUtils;
 
+    /**
+     * 使用框架作用域模型 创建 {@code SerializeWarnedClasses}。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SerializeWarnedClasses(FrameworkModel frameworkModel) {
         serializeCheckUtils = frameworkModel.getBeanFactory().getBean(SerializeCheckUtils.class);
     }
 
+    /**
+     * 通过 {@code result} 记录键值映射。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         if (commandContext.isHttp()) {

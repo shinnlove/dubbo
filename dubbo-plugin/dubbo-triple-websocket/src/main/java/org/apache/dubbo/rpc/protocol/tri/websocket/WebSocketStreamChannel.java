@@ -44,16 +44,30 @@ import java.util.concurrent.CompletableFuture;
 
 import static org.apache.dubbo.rpc.protocol.tri.websocket.WebSocketConstants.TRIPLE_WEBSOCKET_REMOTE_ADDRESS;
 
+/**
+ * Triple 协议调用中的 {@code WebSocketStreamChannel}。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.H2StreamChannel} 的约定。
+ * 主要处理入口为 {@code writeResetFrame}。
+ */
 public class WebSocketStreamChannel implements H2StreamChannel {
 
+    /** 由 {@link #writeResetFrame} 关闭的{@code Session}。 */
     private final Session session;
 
+    /** Triple配置。 */
     private final TripleConfig tripleConfig;
 
+    /** 对端地址。保存 {@link #remoteAddress} 返回的值。 */
     private final InetSocketAddress remoteAddress;
 
+    /** 本地地址。保存 {@link #localAddress} 返回的值。 */
     private final InetSocketAddress localAddress;
 
+    /**
+     * 构造时保存{@code session}、Triple配置。
+     *
+     * @param tripleConfig Triple配置
+     */
     public WebSocketStreamChannel(Session session, TripleConfig tripleConfig) {
         this.session = session;
         this.tripleConfig = tripleConfig;
@@ -65,6 +79,12 @@ public class WebSocketStreamChannel implements H2StreamChannel {
                 session.getRequestURI().getHost(), session.getRequestURI().getPort());
     }
 
+    /**
+     * 执行期间关闭 {@code session}。
+     *
+     * @param errorCode 错误代码
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#writeResetFrame
+     */
     @Override
     public CompletableFuture<Void> writeResetFrame(long errorCode) {
         CompletableFuture<Void> completableFuture = new CompletableFuture<>();
@@ -77,17 +97,34 @@ public class WebSocketStreamChannel implements H2StreamChannel {
         return completableFuture;
     }
 
+    /**
+     * 新建并返回 {@code Http2OutputMessageFrame}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#newOutputMessage(boolean)
+     */
     @Override
     public Http2OutputMessage newOutputMessage(boolean endStream) {
         return new Http2OutputMessageFrame(
                 new LimitedByteArrayOutputStream(256, tripleConfig.getMaxResponseBodySizeOrDefault()), endStream);
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param numBytes 数量字节数据
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#consumeBytes
+     */
     @Override
     public void consumeBytes(int numBytes) throws Exception {
         // do nothing
     }
 
+    /**
+     * 写入首部。内部调用 {@link #encodeCloseReason}。
+     *
+     * @param httpMetadata HTTP元数据
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#writeHeader
+     */
     @Override
     public CompletableFuture<Void> writeHeader(HttpMetadata httpMetadata) {
         Http2Header http2Header = (Http2Header) httpMetadata;
@@ -103,6 +140,12 @@ public class WebSocketStreamChannel implements H2StreamChannel {
         return completableFuture;
     }
 
+    /**
+     * 写入消息。通过 {@code completableFuture} 完成等待结果。
+     *
+     * @param httpOutputMessage HTTP输出消息
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#writeMessage
+     */
     @Override
     public CompletableFuture<Void> writeMessage(HttpOutputMessage httpOutputMessage) {
         ByteArrayOutputStream body = (ByteArrayOutputStream) httpOutputMessage.getBody();
@@ -116,24 +159,47 @@ public class WebSocketStreamChannel implements H2StreamChannel {
         return completableFuture;
     }
 
+    /**
+     * 读取对端地址。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#remoteAddress
+     */
     @Override
     public SocketAddress remoteAddress() {
         return remoteAddress;
     }
 
+    /**
+     * 读取本地地址。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#localAddress
+     */
     @Override
     public SocketAddress localAddress() {
         return localAddress;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.remoting.http12.HttpChannel#flush
+     */
     @Override
     public void flush() {}
 
+    /**
+     * 检查当前状态。判定条件为 {@code session.isOpen()}。
+     *
+     * @see org.apache.dubbo.remoting.http12.h2.H2StreamChannel#isReady
+     */
     @Override
     public boolean isReady() {
         return session.isOpen();
     }
 
+    /**
+     * 通过 {@code headers} 移除相应条目。
+     */
     private CloseReason encodeCloseReason(Http2Header http2Header) {
         HttpHeaders headers = http2Header.headers();
         List<String> statusHeaders = headers.remove(HttpHeaderNames.STATUS.getName());

@@ -24,8 +24,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.rule.virtualservice.match.ListDoubleMatch} 的测试。
+ * 可从 {@code isMatch} 查看测试输入和断言。
+ */
 class ListDoubleMatchTest {
 
+    /**
+     * 验证 {@code listDoubleMatch.isMatch(12.0)} 为假。
+     */
     @Test
     void isMatch() {
         ListDoubleMatch listDoubleMatch = new ListDoubleMatch();

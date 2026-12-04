@@ -25,12 +25,23 @@ import org.apache.dubbo.remoting.Client;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_RECONNECT;
 
+/**
+ * 消费者的重连检查。读取通道状态和最近一次入站时间，独立于注册中心的实例上下线事件。
+ */
 public class ReconnectTimerTask extends AbstractTimerTask {
 
+    /** 记录 ReconnectTimerTask 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ReconnectTimerTask.class);
 
+    /** 空闲超时时间。 */
     private final int idleTimeout;
 
+    /**
+     * 构造时保存空闲超时时间。
+     *
+     * @param channelProvider 通道提供者
+     * @param idleTimeout 空闲超时时间
+     */
     public ReconnectTimerTask(
             ChannelProvider channelProvider,
             HashedWheelTimer hashedWheelTimer,
@@ -41,6 +52,12 @@ public class ReconnectTimerTask extends AbstractTimerTask {
         start();
     }
 
+    /**
+     * 连接已经断开时尝试重连。连接仍标记为已连接但读空闲超过超时值时，也会调用 Client.reconnect。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.exchange.support.header.AbstractTimerTask#doTask
+     */
     @Override
     protected void doTask(Channel channel) {
         try {

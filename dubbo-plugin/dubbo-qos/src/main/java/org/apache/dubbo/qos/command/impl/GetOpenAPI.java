@@ -25,6 +25,10 @@ import org.apache.dubbo.remoting.http12.rest.OpenAPIRequest;
 import org.apache.dubbo.remoting.http12.rest.OpenAPIService;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code getOpenAPI} 登记到 {@link org.apache.dubbo.qos.api.BaseCommand}。
+ * 所在模块负责QoS 管理命令。
+ */
 @Cmd(
         name = "getOpenAPI",
         summary = "Get the openapi descriptor for specified services.",
@@ -37,12 +41,26 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
         requiredPermissionLevel = PermissionLevel.PRIVATE)
 public class GetOpenAPI implements BaseCommand {
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public GetOpenAPI(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 打开API服务为空时返回 {@code "OpenAPI is not available"}。
+     * 相关处理委托给 {@code request.setService}。
+     *
+     * @param commandContext 命令上下文
+     * @param args 实参数组
+     * @see org.apache.dubbo.qos.api.BaseCommand#execute
+     */
     @Override
     public String execute(CommandContext commandContext, String[] args) {
         OpenAPIService openAPIService = frameworkModel.getBean(OpenAPIService.class);

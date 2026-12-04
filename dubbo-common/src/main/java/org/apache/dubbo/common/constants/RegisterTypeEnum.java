@@ -17,6 +17,9 @@
 package org.apache.dubbo.common.constants;
 
 /**
+ * 框架常量使用的枚举。
+ * 可选值包括 {@code NEVER_REGISTER}、{@code MANUAL_REGISTER}、{@code AUTO_REGISTER_BY_DEPLOYER}、{@code AUTO_REGISTER}。
+ *
  * Indicate that a service need to be registered to registry or not
  */
 public enum RegisterTypeEnum {

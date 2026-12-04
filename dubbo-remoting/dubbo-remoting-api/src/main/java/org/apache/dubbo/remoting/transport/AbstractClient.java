@@ -53,21 +53,36 @@ import static org.apache.dubbo.remoting.Constants.LEAST_RECONNECT_DURATION;
 import static org.apache.dubbo.remoting.Constants.LEAST_RECONNECT_DURATION_KEY;
 import static org.apache.dubbo.remoting.utils.UrlUtils.getIdleTimeout;
 
+/**
+ * 网络传输与通道事件中的 {@code AbstractClient}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractEndpoint} 的约定。
+ */
 public abstract class AbstractClient extends AbstractEndpoint implements Client {
 
+    /** 由 {@link #connect} 加锁的锁。 */
     private Lock connectLock;
+
     private final String diagnosticId = DiagnosticRecorder.newId("connection");
 
     private final boolean needReconnect;
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
 
+    /** 执行器。由 {@link #initExecutor} 更新的状态。 */
     protected volatile ExecutorService executor;
 
+    /** 由 构造函数 提交任务的定时调度执行器服务。 */
     protected volatile ScheduledExecutorService connectivityExecutor;
 
     protected long reconnectDuration;
 
+    /**
+     * 使用URL、处理器 创建 {@code AbstractClient}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public AbstractClient(URL url, ChannelHandler handler) throws RemotingException {
         super(url, handler);
 
@@ -155,11 +170,19 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         }
     }
 
+    /**
+     * 初始化 {@code AbstractClient}。
+     */
     protected AbstractClient() {
         needReconnect = false;
         frameworkModel = null;
     }
 
+    /**
+     * 初始化执行器。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private void initExecutor(URL url) {
         ExecutorRepository executorRepository = ExecutorRepository.getInstance(url.getOrDefaultApplicationModel());
 
@@ -179,14 +202,28 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
                 .getConnectivityScheduledExecutor();
     }
 
+    /**
+     * 包装通道处理器。结果取自 {@code ChannelHandlers.wrap(handler, url)}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     protected static ChannelHandler wrapChannelHandler(URL url, ChannelHandler handler) {
         return ChannelHandlers.wrap(handler, url);
     }
 
+    /**
+     * 新建并返回 {@code InetSocketAddress}。
+     */
     public InetSocketAddress getConnectAddress() {
         return new InetSocketAddress(NetUtils.filterLocalHost(getUrl().getHost()), getUrl().getPort());
     }
 
+    /**
+     * 读取对端地址。通道为空时返回 {@code getUrl().toInetSocketAddress()}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#getRemoteAddress
+     */
     @Override
     public InetSocketAddress getRemoteAddress() {
         Channel channel = getChannel();
@@ -196,6 +233,12 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         return channel.getRemoteAddress();
     }
 
+    /**
+     * 读取本地地址。
+     * 通道为空时返回 {@code InetSocketAddress.createUnresolved(NetUtils.getLocalHost(), 0)}。
+     *
+     * @see org.apache.dubbo.remoting.Endpoint#getLocalAddress
+     */
     @Override
     public InetSocketAddress getLocalAddress() {
         Channel channel = getChannel();
@@ -205,6 +248,11 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         return channel.getLocalAddress();
     }
 
+    /**
+     * 判断已连接条件是否成立。通道为空时返回 {@code false}。
+     *
+     * @see org.apache.dubbo.remoting.Channel#isConnected
+     */
     @Override
     public boolean isConnected() {
         Channel channel = getChannel();
@@ -214,6 +262,12 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         return channel.isConnected();
     }
 
+    /**
+     * 读取属性。通道为空时返回 {@code null}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#getAttribute
+     */
     @Override
     public Object getAttribute(String key) {
         Channel channel = getChannel();
@@ -223,6 +277,13 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         return channel.getAttribute(key);
     }
 
+    /**
+     * 设置属性。通道为空时直接结束处理。
+     *
+     * @param key 键
+     * @param value 值
+     * @see org.apache.dubbo.remoting.Channel#setAttribute
+     */
     @Override
     public void setAttribute(String key, Object value) {
         Channel channel = getChannel();
@@ -232,6 +293,12 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         channel.setAttribute(key, value);
     }
 
+    /**
+     * 移除属性。通道为空时直接结束处理。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#removeAttribute
+     */
     @Override
     public void removeAttribute(String key) {
         Channel channel = getChannel();
@@ -241,6 +308,12 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         channel.removeAttribute(key);
     }
 
+    /**
+     * 检查当前对象是否包含属性。通道为空时返回 {@code false}。
+     *
+     * @param key 键
+     * @see org.apache.dubbo.remoting.Channel#hasAttribute
+     */
     @Override
     public boolean hasAttribute(String key) {
         Channel channel = getChannel();
@@ -250,6 +323,13 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         return channel.hasAttribute(key);
     }
 
+    /**
+     * {@code channel == null || !channel.isConnected()} 成立时抛出 {@code RemotingException}。
+     * 其中判断已连接条件是否成立的步骤交给 {@link #isConnected}。
+     *
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.Endpoint#send(Object,boolean)
+     */
     @Override
     public void send(Object message, boolean sent) throws RemotingException {
         if (needReconnect && !isConnected()) {
@@ -281,6 +361,9 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         channel.send(message, sent);
     }
 
+    /**
+     * 其中判断已连接条件是否成立的步骤交给 {@link #isConnected}。
+     */
     protected void connect() throws RemotingException {
         connectLock.lock();
         long started = System.nanoTime();
@@ -346,6 +429,9 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         }
     }
 
+    /**
+     * 其中读取通道的步骤交给 {@link #getChannel}。
+     */
     public void disconnect() {
         connectLock.lock();
         try {
@@ -368,12 +454,22 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         }
     }
 
+    /**
+     * 内部调用 {@link #calculateLeastDuration}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private long getReconnectDuration(URL url) {
         int idleTimeout = getIdleTimeout(url);
         long heartbeatTimeoutTick = calculateLeastDuration(idleTimeout);
         return calculateReconnectDuration(url, heartbeatTimeoutTick);
     }
 
+    /**
+     * {@code time / HEARTBEAT_CHECK_TICK <= 0} 成立时返回 {@code LEAST_HEARTBEAT_DURATION}。
+     *
+     * @param time 时间
+     */
     private long calculateLeastDuration(int time) {
         if (time / HEARTBEAT_CHECK_TICK <= 0) {
             return LEAST_HEARTBEAT_DURATION;
@@ -382,11 +478,21 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         }
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private long calculateReconnectDuration(URL url, long tick) {
         long leastReconnectDuration = url.getParameter(LEAST_RECONNECT_DURATION_KEY, LEAST_RECONNECT_DURATION);
         return Math.max(leastReconnectDuration, tick);
     }
 
+    /**
+     * 内部调用 {@link #disconnect}。
+     *
+     * @see org.apache.dubbo.remoting.Client#reconnect
+     */
     @Override
     public void reconnect() throws RemotingException {
         connectLock.lock();
@@ -398,6 +504,11 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         }
     }
 
+    /**
+     * 其中读取对端地址的步骤交给 {@link #getRemoteAddress}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#close()
+     */
     @Override
     public void close() {
         if (isClosed()) {
@@ -460,11 +571,20 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code close()}。
+     *
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.remoting.transport.AbstractPeer#close(int)
+     */
     @Override
     public void close(int timeout) {
         close();
     }
 
+    /**
+     * 转换为字符串。其中读取本地地址的步骤交给 {@link #getLocalAddress}。
+     */
     @Override
     public String toString() {
         return getClass().getName() + " [" + getLocalAddress() + " -> " + getRemoteAddress() + "]";
@@ -491,7 +611,11 @@ public abstract class AbstractClient extends AbstractEndpoint implements Client 
     protected abstract void doDisConnect() throws Throwable;
 
     /**
+     * 读取通道。
+     *
      * Get the connected channel.
+     *
+     * @return 通道
      */
     protected abstract Channel getChannel();
 }

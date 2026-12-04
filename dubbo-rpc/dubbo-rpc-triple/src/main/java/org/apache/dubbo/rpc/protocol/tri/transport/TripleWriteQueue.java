@@ -26,22 +26,45 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPromise;
 
+/**
+ * Triple 协议调用中的 {@code TripleWriteQueue}。
+ * 承接 {@link org.apache.dubbo.common.BatchExecutorQueue} 的约定。
+ */
 public class TripleWriteQueue extends BatchExecutorQueue<QueuedCommand> {
 
     public TripleWriteQueue() {}
 
+    /**
+     * 将 {@code chunkSize} 传给父类构造器。
+     */
     public TripleWriteQueue(int chunkSize) {
         super(chunkSize);
     }
 
+    /**
+     * 结果取自 {@code enqueue(command)}。
+     *
+     * @param command 命令
+     */
     public ChannelFuture enqueue(QueuedCommand command, boolean rst) {
         return enqueue(command);
     }
 
+    /**
+     * 结果取自 {@code this.enqueueFuture(command, command.channel().eventLoop())}。
+     *
+     * @param command 命令
+     */
     public ChannelFuture enqueue(QueuedCommand command) {
         return this.enqueueFuture(command, command.channel().eventLoop());
     }
 
+    /**
+     * 相关处理委托给 {@code command.promise}。
+     *
+     * @param command 命令
+     * @param executor 执行器
+     */
     public ChannelFuture enqueueFuture(QueuedCommand command, Executor executor) {
         ChannelPromise promise = command.promise();
         if (promise == null) {
@@ -53,6 +76,11 @@ public class TripleWriteQueue extends BatchExecutorQueue<QueuedCommand> {
         return promise;
     }
 
+    /**
+     * 相关处理委托给 {@code item.channel}。
+     *
+     * @see org.apache.dubbo.common.BatchExecutorQueue#prepare
+     */
     @Override
     protected void prepare(QueuedCommand item) {
         try {
@@ -63,6 +91,11 @@ public class TripleWriteQueue extends BatchExecutorQueue<QueuedCommand> {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code item.channel}。
+     *
+     * @see org.apache.dubbo.common.BatchExecutorQueue#flush
+     */
     @Override
     protected void flush(QueuedCommand item) {
         try {

@@ -36,15 +36,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.registry.support.CacheableFailbackRegistry} 的测试。
+ * 可从 {@code shouldRemoveExactTimestamp} 查看测试输入和断言。
+ */
 class CacheableFailbackRegistryTest {
 
+    /** 测试使用的注册中心。 */
     private StubCacheableFailbackRegistry registry;
 
+    /**
+     * 执行用例前调用 {@code URL.valueOf}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         registry = new StubCacheableFailbackRegistry(URL.valueOf("mock://127.0.0.1"));
     }
 
+    /**
+     * 验证 {@code result.contains("timestamp")} 为假。
+     */
     @Test
     void shouldRemoveExactTimestamp() throws Exception {
         // Test removing exact "timestamp" parameter
@@ -55,6 +66,9 @@ class CacheableFailbackRegistryTest {
         assertFalse(result.contains("timestamp"), "Result should not contain timestamp");
     }
 
+    /**
+     * 验证 {@code result.contains("pid")} 为假。
+     */
     @Test
     void shouldRemoveExactPid() throws Exception {
         // Test removing exact "pid" parameter
@@ -64,6 +78,9 @@ class CacheableFailbackRegistryTest {
         assertFalse(result.contains("pid"), "Result should not contain pid");
     }
 
+    /**
+     * 验证 {@code result.contains("pid")} 为假。
+     */
     @Test
     void shouldRemoveTimestampAndPid() throws Exception {
         // Test removing both timestamp and pid
@@ -74,6 +91,9 @@ class CacheableFailbackRegistryTest {
         assertFalse(result.contains("pid"), "Result should not contain pid");
     }
 
+    /**
+     * 验证 {@code result.contains("revision=v1")} 为真。
+     */
     @Test
     void shouldKeepRemoteTimestamp() throws Exception {
         // remote.timestamp should NOT be removed (only exact "timestamp" is removed)
@@ -83,6 +103,9 @@ class CacheableFailbackRegistryTest {
         assertTrue(result.contains("revision=v1"), "Result should contain revision");
     }
 
+    /**
+     * 验证 {@code result.contains("pid%3D")} 为假。
+     */
     @Test
     void shouldRemoveEncodedTimestampAndPid() throws Exception {
         // Test with encoded format
@@ -97,6 +120,9 @@ class CacheableFailbackRegistryTest {
         assertFalse(result.contains("pid%3D"), "Result should not contain pid");
     }
 
+    /**
+     * 验证 {@code stringUrls.containsKey(normalizedKey1)} 为真。
+     */
     @Test
     void toUrlsWithoutEmptyPreservesTimestampInCachedURL() throws Exception {
         // This test verifies the fix: normalized key for cache, but original rawProvider for URL building.
@@ -129,31 +155,72 @@ class CacheableFailbackRegistryTest {
         assertEquals(1, stringUrls.size(), "Should have exactly one cache entry for deduplicated provider");
     }
 
+    /**
+     * 相关处理委托给 {@code method.setAccessible}。
+     *
+     * @param rawProvider 原始内容提供者
+     */
     private String strip(String rawProvider) throws Exception {
         Method method = CacheableFailbackRegistry.class.getDeclaredMethod("stripOffVariableKeys", String.class);
         method.setAccessible(true);
         return (String) method.invoke(registry, rawProvider);
     }
 
+    /**
+     * 测试使用的 {@code StubCacheableFailbackRegistry}，以 {@link org.apache.dubbo.registry.support.CacheableFailbackRegistry} 作为协作契约。
+     */
     private static final class StubCacheableFailbackRegistry extends CacheableFailbackRegistry {
+        /**
+         * 将 {@code url} 传给父类构造器。
+         *
+         * @param url 本次操作使用的 URL
+         */
         StubCacheableFailbackRegistry(URL url) {
             super(url);
         }
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void doRegister(URL url) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param url 本次操作使用的 URL
+         */
         @Override
         public void doUnregister(URL url) {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         *
+         * @param url 本次操作使用的 URL
+         * @param listener 监听器
+         */
         @Override
         public void doSubscribe(URL url, NotifyListener listener) {}
 
+        /**
+         * 判断匹配条件是否成立。该实现固定返回 {@code true}。
+         *
+         * @param subscribeUrl 订阅URL
+         * @param providerUrl 提供者URL
+         * @return 条件是否成立
+         */
         @Override
         protected boolean isMatch(URL subscribeUrl, URL providerUrl) {
             return true;
         }
 
+        /**
+         * 判断可用状态条件是否成立。该实现固定返回 {@code false}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean isAvailable() {
             return false;

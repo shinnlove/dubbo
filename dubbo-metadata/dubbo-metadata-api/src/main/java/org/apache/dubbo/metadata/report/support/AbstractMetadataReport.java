@@ -81,36 +81,69 @@ import static org.apache.dubbo.metadata.report.support.Constants.DEFAULT_METADAT
 import static org.apache.dubbo.metadata.report.support.Constants.DEFAULT_METADATA_REPORT_RETRY_TIMES;
 import static org.apache.dubbo.metadata.report.support.Constants.DUBBO_METADATA;
 
+/**
+ * 服务元数据中的 {@code AbstractMetadataReport}。
+ * 承接 {@link org.apache.dubbo.metadata.report.MetadataReport} 的约定。
+ * 主要处理入口为 {@code loadProperties}。
+ */
 public abstract class AbstractMetadataReport implements MetadataReport {
 
+    /** 字符串常量，取值为 {@code "dubbo"}。 */
     protected static final String DEFAULT_ROOT = "dubbo";
 
     protected static final int ONE_DAY_IN_MILLISECONDS = 60 * 24 * 60 * 1000;
     private static final int FOUR_HOURS_IN_MILLISECONDS = 60 * 4 * 60 * 1000;
     // Log output
+    /** 记录 AbstractMetadataReport 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     // Local disk cache, where the special key value.registries records the list of metadata centers, and the others are
     // the list of notified service providers
+    /** 属性集合。 */
     final Properties properties = new Properties();
+
+    /** 保存 {@link #getReportCacheExecutor} 返回的值。 */
     private final ExecutorService reportCacheExecutor =
             Executors.newFixedThreadPool(1, new NamedThreadFactory("DubboSaveMetadataReport", true));
+
+    /** {@code allMetadataReports}的索引，映射类型为 {@code Map<MetadataIdentifier, Object>}。 */
     final Map<MetadataIdentifier, Object> allMetadataReports = new ConcurrentHashMap<>(4);
 
+    /** 末项缓存变化。 */
     private final AtomicLong lastCacheChanged = new AtomicLong();
+
+    /** {@code failedReports}的索引，映射类型为 {@code Map<MetadataIdentifier, Object>}。 */
     final Map<MetadataIdentifier, Object> failedReports = new ConcurrentHashMap<>(4);
+
+    /** 由 {@link #setUrl} 更新，{@link #getUrl} 读取。 */
     private URL reportURL;
+
     boolean syncReport;
     // Local disk cache file
+    /** 文件。 */
     File file;
+
+    /** 初始化标志。 */
     private AtomicBoolean initialized = new AtomicBoolean(false);
+
+    /** 保存 {@link #getMetadataReportRetry} 返回的值。 */
     public MetadataReportRetry metadataReportRetry;
+
+    /** 在 构造函数 中通过 {@code scheduleAtFixedRate} 访问的 {@code ScheduledExecutorService}。 */
     private ScheduledExecutorService reportTimerScheduler;
 
+    /** 保存 {@link #shouldReportMetadata} 返回的值。 */
     private final boolean reportMetadata;
+
+    /** 保存 {@link #shouldReportDefinition} 返回的值。 */
     private final boolean reportDefinition;
+
+    /** 应用作用域模型。 */
     protected ApplicationModel applicationModel;
 
+    /**
+     * 使用{@code reportServerURL} 创建 {@code AbstractMetadataReport}。
+     */
     public AbstractMetadataReport(URL reportServerURL) {
         setUrl(reportServerURL);
         applicationModel = reportServerURL.getOrDefaultApplicationModel();
@@ -156,10 +189,20 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         this.reportDefinition = reportServerURL.getParameter(REPORT_DEFINITION_KEY, true);
     }
 
+    /**
+     * 返回字段 {@code reportURL}。
+     *
+     * @return URL
+     */
     public URL getUrl() {
         return reportURL;
     }
 
+    /**
+     * 将 {@code url} 保存到字段 {@code reportURL}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected void setUrl(URL url) {
         if (url == null) {
             throw new IllegalArgumentException("metadataReport url == null");
@@ -167,6 +210,11 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         this.reportURL = url;
     }
 
+    /**
+     * 保存属性集合。{@code version < lastCacheChanged.get()} 成立时直接结束处理。
+     *
+     * @param version 版本
+     */
     private void doSaveProperties(long version) {
         if (version < lastCacheChanged.get()) {
             return;
@@ -231,6 +279,9 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 加载属性集合。相关处理委托给 {@code file.exists}。
+     */
     void loadProperties() {
         if (file != null && file.exists()) {
             try (InputStream in = new FileInputStream(file)) {
@@ -244,6 +295,12 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 保存属性集合。文件为空时直接结束处理。
+     *
+     * @param value 值
+     * @param sync 同步
+     */
     private void saveProperties(MetadataIdentifier metadataIdentifier, String value, boolean add, boolean sync) {
         if (file == null) {
             return;
@@ -267,24 +324,45 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 转换为字符串。结果取自 {@code getUrl().toString()}。
+     */
     @Override
     public String toString() {
         return getUrl().toString();
     }
 
+    /**
+     * 保存服务元数据所需的版本。
+     */
     private class SaveProperties implements Runnable {
+        /** 版本。 */
         private long version;
 
+        /**
+         * 构造时保存版本。
+         *
+         * @param version 版本
+         */
         private SaveProperties(long version) {
             this.version = version;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code doSaveProperties(version)}。
+         */
         @Override
         public void run() {
             doSaveProperties(version);
         }
     }
 
+    /**
+     * 内部调用 {@link #storeProviderMetadataTask}。
+     *
+     * @param serviceDefinition 服务定义
+     * @see org.apache.dubbo.metadata.report.MetadataReport#storeProviderMetadata
+     */
     @Override
     public void storeProviderMetadata(
             MetadataIdentifier providerMetadataIdentifier, ServiceDefinition serviceDefinition) {
@@ -295,6 +373,11 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code MetadataEvent.toServiceSubscribeEvent}。
+     *
+     * @param serviceDefinition 服务定义
+     */
     private void storeProviderMetadataTask(
             MetadataIdentifier providerMetadataIdentifier, ServiceDefinition serviceDefinition) {
 
@@ -332,6 +415,12 @@ public abstract class AbstractMetadataReport implements MetadataReport {
                 aBoolean -> aBoolean);
     }
 
+    /**
+     * 内部调用 {@link #storeConsumerMetadataTask}。
+     *
+     * @param serviceParameterMap 服务参数映射表
+     * @see org.apache.dubbo.metadata.report.MetadataReport#storeConsumerMetadata
+     */
     @Override
     public void storeConsumerMetadata(
             MetadataIdentifier consumerMetadataIdentifier, Map<String, String> serviceParameterMap) {
@@ -343,6 +432,11 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 内部调用 {@link #doStoreConsumerMetadata}。
+     *
+     * @param serviceParameterMap 服务参数映射表
+     */
     protected void storeConsumerMetadataTask(
             MetadataIdentifier consumerMetadataIdentifier, Map<String, String> serviceParameterMap) {
         try {
@@ -370,6 +464,11 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 执行期间释放 {@code metadataReportRetry}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReport#destroy
+     */
     @Override
     public void destroy() {
         if (reportCacheExecutor != null) {
@@ -384,6 +483,12 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 保存服务元数据。其中保存元数据的步骤交给 {@link #doSaveMetadata}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.metadata.report.MetadataReport#saveServiceMetadata
+     */
     @Override
     public void saveServiceMetadata(ServiceMetadataIdentifier metadataIdentifier, URL url) {
         if (syncReport) {
@@ -393,6 +498,11 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 移除服务元数据。其中移除元数据的步骤交给 {@link #doRemoveMetadata}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReport#removeServiceMetadata
+     */
     @Override
     public void removeServiceMetadata(ServiceMetadataIdentifier metadataIdentifier) {
         if (syncReport) {
@@ -402,12 +512,23 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 结果取自 {@code doGetExportedURLs(metadataIdentifier)}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReport#getExportedURLs
+     */
     @Override
     public List<String> getExportedURLs(ServiceMetadataIdentifier metadataIdentifier) {
         // TODO, fallback to local cache
         return doGetExportedURLs(metadataIdentifier);
     }
 
+    /**
+     * 保存已订阅数据。内部调用 {@code doSaveSubscriberData}。
+     *
+     * @param urls URL集合
+     * @see org.apache.dubbo.metadata.report.MetadataReport#saveSubscribedData
+     */
     @Override
     public void saveSubscribedData(SubscriberMetadataIdentifier subscriberMetadataIdentifier, Set<String> urls) {
         if (syncReport) {
@@ -418,12 +539,23 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * 内部调用 {@link #doGetSubscribedURLs}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReport#getSubscribedURLs
+     */
     @Override
     public List<String> getSubscribedURLs(SubscriberMetadataIdentifier subscriberMetadataIdentifier) {
         String content = doGetSubscribedURLs(subscriberMetadataIdentifier);
         return JsonUtils.toJavaList(content, String.class);
     }
 
+    /**
+     * 读取协议。相关处理委托给 {@code url.getSide}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 协议
+     */
     String getProtocol(URL url) {
         String protocol = url.getSide();
         protocol = protocol == null ? url.getProtocol() : protocol;
@@ -431,22 +563,40 @@ public abstract class AbstractMetadataReport implements MetadataReport {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code doHandleMetadataCollection(failedReports)}。
+     *
      * @return if need to continue
      */
     public boolean retry() {
         return doHandleMetadataCollection(failedReports);
     }
 
+    /**
+     * 返回字段 {@code reportDefinition}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReport#shouldReportDefinition
+     */
     @Override
     public boolean shouldReportDefinition() {
         return reportDefinition;
     }
 
+    /**
+     * 返回字段 {@code reportMetadata}。
+     *
+     * @see org.apache.dubbo.metadata.report.MetadataReport#shouldReportMetadata
+     */
     @Override
     public boolean shouldReportMetadata() {
         return reportMetadata;
     }
 
+    /**
+     * 处理元数据集合。{@code metadataMap.isEmpty()} 成立时返回 {@code true}。
+     *
+     * @param metadataMap 元数据映射表
+     * @return 条件是否成立
+     */
     private boolean doHandleMetadataCollection(Map<MetadataIdentifier, Object> metadataMap) {
         if (metadataMap.isEmpty()) {
             return true;
@@ -465,6 +615,8 @@ public abstract class AbstractMetadataReport implements MetadataReport {
     }
 
     /**
+     * 其中处理元数据集合的步骤交给 {@link #doHandleMetadataCollection}。
+     *
      * not private. just for unittest.
      */
     void publishAll() {
@@ -473,6 +625,8 @@ public abstract class AbstractMetadataReport implements MetadataReport {
     }
 
     /**
+     * 计算启动时间。相关处理委托给 {@code calendar.set}。
+     *
      * between 2:00 am to 6:00 am, the time is random.
      *
      * @return
@@ -490,25 +644,43 @@ public abstract class AbstractMetadataReport implements MetadataReport {
                 + ThreadLocalRandom.current().nextInt(FOUR_HOURS_IN_MILLISECONDS);
     }
 
+    /**
+     * 保存服务元数据所需的重试执行器、重试定时调度异步结果、{@code retryCounter}。
+     * 相关操作从 {@code startRetryTask} 进入。
+     */
     class MetadataReportRetry {
+        /** 记录 MetadataReportRetry 的运行日志。 */
         protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
+        /** 重试执行器。保存 {@link #getRetryExecutor} 返回的值。 */
         final ScheduledExecutorService retryExecutor =
                 Executors.newScheduledThreadPool(0, new NamedThreadFactory("DubboMetadataReportRetryTimer", true));
+
+        /** 重试定时调度异步结果。 */
         volatile ScheduledFuture retryScheduledFuture;
+
         final AtomicInteger retryCounter = new AtomicInteger(0);
         // retry task schedule period
         long retryPeriod;
         // if no failed report, wait how many times to run retry task.
         int retryTimesIfNonFail = 600;
 
+        /** 重试上限。 */
         int retryLimit;
 
+        /**
+         * 构造时保存{@code retryPeriod}、重试上限。
+         *
+         * @param retryTimes 重试次数
+         */
         public MetadataReportRetry(int retryTimes, int retryPeriod) {
             this.retryPeriod = retryPeriod;
             this.retryLimit = retryTimes;
         }
 
+        /**
+         * 启动重试任务。相关处理委托给 {@code retryExecutor.scheduleWithFixedDelay}。
+         */
         void startRetryTask() {
             if (retryScheduledFuture == null) {
                 synchronized (retryCounter) {
@@ -542,6 +714,9 @@ public abstract class AbstractMetadataReport implements MetadataReport {
             }
         }
 
+        /**
+         * 取消重试任务。相关处理委托给 {@code retryScheduledFuture.cancel}。
+         */
         void cancelRetryTask() {
             if (retryScheduledFuture != null) {
                 retryScheduledFuture.cancel(false);
@@ -549,12 +724,18 @@ public abstract class AbstractMetadataReport implements MetadataReport {
             retryExecutor.shutdown();
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code cancelRetryTask()}。
+         */
         void destroy() {
             cancelRetryTask();
         }
 
         /**
+         * 读取重试执行器。
+         *
          * @deprecated only for test
+         * @return 重试执行器
          */
         @Deprecated
         ScheduledExecutorService getRetryExecutor() {
@@ -562,6 +743,12 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         }
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(urls)} 成立时直接结束处理。
+     * 通过 {@code encodedUrlList} 追加条目。
+     *
+     * @param urls URL集合
+     */
     private void doSaveSubscriberData(SubscriberMetadataIdentifier subscriberMetadataIdentifier, List<String> urls) {
         if (CollectionUtils.isEmpty(urls)) {
             return;
@@ -573,24 +760,51 @@ public abstract class AbstractMetadataReport implements MetadataReport {
         doSaveSubscriberData(subscriberMetadataIdentifier, encodedUrlList);
     }
 
+    /**
+     * 实现 {@code doStoreProviderMetadata} 时以{@code providerMetadataIdentifier}、{@code serviceDefinitions}为输入。
+     */
     protected abstract void doStoreProviderMetadata(
             MetadataIdentifier providerMetadataIdentifier, String serviceDefinitions);
 
+    /**
+     * 实现 {@code doStoreConsumerMetadata} 时以{@code consumerMetadataIdentifier}、服务参数字符串为输入。
+     *
+     * @param serviceParameterString 服务参数字符串
+     */
     protected abstract void doStoreConsumerMetadata(
             MetadataIdentifier consumerMetadataIdentifier, String serviceParameterString);
 
+    /**
+     * 保存元数据。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected abstract void doSaveMetadata(ServiceMetadataIdentifier metadataIdentifier, URL url);
 
+    /**
+     * 移除元数据。
+     */
     protected abstract void doRemoveMetadata(ServiceMetadataIdentifier metadataIdentifier);
 
+    /**
+     * 实现 {@code doGetExportedURLs} 时以{@code metadataIdentifier}为输入，返回 {@code List<String>} 类型的结果。
+     */
     protected abstract List<String> doGetExportedURLs(ServiceMetadataIdentifier metadataIdentifier);
 
+    /**
+     * 实现 {@code doSaveSubscriberData} 时以{@code subscriberMetadataIdentifier}、{@code urlListStr}为输入。
+     */
     protected abstract void doSaveSubscriberData(
             SubscriberMetadataIdentifier subscriberMetadataIdentifier, String urlListStr);
 
+    /**
+     * 实现 {@code doGetSubscribedURLs} 时以{@code subscriberMetadataIdentifier}为输入，返回 {@code String} 类型的结果。
+     */
     protected abstract String doGetSubscribedURLs(SubscriberMetadataIdentifier subscriberMetadataIdentifier);
 
     /**
+     * 返回字段 {@code reportCacheExecutor}。
+     *
      * @deprecated only for unit test
      */
     @Deprecated
@@ -599,6 +813,8 @@ public abstract class AbstractMetadataReport implements MetadataReport {
     }
 
     /**
+     * 返回字段 {@code metadataReportRetry}。
+     *
      * @deprecated only for unit test
      */
     @Deprecated

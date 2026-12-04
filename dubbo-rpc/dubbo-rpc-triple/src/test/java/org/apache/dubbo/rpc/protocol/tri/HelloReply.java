@@ -18,28 +18,48 @@ package org.apache.dubbo.rpc.protocol.tri;
 
 import com.google.protobuf.Message;
 
+/**
+ * 测试使用的 {@code HelloReply}，以 {@code com.google.protobuf.GeneratedMessageV3} 作为协作契约。
+ */
 public final class HelloReply extends com.google.protobuf.GeneratedMessageV3 {
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     protected FieldAccessorTable internalGetFieldAccessorTable() {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param builderParent 构建器父级
+     */
     @Override
     protected Message.Builder newBuilderForType(BuilderParent builderParent) {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Message.Builder newBuilderForType() {
         return null;
     }
 
+    /**
+     * 转换为构建器。该实现固定返回 {@code null}。
+     */
     @Override
     public Message.Builder toBuilder() {
         return null;
     }
 
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Message getDefaultInstanceForType() {
         return null;

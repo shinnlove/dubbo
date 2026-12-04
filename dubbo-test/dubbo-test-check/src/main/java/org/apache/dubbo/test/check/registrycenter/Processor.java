@@ -19,11 +19,15 @@ package org.apache.dubbo.test.check.registrycenter;
 import org.apache.dubbo.test.check.exception.DubboTestException;
 
 /**
+ * 服务注册与发现的接口。实现者通过 {@code process} 参与处理。
+ *
  * Define the processor to execute {@link Process} with the {@link org.apache.dubbo.test.check.registrycenter.Initializer.Context}
  */
 public interface Processor {
 
     /**
+     * 实现 {@code process} 时以上下文为输入。
+     *
      * Process the command with the global context.
      *
      * @param context the global context.

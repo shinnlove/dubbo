@@ -21,8 +21,15 @@ import org.apache.dubbo.common.URL;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.router.mesh.route.StandardMeshRuleRouterFactory} 的测试。
+ * 可从 {@code getRouter} 查看测试输入和断言。
+ */
 class StandardMeshRuleRouterFactoryTest {
 
+    /**
+     * 本用例执行 {@code ruleRouterFactory.getRouter}。
+     */
     @Test
     void getRouter() {
         StandardMeshRuleRouterFactory ruleRouterFactory = new StandardMeshRuleRouterFactory();

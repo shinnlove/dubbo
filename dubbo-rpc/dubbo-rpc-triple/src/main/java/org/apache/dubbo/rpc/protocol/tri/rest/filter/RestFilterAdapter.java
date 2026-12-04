@@ -26,8 +26,18 @@ import org.apache.dubbo.rpc.Result;
 import org.apache.dubbo.rpc.RpcException;
 import org.apache.dubbo.rpc.protocol.tri.TripleConstants;
 
+/**
+ * Triple 协议调用中的适配器。承接 {@link org.apache.dubbo.rpc.Filter} 的约定。
+ */
 public abstract class RestFilterAdapter implements Filter, BaseFilter.Listener {
 
+    /**
+     * 通过 {@code invoker} 委托执行调用。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public final Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         if (TripleConstants.TRIPLE_HANDLER_TYPE_REST.equals(invocation.get(TripleConstants.HANDLER_TYPE_KEY))) {
@@ -38,6 +48,13 @@ public abstract class RestFilterAdapter implements Filter, BaseFilter.Listener {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 处理响应。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public final void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         if (TripleConstants.TRIPLE_HANDLER_TYPE_REST.equals(invocation.get(TripleConstants.HANDLER_TYPE_KEY))) {
@@ -47,6 +64,12 @@ public abstract class RestFilterAdapter implements Filter, BaseFilter.Listener {
         }
     }
 
+    /**
+     * 处理错误。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public final void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         if (TripleConstants.TRIPLE_HANDLER_TYPE_REST.equals(invocation.get(TripleConstants.HANDLER_TYPE_KEY))) {
@@ -56,12 +79,38 @@ public abstract class RestFilterAdapter implements Filter, BaseFilter.Listener {
         }
     }
 
+    /**
+     * 按当前契约执行调用，并将执行结果交还上层。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     * @return 此次调用的 Dubbo 结果
+     */
     protected abstract Result invoke(
             Invoker<?> invoker, Invocation invocation, HttpRequest request, HttpResponse response) throws RpcException;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param result 结果
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     */
     protected void onResponse(
             Result result, Invoker<?> invoker, Invocation invocation, HttpRequest request, HttpResponse response) {}
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @param request 请求
+     * @param response 响应
+     */
     protected void onError(
             Throwable t, Invoker<?> invoker, Invocation invocation, HttpRequest request, HttpResponse response) {}
 }

@@ -25,9 +25,23 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.http12.message.ServerSentEventEncoder} 的测试。
+ * 可从 {@code shouldUseTextEventStreamContentType} 查看测试输入和断言。
+ */
 class ServerSentEventEncoderTest {
 
+    /**
+     * 测试使用的 {@code DummyJsonEncoder}，以 {@link org.apache.dubbo.remoting.http12.message.HttpMessageEncoder} 作为协作契约。
+     */
     static class DummyJsonEncoder implements HttpMessageEncoder {
+        /**
+         * 相关处理委托给 {@code outputStream.write}。
+         *
+         * @param outputStream 输出流
+         * @param data 数据
+         * @param charset 字符集
+         */
         @Override
         public void encode(OutputStream outputStream, Object data, java.nio.charset.Charset charset)
                 throws EncodeException {
@@ -42,17 +56,29 @@ class ServerSentEventEncoderTest {
             }
         }
 
+        /**
+         * 返回路径中使用 {@code MediaType.APPLICATION_JSON} 作为结果。
+         */
         @Override
         public MediaType mediaType() {
             return MediaType.APPLICATION_JSON;
         }
 
+        /**
+         * 此实现固定返回 {@code true}。
+         *
+         * @param mediaType 媒体类型
+         * @return 条件是否成立
+         */
         @Override
         public boolean supports(String mediaType) {
             return true;
         }
     }
 
+    /**
+     * 核对 {@code sse.contentType()} 的结果，预期为 {@code MediaType.TEXT_EVENT_STREAM.getName()}。
+     */
     @Test
     void shouldUseTextEventStreamContentType() {
         ServerSentEventEncoder sse = new ServerSentEventEncoder(new DummyJsonEncoder());
@@ -60,6 +86,9 @@ class ServerSentEventEncoderTest {
         Assertions.assertEquals(MediaType.TEXT_EVENT_STREAM.getName(), sse.contentType());
     }
 
+    /**
+     * 验证 {@code text.endsWith("\n")} 为真。
+     */
     @Test
     void shouldEncodeServerSentEventFormat() {
         ServerSentEventEncoder sse = new ServerSentEventEncoder(new DummyJsonEncoder());

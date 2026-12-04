@@ -31,20 +31,33 @@ import static org.apache.dubbo.common.constants.CommonConstants.SIDE_KEY;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
+/**
+ * {@link org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataCustomizer} 的测试。
+ * 可从 {@code testCustomizeWithIncludeFilters} 查看测试输入和断言。
+ */
 class ServiceInstanceMetadataCustomizerTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     private static ServiceInstanceMetadataCustomizer serviceInstanceMetadataCustomizer;
 
+    /**
+     * 将 {@code new ServiceInstanceMetadataCustomizer()} 保存到字段 {@code serviceInstanceMetadataCustomizer}。
+     */
     @BeforeAll
     public static void setUp() {
         serviceInstanceMetadataCustomizer = new ServiceInstanceMetadataCustomizer();
     }
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.reset}，完成测试清理。
+     */
     @AfterAll
     public static void clearUp() {
         ApplicationModel.reset();
     }
 
     /**
+     * 验证 {@code serviceInstance1.getMetadata("application")} 为空。
+     *
      * Only 'include' policy spicified in Customized Filter will take effect
      */
     @Test
@@ -68,6 +81,8 @@ class ServiceInstanceMetadataCustomizerTest {
     }
 
     /**
+     * 验证 {@code serviceInstance1.getMetadata("group")} 为空。
+     *
      * Only 'exclude' policies specified in Exclude Filters will take effect
      */
     @Test

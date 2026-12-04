@@ -73,6 +73,9 @@ import static org.apache.dubbo.common.utils.ClassUtils.isSimpleType;
 import static org.apache.dubbo.config.Constants.PARAMETERS;
 
 /**
+ * Dubbo 配置中的 {@code AbstractConfig}。承接 {@code Serializable} 的约定。
+ * 主要处理入口为 {@code invokeSetParameters}。
+ *
  * Utility methods and public methods for parsing configuration
  *
  * @export
@@ -80,16 +83,22 @@ import static org.apache.dubbo.config.Constants.PARAMETERS;
 @SuppressWarnings({"unchecked", "rawtypes"})
 public abstract class AbstractConfig implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 4267533505537413570L;
 
+    /** 记录 AbstractConfig 的运行日志。 */
     protected static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(AbstractConfig.class);
 
     /**
+     * 标签名称缓存的索引，映射类型为 {@code ConcurrentMap<Class, String>}。
+     *
      * tag name cache, speed up get tag name frequently
      */
     private static final ConcurrentMap<Class, String> tagNameCache = new ConcurrentHashMap<>();
 
     /**
+     * {@code attributedMethodCache}的索引，映射类型为 {@code ConcurrentMap<Class, List<Method>>}。
+     *
      * attributed getter method cache for equals(), hashCode() and toString()
      */
     private static final ConcurrentMap<Class, List<Method>> attributedMethodCache = new ConcurrentHashMap<>();
@@ -100,26 +109,36 @@ public abstract class AbstractConfig implements Serializable {
     private static final String[] SUFFIXES = new String[] {"Config", "Bean", "ConfigBase"};
 
     /**
+     * 标识。由 {@link #setId} 更新，{@link #getId} 读取。
+     *
      * Identifier for this configuration.
      */
     private String id;
 
     /**
+     * 由 {@link #refresh} 更新的{@code AtomicBoolean}。
+     *
      * Indicates whether the configuration has been refreshed (true if refreshed).
      */
     protected final AtomicBoolean refreshed = new AtomicBoolean(false);
 
     /**
+     * 由 {@link #setNeedRefresh} 更新，{@link #isNeedRefresh} 读取。
+     *
      * Specifies if this configuration should be refreshed (true for refreshing).
      */
     protected transient volatile boolean needRefresh = true;
 
     /**
+     * 由 {@link #setDefault} 更新，{@link #isDefault} 读取。
+     *
      * Indicates if this is the default configuration (true for default).
      */
     protected Boolean isDefault;
 
     /**
+     * 当前作用域模型。保存 {@link #getScopeModel} 返回的值。
+     *
      * The scope model of this config instance.
      * <p>
      * <b>NOTE:</b> the model maybe changed during config processing,
@@ -127,14 +146,27 @@ public abstract class AbstractConfig implements Serializable {
      */
     private transient volatile ScopeModel scopeModel;
 
+    /**
+     * 沿用本类的构造流程，以 {@code null} 作为委托参数。
+     */
     public AbstractConfig() {
         this(null);
     }
 
+    /**
+     * 使用当前作用域模型 创建 {@code AbstractConfig}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public AbstractConfig(ScopeModel scopeModel) {
         this.setScopeModel(scopeModel);
     }
 
+    /**
+     * 读取标签名称。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
+     * @return 标签名称
+     */
     public static String getTagName(Class<?> cls) {
         return ConcurrentHashMapUtils.computeIfAbsent(tagNameCache, cls, (key) -> {
             String tag = cls.getSimpleName();
@@ -148,6 +180,12 @@ public abstract class AbstractConfig implements Serializable {
         });
     }
 
+    /**
+     * 读取复数标签名称。
+     * {@code tagName.endsWith("y")} 成立时返回 {@code tagName.substring(0, tagName.length() - 1) + "ies"}。
+     *
+     * @return 复数标签名称
+     */
     public static String getPluralTagName(Class<?> cls) {
         String tagName = getTagName(cls);
         if (tagName.endsWith("y")) {
@@ -160,25 +198,57 @@ public abstract class AbstractConfig implements Serializable {
         return tagName + "s";
     }
 
+    /**
+     * 追加参数集合。具体调用 {@code appendParameters(parameters, config, null)}。
+     *
+     * @param parameters 参数集合
+     * @param config 配置
+     */
     public static void appendParameters(Map<String, String> parameters, Object config) {
         appendParameters(parameters, config, null);
     }
 
+    /**
+     * 追加参数集合。具体调用 {@code appendParameters0(parameters, config, prefix, true)}。
+     *
+     * @param parameters 参数集合
+     * @param config 配置
+     * @param prefix 前缀
+     */
     public static void appendParameters(Map<String, String> parameters, Object config, String prefix) {
         appendParameters0(parameters, config, prefix, true);
     }
 
     /**
+     * 追加属性集合。具体调用 {@code appendParameters0(parameters, config, null, false)}。
+     *
      * Put attributes of specify 'config' into 'parameters' argument
+     *
+     * @param parameters 参数集合
+     * @param config 配置
      */
     public static void appendAttributes(Map<String, String> parameters, Object config) {
         appendParameters0(parameters, config, null, false);
     }
 
+    /**
+     * 追加属性集合。具体调用 {@code appendParameters0(parameters, config, prefix, false)}。
+     *
+     * @param parameters 参数集合
+     * @param config 配置
+     * @param prefix 前缀
+     */
     public static void appendAttributes(Map<String, String> parameters, Object config, String prefix) {
         appendParameters0(parameters, config, prefix, false);
     }
 
+    /**
+     * 配置为空时直接结束处理。其中读取Bean对象信息的步骤交给 {@link #getBeanInfo}。
+     *
+     * @param parameters 参数集合
+     * @param config 配置
+     * @param prefix 前缀
+     */
     private static void appendParameters0(
             Map<String, String> parameters, Object config, String prefix, boolean asParameters) {
         if (config == null) {
@@ -270,30 +340,56 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * 提取属性名称。相关处理委托给 {@code setter.substring}。
+     */
     protected static String extractPropertyName(String setter) {
         String propertyName = setter.substring("set".length());
         propertyName = propertyName.substring(0, 1).toLowerCase() + propertyName.substring(1);
         return propertyName;
     }
 
+    /**
+     * 相关处理委托给 {@code name.substring}。
+     *
+     * @param name 名称
+     */
     private static String calculatePropertyToGetter(String name) {
         return "get" + name.substring(0, 1).toUpperCase() + name.substring(1);
     }
 
+    /**
+     * 相关处理委托给 {@code name.substring}。
+     *
+     * @param name 名称
+     */
     private static String calculatePropertyToSetter(String name) {
         return "set" + name.substring(0, 1).toUpperCase() + name.substring(1);
     }
 
+    /**
+     * 相关处理委托给 {@code name.startsWith}。
+     *
+     * @param name 名称
+     */
     private static String calculatePropertyFromGetter(String name) {
         int i = name.startsWith("get") ? 3 : 2;
         return StringUtils.camelToSplitName(name.substring(i, i + 1).toLowerCase() + name.substring(i + 1), ".");
     }
 
+    /**
+     * 相关处理委托给 {@code getter.startsWith}。
+     */
     private static String calculateAttributeFromGetter(String getter) {
         int i = getter.startsWith("get") ? 3 : 2;
         return getter.substring(i, i + 1).toLowerCase() + getter.substring(i + 1);
     }
 
+    /**
+     * 内部调用 {@link #isParametersSetter}。
+     *
+     * @param map 映射表
+     */
     private static void invokeSetParameters(Class c, Object o, Map map) {
         try {
             Method method =
@@ -306,6 +402,9 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * 内部调用 {@link #isParametersGetter}。
+     */
     private static Map<String, String> invokeGetParameters(Class c, Object o) {
         try {
 
@@ -319,6 +418,12 @@ public abstract class AbstractConfig implements Serializable {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code Modifier.isPublic}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private static boolean isParametersGetter(Method method) {
         String name = method.getName();
         return ("getParameters".equals(name)
@@ -327,6 +432,12 @@ public abstract class AbstractConfig implements Serializable {
                 && method.getReturnType() == Map.class);
     }
 
+    /**
+     * 相关处理委托给 {@code name.startsWith}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private static boolean isPropertySetter(Method method) {
         String name = method.getName();
         if (name.startsWith("set")
@@ -344,6 +455,12 @@ public abstract class AbstractConfig implements Serializable {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code Modifier.isPublic}。
+     *
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private static boolean isParametersSetter(Method method) {
         return ("setParameters".equals(method.getName())
                 && Modifier.isPublic(method.getModifiers())
@@ -352,6 +469,13 @@ public abstract class AbstractConfig implements Serializable {
                 && method.getReturnType() == void.class);
     }
 
+    /**
+     * {@code !isGetter} 成立时返回 {@code false}。相关处理委托给 {@code name.startsWith}。
+     *
+     * @param obj 对象
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private static boolean isNestedGetter(Object obj, Method method) {
         String name = method.getName();
         boolean isGetter = (name.startsWith("get") || name.startsWith("is"))
@@ -373,6 +497,13 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * {@code !isSetter} 成立时返回 {@code false}。相关处理委托给 {@code Modifier.isPublic}。
+     *
+     * @param obj 对象
+     * @param method 方法
+     * @return 条件是否成立
+     */
     private static boolean isNestedSetter(Object obj, Method method) {
         boolean isSetter = method.getName().startsWith("set")
                 && !"set".equals(method.getName())
@@ -392,6 +523,9 @@ public abstract class AbstractConfig implements Serializable {
     }
 
     /**
+     * {@code parameters == null || parameters.isEmpty()} 成立时返回 {@code new HashMap<>()}。
+     * 通过 {@code result} 记录键值映射。
+     *
      * @param parameters the raw parameters
      * @param prefix     the prefix
      * @return the parameters whose raw key will replace "-" to "."
@@ -416,6 +550,12 @@ public abstract class AbstractConfig implements Serializable {
         return result;
     }
 
+    /**
+     * 读取应用作用域模型。
+     * {@code scopeModel instanceof ApplicationModel} 成立时返回 {@code (ApplicationModel) scopeModel}。
+     *
+     * @return 应用作用域模型
+     */
     @Transient
     public ApplicationModel getApplicationModel() {
         if (scopeModel == null) {
@@ -430,6 +570,11 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * 读取当前作用域模型。其中设置当前作用域模型的步骤交给 {@link #setScopeModel}。
+     *
+     * @return 当前作用域模型
+     */
     @Transient
     public ScopeModel getScopeModel() {
         if (scopeModel == null) {
@@ -438,11 +583,21 @@ public abstract class AbstractConfig implements Serializable {
         return scopeModel;
     }
 
+    /**
+     * 读取默认模型。结果取自 {@code ApplicationModel.defaultModel()}。
+     *
+     * @return 默认模型
+     */
     @Transient
     protected ScopeModel getDefaultModel() {
         return ApplicationModel.defaultModel();
     }
 
+    /**
+     * 设置当前作用域模型。其中检查当前作用域模型的步骤交给 {@link #checkScopeModel}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     public final void setScopeModel(ScopeModel scopeModel) {
         if (scopeModel != null && this.scopeModel != scopeModel) {
             checkScopeModel(scopeModel);
@@ -453,6 +608,12 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * 检查当前作用域模型。
+     * {@code !(scopeModel instanceof ApplicationModel)} 成立时抛出 {@code IllegalArgumentException}。
+     *
+     * @param scopeModel 当前作用域模型
+     */
     protected void checkScopeModel(ScopeModel scopeModel) {
         if (!(scopeModel instanceof ApplicationModel)) {
             throw new IllegalArgumentException(
@@ -461,6 +622,8 @@ public abstract class AbstractConfig implements Serializable {
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Subclass should override this method to initialize its SPI extensions and change referenced config's scope model.
      * <p>
      * For example:
@@ -486,6 +649,12 @@ public abstract class AbstractConfig implements Serializable {
         //        }
     }
 
+    /**
+     * 读取扩展加载器。其中设置当前作用域模型的步骤交给 {@link #setScopeModel}。
+     *
+     * @param type 类型
+     * @return 扩展加载器
+     */
     protected <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
         if (scopeModel == null) {
             setScopeModel(getScopeModel());
@@ -493,16 +662,28 @@ public abstract class AbstractConfig implements Serializable {
         return scopeModel.getExtensionLoader(type);
     }
 
+    /**
+     * 读取标识。
+     *
+     * @return 标识
+     */
     @Parameter(excluded = true)
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
     /**
+     * 追加注解。内部调用 {@link #calculatePropertyToSetter}。
+     *
      * Copy attributes from annotation
      *
      * @param annotationClass
@@ -548,6 +729,8 @@ public abstract class AbstractConfig implements Serializable {
     }
 
     /**
+     * 结果取自 {@code getMetaData(null)}。
+     *
      * <p>
      * <b>The new instance of the AbstractConfig subclass should return empty metadata.</b>
      * The purpose is to get the attributes set by the user instead of the default value when the {@link #refresh()} method handles attribute overrides.
@@ -572,6 +755,11 @@ public abstract class AbstractConfig implements Serializable {
         return getMetaData(null);
     }
 
+    /**
+     * 其中追加属性集合的步骤交给 {@code appendAttributes}。
+     *
+     * @param prefix 前缀
+     */
     @Transient
     public Map<String, String> getMetaData(String prefix) {
         Map<String, String> metaData = new HashMap<>();
@@ -579,6 +767,11 @@ public abstract class AbstractConfig implements Serializable {
         return metaData;
     }
 
+    /**
+     * 读取Bean对象信息。相关处理委托给 {@code Introspector.getBeanInfo}。
+     *
+     * @return Bean对象信息
+     */
     private static BeanInfo getBeanInfo(Class cls) {
         BeanInfo beanInfo;
         try {
@@ -589,6 +782,13 @@ public abstract class AbstractConfig implements Serializable {
         return beanInfo;
     }
 
+    /**
+     * 相关处理委托给 {@code beanInfo.getPropertyDescriptors}。
+     *
+     * @param beanInfo Bean对象信息
+     * @param key 键
+     * @return 条件是否成立
+     */
     private static boolean isWritableProperty(BeanInfo beanInfo, String key) {
         for (PropertyDescriptor propertyDescriptor : beanInfo.getPropertyDescriptors()) {
             if (key.equals(propertyDescriptor.getName())) {
@@ -598,6 +798,9 @@ public abstract class AbstractConfig implements Serializable {
         return false;
     }
 
+    /**
+     * 其中读取标识的步骤交给 {@link #getId}。
+     */
     @Parameter(excluded = true, attribute = false)
     @Transient
     public List<String> getPrefixes() {
@@ -622,15 +825,30 @@ public abstract class AbstractConfig implements Serializable {
         return prefixes;
     }
 
+    /**
+     * 读取类型前缀。其中读取标签名称的步骤交给 {@link #getTagName}。
+     *
+     * @return 类型前缀
+     */
     public static String getTypePrefix(Class<? extends AbstractConfig> cls) {
         return CommonConstants.DUBBO + "." + getTagName(cls);
     }
 
+    /**
+     * 读取配置模式。
+     * 结果取自 {@code getApplicationModel().getApplicationConfigManager().getConfigMode()}。
+     *
+     * @return 配置模式
+     */
     @Transient
     public ConfigMode getConfigMode() {
         return getApplicationModel().getApplicationConfigManager().getConfigMode();
     }
 
+    /**
+     * {@code !Objects.equals(this.getClass(), newOne.getClass())} 成立时直接结束处理。
+     * 其中提取属性名称的步骤交给 {@link #extractPropertyName}。
+     */
     public void overrideWithConfig(AbstractConfig newOne, boolean overrideAll) {
         if (!Objects.equals(this.getClass(), newOne.getClass())) {
             // ignore if two config is not the same class
@@ -713,6 +931,8 @@ public abstract class AbstractConfig implements Serializable {
     }
 
     /**
+     * 内部调用 {@link #preProcessRefresh}。
+     *
      * Dubbo config property override
      */
     public void refresh() {
@@ -736,6 +956,11 @@ public abstract class AbstractConfig implements Serializable {
         refreshed.set(true);
     }
 
+    /**
+     * 其中读取当前作用域模型的步骤交给 {@link #getScopeModel}。
+     *
+     * @param configMode 配置模式
+     */
     protected void refreshWithPrefixes(List<String> prefixes, ConfigMode configMode) {
         Environment environment = getScopeModel().modelEnvironment();
         List<Map<String, String>> configurationMaps = environment.getConfigurationMaps();
@@ -777,6 +1002,15 @@ public abstract class AbstractConfig implements Serializable {
         processExtraRefresh(preferredPrefix, subPropsConfiguration);
     }
 
+    /**
+     * 其中读取当前作用域模型的步骤交给 {@link #getScopeModel}。
+     *
+     * @param obj 对象
+     * @param environment 配置环境
+     * @param properties 属性集合
+     * @param configuration 配置
+     * @param configMode 配置模式
+     */
     private void assignProperties(
             Object obj,
             Environment environment,
@@ -938,6 +1172,13 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * 判断属性集合条件是否成立。内部调用 {@link #calculatePropertyToGetter}。
+     *
+     * @param methods 方法集合
+     * @param propertyName 属性名称
+     * @return 条件是否成立
+     */
     private boolean isPropertySet(List<Method> methods, String propertyName) {
         try {
             String getterName = calculatePropertyToGetter(propertyName);
@@ -955,6 +1196,12 @@ public abstract class AbstractConfig implements Serializable {
         return false;
     }
 
+    /**
+     * 相关处理委托给 {@code method.getParameterCount}。
+     *
+     * @param methods 方法集合
+     * @param methodName 方法名
+     */
     private Method findGetMethod(List<Method> methods, String methodName) {
         for (Method method : methods) {
             if (method.getName().equals(methodName) && method.getParameterCount() == 0) {
@@ -964,6 +1211,13 @@ public abstract class AbstractConfig implements Serializable {
         return null;
     }
 
+    /**
+     * {@code CollectionUtils.isEmptyMap(values)} 成立时直接结束处理。
+     * 内部调用 {@link #invokeGetParameters}。
+     *
+     * @param values 多个值
+     * @param obj 对象
+     */
     private void invokeSetParameters(Map<String, String> values, Object obj) {
         if (CollectionUtils.isEmptyMap(values)) {
             return;
@@ -977,6 +1231,13 @@ public abstract class AbstractConfig implements Serializable {
         invokeSetParameters(obj.getClass(), obj, map);
     }
 
+    /**
+     * {@code getter}为空时返回 {@code true}。相关处理委托给 {@code propertyName.substring}。
+     *
+     * @param clazz Java类型
+     * @param propertyName 属性名称
+     * @return 条件是否成立
+     */
     private boolean isIgnoredAttribute(Class<?> clazz, String propertyName) {
         Method getter = null;
         String capitalizePropertyName = propertyName.substring(0, 1).toUpperCase() + propertyName.substring(1);
@@ -1000,20 +1261,31 @@ public abstract class AbstractConfig implements Serializable {
         return parameter != null && !parameter.attribute();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     protected void processExtraRefresh(String preferredPrefix, InmemoryConfiguration subPropsConfiguration) {
         // process extra refresh
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     protected void preProcessRefresh() {
         // pre-process refresh
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code checkDefault()}。
+     */
     protected void postProcessRefresh() {
         // post-process refresh
         checkDefault();
     }
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Check and set default value for some fields.
      * <p>
      * This method will be called at the end of {@link #refresh()}, as a post-initializer.
@@ -1030,39 +1302,67 @@ public abstract class AbstractConfig implements Serializable {
      */
     protected void checkDefault() {}
 
+    /**
+     * 检查当前状态。判定条件为 {@code refreshed.get()}。
+     *
+     * @return 条件是否成立
+     */
     @Parameter(excluded = true, attribute = false)
     public boolean isRefreshed() {
         return refreshed.get();
     }
 
     /**
+     * 判断有效条件是否成立。该实现固定返回 {@code true}。
+     *
      * FIXME check @Parameter(required=true) and any conditions that need to match.
+     *
+     * @return 条件是否成立
      */
     @Parameter(excluded = true, attribute = false)
     public boolean isValid() {
         return true;
     }
 
+    /**
+     * 返回字段 {@code isDefault}。
+     *
+     * @return 布尔结果
+     */
     @Parameter(excluded = true, attribute = false)
     public Boolean isDefault() {
         return isDefault;
     }
 
+    /**
+     * 将 {@code isDefault} 保存到字段 {@code isDefault}。
+     */
     public void setDefault(Boolean isDefault) {
         this.isDefault = isDefault;
     }
 
+    /**
+     * 返回字段 {@code needRefresh}。
+     *
+     * @return 条件是否成立
+     */
     @Transient
     @Parameter(excluded = true, attribute = false)
     public boolean isNeedRefresh() {
         return needRefresh;
     }
 
+    /**
+     * 将 {@code needRefresh} 保存到字段 {@code needRefresh}。
+     */
     @Transient
     public void setNeedRefresh(boolean needRefresh) {
         this.needRefresh = needRefresh;
     }
 
+    /**
+     * 转换为字符串。其中读取标签名称的步骤交给 {@link #getTagName}。
+     */
     @Override
     public String toString() {
         try {
@@ -1094,6 +1394,13 @@ public abstract class AbstractConfig implements Serializable {
         }
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     * {@code obj == null || obj.getClass() != this.getClass()} 成立时返回 {@code false}。
+     *
+     * @param obj 对象
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object obj) {
         if (obj == null || obj.getClass() != this.getClass()) {
@@ -1121,6 +1428,9 @@ public abstract class AbstractConfig implements Serializable {
         return true;
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。内部调用 {@link #getAttributedMethods}。
+     */
     @Override
     public int hashCode() {
         int hashCode = 1;
@@ -1146,6 +1456,9 @@ public abstract class AbstractConfig implements Serializable {
         return hashCode;
     }
 
+    /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     */
     @Transient
     private List<Method> getAttributedMethods() {
         Class<? extends AbstractConfig> cls = this.getClass();
@@ -1153,6 +1466,8 @@ public abstract class AbstractConfig implements Serializable {
     }
 
     /**
+     * 其中读取Bean对象信息的步骤交给 {@link #getBeanInfo}。
+     *
      * compute attributed getter methods, subclass can override this method to add/remove attributed methods
      *
      * @return
@@ -1180,6 +1495,11 @@ public abstract class AbstractConfig implements Serializable {
         return methods;
     }
 
+    /**
+     * 读取配置管理器。结果取自 {@code getApplicationModel().getApplicationConfigManager()}。
+     *
+     * @return 配置管理器
+     */
     @Transient
     protected ConfigManager getConfigManager() {
         return getApplicationModel().getApplicationConfigManager();

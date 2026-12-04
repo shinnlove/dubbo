@@ -33,17 +33,40 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** MetadataService executes fault policy but remains pinned to the discovered instance. */
+/**
+ * xDS 配置与流量管理中的 {@code XdsMetadataFaultInvoker}。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.InvokerWrapper} 的约定。
+ * 主要处理入口为 {@code invoke}。
+ *
+ * MetadataService executes fault policy but remains pinned to the discovered instance.
+ */
 public final class XdsMetadataFaultInvoker<T> extends InvokerWrapper<T> {
+    /** 端点。 */
     private final XdsEndpoint endpoint;
+
+    /** 保存 {@link #executor} 返回的值。 */
     private XdsFaultExecutor faults;
+
+    /** 关闭标志。由 {@link #destroy} 更新的状态。 */
     private boolean closed;
 
+    /**
+     * 构造时保存端点。
+     *
+     * @param invoker 调用器
+     * @param endpoint 端点
+     */
     public XdsMetadataFaultInvoker(Invoker<T> invoker, XdsEndpoint endpoint) {
         super(invoker, invoker.getUrl());
         this.endpoint = endpoint;
     }
 
+    /**
+     * 内部调用 {@link #executor}。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.protocol.InvokerWrapper#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) {
         Snapshot snapshot = endpoint.getSnapshot();
@@ -88,12 +111,20 @@ public final class XdsMetadataFaultInvoker<T> extends InvokerWrapper<T> {
         });
     }
 
+    /**
+     * {@code closed} 成立时抛出 {@code IllegalStateException}。
+     */
     private synchronized XdsFaultExecutor executor() {
         if (closed) throw new IllegalStateException("Metadata fault invoker has been destroyed");
         if (faults == null) faults = new XdsFaultExecutor();
         return faults;
     }
 
+    /**
+     * 执行期间关闭 {@code faults}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.InvokerWrapper#destroy
+     */
     @Override
     public synchronized void destroy() {
         closed = true;

@@ -25,8 +25,13 @@ import java.lang.reflect.Type;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.rpc.model.ReflectionMethodDescriptor} 的测试。
+ * 可从 {@code getMethodName} 查看测试输入和断言。
+ */
 class ReflectionMethodDescriptorTest {
 
+    /** 测试使用的方法。 */
     private final ReflectionMethodDescriptor method;
 
     {
@@ -37,51 +42,82 @@ class ReflectionMethodDescriptorTest {
         }
     }
 
+    /**
+     * 核对 {@code method.getMethodName()} 的结果，预期为 {@code "sayHello"}。
+     */
     @Test
     void getMethodName() {
         Assertions.assertEquals("sayHello", method.getMethodName());
     }
 
+    /**
+     * 核对 {@code method.getMethod().getName()} 的结果，预期为 {@code "sayHello"}。
+     */
     @Test
     void getMethod() {
         Assertions.assertEquals("sayHello", method.getMethod().getName());
     }
 
+    /**
+     * 本用例执行 {@code method.getCompatibleParamSignatures}。
+     * 同时涉及 {@code String.class.getName}。
+     */
     @Test
     void getCompatibleParamSignatures() {
         Assertions.assertArrayEquals(new String[] {String.class.getName()}, method.getCompatibleParamSignatures());
     }
 
+    /**
+     * 本用例执行 {@code method.getParameterClasses}。
+     */
     @Test
     void getParameterClasses() {
         Assertions.assertArrayEquals(new Class[] {String.class}, method.getParameterClasses());
     }
 
+    /**
+     * 核对 {@code method.getParamDesc()} 的结果，预期为 {@code ReflectUtils.getDesc(String.class)}。
+     */
     @Test
     void getParamDesc() {
         Assertions.assertEquals(ReflectUtils.getDesc(String.class), method.getParamDesc());
     }
 
+    /**
+     * 核对 {@code method.getReturnClass()} 的结果，预期为 {@code String.class}。
+     */
     @Test
     void getReturnClass() {
         Assertions.assertEquals(String.class, method.getReturnClass());
     }
 
+    /**
+     * 本用例执行 {@code method.getReturnTypes}。
+     */
     @Test
     void getReturnTypes() {
         Assertions.assertArrayEquals(new Type[] {String.class, String.class}, method.getReturnTypes());
     }
 
+    /**
+     * 核对 {@code method.getRpcType()} 的结果，预期为 {@code RpcType.UNARY}。
+     */
     @Test
     void getRpcType() {
         Assertions.assertEquals(RpcType.UNARY, method.getRpcType());
     }
 
+    /**
+     * 验证 {@code method.isGeneric()} 为假。
+     */
     @Test
     void isGeneric() {
         Assertions.assertFalse(method.isGeneric());
     }
 
+    /**
+     * 核对 {@code method.getAttribute(attr)} 的结果，预期为 {@code attr}。
+     */
     @Test
     void addAttribute() {
         String attr = "attr";
@@ -89,6 +125,10 @@ class ReflectionMethodDescriptorTest {
         Assertions.assertEquals(attr, method.getAttribute(attr));
     }
 
+    /**
+     * 本用例执行 {@code method2.addAttribute}。
+     * 同时涉及 {@code DemoService.class.getDeclaredMethod}。
+     */
     @Test
     void testEquals() {
         try {
@@ -102,6 +142,10 @@ class ReflectionMethodDescriptorTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code method2.hashCode}。
+     * 同时涉及 {@code DemoService.class.getDeclaredMethod}。
+     */
     @Test
     void testHashCode() {
         try {

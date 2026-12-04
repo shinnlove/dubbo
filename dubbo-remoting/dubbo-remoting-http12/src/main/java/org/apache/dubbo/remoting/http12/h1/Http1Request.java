@@ -19,4 +19,8 @@ package org.apache.dubbo.remoting.http12.h1;
 import org.apache.dubbo.remoting.http12.HttpInputMessage;
 import org.apache.dubbo.remoting.http12.RequestMetadata;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.RequestMetadata} 的约定。
+ */
 public interface Http1Request extends RequestMetadata, HttpInputMessage {}

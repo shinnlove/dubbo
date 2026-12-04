@@ -23,12 +23,24 @@ import java.util.Collections;
 
 import com.fasterxml.jackson.databind.module.SimpleModule;
 
+/**
+ * Spring Security 集成中的 {@code OAuth2SecurityModule}。
+ * 承接 {@code SimpleModule} 的约定。主要处理入口为 {@code loadClassIfPresent}。
+ */
 public class OAuth2SecurityModule extends SimpleModule {
 
+    /**
+     * 将 {@code OAuth2SecurityModule.class.getName()} 传给父类构造器。
+     */
     public OAuth2SecurityModule() {
         super(OAuth2SecurityModule.class.getName());
     }
 
+    /**
+     * 内部调用 {@code setMixInAnnotations}。
+     *
+     * @param context 上下文
+     */
     @Override
     public void setupModule(SetupContext context) {
         setMixInAnnotations(
@@ -71,6 +83,11 @@ public class OAuth2SecurityModule extends SimpleModule {
                 Collections.unmodifiableCollection(new ArrayList<>()).getClass(), UnmodifiableCollectionMixin.class);
     }
 
+    /**
+     * 内部调用 {@link #loadClassIfPresent}。
+     *
+     * @param context 上下文
+     */
     private void setMixInAnnotations(SetupContext context, String oauth2ClassName, String mixinClassName) {
         Class<?> oauth2Class = loadClassIfPresent(oauth2ClassName);
         if (oauth2Class != null) {
@@ -78,6 +95,11 @@ public class OAuth2SecurityModule extends SimpleModule {
         }
     }
 
+    /**
+     * 内部调用 {@link #loadClassIfPresent}。
+     *
+     * @param context 上下文
+     */
     private void setMixInAnnotations(SetupContext context, String oauth2ClassName, Class<?> mixinClass) {
         Class<?> oauth2Class = loadClassIfPresent(oauth2ClassName);
         if (oauth2Class != null) {
@@ -85,6 +107,11 @@ public class OAuth2SecurityModule extends SimpleModule {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code ClassUtils.forName}。
+     *
+     * @return 对应的 Java 类型
+     */
     private Class<?> loadClassIfPresent(String oauth2ClassName) {
         try {
             return ClassUtils.forName(oauth2ClassName, OAuth2SecurityModule.class.getClassLoader());

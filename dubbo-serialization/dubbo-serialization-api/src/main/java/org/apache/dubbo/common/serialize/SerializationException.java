@@ -17,17 +17,30 @@
 package org.apache.dubbo.common.serialize;
 
 /**
+ * 对象序列化中传递的异常类型。
+ *
  * Serialized runtime exceptions, internal flow,
  * will be converted into general exceptions and added to serialization tags when returning to rpc
  */
 public class SerializationException extends Exception {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -3160452149606778709L;
 
+    /**
+     * 将 {@code msg} 传给父类构造器。
+     *
+     * @param msg 消息
+     */
     public SerializationException(String msg) {
         super(msg);
     }
 
+    /**
+     * 将 {@code cause} 传给父类构造器。
+     *
+     * @param cause 异常原因
+     */
     public SerializationException(Throwable cause) {
         super(cause);
     }

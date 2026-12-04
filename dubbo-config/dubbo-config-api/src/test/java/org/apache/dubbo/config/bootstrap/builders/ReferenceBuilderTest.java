@@ -28,8 +28,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.utils.CollectionUtils.ofSet;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.ReferenceBuilder} 的测试。
+ * 可从 {@code interfaceName} 查看测试输入和断言。
+ */
 class ReferenceBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getInterface()} 的结果，预期为 {@code "org.apache.dubbo.config.api.DemoService"}。
+     */
     @Test
     void interfaceName() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -38,6 +45,9 @@ class ReferenceBuilderTest {
                 "org.apache.dubbo.config.api.DemoService", builder.build().getInterface());
     }
 
+    /**
+     * 核对 {@code builder.build().getInterfaceClass()} 的结果，预期为 {@code DemoService.class}。
+     */
     @Test
     void interfaceClass() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -45,6 +55,9 @@ class ReferenceBuilderTest {
         Assertions.assertEquals(DemoService.class, builder.build().getInterfaceClass());
     }
 
+    /**
+     * 核对 {@code builder.build().getClient()} 的结果，预期为 {@code "client"}。
+     */
     @Test
     void client() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -52,6 +65,9 @@ class ReferenceBuilderTest {
         Assertions.assertEquals("client", builder.build().getClient());
     }
 
+    /**
+     * 核对 {@code builder.build().getUrl()} 的结果，预期为 {@code "url"}。
+     */
     @Test
     void url() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -59,6 +75,9 @@ class ReferenceBuilderTest {
         Assertions.assertEquals("url", builder.build().getUrl());
     }
 
+    /**
+     * 核对 {@code builder.build().getMethods().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addMethods() {
         MethodConfig method = new MethodConfig();
@@ -68,6 +87,9 @@ class ReferenceBuilderTest {
         Assertions.assertEquals(1, builder.build().getMethods().size());
     }
 
+    /**
+     * 核对 {@code builder.build().getMethods().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void addMethod() {
         MethodConfig method = new MethodConfig();
@@ -77,6 +99,9 @@ class ReferenceBuilderTest {
         Assertions.assertEquals(1, builder.build().getMethods().size());
     }
 
+    /**
+     * 验证{@code builder.build().getConsumer()} 与 {@code consumer} 引用同一对象。
+     */
     @Test
     void consumer() {
         ConsumerConfig consumer = new ConsumerConfig();
@@ -85,6 +110,9 @@ class ReferenceBuilderTest {
         Assertions.assertSame(consumer, builder.build().getConsumer());
     }
 
+    /**
+     * 核对 {@code builder.build().getProtocol()} 的结果，预期为 {@code "protocol"}。
+     */
     @Test
     void protocol() {
         ReferenceBuilder builder = new ReferenceBuilder();
@@ -92,6 +120,9 @@ class ReferenceBuilderTest {
         Assertions.assertEquals("protocol", builder.build().getProtocol());
     }
 
+    /**
+     * 核对 {@code config.getMethods().size()} 的结果，预期为 {@code 1}。
+     */
     @Test
     void build() {
         ConsumerConfig consumer = new ConsumerConfig();

@@ -62,16 +62,24 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_BOSS_POOL_NAME;
 
+/**
+ * {@code MultiInstance} 的测试。可从 {@code testIsolatedApplications} 查看测试输入和断言。
+ */
 @Disabled
 class MultiInstanceTest {
 
+    /** 记录 MultiInstanceTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(MultiInstanceTest.class);
 
+    /** 测试使用的注册中心配置。 */
     private RegistryConfig registryConfig;
 
     private static DubboTestChecker testChecker;
     private static String testClassName;
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeEach
     public void beforeAll() {
         FrameworkModel.destroyAll();
@@ -81,6 +89,9 @@ class MultiInstanceTest {
         // precheckUnclosedThreads();
     }
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterEach
     public void afterAll() throws Exception {
         FrameworkModel.destroyAll();
@@ -89,6 +100,9 @@ class MultiInstanceTest {
         // checkUnclosedThreads();
     }
 
+    /**
+     * 相关处理委托给 {@code testChecker.init}。
+     */
     private static Map<Thread, StackTraceElement[]> precheckUnclosedThreads() throws IOException {
         // create a special DubboTestChecker
         if (testChecker == null) {
@@ -99,6 +113,9 @@ class MultiInstanceTest {
         return testChecker.checkUnclosedThreads(testClassName, 0);
     }
 
+    /**
+     * 内部调用 {@link #getStackTraceString}。
+     */
     private static void checkUnclosedThreads() {
         Map<Thread, StackTraceElement[]> unclosedThreadMap = testChecker.checkUnclosedThreads(testClassName, 3000);
         if (unclosedThreadMap.size() > 0) {
@@ -107,6 +124,9 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code unclosedThreadMap.keySet}。
+     */
     private static String getStackTraceString(Map<Thread, StackTraceElement[]> unclosedThreadMap) {
         StringBuilder sb = new StringBuilder();
         for (Thread thread : unclosedThreadMap.keySet()) {
@@ -116,17 +136,27 @@ class MultiInstanceTest {
         return sb.toString();
     }
 
+    /**
+     * 执行用例前调用 {@code FrameworkModel.destroyAll}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void afterEach() {
         SysProps.clear();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code dubboBootstrap2.destroy}。
+     * 同时涉及 {@code DubboBootstrap.newInstance}。
+     */
     @Test
     void testIsolatedApplications() {
 
@@ -154,6 +184,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code dubboBootstrap.destroy}。
+     * 同时涉及 {@code DubboBootstrap.getInstance}。
+     */
     @Test
     void testDefaultProviderApplication() {
         DubboBootstrap dubboBootstrap = DubboBootstrap.getInstance();
@@ -165,6 +199,9 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code dubboBootstrap.destroy}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testDefaultConsumerApplication() {
         SysProps.setProperty("dubbo.consumer.check", "false");
@@ -181,6 +218,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code dubboBootstrap.start}。
+     * 同时涉及 {@code DubboBootstrap.getInstance}。
+     */
     @Test
     void testDefaultMixedApplication() {
         DubboBootstrap dubboBootstrap = DubboBootstrap.getInstance();
@@ -197,6 +238,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code dubboBootstrap1.destroy}。
+     * 同时涉及 {@code DubboBootstrap.newInstance}。
+     */
     @Test
     void testSharedApplications() {
 
@@ -219,6 +264,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerBootstrap.start}。
+     * 同时涉及 {@code DubboBootstrap.newInstance}。
+     */
     @Test
     void testMultiModuleApplication() throws InterruptedException {
 
@@ -307,6 +356,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code providerBootstrap2.stop}。
+     * 同时涉及 {@code FrameworkModel.destroyAll}。
+     */
     @Test
     void testMultiProviderApplicationsStopOneByOne() {
         FrameworkModel.destroyAll();
@@ -393,6 +446,9 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code deltaThreadMap.keySet}。
+     */
     private Map<Thread, StackTraceElement[]> findNewThreads(
             Map<Thread, StackTraceElement[]> newAllThreadMap, Map<Thread, StackTraceElement[]> prevThreadMap) {
         Map<Thread, StackTraceElement[]> deltaThreadMap = new HashMap<>(newAllThreadMap);
@@ -405,6 +461,11 @@ class MultiInstanceTest {
         return deltaThreadMap;
     }
 
+    /**
+     * 内部调用 {@link #getStackTraceString}。
+     *
+     * @param msg 消息
+     */
     private void checkUnclosedThreadsOfApp(
             Map<Thread, StackTraceElement[]> stackTraces1, String msg, String[] ignoredThreadPrefixes) {
         int waitTimeMs = 5000;
@@ -423,6 +484,12 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code name.startsWith}。
+     *
+     * @param name 名称
+     * @return 条件是否成立
+     */
     private boolean isIgnoredThread(String name, String[] ignoredThreadPrefixes) {
         if (ignoredThreadPrefixes != null && ignoredThreadPrefixes.length > 0) {
             for (String prefix : ignoredThreadPrefixes) {
@@ -434,6 +501,10 @@ class MultiInstanceTest {
         return false;
     }
 
+    /**
+     * 本用例执行 {@code moduleDeployer1.start}。
+     * 同时涉及 {@code DemoService.class.getName}。
+     */
     @Test
     void testMultiModuleDeployAndReload() throws Exception {
 
@@ -574,6 +645,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code moduleDeployer1.start}。
+     * 同时涉及 {@code DemoService.class.getName}。
+     */
     @Test
     void testBothStartByModuleAndByApplication() throws Exception {
         String version1 = "1.0";
@@ -653,6 +728,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code moduleDeployer1.start}。
+     * 同时涉及 {@code DemoService.class.getName}。
+     */
     @Test
     void testBothStartModuleAndApplicationNoWait() throws Exception {
         String version1 = "1.0";
@@ -710,6 +789,9 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.export}。同时涉及 {@code SysProps.setProperty}。
+     */
     @Test
     void testOldApiDeploy() throws Exception {
 
@@ -792,6 +874,10 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getInvoker}。
+     * 同时涉及 {@code DubboBootstrap.newInstance}。
+     */
     @Test
     void testAsyncExportAndReferServices() throws ExecutionException, InterruptedException {
         DubboBootstrap providerBootstrap = DubboBootstrap.newInstance();
@@ -863,6 +949,11 @@ class MultiInstanceTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code referenceConfig.setInterface}。
+     *
+     * @param dubboBootstrap Dubbo启动
+     */
     private DubboBootstrap configConsumerApp(DubboBootstrap dubboBootstrap) {
         ReferenceConfig<DemoService> referenceConfig = new ReferenceConfig<>();
         referenceConfig.setInterface(DemoService.class);
@@ -875,12 +966,22 @@ class MultiInstanceTest {
         return dubboBootstrap;
     }
 
+    /**
+     * 相关处理委托给 {@code dubboBootstrap.getCache}。
+     *
+     * @param dubboBootstrap Dubbo启动
+     */
     private void testConsumer(DubboBootstrap dubboBootstrap) {
         DemoService demoService = dubboBootstrap.getCache().get(DemoService.class);
         String result = demoService.sayName("dubbo");
         Assertions.assertEquals("say:dubbo", result);
     }
 
+    /**
+     * 相关处理委托给 {@code protocol1.setName}。
+     *
+     * @param dubboBootstrap Dubbo启动
+     */
     private DubboBootstrap configProviderApp(DubboBootstrap dubboBootstrap) {
         ProtocolConfig protocol1 = new ProtocolConfig();
         protocol1.setName("dubbo");
@@ -897,51 +998,96 @@ class MultiInstanceTest {
         return dubboBootstrap;
     }
 
+    /**
+     * 测试使用的 {@code DeployEventHandler}，以 {@link org.apache.dubbo.common.deploy.DeployListener} 作为协作契约。
+     */
     private static class DeployEventHandler implements DeployListener<ModuleModel> {
 
         Map<DeployState, Long> deployEventMap = new LinkedHashMap<>();
 
+        /** 测试使用的模块作用域模型。 */
         ModuleModel moduleModel;
 
+        /**
+         * 构造时保存模块作用域模型。
+         *
+         * @param moduleModel 模块作用域模型
+         */
         public DeployEventHandler(ModuleModel moduleModel) {
             this.moduleModel = moduleModel;
         }
 
+        /**
+         * 将处理委托给下层对象。具体调用 {@code Assertions.assertEquals(moduleModel, scopeModel)}。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         @Override
         public void onInitialize(ModuleModel scopeModel) {
             Assertions.assertEquals(moduleModel, scopeModel);
         }
 
+        /**
+         * 通过 {@code deployEventMap} 记录键值映射。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         @Override
         public void onStarting(ModuleModel scopeModel) {
             Assertions.assertEquals(moduleModel, scopeModel);
             deployEventMap.put(DeployState.STARTING, System.currentTimeMillis());
         }
 
+        /**
+         * 处理已启动。通过 {@code deployEventMap} 记录键值映射。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         @Override
         public void onStarted(ModuleModel scopeModel) {
             Assertions.assertEquals(moduleModel, scopeModel);
             deployEventMap.put(DeployState.STARTED, System.currentTimeMillis());
         }
 
+        /**
+         * 通过 {@code deployEventMap} 记录键值映射。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         @Override
         public void onCompletion(ModuleModel scopeModel) {
             Assertions.assertEquals(moduleModel, scopeModel);
             deployEventMap.put(DeployState.COMPLETION, System.currentTimeMillis());
         }
 
+        /**
+         * 通过 {@code deployEventMap} 记录键值映射。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         @Override
         public void onStopping(ModuleModel scopeModel) {
             Assertions.assertEquals(moduleModel, scopeModel);
             deployEventMap.put(DeployState.STOPPING, System.currentTimeMillis());
         }
 
+        /**
+         * 处理已停止。通过 {@code deployEventMap} 记录键值映射。
+         *
+         * @param scopeModel 当前作用域模型
+         */
         @Override
         public void onStopped(ModuleModel scopeModel) {
             Assertions.assertEquals(moduleModel, scopeModel);
             deployEventMap.put(DeployState.STOPPED, System.currentTimeMillis());
         }
 
+        /**
+         * 处理失败。通过 {@code deployEventMap} 记录键值映射。
+         *
+         * @param scopeModel 当前作用域模型
+         * @param cause 异常原因
+         */
         @Override
         public void onFailure(ModuleModel scopeModel, Throwable cause) {
             Assertions.assertEquals(moduleModel, scopeModel);

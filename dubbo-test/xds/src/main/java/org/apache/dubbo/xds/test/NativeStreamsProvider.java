@@ -22,19 +22,41 @@ import org.apache.dubbo.xds.test.stream.NativeStreamMessage;
 
 import java.nio.file.Path;
 
-/** Optional IDL service with actual client-streaming and bidirectional RPC types. */
+/**
+ * xDS 配置与流量管理中的 {@code NativeStreamsProvider}。
+ * 承接 {@link org.apache.dubbo.xds.test.stream.DubboNativeStreamsTriple.NativeStreamsImplBase} 的约定。
+ * 主要处理入口为 {@code collect}。
+ *
+ * Optional IDL service with actual client-streaming and bidirectional RPC types.
+ */
 final class NativeStreamsProvider extends NativeStreamsImplBase {
+    /** 在 {@link #collect} 中通过 {@code requests} 访问的 {@code NativeInFlightProbe}。 */
     private final NativeInFlightProbe held;
 
+    /**
+     * 使用{@code identity}、运行时 创建 {@code NativeStreamsProvider}。
+     *
+     * @param runtime 运行时
+     */
     NativeStreamsProvider(String identity, Path runtime) {
         held = new NativeInFlightProbe(runtime, identity);
     }
 
+    /**
+     * 结果取自 {@code held.requests(observer, false)}。
+     *
+     * @see org.apache.dubbo.xds.test.stream.DubboNativeStreamsTriple.NativeStreamsImplBase#collect
+     */
     @Override
     public StreamObserver<NativeStreamMessage> collect(StreamObserver<NativeStreamMessage> observer) {
         return held.requests(observer, false);
     }
 
+    /**
+     * 结果取自 {@code held.requests(observer, true)}。
+     *
+     * @see org.apache.dubbo.xds.test.stream.DubboNativeStreamsTriple.NativeStreamsImplBase#chat
+     */
     @Override
     public StreamObserver<NativeStreamMessage> chat(StreamObserver<NativeStreamMessage> observer) {
         return held.requests(observer, true);

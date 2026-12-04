@@ -26,13 +26,18 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 预编译元数据中的过滤器。承接 {@code AbstractArtifactsFilter} 的约定。
+ *
  * Base class for {@link ArtifactsFilter} based on a {@link org.apache.dubbo.maven.plugin.aot.FilterableDependency} list.
  */
 public abstract class DependencyFilter extends AbstractArtifactsFilter {
 
+	/** 保存 {@link #getFilters} 返回的值。 */
 	private final List<? extends FilterableDependency> filters;
 
 	/**
+	 * 构造时保存{@code filters}。
+	 *
 	 * Create a new instance with the list of {@link FilterableDependency} instance(s) to
 	 * use.
 	 * @param dependencies the source dependencies
@@ -41,6 +46,9 @@ public abstract class DependencyFilter extends AbstractArtifactsFilter {
 		this.filters = dependencies;
 	}
 
+	/**
+	 * 通过 {@code result} 追加条目。
+	 */
 	@Override
 	public Set<Artifact> filter(Set<Artifact> artifacts) throws ArtifactFilterException {
 		Set<Artifact> result = new HashSet<>();
@@ -52,9 +60,17 @@ public abstract class DependencyFilter extends AbstractArtifactsFilter {
 		return result;
 	}
 
+	/**
+	 * 实现 {@code filter} 时以{@code artifact}为输入，返回 {@code boolean} 类型的结果。
+	 *
+	 * @return 条件是否成立
+	 */
 	protected abstract boolean filter(Artifact artifact);
 
 	/**
+	 * 按本类型的相等规则比较两个对象。
+	 * {@code !dependency.getGroupId().equals(artifact.getGroupId())} 成立时返回 {@code false}。
+	 *
 	 * Check if the specified {@link Artifact} matches the
 	 * specified {@link org.apache.dubbo.maven.plugin.aot.FilterableDependency}. Returns
 	 * {@code true} if it should be excluded
@@ -73,6 +89,9 @@ public abstract class DependencyFilter extends AbstractArtifactsFilter {
 				|| artifact.getClassifier() != null && dependency.getClassifier().equals(artifact.getClassifier()));
 	}
 
+	/**
+	 * 返回字段 {@code filters}。
+	 */
 	protected final List<? extends FilterableDependency> getFilters() {
 		return this.filters;
 	}

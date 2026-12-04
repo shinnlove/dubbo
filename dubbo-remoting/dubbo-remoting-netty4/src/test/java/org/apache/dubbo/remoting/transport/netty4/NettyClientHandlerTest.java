@@ -35,8 +35,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.remoting.transport.netty4.NettyClientHandler} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class NettyClientHandlerTest {
 
+    /**
+     * 本用例执行 {@code nettyClientHandler.channelInactive}。同时涉及 {@code ctx.channel}。
+     */
     @Test
     void test() throws Exception {
         URL url = new ServiceConfigURL("dubbo", "127.0.0.1", 20901);

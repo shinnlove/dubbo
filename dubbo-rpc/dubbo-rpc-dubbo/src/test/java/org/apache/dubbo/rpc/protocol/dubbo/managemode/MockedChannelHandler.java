@@ -24,25 +24,52 @@ import org.apache.dubbo.remoting.RemotingException;
 import java.util.Collections;
 import java.util.Set;
 
+/**
+ * 测试使用的 {@code MockedChannelHandler}，以 {@link org.apache.dubbo.remoting.ChannelHandler} 作为协作契约。
+ */
 public class MockedChannelHandler implements ChannelHandler {
     //    ConcurrentMap<String, Channel> channels = new ConcurrentHashMap<String, Channel>();
+
+    /** 测试使用的通道集合。 */
     ConcurrentHashSet<Channel> channels = new ConcurrentHashSet<Channel>();
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code channels.add(channel)}。
+     *
+     * @param channel 通道
+     */
     @Override
     public void connected(Channel channel) throws RemotingException {
         channels.add(channel);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code channels.remove(channel)}。
+     *
+     * @param channel 通道
+     */
     @Override
     public void disconnected(Channel channel) throws RemotingException {
         channels.remove(channel);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code channel.send(message)}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @Override
     public void sent(Channel channel, Object message) throws RemotingException {
         channel.send(message);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code channel.send(message)}。
+     *
+     * @param channel 通道
+     * @param message 消息
+     */
     @Override
     public void received(Channel channel, Object message) throws RemotingException {
         // echo
@@ -54,6 +81,11 @@ public class MockedChannelHandler implements ChannelHandler {
         throw new RemotingException(channel, exception);
     }
 
+    /**
+     * 读取通道集合。结果取自 {@code Collections.unmodifiableSet(channels)}。
+     *
+     * @return 通道集合
+     */
     public Set<Channel> getChannels() {
         return Collections.unmodifiableSet(channels);
     }

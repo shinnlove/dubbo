@@ -23,11 +23,20 @@ import java.net.SocketAddress;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 
+/**
+ * 测试使用的 {@code LocalEmbeddedChannel}，以 {@code EmbeddedChannel} 作为协作契约。
+ */
 public class LocalEmbeddedChannel extends EmbeddedChannel {
+    /**
+     * 新建并返回 {@code InetSocketAddress}。
+     */
     public SocketAddress localAddress() {
         return new InetSocketAddress(20883);
     }
 
+    /**
+     * 新建并返回 {@code InetSocketAddress}。
+     */
     @Override
     protected SocketAddress remoteAddress0() {
         return new InetSocketAddress(NetUtils.getAvailablePort());

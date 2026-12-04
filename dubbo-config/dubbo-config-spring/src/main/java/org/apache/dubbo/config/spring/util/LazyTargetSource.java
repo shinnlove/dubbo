@@ -16,6 +16,14 @@
  */
 package org.apache.dubbo.config.spring.util;
 
+/**
+ * Spring 容器中的服务配置的接口。调用方可通过 {@code getTarget} 使用这一契约。
+ */
 public interface LazyTargetSource {
+    /**
+     * 读取目标。
+     *
+     * @return 目标
+     */
     Object getTarget() throws Exception;
 }

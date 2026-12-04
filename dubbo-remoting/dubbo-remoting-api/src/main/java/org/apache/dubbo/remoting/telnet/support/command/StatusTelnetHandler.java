@@ -38,10 +38,21 @@ import java.util.Map;
 import static org.apache.dubbo.common.constants.CommonConstants.COMMA_SPLIT_PATTERN;
 import static org.apache.dubbo.config.Constants.STATUS_KEY;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code status} 登记到 {@link org.apache.dubbo.remoting.telnet.TelnetHandler}。
+ * 所在模块负责远程通信。
+ */
 @Activate
 @Help(parameter = "[-l]", summary = "Show status.", detail = "Show status.")
 public class StatusTelnetHandler implements TelnetHandler {
 
+    /**
+     * 通过 {@code statuses} 记录键值映射。
+     *
+     * @param channel 通道
+     * @param message 消息
+     * @see org.apache.dubbo.remoting.telnet.TelnetHandler#telnet
+     */
     @Override
     public String telnet(Channel channel, String message) {
         ApplicationModel applicationModel =

@@ -24,14 +24,24 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.dubbo.common.constants.MetricsConstants.PROTOCOL_PROMETHEUS;
 
+/**
+ * {@link org.apache.dubbo.config.deploy.DefaultApplicationDeployer} 的测试。
+ * 可从 {@code isSupportPrometheus} 查看测试输入和断言。
+ */
 class DefaultApplicationDeployerTest {
 
+    /**
+     * 验证 {@code supportPrometheus} 为真。
+     */
     @Test
     void isSupportPrometheus() {
         boolean supportPrometheus = MetricsSupportUtil.isSupportPrometheus();
         Assert.assertTrue(supportPrometheus, "MetricsSupportUtil.isSupportPrometheus() should return true");
     }
 
+    /**
+     * 验证 {@code !importPrometheus} 为真。
+     */
     @Test
     void isImportPrometheus() {
         MetricsConfig metricsConfig = new MetricsConfig();

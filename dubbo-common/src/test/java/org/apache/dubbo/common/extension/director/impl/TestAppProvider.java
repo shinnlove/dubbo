@@ -19,7 +19,15 @@ package org.apache.dubbo.common.extension.director.impl;
 import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.extension.director.FooAppProvider;
 
+/**
+ * 测试使用的 {@code TestAppProvider}，以 {@link org.apache.dubbo.common.extension.director.FooAppProvider} 作为协作契约。
+ */
 public class TestAppProvider implements FooAppProvider {
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Override
     public void process(URL url) {}
 }

@@ -48,8 +48,17 @@ import io.netty.handler.codec.http.websocketx.WebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.codec.http2.DefaultHttp2ResetFrame;
 
+/**
+ * 远程通信中的编解码器。承接 {@code ChannelDuplexHandler} 的约定。
+ */
 public class WebSocketFrameCodec extends ChannelDuplexHandler {
 
+    /**
+     * 其中处理数据帧的步骤交给 {@link #onDataFrame}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     */
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof BinaryWebSocketFrame || msg instanceof TextWebSocketFrame) {
@@ -63,6 +72,13 @@ public class WebSocketFrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 内部调用 {@link #encodeWebSocketFrame}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
         if (msg instanceof Http2OutputMessage) {
@@ -79,6 +95,11 @@ public class WebSocketFrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 内部调用 {@link #onHandshakeComplete}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if (evt instanceof WebSocketServerProtocolHandler.HandshakeComplete) {
@@ -89,6 +110,9 @@ public class WebSocketFrameCodec extends ChannelDuplexHandler {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code httpHeaders.set}。
+     */
     private Http2Header onHandshakeComplete(WebSocketServerProtocolHandler.HandshakeComplete evt) {
         HttpHeaders httpHeaders = new NettyHttp1HttpHeaders(evt.requestHeaders());
         httpHeaders.set(HttpHeaderNames.PATH.getName(), evt.requestUri());
@@ -96,12 +120,18 @@ public class WebSocketFrameCodec extends ChannelDuplexHandler {
         return new Http2MetadataFrame(httpHeaders);
     }
 
+    /**
+     * 处理数据帧。相关处理委托给 {@code webSocketFrame.content}。
+     */
     private Http2InputMessageFrame onDataFrame(WebSocketFrame webSocketFrame) {
         ByteBuf data = webSocketFrame.content();
         return new Http2InputMessageFrame(
                 new FinalFragmentByteBufInputStream(data, true, webSocketFrame.isFinalFragment()), false);
     }
 
+    /**
+     * 处理关闭帧。相关处理委托给 {@code closeWebSocketFrame.statusCode}。
+     */
     private Object onCloseFrame(CloseWebSocketFrame closeWebSocketFrame) {
         if (closeWebSocketFrame.statusCode() != WebSocketCloseStatus.NORMAL_CLOSURE.code()) {
             return new DefaultHttp2ResetFrame(closeWebSocketFrame.statusCode());
@@ -109,6 +139,9 @@ public class WebSocketFrameCodec extends ChannelDuplexHandler {
         return new Http2InputMessageFrame(StreamUtils.EMPTY, true);
     }
 
+    /**
+     * 通过 {@code headers} 移除相应条目。
+     */
     private CloseWebSocketFrame encodeCloseWebSocketFrame(Http2Header http2Header) {
         HttpHeaders headers = http2Header.headers();
         List<String> statusHeaders = headers.remove(HttpHeaderNames.STATUS.getName());
@@ -125,6 +158,13 @@ public class WebSocketFrameCodec extends ChannelDuplexHandler {
         return new CloseWebSocketFrame(status);
     }
 
+    /**
+     * 消息体为空时返回 {@code new BinaryWebSocketFrame()}。
+     * 相关处理委托给 {@code outputMessage.getBody}。
+     *
+     * @param ctx 当前上下文
+     * @param outputMessage 输出消息
+     */
     private WebSocketFrame encodeWebSocketFrame(ChannelHandlerContext ctx, Http2OutputMessage outputMessage)
             throws IOException {
         OutputStream body = outputMessage.getBody();

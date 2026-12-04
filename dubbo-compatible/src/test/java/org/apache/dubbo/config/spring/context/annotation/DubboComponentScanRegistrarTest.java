@@ -33,20 +33,32 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.core.annotation.AnnotationUtils.findAnnotation;
 
 /**
+ * {@link org.apache.dubbo.config.spring.context.annotation.DubboComponentScanRegistrar} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link DubboComponentScanRegistrar} Test
  *
  * @since 2.5.8
  */
 class DubboComponentScanRegistrarTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @AfterEach
     public void tearDown() {}
 
+    /**
+     * 核对 {@code value} 的结果，预期为 {@code "Hello,Mercy"}。
+     */
     @Test
     void test() {
 

@@ -30,6 +30,10 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
 /**
+ * 框架日志中的 {@code FailsafeErrorTypeAwareLogger}。
+ * 承接 {@link org.apache.dubbo.common.logger.support.FailsafeLogger} 的约定。
+ * 主要处理入口为 {@code onEvent}。
+ *
  * A fail-safe (ignoring exception thrown by logger) wrapper of error type aware logger.
  */
 public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements ListenableLogger {
@@ -47,14 +51,28 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
     private static final List<LogListener> GLOBAL_LISTENERS = Collections.synchronizedList(new ArrayList<>());
 
     /**
+     * 监听器集合。
+     *
      *  Listeners that listened to this listener.
      */
     private final AtomicReference<List<LogListener>> listeners = new AtomicReference<>();
 
+    /**
+     * 将 {@code logger} 传给父类构造器。
+     *
+     * @param logger 日志记录器
+     */
     public FailsafeErrorTypeAwareLogger(Logger logger) {
         super(logger);
     }
 
+    /**
+     * 其中读取错误URL的步骤交给 {@link #getErrorUrl}。
+     *
+     * @param code 代码
+     * @param cause 异常原因
+     * @param msg 消息
+     */
     private String appendContextMessageWithInstructions(
             String code, String cause, String extendedInformation, String msg) {
         return " [DUBBO] " + msg + ", dubbo version: " + Version.getVersion() + ", current host: "
@@ -63,6 +81,12 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
                 + getErrorUrl(code) + " to find instructions. " + extendedInformation;
     }
 
+    /**
+     * 读取错误URL。内部调用 {@code error}。
+     *
+     * @param code 代码
+     * @return 错误URL
+     */
     private String getErrorUrl(String code) {
 
         String trimmedString = code.trim();
@@ -90,6 +114,14 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
         return String.format(INSTRUCTIONS_URL, errorCodeSegments[0], errorCodeSegments[1]);
     }
 
+    /**
+     * {@code getDisabled()} 成立时直接结束处理。其中处理事件的步骤交给 {@link #onEvent}。
+     *
+     * @param code 代码
+     * @param cause 异常原因
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.ErrorTypeAwareLogger#warn(String,String,String,String)
+     */
     @Override
     public void warn(String code, String cause, String extendedInformation, String msg) {
         if (getDisabled()) {
@@ -107,6 +139,14 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
         }
     }
 
+    /**
+     * {@code getDisabled()} 成立时直接结束处理。其中处理事件的步骤交给 {@link #onEvent}。
+     *
+     * @param code 代码
+     * @param cause 异常原因
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.ErrorTypeAwareLogger#warn(String,String,String,String,Throwable)
+     */
     @Override
     public void warn(String code, String cause, String extendedInformation, String msg, Throwable e) {
         if (getDisabled()) {
@@ -124,6 +164,14 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
         }
     }
 
+    /**
+     * {@code getDisabled()} 成立时直接结束处理。其中处理事件的步骤交给 {@link #onEvent}。
+     *
+     * @param code 代码
+     * @param cause 异常原因
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.ErrorTypeAwareLogger#error(String,String,String,String)
+     */
     @Override
     public void error(String code, String cause, String extendedInformation, String msg) {
         if (getDisabled()) {
@@ -141,6 +189,14 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
         }
     }
 
+    /**
+     * {@code getDisabled()} 成立时直接结束处理。其中处理事件的步骤交给 {@link #onEvent}。
+     *
+     * @param code 代码
+     * @param cause 异常原因
+     * @param msg 消息
+     * @see org.apache.dubbo.common.logger.ErrorTypeAwareLogger#error(String,String,String,String,Throwable)
+     */
     @Override
     public void error(String code, String cause, String extendedInformation, String msg, Throwable e) {
         if (getDisabled()) {
@@ -158,10 +214,21 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code GLOBAL_LISTENERS.add(listener)}。
+     *
+     * @param listener 监听器
+     */
     public static void registerGlobalListen(LogListener listener) {
         GLOBAL_LISTENERS.add(listener);
     }
 
+    /**
+     * 相关处理委托给 {@code listeners.getAndUpdate}。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.logger.ListenableLogger#registerListen
+     */
     @Override
     public void registerListen(LogListener listener) {
         listeners.getAndUpdate(logListeners -> {
@@ -173,6 +240,12 @@ public class FailsafeErrorTypeAwareLogger extends FailsafeLogger implements List
         });
     }
 
+    /**
+     * 处理事件。相关处理委托给 {@code Optional.ofNullable}。
+     *
+     * @param code 代码
+     * @param msg 消息
+     */
     private void onEvent(String code, String msg) {
         Optional.ofNullable(listeners.get())
                 .ifPresent(logListeners -> logListeners.forEach(logListener -> {

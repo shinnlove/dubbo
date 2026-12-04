@@ -22,22 +22,42 @@ import org.apache.dubbo.rpc.cluster.Cluster;
 import org.apache.dubbo.rpc.cluster.Directory;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code mock} 登记到 {@link org.apache.dubbo.rpc.cluster.Cluster}。
+ * 所在模块负责集群调用与容错。
+ *
  * mock impl
  *
  */
 public class MockClusterWrapper implements Cluster {
 
+    /** 集群。保存 {@link #getCluster} 返回的值。 */
     private final Cluster cluster;
 
+    /**
+     * 构造时保存集群。
+     *
+     * @param cluster 集群
+     */
     public MockClusterWrapper(Cluster cluster) {
         this.cluster = cluster;
     }
 
+    /**
+     * 新建并返回 {@code MockClusterInvoker}。
+     *
+     * @param directory 调用目录
+     * @see org.apache.dubbo.rpc.cluster.Cluster#join
+     */
     @Override
     public <T> Invoker<T> join(Directory<T> directory, boolean buildFilterChain) throws RpcException {
         return new MockClusterInvoker<>(directory, this.cluster.join(directory, buildFilterChain));
     }
 
+    /**
+     * 读取集群。
+     *
+     * @return 集群
+     */
     public Cluster getCluster() {
         return cluster;
     }

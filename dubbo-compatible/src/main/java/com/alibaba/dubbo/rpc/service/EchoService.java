@@ -16,5 +16,8 @@
  */
 package com.alibaba.dubbo.rpc.service;
 
+/**
+ * 旧包名下的兼容入口。对应的新包类型为 {@link org.apache.dubbo.rpc.service.EchoService}。
+ */
 @Deprecated
 public interface EchoService extends org.apache.dubbo.rpc.service.EchoService {}

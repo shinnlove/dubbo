@@ -28,8 +28,15 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.tracing.exporter.otlp.OTlpSpanExporter} 的测试。
+ * 可从 {@code getSpanExporter} 查看测试输入和断言。
+ */
 class OTlpSpanExporterTest {
 
+    /**
+     * 验证 {@code spanExporter} 有值。
+     */
     @Test
     void getSpanExporter() {
         ExporterConfig.OtlpConfig otlpConfig = mock(ExporterConfig.OtlpConfig.class);

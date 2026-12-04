@@ -42,16 +42,32 @@ import static org.apache.dubbo.rpc.cluster.Constants.RULE_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.RUNTIME_KEY;
 import static org.apache.dubbo.rpc.cluster.Constants.TYPE_KEY;
 
+/**
+ * 注册中心与协议的衔接中的监听器。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.ConfigurationListener} 的约定。
+ */
 public abstract class AbstractConfiguratorListener implements ConfigurationListener {
+    /** 记录 AbstractConfiguratorListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(AbstractConfiguratorListener.class);
 
+    /** 由 {@link #genConfiguratorsFromRawRule} 更新，{@link #getConfigurators} 读取。 */
     protected List<Configurator> configurators = Collections.emptyList();
+
+    /** 规则仓库。 */
     protected GovernanceRuleRepository ruleRepository;
 
+    /** 由 {@link #initSecurityKey} 添加元素的集合字符串。 */
     protected Set<String> securityKey = new HashSet<>();
+
+    /** 模块作用域模型。 */
     protected ModuleModel moduleModel;
 
+    /**
+     * 构造时保存模块作用域模型。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public AbstractConfiguratorListener(ModuleModel moduleModel) {
         this.moduleModel = moduleModel;
 
@@ -61,6 +77,9 @@ public abstract class AbstractConfiguratorListener implements ConfigurationListe
         initSecurityKey();
     }
 
+    /**
+     * 通过 {@code securityKey} 追加条目。
+     */
     private void initSecurityKey() {
         // FileRouterFactory key
         securityKey.add(ACCESS_LOG_FIXED_PATH_KEY);
@@ -70,6 +89,11 @@ public abstract class AbstractConfiguratorListener implements ConfigurationListe
         securityKey.add(TYPE_KEY);
     }
 
+    /**
+     * 内部调用 {@link #genConfiguratorsFromRawRule}。
+     *
+     * @param key 键
+     */
     protected final void initWith(String key) {
         ruleRepository.addListener(key, this);
         String rawConfig = ruleRepository.getRule(key, DynamicConfiguration.DEFAULT_GROUP);
@@ -78,10 +102,21 @@ public abstract class AbstractConfiguratorListener implements ConfigurationListe
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ruleRepository.removeListener(key, this)}。
+     *
+     * @param key 键
+     */
     protected final void stopListen(String key) {
         ruleRepository.removeListener(key, this);
     }
 
+    /**
+     * 内部调用 {@link #genConfiguratorsFromRawRule}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.common.config.configcenter.ConfigurationListener#process
+     */
     @Override
     public void process(ConfigChangedEvent event) {
         if (logger.isInfoEnabled()) {
@@ -101,6 +136,12 @@ public abstract class AbstractConfiguratorListener implements ConfigurationListe
         notifyOverrides();
     }
 
+    /**
+     * 相关处理委托给 {@code ConfigParser.parseConfigurators}。
+     *
+     * @param rawConfig 原始内容配置
+     * @return 条件是否成立
+     */
     private boolean genConfiguratorsFromRawRule(String rawConfig) {
         List<URL> urls;
         try {
@@ -128,10 +169,16 @@ public abstract class AbstractConfiguratorListener implements ConfigurationListe
 
     protected abstract void notifyOverrides();
 
+    /**
+     * 返回字段 {@code configurators}。
+     */
     public List<Configurator> getConfigurators() {
         return configurators;
     }
 
+    /**
+     * 将 {@code configurators} 保存到字段 {@code configurators}。
+     */
     public void setConfigurators(List<Configurator> configurators) {
         this.configurators = configurators;
     }

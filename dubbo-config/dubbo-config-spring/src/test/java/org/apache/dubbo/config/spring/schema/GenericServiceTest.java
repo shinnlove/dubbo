@@ -39,6 +39,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
+/**
+ * {@code GenericService} 的测试。可从 {@code testGeneric} 查看测试输入和断言。
+ */
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = GenericServiceTest.class)
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
@@ -46,24 +49,35 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @TestPropertySource(properties = {"dubbo.metrics.enabled = false", "dubbo.metrics.protocol = disabled"})
 class GenericServiceTest {
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void beforeAll() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code GenericService}。 */
     @Autowired
     @Qualifier("demoServiceRef")
     private GenericService demoServiceRef;
 
+    /** 从测试用 Spring 容器注入的 {@code ServiceBean}。 */
     @Autowired
     @Qualifier("demoService")
     private ServiceBean serviceBean;
 
+    /**
+     * 核对 {@code result} 的结果，预期为 {@code "Welcome dubbo"}。
+     */
     @Test
     void testGeneric() {
         assertNotNull(demoServiceRef);

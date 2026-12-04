@@ -19,6 +19,9 @@ package org.apache.dubbo.common.concurrent;
 import java.util.Queue;
 
 /**
+ * Dubbo 公共组件中的 {@code AbortPolicy}。
+ * 承接 {@link org.apache.dubbo.common.concurrent.Rejector} 的约定。
+ *
  * A handler for rejected element that throws a {@code RejectException}.
  */
 public class AbortPolicy<E> implements Rejector<E> {

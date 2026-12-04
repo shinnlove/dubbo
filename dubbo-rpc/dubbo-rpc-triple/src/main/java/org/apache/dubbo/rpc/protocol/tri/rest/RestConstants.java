@@ -21,16 +21,25 @@ import org.apache.dubbo.remoting.http12.message.HttpMessageDecoder;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.RequestMapping;
 import org.apache.dubbo.rpc.protocol.tri.rest.mapping.meta.HandlerMeta;
 
+/**
+ * Triple 协议调用使用的常量。调用方通过这些名称共用配置键、默认值或约定值。
+ */
 public final class RestConstants {
 
+    /** 参数键，取值为 {@code "rest.filter"}。 */
     public static final String REST_FILTER_KEY = "rest.filter";
+
+    /** 参数键，取值为 {@code "extension"}。 */
     public static final String EXTENSION_KEY = "extension";
 
     public static final int DIALECT_BASIC = 0;
     public static final int DIALECT_SPRING_MVC = 1;
     public static final int DIALECT_JAXRS = 2;
 
+    /** 字符串常量，取值为 {@code "rest-service-version"}。 */
     public static final String HEADER_SERVICE_VERSION = "rest-service-version";
+
+    /** 字符串常量，取值为 {@code "rest-service-group"}。 */
     public static final String HEADER_SERVICE_GROUP = "rest-service-group";
 
     public static final String SLASH = "/";
@@ -41,13 +50,20 @@ public final class RestConstants {
     public static final String SIG_ATTRIBUTE = RequestMapping.class.getName() + ".sig";
     public static final String MAPPING_ATTRIBUTE = RequestMapping.class.getName();
     public static final String HANDLER_ATTRIBUTE = HandlerMeta.class.getName();
+
+    /** 字符串常量，取值为 {@code "org.springframework.web.util.UrlPathHelper.PATH"}。 */
     public static final String PATH_ATTRIBUTE = "org.springframework.web.util.UrlPathHelper.PATH";
+
+    /** 字符串常量，取值为 {@code "org.springframework.web.servlet.HandlerMapping.uriTemplateVariables"}。 */
     public static final String URI_TEMPLATE_VARIABLES_ATTRIBUTE =
             "org.springframework.web.servlet.HandlerMapping.uriTemplateVariables";
+
+    /** 字符串常量，取值为 {@code "org.springframework.web.servlet.HandlerMapping.producibleMediaTypes"}。 */
     public static final String PRODUCIBLE_MEDIA_TYPES_ATTRIBUTE =
             "org.springframework.web.servlet.HandlerMapping.producibleMediaTypes";
 
     /* Configuration Key */
+    /** 字符串常量，取值为 {@code "dubbo.protocol.triple.rest."}。 */
     public static final String CONFIG_PREFIX = "dubbo.protocol.triple.rest.";
 
     private RestConstants() {}

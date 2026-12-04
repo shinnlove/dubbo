@@ -19,8 +19,18 @@ package org.apache.dubbo.config.spring;
 import org.apache.dubbo.rpc.service.GenericException;
 import org.apache.dubbo.rpc.service.GenericService;
 
+/**
+ * 测试使用的 {@code GenericDemoService}，以 {@link org.apache.dubbo.rpc.service.GenericService} 作为协作契约。
+ */
 public class GenericDemoService implements GenericService {
 
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param method 方法
+     * @param parameterTypes 方法的形参类型数组
+     * @param args 实参数组
+     */
     public Object $invoke(String method, String[] parameterTypes, Object[] args) throws GenericException {
         return null;
     }

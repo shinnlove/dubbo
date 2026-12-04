@@ -19,11 +19,30 @@ package org.apache.dubbo.remoting.http12.h2;
 import org.apache.dubbo.common.stream.StreamObserver;
 import org.apache.dubbo.rpc.CancellationContext;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.common.stream.StreamObserver} 的约定。
+ */
 public interface Http2CancelableStreamObserver<T> extends StreamObserver<T> {
 
+    /**
+     * 设置取消信号上下文。
+     *
+     * @param cancellationContext 取消信号上下文
+     */
     void setCancellationContext(CancellationContext cancellationContext);
 
+    /**
+     * 读取取消信号上下文。
+     *
+     * @return 取消信号上下文
+     */
     CancellationContext getCancellationContext();
 
+    /**
+     * 实现 {@code cancel} 时以异常对象为输入。
+     *
+     * @param throwable 异常对象
+     */
     void cancel(Throwable throwable);
 }

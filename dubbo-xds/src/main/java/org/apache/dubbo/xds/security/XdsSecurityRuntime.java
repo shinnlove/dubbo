@@ -40,20 +40,43 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 
-/** Agent-owned certificate providers and policy validators are shared with the ADS runtime. */
+/**
+ * 保存xDS 配置与流量管理所需的{@code loadStats}、启动、{@code providers}。
+ *
+ * Agent-owned certificate providers and policy validators are shared with the ADS runtime.
+ */
 public final class XdsSecurityRuntime implements AutoCloseable {
+    /** 保存 {@link #getLoadStats} 返回的值。 */
     private final XdsLoadStats loadStats;
+
+    /** 启动。保存 {@link #getBootstrap} 返回的值。 */
     private final BootstrapInfo bootstrap;
+
+    /** {@code providers}的索引，映射类型为 {@code Map<String, CertificateSlot>}。 */
     private final Map<String, CertificateSlot> providers = new ConcurrentHashMap<>();
+
+    /** 监听器集合。 */
     private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
+
+    /** 由 {@link #getEpoch} 查询的{@code AtomicLong}。 */
     private final AtomicLong epoch = new AtomicLong();
+
+    /** 关闭标志。 */
     private final AtomicBoolean closed = new AtomicBoolean();
+
+    /** 监控器。 */
     private final ScheduledExecutorService monitor = Executors.newSingleThreadScheduledExecutor(task -> {
         Thread thread = new Thread(task, "dubbo-xds-certificates");
         thread.setDaemon(true);
         return thread;
     });
 
+    /**
+     * 构造时保存启动。
+     *
+     * @param bootstrap 启动
+     * @param client 客户端
+     */
     public XdsSecurityRuntime(BootstrapInfo bootstrap, XdsClient client) {
         this.bootstrap = bootstrap;
         loadStats = client.getLoadStats();
@@ -82,19 +105,35 @@ public final class XdsSecurityRuntime implements AutoCloseable {
         monitor.scheduleWithFixedDelay(this::poll, 100, 100, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 返回字段 {@code loadStats}。
+     */
     public XdsLoadStats getLoadStats() {
         return loadStats;
     }
 
+    /**
+     * 读取启动。
+     *
+     * @return 启动
+     */
     public BootstrapInfo getBootstrap() {
         return bootstrap;
     }
 
+    /**
+     * 结果取自 {@code epoch.get()}。
+     */
     public long getEpoch() {
         return epoch.get();
     }
 
-    /** Configured provider states without initializing providers or reading agent-owned files. */
+    /**
+     * {@code closed.get()} 成立时返回 {@code Collections.emptyMap()}。
+     * 相关处理委托给 {@code bootstrap.getCertificateProviders}。
+     *
+     * Configured provider states without initializing providers or reading agent-owned files.
+     */
     public Map<String, CertificateFiles.Status> inspectCertificateProviders() {
         if (closed.get()) return Collections.emptyMap();
         Map<String, CertificateFiles.Status> statuses = new LinkedHashMap<>();
@@ -105,6 +144,12 @@ public final class XdsSecurityRuntime implements AutoCloseable {
         return Collections.unmodifiableMap(statuses);
     }
 
+    /**
+     * {@code closed.get()} 成立时抛出 {@code IllegalStateException}。
+     * 通过 {@code listeners} 追加条目。
+     *
+     * @param listener 监听器
+     */
     public AutoCloseable watchCertificates(Runnable listener) {
         if (closed.get()) {
             throw new IllegalStateException("Security runtime is closed");
@@ -113,6 +158,10 @@ public final class XdsSecurityRuntime implements AutoCloseable {
         return () -> listeners.remove(listener);
     }
 
+    /**
+     * {@code closed.get()} 成立时抛出 {@code IllegalStateException}。
+     * 内部调用 {@link #provider}。
+     */
     public NativeCertificate certificate(TlsPolicy policy) {
         if (closed.get()) {
             throw new IllegalStateException("Security runtime is closed");
@@ -127,6 +176,11 @@ public final class XdsSecurityRuntime implements AutoCloseable {
                 policy, identityMaterial, roots == identity ? identityMaterial : roots.files.current());
     }
 
+    /**
+     * 相关处理委托给 {@code providers.computeIfAbsent}。
+     *
+     * @param name 名称
+     */
     private CertificateSlot provider(String name) {
         return providers.computeIfAbsent(name, key -> {
             CertificateProviderInfo info = bootstrap.getCertificateProviders().get(key);
@@ -145,6 +199,9 @@ public final class XdsSecurityRuntime implements AutoCloseable {
         });
     }
 
+    /**
+     * {@code closed.get()} 成立时直接结束处理。相关处理委托给 {@code slot.files.refresh}。
+     */
     private void poll() {
         if (closed.get()) {
             return;
@@ -169,6 +226,9 @@ public final class XdsSecurityRuntime implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行期间清空 {@code listeners}。
+     */
     @Override
     public void close() {
         if (closed.compareAndSet(false, true)) {
@@ -178,17 +238,32 @@ public final class XdsSecurityRuntime implements AutoCloseable {
         }
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的{@code files}、间隔毫秒、{@code nextPoll}。
+     */
     private static final class CertificateSlot {
+        /** 在 {@link #nextInterval} 中通过 {@code getLastError} 访问的 {@code CertificateFiles}。 */
         final CertificateFiles files;
+
+        /** 间隔毫秒。 */
         final long intervalMillis;
+
         volatile long nextPoll;
 
+        /**
+         * 构造时保存{@code files}、间隔毫秒。
+         *
+         * @param intervalMillis 间隔毫秒
+         */
         CertificateSlot(CertificateFiles files, long intervalMillis) {
             this.files = files;
             this.intervalMillis = intervalMillis;
             nextPoll = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(nextInterval());
         }
 
+        /**
+         * 结果取自 {@code files.getLastError() == null ? intervalMillis : Math.min(intervalMillis, 1000L)}。
+         */
         long nextInterval() {
             // An agent may not have written its first files yet, or may be between two file updates.
             return files.getLastError() == null ? intervalMillis : Math.min(intervalMillis, 1000L);

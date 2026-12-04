@@ -52,6 +52,9 @@ import org.springframework.core.Ordered;
 import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 
 /**
+ * Spring Boot 集成中的 {@code DubboObservationAutoConfiguration}。
+ * 承接 {@code BeanFactoryAware} 的约定。
+ *
  * Register observationRegistry to ApplicationModel.
  * Create observationRegistry when you are using Boot <3.0 or you are not using spring-boot-starter-actuator
  */
@@ -63,16 +66,27 @@ import static org.apache.dubbo.spring.boot.util.DubboUtils.DUBBO_PREFIX;
 @ConditionalOnClass(name = {"io.micrometer.observation.Observation", "io.micrometer.tracing.Tracer"})
 public class DubboObservationAutoConfiguration
         implements BeanFactoryAware, ApplicationListener<DubboConfigInitEvent>, Ordered {
+    /** 记录 DubboObservationAutoConfiguration 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(QosProtocolWrapper.class);
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public DubboObservationAutoConfiguration(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /** Spring容器。由 {@link #setBeanFactory} 更新的状态。 */
     private BeanFactory beanFactory;
 
+    /**
+     * 结果取自 {@code ObservationRegistry.create()}。
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnClass(name = "io.micrometer.observation.ObservationRegistry")
@@ -80,6 +94,9 @@ public class DubboObservationAutoConfiguration
         return ObservationRegistry.create();
     }
 
+    /**
+     * 新建并返回 {@code ObservationRegistryPostProcessor}。
+     */
     @Bean
     @ConditionalOnMissingBean(
             type = "org.springframework.boot.actuate.autoconfigure.observation.ObservationRegistryPostProcessor")
@@ -90,11 +107,21 @@ public class DubboObservationAutoConfiguration
         return new ObservationRegistryPostProcessor(observationHandlerGrouping, observationHandlers);
     }
 
+    /**
+     * 设置Spring容器。
+     *
+     * @param beanFactory Spring容器
+     */
     @Override
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         this.beanFactory = beanFactory;
     }
 
+    /**
+     * 处理应用事件。相关处理委托给 {@code beanFactory.getBean}。
+     *
+     * @param event 事件
+     */
     @Override
     public void onApplicationEvent(DubboConfigInitEvent event) {
         try {
@@ -110,11 +137,20 @@ public class DubboObservationAutoConfiguration
         }
     }
 
+    /**
+     * 读取顺序。
+     *
+     * @return 顺序
+     */
     @Override
     public int getOrder() {
         return HIGHEST_PRECEDENCE;
     }
 
+    /**
+     * Spring Boot 集成中的 {@code OnlyMetricsConfiguration}。
+     * 可从 {@code metricsObservationHandlerGrouping} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(MeterRegistry.class)
     @ConditionalOnMissingClass("io.micrometer.tracing.Tracer")
@@ -122,6 +158,9 @@ public class DubboObservationAutoConfiguration
             type = "org.springframework.boot.actuate.autoconfigure.observation.ObservationRegistryPostProcessor")
     static class OnlyMetricsConfiguration {
 
+        /**
+         * 新建并返回 {@code ObservationHandlerGrouping}。
+         */
         @Bean
         @ConditionalOnClass(name = "io.micrometer.core.instrument.observation.MeterObservationHandler")
         ObservationHandlerGrouping metricsObservationHandlerGrouping() {
@@ -129,6 +168,10 @@ public class DubboObservationAutoConfiguration
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code OnlyTracingConfiguration}。
+     * 可从 {@code tracingObservationHandlerGrouping} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(io.micrometer.tracing.Tracer.class)
     @ConditionalOnMissingClass("io.micrometer.core.instrument.MeterRegistry")
@@ -136,6 +179,9 @@ public class DubboObservationAutoConfiguration
             type = "org.springframework.boot.actuate.autoconfigure.observation.ObservationRegistryPostProcessor")
     static class OnlyTracingConfiguration {
 
+        /**
+         * 新建并返回 {@code ObservationHandlerGrouping}。
+         */
         @Bean
         @ConditionalOnClass(name = "io.micrometer.tracing.handler.TracingObservationHandler")
         ObservationHandlerGrouping tracingObservationHandlerGrouping() {
@@ -143,12 +189,19 @@ public class DubboObservationAutoConfiguration
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code MetricsWithTracingConfiguration}。
+     * 可从 {@code metricsAndTracingObservationHandlerGrouping} 查看具体处理。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass({MeterRegistry.class, io.micrometer.tracing.Tracer.class})
     @ConditionalOnMissingBean(
             type = "org.springframework.boot.actuate.autoconfigure.observation.ObservationRegistryPostProcessor")
     static class MetricsWithTracingConfiguration {
 
+        /**
+         * 新建并返回 {@code ObservationHandlerGrouping}。
+         */
         @Bean
         @ConditionalOnClass(
                 name = {
@@ -161,15 +214,25 @@ public class DubboObservationAutoConfiguration
         }
     }
 
+    /**
+     * Spring Boot 集成中的 {@code MeterObservationHandlerConfiguration}。
+     */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnBean(MeterRegistry.class)
     @ConditionalOnMissingBean(MeterObservationHandler.class)
     static class MeterObservationHandlerConfiguration {
 
+        /**
+         * Spring Boot 集成中的 {@code OnlyMetricsMeterObservationHandlerConfiguration}。
+         * 可从 {@code defaultMeterObservationHandler} 查看具体处理。
+         */
         @ConditionalOnMissingBean(type = "io.micrometer.tracing.Tracer")
         @Configuration(proxyBeanMethods = false)
         static class OnlyMetricsMeterObservationHandlerConfiguration {
 
+            /**
+             * 新建并返回 {@code DefaultMeterObservationHandler}。
+             */
             @Bean
             @ConditionalOnClass(name = {"io.micrometer.core.instrument.observation.DefaultMeterObservationHandler"})
             DefaultMeterObservationHandler defaultMeterObservationHandler(MeterRegistry meterRegistry) {
@@ -177,10 +240,17 @@ public class DubboObservationAutoConfiguration
             }
         }
 
+        /**
+         * Spring Boot 集成中的 {@code TracingAndMetricsObservationHandlerConfiguration}。
+         * 可从 {@code tracingAwareMeterObservationHandler} 查看具体处理。
+         */
         @ConditionalOnBean(io.micrometer.tracing.Tracer.class)
         @Configuration(proxyBeanMethods = false)
         static class TracingAndMetricsObservationHandlerConfiguration {
 
+            /**
+             * 构造 {@code TracingAwareMeterObservationHandler} 并返回给调用方。
+             */
             @Bean
             @ConditionalOnClass(
                     name = {

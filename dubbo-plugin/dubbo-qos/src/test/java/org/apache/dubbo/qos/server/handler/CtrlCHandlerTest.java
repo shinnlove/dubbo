@@ -29,11 +29,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+/**
+ * {@link org.apache.dubbo.qos.server.handler.CtrlCHandler} 的测试。
+ * 可从 {@code testMatchedExactly} 查看测试输入和断言。
+ */
 public class CtrlCHandlerTest {
+    /** 测试中创建并持有的 {@code byte[]} 实例。 */
     private byte[] CTRLC_BYTES_SEQUENCE = new byte[] {(byte) 0xff, (byte) 0xf4, (byte) 0xff, (byte) 0xfd, (byte) 0x06};
 
+    /** 测试中创建并持有的 {@code byte[]} 实例。 */
     private byte[] RESPONSE_SEQUENCE = new byte[] {(byte) 0xff, (byte) 0xfc, 0x06};
 
+    /**
+     * 本用例执行 {@code Unpooled.wrappedBuffer}。
+     * 同时涉及 {@code ctrlCHandler.channelRead}。
+     */
     @Test
     void testMatchedExactly() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -45,6 +55,10 @@ public class CtrlCHandlerTest {
                         (QosConstants.BR_STR + QosProcessHandler.PROMPT).getBytes(CharsetUtil.UTF_8)));
     }
 
+    /**
+     * 本用例执行 {@code Unpooled.wrappedBuffer}。
+     * 同时涉及 {@code arbitraryCommand.getBytes}。
+     */
     @Test
     void testMatchedNotExactly() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);
@@ -59,6 +73,10 @@ public class CtrlCHandlerTest {
                         (QosConstants.BR_STR + QosProcessHandler.PROMPT).getBytes(CharsetUtil.UTF_8)));
     }
 
+    /**
+     * 本用例执行 {@code Unpooled.wrappedBuffer}。
+     * 同时涉及 {@code arbitraryCommand.getBytes}。
+     */
     @Test
     void testNotMatched() throws Exception {
         ChannelHandlerContext context = mock(ChannelHandlerContext.class);

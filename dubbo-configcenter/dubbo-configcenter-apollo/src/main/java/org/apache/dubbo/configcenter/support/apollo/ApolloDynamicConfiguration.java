@@ -62,6 +62,10 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_NOT_E
 import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
 
 /**
+ * Dubbo 配置中的 {@code ApolloDynamicConfiguration}。
+ * 承接 {@link org.apache.dubbo.common.config.configcenter.DynamicConfiguration} 的约定。
+ * 主要处理入口为 {@code createTargetListener}。
+ *
  * Apollo implementation, https://github.com/ctripcorp/apollo
  * <p>
  * Apollo will be used for management of both governance rules and .properties files, by default, these two different
@@ -74,17 +78,36 @@ import static org.apache.dubbo.metrics.MetricsConstants.SELF_INCREMENT_SIZE;
  * Please see http://dubbo.apache.org/zh-cn/docs/user/configuration/config-center.html for details.
  */
 public class ApolloDynamicConfiguration implements DynamicConfiguration {
+    /** 记录 ApolloDynamicConfiguration 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ApolloDynamicConfiguration.class);
+
+    /** 字符串常量，取值为 {@code "http://"}。 */
     private static final String APOLLO_PROTOCOL_PREFIX = "http://";
+
+    /** 参数键，取值为 {@code "application"}。 */
     private static final String APOLLO_APPLICATION_KEY = "application";
 
     private final URL url;
+
+    /** Dubbo配置。 */
     private final Config dubboConfig;
+
+    /** Dubbo配置文件。 */
     private final ConfigFile dubboConfigFile;
+
+    /** 监听器集合的索引，映射类型为 {@code ConcurrentMap<String, ApolloListener>}。 */
     private final ConcurrentMap<String, ApolloListener> listeners = new ConcurrentHashMap<>();
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
 
+    /**
+     * 构造时保存URL、应用作用域模型。
+     *
+     * @param url 本次操作使用的 URL
+     * @param applicationModel 应用作用域模型
+     */
     ApolloDynamicConfiguration(URL url, ApplicationModel applicationModel) {
         this.url = url;
         this.applicationModel = applicationModel;
@@ -134,6 +157,11 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 执行期间清空 {@code listeners}。
+     *
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#close
+     */
     @Override
     public void close() {
         try {
@@ -147,6 +175,11 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code url.getBackupAddress}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String getAddressWithProtocolPrefix(URL url) {
         String address = url.getBackupAddress();
         if (StringUtils.isNotEmpty(address)) {
@@ -163,8 +196,15 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
     }
 
     /**
+     * 添加监听器。相关处理委托给 {@code apolloListener.addListener}。
+     *
      * Since all governance rules will lay under dubbo group, this method now always uses the default dubboConfig and
      * ignores the group parameter.
+     *
+     * @param key 键
+     * @param group 分组
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#addListener(String,String,org.apache.dubbo.common.config.configcenter.ConfigurationListener)
      */
     @Override
     public void addListener(String key, String group, ConfigurationListener listener) {
@@ -174,6 +214,14 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
         dubboConfig.addChangeListener(apolloListener, Collections.singleton(key));
     }
 
+    /**
+     * 移除监听器。相关处理委托给 {@code apolloListener.removeListener}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param listener 监听器
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#removeListener(String,String,org.apache.dubbo.common.config.configcenter.ConfigurationListener)
+     */
     @Override
     public void removeListener(String key, String group, ConfigurationListener listener) {
         ApolloListener apolloListener = listeners.get(group + key);
@@ -185,6 +233,14 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
         }
     }
 
+    /**
+     * 读取配置。相关处理委托给 {@code url.getApplication}。
+     *
+     * @param key 键
+     * @param group 分组
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#getConfig(String,String,long)
+     */
     @Override
     public String getConfig(String key, String group, long timeout) throws IllegalStateException {
         if (StringUtils.isNotEmpty(group)) {
@@ -198,6 +254,9 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
     }
 
     /**
+     * 读取属性集合。
+     * {@code StringUtils.isEmpty(group)} 成立时返回 {@code dubboConfigFile.getContent()}。
+     *
      * Recommend specify namespace and group when using Apollo.
      * <p>
      * <dubbo:config-center namespace="governance" group="dubbo" />, 'dubbo=governance' is for governance rules while
@@ -208,6 +267,7 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
      * @param timeout
      * @return
      * @throws IllegalStateException
+     * @see org.apache.dubbo.common.config.configcenter.DynamicConfiguration#getProperties(String,String,long)
      */
     @Override
     public String getProperties(String key, String group, long timeout) throws IllegalStateException {
@@ -227,9 +287,14 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
     }
 
     /**
+     * 读取内部属性。结果取自 {@code dubboConfig.getProperty(key, null)}。
+     *
      * This method will be used by Configuration to get valid value at runtime.
      * The group is expected to be 'app level', which can be fetched from the 'config.appnamespace' in url if necessary.
      * But I think Apollo's inheritance feature of namespace can solve the problem .
+     *
+     * @param key 键
+     * @see org.apache.dubbo.common.config.Configuration#getInternalProperty
      */
     @Override
     public String getInternalProperty(String key) {
@@ -237,6 +302,8 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
     }
 
     /**
+     * 新建并返回 {@code ApolloListener}。
+     *
      * Ignores the group parameter.
      *
      * @param key   property key the native listener will listen on
@@ -247,12 +314,21 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
         return new ApolloListener();
     }
 
+    /**
+     * Dubbo 配置中的监听器。承接 {@code ConfigChangeListener} 的约定。
+     */
     public class ApolloListener implements ConfigChangeListener {
 
+        /** 监听器集合。 */
         private Set<ConfigurationListener> listeners = new CopyOnWriteArraySet<>();
 
         ApolloListener() {}
 
+        /**
+         * 处理变更。其中读取变更类型的步骤交给 {@link #getChangeType}。
+         *
+         * @param changeEvent 变更事件
+         */
         @Override
         public void onChange(com.ctrip.framework.apollo.model.ConfigChangeEvent changeEvent) {
             for (String key : changeEvent.changedKeys()) {
@@ -281,6 +357,13 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
             }
         }
 
+        /**
+         * 读取变更类型。
+         * {@code change.getChangeType() == PropertyChangeType.DELETED} 成立时返回 {@code ConfigChangeType.DELETED}。
+         *
+         * @param change 变更
+         * @return 变更类型
+         */
         private ConfigChangeType getChangeType(ConfigChange change) {
             if (change.getChangeType() == PropertyChangeType.DELETED) {
                 return ConfigChangeType.DELETED;
@@ -288,14 +371,29 @@ public class ApolloDynamicConfiguration implements DynamicConfiguration {
             return ConfigChangeType.MODIFIED;
         }
 
+        /**
+         * 添加监听器。具体调用 {@code this.listeners.add(configurationListener)}。
+         *
+         * @param configurationListener 配置监听器
+         */
         void addListener(ConfigurationListener configurationListener) {
             this.listeners.add(configurationListener);
         }
 
+        /**
+         * 移除监听器。具体调用 {@code this.listeners.remove(configurationListener)}。
+         *
+         * @param configurationListener 配置监听器
+         */
         void removeListener(ConfigurationListener configurationListener) {
             this.listeners.remove(configurationListener);
         }
 
+        /**
+         * 检查当前对象是否包含内部监听器。判定条件为 {@code listeners != null && listeners.size() > 0}。
+         *
+         * @return 条件是否成立
+         */
         boolean hasInternalListener() {
             return listeners != null && listeners.size() > 0;
         }

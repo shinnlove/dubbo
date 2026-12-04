@@ -19,23 +19,47 @@ package org.apache.dubbo.common.beans.model;
 import org.apache.dubbo.common.resource.Disposable;
 import org.apache.dubbo.rpc.model.FrameworkModel;
 
+/**
+ * 测试使用的 {@code FooBeanWithFrameworkModel}，以 {@link org.apache.dubbo.common.resource.Disposable} 作为协作契约。
+ */
 public class FooBeanWithFrameworkModel implements Disposable {
+    /** 保存 {@link #getFrameworkModel} 返回的值。 */
     private FrameworkModel frameworkModel;
+
+    /** 由 {@link #destroy} 更新，{@link #isDestroyed} 读取。 */
     private boolean destroyed;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public FooBeanWithFrameworkModel(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
     }
 
+    /**
+     * 读取框架作用域模型。
+     *
+     * @return 框架作用域模型
+     */
     public FrameworkModel getFrameworkModel() {
         return frameworkModel;
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code destroyed}。
+     */
     @Override
     public void destroy() {
         this.destroyed = true;
     }
 
+    /**
+     * 读取销毁标志。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDestroyed() {
         return destroyed;
     }

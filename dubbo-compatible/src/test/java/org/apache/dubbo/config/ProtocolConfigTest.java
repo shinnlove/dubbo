@@ -28,8 +28,14 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasEntry;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@code ProtocolConfig} 的测试。可从 {@code testName} 查看测试输入和断言。
+ */
 class ProtocolConfigTest {
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code protocol.setName}。
+     */
     @Test
     void testName() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -41,6 +47,9 @@ class ProtocolConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code protocol.setHost}。
+     */
     @Test
     void testHost() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -51,6 +60,9 @@ class ProtocolConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code parameters.isEmpty}。同时涉及 {@code protocol.setPort}。
+     */
     @Test
     void testPort() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -61,6 +73,9 @@ class ProtocolConfigTest {
         assertThat(parameters.isEmpty(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.setPath}。同时涉及 {@code protocol.setContextpath}。
+     */
     @Test
     void testPath() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -75,6 +90,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getContextpath(), equalTo("path"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getThreads}。同时涉及 {@code protocol.setThreads}。
+     */
     @Test
     void testThreads() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -82,6 +100,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getThreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getIothreads}。同时涉及 {@code protocol.setIothreads}。
+     */
     @Test
     void testIothreads() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -89,6 +110,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getIothreads(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getQueues}。同时涉及 {@code protocol.setQueues}。
+     */
     @Test
     void testQueues() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -96,6 +120,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getQueues(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getAccepts}。同时涉及 {@code protocol.setAccepts}。
+     */
     @Test
     void testAccepts() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -103,6 +130,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getAccepts(), is(10));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getAccesslog}。同时涉及 {@code protocol.setAccesslog}。
+     */
     @Test
     void testAccesslog() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -110,6 +140,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getAccesslog(), equalTo("access.log"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.isRegister}。同时涉及 {@code protocol.setRegister}。
+     */
     @Test
     void testRegister() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -117,6 +150,9 @@ class ProtocolConfigTest {
         assertThat(protocol.isRegister(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getParameters}。同时涉及 {@code protocol.setParameters}。
+     */
     @Test
     void testParameters() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -124,6 +160,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getParameters(), hasEntry("k1", "v1"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.isDefault}。同时涉及 {@code protocol.setDefault}。
+     */
     @Test
     void testDefault() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -131,6 +170,9 @@ class ProtocolConfigTest {
         assertThat(protocol.isDefault(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getKeepAlive}。同时涉及 {@code protocol.setKeepAlive}。
+     */
     @Test
     void testKeepAlive() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -138,6 +180,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getKeepAlive(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getOptimizer}。同时涉及 {@code protocol.setOptimizer}。
+     */
     @Test
     void testOptimizer() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();
@@ -145,6 +190,9 @@ class ProtocolConfigTest {
         assertThat(protocol.getOptimizer(), equalTo("optimizer"));
     }
 
+    /**
+     * 本用例执行 {@code protocol.getExtension}。同时涉及 {@code protocol.setExtension}。
+     */
     @Test
     void testExtension() throws Exception {
         ProtocolConfig protocol = new ProtocolConfig();

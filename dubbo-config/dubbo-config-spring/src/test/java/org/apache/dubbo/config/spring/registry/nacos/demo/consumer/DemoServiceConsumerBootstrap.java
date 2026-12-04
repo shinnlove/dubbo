@@ -36,11 +36,15 @@ import org.springframework.context.annotation.PropertySource;
 @EnableDubbo
 @PropertySource(value = "classpath:/nacos-consumer-config.properties")
 public class DemoServiceConsumerBootstrap {
+    /** 记录 DemoServiceConsumerBootstrap 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DemoServiceConsumerBootstrap.class);
 
     @Reference(version = "${demo.service.version}")
     private DemoService demoService;
 
+    /**
+     * 相关处理委托给 {@code demoService.sayName}。
+     */
     @PostConstruct
     public void init() throws InterruptedException {
         for (int j = 0; j < 10; j++) {
@@ -49,6 +53,11 @@ public class DemoServiceConsumerBootstrap {
         Thread.sleep(TimeUnit.SECONDS.toMillis(5));
     }
 
+    /**
+     * 通过 {@code context} 登记目标。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) throws IOException {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
         context.register(DemoServiceConsumerBootstrap.class);

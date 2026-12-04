@@ -30,15 +30,26 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Service;
 
+/**
+ * Spring Boot 消费者示例。main 从容器取得自身 Bean，分别调用同步、异步示例。
+ * 字段 demoService 由 Dubbo 注入接口代理。
+ */
 @SpringBootApplication
 @Service
 @EnableDubbo
 public class ConsumerApplication {
+    /** 记录 ConsumerApplication 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(ConsumerApplication.class);
 
+    /** 在 {@link #doSayHello} 中通过 {@code sayHello} 访问的 {@code DemoService}。 */
     @DubboReference
     private DemoService demoService;
 
+    /**
+     * 相关处理委托给 {@code SpringApplication.run}。
+     *
+     * @param args 实参数组
+     */
     public static void main(String[] args) {
 
         ConfigurableApplicationContext context = SpringApplication.run(ConsumerApplication.class, args);
@@ -56,10 +67,21 @@ public class ConsumerApplication {
         }
     }
 
+    /**
+     * 从业务代码进入代理的最短断点。继续单步可看到接口的 Method 和实参被封装为 RpcInvocation。
+     *
+     * @param name 名称
+     */
     public String doSayHello(String name) {
         return demoService.sayHello(name);
     }
 
+    /**
+     * 相关处理委托给 {@code demoService.sayHelloAsync}。
+     *
+     * @param name 名称
+     * @return 表示后续完成结果的 Future
+     */
     public CompletableFuture<String> doSayHelloAsync(String name) {
         CompletableFuture<String> sayHelloAsyncFuture = demoService.sayHelloAsync(name);
         return sayHelloAsyncFuture;

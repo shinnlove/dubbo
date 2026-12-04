@@ -32,15 +32,23 @@ import static org.apache.dubbo.common.constants.CommonConstants.DUBBO_VERSION_KE
 import static org.apache.dubbo.remoting.Constants.HEARTBEAT_CHECK_TICK;
 
 /**
+ * {@link org.apache.dubbo.remoting.exchange.support.header.CloseTimerTask} 的测试。
+ * 可从 {@code testClose} 查看测试输入和断言。
+ *
  * {@link CloseTimerTask}
  */
 class CloseTimerTaskTest {
 
+    /** 由 {@link #testClose} 更新的状态。 */
     private URL url = URL.valueOf("dubbo://localhost:20880");
 
+    /** 测试使用的通道。 */
     private MockChannel channel;
 
+    /** 测试使用的关闭定时器任务。 */
     private CloseTimerTask closeTimerTask;
+
+    /** 测试使用的关闭定时器。 */
     private HashedWheelTimer closeTimer;
 
     @BeforeEach
@@ -58,11 +66,17 @@ class CloseTimerTaskTest {
         closeTimerTask = new CloseTimerTask(cp, closeTimer, tickDuration / HEARTBEAT_CHECK_TICK, (int) tickDuration);
     }
 
+    /**
+     * 用例结束后调用 {@code closeTimerTask.cancel}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         closeTimerTask.cancel();
     }
 
+    /**
+     * 验证 {@code channel.isClosed()} 为真。
+     */
     @Test
     void testClose() throws Exception {
         long now = System.currentTimeMillis();

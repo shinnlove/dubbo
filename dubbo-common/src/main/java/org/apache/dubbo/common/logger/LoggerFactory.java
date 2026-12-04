@@ -39,6 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 框架日志中的工厂。
+ *
  * Logger factory
  */
 public class LoggerFactory {
@@ -46,6 +48,8 @@ public class LoggerFactory {
     private static final ConcurrentMap<String, FailsafeLogger> LOGGERS = new ConcurrentHashMap<>();
     private static final ConcurrentMap<Object, FailsafeErrorTypeAwareLogger> ERROR_TYPE_AWARE_LOGGERS =
             new ConcurrentHashMap<>();
+
+    /** 日志记录器适配器。 */
     private static volatile LoggerAdapter loggerAdapter;
 
     // search common-used logging frameworks
@@ -123,6 +127,12 @@ public class LoggerFactory {
 
     private LoggerFactory() {}
 
+    /**
+     * 设置日志记录器适配器。相关处理委托给 {@code loggerAdapter.length}。
+     *
+     * @param frameworkModel 框架作用域模型
+     * @param loggerAdapter 日志记录器适配器
+     */
     public static void setLoggerAdapter(FrameworkModel frameworkModel, String loggerAdapter) {
         if (loggerAdapter != null && loggerAdapter.length() > 0) {
             setLoggerAdapter(
@@ -131,6 +141,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 设置日志记录器适配器。相关处理委托给 {@code loggerAdapter.getLogger}。
+     *
      * Set logger provider
      *
      * @param loggerAdapter logger provider
@@ -149,6 +161,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 读取日志记录器。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get logger provider
      *
      * @param key the returned logger will be named after clazz
@@ -160,6 +174,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 读取日志记录器。相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get logger provider
      *
      * @param key the returned logger will be named after key
@@ -171,6 +187,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get error type aware logger by Class object.
      *
      * @param key the returned logger will be named after clazz
@@ -183,6 +201,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get error type aware logger by a String key.
      *
      * @param key the returned logger will be named after key
@@ -194,6 +214,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get error type aware logger by FQCN and Class object.
      *
      * @param fqcn the full qualified class name of caller
@@ -209,6 +231,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 相关处理委托给 {@code ConcurrentHashMapUtils.computeIfAbsent}。
+     *
      * Get error type aware logger by FQCN and a String key.
      *
      * @param fqcn the full qualified class name of caller
@@ -223,6 +247,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 读取级别。结果取自 {@code loggerAdapter.getLevel()}。
+     *
      * Get logging level
      *
      * @return logging level
@@ -232,6 +258,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 设置级别。具体调用 {@code loggerAdapter.setLevel(level)}。
+     *
      * Set the current logging level
      *
      * @param level logging level
@@ -241,6 +269,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 读取文件。结果取自 {@code loggerAdapter.getFile()}。
+     *
      * Get the current logging file
      *
      * @return current logging file
@@ -250,6 +280,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 读取可用状态适配器。通过 {@code candidates} 记录键值映射。
+     *
      * Get the available adapter names
      *
      * @return available adapter names
@@ -276,6 +308,8 @@ public class LoggerFactory {
     }
 
     /**
+     * 读取当前适配器。通过 {@code candidates} 记录键值映射。
+     *
      * Get the current adapter name
      *
      * @return current adapter name

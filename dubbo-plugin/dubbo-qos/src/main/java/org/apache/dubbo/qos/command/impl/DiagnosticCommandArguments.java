@@ -21,16 +21,34 @@ import org.apache.dubbo.rpc.model.FrameworkModel;
 
 import java.util.Arrays;
 
-/** Shared application selection for diagnostics; an omitted selector uses this framework's default application. */
+/**
+ * 保存QoS 管理命令所需的应用标识、多个值。相关操作从 {@code parse} 进入。
+ *
+ * Shared application selection for diagnostics; an omitted selector uses this framework's default application.
+ */
 final class DiagnosticCommandArguments {
+    /** 应用标识。 */
     private final String applicationId;
+
+    /** 多个值。保存 {@link #values} 返回的值。 */
     private final String[] values;
 
+    /**
+     * 构造时保存应用标识、多个值。
+     *
+     * @param applicationId 应用标识
+     * @param values 多个值
+     */
     private DiagnosticCommandArguments(String applicationId, String[] values) {
         this.applicationId = applicationId;
         this.values = values;
     }
 
+    /**
+     * 构造 {@code DiagnosticCommandArguments} 并返回给调用方。
+     *
+     * @param args 实参数组
+     */
     static DiagnosticCommandArguments parse(String[] args) {
         if (args == null) {
             args = new String[0];
@@ -53,10 +71,18 @@ final class DiagnosticCommandArguments {
         return new DiagnosticCommandArguments(applicationId, Arrays.copyOfRange(args, offset, args.length));
     }
 
+    /**
+     * 读取多个值。
+     */
     String[] values() {
         return values;
     }
 
+    /**
+     * 相关处理委托给 {@code framework.getApplicationModels}。
+     *
+     * @param framework 框架
+     */
     ApplicationModel select(FrameworkModel framework) {
         for (ApplicationModel application : framework.getApplicationModels()) {
             if (application.isInternal() || application.isDestroyed()) {

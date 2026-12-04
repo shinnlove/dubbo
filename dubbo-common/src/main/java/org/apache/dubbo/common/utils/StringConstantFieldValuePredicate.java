@@ -28,6 +28,9 @@ import static java.lang.reflect.Modifier.isStatic;
 import static org.apache.dubbo.common.utils.FieldUtils.getFieldValue;
 
 /**
+ * 框架公共工具中的 {@code StringConstantFieldValuePredicate}。
+ * 承接 {@code Predicate} 的约定。
+ *
  * The constant field value {@link Predicate} for the specified {@link Class}
  *
  * @see Predicate
@@ -35,16 +38,33 @@ import static org.apache.dubbo.common.utils.FieldUtils.getFieldValue;
  */
 public class StringConstantFieldValuePredicate implements Predicate<String> {
 
+    /** 常量字段多个值。 */
     private final Set<String> constantFieldValues;
 
+    /**
+     * 使用目标类 创建 {@code StringConstantFieldValuePredicate}。
+     *
+     * @param targetClass 目标类
+     */
     public StringConstantFieldValuePredicate(Class<?> targetClass) {
         this.constantFieldValues = getConstantFieldValues(targetClass);
     }
 
+    /**
+     * 新建并返回 {@code StringConstantFieldValuePredicate}。
+     *
+     * @param targetClass 目标类
+     */
     public static Predicate<String> of(Class<?> targetClass) {
         return new StringConstantFieldValuePredicate(targetClass);
     }
 
+    /**
+     * 读取常量字段多个值。相关处理委托给 {@code targetClass.getFields}。
+     *
+     * @param targetClass 目标类
+     * @return 常量字段多个值
+     */
     private Set<String> getConstantFieldValues(Class<?> targetClass) {
         return Stream.of(targetClass.getFields())
                 .filter(f -> isStatic(f.getModifiers())) // static
@@ -56,11 +76,22 @@ public class StringConstantFieldValuePredicate implements Predicate<String> {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code constantFieldValues.contains(s)}。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean test(String s) {
         return constantFieldValues.contains(s);
     }
 
+    /**
+     * 读取常量值。结果取自 {@code getFieldValue(null, field)}。
+     *
+     * @param field 字段
+     * @return 常量值
+     */
     private Object getConstantValue(Field field) {
         return getFieldValue(null, field);
     }

@@ -29,10 +29,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code Configurator} 的测试。可从 {@code test} 查看测试输入和断言。
+ *
  * {@link Configurator}
  */
 class ConfiguratorTest {
 
+    /**
+     * 验证 {@code configurators.get(1) instanceof OverrideConfigurator} 为真。
+     */
     @Test
     void test() {
 

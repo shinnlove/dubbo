@@ -19,10 +19,18 @@ package org.apache.dubbo.common.extension.activate.impl;
 import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.common.extension.activate.ActivateExt1;
 
+/**
+ * 测试使用的 {@code ActivateOnClassExt1Impl}，以 {@link org.apache.dubbo.common.extension.activate.ActivateExt1} 作为协作契约。
+ */
 @Activate(
         group = {"onClass"},
         onClass = "org.springframework.security.core.context.SecurityContextHolder")
 public class ActivateOnClassExt1Impl implements ActivateExt1 {
+    /**
+     * 此实现固定返回 {@code null}。
+     *
+     * @param msg 消息
+     */
     @Override
     public String echo(String msg) {
         return null;

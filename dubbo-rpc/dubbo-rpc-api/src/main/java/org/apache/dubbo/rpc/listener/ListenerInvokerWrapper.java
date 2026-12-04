@@ -31,17 +31,28 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
+ * RPC 调用中的包装器。承接 {@link org.apache.dubbo.rpc.Invoker} 的约定。
+ *
  * ListenerInvoker
  */
 public class ListenerInvokerWrapper<T> implements Invoker<T> {
 
+    /** 记录 ListenerInvokerWrapper 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ListenerInvokerWrapper.class);
 
+    /** 调用器。保存 {@link #getInvoker} 返回的值。 */
     private final Invoker<T> invoker;
 
+    /** 监听器集合。保存 {@link #getListeners} 返回的值。 */
     private final List<InvokerListener> listeners;
 
+    /**
+     * 构造时保存调用器、监听器集合。
+     *
+     * @param invoker 调用器
+     * @param listeners 监听器集合
+     */
     public ListenerInvokerWrapper(Invoker<T> invoker, List<InvokerListener> listeners) {
         if (invoker == null) {
             throw new IllegalArgumentException("invoker == null");
@@ -51,31 +62,61 @@ public class ListenerInvokerWrapper<T> implements Invoker<T> {
         listenerEvent(listener -> listener.referred(invoker));
     }
 
+    /**
+     * 读取接口。结果取自 {@code invoker.getInterface()}。
+     *
+     * @see org.apache.dubbo.rpc.Invoker#getInterface
+     */
     @Override
     public Class<T> getInterface() {
         return invoker.getInterface();
     }
 
+    /**
+     * 读取URL。结果取自 {@code invoker.getUrl()}。
+     *
+     * @see org.apache.dubbo.common.Node#getUrl
+     */
     @Override
     public URL getUrl() {
         return invoker.getUrl();
     }
 
+    /**
+     * 判断可用状态条件是否成立。判定条件为 {@code invoker.isAvailable()}。
+     *
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return invoker.isAvailable();
     }
 
+    /**
+     * 结果取自 {@code invoker.invoke(invocation)}。
+     *
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.Invoker#invoke
+     */
     @Override
     public Result invoke(Invocation invocation) throws RpcException {
         return invoker.invoke(invocation);
     }
 
+    /**
+     * 转换为字符串。
+     * 结果取自 {@code getInterface() + " -> " + (getUrl() == null ? " " : getUrl().toString())}。
+     */
     @Override
     public String toString() {
         return getInterface() + " -> " + (getUrl() == null ? " " : getUrl().toString());
     }
 
+    /**
+     * 内部调用 {@link #listenerEvent}。
+     *
+     * @see org.apache.dubbo.common.Node#destroy
+     */
     @Override
     public void destroy() {
         try {
@@ -85,14 +126,29 @@ public class ListenerInvokerWrapper<T> implements Invoker<T> {
         }
     }
 
+    /**
+     * 读取调用器。
+     *
+     * @return 用于执行目标调用的 Invoker
+     */
     public Invoker<T> getInvoker() {
         return invoker;
     }
 
+    /**
+     * 读取监听器集合。
+     *
+     * @return 监听器集合
+     */
     public List<InvokerListener> getListeners() {
         return listeners;
     }
 
+    /**
+     * 相关处理委托给 {@code consumer.accept}。
+     *
+     * @param consumer 消费者
+     */
     private void listenerEvent(Consumer<InvokerListener> consumer) {
         if (CollectionUtils.isNotEmpty(listeners)) {
             RuntimeException exception = null;

@@ -33,9 +33,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.common.logger.support.FailsafeErrorTypeAwareLogger} 的测试。
+ * 可从 {@code testFailsafeErrorTypeAwareForLoggingMethod} 查看测试输入和断言。
+ *
  * Tests for FailsafeErrorTypeAwareLogger to test whether it 'ignores' exceptions thrown by logger or not.
  */
 class FailsafeErrorTypeAwareLoggerTest {
+    /**
+     * 本用例执行 {@code failsafeLogger.warn}。同时涉及 {@code failsafeLogger.error}。
+     */
     @Test
     void testFailsafeErrorTypeAwareForLoggingMethod() {
         Logger failLogger = mock(Logger.class);
@@ -62,6 +68,10 @@ class FailsafeErrorTypeAwareLoggerTest {
                 REGISTRY_ADDRESS_INVALID, "Registry center", "May be it's offline.", "warn", new Exception("warn"));
     }
 
+    /**
+     * 本用例执行 {@code failsafeLogger.warn}。
+     * 同时涉及 {@code successLogger.isErrorEnabled}。
+     */
     @Test
     void testSuccessLogger() {
         Logger successLogger = mock(Logger.class);
@@ -81,6 +91,9 @@ class FailsafeErrorTypeAwareLoggerTest {
                 REGISTRY_ADDRESS_INVALID, "Registry center", "May be it's offline.", "warn", new Exception("warn"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     void testGetLogger() {
         Assertions.assertThrows(RuntimeException.class, () -> {
@@ -92,6 +105,10 @@ class FailsafeErrorTypeAwareLoggerTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code LoggerFactory.getErrorTypeAwareLogger}。
+     * 同时涉及 {@code LoggerFactory.setLoggerAdapter}。
+     */
     @Test
     void testInstructionShownOrNot() {
         LoggerFactory.setLoggerAdapter(FrameworkModel.defaultModel(), "jdk");

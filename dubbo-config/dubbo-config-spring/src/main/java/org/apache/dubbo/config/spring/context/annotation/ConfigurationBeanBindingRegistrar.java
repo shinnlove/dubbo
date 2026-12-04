@@ -51,6 +51,10 @@ import static org.apache.dubbo.config.spring.util.PropertySourcesUtils.normalize
 import static org.springframework.beans.factory.support.BeanDefinitionBuilder.rootBeanDefinition;
 
 /**
+ * Spring 容器中的服务配置中的 {@code ConfigurationBeanBindingRegistrar}。
+ * 承接 {@code ImportBeanDefinitionRegistrar} 的约定。
+ * 主要处理入口为 {@code resolveSubProperties}。
+ *
  * The {@link ImportBeanDefinitionRegistrar} implementation for {@link EnableConfigurationBeanBinding @EnableConfigurationBinding}
  *
  */
@@ -60,10 +64,18 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
 
     private static final String ENABLE_CONFIGURATION_BINDING_CLASS_NAME = ENABLE_CONFIGURATION_BINDING_CLASS.getName();
 
+    /** 在 {@link #registerConfigurationBeans} 中通过 {@code isDebugEnabled} 访问的 {@code Log}。 */
     private final Log log = LogFactory.getLog(getClass());
 
+    /** 配置环境。由 {@link #setEnvironment} 更新的状态。 */
     private ConfigurableEnvironment environment;
 
+    /**
+     * 内部调用 {@link #registerConfigurationBeanDefinitions}。
+     *
+     * @param metadata 元数据
+     * @param registry Spring Bean 定义注册表
+     */
     @Override
     public void registerBeanDefinitions(AnnotationMetadata metadata, BeanDefinitionRegistry registry) {
 
@@ -72,6 +84,12 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         registerConfigurationBeanDefinitions(attributes, registry);
     }
 
+    /**
+     * 内部调用 {@link #registerConfigurationBeans}。
+     *
+     * @param attributes 属性集合
+     * @param registry Spring Bean 定义注册表
+     */
     public void registerConfigurationBeanDefinitions(Map<String, Object> attributes, BeanDefinitionRegistry registry) {
 
         String prefix = getRequiredAttribute(attributes, "prefix");
@@ -91,6 +109,9 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         registerConfigurationBeans(prefix, configClass, multiple, ignoreUnknownFields, ignoreInvalidFields, registry);
     }
 
+    /**
+     * 内部调用 {@link #resolveMultipleBeanNames}。
+     */
     private void registerConfigurationBeans(
             String prefix,
             Class<?> configClass,
@@ -128,6 +149,9 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         registerConfigurationBindingBeanPostProcessor(registry);
     }
 
+    /**
+     * 注册配置Bean对象。其中设置来源的步骤交给 {@link #setSource}。
+     */
     private void registerConfigurationBean(
             String beanName,
             Class<?> configClass,
@@ -155,6 +179,13 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         }
     }
 
+    /**
+     * {@code !multiple} 成立时返回 {@code configurationProperties}。
+     * 相关处理委托给 {@code propertySources.addLast}。
+     *
+     * @param beanName Bean名称
+     * @param configurationProperties 配置属性集合
+     */
     private Map<String, Object> resolveSubProperties(
             boolean multiple, String beanName, Map<String, Object> configurationProperties) {
         if (!multiple) {
@@ -168,6 +199,12 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         return getSubProperties(propertySources, environment, normalizePrefix(beanName));
     }
 
+    /**
+     * 设置来源。
+     * 具体调用 {@code beanDefinition.setSource(ENABLE_CONFIGURATION_BINDING_CLASS)}。
+     *
+     * @param beanDefinition Bean定义
+     */
     private void setSource(AbstractBeanDefinition beanDefinition) {
         beanDefinition.setSource(ENABLE_CONFIGURATION_BINDING_CLASS);
     }
@@ -177,6 +214,11 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
                 registry, ConfigurationBeanBindingPostProcessor.BEAN_NAME, ConfigurationBeanBindingPostProcessor.class);
     }
 
+    /**
+     * 将 {@code (ConfigurableEnvironment) environment} 保存到字段 {@code environment}。
+     *
+     * @param environment 配置环境
+     */
     @Override
     public void setEnvironment(Environment environment) {
 
@@ -185,6 +227,11 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         this.environment = (ConfigurableEnvironment) environment;
     }
 
+    /**
+     * 通过 {@code beanNames} 追加条目。
+     *
+     * @param properties 属性集合
+     */
     private Set<String> resolveMultipleBeanNames(Map<String, Object> properties) {
 
         Set<String> beanNames = new LinkedHashSet<String>();
@@ -204,6 +251,13 @@ public class ConfigurationBeanBindingRegistrar implements ImportBeanDefinitionRe
         return beanNames;
     }
 
+    /**
+     * 相关处理委托给 {@code BeanDefinitionReaderUtils.generateBeanName}。
+     *
+     * @param properties 属性集合
+     * @param configClass 配置类
+     * @param registry Spring Bean 定义注册表
+     */
     private String resolveSingleBeanName(
             Map<String, Object> properties, Class<?> configClass, BeanDefinitionRegistry registry) {
 

@@ -33,6 +33,9 @@ import static org.apache.dubbo.common.constants.CommonConstants.$INVOKE_ASYNC;
 import static org.apache.dubbo.rpc.Constants.EXECUTES_KEY;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code executelimit} 登记到 {@link org.apache.dubbo.rpc.Filter}。
+ * 所在模块负责RPC 调用过滤。
+ *
  * The maximum parallel execution request count per method per service for the provider.If the max configured
  * <b>executes</b> is set to 10 and if invoke request where it is already 10 then it will throw exception. It
  * continues the same behaviour un till it is <10.
@@ -40,8 +43,17 @@ import static org.apache.dubbo.rpc.Constants.EXECUTES_KEY;
 @Activate(group = CommonConstants.PROVIDER, value = EXECUTES_KEY)
 public class ExecuteLimitFilter implements Filter, Filter.Listener {
 
+    /** 字符串常量，取值为 {@code "execute_limit_filter_start_time"}。 */
     private static final String EXECUTE_LIMIT_FILTER_START_TIME = "execute_limit_filter_start_time";
 
+    /**
+     * {@code !RpcStatus.beginCount(url, methodName, max)} 成立时抛出 {@code RpcException}。
+     * 通过 {@code invocation} 记录键值映射。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.BaseFilter#invoke
+     */
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         URL url = invoker.getUrl();
@@ -67,11 +79,24 @@ public class ExecuteLimitFilter implements Filter, Filter.Listener {
         }
     }
 
+    /**
+     * 处理响应。内部调用 {@link #getRealMethodName}。
+     *
+     * @param appResponse 应用响应
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onResponse(Result appResponse, Invoker<?> invoker, Invocation invocation) {
         RpcStatus.endCount(invoker.getUrl(), getRealMethodName(invoker, invocation), getElapsed(invocation), true);
     }
 
+    /**
+     * 处理错误。内部调用 {@link #getRealMethodName}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         if (t instanceof RpcException) {
@@ -83,6 +108,12 @@ public class ExecuteLimitFilter implements Filter, Filter.Listener {
         RpcStatus.endCount(invoker.getUrl(), getRealMethodName(invoker, invocation), getElapsed(invocation), false);
     }
 
+    /**
+     * 相关处理委托给 {@code invocation.getMethodName}。
+     *
+     * @param invoker 调用器
+     * @param invocation 本次调用描述
+     */
     private String getRealMethodName(Invoker<?> invoker, Invocation invocation) {
         if ((invocation.getMethodName().equals($INVOKE)
                         || invocation.getMethodName().equals($INVOKE_ASYNC))
@@ -94,6 +125,11 @@ public class ExecuteLimitFilter implements Filter, Filter.Listener {
         return invocation.getMethodName();
     }
 
+    /**
+     * 返回路径中使用 {@code beginTime != null ? System.currentTimeMillis() - (Long) beginTime : 0} 作为结果。
+     *
+     * @param invocation 本次调用描述
+     */
     private long getElapsed(Invocation invocation) {
         Object beginTime = invocation.get(EXECUTE_LIMIT_FILTER_START_TIME);
         return beginTime != null ? System.currentTimeMillis() - (Long) beginTime : 0;

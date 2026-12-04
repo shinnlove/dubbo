@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.qos.server;
 
+/**
+ * QoS 管理命令中的 {@code DubboLogo}。
+ */
 public class DubboLogo {
     public static final String DUBBO =
             "   ___   __  __ ___   ___   ____     " + System.lineSeparator() + "  / _ \\ / / / // _ ) / _ ) / __ \\  "

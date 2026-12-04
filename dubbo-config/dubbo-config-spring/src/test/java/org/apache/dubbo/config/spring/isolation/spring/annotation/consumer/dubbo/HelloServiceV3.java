@@ -21,11 +21,19 @@ import org.apache.dubbo.config.spring.api.HelloService;
 
 import org.springframework.stereotype.Component;
 
+/**
+ * 测试使用的 {@code HelloServiceV3}，以 {@link org.apache.dubbo.config.spring.api.HelloService} 作为协作契约。
+ */
 @Component("dubbo-helloServiceV3")
 public class HelloServiceV3 implements HelloService {
     @DubboReference(version = "3.0.0", group = "Group3", scope = "remote", protocol = "dubbo")
     private HelloService helloService;
 
+    /**
+     * 结果取自 {@code helloService.sayHello(name)}。
+     *
+     * @param name 名称
+     */
     @Override
     public String sayHello(String name) {
         return helloService.sayHello(name);

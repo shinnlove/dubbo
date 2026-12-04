@@ -24,23 +24,43 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+/**
+ * 远程通信中的解码器。
+ * 承接 {@link org.apache.dubbo.remoting.http12.message.StreamingDecoder} 的约定。
+ */
 public class FinalFragmentStreamingDecoder implements StreamingDecoder {
 
+    /** 由 {@link #deliver} 更新的状态。 */
     private boolean inDelivery;
 
     private boolean pendingDelivery;
 
+    /** 关闭标志。由 {@link #onStreamClosed} 更新的状态。 */
     private boolean closed;
 
+    /** 由 {@link #close} 更新的状态。 */
     private boolean closing;
 
+    /** 由 {@link #onStreamClosed} 关闭的{@code CompositeInputStream}。 */
     protected final CompositeInputStream accumulate = new CompositeInputStream();
 
+    /** 监听器。由 {@link #setFragmentListener} 更新的状态。 */
     protected FragmentListener listener;
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.StreamingDecoder#request
+     */
     @Override
     public void request(int numMessages) {}
 
+    /**
+     * {@code closing || closed} 成立时直接结束处理。内部调用 {@link #deliver}。
+     *
+     * @param inputStream 输入流
+     * @see org.apache.dubbo.remoting.http12.message.StreamingDecoder#decode
+     */
     @Override
     public void decode(InputStream inputStream) throws DecodeException {
         if (closing || closed) {
@@ -54,12 +74,22 @@ public class FinalFragmentStreamingDecoder implements StreamingDecoder {
         }
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code closing}。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.StreamingDecoder#close
+     */
     @Override
     public void close() {
         closing = true;
         deliver();
     }
 
+    /**
+     * 处理流关闭标志。{@code closed} 成立时直接结束处理。
+     *
+     * @see org.apache.dubbo.remoting.http12.message.StreamingDecoder#onStreamClosed
+     */
     @Override
     public void onStreamClosed() {
         if (closed) {
@@ -73,11 +103,20 @@ public class FinalFragmentStreamingDecoder implements StreamingDecoder {
         }
     }
 
+    /**
+     * 设置监听器。
+     *
+     * @param listener 监听器
+     * @see org.apache.dubbo.remoting.http12.message.StreamingDecoder#setFragmentListener
+     */
     @Override
     public void setFragmentListener(FragmentListener listener) {
         this.listener = listener;
     }
 
+    /**
+     * {@code inDelivery} 成立时直接结束处理。其中处理消息体的步骤交给 {@link #processBody}。
+     */
     private void deliver() {
         if (inDelivery) {
             return;
@@ -105,6 +144,9 @@ public class FinalFragmentStreamingDecoder implements StreamingDecoder {
         }
     }
 
+    /**
+     * 处理消息体。其中读取原始内容消息的步骤交给 {@link #readRawMessage}。
+     */
     private void processBody() throws IOException {
         byte[] rawMessage = readRawMessage(accumulate, accumulate.available());
         int messageLength = rawMessage.length;
@@ -112,10 +154,23 @@ public class FinalFragmentStreamingDecoder implements StreamingDecoder {
         invokeListener(inputStream, messageLength);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code this.listener.onFragmentMessage(inputStream, messageLength)}。
+     *
+     * @param inputStream 输入流
+     * @param messageLength 消息长度
+     */
     protected void invokeListener(InputStream inputStream, int messageLength) {
         this.listener.onFragmentMessage(inputStream, messageLength);
     }
 
+    /**
+     * 读取原始内容消息。相关处理委托给 {@code inputStream.read}。
+     *
+     * @param inputStream 输入流
+     * @param length 长度
+     */
     protected byte[] readRawMessage(InputStream inputStream, int length) throws IOException {
         byte[] data = new byte[length];
         inputStream.read(data, 0, length);

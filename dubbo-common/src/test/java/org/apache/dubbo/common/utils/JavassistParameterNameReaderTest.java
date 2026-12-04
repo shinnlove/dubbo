@@ -27,10 +27,19 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.emptyArray;
 import static org.hamcrest.Matchers.equalTo;
 
+/**
+ * {@link org.apache.dubbo.common.utils.JavassistParameterNameReader} 的测试。
+ * 可从 {@code readFromConstructor} 查看测试输入和断言。
+ */
 class JavassistParameterNameReaderTest {
 
+    /** 测试中创建并持有的 {@code ParameterNameReader} 实例。 */
     private final ParameterNameReader reader = new JavassistParameterNameReader();
 
+    /**
+     * 本用例执行 {@code reader.readParameterNames}。
+     * 同时涉及 {@code clazz.getConstructors}。
+     */
     @Test
     void readFromConstructor() {
         Class<?> clazz = URL.class;
@@ -42,6 +51,9 @@ class JavassistParameterNameReaderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code method.getName}。同时涉及 {@code clazz.getMethods}。
+     */
     @Test
     void readFromMethod() {
         Class<?> clazz = URL.class;

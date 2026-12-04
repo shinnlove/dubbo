@@ -34,28 +34,62 @@ import io.netty.handler.codec.http.HttpMethod;
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 import io.netty.util.AsciiString;
 
+/**
+ * 保存Triple 协议调用所需的{@code diagnosticSpan}、协议方案、应用。
+ */
 public class RequestMetadata {
 
     public transient DiagnosticSpan diagnosticSpan;
+
+    /** 协议方案。 */
     public AsciiString scheme;
+
+    /** 应用。 */
     public String application;
+
+    /** 服务。 */
     public String service;
+
+    /** 版本。 */
     public String version;
+
+    /** 分组。 */
     public String group;
+
+    /** 地址。 */
     public String address;
+
     public String acceptEncoding;
+
+    /** 超时时间。 */
     public String timeout;
+
     public TimeoutCountDown deadline;
     public UnaryRetryState.Attempt retryAttempt;
+
+    /** 压缩器。 */
     public Compressor compressor;
+
+    /** 取消信号上下文。 */
     public CancellationContext cancellationContext;
+
+    /** 流取消信号。 */
     public CancellationContext streamCancellation;
+
+    /** 方法。 */
     public MethodDescriptor method;
+
     public PackableMethod packableMethod;
+
+    /** 调用附加信息的索引，映射类型为 {@code Map<String, Object>}。 */
     public Map<String, Object> attachments;
+
     public boolean convertNoLowerHeader;
     public boolean ignoreDefaultVersion;
 
+    /**
+     * 转换为首部集合。内部调用 {@link #setIfNotNull}。
+     */
     public DefaultHttp2Headers toHeaders() {
         DefaultHttp2Headers header = new DefaultHttp2Headers(false);
         header.scheme(scheme)
@@ -78,6 +112,13 @@ public class RequestMetadata {
         return header;
     }
 
+    /**
+     * 值为空时直接结束处理。相关处理委托给 {@code headers.set}。
+     *
+     * @param headers 首部集合
+     * @param key 键
+     * @param value 值
+     */
     private void setIfNotNull(DefaultHttp2Headers headers, CharSequence key, CharSequence value) {
         if (value == null) {
             return;

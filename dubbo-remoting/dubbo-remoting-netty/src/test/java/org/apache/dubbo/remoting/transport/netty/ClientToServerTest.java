@@ -29,22 +29,40 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@code ClientToServer} 的测试。可从 {@code testFuture} 查看测试输入和断言。
+ *
  * ClientToServer
  */
 public abstract class ClientToServerTest {
 
     protected static final String LOCALHOST = "127.0.0.1";
 
+    /** 由 {@link #setUp} 更新的状态。 */
     protected ExchangeServer server;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     protected ExchangeChannel client;
 
+    /** 测试中创建并持有的 {@code WorldHandler} 实例。 */
     protected WorldHandler handler = new WorldHandler();
 
+    /**
+     * 测试服务的 {@code newServer} 契约。调用方接收 {@code ExchangeServer} 类型的结果。
+     *
+     * @param port 端口
+     */
     protected abstract ExchangeServer newServer(int port, Replier<?> receiver) throws RemotingException;
 
+    /**
+     * 测试服务的 {@code newClient} 契约。调用方接收 {@code ExchangeChannel} 类型的结果。
+     *
+     * @param port 端口
+     */
     protected abstract ExchangeChannel newClient(int port) throws RemotingException;
 
+    /**
+     * 执行用例前调用 {@code NetUtils.getAvailablePort}，准备测试环境。
+     */
     @BeforeEach
     protected void setUp() throws Exception {
         int port = NetUtils.getAvailablePort();
@@ -52,6 +70,9 @@ public abstract class ClientToServerTest {
         client = newClient(port);
     }
 
+    /**
+     * 执行用例前调用 {@code server.close}，准备测试环境。
+     */
     @BeforeEach
     protected void tearDown() {
         try {
@@ -61,6 +82,9 @@ public abstract class ClientToServerTest {
         }
     }
 
+    /**
+     * 核对 {@code result.getName()} 的结果，预期为 {@code "hello,world"}。
+     */
     @Test
     void testFuture() throws Exception {
         CompletableFuture<Object> future = client.request(new World("world"));

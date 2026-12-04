@@ -46,12 +46,21 @@ import org.mockito.stubbing.Answer;
 import static org.apache.dubbo.rpc.protocol.tri.transport.WriteQueue.DEQUE_CHUNK_SIZE;
 
 /**
+ * {@link org.apache.dubbo.rpc.protocol.tri.transport.WriteQueue} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link WriteQueue}
  */
 class WriteQueueTest {
+    /** 测试中创建并持有的 {@code AtomicInteger} 实例。 */
     private final AtomicInteger writeMethodCalledTimes = new AtomicInteger(0);
+
+    /** 由 {@link #init} 更新的状态。 */
     private Channel channel;
 
+    /**
+     * 执行用例前调用 {@code parent.eventLoop}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         channel = Mockito.mock(Channel.class);
@@ -73,6 +82,9 @@ class WriteQueueTest {
         writeMethodCalledTimes.set(0);
     }
 
+    /**
+     * 验证 {@code queuedCommands.get(3) instanceof TextDataQueueCommand} 为真。
+     */
     @Test
     @Disabled
     void test() throws Exception {
@@ -107,6 +119,10 @@ class WriteQueueTest {
         Assertions.assertTrue(queuedCommands.get(3) instanceof TextDataQueueCommand);
     }
 
+    /**
+     * 本用例执行 {@code writeMethodCalledTimes.get}。
+     * 同时涉及 {@code writeMethodCalledTimes.set}。
+     */
     @Test
     @Disabled
     void testChunk() throws Exception {

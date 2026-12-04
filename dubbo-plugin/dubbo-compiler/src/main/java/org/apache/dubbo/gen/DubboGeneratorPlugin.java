@@ -21,8 +21,17 @@ import java.util.List;
 
 import com.google.protobuf.compiler.PluginProtos;
 
+/**
+ * org.apache.dubbo.gen中的 {@code DubboGeneratorPlugin}。
+ * 可从 {@code generate} 查看具体处理。
+ */
 public class DubboGeneratorPlugin {
 
+    /**
+     * 内部调用 {@link #exit}。
+     *
+     * @param generator 生成器
+     */
     public static void generate(AbstractGenerator generator) {
         try {
             PluginProtos.CodeGeneratorRequest request = PluginProtos.CodeGeneratorRequest.parseFrom(System.in);
@@ -47,6 +56,9 @@ public class DubboGeneratorPlugin {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code e.printStackTrace}。
+     */
     public static void exit(Throwable e) {
         e.printStackTrace(System.err);
         System.exit(1);

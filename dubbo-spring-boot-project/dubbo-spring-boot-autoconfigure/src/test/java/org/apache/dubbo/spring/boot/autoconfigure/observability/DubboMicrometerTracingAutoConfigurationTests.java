@@ -36,6 +36,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
+ * {@link org.apache.dubbo.spring.boot.autoconfigure.observability.DubboMicrometerTracingAutoConfiguration} 的测试。
+ * 可从 {@code shouldSupplyBeans} 查看测试输入和断言。
+ *
  * Tests for {@link DubboMicrometerTracingAutoConfiguration}
  */
 class DubboMicrometerTracingAutoConfigurationTests {
@@ -74,6 +77,9 @@ class DubboMicrometerTracingAutoConfigurationTests {
                 });
     }
 
+    /**
+     * 本用例执行 {@code this.contextRunner.withUserConfiguration}。
+     */
     @Test
     void shouldBackOffOnCustomBeans() {
         this.contextRunner.withUserConfiguration(CustomConfiguration.class).run((context) -> {
@@ -97,6 +103,9 @@ class DubboMicrometerTracingAutoConfigurationTests {
                 });
     }
 
+    /**
+     * 本用例执行 {@code this.contextRunner.withUserConfiguration}。
+     */
     @Test
     void shouldNotSupplyBeansIfTracerIsMissing() {
         this.contextRunner.withUserConfiguration(PropagatorConfiguration.class).run((context) -> {
@@ -106,6 +115,9 @@ class DubboMicrometerTracingAutoConfigurationTests {
         });
     }
 
+    /**
+     * 本用例执行 {@code this.contextRunner.withUserConfiguration}。
+     */
     @Test
     void shouldNotSupplyBeansIfPropagatorIsMissing() {
         this.contextRunner.withUserConfiguration(TracerConfiguration.class).run((context) -> {
@@ -126,37 +138,63 @@ class DubboMicrometerTracingAutoConfigurationTests {
                 });
     }
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code TracerConfiguration}。可从 {@code tracer} 访问这个对象。
+     */
     @Configuration(proxyBeanMethods = false)
     private static class TracerConfiguration {
 
+        /**
+         * 结果取自 {@code mock(Tracer.class)}。
+         */
         @Bean
         Tracer tracer() {
             return mock(Tracer.class);
         }
     }
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code PropagatorConfiguration}。
+     * 可从 {@code propagator} 访问这个对象。
+     */
     @Configuration(proxyBeanMethods = false)
     private static class PropagatorConfiguration {
 
+        /**
+         * 结果取自 {@code mock(Propagator.class)}。
+         */
         @Bean
         Propagator propagator() {
             return mock(Propagator.class);
         }
     }
 
+    /**
+     * 供Spring Boot 集成测试使用的 {@code CustomConfiguration}。
+     * 可从 {@code customDefaultTracingObservationHandler} 访问这个对象。
+     */
     @Configuration(proxyBeanMethods = false)
     private static class CustomConfiguration {
 
+        /**
+         * 结果取自 {@code mock(DefaultTracingObservationHandler.class)}。
+         */
         @Bean
         DefaultTracingObservationHandler customDefaultTracingObservationHandler() {
             return mock(DefaultTracingObservationHandler.class);
         }
 
+        /**
+         * 结果取自 {@code mock(PropagatingReceiverTracingObservationHandler.class)}。
+         */
         @Bean
         PropagatingReceiverTracingObservationHandler<?> customPropagatingReceiverTracingObservationHandler() {
             return mock(PropagatingReceiverTracingObservationHandler.class);
         }
 
+        /**
+         * 结果取自 {@code mock(PropagatingSenderTracingObservationHandler.class)}。
+         */
         @Bean
         PropagatingSenderTracingObservationHandler<?> customPropagatingSenderTracingObservationHandler() {
             return mock(PropagatingSenderTracingObservationHandler.class);

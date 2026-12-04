@@ -38,6 +38,9 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 
+/**
+ * {@code SpringBootImportAndScan} 的测试。可从 {@code testProvider} 查看测试输入和断言。
+ */
 @SpringBootTest(
         properties = {
             // "dubbo.scan.base-packages=org.apache.dubbo.config.spring.boot.importxml2",
@@ -55,21 +58,32 @@ import org.springframework.context.annotation.ImportResource;
 @ImportResource("classpath:/org/apache/dubbo/config/spring/boot/importxml2/dubbo-provider.xml")
 class SpringBootImportAndScanTest implements ApplicationContextAware {
 
+    /** 由 {@link #setApplicationContext} 更新的状态。 */
     private ApplicationContext applicationContext;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterAll
     public static void tearDown() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code HelloService}。 */
     @Autowired
     private HelloService helloService;
 
+    /**
+     * 验证 {@code referenceBeanManager.getById("helloService")} 有值。
+     */
     @Test
     void testProvider() {
 
@@ -85,11 +99,19 @@ class SpringBootImportAndScanTest implements ApplicationContextAware {
         Assertions.assertNotNull(referenceBeanManager.getById("helloService"));
     }
 
+    /**
+     * 设置Spring应用上下文。
+     *
+     * @param applicationContext Spring应用上下文
+     */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code ConsumerConfiguration}。
+     */
     @Configuration
     public static class ConsumerConfiguration {
 

@@ -35,8 +35,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.tracing.tracer.brave.BraveProvider} 的测试。
+ * 可从 {@code testGetTracer} 查看测试输入和断言。
+ */
 class BraveProviderTest {
 
+    /**
+     * 核对 {@code tracer.getClass()} 的结果，预期为 {@code io.micrometer.tracing.brave.bridge.BraveTracer.class}。
+     */
     @Test
     void testGetTracer() {
         TracingConfig tracingConfig = new TracingConfig();
@@ -51,6 +58,9 @@ class BraveProviderTest {
         assertEquals(io.micrometer.tracing.brave.bridge.BraveTracer.class, tracer.getClass());
     }
 
+    /**
+     * 核对 {@code w3cPropagationFactoryWithoutBaggage.getClass()} 的结果，预期为 {@code io.micrometer.tracing.brave.bridge.W3CPropagation.class}。
+     */
     @Test
     void testGetPropagator() {
         TracingConfig tracingConfig = mock(TracingConfig.class);

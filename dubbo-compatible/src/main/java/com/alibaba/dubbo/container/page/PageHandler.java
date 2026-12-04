@@ -20,10 +20,15 @@ import org.apache.dubbo.common.extension.SPI;
 
 import com.alibaba.dubbo.common.URL;
 
+/**
+ * com.alibaba.dubbo.container.page的 SPI 契约，由作用域中的扩展加载器按名称查找实现。
+ */
 @SPI
 public interface PageHandler {
 
     /**
+     * 实现 {@code handle} 时以URL为输入，返回 {@code Page} 类型的结果。
+     *
      * Handle the page.
      *
      * @param url

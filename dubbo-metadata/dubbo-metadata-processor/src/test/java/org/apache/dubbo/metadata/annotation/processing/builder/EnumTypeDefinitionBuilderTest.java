@@ -33,30 +33,46 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.metadata.annotation.processing.builder.EnumTypeDefinitionBuilder} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link EnumTypeDefinitionBuilder} Test
  *
  * @since 2.7.6
  */
 class EnumTypeDefinitionBuilderTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private EnumTypeDefinitionBuilder builder;
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code classesToBeCompiled.add(Color.class)}。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(Color.class);
     }
 
+    /**
+     * 将 {@code new EnumTypeDefinitionBuilder()} 保存到字段 {@code builder}。
+     */
     @Override
     protected void beforeEach() {
         builder = new EnumTypeDefinitionBuilder();
     }
 
+    /**
+     * 验证 {@code builder.accept(processingEnv, typeElement.asType())} 为真。
+     */
     @Test
     void testAccept() {
         TypeElement typeElement = getType(Color.class);
         assertTrue(builder.accept(processingEnv, typeElement.asType()));
     }
 
+    /**
+     * 核对 {@code typeDefinition.getEnums()} 的结果，预期为 {@code asList("RED", "YELLOW", "BLUE")}。
+     */
     @Test
     void testBuild() {
         TypeElement typeElement = getType(Color.class);

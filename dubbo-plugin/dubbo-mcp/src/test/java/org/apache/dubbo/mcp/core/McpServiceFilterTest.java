@@ -29,13 +29,21 @@ import org.mockito.MockitoAnnotations;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@link org.apache.dubbo.mcp.core.McpServiceFilter} 的测试。
+ * 可从 {@code testMcpToolConfig_SettersAndGetters} 查看测试输入和断言。
+ */
 class McpServiceFilterTest {
 
+    /** 测试替身，用于控制 {@code ApplicationModel} 的返回行为或验证调用。 */
     @Mock
     private ApplicationModel applicationModel;
 
     private McpServiceFilter mcpServiceFilter;
 
+    /**
+     * 执行用例前调用 {@code MockitoAnnotations.openMocks}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -46,6 +54,9 @@ class McpServiceFilterTest {
         }
     }
 
+    /**
+     * 核对 {@code config.getPriority()} 的结果，预期为 {@code 10}。
+     */
     @Test
     void testMcpToolConfig_SettersAndGetters() {
         McpServiceFilter.McpToolConfig config = new McpServiceFilter.McpToolConfig();
@@ -60,6 +71,9 @@ class McpServiceFilterTest {
         assertEquals(10, config.getPriority());
     }
 
+    /**
+     * 核对 {@code config.getPriority()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void testMcpToolConfig_DefaultValues() {
         McpServiceFilter.McpToolConfig config = new McpServiceFilter.McpToolConfig();
@@ -69,6 +83,9 @@ class McpServiceFilterTest {
         assertEquals(0, config.getPriority());
     }
 
+    /**
+     * 核对 {@code mcpTool.priority()} 的结果，预期为 {@code 5}。
+     */
     @Test
     void testTestServiceAnnotations() throws NoSuchMethodException {
 
@@ -84,6 +101,9 @@ class McpServiceFilterTest {
         assertEquals(5, mcpTool.priority());
     }
 
+    /**
+     * 验证 {@code mcpTool.enabled()} 为假。
+     */
     @Test
     void testDisabledMethodAnnotation() throws NoSuchMethodException {
         Method disabledMethod = TestServiceImpl.class.getMethod("disabledMethod");
@@ -93,6 +113,9 @@ class McpServiceFilterTest {
         assertFalse(mcpTool.enabled());
     }
 
+    /**
+     * 验证 {@code java.lang.reflect.Modifier.isPublic(publicMethod.getModifiers())} 为真。
+     */
     @Test
     void testPublicMethodExists() throws NoSuchMethodException {
         Method publicMethod = TestServiceImpl.class.getMethod("publicMethod");
@@ -100,31 +123,61 @@ class McpServiceFilterTest {
         assertTrue(java.lang.reflect.Modifier.isPublic(publicMethod.getModifiers()));
     }
 
+    /**
+     * 验证 {@code impl instanceof TestService} 为真。
+     */
     @Test
     void testServiceImplementsInterface() {
         TestServiceImpl impl = new TestServiceImpl();
         assertTrue(impl instanceof TestService);
     }
 
+    /**
+     * 测试使用的 {@code TestServiceImpl}，以 {@link org.apache.dubbo.mcp.core.McpServiceFilterTest.TestService} 作为协作契约。
+     */
     @DubboService
     public static class TestServiceImpl implements TestService {
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         public void publicMethod() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @McpTool(name = "customTool", description = "Custom tool description", priority = 5)
         public void annotatedMethod() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         @McpTool(enabled = false)
         public void disabledMethod() {}
 
+        /**
+         * 此实现保留该回调入口，调用时直接返回。
+         */
         private void privateMethod() {}
     }
 
+    /**
+     * 供MCP 服务适配测试使用的 {@code TestService}。可从 {@code publicMethod} 访问这个对象。
+     */
     public interface TestService {
+        /**
+         * 测试服务的 {@code publicMethod} 契约。
+         */
         void publicMethod();
 
+        /**
+         * 测试服务的 {@code annotatedMethod} 契约。
+         */
         void annotatedMethod();
 
+        /**
+         * 测试服务的 {@code disabledMethod} 契约。
+         */
         void disabledMethod();
     }
 }

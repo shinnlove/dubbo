@@ -35,12 +35,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.remoting.transport.netty4.ssl.TlsHandshakeFailureLogger} 的测试。
+ * 可从 {@code reportsBoundedCauseAndSummarizesSuppressedFailures} 查看测试输入和断言。
+ *
  * Tests TLS handshake log size, cause details and admission.
  *
  * @date 2026/11/29
  */
 class TlsHandshakeFailureLoggerTest {
 
+    /**
+     * 验证 {@code captured.getAllValues().get(5).contains("suppressed 3 TLS failures")} 为真。
+     */
     @Test
     void reportsBoundedCauseAndSummarizesSuppressedFailures() {
         ErrorTypeAwareLogger logger = mock(ErrorTypeAwareLogger.class);

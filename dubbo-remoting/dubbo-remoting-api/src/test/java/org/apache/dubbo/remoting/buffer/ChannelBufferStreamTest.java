@@ -27,28 +27,47 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@code ChannelBufferStream} 的测试。
+ * 可从 {@code testChannelBufferOutputStreamWithNull} 查看测试输入和断言。
+ */
 class ChannelBufferStreamTest {
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testChannelBufferOutputStreamWithNull() {
         assertThrows(NullPointerException.class, () -> new ChannelBufferOutputStream(null));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testChannelBufferInputStreamWithNull() {
         assertThrows(NullPointerException.class, () -> new ChannelBufferInputStream(null));
     }
 
+    /**
+     * 验证该场景会抛出 {@code NullPointerException.class} 对应的异常。
+     */
     @Test
     void testChannelBufferInputStreamWithNullAndLength() {
         assertThrows(NullPointerException.class, () -> new ChannelBufferInputStream(null, 0));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testChannelBufferInputStreamWithBadLength() {
         assertThrows(IllegalArgumentException.class, () -> new ChannelBufferInputStream(mock(ChannelBuffer.class), -1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testChannelBufferInputStreamWithOutOfBounds() {
         assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -57,6 +76,9 @@ class ChannelBufferStreamTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code ChannelBuffers.dynamicBuffer}。
+     */
     @Test
     void testChannelBufferWriteOutAndReadIn() {
         ChannelBuffer buf = ChannelBuffers.dynamicBuffer();
@@ -64,6 +86,11 @@ class ChannelBufferStreamTest {
         testChannelBufferInputStream(buf);
     }
 
+    /**
+     * 内部调用 {@link #write}。
+     *
+     * @param buf 缓冲区
+     */
     public void testChannelBufferOutputStream(final ChannelBuffer buf) {
         try (ChannelBufferOutputStream out = new ChannelBufferOutputStream(buf)) {
             assertSame(buf, out.buffer());
@@ -73,12 +100,20 @@ class ChannelBufferStreamTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code out.write}。
+     */
     private void write(final ChannelBufferOutputStream out) throws IOException {
         out.write(new byte[0]);
         out.write(new byte[] {1, 2, 3, 4});
         out.write(new byte[] {1, 3, 3, 4}, 0, 0);
     }
 
+    /**
+     * 其中读取字节数据的步骤交给 {@link #readBytes}。
+     *
+     * @param buf 缓冲区
+     */
     public void testChannelBufferInputStream(final ChannelBuffer buf) {
         try (ChannelBufferInputStream in = new ChannelBufferInputStream(buf)) {
             assertTrue(in.markSupported());
@@ -101,6 +136,9 @@ class ChannelBufferStreamTest {
         }
     }
 
+    /**
+     * 读取字节数据。相关处理委托给 {@code in.read}。
+     */
     private void readBytes(ChannelBufferInputStream in) throws IOException {
         byte[] tmp = new byte[13];
         in.read(tmp);

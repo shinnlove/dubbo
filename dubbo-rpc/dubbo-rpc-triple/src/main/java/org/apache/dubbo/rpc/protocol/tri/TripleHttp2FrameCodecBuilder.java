@@ -27,32 +27,60 @@ import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
 import io.netty.handler.codec.http2.Http2LocalFlowController;
 import io.netty.handler.codec.http2.Http2RemoteFlowController;
 
+/**
+ * Triple 协议调用中的构建器。承接 {@code Http2FrameCodecBuilder} 的约定。
+ */
 public class TripleHttp2FrameCodecBuilder extends Http2FrameCodecBuilder {
 
+    /**
+     * 使用连接 创建 {@code TripleHttp2FrameCodecBuilder}。
+     *
+     * @param connection 连接
+     */
     TripleHttp2FrameCodecBuilder(Http2Connection connection) {
         connection(connection);
     }
 
+    /**
+     * 新建并返回 {@code TripleHttp2FrameCodecBuilder}。
+     *
+     * @param connection 连接
+     */
     public static TripleHttp2FrameCodecBuilder fromConnection(Http2Connection connection) {
         return new TripleHttp2FrameCodecBuilder(connection);
     }
 
+    /**
+     * 结果取自 {@code forClient(Http2CodecUtil.SMALLEST_MAX_CONCURRENT_STREAMS)}。
+     */
     public static TripleHttp2FrameCodecBuilder forClient() {
         return forClient(Http2CodecUtil.SMALLEST_MAX_CONCURRENT_STREAMS);
     }
 
+    /**
+     * 结果取自 {@code fromConnection(new DefaultHttp2Connection(false, maxReservedStreams))}。
+     */
     public static TripleHttp2FrameCodecBuilder forClient(int maxReservedStreams) {
         return fromConnection(new DefaultHttp2Connection(false, maxReservedStreams));
     }
 
+    /**
+     * 结果取自 {@code forServer(Http2CodecUtil.SMALLEST_MAX_CONCURRENT_STREAMS)}。
+     */
     public static TripleHttp2FrameCodecBuilder forServer() {
         return forServer(Http2CodecUtil.SMALLEST_MAX_CONCURRENT_STREAMS);
     }
 
+    /**
+     * 结果取自 {@code fromConnection(new DefaultHttp2Connection(true, maxReservedStreams))}。
+     */
     public static TripleHttp2FrameCodecBuilder forServer(int maxReservedStreams) {
         return fromConnection(new DefaultHttp2Connection(true, maxReservedStreams));
     }
 
+    /**
+     * 相关处理委托给 {@code this.connection}。
+     */
     public TripleHttp2FrameCodecBuilder customizeConnection(Consumer<Http2Connection> connectionCustomizer) {
         Http2Connection connection = this.connection();
         Assert.notNull(connection, "connection cannot be null.");
@@ -60,10 +88,16 @@ public class TripleHttp2FrameCodecBuilder extends Http2FrameCodecBuilder {
         return this;
     }
 
+    /**
+     * 内部调用 {@link #customizeConnection}。
+     */
     public TripleHttp2FrameCodecBuilder remoteFlowController(Http2RemoteFlowController remoteFlowController) {
         return this.customizeConnection((connection) -> connection.remote().flowController(remoteFlowController));
     }
 
+    /**
+     * 内部调用 {@link #customizeConnection}。
+     */
     public TripleHttp2FrameCodecBuilder localFlowController(Http2LocalFlowController localFlowController) {
         return this.customizeConnection((connection) -> connection.local().flowController(localFlowController));
     }

@@ -27,16 +27,28 @@ import java.util.function.Function;
 import io.smallrye.mutiny.Multi;
 
 /**
+ * org.apache.dubbo.mutiny.handler中的处理器。
+ * 承接 {@link org.apache.dubbo.rpc.stub.StubMethodHandler} 的约定。
+ *
  * The handler of ManyToMany() method for stub invocation.
  */
 public class ManyToManyMethodHandler<T, R> implements StubMethodHandler<T, R> {
 
     private final Function<Multi<T>, Multi<R>> func;
 
+    /**
+     * 构造时保存{@code func}。
+     */
     public ManyToManyMethodHandler(Function<Multi<T>, Multi<R>> func) {
         this.func = func;
     }
 
+    /**
+     * 相关处理委托给 {@code CompletableFuture.completedFuture}。
+     *
+     * @param arguments 实参数组
+     * @see org.apache.dubbo.rpc.stub.StubMethodHandler#invoke
+     */
     @SuppressWarnings("unchecked")
     @Override
     public CompletableFuture<StreamObserver<T>> invoke(Object[] arguments) {

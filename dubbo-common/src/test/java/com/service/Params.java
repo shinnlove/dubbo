@@ -19,14 +19,30 @@ package com.service;
 import java.io.Serializable;
 import java.util.Map;
 
+/**
+ * 测试使用的 {@code Params}，以 {@code Serializable} 作为协作契约。
+ */
 public class Params implements Serializable {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
+
+    /** 测试使用的参数集合。 */
     private Map<String, String> params;
 
+    /**
+     * 构造时保存参数集合。
+     *
+     * @param params 参数集合
+     */
     public Params(Map<String, String> params) {
         this.params = params;
     }
 
+    /**
+     * 结果取自 {@code params.get(key)}。
+     *
+     * @param key 键
+     */
     public String get(String key) {
         return params.get(key);
     }

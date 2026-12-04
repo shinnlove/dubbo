@@ -30,12 +30,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Instances arrive with individually fetched metadata; no revision lookup or port inference is performed. */
+/**
+ * 服务注册与发现中的监听器。
+ * 承接 {@link org.apache.dubbo.registry.client.event.listener.ServiceInstancesChangedListener} 的约定。
+ *
+ * Instances arrive with individually fetched metadata; no revision lookup or port inference is performed.
+ */
 public final class XdsServiceInstancesChangedListener extends ServiceInstancesChangedListener {
+    /**
+     * 将 {@code serviceNames, discovery} 传给父类构造器。
+     *
+     * @param serviceNames 应用服务名集合
+     * @param discovery 发现
+     */
     public XdsServiceInstancesChangedListener(Set<String> serviceNames, ServiceDiscovery discovery) {
         super(serviceNames, discovery);
     }
 
+    /**
+     * 处理事件。
+     * {@code destroyed.get() || !serviceNames.contains(event.getServiceName())} 成立时直接结束处理。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.registry.client.event.listener.ServiceInstancesChangedListener#onEvent
+     */
     @Override
     public synchronized void onEvent(ServiceInstancesChangedEvent event) {
         if (destroyed.get() || !serviceNames.contains(event.getServiceName())) {
@@ -67,6 +85,12 @@ public final class XdsServiceInstancesChangedListener extends ServiceInstancesCh
         notifyAddressChanged();
     }
 
+    /**
+     * 相关处理委托给 {@code serviceDiscovery.getUrl}。
+     *
+     * @param urls URL集合
+     * @see org.apache.dubbo.registry.client.event.listener.ServiceInstancesChangedListener#toUrlsWithEmpty
+     */
     @Override
     protected List<URL> toUrlsWithEmpty(List<URL> urls) {
         // An authoritative removal must evict stale Invokers even if generic registry empty protection is enabled.

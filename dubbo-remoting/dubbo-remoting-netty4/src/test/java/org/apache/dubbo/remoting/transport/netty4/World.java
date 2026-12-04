@@ -19,24 +19,43 @@ package org.apache.dubbo.remoting.transport.netty4;
 import java.io.Serializable;
 
 /**
+ * 测试使用的 {@code World}，以 {@code Serializable} 作为协作契约。
+ *
  * Data
  */
 public class World implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 8563900571013747774L;
 
+    /** 由 {@link #setName} 更新，{@link #getName} 读取。 */
     private String name;
 
     public World() {}
 
+    /**
+     * 构造时保存名称。
+     *
+     * @param name 名称
+     */
     public World(String name) {
         this.name = name;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }

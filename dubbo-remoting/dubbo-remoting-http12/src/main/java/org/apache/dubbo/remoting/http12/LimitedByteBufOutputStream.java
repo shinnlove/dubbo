@@ -23,33 +23,56 @@ import java.io.IOException;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 
+/**
+ * HTTP 消息与传输中的 {@code LimitedByteBufOutputStream}。
+ * 承接 {@code ByteBufOutputStream} 的约定。主要处理入口为 {@code write}。
+ */
 public class LimitedByteBufOutputStream extends ByteBufOutputStream {
 
+    /** 容量。 */
     private final int capacity;
 
+    /**
+     * 使用字节缓冲区、容量 创建 {@code LimitedByteBufOutputStream}。
+     *
+     * @param byteBuf 字节缓冲区
+     * @param capacity 容量
+     */
     public LimitedByteBufOutputStream(ByteBuf byteBuf, int capacity) {
         super(byteBuf);
         this.capacity = capacity == 0 ? Integer.MAX_VALUE : capacity;
     }
 
+    /**
+     * 内部调用 {@link #ensureCapacity}。
+     */
     @Override
     public void write(int b) throws IOException {
         ensureCapacity(1);
         super.write(b);
     }
 
+    /**
+     * 内部调用 {@link #ensureCapacity}。
+     */
     @Override
     public void write(byte[] b) throws IOException {
         ensureCapacity(b.length);
         super.write(b);
     }
 
+    /**
+     * 内部调用 {@link #ensureCapacity}。
+     */
     @Override
     public void write(byte[] b, int off, int len) throws IOException {
         ensureCapacity(len);
         super.write(b, off, len);
     }
 
+    /**
+     * {@code writtenBytes() + len > capacity} 成立时抛出 {@code HttpOverPayloadException}。
+     */
     private void ensureCapacity(int len) {
         if (writtenBytes() + len > capacity) {
             throw new HttpOverPayloadException("Response Entity Too Large");

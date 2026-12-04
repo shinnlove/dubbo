@@ -85,6 +85,9 @@ import static org.apache.dubbo.registry.nacos.NacosServiceName.NAME_SEPARATOR;
 import static org.apache.dubbo.registry.nacos.NacosServiceName.valueOf;
 
 /**
+ * Nacos 注册与订阅中的注册中心。
+ * 承接 {@link org.apache.dubbo.registry.support.FailbackRegistry} 的约定。
+ *
  * Nacos {@link Registry}
  *
  * @see #SERVICE_NAME_SEPARATOR
@@ -110,6 +113,7 @@ public class NacosRegistry extends FailbackRegistry {
 
     private static final String WILDCARD = "*";
 
+    /** 字符串常量，取值为 {@code "UP"}。 */
     private static final String UP = "UP";
 
     /**
@@ -120,41 +124,71 @@ public class NacosRegistry extends FailbackRegistry {
             CommonConstants.ThirdPartyProperty.NACOS_SERVICE_NAME_SEPARATOR, ":");
 
     /**
+     * {@code PAGINATION_SIZE}的取值为 {@code Integer.getInteger("nacos.service.names.pagination.size", 100)}。
+     *
      * The pagination size of query for Nacos service names(only for Dubbo-OPS)
      */
     private static final int PAGINATION_SIZE = Integer.getInteger("nacos.service.names.pagination.size", 100);
 
     /**
+     * {@code LOOKUP_INTERVAL}的取值为 {@code Long.getLong("nacos.service.names.lookup.interval", 30)}。
+     *
      * The interval in second of lookup Nacos service names(only for Dubbo-OPS)
      */
     private static final long LOOKUP_INTERVAL = Long.getLong("nacos.service.names.lookup.interval", 30);
 
+    /** 记录 NacosRegistry 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(NacosRegistry.class);
+
+    /** 由 {@link #subscribeEventListener} 订阅的{@code NacosNamingServiceWrapper}。 */
     private final NacosNamingServiceWrapper namingService;
+
     /**
+     * 定时调度执行器服务。
+     *
      * {@link ScheduledExecutorService} lookup Nacos service names(only for Dubbo-OPS)
      */
     private volatile ScheduledExecutorService scheduledExecutorService;
 
+    /** {@code originToAggregateListener}的索引，映射类型为 {@code Map<URL, Map<NotifyListener, NacosAggregateListener>>}。 */
     private final Map<URL, Map<NotifyListener, NacosAggregateListener>> originToAggregateListener =
             new ConcurrentHashMap<>();
 
+    /** Nacos监听器集合的索引，映射类型为 {@code ConcurrentHashMap<URL, ConcurrentHashMap<NacosAggregateListener, ConcurrentHashMap<String, EventListener>>>}。 */
     private final ConcurrentHashMap<
                     URL, ConcurrentHashMap<NacosAggregateListener, ConcurrentHashMap<String, EventListener>>>
             nacosListeners = new ConcurrentHashMap<>();
+
     private final boolean supportLegacyServiceName;
 
+    /**
+     * 构造时保存{@code namingService}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public NacosRegistry(URL url, NacosNamingServiceWrapper namingService) {
         super(url);
         this.namingService = namingService;
         this.supportLegacyServiceName = url.getParameter("nacos.subscribe.legacy-name", false);
     }
 
+    /**
+     * 判断可用状态条件是否成立。判定条件为 {@code UP.equals(namingService.getServerStatus())}。
+     *
+     * @see org.apache.dubbo.common.Node#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return UP.equals(namingService.getServerStatus());
     }
 
+    /**
+     * URL为空时抛出 {@code IllegalArgumentException}。
+     * 其中读取应用服务名集合的步骤交给 {@link #getServiceNames}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.AbstractRegistry#lookup
+     */
     @Override
     public List<URL> lookup(final URL url) {
         if (url == null) {
@@ -177,6 +211,12 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 其中创建实例的步骤交给 {@link #createInstance}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doRegister
+     */
     @Override
     public void doRegister(URL url) {
         try {
@@ -217,6 +257,12 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 其中创建实例的步骤交给 {@link #createInstance}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnregister
+     */
     @Override
     public void doUnregister(final URL url) {
         try {
@@ -246,6 +292,13 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 其中读取应用服务名集合的步骤交给 {@link #getServiceNames}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doSubscribe
+     */
     @Override
     public void doSubscribe(final URL url, final NotifyListener listener) {
         NacosAggregateListener nacosAggregateListener = new NacosAggregateListener(listener);
@@ -258,6 +311,13 @@ public class NacosRegistry extends FailbackRegistry {
         doSubscribe(url, nacosAggregateListener, serviceNames);
     }
 
+    /**
+     * 内部调用 {@link #isServiceNamesWithCompatibleMode}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @param serviceNames 应用服务名集合
+     */
     private void doSubscribe(final URL url, final NacosAggregateListener listener, final Set<String> serviceNames) {
         try {
             if (isServiceNamesWithCompatibleMode(url)) {
@@ -311,6 +371,9 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 检查当前状态。
+     * 判定条件为 {@code !isAdminProtocol(url) && createServiceName(url).isConcrete()}。
+     *
      * Since 2.7.6 the legacy service name will be added to serviceNames to fix bug with
      * https://github.com/apache/dubbo/issues/5442
      *
@@ -321,6 +384,13 @@ public class NacosRegistry extends FailbackRegistry {
         return !isAdminProtocol(url) && createServiceName(url).isConcrete();
     }
 
+    /**
+     * 内部调用 {@link #isAdminProtocol}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#doUnsubscribe
+     */
     @Override
     public void doUnsubscribe(URL url, NotifyListener listener) {
         if (isAdminProtocol(url)) {
@@ -358,6 +428,13 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 其中取消订阅事件监听器的步骤交给 {@link #unsubscribeEventListener}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param nacosAggregateListener Nacos聚合监听器
+     * @param serviceNames 应用服务名集合
+     */
     private void doUnsubscribe(
             final URL url, final NacosAggregateListener nacosAggregateListener, final Set<String> serviceNames)
             throws NacosException {
@@ -366,6 +443,9 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code scheduledExecutorService.shutdown}。
+     */
     private void shutdownServiceNamesLookup() {
         if (scheduledExecutorService != null) {
             scheduledExecutorService.shutdown();
@@ -373,6 +453,8 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 读取应用服务名集合。内部调用 {@link #isAdminProtocol}。
+     *
      * Get the service names from the specified {@link URL url}
      *
      * @param url      {@link URL}
@@ -388,6 +470,11 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 其中创建服务名的步骤交给 {@link #createServiceName}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private Set<String> getServiceNames0(URL url) {
         NacosServiceName serviceName = createServiceName(url);
 
@@ -411,6 +498,11 @@ public class NacosRegistry extends FailbackRegistry {
         return serviceNames;
     }
 
+    /**
+     * 筛选应用服务名集合。相关处理委托给 {@code serviceNames.addAll}。
+     *
+     * @param serviceName 服务名
+     */
     private Set<String> filterServiceNames(NacosServiceName serviceName) {
         try {
             Set<String> serviceNames = new LinkedHashSet<>();
@@ -436,6 +528,8 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code serviceName.split(NAME_SEPARATOR, -1).length == 4}。
+     *
      * Verify whether it is a dubbo service
      *
      * @param serviceName
@@ -447,6 +541,8 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 内部调用 {@link #appendIfPresent}。
+     *
      * Get the legacy subscribed service name for compatible with Dubbo 2.7.3 and below
      *
      * @param url {@link URL}
@@ -461,6 +557,13 @@ public class NacosRegistry extends FailbackRegistry {
         return serviceNameBuilder.toString();
     }
 
+    /**
+     * 相关处理委托给 {@code url.getParameter}。
+     *
+     * @param target 目标
+     * @param url 本次操作使用的 URL
+     * @param parameterName 参数名称
+     */
     private void appendIfPresent(StringBuilder target, URL url, String parameterName) {
         String parameterValue = url.getParameter(parameterName);
         if (!StringUtils.isBlank(parameterValue)) {
@@ -468,10 +571,22 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code ADMIN_PROTOCOL.equals(url.getProtocol())}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 条件是否成立
+     */
     private boolean isAdminProtocol(URL url) {
         return ADMIN_PROTOCOL.equals(url.getProtocol());
     }
 
+    /**
+     * 相关处理委托给 {@code scheduledExecutorService.scheduleAtFixedRate}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     private void scheduleServiceNamesLookup(final URL url, final NacosAggregateListener listener) {
         if (scheduledExecutorService == null) {
             scheduledExecutorService = Executors.newSingleThreadScheduledExecutor();
@@ -498,6 +613,8 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 内部调用 {@link #getAllServiceNames}。
+     *
      * Get the service names for Dubbo OPS
      *
      * @param url {@link URL}
@@ -509,6 +626,9 @@ public class NacosRegistry extends FailbackRegistry {
         return serviceNames;
     }
 
+    /**
+     * 相关处理委托给 {@code serviceNames.addAll}。
+     */
     private Set<String> getAllServiceNames() {
         try {
             final Set<String> serviceNames = new LinkedHashSet<>();
@@ -544,6 +664,12 @@ public class NacosRegistry extends FailbackRegistry {
         }
     }
 
+    /**
+     * 筛选应用服务名集合。内部调用 {@link #getCategories}。
+     *
+     * @param serviceNames 应用服务名集合
+     * @param url 本次操作使用的 URL
+     */
     private void filterServiceNames(Set<String> serviceNames, URL url) {
 
         final List<String> categories = getCategories(url);
@@ -589,11 +715,22 @@ public class NacosRegistry extends FailbackRegistry {
         });
     }
 
+    /**
+     * 筛选数据。具体调用 {@code collection.removeIf(data -> !filter.accept(data))}。
+     *
+     * @param collection 集合
+     * @param filter 过滤器
+     */
     private <T> void filterData(Collection<T> collection, NacosDataFilter<T> filter) {
         // remove if not accept
         collection.removeIf(data -> !filter.accept(data));
     }
 
+    /**
+     * 读取应用服务名集合。内部调用 {@link #getCategories}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     @Deprecated
     private List<String> doGetServiceNames(URL url) {
         List<String> categories = getCategories(url);
@@ -605,6 +742,11 @@ public class NacosRegistry extends FailbackRegistry {
         return serviceNames;
     }
 
+    /**
+     * 执行期间释放 {@code super}。
+     *
+     * @see org.apache.dubbo.registry.support.FailbackRegistry#destroy
+     */
     @Override
     public void destroy() {
         super.destroy();
@@ -616,6 +758,12 @@ public class NacosRegistry extends FailbackRegistry {
         this.nacosListeners.clear();
     }
 
+    /**
+     * 内部调用 {@link #buildURLs}。
+     *
+     * @param consumerURL 消费者URL
+     * @param instances 实例集合
+     */
     private List<URL> toUrlWithEmpty(URL consumerURL, Collection<Instance> instances) {
         consumerURL = removeParamsFromConsumer(consumerURL);
         List<URL> urls = buildURLs(consumerURL, instances);
@@ -636,6 +784,12 @@ public class NacosRegistry extends FailbackRegistry {
         return urls;
     }
 
+    /**
+     * 其中构造URL的步骤交给 {@link #buildURL}。
+     *
+     * @param consumerURL 消费者URL
+     * @param instances 实例集合
+     */
     private List<URL> buildURLs(URL consumerURL, Collection<Instance> instances) {
         List<URL> urls = new LinkedList<>();
         if (instances != null && !instances.isEmpty()) {
@@ -649,6 +803,13 @@ public class NacosRegistry extends FailbackRegistry {
         return urls;
     }
 
+    /**
+     * 订阅事件监听器。通过 {@code namingService} 登记订阅。
+     *
+     * @param serviceName 服务名
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     private void subscribeEventListener(String serviceName, final URL url, final NacosAggregateListener listener)
             throws NacosException {
         ConcurrentHashMap<NacosAggregateListener, ConcurrentHashMap<String, EventListener>> listeners =
@@ -663,6 +824,13 @@ public class NacosRegistry extends FailbackRegistry {
         namingService.subscribe(serviceName, getUrl().getGroup(Constants.DEFAULT_GROUP), eventListener);
     }
 
+    /**
+     * 取消订阅事件监听器。{@code listenerToServiceEvent}为空时直接结束处理。
+     *
+     * @param serviceName 服务名
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     private void unsubscribeEventListener(String serviceName, final URL url, final NacosAggregateListener listener)
             throws NacosException {
         ConcurrentHashMap<NacosAggregateListener, ConcurrentHashMap<String, EventListener>> listenerToServiceEvent =
@@ -689,11 +857,14 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 其中筛选启用标志实例集合的步骤交给 {@link #filterEnabledInstances}。
+     *
      * Notify the Enabled {@link Instance instances} to subscriber.
      *
      * @param url       {@link URL}
      * @param listener  {@link NotifyListener}
      * @param instances all {@link Instance instances}
+     * @param serviceName 服务名
      */
     private void notifySubscriber(
             URL url, String serviceName, NacosAggregateListener listener, Collection<Instance> instances) {
@@ -708,6 +879,8 @@ public class NacosRegistry extends FailbackRegistry {
     }
 
     /**
+     * 相关处理委托给 {@code url.getServiceInterface}。
+     *
      * Get the categories from {@link URL}
      *
      * @param url {@link URL}
@@ -717,6 +890,13 @@ public class NacosRegistry extends FailbackRegistry {
         return ANY_VALUE.equals(url.getServiceInterface()) ? ALL_SUPPORTED_CATEGORIES : Arrays.asList(DEFAULT_CATEGORY);
     }
 
+    /**
+     * 构造URL。相关处理委托给 {@code instance.getMetadata}。
+     *
+     * @param consumerURL 消费者URL
+     * @param instance 实例
+     * @return 本次操作得到的 URL
+     */
     private URL buildURL(URL consumerURL, Instance instance) {
         Map<String, String> metadata = instance.getMetadata();
         String protocol = metadata.get(PROTOCOL_KEY);
@@ -725,6 +905,11 @@ public class NacosRegistry extends FailbackRegistry {
         return new DubboServiceAddressURL(url.getUrlAddress(), url.getUrlParam(), consumerURL, null);
     }
 
+    /**
+     * 创建实例。相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private Instance createInstance(URL url) {
         // Append default category if absent
         String category = url.getCategory(DEFAULT_CATEGORY);
@@ -740,10 +925,22 @@ public class NacosRegistry extends FailbackRegistry {
         return instance;
     }
 
+    /**
+     * 创建服务名。结果取自 {@code valueOf(url)}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private NacosServiceName createServiceName(URL url) {
         return valueOf(url);
     }
 
+    /**
+     * 读取服务名。
+     * {@code needCompatible} 成立时返回 {@code getCompatibleServiceName(url, url.getCategory(DEFAULT_CATEGORY))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 服务名
+     */
     private String getServiceName(URL url, boolean needCompatible) {
         if (needCompatible) {
             return getCompatibleServiceName(url, url.getCategory(DEFAULT_CATEGORY));
@@ -751,19 +948,37 @@ public class NacosRegistry extends FailbackRegistry {
         return getServiceName(url, url.getCategory(DEFAULT_CATEGORY));
     }
 
+    /**
+     * 读取服务名。相关处理委托给 {@code url.getColonSeparatedKey}。
+     *
+     * @param url 本次操作使用的 URL
+     * @return 服务名
+     */
     private String getServiceName(URL url, String category) {
         return category + SERVICE_NAME_SEPARATOR + url.getColonSeparatedKey();
     }
 
+    /**
+     * 相关处理委托给 {@code url.getCompatibleColonSeparatedKey}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     private String getCompatibleServiceName(URL url, String category) {
         return category + SERVICE_NAME_SEPARATOR + url.getCompatibleColonSeparatedKey();
     }
 
+    /**
+     * 筛选启用标志实例集合。具体调用 {@code filterData(instances, Instance::isEnabled)}。
+     *
+     * @param instances 实例集合
+     */
     private void filterEnabledInstances(Collection<Instance> instances) {
         filterData(instances, Instance::isEnabled);
     }
 
     /**
+     * Nacos 注册与订阅的接口。调用方可通过 {@code accept} 使用这一契约。
+     *
      * A filter for Nacos data
      *
      * @since 2.6.5
@@ -771,6 +986,8 @@ public class NacosRegistry extends FailbackRegistry {
     private interface NacosDataFilter<T> {
 
         /**
+         * 实现 {@code accept} 时以数据为输入，返回 {@code boolean} 类型的结果。
+         *
          * Tests whether or not the specified data should be accepted.
          *
          * @param data The data to be tested
@@ -780,15 +997,29 @@ public class NacosRegistry extends FailbackRegistry {
         boolean accept(T data);
     }
 
+    /**
+     * Nacos 注册与订阅中的 {@code RegistryChildListenerImpl}。
+     * 承接 {@code EventListener} 的约定。主要处理入口为 {@code onEvent}。
+     */
     private class RegistryChildListenerImpl implements EventListener {
         private final RegistryNotifier notifier;
 
+        /** 服务名。 */
         private final String serviceName;
 
+        /** 消费者URL。 */
         private final URL consumerUrl;
 
+        /** 监听器。 */
         private final NacosAggregateListener listener;
 
+        /**
+         * 构造时保存服务名、消费者URL、监听器。
+         *
+         * @param serviceName 服务名
+         * @param consumerUrl 消费者URL
+         * @param listener 监听器
+         */
         public RegistryChildListenerImpl(String serviceName, URL consumerUrl, NacosAggregateListener listener) {
             this.serviceName = serviceName;
             this.consumerUrl = consumerUrl;
@@ -802,6 +1033,11 @@ public class NacosRegistry extends FailbackRegistry {
             };
         }
 
+        /**
+         * 处理事件。相关处理委托给 {@code e.getInstances}。
+         *
+         * @param event 事件
+         */
         @Override
         public void onEvent(Event event) {
             if (event instanceof NamingEvent) {
@@ -812,6 +1048,11 @@ public class NacosRegistry extends FailbackRegistry {
             }
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -826,6 +1067,10 @@ public class NacosRegistry extends FailbackRegistry {
                     && Objects.equals(listener, that.listener);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         * 结果取自 {@code Objects.hash(serviceName, consumerUrl, listener)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(serviceName, consumerUrl, listener);

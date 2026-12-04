@@ -24,6 +24,10 @@ import org.apache.dubbo.rpc.ProtocolServer;
 import java.util.Collection;
 
 /**
+ * 经典 Dubbo 协议调用中的 {@code DubboGracefulShutdown}。
+ * 承接 {@link org.apache.dubbo.rpc.AbstractGracefulShutdown} 的约定。
+ * 主要处理入口为 {@code readonly}。
+ *
  * Dubbo protocol graceful shutdown implementation.
  * <p>
  * For Dubbo protocol, graceful shutdown sends READONLY_EVENT to all connected clients,
@@ -37,11 +41,15 @@ import java.util.Collection;
 public class DubboGracefulShutdown extends AbstractGracefulShutdown {
 
     /**
+     * Dubbo协议。
+     *
      * Reference to the Dubbo protocol instance for accessing servers.
      */
     private final DubboProtocol dubboProtocol;
 
     /**
+     * 构造时保存Dubbo协议。
+     *
      * Create a new DubboGracefulShutdown instance.
      *
      * @param dubboProtocol the Dubbo protocol instance, must not be null
@@ -51,9 +59,12 @@ public class DubboGracefulShutdown extends AbstractGracefulShutdown {
     }
 
     /**
+     * 结果取自 {@code dubboProtocol.getServers()}。
+     *
      * {@inheritDoc}
      *
      * @return all active Dubbo protocol servers
+     * @see org.apache.dubbo.rpc.AbstractGracefulShutdown#getServers
      */
     @Override
     protected Collection<ProtocolServer> getServers() {
@@ -61,12 +72,16 @@ public class DubboGracefulShutdown extends AbstractGracefulShutdown {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code fireChannelEvent(ReadOnlyEvent.INSTANCE)}。
+     *
      * Enter read-only mode by sending READONLY_EVENT to all connected clients.
      * <p>
      * For Dubbo protocol, this fires a {@link ReadOnlyEvent} which triggers the sending
      * of READONLY_EVENT requests to all connected clients. Clients receiving this event
      * will mark this provider as unavailable and prefer other providers for new requests.
      * </p>
+     *
+     * @see org.apache.dubbo.rpc.GracefulShutdown#readonly
      */
     @Override
     public void readonly() {
@@ -74,6 +89,8 @@ public class DubboGracefulShutdown extends AbstractGracefulShutdown {
     }
 
     /**
+     * 将处理委托给下层对象。具体调用 {@code fireChannelEvent(WriteableEvent.INSTANCE)}。
+     *
      * Resume normal operation by sending WRITEABLE_EVENT to all connected clients.
      * <p>
      * For Dubbo protocol, this fires a {@link WriteableEvent} which triggers the sending
@@ -83,6 +100,8 @@ public class DubboGracefulShutdown extends AbstractGracefulShutdown {
      * <p>
      * This is useful when a graceful shutdown is cancelled before completion.
      * </p>
+     *
+     * @see org.apache.dubbo.rpc.GracefulShutdown#writeable
      */
     @Override
     public void writeable() {

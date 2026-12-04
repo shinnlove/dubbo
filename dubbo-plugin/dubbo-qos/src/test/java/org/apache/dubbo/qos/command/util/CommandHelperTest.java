@@ -76,15 +76,27 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * {@link org.apache.dubbo.qos.command.util.CommandHelper} 的测试。
+ * 可从 {@code testHasCommand} 查看测试输入和断言。
+ */
 class CommandHelperTest {
+    /** 测试中创建并持有的 {@code CommandHelper} 实例。 */
     private CommandHelper commandHelper = new CommandHelper(FrameworkModel.defaultModel());
 
+    /**
+     * 验证 {@code commandHelper.hasCommand("not-exiting")} 为假。
+     */
     @Test
     void testHasCommand() {
         assertTrue(commandHelper.hasCommand("greeting"));
         assertFalse(commandHelper.hasCommand("not-exiting"));
     }
 
+    /**
+     * 本用例执行 {@code expectedClasses.toArray}。
+     * 同时涉及 {@code commandHelper.getAllCommandClass}。
+     */
     @Test
     void testGetAllCommandClass() {
         List<Class<?>> classes = commandHelper.getAllCommandClass();
@@ -140,6 +152,9 @@ class CommandHelperTest {
         assertThat(classes, containsInAnyOrder(expectedClasses.toArray(new Class<?>[0])));
     }
 
+    /**
+     * 验证 {@code commandHelper.getCommandClass("not-exiting")} 为空。
+     */
     @Test
     void testGetCommandClass() {
         assertThat(commandHelper.getCommandClass("greeting"), equalTo(GreetingCommand.class));

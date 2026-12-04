@@ -45,14 +45,23 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@code RegistryMetrics} 的测试。
+ * 可从 {@code testRegisterRequestsCount} 查看测试输入和断言。
+ */
 public class RegistryMetricsTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     ApplicationModel applicationModel;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     RegistryMetricsCollector collector;
 
     String REGISTER = "register";
 
+    /**
+     * 执行用例前调用 {@code getApplicationModel}，准备测试环境。
+     */
     @BeforeEach
     void setUp() {
         this.applicationModel = getApplicationModel();
@@ -60,6 +69,9 @@ public class RegistryMetricsTest {
         this.collector.setCollectEnabled(true);
     }
 
+    /**
+     * 核对 {@code totalRequests.applyAsLong()} 的结果，预期为 {@code 10L}。
+     */
     @Test
     void testRegisterRequestsCount() {
 
@@ -83,6 +95,9 @@ public class RegistryMetricsTest {
         Assertions.assertEquals(10L, totalRequests.applyAsLong());
     }
 
+    /**
+     * 验证 {@code considerEquals((double) waitTime, sample.applyAsLong(), 0.2)} 为真。
+     */
     @Test
     void testLastResponseTime() {
         long waitTime = 2000;
@@ -110,6 +125,9 @@ public class RegistryMetricsTest {
         Assertions.assertTrue(considerEquals((double) waitTime, sample.applyAsLong(), 0.2));
     }
 
+    /**
+     * 验证 {@code considerEquals((double) waitTime / 2, sample.applyAsLong(), 0.2)} 为真。
+     */
     @Test
     void testMinResponseTime() throws InterruptedException {
         long waitTime = 2000L;
@@ -138,6 +156,9 @@ public class RegistryMetricsTest {
         Assertions.assertTrue(considerEquals((double) waitTime / 2, sample.applyAsLong(), 0.2));
     }
 
+    /**
+     * 验证 {@code considerEquals(waitTime * 2, sample.applyAsLong(), 0.2)} 为真。
+     */
     @Test
     void testMaxResponseTime() {
         long waitTime = 1000L;
@@ -162,6 +183,9 @@ public class RegistryMetricsTest {
         Assertions.assertTrue(considerEquals(waitTime * 2, sample.applyAsLong(), 0.2));
     }
 
+    /**
+     * 验证 {@code considerEquals(waitTime * 4, sample.applyAsLong(), 0.2)} 为真。
+     */
     @Test
     void testSumResponseTime() {
         long waitTime = 1000;
@@ -185,6 +209,9 @@ public class RegistryMetricsTest {
         Assertions.assertTrue(considerEquals(waitTime * 4, sample.applyAsLong(), 0.2));
     }
 
+    /**
+     * 验证 {@code considerEquals((double) waitTime * 4 / 3, sample.applyAsLong(), 0.2)} 为真。
+     */
     @Test
     void testAvgResponseTime() {
         long waitTime = 1000;
@@ -208,6 +235,9 @@ public class RegistryMetricsTest {
         Assertions.assertTrue(considerEquals((double) waitTime * 4 / 3, sample.applyAsLong(), 0.2));
     }
 
+    /**
+     * 核对 {@code totalRequests.applyAsLong()} 的结果，预期为 {@code 10L}。
+     */
     @Test
     void testServiceRegisterCount() {
 
@@ -232,6 +262,9 @@ public class RegistryMetricsTest {
         Assertions.assertEquals(10L, totalRequests.applyAsLong());
     }
 
+    /**
+     * 核对 {@code totalRequests.applyAsLong()} 的结果，预期为 {@code 10L}。
+     */
     @Test
     void testServiceSubscribeCount() {
 
@@ -254,6 +287,12 @@ public class RegistryMetricsTest {
         Assertions.assertEquals(10L, totalRequests.applyAsLong());
     }
 
+    /**
+     * 读取采样样本。相关处理委托给 {@code samples.stream}。
+     *
+     * @param name 名称
+     * @return 采样样本
+     */
     GaugeMetricSample<?> getSample(String name, List<MetricSample> samples) {
         return (GaugeMetricSample<?>) samples.stream()
                 .filter(metricSample -> metricSample.getName().equals(name))
@@ -261,36 +300,65 @@ public class RegistryMetricsTest {
                 .orElseThrow(NoSuchElementException::new);
     }
 
+    /**
+     * 其中注册事件的步骤交给 {@link #registerEvent}。
+     */
     RegistryEvent applicationRegister() {
         RegistryEvent event = registerEvent();
         collector.onEvent(event);
         return event;
     }
 
+    /**
+     * 内部调用 {@link #rsEvent}。
+     */
     RegistryEvent serviceRegister() {
         RegistryEvent event = rsEvent();
         collector.onEvent(event);
         return event;
     }
 
+    /**
+     * 其中订阅事件的步骤交给 {@link #subscribeEvent}。
+     */
     RegistryEvent serviceSubscribe() {
         RegistryEvent event = subscribeEvent();
         collector.onEvent(event);
         return event;
     }
 
+    /**
+     * 检查当前状态。
+     * 判定条件为 {@code Math.abs(1 - expected / trueValue) <= allowedErrorRatio}。
+     *
+     * @param expected 期望值
+     * @return 条件是否成立
+     */
     boolean considerEquals(double expected, double trueValue, double allowedErrorRatio) {
         return Math.abs(1 - expected / trueValue) <= allowedErrorRatio;
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code collector.onEventFinish(event)}。
+     *
+     * @param event 事件
+     */
     void eventSuccess(RegistryEvent event) {
         collector.onEventFinish(event);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code collector.onEventError(event)}。
+     *
+     * @param event 事件
+     */
     void eventFailed(RegistryEvent event) {
         collector.onEventError(event);
     }
 
+    /**
+     * 注册事件。通过 {@code registryClusterNames} 追加条目。
+     */
     RegistryEvent registerEvent() {
         List<String> registryClusterNames = new ArrayList<>();
         registryClusterNames.add("reg1");
@@ -299,6 +367,9 @@ public class RegistryMetricsTest {
         return event;
     }
 
+    /**
+     * 通过 {@code rcNames} 追加条目。
+     */
     RegistryEvent rsEvent() {
         List<String> rcNames = new ArrayList<>();
         rcNames.add("demo1");
@@ -307,16 +378,29 @@ public class RegistryMetricsTest {
         return event;
     }
 
+    /**
+     * 订阅事件。相关处理委托给 {@code event.setAvailable}。
+     */
     RegistryEvent subscribeEvent() {
         RegistryEvent event = RegistryEvent.toSubscribeEvent(applicationModel, "registryClusterName_test");
         event.setAvailable(true);
         return event;
     }
 
+    /**
+     * 读取应用作用域模型。结果取自 {@code spy(new FrameworkModel().newApplication())}。
+     *
+     * @return 应用作用域模型
+     */
     ApplicationModel getApplicationModel() {
         return spy(new FrameworkModel().newApplication());
     }
 
+    /**
+     * 相关处理委托给 {@code TimeController.executor.schedule}。
+     *
+     * @param millis 毫秒
+     */
     void await(long millis) {
 
         CountDownLatch latch = new CountDownLatch(1);
@@ -330,6 +414,11 @@ public class RegistryMetricsTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code configManager.setApplication}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     RegistryMetricsCollector getTestCollector(ApplicationModel applicationModel) {
 
         ApplicationConfig applicationConfig = new ApplicationConfig("TestApp");
@@ -352,8 +441,12 @@ public class RegistryMetricsTest {
      */
     static class TimeController {
 
+        /** 测试使用的执行器。 */
         private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(1);
 
+        /**
+         * 相关处理委托给 {@code executor.schedule}。
+         */
         public static void sleep(long milliseconds) {
             CountDownLatch latch = new CountDownLatch(1);
             ScheduledFuture<?> future = executor.schedule(latch::countDown, milliseconds, TimeUnit.MILLISECONDS);

@@ -18,10 +18,24 @@ package org.apache.dubbo.springboot.demo;
 
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * 示例服务的接口。调用方可通过 {@code sayHello} 使用这一契约。
+ */
 public interface DemoService {
 
+    /**
+     * 实现 {@code sayHello} 时以名称为输入，返回 {@code String} 类型的结果。
+     *
+     * @param name 名称
+     */
     String sayHello(String name);
 
+    /**
+     * 结果取自 {@code CompletableFuture.completedFuture(sayHello(name))}。
+     *
+     * @param name 名称
+     * @return 表示后续完成结果的 Future
+     */
     default CompletableFuture<String> sayHelloAsync(String name) {
         return CompletableFuture.completedFuture(sayHello(name));
     }

@@ -44,22 +44,40 @@ import java.util.Map;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code handler-swagger-ui} 登记到 {@link org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIExtension}。
+ * 所在模块负责Triple 协议调用。
+ */
 @Activate
 public class SwaggerUIRequestHandler implements OpenAPIRequestHandler {
 
     private static final String DEFAULT_CDN = "https://unpkg.com/swagger-ui-dist@5.18.2";
     private static final String INDEX_PATH = "/META-INF/resources/swagger-ui/index.html";
 
+    /** 框架作用域模型。 */
     private final FrameworkModel frameworkModel;
+
+    /** 配置工厂。 */
     private final ConfigFactory configFactory;
 
+    /** 配置。保存 {@link #getConfig} 返回的值。 */
     private OpenAPIConfig config;
 
+    /**
+     * 构造时保存框架作用域模型。
+     *
+     * @param frameworkModel 框架作用域模型
+     */
     public SwaggerUIRequestHandler(FrameworkModel frameworkModel) {
         this.frameworkModel = frameworkModel;
         configFactory = frameworkModel.getOrRegisterBean(ConfigFactory.class);
     }
 
+    /**
+     * 读取配置。相关处理委托给 {@code configFactory.getGlobalConfig}。
+     *
+     * @return 配置
+     */
     private OpenAPIConfig getConfig() {
         if (config == null) {
             config = configFactory.getGlobalConfig();
@@ -72,6 +90,14 @@ public class SwaggerUIRequestHandler implements OpenAPIRequestHandler {
         return new String[] {"/swagger-ui/{*path}"};
     }
 
+    /**
+     * 其中处理下标的步骤交给 {@link #handleIndex}。
+     *
+     * @param path 路径
+     * @param request 请求
+     * @param response 响应
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.openapi.OpenAPIRequestHandler#handle
+     */
     @Override
     public HttpResult<?> handle(String path, HttpRequest request, HttpResponse response) {
         String resPath = RequestUtils.getPathVariable(request, "path");
@@ -92,6 +118,9 @@ public class SwaggerUIRequestHandler implements OpenAPIRequestHandler {
         throw new HttpStatusException(HttpStatus.NOT_FOUND.getCode());
     }
 
+    /**
+     * 处理下标。其中读取配置的步骤交给 {@link #getConfig}。
+     */
     private HttpResult<?> handleIndex() {
         Map<String, String> variables = new HashMap<>(4);
 
@@ -131,6 +160,9 @@ public class SwaggerUIRequestHandler implements OpenAPIRequestHandler {
         }
     }
 
+    /**
+     * 打开API服务为空时返回 {@code HttpResult.notFound()}。通过 {@code url} 记录键值映射。
+     */
     private HttpResult<?> handleSwaggerConfig() {
         OpenAPIService openAPIService = frameworkModel.getBean(OpenAPIService.class);
         if (openAPIService == null) {

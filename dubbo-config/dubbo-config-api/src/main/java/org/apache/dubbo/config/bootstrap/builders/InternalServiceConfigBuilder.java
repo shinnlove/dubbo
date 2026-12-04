@@ -48,49 +48,105 @@ import static org.apache.dubbo.common.constants.CommonConstants.DUBBO_PROTOCOL;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.INTERNAL_ERROR;
 import static org.apache.dubbo.remoting.Constants.BIND_PORT_KEY;
 
+/**
+ * Dubbo 启动配置中的构建器。处理入口为 {@code build}。
+ */
 public class InternalServiceConfigBuilder<T> {
 
+    /** 记录 InternalServiceConfigBuilder 的运行日志。 */
     private final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
+
     private static final Set<String> ACCEPTABLE_PROTOCOL =
             Stream.of("dubbo", "tri", "injvm").collect(Collectors.toSet());
 
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
+    /** 协议。 */
     private String protocol;
+
+    /** 端口。 */
     private Integer port;
+
+    /** 注册中心标识。由 {@link #registryId} 更新的状态。 */
     private String registryId;
+
+    /** 服务接口类型。由 {@link #interfaceClass} 更新的状态。 */
     private Class<T> interfaceClass;
+
+    /** 执行器。由 {@link #executor} 更新的状态。 */
     private Executor executor;
+
+    /** 业务实现的引用。由 {@link #ref} 更新的状态。 */
     private T ref;
+
+    /** 版本。由 {@link #version} 更新的状态。 */
     private String version;
 
+    /**
+     * 构造时保存应用作用域模型。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     private InternalServiceConfigBuilder(ApplicationModel applicationModel) {
         this.applicationModel = applicationModel;
     }
 
+    /**
+     * 新建并返回 {@code InternalServiceConfigBuilder}。
+     *
+     * @param applicationModel 应用作用域模型
+     */
     public static <T> InternalServiceConfigBuilder<T> newBuilder(ApplicationModel applicationModel) {
         return new InternalServiceConfigBuilder<>(applicationModel);
     }
 
+    /**
+     * 设置服务接口类型。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public InternalServiceConfigBuilder<T> interfaceClass(Class<T> interfaceClass) {
         this.interfaceClass = interfaceClass;
         return getThis();
     }
 
+    /**
+     * 设置执行器。
+     *
+     * @param executor 执行器
+     */
     public InternalServiceConfigBuilder<T> executor(Executor executor) {
         this.executor = executor;
         return getThis();
     }
 
+    /**
+     * 设置业务实现的引用。
+     *
+     * @param ref 业务实现的引用
+     */
     public InternalServiceConfigBuilder<T> ref(T ref) {
         this.ref = ref;
         return getThis();
     }
 
+    /**
+     * 设置注册中心标识。
+     *
+     * @param registryId 注册中心标识
+     */
     public InternalServiceConfigBuilder<T> registryId(String registryId) {
         this.registryId = registryId;
         return getThis();
     }
 
+    /**
+     * 其中读取应用配置的步骤交给 {@link #getApplicationConfig}。
+     *
+     * @param protocol 协议
+     * @param key 键
+     */
     public InternalServiceConfigBuilder<T> protocol(String protocol, String key) {
         if (StringUtils.isEmpty(protocol) && StringUtils.isNotBlank(key)) {
             Map<String, String> params = getApplicationConfig().getParameters();
@@ -104,12 +160,19 @@ public class InternalServiceConfigBuilder<T> {
         return getThis();
     }
 
+    /**
+     * 设置版本。
+     *
+     * @param version 版本
+     */
     public InternalServiceConfigBuilder<T> version(String version) {
         this.version = version;
         return getThis();
     }
 
     /**
+     * 其中读取应用配置的步骤交给 {@link #getApplicationConfig}。
+     *
      * Get other configured protocol from environment in priority order. If get nothing, use default dubbo.
      *
      * @return
@@ -184,15 +247,28 @@ public class InternalServiceConfigBuilder<T> {
         return StringUtils.isNotEmpty(protocol) && ACCEPTABLE_PROTOCOL.contains(protocol) ? protocol : DUBBO_PROTOCOL;
     }
 
+    /**
+     * 内部调用 {@link #getThis}。
+     *
+     * @param protocol 协议
+     */
     public InternalServiceConfigBuilder<T> protocol(String protocol) {
         this.protocol(protocol, null);
         return getThis();
     }
 
+    /**
+     * 结果取自 {@code port(specPort, null)}。
+     */
     public InternalServiceConfigBuilder<T> port(Integer specPort) {
         return port(specPort, null);
     }
 
+    /**
+     * 内部调用 {@link #getThis}。
+     *
+     * @param key 键
+     */
     public InternalServiceConfigBuilder<T> port(Integer specPort, String key) {
         Assert.notEmptyString(this.protocol, "export protocol is null");
         Assert.notNull(this.interfaceClass, "export interfaceClass is null");
@@ -255,6 +331,11 @@ public class InternalServiceConfigBuilder<T> {
         return getThis();
     }
 
+    /**
+     * 读取协议配置。
+     *
+     * @return 协议配置
+     */
     private ProtocolConfig getProtocolConfig() {
         return applicationModel
                 .getApplicationConfigManager()
@@ -262,6 +343,11 @@ public class InternalServiceConfigBuilder<T> {
                 .orElse(null);
     }
 
+    /**
+     * 内部调用 {@link #nullAssert}。
+     *
+     * @param configConsumer 配置消费者
+     */
     public ServiceConfig<T> build(Consumer<ServiceConfig<T>> configConsumer) {
         ProtocolConfig protocolConfig = new ProtocolConfig();
         protocolConfig.setName(this.protocol);
@@ -319,6 +405,9 @@ public class InternalServiceConfigBuilder<T> {
         return serviceConfig;
     }
 
+    /**
+     * 结果取自 {@code build(null)}。
+     */
     public ServiceConfig<T> build() {
         return build(null);
     }
@@ -331,10 +420,19 @@ public class InternalServiceConfigBuilder<T> {
         Assert.notNull(registryId, "export service registryId is null");
     }
 
+    /**
+     * 返回当前对象，供调用方继续链式操作。
+     */
     protected InternalServiceConfigBuilder<T> getThis() {
         return this;
     }
 
+    /**
+     * 读取应用配置。
+     * 结果取自 {@code applicationModel.getApplicationConfigManager().getApplicationOrElseThrow()}。
+     *
+     * @return 应用配置
+     */
     private ApplicationConfig getApplicationConfig() {
         return applicationModel.getApplicationConfigManager().getApplicationOrElseThrow();
     }

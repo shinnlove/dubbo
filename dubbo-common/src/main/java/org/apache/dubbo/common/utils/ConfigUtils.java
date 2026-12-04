@@ -48,18 +48,35 @@ import static org.apache.dubbo.common.constants.CommonConstants.DEFAULT_KEY;
 import static org.apache.dubbo.common.constants.CommonConstants.REMOVE_VALUE_PREFIX;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_IO_EXCEPTION;
 
+/**
+ * 框架公共工具中的 {@code ConfigUtils}。可从 {@code loadProperties} 查看具体处理。
+ */
 public class ConfigUtils {
 
+    /** 记录 ConfigUtils 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(ConfigUtils.class);
+
     private static final Pattern VARIABLE_PATTERN = Pattern.compile("\\$\\s*\\{?\\s*([\\._0-9a-zA-Z]+)\\s*\\}?");
     private static int PID = -1;
 
     private ConfigUtils() {}
 
+    /**
+     * 检查当前状态。判定条件为 {@code !isEmpty(value)}。
+     *
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isNotEmpty(String value) {
         return !isEmpty(value);
     }
 
+    /**
+     * 判断空值条件是否成立。
+     *
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isEmpty(String value) {
         return StringUtils.isEmpty(value)
                 || "false".equalsIgnoreCase(value)
@@ -68,11 +85,20 @@ public class ConfigUtils {
                 || "N/A".equalsIgnoreCase(value);
     }
 
+    /**
+     * 判断默认条件是否成立。
+     * 判定条件为 {@code "true".equalsIgnoreCase(value) || "default".equalsIgnoreCase(value)}。
+     *
+     * @param value 值
+     * @return 条件是否成立
+     */
     public static boolean isDefault(String value) {
         return "true".equalsIgnoreCase(value) || "default".equalsIgnoreCase(value);
     }
 
     /**
+     * 合并多个值。通过 {@code defaults} 追加条目。
+     *
      * Insert default extension into extension list.
      * <p>
      * Extension list support<ul>
@@ -84,6 +110,7 @@ public class ConfigUtils {
      * @param cfg  Extension name list
      * @param def  Default extension list
      * @return result extension list
+     * @param extensionDirector 扩展管理器
      */
     public static List<String> mergeValues(
             ExtensionDirector extensionDirector, Class<?> type, String cfg, List<String> def) {
@@ -130,10 +157,21 @@ public class ConfigUtils {
         return names;
     }
 
+    /**
+     * 结果取自 {@code replaceProperty(expression, new InmemoryConfiguration(params))}。
+     *
+     * @param params 参数集合
+     */
     public static String replaceProperty(String expression, Map<String, String> params) {
         return replaceProperty(expression, new InmemoryConfiguration(params));
     }
 
+    /**
+     * {@code StringUtils.isEmpty(expression) || expression.indexOf('$') < 0} 成立时返回 {@code expression}。
+     * 相关处理委托给 {@code expression.indexOf}。
+     *
+     * @param configuration 配置
+     */
     public static String replaceProperty(String expression, Configuration configuration) {
         if (StringUtils.isEmpty(expression) || expression.indexOf('$') < 0) {
             return expression;
@@ -158,6 +196,8 @@ public class ConfigUtils {
     }
 
     /**
+     * 读取属性集合。相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     *
      * Get dubbo properties.
      * It is not recommended using this method to modify dubbo properties.
      *
@@ -175,6 +215,8 @@ public class ConfigUtils {
     }
 
     /**
+     * 读取系统属性。
+     *
      * System environment -> System properties
      *
      * @param key key
@@ -188,15 +230,28 @@ public class ConfigUtils {
         return value;
     }
 
+    /**
+     * 加载属性集合。结果取自 {@code loadProperties(classLoaders, fileName, false, false)}。
+     *
+     * @param fileName 文件名称
+     */
     public static Properties loadProperties(Set<ClassLoader> classLoaders, String fileName) {
         return loadProperties(classLoaders, fileName, false, false);
     }
 
+    /**
+     * 加载属性集合。
+     * 结果取自 {@code loadProperties(classLoaders, fileName, allowMultiFile, false)}。
+     *
+     * @param fileName 文件名称
+     */
     public static Properties loadProperties(Set<ClassLoader> classLoaders, String fileName, boolean allowMultiFile) {
         return loadProperties(classLoaders, fileName, allowMultiFile, false);
     }
 
     /**
+     * 加载属性集合。内部调用 {@link #checkFileNameExist}。
+     *
      * Load properties file to {@link Properties} from class path.
      *
      * @param fileName       properties file name. for example: <code>dubbo.properties</code>, <code>METE-INF/conf/foo.properties</code>
@@ -293,6 +348,11 @@ public class ConfigUtils {
         return properties;
     }
 
+    /**
+     * 内部调用 {@link #checkFileNameExist}。
+     *
+     * @param fileName 文件名称
+     */
     public static String loadMigrationRule(Set<ClassLoader> classLoaders, String fileName) {
         String rawRule = "";
         if (checkFileNameExist(fileName)) {
@@ -336,6 +396,9 @@ public class ConfigUtils {
         return rawRule;
     }
 
+    /**
+     * 读取字符串。相关处理委托给 {@code reader.read}。
+     */
     private static String readString(InputStream is) {
         StringBuilder stringBuilder = new StringBuilder();
         char[] buffer = new char[10];
@@ -356,6 +419,8 @@ public class ConfigUtils {
     }
 
     /**
+     * 相关处理委托给 {@code file.exists}。
+     *
      * check if the fileName can be found in filesystem
      *
      * @param fileName
@@ -366,6 +431,9 @@ public class ConfigUtils {
         return file.exists();
     }
 
+    /**
+     * 相关处理委托给 {@code ManagementFactory.getRuntimeMXBean}。
+     */
     public static int getPid() {
         if (PID < 0) {
             try {

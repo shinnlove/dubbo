@@ -26,6 +26,9 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code leastactive} 登记到 {@link org.apache.dubbo.rpc.cluster.LoadBalance}。
+ * 所在模块负责提供者节点选择。
+ *
  * LeastActiveLoadBalance
  * <p>
  * Filter the number of invokers with the least number of active calls and count the weights and quantities of these invokers.
@@ -35,8 +38,18 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class LeastActiveLoadBalance extends AbstractLoadBalance {
 
+    /** 字符串常量，取值为 {@code "leastactive"}。 */
     public static final String NAME = "leastactive";
 
+    /**
+     * {@code leastCount == 1} 成立时返回 {@code invokers.get(leastIndexes[0])}。
+     * 相关处理委托给 {@code RpcStatus.getStatus}。
+     *
+     * @param invokers 候选调用器集合
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.rpc.cluster.loadbalance.AbstractLoadBalance#doSelect
+     */
     @Override
     protected <T> Invoker<T> doSelect(List<Invoker<T>> invokers, URL url, Invocation invocation) {
         // Number of invokers

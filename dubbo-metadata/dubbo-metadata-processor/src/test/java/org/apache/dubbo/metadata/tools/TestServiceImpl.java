@@ -21,6 +21,8 @@ import org.apache.dubbo.config.annotation.Service;
 import java.io.Serializable;
 
 /**
+ * 测试使用的 {@code TestServiceImpl}，以 {@link org.apache.dubbo.metadata.tools.GenericTestService} 作为协作契约。
+ *
  * {@link TestService} Implementation
  *
  * @since 2.7.6
@@ -32,11 +34,19 @@ import java.io.Serializable;
         group = "test")
 public class TestServiceImpl extends GenericTestService implements TestService, AutoCloseable, Serializable {
 
+    /**
+     * 返回路径中使用 {@code "[ECHO] " + message} 作为结果。
+     *
+     * @param message 消息
+     */
     @Override
     public String echo(String message) {
         return "[ECHO] " + message;
     }
 
+    /**
+     * 此实现保留该回调入口，调用时直接返回。
+     */
     @Override
     public void close() throws Exception {}
 }

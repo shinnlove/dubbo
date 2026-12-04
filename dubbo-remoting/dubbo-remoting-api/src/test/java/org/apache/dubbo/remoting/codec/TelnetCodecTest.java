@@ -37,14 +37,26 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.remoting.telnet.codec.TelnetCodec} 的测试。
+ * 可从 {@code testDecode_WithExitByte} 查看测试输入和断言。
+ */
 class TelnetCodecTest {
+    /** 由 {@link #setUp} 更新的状态。 */
     protected Codec2 codec;
+
+    /** 测试中创建并持有的 {@code byte[]} 实例。 */
     byte[] UP = new byte[] {27, 91, 65};
+
+    /** 测试中创建并持有的 {@code byte[]} 实例。 */
     byte[] DOWN = new byte[] {27, 91, 66};
     // ======================================================
+    /** 测试场景使用的端点及参数。 */
     URL url = URL.valueOf("dubbo://10.20.30.40:20880");
 
     /**
+     * 将 {@code new TelnetCodec()} 保存到字段 {@code codec}。
+     *
      * @throws java.lang.Exception
      */
     @BeforeEach
@@ -52,6 +64,11 @@ class TelnetCodecTest {
         codec = new TelnetCodec();
     }
 
+    /**
+     * 相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected AbstractMockChannel getServerSideChannel(URL url) {
         url = url.addParameter(AbstractMockChannel.LOCAL_ADDRESS, url.getAddress())
                 .addParameter(AbstractMockChannel.REMOTE_ADDRESS, "127.0.0.1:12345");
@@ -59,6 +76,11 @@ class TelnetCodecTest {
         return channel;
     }
 
+    /**
+     * 相关处理委托给 {@code url.addParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     */
     protected AbstractMockChannel getClientSideChannel(URL url) {
         url = url.addParameter(AbstractMockChannel.LOCAL_ADDRESS, "127.0.0.1:12345")
                 .addParameter(AbstractMockChannel.REMOTE_ADDRESS, url.getAddress());
@@ -66,6 +88,9 @@ class TelnetCodecTest {
         return channel;
     }
 
+    /**
+     * 返回路径中使用 {@code ret} 作为结果。
+     */
     protected byte[] join(byte[] in1, byte[] in2) {
         byte[] ret = new byte[in1.length + in2.length];
         System.arraycopy(in1, 0, ret, 0, in1.length);
@@ -73,6 +98,11 @@ class TelnetCodecTest {
         return ret;
     }
 
+    /**
+     * 相关处理委托给 {@code oo.writeObject}。
+     *
+     * @param obj 对象
+     */
     protected byte[] objectToByte(Object obj) {
         byte[] bytes;
         if (obj instanceof String) {
@@ -95,6 +125,12 @@ class TelnetCodecTest {
         return bytes;
     }
 
+    /**
+     * {@code objBytes == null || objBytes.length == 0} 成立时返回 {@code null}。
+     * 相关处理委托给 {@code oi.readObject}。
+     *
+     * @param objBytes 对象字节数据
+     */
     protected Object byteToObject(byte[] objBytes) throws Exception {
         if (objBytes == null || objBytes.length == 0) {
             return null;
@@ -104,10 +140,20 @@ class TelnetCodecTest {
         return oi.readObject();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code testDecode_assertEquals(request, ret, true)}。
+     *
+     * @param request 请求
+     */
     protected void testDecode_assertEquals(byte[] request, Object ret) throws IOException {
         testDecode_assertEquals(request, ret, true);
     }
 
+    /**
+     * 内部调用 {@link #getServerSideChannel}。
+     *
+     * @param request 请求
+     */
     protected void testDecode_assertEquals(byte[] request, Object ret, boolean isServerside) throws IOException {
         // init channel
         Channel channel = isServerside ? getServerSideChannel(url) : getClientSideChannel(url);
@@ -119,6 +165,11 @@ class TelnetCodecTest {
         Assertions.assertEquals(ret, obj);
     }
 
+    /**
+     * 内部调用 {@link #getServerSideChannel}。
+     *
+     * @param request 请求
+     */
     protected void testEecode_assertEquals(Object request, byte[] ret, boolean isServerside) throws IOException {
         // init channel
         Channel channel = isServerside ? getServerSideChannel(url) : getClientSideChannel(url);
@@ -137,14 +188,31 @@ class TelnetCodecTest {
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code testDecode_assertEquals(request, ret, null)}。
+     *
+     * @param request 请求
+     */
     protected void testDecode_assertEquals(Object request, Object ret) throws IOException {
         testDecode_assertEquals(request, ret, null);
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code testDecode_assertEquals(null, request, ret, channelReceive)}。
+     *
+     * @param request 请求
+     */
     private void testDecode_assertEquals(Object request, Object ret, Object channelReceive) throws IOException {
         testDecode_assertEquals(null, request, ret, channelReceive);
     }
 
+    /**
+     * 内部调用 {@link #getServerSideChannel}。
+     *
+     * @param channel 通道
+     * @param request 请求
+     */
     private void testDecode_assertEquals(
             AbstractMockChannel channel, Object request, Object expectRet, Object channelReceive) throws IOException {
         // init channel
@@ -161,6 +229,9 @@ class TelnetCodecTest {
         Assertions.assertEquals(channelReceive, channel.getReceivedMessage());
     }
 
+    /**
+     * 内部调用 {@link #getServerSideChannel}。
+     */
     private void testDecode_PersonWithEnterByte(byte[] enterBytes, boolean isNeedMore) throws IOException {
         // init channel
         Channel channel = getServerSideChannel(url);
@@ -178,6 +249,9 @@ class TelnetCodecTest {
         }
     }
 
+    /**
+     * 内部调用 {@link #getServerSideChannel}。
+     */
     private void testDecode_WithExitByte(byte[] exitbytes, boolean isChannelClose) throws IOException {
         // init channel
         Channel channel = getServerSideChannel(url);
@@ -227,6 +301,9 @@ class TelnetCodecTest {
         testDecode_PersonWithEnterByte(new byte[] {'\r', 100}, true);
     }
 
+    /**
+     * 本用例执行 {@code entry.getValue}。同时涉及 {@code exitBytes.put}。
+     */
     @Test
     void testDecode_WithExitByte() throws IOException {
         HashMap<byte[], Boolean> exitBytes = new HashMap<byte[], Boolean>();
@@ -258,6 +335,9 @@ class TelnetCodecTest {
                 new String(new byte[] {32, 32, 8, 8}));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IOException.class} 对应的异常。
+     */
     @Test
     void testDecode_Backspace_WithError() throws IOException {
         Assertions.assertThrows(IOException.class, () -> {
@@ -282,6 +362,9 @@ class TelnetCodecTest {
         testDecode_assertEquals(channel, UP, Codec2.DecodeResult.NEED_MORE_INPUT, expected1);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IOException.class} 对应的异常。
+     */
     @Test
     void testDecode_UPorDOWN_WithError() throws IOException {
         Assertions.assertThrows(IOException.class, () -> {
@@ -345,11 +428,21 @@ class TelnetCodecTest {
     }*/
 
     // ======================================================
+    /**
+     * 测试使用的 {@code Person}，以 {@code Serializable} 作为协作契约。
+     */
     public static class Person implements Serializable {
+        /** Java 序列化使用的类版本标识。 */
         private static final long serialVersionUID = 3362088148941547337L;
+
+        /** 测试使用的名称。 */
         public String name;
+
         public String sex;
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         */
         @Override
         public int hashCode() {
             final int prime = 31;
@@ -359,6 +452,12 @@ class TelnetCodecTest {
             return result;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == obj} 成立时返回 {@code true}。
+         *
+         * @param obj 对象
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;

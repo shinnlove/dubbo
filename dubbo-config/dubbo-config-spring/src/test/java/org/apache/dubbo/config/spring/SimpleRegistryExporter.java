@@ -35,12 +35,19 @@ import static org.apache.dubbo.rpc.cluster.Constants.CLUSTER_STICKY_KEY;
 
 public class SimpleRegistryExporter {
 
+    /** 测试使用的协议。 */
     private static final Protocol protocol =
             ExtensionLoader.getExtensionLoader(Protocol.class).getAdaptiveExtension();
 
     private static final ProxyFactory PROXY_FACTORY =
             ExtensionLoader.getExtensionLoader(ProxyFactory.class).getAdaptiveExtension();
 
+    /**
+     * 内部调用 {@code export}。
+     *
+     * @param port 端口
+     * @return 对应协议端点的导出句柄
+     */
     public static synchronized Exporter<RegistryService> exportIfAbsent(int port) {
         try {
             ServerSocket serverSocket = new ServerSocket();
@@ -56,10 +63,23 @@ public class SimpleRegistryExporter {
         }
     }
 
+    /**
+     * 结果取自 {@code export(port, new SimpleRegistryService())}。
+     *
+     * @param port 端口
+     * @return 对应协议端点的导出句柄
+     */
     public static Exporter<RegistryService> export(int port) {
         return export(port, new SimpleRegistryService());
     }
 
+    /**
+     * 相关处理委托给 {@code protocol.export}。
+     *
+     * @param port 端口
+     * @param registryService 注册中心服务
+     * @return 对应协议端点的导出句柄
+     */
     public static Exporter<RegistryService> export(int port, RegistryService registryService) {
         return protocol.export(PROXY_FACTORY.getInvoker(
                 registryService,

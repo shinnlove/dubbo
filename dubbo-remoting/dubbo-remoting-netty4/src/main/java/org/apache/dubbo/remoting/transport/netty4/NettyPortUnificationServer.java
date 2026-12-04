@@ -56,33 +56,66 @@ import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_BOSS_POOL_NAME;
 import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_WORKER_POOL_NAME;
 
 /**
+ * Netty 4 传输中的 {@code NettyPortUnificationServer}。
+ * 承接 {@link org.apache.dubbo.remoting.api.pu.AbstractPortUnificationServer} 的约定。
+ *
  * PortUnificationServer.
  */
 public class NettyPortUnificationServer extends AbstractPortUnificationServer {
 
     private int serverShutdownTimeoutMills;
+
     /**
+     * 启动。由 {@link #doOpen0} 更新的状态。
+     *
      * netty server bootstrap.
      */
     private ServerBootstrap bootstrap;
+
     /**
+     * 通道。
+     *
      * the boss channel that receive connections and dispatch these to worker channel.
      */
     private io.netty.channel.Channel channel;
 
+    /** 在 {@link #closeBootstrap} 中通过 {@code shutdownGracefully} 访问的 {@code EventLoopGroup}。 */
     private EventLoopGroup bossGroup;
+
+    /** 在 {@link #closeBootstrap} 中通过 {@code shutdownGracefully} 访问的 {@code EventLoopGroup}。 */
     private EventLoopGroup workerGroup;
+
+    /** Dubbo通道集合的索引，映射类型为 {@code Map<String, Channel>}。 */
     private Map<String, Channel> dubboChannels;
 
+    /**
+     * 将 {@code url, ChannelHandlers.wrap(handler, url)} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyPortUnificationServer(URL url, ChannelHandler handler) throws RemotingException {
         super(url, ChannelHandlers.wrap(handler, url));
     }
 
+    /**
+     * 添加支持的协议。
+     * 具体调用 {@code super.addSupportedProtocol(url, ChannelHandlers.wrap(handler, url))}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     * @see org.apache.dubbo.remoting.api.pu.AbstractPortUnificationServer#addSupportedProtocol
+     */
     @Override
     public void addSupportedProtocol(URL url, ChannelHandler handler) {
         super.addSupportedProtocol(url, ChannelHandlers.wrap(handler, url));
     }
 
+    /**
+     * 内部调用 {@link #doClose}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#close()
+     */
     @Override
     public void close() {
         if (channel != null) {
@@ -96,6 +129,11 @@ public class NettyPortUnificationServer extends AbstractPortUnificationServer {
         }
     }
 
+    /**
+     * 其中关闭启动的步骤交给 {@link #closeBootstrap}。
+     *
+     * @see org.apache.dubbo.remoting.api.pu.AbstractPortUnificationServer#doOpen0
+     */
     @Override
     public void doOpen0() {
         SslContexts.prepareServerRefresh(getUrl());
@@ -159,6 +197,9 @@ public class NettyPortUnificationServer extends AbstractPortUnificationServer {
         }
     }
 
+    /**
+     * 关闭启动。相关处理委托给 {@code ConfigurationUtils.reCalShutdownTime}。
+     */
     private void closeBootstrap() {
         try {
             if (bootstrap != null) {
@@ -175,6 +216,11 @@ public class NettyPortUnificationServer extends AbstractPortUnificationServer {
         }
     }
 
+    /**
+     * 其中读取通道集合的步骤交给 {@link #getChannels}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doClose
+     */
     @Override
     public void doClose() {
 
@@ -211,15 +257,30 @@ public class NettyPortUnificationServer extends AbstractPortUnificationServer {
         closeBootstrap();
     }
 
+    /**
+     * 读取通道集合大小。结果取自 {@code dubboChannels.size()}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#getChannelsSize
+     */
     @Override
     protected int getChannelsSize() {
         return dubboChannels.size();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code channel.isActive()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isBound() {
         return channel.isActive();
     }
 
+    /**
+     * 读取通道集合。相关处理委托给 {@code chs.addAll}。
+     *
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannels
+     */
     @Override
     public Collection<Channel> getChannels() {
         Collection<Channel> chs = new ArrayList<>(this.dubboChannels.size());
@@ -227,20 +288,44 @@ public class NettyPortUnificationServer extends AbstractPortUnificationServer {
         return chs;
     }
 
+    /**
+     * 读取通道。
+     * 结果取自 {@code dubboChannels.get(NetUtils.toAddressString(remoteAddress))}。
+     *
+     * @param remoteAddress 对端地址
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannel
+     */
     @Override
     public Channel getChannel(InetSocketAddress remoteAddress) {
         return dubboChannels.get(NetUtils.toAddressString(remoteAddress));
     }
 
+    /**
+     * 读取本地地址。相关处理委托给 {@code channel.localAddress}。
+     *
+     * @return 本地地址
+     */
     public InetSocketAddress getLocalAddress() {
         return (InetSocketAddress) channel.localAddress();
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.remoting.IdleSensible#canHandleIdle
+     */
     @Override
     public boolean canHandleIdle() {
         return true;
     }
 
+    /**
+     * {@code CollectionUtils.isEmpty(channels)} 成立时直接结束处理。
+     * 其中读取通道集合的步骤交给 {@link #getChannels}。
+     *
+     * @param event 事件
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#fireChannelEvent
+     */
     @Override
     public void fireChannelEvent(ChannelEvent event) {
         Collection<Channel> channels = getChannels();
@@ -264,6 +349,8 @@ public class NettyPortUnificationServer extends AbstractPortUnificationServer {
     }
 
     /**
+     * 相关处理委托给 {@code nettyChannel.isActive}。
+     *
      * Fire ChannelEvent to the channel.
      * The event will be handled by protocol-specific handlers (e.g., TripleServerConnectionHandler).
      *

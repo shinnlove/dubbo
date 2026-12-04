@@ -35,6 +35,10 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * {@link org.apache.dubbo.rpc.cluster.loadbalance.ConsistentHashLoadBalance} 的测试。
+ * 可从 {@code testConsistentHashLoadBalanceInGenericCall} 查看测试输入和断言。
+ */
 @SuppressWarnings("rawtypes")
 class ConsistentHashLoadBalanceTest extends LoadBalanceBaseTest {
 
@@ -50,6 +54,9 @@ class ConsistentHashLoadBalanceTest extends LoadBalanceBaseTest {
         Assertions.assertEquals(hit, genericHit, "hit should equals to genericHit");
     }
 
+    /**
+     * 本用例执行 {@code counter.get}。同时涉及 {@code counter.put}。
+     */
     @Test
     void testArgumentMatchAll() {
         Map<Invoker, AtomicLong> counter = new ConcurrentHashMap<Invoker, AtomicLong>();
@@ -78,6 +85,11 @@ class ConsistentHashLoadBalanceTest extends LoadBalanceBaseTest {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code invokerCounter.entrySet}。
+     *
+     * @return 供上层发起调用的 Invoker
+     */
     private Invoker findHit(Map<Invoker, AtomicLong> invokerCounter) {
         Invoker invoker = null;
 
@@ -93,6 +105,9 @@ class ConsistentHashLoadBalanceTest extends LoadBalanceBaseTest {
         return null;
     }
 
+    /**
+     * 本用例执行 {@code hitInvokers.values}。同时涉及 {@code counter.keySet}。
+     */
     @Test
     void testConsistentHashLoadBalance() {
         int runs = 10000;
@@ -119,6 +134,9 @@ class ConsistentHashLoadBalanceTest extends LoadBalanceBaseTest {
     }
 
     // https://github.com/apache/dubbo/issues/5429
+    /**
+     * 本用例执行 {@code routerChain.setInvokers}。同时涉及 {@code invokers.get}。
+     */
     @Test
     void testNormalWhenRouterEnabled() {
         LoadBalance lb = getLoadBalance(ConsistentHashLoadBalance.NAME);

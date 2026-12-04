@@ -18,9 +18,18 @@ package org.apache.dubbo.remoting.transport;
 
 import java.io.IOException;
 
+/**
+ * 网络传输与通道事件中传递的异常类型。承接 {@code IOException} 的约定。
+ */
 public class ExceedPayloadLimitException extends IOException {
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -1112322085391551410L;
 
+    /**
+     * 将 {@code message} 传给父类构造器。
+     *
+     * @param message 消息
+     */
     public ExceedPayloadLimitException(String message) {
         super(message);
     }

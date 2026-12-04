@@ -28,7 +28,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.security.cert.DubboCertProvider} 的测试。
+ * 可从 {@code testEnable} 查看测试输入和断言。
+ */
 class DubboCertProviderTest {
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。同时涉及 {@code reference.get}。
+     */
     @Test
     void testEnable() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -49,6 +56,9 @@ class DubboCertProviderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。同时涉及 {@code provider.isSupport}。
+     */
     @Test
     void testEnable1() {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();
@@ -76,6 +86,9 @@ class DubboCertProviderTest {
         Thread.currentThread().setContextClassLoader(originClassLoader);
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。同时涉及 {@code provider.isSupport}。
+     */
     @Test
     void testEnable2() {
         ClassLoader originClassLoader = Thread.currentThread().getContextClassLoader();
@@ -103,6 +116,10 @@ class DubboCertProviderTest {
         Thread.currentThread().setContextClassLoader(originClassLoader);
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code provider.getProviderConnectionConfig}。
+     */
     @Test
     void getProviderConnectionConfigTest() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();
@@ -126,6 +143,10 @@ class DubboCertProviderTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code frameworkModel.destroy}。
+     * 同时涉及 {@code provider.getConsumerConnectionConfig}。
+     */
     @Test
     void getConsumerConnectionConfigTest() {
         AtomicReference<DubboCertManager> reference = new AtomicReference<>();

@@ -25,6 +25,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
+ * 服务元数据中的 {@code ExecutableElementComparator}。承接 {@code Comparator} 的约定。
+ *
  * The Comparator class for {@link ExecutableElement}, the comparison rule :
  * <ol>
  *     <li>Comparing to two {@link ExecutableElement#getSimpleName() element names} {@link String#compareTo(String) lexicographically}.
@@ -41,6 +43,10 @@ public class ExecutableElementComparator implements Comparator<ExecutableElement
 
     private ExecutableElementComparator() {}
 
+    /**
+     * {@code e1.equals(e2)} 成立时返回 {@code 0}。
+     * 相关处理委托给 {@code CharSequenceComparator.INSTANCE.compare}。
+     */
     @Override
     public int compare(ExecutableElement e1, ExecutableElement e2) {
 

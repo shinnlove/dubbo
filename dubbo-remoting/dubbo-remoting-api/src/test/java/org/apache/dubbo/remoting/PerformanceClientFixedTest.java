@@ -32,11 +32,19 @@ import static org.apache.dubbo.common.constants.CommonConstants.TIMEOUT_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.CONFIG_UNDEFINED_ARGUMENT;
 import static org.apache.dubbo.remoting.Constants.CONNECTIONS_KEY;
 
+/**
+ * {@code PerformanceClientFixed} 的测试。可从 {@code testClient} 查看测试输入和断言。
+ */
 class PerformanceClientFixedTest {
 
+    /** 记录 PerformanceClientFixedTest 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(PerformanceClientTest.class);
 
+    /**
+     * 本用例执行 {@code Exchangers.connect}。
+     * 同时涉及 {@code PerformanceUtils.getProperty}。
+     */
     @Test
     void testClient() throws Exception {
         // read the parameters

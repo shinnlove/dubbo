@@ -18,11 +18,30 @@ package org.apache.dubbo.rpc.protocol.tri.rest.mapping.condition;
 
 import org.apache.dubbo.remoting.http12.HttpRequest;
 
+/**
+ * REST 请求到处理方法的映射的接口。调用方可通过 {@code combine} 使用这一契约。
+ */
 public interface Condition<T, R extends HttpRequest> {
 
+    /**
+     * 实现 {@code combine} 时以比较对象为输入，返回 {@code T} 类型的结果。
+     *
+     * @param other 比较对象
+     */
     T combine(T other);
 
+    /**
+     * 实现 {@code match} 时以请求为输入，返回 {@code T} 类型的结果。
+     *
+     * @param request 请求
+     */
     T match(R request);
 
+    /**
+     * 按本类型的自然顺序与另一对象比较。
+     *
+     * @param other 比较对象
+     * @param request 请求
+     */
     int compareTo(T other, R request);
 }

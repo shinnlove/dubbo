@@ -19,7 +19,13 @@ package org.apache.dubbo.config.mock;
 import org.apache.dubbo.common.status.Status;
 import org.apache.dubbo.common.status.StatusChecker;
 
+/**
+ * 测试使用的 {@code MockStatusChecker}，以 {@link org.apache.dubbo.common.status.StatusChecker} 作为协作契约。
+ */
 public class MockStatusChecker implements StatusChecker {
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public Status check() {
         return null;

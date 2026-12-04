@@ -21,13 +21,23 @@ import org.apache.dubbo.rpc.cluster.Directory;
 import org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code failsafe} 登记到 {@link org.apache.dubbo.rpc.cluster.Cluster}。
+ * 所在模块负责集群调用与容错。
+ *
  * {@link FailsafeClusterInvoker}
  *
  */
 public class FailsafeCluster extends AbstractCluster {
 
+    /** 字符串常量，取值为 {@code "failsafe"}。 */
     public static final String NAME = "failsafe";
 
+    /**
+     * 新建并返回 {@code FailsafeClusterInvoker}。
+     *
+     * @param directory 调用目录
+     * @see org.apache.dubbo.rpc.cluster.support.wrapper.AbstractCluster#doJoin
+     */
     @Override
     public <T> AbstractClusterInvoker<T> doJoin(Directory<T> directory) throws RpcException {
         return new FailsafeClusterInvoker<>(directory);

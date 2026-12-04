@@ -21,8 +21,15 @@ import org.apache.dubbo.config.nested.TripleConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.config.bootstrap.builders.TripleBuilder} 的测试。
+ * 可从 {@code maxBodySize} 查看测试输入和断言。
+ */
 class TripleBuilderTest {
 
+    /**
+     * 核对 {@code builder.build().getMaxBodySize()} 的结果，预期为 {@code 10240}。
+     */
     @Test
     void maxBodySize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -30,6 +37,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(10240, builder.build().getMaxBodySize());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxResponseBodySize()} 的结果，预期为 {@code 8192}。
+     */
     @Test
     void maxResponseBodySize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -37,6 +47,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(8192, builder.build().getMaxResponseBodySize());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxChunkSize()} 的结果，预期为 {@code 2048}。
+     */
     @Test
     void maxChunkSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -44,6 +57,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(2048, builder.build().getMaxChunkSize());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxHeaderSize()} 的结果，预期为 {@code 40960}。
+     */
     @Test
     void maxHeaderSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -51,6 +67,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(40960, builder.build().getMaxHeaderSize());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxInitialLineLength()} 的结果，预期为 {@code Integer.MAX_VALUE}。
+     */
     @Test
     void maxInitialLineLength() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -58,6 +77,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(Integer.MAX_VALUE, builder.build().getMaxInitialLineLength());
     }
 
+    /**
+     * 核对 {@code builder.build().getInitialBufferSize()} 的结果，预期为 {@code 3000}。
+     */
     @Test
     void initialBufferSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -65,6 +87,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(3000, builder.build().getInitialBufferSize());
     }
 
+    /**
+     * 核对 {@code builder.build().getHeaderTableSize()} 的结果，预期为 {@code 1000}。
+     */
     @Test
     void headerTableSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -72,6 +97,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(1000, builder.build().getHeaderTableSize());
     }
 
+    /**
+     * 验证 {@code builder.build().getEnablePush()} 为假。
+     */
     @Test
     void enablePush() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -79,6 +107,9 @@ class TripleBuilderTest {
         Assertions.assertFalse(builder.build().getEnablePush());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxConcurrentStreams()} 的结果，预期为 {@code 3000}。
+     */
     @Test
     void maxConcurrentStreams() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -86,6 +117,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(3000, builder.build().getMaxConcurrentStreams());
     }
 
+    /**
+     * 核对 {@code builder.build().getInitialWindowSize()} 的结果，预期为 {@code 10240}。
+     */
     @Test
     void initialWindowSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -93,6 +127,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(10240, builder.build().getInitialWindowSize());
     }
 
+    /**
+     * 核对 {@code builder.build().getConnectionInitialWindowSize()} 的结果，预期为 {@code 8192}。
+     */
     @Test
     void connectionInitialWindowSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -100,6 +137,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(8192, builder.build().getConnectionInitialWindowSize());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxFrameSize()} 的结果，预期为 {@code 4096}。
+     */
     @Test
     void maxFrameSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -107,6 +147,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(4096, builder.build().getMaxFrameSize());
     }
 
+    /**
+     * 核对 {@code builder.build().getMaxHeaderListSize()} 的结果，预期为 {@code 2000}。
+     */
     @Test
     void maxHeaderListSize() {
         TripleBuilder builder = TripleBuilder.newBuilder();
@@ -114,6 +157,9 @@ class TripleBuilderTest {
         Assertions.assertEquals(2000, builder.build().getMaxHeaderListSize());
     }
 
+    /**
+     * 核对 {@code config.getMaxHeaderListSize()} 的结果，预期为 {@code 500}。
+     */
     @Test
     void build() {
         TripleBuilder builder = TripleBuilder.newBuilder();

@@ -68,6 +68,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /**
+ * {@link org.apache.dubbo.registry.client.event.listener.ServiceInstancesChangedListener} 的测试。
+ * 可从 {@code testInstanceNotification} 查看测试输入和断言。
+ *
  * {@link ServiceInstancesChangedListener} Test
  *
  * @since 2.7.5
@@ -75,11 +78,22 @@ import static org.mockito.Mockito.when;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ServiceInstancesChangedListenerTest {
 
+    /** 由 {@link #setUp} 更新的状态。 */
     static List<ServiceInstance> app1Instances;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static List<ServiceInstance> app2Instances;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static List<ServiceInstance> app1FailedInstances;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static List<ServiceInstance> app1FailedInstances2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static List<ServiceInstance> app1InstancesWithNoRevision;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static List<ServiceInstance> app1InstancesMultipleProtocols;
 
     static String metadata_111 = "{\"app\":\"app1\",\"revision\":\"111\",\"services\":{"
@@ -107,8 +121,10 @@ class ServiceInstancesChangedListenerTest {
     static String service2 = "org.apache.dubbo.demo.DemoService2";
     static String service3 = "org.apache.dubbo.demo.DemoService3";
 
+    /** 测试使用的消费者URL。 */
     static URL consumerURL = URL.valueOf(
             "dubbo://127.0.0.1/org.apache.dubbo.demo.DemoService?interface=org.apache.dubbo.demo.DemoService&protocol=dubbo&registry_cluster=default");
+
     static URL consumerURL2 = URL.valueOf(
             "dubbo://127.0.0.1/org.apache.dubbo.demo.DemoService2?interface=org.apache.dubbo.demo.DemoService2&protocol=dubbo&registry_cluster=default");
     static URL consumerURL3 = URL.valueOf(
@@ -119,21 +135,38 @@ class ServiceInstancesChangedListenerTest {
             "consumer://127.0.0.1/org.apache.dubbo.demo.DemoService?interface=org.apache.dubbo.demo.DemoService&registry_cluster=default");
     static URL singleProtocolsConsumerURL = URL.valueOf(
             "tri://127.0.0.1/org.apache.dubbo.demo.DemoService?interface=org.apache.dubbo.demo.DemoService&protocol=tri&registry_cluster=default");
+
+    /** 测试使用的注册中心URL。 */
     static URL registryURL =
             URL.valueOf("dubbo://127.0.0.1:2181/org.apache.dubbo.demo.RegistryService?enable-empty-protection=true");
 
+    /** 由 {@link #setUp} 更新的状态。 */
     static MetadataInfo metadataInfo_111;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static MetadataInfo metadataInfo_222;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static MetadataInfo metadataInfo_333;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static MetadataInfo metadataInfo_444;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     static MetadataInfo metadataInfo_555_tri;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     static MetadataService metadataService;
 
+    /** 由 {@link #setUp} 更新的状态。 */
     static ServiceDiscovery serviceDiscovery;
 
+    /** 测试使用的监听器。 */
     static ServiceInstancesChangedListener listener = null;
 
+    /**
+     * 执行用例前调用 {@code urlsSameRevision.add}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
 
@@ -190,6 +223,9 @@ class ServiceInstancesChangedListenerTest {
         when(serviceDiscovery.getRemoteMetadata(eq("555"), anyList())).thenReturn(metadataInfo_555_tri);
     }
 
+    /**
+     * 执行用例前调用 {@code clearMetadataCache}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         // Because all tests use the same ServiceDiscovery, the previous metadataCache should be cleared before next
@@ -198,6 +234,9 @@ class ServiceInstancesChangedListenerTest {
         clearMetadataCache();
     }
 
+    /**
+     * 用例结束后调用 {@code listener.destroy}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws Exception {
         if (listener != null) {
@@ -206,12 +245,18 @@ class ServiceInstancesChangedListenerTest {
         }
     }
 
+    /**
+     * 用例结束后调用 {@code serviceDiscovery.destroy}，完成测试清理。
+     */
     @AfterAll
     public static void destroy() throws Exception {
         serviceDiscovery.destroy();
     }
 
     // 正常场景。单应用app1 通知地址基本流程，只做instance-metadata关联，没有metadata内容的解析
+    /**
+     * 验证 {@code serviceUrls.get(0) instanceof InstanceAddressURL} 为真。
+     */
     @Test
     @Order(1)
     public void testInstanceNotification() {
@@ -232,6 +277,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // 正常场景。单应用app1，进一步检查 metadata service 是否正确映射
+    /**
+     * 验证 {@code serviceUrls.get(0) instanceof InstanceAddressURL} 为真。
+     */
     @Test
     @Order(2)
     public void testInstanceNotificationAndMetadataParse() {
@@ -257,6 +305,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // 正常场景。多应用，app1 app2 分别通知地址
+    /**
+     * 验证 {@code serviceUrls3.get(0).getIp().contains("30.10.")} 为真。
+     */
     @Test
     @Order(3)
     public void testMultipleAppNotification() {
@@ -294,6 +345,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // 正常场景。多应用，app1 app2，空地址通知（边界条件）能否解析出正确的空地址列表
+    /**
+     * 验证 {@code isEmpty(listener.getAddresses(protocolServiceKey3, consumerURL))} 为真。
+     */
     @Test
     @Order(4)
     public void testMultipleAppEmptyNotification() {
@@ -352,6 +406,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // 正常场景。检查instance listener -> service listener(Directory)地址推送流程
+    /**
+     * 核对 {@code app2_notifiedUrls2.size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     @Order(5)
     public void testServiceListenerNotification() {
@@ -400,6 +457,9 @@ class ServiceInstancesChangedListenerTest {
         Mockito.verify(demoService3Listener, Mockito.times(1)).notify(Mockito.anyList());
     }
 
+    /**
+     * 核对 {@code app2_notifiedUrls2.size()} 的结果，预期为 {@code 4}。
+     */
     @Test
     @Order(6)
     public void testMultiServiceListenerNotification() {
@@ -455,6 +515,8 @@ class ServiceInstancesChangedListenerTest {
     }
 
     /**
+     * 核对 {@code single_protocol_notifiedUrls.size()} 的结果，预期为 {@code 1}。
+     *
      * Test subscribe multiple protocols
      */
     @Test
@@ -499,6 +561,8 @@ class ServiceInstancesChangedListenerTest {
     }
 
     /**
+     * 验证 {@code serviceUrls.get(0) instanceof InstanceAddressURL} 为真。
+     *
      * Test subscribe multiple groups
      */
     @Test
@@ -556,6 +620,8 @@ class ServiceInstancesChangedListenerTest {
     }
 
     /**
+     * 核对 {@code serviceUrls.size()} 的结果，预期为 {@code 0}。
+     *
      * Test subscribe multiple versions
      */
     @Test
@@ -609,6 +675,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // revision 异常场景。第一次启动，完全拿不到metadata，只能通知部分地址
+    /**
+     * 验证 {@code isNotEmpty(serviceUrls2)} 为真。
+     */
     @Test
     @Order(10)
     public void testRevisionFailureOnStartup() {
@@ -631,6 +700,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // revision 异常场景。运行中地址通知，拿不到revision就用老版本revision
+    /**
+     * 核对 {@code serviceUrls2_after_retry.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     @Order(11)
     public void testRevisionFailureOnNotification() {
@@ -680,6 +752,9 @@ class ServiceInstancesChangedListenerTest {
     }
 
     // Abnormal case. Instance does not have revision
+    /**
+     * 验证 {@code true} 为真。
+     */
     @Test
     @Order(12)
     public void testInstanceWithoutRevision() {
@@ -695,10 +770,19 @@ class ServiceInstancesChangedListenerTest {
         assertTrue(true);
     }
 
+    /**
+     * 新建并返回 {@code HashSet}。读取期望值集合。
+     *
+     * @param list 列表
+     * @return 期望值集合
+     */
     Set<String> getExpectedSet(List<String> list) {
         return new HashSet<>(list);
     }
 
+    /**
+     * 构造实例集合。相关处理委托给 {@code instance.setRawAddress}。
+     */
     static List<ServiceInstance> buildInstances(List<Object> rawURls) {
         List<ServiceInstance> instances = new ArrayList<>();
 
@@ -726,6 +810,9 @@ class ServiceInstancesChangedListenerTest {
         return instances;
     }
 
+    /**
+     * 清除元数据缓存。相关处理委托给 {@code cacheField.setAccessible}。
+     */
     private void clearMetadataCache() {
         try {
             MockServiceDiscovery mockServiceDiscovery =

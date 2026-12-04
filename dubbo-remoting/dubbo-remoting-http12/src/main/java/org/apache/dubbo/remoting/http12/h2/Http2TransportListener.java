@@ -16,11 +16,17 @@
  */
 package org.apache.dubbo.remoting.http12.h2;
 
+/**
+ * HTTP 消息与传输的接口。
+ * 承接 {@link org.apache.dubbo.remoting.http12.h2.CancelableTransportListener} 的约定。
+ */
 public interface Http2TransportListener extends CancelableTransportListener<Http2Header, Http2InputMessage> {
 
     void close();
 
     /**
+     * 此实现保留该回调入口，调用时直接返回。
+     *
      * Called when the channel writability changes.
      * This is used for backpressure support via isReady/setOnReadyHandler.
      */

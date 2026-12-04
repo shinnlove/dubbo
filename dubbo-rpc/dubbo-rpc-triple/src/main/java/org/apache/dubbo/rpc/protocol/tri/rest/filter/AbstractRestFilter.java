@@ -21,24 +21,47 @@ import org.apache.dubbo.rpc.protocol.tri.rest.util.RestUtils;
 
 import java.util.Arrays;
 
+/**
+ * Triple 协议调用中的过滤器。
+ * 承接 {@link org.apache.dubbo.rpc.protocol.tri.rest.filter.RestFilter} 的约定。
+ */
 public abstract class AbstractRestFilter<E> implements RestFilter {
 
+    /** 扩展。 */
     protected final E extension;
 
+    /**
+     * 构造时保存扩展。
+     *
+     * @param extension 扩展
+     */
     public AbstractRestFilter(E extension) {
         this.extension = extension;
     }
 
+    /**
+     * 读取优先级。结果取自 {@code RestUtils.getPriority(extension)}。
+     *
+     * @see org.apache.dubbo.common.lang.Prioritized#getPriority
+     */
     @Override
     public int getPriority() {
         return RestUtils.getPriority(extension);
     }
 
+    /**
+     * 结果取自 {@code RestUtils.getPattens(extension)}。
+     *
+     * @see org.apache.dubbo.rpc.protocol.tri.rest.filter.RestExtension#getPatterns
+     */
     @Override
     public String[] getPatterns() {
         return RestUtils.getPattens(extension);
     }
 
+    /**
+     * 转换为字符串。其中读取优先级的步骤交给 {@link #getPriority}。
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder("RestFilter{extension=");

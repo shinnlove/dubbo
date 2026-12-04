@@ -42,6 +42,9 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
 /**
+ * {@link org.apache.dubbo.config.spring.beans.factory.annotation.ServiceAnnotationPostProcessor} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link ServiceAnnotationPostProcessor} Test
  *
  * @since 2.7.7
@@ -63,25 +66,40 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
 @EnableDubbo(scanBasePackages = "${provider.package}")
 class ServiceAnnotationPostProcessorTest {
 
+    /**
+     * 通过 {@code properties} 追加条目。
+     *
+     * @param properties 属性集合
+     */
     @DynamicPropertySource
     static void protocolPort(DynamicPropertyRegistry properties) {
         int port = NetUtils.getAvailablePort();
         properties.add(ServiceAnnotationTestConfiguration.TEST_PORT_PROPERTY, () -> port);
     }
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeAll
     public static void setUp() {
         DubboBootstrap.reset();
     }
 
+    /**
+     * 用例结束后调用 {@code DubboBootstrap.reset}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         DubboBootstrap.reset();
     }
 
+    /** 从测试用 Spring 容器注入的 {@code ConfigurableListableBeanFactory}。 */
     @Autowired
     private ConfigurableListableBeanFactory beanFactory;
 
+    /**
+     * 核对 {@code beanPostProcessorsMap.size()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void test() {
 
@@ -99,6 +117,9 @@ class ServiceAnnotationPostProcessorTest {
         Assertions.assertEquals(2, beanPostProcessorsMap.size());
     }
 
+    /**
+     * 验证 {@code demoServiceBean.getMethods()} 有值。
+     */
     @Test
     void testMethodAnnotation() {
 
@@ -112,6 +133,9 @@ class ServiceAnnotationPostProcessorTest {
         Assertions.assertNotNull(demoServiceBean.getMethods());
     }
 
+    /**
+     * 供Spring 容器中的服务配置测试使用的 {@code DuplicatedScanConfig}。
+     */
     @DubboComponentScan({"org.apache.dubbo.config.spring.context.annotation", "${provider.package}"})
     static class DuplicatedScanConfig {}
 }

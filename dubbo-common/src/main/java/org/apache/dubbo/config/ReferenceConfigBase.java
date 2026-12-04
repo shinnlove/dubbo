@@ -48,48 +48,76 @@ import static org.apache.dubbo.common.constants.CommonConstants.UNLOAD_CLUSTER_R
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
 /**
+ * Dubbo 配置中的 {@code ReferenceConfigBase}。
+ * 承接 {@link org.apache.dubbo.config.AbstractReferenceConfig} 的约定。
+ * 主要处理入口为 {@code resolveFile}。
+ *
  * Base configuration for the service reference.
  *
  * @export
  */
 public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = -5864351140409987595L;
 
+    /** 字符串常量，取值为 {@code "ORIGIN_CONFIG"}。 */
     private static final String ORIGIN_CONFIG = "ORIGIN_CONFIG";
 
     /**
+     * 服务接口类型。由 {@link #setInterface} 更新，{@link #getInterfaceClass} 读取。
+     *
      * The interface class of the reference service.
      */
     protected Class<?> interfaceClass;
 
     /**
+     * URL。由 {@link #setUrl} 更新，{@link #getUrl} 读取。
+     *
      * The URL for peer-to-peer invocation.
      */
     protected String url;
 
     /**
+     * 消费者。由 {@link #setConsumer} 更新，{@link #getConsumer} 读取。
+     *
      * The default consumer configuration.
      */
     protected ConsumerConfig consumer;
 
     /**
+     * 由 {@link #setUnloadClusterRelated} 更新，{@link #getUnloadClusterRelated} 读取。
+     *
      * In mesh mode, this flag uninstalls the directory, router, and load balancing configurations related to the cluster in the currently invoked invoker.
      * It delegates retry, load balancing, timeout, and other traffic management capabilities to Sidecar.
      */
     protected Boolean unloadClusterRelated;
 
+    /**
+     * 初始化 {@code ReferenceConfigBase}。
+     * 相关处理委托给 {@code serviceMetadata.addAttribute}。
+     */
     public ReferenceConfigBase() {
         serviceMetadata = new ServiceMetadata();
         serviceMetadata.addAttribute(ORIGIN_CONFIG, this);
     }
 
+    /**
+     * 使用模块作用域模型 创建 {@code ReferenceConfigBase}。
+     *
+     * @param moduleModel 模块作用域模型
+     */
     public ReferenceConfigBase(ModuleModel moduleModel) {
         super(moduleModel);
         serviceMetadata = new ServiceMetadata();
         serviceMetadata.addAttribute(ORIGIN_CONFIG, this);
     }
 
+    /**
+     * 使用服务引用 创建 {@code ReferenceConfigBase}。
+     *
+     * @param reference 服务引用
+     */
     public ReferenceConfigBase(Reference reference) {
         serviceMetadata = new ServiceMetadata();
         serviceMetadata.addAttribute(ORIGIN_CONFIG, this);
@@ -97,6 +125,12 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         setMethods(MethodConfig.constructMethodConfig(reference.methods()));
     }
 
+    /**
+     * 使用模块作用域模型、服务引用 创建 {@code ReferenceConfigBase}。
+     *
+     * @param moduleModel 模块作用域模型
+     * @param reference 服务引用
+     */
     public ReferenceConfigBase(ModuleModel moduleModel, Reference reference) {
         super(moduleModel);
         serviceMetadata = new ServiceMetadata();
@@ -105,6 +139,11 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         setMethods(MethodConfig.constructMethodConfig(reference.methods()));
     }
 
+    /**
+     * 其中读取消费者的步骤交给 {@link #getConsumer}。
+     *
+     * @return 条件是否成立
+     */
     public boolean shouldCheck() {
         checkDefault();
         Boolean shouldCheck = isCheck();
@@ -118,6 +157,11 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         return shouldCheck;
     }
 
+    /**
+     * 判断是否应初始化。{@code shouldInit}为空时返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     public boolean shouldInit() {
         checkDefault();
         Boolean shouldInit = isInit();
@@ -131,6 +175,11 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         return shouldInit;
     }
 
+    /**
+     * 相关处理委托给 {@code super.preProcessRefresh}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#preProcessRefresh
+     */
     @Override
     protected void preProcessRefresh() {
         super.preProcessRefresh();
@@ -143,6 +192,11 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         refreshWithPrefixes(super.getPrefixes(), ConfigMode.OVERRIDE_IF_ABSENT);
     }
 
+    /**
+     * 通过 {@code prefixes} 追加条目。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#getPrefixes
+     */
     @Override
     @Parameter(excluded = true, attribute = false)
     public List<String> getPrefixes() {
@@ -152,12 +206,24 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         return prefixes;
     }
 
+    /**
+     * 结果取自 {@code getMetaData(null)}。
+     *
+     * @see org.apache.dubbo.config.AbstractConfig#getMetaData()
+     */
     @Override
     @Transient
     public Map<String, String> getMetaData() {
         return getMetaData(null);
     }
 
+    /**
+     * {@code isRefreshed() && consumer == null} 成立时抛出 {@code IllegalStateException}。
+     * 其中读取消费者的步骤交给 {@link #getConsumer}。
+     *
+     * @param prefix 前缀
+     * @see org.apache.dubbo.config.AbstractConfig#getMetaData(String)
+     */
     @Override
     public Map<String, String> getMetaData(String prefix) {
         Map<String, String> metaData = new HashMap<>();
@@ -173,6 +239,8 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
     }
 
     /**
+     * 读取服务接口类。相关处理委托给 {@code Class.forName}。
+     *
      * Get service interface class of this reference.
      * The actual service type of remote provider.
      *
@@ -195,6 +263,8 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
     }
 
     /**
+     * 读取服务接口类型。服务接口类型有值时返回 {@code interfaceClass}。
+     *
      * Get proxy interface class of this reference.
      * The proxy interface class is used to create proxy instance.
      *
@@ -218,6 +288,8 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
     }
 
     /**
+     * 结果取自 {@code determineInterfaceClass(generic, interfaceName, ClassUtils.getClassLoader())}。
+     *
      * Determine the interface of the proxy class
      *
      * @param generic
@@ -228,6 +300,14 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         return determineInterfaceClass(generic, interfaceName, ClassUtils.getClassLoader());
     }
 
+    /**
+     * 相关处理委托给 {@code ProtocolUtils.isGeneric}。
+     *
+     * @param generic 泛化调用标记
+     * @param interfaceName 接口全名
+     * @param classLoader 类加载器
+     * @return 对应的 Java 类型
+     */
     public static Class<?> determineInterfaceClass(String generic, String interfaceName, ClassLoader classLoader) {
         if (ProtocolUtils.isGeneric(generic)) {
             return Dubbo2CompactUtils.isEnabled() && Dubbo2CompactUtils.isGenericServiceClassLoaded()
@@ -244,6 +324,11 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         return null;
     }
 
+    /**
+     * 相关处理委托给 {@code this.consumer.setScopeModel}。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#postProcessAfterScopeModelChanged
+     */
     @Override
     protected void postProcessAfterScopeModelChanged(ScopeModel oldScopeModel, ScopeModel newScopeModel) {
         super.postProcessAfterScopeModelChanged(oldScopeModel, newScopeModel);
@@ -252,6 +337,12 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         }
     }
 
+    /**
+     * 设置接口。
+     * {@code interfaceClass != null && !interfaceClass.isInterface()} 成立时抛出 {@code IllegalStateException}。
+     *
+     * @param interfaceClass 服务接口类型
+     */
     public void setInterface(Class<?> interfaceClass) {
         if (interfaceClass != null && !interfaceClass.isInterface()) {
             throw new IllegalStateException("The interface class " + interfaceClass + " is not a interface!");
@@ -278,37 +369,73 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         }
     }
 
+    /**
+     * 读取URL。
+     *
+     * @return URL
+     */
     @Parameter(excluded = true)
     public String getUrl() {
         return url;
     }
 
+    /**
+     * 设置URL。
+     *
+     * @param url 本次操作使用的 URL
+     */
     public void setUrl(String url) {
         this.url = url;
     }
 
+    /**
+     * 读取消费者。
+     *
+     * @return 消费者
+     */
     public ConsumerConfig getConsumer() {
         return consumer;
     }
 
+    /**
+     * 设置消费者。
+     *
+     * @param consumer 消费者
+     */
     public void setConsumer(ConsumerConfig consumer) {
         this.consumer = consumer;
     }
 
+    /**
+     * 返回字段 {@code unloadClusterRelated}。
+     *
+     * @return 布尔结果
+     */
     @Parameter(key = UNLOAD_CLUSTER_RELATED)
     public Boolean getUnloadClusterRelated() {
         return unloadClusterRelated;
     }
 
+    /**
+     * 将 {@code unloadClusterRelated} 保存到字段 {@code unloadClusterRelated}。
+     */
     public void setUnloadClusterRelated(Boolean unloadClusterRelated) {
         this.unloadClusterRelated = unloadClusterRelated;
     }
 
+    /**
+     * 读取服务元数据。
+     *
+     * @return 服务元数据
+     */
     @Transient
     public ServiceMetadata getServiceMetadata() {
         return serviceMetadata;
     }
 
+    /**
+     * 解析文件。相关处理委托给 {@code SystemPropertyConfigUtils.getSystemProperty}。
+     */
     protected void resolveFile() {
         String resolve = System.getProperty(interfaceName);
         String resolveFile = null;
@@ -353,6 +480,11 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code consumer.getRegistries}。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#computeValidRegistryIds
+     */
     @Override
     protected void computeValidRegistryIds() {
         if (consumer != null && notHasSelfRegistryProperty()) {
@@ -362,11 +494,21 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         super.computeValidRegistryIds();
     }
 
+    /**
+     * 读取唯一服务名称。其中读取分组的步骤交给 {@link #getGroup}。
+     *
+     * @return 唯一服务名称
+     */
     @Parameter(excluded = true, attribute = false)
     public String getUniqueServiceName() {
         return interfaceName != null ? URL.buildKey(interfaceName, getGroup(), getVersion()) : null;
     }
 
+    /**
+     * 读取版本。相关处理委托给 {@code consumer.getVersion}。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#getVersion()
+     */
     @Override
     public String getVersion() {
         return StringUtils.isEmpty(this.version)
@@ -374,11 +516,21 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
                 : this.version;
     }
 
+    /**
+     * 读取分组。相关处理委托给 {@code consumer.getGroup}。
+     *
+     * @see org.apache.dubbo.config.AbstractInterfaceConfig#getGroup()
+     */
     @Override
     public String getGroup() {
         return StringUtils.isEmpty(this.group) ? (consumer != null ? consumer.getGroup() : this.group) : this.group;
     }
 
+    /**
+     * 相关处理委托给 {@code consumer.getReferAsync}。
+     *
+     * @return 布尔结果
+     */
     public Boolean shouldReferAsync() {
         Boolean shouldReferAsync = getReferAsync();
         if (shouldReferAsync == null) {
@@ -388,17 +540,31 @@ public abstract class ReferenceConfigBase<T> extends AbstractReferenceConfig {
         return shouldReferAsync;
     }
 
+    /**
+     * 实现 {@code get} 时以{@code check}为输入，返回 {@code T} 类型的结果。
+     */
     @Transient
     public abstract T get(boolean check);
 
+    /**
+     * 实现 {@code checkOrDestroy} 时以超时时间为输入。
+     *
+     * @param timeout 超时时间
+     */
     @Transient
     public abstract void checkOrDestroy(long timeout);
 
+    /**
+     * 结果取自 {@code get(true)}。
+     */
     @Transient
     public final T get() {
         return get(true);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code getModuleConfigManager().removeConfig(this)}。
+     */
     public void destroy() {
         getModuleConfigManager().removeConfig(this);
     }

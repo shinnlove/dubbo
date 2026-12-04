@@ -29,21 +29,37 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 
+/**
+ * {@link org.apache.dubbo.common.threadpool.manager.FrameworkExecutorRepository} 的测试。
+ * 可从 {@code testGetExecutor} 查看测试输入和断言。
+ */
 class FrameworkExecutorRepositoryTest {
+    /** 由 {@link #setup} 更新的状态。 */
     private FrameworkModel frameworkModel;
+
+    /** 测试使用的框架执行器仓库。 */
     private FrameworkExecutorRepository frameworkExecutorRepository;
 
+    /**
+     * 执行用例前调用 {@code frameworkModel.getBeanFactory}，准备测试环境。
+     */
     @BeforeEach
     public void setup() {
         frameworkModel = new FrameworkModel();
         frameworkExecutorRepository = frameworkModel.getBeanFactory().getBean(FrameworkExecutorRepository.class);
     }
 
+    /**
+     * 用例结束后调用 {@code frameworkModel.destroy}，完成测试清理。
+     */
     @AfterEach
     public void teardown() {
         frameworkModel.destroy();
     }
 
+    /**
+     * 验证 {@code frameworkExecutorRepository.getSharedExecutor()} 有值。
+     */
     @Test
     void testGetExecutor() {
 
@@ -51,6 +67,9 @@ class FrameworkExecutorRepositoryTest {
         frameworkExecutorRepository.nextScheduledExecutor();
     }
 
+    /**
+     * 核对 {@code ((ThreadPoolExecutor) sharedExecutor).getCompletedTaskCount()} 的结果，预期为 {@code 3}。
+     */
     @Test
     void testSharedExecutor() throws Exception {
         ExecutorService sharedExecutor = frameworkExecutorRepository.getSharedExecutor();

@@ -19,10 +19,18 @@ package org.apache.dubbo.reactive;
 import org.apache.dubbo.rpc.protocol.tri.observer.ClientCallToObserverAdapter;
 
 /**
+ * org.apache.dubbo.reactive中的 {@code ClientTripleReactorSubscriber}。
+ * 承接 {@link org.apache.dubbo.reactive.AbstractTripleReactorSubscriber} 的约定。
+ *
  * The subscriber in client to subscribe user publisher and is subscribed by ClientStreamObserver.
  */
 public class ClientTripleReactorSubscriber<T> extends AbstractTripleReactorSubscriber<T> {
 
+    /**
+     * 相关处理委托给 {@code super.cancel}。
+     *
+     * @see org.apache.dubbo.reactive.AbstractTripleReactorSubscriber#cancel
+     */
     @Override
     public void cancel() {
         if (!isCanceled()) {

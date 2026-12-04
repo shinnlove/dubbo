@@ -25,12 +25,25 @@ import org.apache.dubbo.remoting.api.pu.ChannelOperator;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code dubbo} 登记到 {@link org.apache.dubbo.remoting.api.WireProtocol}。
+ * 所在模块负责经典 Dubbo 协议调用。
+ */
 @Activate
 public class DubboWireProtocol extends AbstractWireProtocol {
+    /**
+     * 将 {@code new DubboDetector()} 传给父类构造器。
+     */
     public DubboWireProtocol() {
         super(new DubboDetector());
     }
 
+    /**
+     * 相关处理委托给 {@code operator.configChannelHandler}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.remoting.api.WireProtocol#configServerProtocolHandler
+     */
     @Override
     public void configServerProtocolHandler(URL url, ChannelOperator operator) {
         List<ChannelHandler> handlers = new ArrayList<>();

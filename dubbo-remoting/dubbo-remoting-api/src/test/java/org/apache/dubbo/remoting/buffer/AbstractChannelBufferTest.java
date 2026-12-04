@@ -34,23 +34,48 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+/**
+ * {@link org.apache.dubbo.remoting.buffer.AbstractChannelBuffer} 的测试。
+ * 可从 {@code initialState} 查看测试输入和断言。
+ */
 public abstract class AbstractChannelBufferTest {
 
     private static final int CAPACITY = 4096; // Must be even
     private static final int BLOCK_SIZE = 128;
 
+    /** 由 {@link #init} 更新的状态。 */
     private long seed;
+
+    /** 由 {@link #init} 更新的状态。 */
     private Random random;
+
+    /** 由 {@link #init} 更新的状态。 */
     private ChannelBuffer buffer;
 
+    /**
+     * 测试服务的 {@code newBuffer} 契约。调用方接收 {@code ChannelBuffer} 类型的结果。
+     *
+     * @param capacity 容量
+     */
     protected abstract ChannelBuffer newBuffer(int capacity);
 
+    /**
+     * 测试服务的 {@code components} 契约。调用方接收 {@code ChannelBuffer[]} 类型的结果。
+     */
     protected abstract ChannelBuffer[] components();
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @return 条件是否成立
+     */
     protected boolean discardReadBytesDoesNotMoveWritableBytes() {
         return true;
     }
 
+    /**
+     * 执行用例前调用 {@code newBuffer}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         buffer = newBuffer(CAPACITY);
@@ -58,17 +83,26 @@ public abstract class AbstractChannelBufferTest {
         random = new Random(seed);
     }
 
+    /**
+     * 将 {@code null} 保存到字段 {@code buffer}。
+     */
     @AfterEach
     public void dispose() {
         buffer = null;
     }
 
+    /**
+     * 核对 {@code buffer.readerIndex()} 的结果，预期为 {@code 0}。
+     */
     @Test
     void initialState() {
         assertEquals(CAPACITY, buffer.capacity());
         assertEquals(0, buffer.readerIndex());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void readerIndexBoundaryCheck1() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -81,6 +115,9 @@ public abstract class AbstractChannelBufferTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void readerIndexBoundaryCheck2() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -93,6 +130,9 @@ public abstract class AbstractChannelBufferTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void readerIndexBoundaryCheck3() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -105,6 +145,9 @@ public abstract class AbstractChannelBufferTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code buffer.capacity}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void readerIndexBoundaryCheck4() {
         buffer.writerIndex(0);
@@ -113,6 +156,9 @@ public abstract class AbstractChannelBufferTest {
         buffer.readerIndex(buffer.capacity());
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void writerIndexBoundaryCheck1() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -120,6 +166,9 @@ public abstract class AbstractChannelBufferTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void writerIndexBoundaryCheck2() {
 
@@ -134,6 +183,9 @@ public abstract class AbstractChannelBufferTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void writerIndexBoundaryCheck3() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -147,6 +199,9 @@ public abstract class AbstractChannelBufferTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code buffer.readerIndex}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void writerIndexBoundaryCheck4() {
         buffer.writerIndex(0);
@@ -154,66 +209,105 @@ public abstract class AbstractChannelBufferTest {
         buffer.writerIndex(CAPACITY);
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void getByteBoundaryCheck1() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.getByte(-1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void getByteBoundaryCheck2() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.getByte(buffer.capacity()));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void getByteArrayBoundaryCheck1() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.getBytes(-1, new byte[0]));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void getByteArrayBoundaryCheck2() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.getBytes(-1, new byte[0], 0, 0));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void getByteBufferBoundaryCheck() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.getBytes(-1, ByteBuffer.allocate(0)));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void copyBoundaryCheck1() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.copy(-1, 0));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void copyBoundaryCheck2() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.copy(0, buffer.capacity() + 1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void copyBoundaryCheck3() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.copy(buffer.capacity() + 1, 0));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void copyBoundaryCheck4() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.copy(buffer.capacity(), 1));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void setIndexBoundaryCheck1() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.setIndex(-1, CAPACITY));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void setIndexBoundaryCheck2() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.setIndex(CAPACITY / 2, CAPACITY / 4));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void setIndexBoundaryCheck3() {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> buffer.setIndex(0, CAPACITY + 1));
     }
 
+    /**
+     * 核对 {@code dst.get(3)} 的结果，预期为 {@code 0}。
+     */
     @Test
     void getByteBufferState() {
         ByteBuffer dst = ByteBuffer.allocate(4);
@@ -236,12 +330,18 @@ public abstract class AbstractChannelBufferTest {
         assertEquals(0, dst.get(3));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void getDirectByteBufferBoundaryCheck() {
         Assertions.assertThrows(
                 IndexOutOfBoundsException.class, () -> buffer.getBytes(-1, ByteBuffer.allocateDirect(0)));
     }
 
+    /**
+     * 核对 {@code dst.get(3)} 的结果，预期为 {@code 0}。
+     */
     @Test
     void getDirectByteBufferState() {
         ByteBuffer dst = ByteBuffer.allocateDirect(4);
@@ -264,6 +364,9 @@ public abstract class AbstractChannelBufferTest {
         assertEquals(0, dst.get(3));
     }
 
+    /**
+     * 本用例执行 {@code buffer.getByte}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testRandomByteAccess() {
         for (int i = 0; i < buffer.capacity(); i++) {
@@ -278,6 +381,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 验证 {@code buffer.writable()} 为假。
+     */
     @Test
     void testSequentialByteAccess() {
         buffer.writerIndex(0);
@@ -306,6 +412,9 @@ public abstract class AbstractChannelBufferTest {
         assertFalse(buffer.writable());
     }
 
+    /**
+     * 本用例执行 {@code buffer.getBytes}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testByteArrayTransfer() {
         byte[] value = new byte[BLOCK_SIZE * 2];
@@ -326,6 +435,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expectedValue.getByte}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testRandomByteArrayTransfer1() {
         byte[] value = new byte[BLOCK_SIZE];
@@ -346,6 +458,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code expectedValue.getByte}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testRandomByteArrayTransfer2() {
         byte[] value = new byte[BLOCK_SIZE * 2];
@@ -367,6 +482,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testRandomHeapBufferTransfer1() {
         byte[] valueContent = new byte[BLOCK_SIZE];
@@ -394,6 +512,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testRandomHeapBufferTransfer2() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -416,6 +537,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testRandomDirectBufferTransfer() {
         byte[] tmp = new byte[BLOCK_SIZE * 2];
@@ -439,6 +563,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.get}。同时涉及 {@code ByteBuffer.allocate}。
+     */
     @Test
     void testRandomByteBufferTransfer() {
         ByteBuffer value = ByteBuffer.allocate(BLOCK_SIZE * 2);
@@ -463,6 +590,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code buffer.readBytes}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialByteArrayTransfer1() {
         byte[] value = new byte[BLOCK_SIZE];
@@ -487,6 +617,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code buffer.readBytes}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialByteArrayTransfer2() {
         byte[] value = new byte[BLOCK_SIZE * 2];
@@ -513,6 +646,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialHeapBufferTransfer1() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -544,6 +680,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialHeapBufferTransfer2() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -580,6 +719,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialDirectBufferTransfer1() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -613,6 +755,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialDirectBufferTransfer2() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -652,6 +797,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code ByteBuffer.allocate}。
+     */
     @Test
     void testSequentialByteBufferBackedHeapBufferTransfer1() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -686,6 +834,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.getByte}。同时涉及 {@code ByteBuffer.allocate}。
+     */
     @Test
     void testSequentialByteBufferBackedHeapBufferTransfer2() {
         byte[] valueContent = new byte[BLOCK_SIZE * 2];
@@ -726,6 +877,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code value.get}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialByteBufferTransfer() {
         buffer.writerIndex(0);
@@ -751,6 +905,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code buffer.getByte}。同时涉及 {@code buffer.writerIndex}。
+     */
     @Test
     void testSequentialCopiedBufferTransfer1() {
         buffer.writerIndex(0);
@@ -777,6 +934,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 验证 {@code Arrays.equals(expected, out.toByteArray())} 为真。
+     */
     @Test
     void testStreamTransfer1() throws Exception {
         byte[] expected = new byte[buffer.capacity()];
@@ -796,6 +956,9 @@ public abstract class AbstractChannelBufferTest {
         assertTrue(Arrays.equals(expected, out.toByteArray()));
     }
 
+    /**
+     * 验证 {@code Arrays.equals(expected, out.toByteArray())} 为真。
+     */
     @Test
     void testStreamTransfer2() throws Exception {
         byte[] expected = new byte[buffer.capacity()];
@@ -819,6 +982,9 @@ public abstract class AbstractChannelBufferTest {
         assertTrue(Arrays.equals(expected, out.toByteArray()));
     }
 
+    /**
+     * 验证 {@code buffer.getByte(readerIndex + 1) != copy.getByte(1)} 为真。
+     */
     @Test
     void testCopy() {
         for (int i = 0; i < buffer.capacity(); i++) {
@@ -846,6 +1012,9 @@ public abstract class AbstractChannelBufferTest {
         assertTrue(buffer.getByte(readerIndex + 1) != copy.getByte(1));
     }
 
+    /**
+     * 核对 {@code buffer.toByteBuffer()} 的结果，预期为 {@code ByteBuffer.wrap(value)}。
+     */
     @Test
     void testToByteBuffer1() {
         byte[] value = new byte[buffer.capacity()];
@@ -856,6 +1025,9 @@ public abstract class AbstractChannelBufferTest {
         assertEquals(ByteBuffer.wrap(value), buffer.toByteBuffer());
     }
 
+    /**
+     * 本用例执行 {@code buffer.toByteBuffer}。同时涉及 {@code buffer.capacity}。
+     */
     @Test
     void testToByteBuffer2() {
         byte[] value = new byte[buffer.capacity()];
@@ -868,6 +1040,9 @@ public abstract class AbstractChannelBufferTest {
         }
     }
 
+    /**
+     * 核对 {@code buffer.readerIndex()} 的结果，预期为 {@code CAPACITY / 4 * 2}。
+     */
     @Test
     void testSkipBytes1() {
         buffer.setIndex(CAPACITY / 4, CAPACITY / 2);

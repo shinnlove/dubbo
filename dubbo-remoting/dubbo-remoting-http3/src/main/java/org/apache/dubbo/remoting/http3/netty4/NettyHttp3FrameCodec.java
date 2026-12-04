@@ -48,11 +48,20 @@ import io.netty.handler.codec.quic.QuicStreamChannel;
 
 import static org.apache.dubbo.remoting.http3.netty4.Constants.TRI_PING;
 
+/**
+ * 远程通信中的编解码器。承接 {@code Http3RequestStreamInboundHandler} 的约定。
+ */
 @Sharable
 public class NettyHttp3FrameCodec extends Http3RequestStreamInboundHandler implements ChannelOutboundHandler {
 
     public static final NettyHttp3FrameCodec INSTANCE = new NettyHttp3FrameCodec();
 
+    /**
+     * 内部调用 {@link #pingReceived}。
+     *
+     * @param ctx 当前上下文
+     * @param frame 帧
+     */
     @Override
     protected void channelRead(ChannelHandlerContext ctx, Http3HeadersFrame frame) {
         Http3Headers headers = frame.headers();
@@ -64,6 +73,11 @@ public class NettyHttp3FrameCodec extends Http3RequestStreamInboundHandler imple
         ctx.fireChannelRead(new Http2MetadataFrame(getStreamId(ctx), new DefaultHttpHeaders(headers), false));
     }
 
+    /**
+     * 相关处理委托给 {@code pongHeader.set}。
+     *
+     * @param ctx 当前上下文
+     */
     private void pingReceived(ChannelHandlerContext ctx) {
         Http3Headers pongHeader = new DefaultHttp3Headers(false);
         pongHeader.set(TRI_PING, "0");
@@ -76,21 +90,46 @@ public class NettyHttp3FrameCodec extends Http3RequestStreamInboundHandler imple
         }
     }
 
+    /**
+     * 其中读取流标识的步骤交给 {@link #getStreamId}。
+     *
+     * @param ctx 当前上下文
+     * @param frame 帧
+     */
     @Override
     protected void channelRead(ChannelHandlerContext ctx, Http3DataFrame frame) {
         ctx.fireChannelRead(
                 new Http2InputMessageFrame(getStreamId(ctx), new ByteBufInputStream(frame.content(), true), false));
     }
 
+    /**
+     * 读取流标识。相关处理委托给 {@code ctx.channel}。
+     *
+     * @param ctx 当前上下文
+     * @return 流标识
+     */
     private static long getStreamId(ChannelHandlerContext ctx) {
         return ((QuicStreamChannel) ctx.channel()).streamId();
     }
 
+    /**
+     * 将处理委托给下层对象。
+     * 具体调用 {@code ctx.fireChannelRead(new Http2InputMessageFrame(getStreamId(ctx), StreamUtils.EMPTY, true))}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     protected void channelInputClosed(ChannelHandlerContext ctx) {
         ctx.fireChannelRead(new Http2InputMessageFrame(getStreamId(ctx), StreamUtils.EMPTY, true));
     }
 
+    /**
+     * 相关处理委托给 {@code ctx.write}。
+     *
+     * @param ctx 当前上下文
+     * @param msg 消息
+     * @param promise 异步写入凭据
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
@@ -138,11 +177,26 @@ public class NettyHttp3FrameCodec extends Http3RequestStreamInboundHandler imple
         }
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.bind(localAddress, promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param localAddress 本地地址
+     * @param promise 异步写入凭据
+     */
     @Override
     public void bind(ChannelHandlerContext ctx, SocketAddress localAddress, ChannelPromise promise) throws Exception {
         ctx.bind(localAddress, promise);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.connect(remoteAddress, localAddress, promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param remoteAddress 对端地址
+     * @param localAddress 本地地址
+     * @param promise 异步写入凭据
+     */
     @Override
     public void connect(
             ChannelHandlerContext ctx,
@@ -152,26 +206,54 @@ public class NettyHttp3FrameCodec extends Http3RequestStreamInboundHandler imple
         ctx.connect(remoteAddress, localAddress, promise);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.disconnect(promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     */
     @Override
     public void disconnect(ChannelHandlerContext ctx, ChannelPromise promise) {
         ctx.disconnect(promise);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.close(promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     */
     @Override
     public void close(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {
         ctx.close(promise);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.deregister(promise)}。
+     *
+     * @param ctx 当前上下文
+     * @param promise 异步写入凭据
+     */
     @Override
     public void deregister(ChannelHandlerContext ctx, ChannelPromise promise) {
         ctx.deregister(promise);
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.read()}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void read(ChannelHandlerContext ctx) throws Exception {
         ctx.read();
     }
 
+    /**
+     * 将处理委托给下层对象。具体调用 {@code ctx.flush()}。
+     *
+     * @param ctx 当前上下文
+     */
     @Override
     public void flush(ChannelHandlerContext ctx) {
         ctx.flush();

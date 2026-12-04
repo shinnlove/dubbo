@@ -16,6 +16,9 @@
  */
 package org.apache.dubbo.xds.test.stream;
 
+/**
+ * xDS 配置与流量管理的接口。承接 {@code com.google.protobuf.MessageOrBuilder} 的约定。
+ */
 @com.google.protobuf.Generated
 public interface NativeStreamMessageOrBuilder
         extends
@@ -23,11 +26,15 @@ public interface NativeStreamMessageOrBuilder
         com.google.protobuf.MessageOrBuilder {
 
     /**
+     * 读取值。
+     *
      * <code>string value = 1;</code>
      * @return The value.
      */
     java.lang.String getValue();
     /**
+     * 读取值字节数据。
+     *
      * <code>string value = 1;</code>
      * @return The bytes for value.
      */

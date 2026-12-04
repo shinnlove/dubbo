@@ -70,36 +70,69 @@ import static org.apache.dubbo.metadata.RevisionResolver.EMPTY_REVISION;
 import static org.apache.dubbo.registry.client.metadata.ServiceInstanceMetadataUtils.getExportedServicesRevision;
 
 /**
+ * 把应用实例变化翻译成某个接口可以使用的 URL 集合。按元数据 revision 合并实例，解析接口与协议端点，最后通知对应目录。
+ *
  * TODO, refactor to move revision-metadata mapping to ServiceDiscovery. Instances should have already been mapped with metadata when reached here.
  * <p>
  * The operations of ServiceInstancesChangedListener should be synchronized.
  */
 public class ServiceInstancesChangedListener {
 
+    /** 记录 ServiceInstancesChangedListener 的运行日志。 */
     private static final ErrorTypeAwareLogger logger =
             LoggerFactory.getErrorTypeAwareLogger(ServiceInstancesChangedListener.class);
 
+    /** 应用服务名集合。保存 {@link #getServiceNames} 返回的值。 */
     protected final Set<String> serviceNames;
+
+    /** 服务发现组件。 */
     protected final ServiceDiscovery serviceDiscovery;
+
+    /** 监听器集合的索引，映射类型为 {@code ConcurrentHashMap<String, Set<NotifyListenerWithKey>>}。 */
     protected ConcurrentHashMap<String, Set<NotifyListenerWithKey>> listeners;
 
+    /** 销毁标志。 */
     protected AtomicBoolean destroyed = new AtomicBoolean(false);
 
+    /** 按提供者应用保存最近的实例快照，一次事件通常只替换其中一个应用。 */
     protected Map<String, List<ServiceInstance>> allInstances;
+
+    /** 从已解析的元数据按服务路径整理出的协议键及地址，供通知对应目录。 */
     protected Map<String, List<ProtocolServiceKeyWithUrls>> serviceUrls;
 
+    /** 末项刷新时间。由 {@link #refreshInstance} 更新的状态。 */
     private volatile long lastRefreshTime;
+
+    /** 控制针对缺失元数据的重试任务并发，避免重复安排相同的恢复工作。 */
     private final Semaphore retryPermission;
+
+    /** 重试异步结果。 */
     private volatile ScheduledFuture<?> retryFuture;
+
+    /** 在 {@link #submitRetryTask} 中通过 {@code schedule} 访问的 {@code ScheduledExecutorService}。 */
     private final ScheduledExecutorService scheduler;
+
     private volatile boolean hasEmptyMetadata;
     private final Set<ServiceInstanceNotificationCustomizer> serviceInstanceNotificationCustomizers;
+
+    /** 应用作用域模型。 */
     private final ApplicationModel applicationModel;
+
     private final String diagnosticId = DiagnosticRecorder.newId("instances");
     private long diagnosticReceivedVersion;
+
+    /** 由 {@link #doOnEvent} 更新的状态。 */
     private long diagnosticAppliedVersion;
+
+    /** 由 {@link #doOnEvent} 更新的状态。 */
     private RegistryPushTrace lastAppliedPush;
 
+    /**
+     * 构造时保存应用服务名集合、服务发现组件。
+     *
+     * @param serviceNames 应用服务名集合
+     * @param serviceDiscovery 服务发现组件
+     */
     public ServiceInstancesChangedListener(Set<String> serviceNames, ServiceDiscovery serviceDiscovery) {
         this.serviceNames = serviceNames;
         this.serviceDiscovery = serviceDiscovery;
@@ -122,6 +155,9 @@ public class ServiceInstancesChangedListener {
     }
 
     /**
+     * 处理事件。
+     * {@code destroyed.get() || !accept(event) || isRetryAndExpired(event)} 成立时直接结束处理。
+     *
      * On {@link ServiceInstancesChangedEvent the service instances change event}
      *
      * @param event {@link ServiceInstancesChangedEvent}
@@ -134,6 +170,8 @@ public class ServiceInstancesChangedListener {
     }
 
     /**
+     * 过滤已失效的事件，按 revision 成组读取元数据。全部元数据不可用时安排重试。部分可用时可先更新有效地址，再补取缺失信息。
+     *
      * @param event
      */
     private synchronized void doOnEvent(ServiceInstancesChangedEvent event) {
@@ -155,6 +193,7 @@ public class ServiceInstancesChangedListener {
                                 : event.getServiceInstances().size(),
                         "retry",
                         event instanceof RetryServiceInstancesChangedEvent));
+        // 先替换事件涉及的应用实例，再从所有已知实例重建服务地址。
         refreshInstance(event);
 
         if (logger.isDebugEnabled()) {
@@ -208,6 +247,7 @@ public class ServiceInstancesChangedListener {
             hasEmptyMetadata = true;
 
             // return if all metadata is empty, this notification will not take effect.
+            // 所有 revision 的元数据均不可用时保留上一轮地址，安排重试。
             if (emptyNum == revisionToInstances.size()) {
                 // 1-17 - Address refresh failed.
                 logger.error(
@@ -248,6 +288,7 @@ public class ServiceInstancesChangedListener {
             list.add(new ProtocolServiceKeyWithUrls(serviceInfo.getProtocolServiceKey(), (List<URL>) urls));
         }
 
+        // 新映射已组装完成，先切换视图，再通知各接口目录。
         this.serviceUrls = newServiceUrls;
         lastAppliedPush = RegistryPushTrace.current();
         this.notifyAddressChanged();
@@ -269,6 +310,13 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #evidence}。
+     *
+     * @param revision 元数据版本标识
+     * @param instances 实例集合
+     * @return 服务元数据
+     */
     private MetadataInfo fetchMetadata(String revision, List<ServiceInstance> instances) {
         long started = System.nanoTime();
         try {
@@ -299,6 +347,11 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * {@code !recorder.isEnabled()} 成立时直接结束处理。相关处理委托给 {@code details.putAll}。
+     *
+     * @param fields 字段集合
+     */
     private void evidence(String stage, String outcome, String reason, Map<String, Object> fields) {
         DiagnosticRecorder recorder = DiagnosticRecorder.get(applicationModel);
         if (!recorder.isEnabled()) {
@@ -321,6 +374,11 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #evidence}。
+     *
+     * @param event 事件
+     */
     private void submitRetryTask(ServiceInstancesChangedEvent event) {
         // retry every 10 seconds
         if (retryPermission.tryAcquire()) {
@@ -346,6 +404,12 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * {@code destroyed.get()} 成立时直接结束处理。其中读取地址集合的步骤交给 {@link #getAddresses}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param listener 监听器
+     */
     public synchronized void addListenerAndNotify(URL url, NotifyListener listener) {
         if (destroyed.get()) {
             return;
@@ -373,6 +437,12 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * 移除监听器。{@code destroyed.get()} 成立时直接结束处理。
+     *
+     * @param serviceKey 服务键
+     * @param notifyListener 地址通知监听器
+     */
     public synchronized void removeListener(String serviceKey, NotifyListener notifyListener) {
         if (destroyed.get()) {
             return;
@@ -390,11 +460,18 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * 检查当前对象是否包含监听器集合。判定条件为 {@code CollectionUtils.isNotEmptyMap(listeners)}。
+     *
+     * @return 条件是否成立
+     */
     public boolean hasListeners() {
         return CollectionUtils.isNotEmptyMap(listeners);
     }
 
     /**
+     * 读取应用服务名集合。
+     *
      * Get the correlative service name
      *
      * @return the correlative service name
@@ -403,11 +480,16 @@ public class ServiceInstancesChangedListener {
         return serviceNames;
     }
 
+    /**
+     * 返回字段 {@code allInstances}。
+     */
     public Map<String, List<ServiceInstance>> getAllInstances() {
         return allInstances;
     }
 
     /**
+     * 检查当前状态。判定条件为 {@code serviceNames.contains(event.getServiceName())}。
+     *
      * @param event {@link ServiceInstancesChangedEvent event}
      * @return If service name matches, return <code>true</code>, or <code>false</code>
      */
@@ -415,6 +497,12 @@ public class ServiceInstancesChangedListener {
         return serviceNames.contains(event.getServiceName());
     }
 
+    /**
+     * 相关处理委托给 {@code retryEvent.getFailureRecordTime}。
+     *
+     * @param event 事件
+     * @return 条件是否成立
+     */
     protected boolean isRetryAndExpired(ServiceInstancesChangedEvent event) {
         if (event instanceof RetryServiceInstancesChangedEvent) {
             RetryServiceInstancesChangedEvent retryEvent = (RetryServiceInstancesChangedEvent) event;
@@ -437,6 +525,11 @@ public class ServiceInstancesChangedListener {
         return false;
     }
 
+    /**
+     * 刷新实例。{@code event instanceof RetryServiceInstancesChangedEvent} 成立时直接结束处理。
+     *
+     * @param event 事件
+     */
     private void refreshInstance(ServiceInstancesChangedEvent event) {
         if (event instanceof RetryServiceInstancesChangedEvent) {
             return;
@@ -453,6 +546,8 @@ public class ServiceInstancesChangedListener {
     }
 
     /**
+     * 检查当前对象是否包含空值元数据。{@code revisionToInstances}为空时返回 {@code 0}。
+     *
      * Calculate the number of revisions that failed to find metadata info.
      *
      * @param revisionToInstances instance list classified by revisions
@@ -489,6 +584,12 @@ public class ServiceInstancesChangedListener {
         return emptyMetadataNum;
     }
 
+    /**
+     * 解析元数据。通过 {@code set} 追加条目。
+     *
+     * @param revision 元数据版本标识
+     * @param metadata 元数据
+     */
     protected Map<ServiceInfo, Set<String>> parseMetadata(
             String revision, MetadataInfo metadata, Map<ServiceInfo, Set<String>> localServiceToRevisions) {
         Map<String, ServiceInfo> serviceInfos = metadata.getServices();
@@ -500,6 +601,13 @@ public class ServiceInstancesChangedListener {
         return localServiceToRevisions;
     }
 
+    /**
+     * 读取服务URL集合缓存。通过 {@code urls} 追加条目。
+     *
+     * @param protocol 协议
+     * @param port 端口
+     * @return 服务URL集合缓存
+     */
     protected Object getServiceUrlsCache(
             Map<String, List<ServiceInstance>> revisionToInstances, Set<String> revisions, String protocol, int port) {
         List<URL> urls = new ArrayList<>();
@@ -530,6 +638,13 @@ public class ServiceInstancesChangedListener {
         return urls;
     }
 
+    /**
+     * 读取地址集合。相关处理委托给 {@code urls.addAll}。
+     *
+     * @param protocolServiceKey 带协议的服务键
+     * @param consumerURL 消费者URL
+     * @return 地址集合
+     */
     protected List<URL> getAddresses(ProtocolServiceKey protocolServiceKey, URL consumerURL) {
         List<ProtocolServiceKeyWithUrls> protocolServiceKeyWithUrlsList =
                 serviceUrls.get(protocolServiceKey.getInterfaceName());
@@ -551,6 +666,8 @@ public class ServiceInstancesChangedListener {
     }
 
     /**
+     * 把新生成的地址集合送给已登记的接口监听器，使目录能更新 Invoker。
+     *
      * race condition is protected by onEvent/doOnEvent
      */
     protected void notifyAddressChanged() {
@@ -575,6 +692,11 @@ public class ServiceInstancesChangedListener {
         });
     }
 
+    /**
+     * 通过 {@code urls} 追加条目。
+     *
+     * @param urls URL集合
+     */
     protected List<URL> toUrlsWithEmpty(List<URL> urls) {
         boolean emptyProtectionEnabled =
                 serviceDiscovery.getUrl().getParameter(ENABLE_EMPTY_PROTECTION_KEY, DEFAULT_ENABLE_EMPTY_PROTECTION);
@@ -595,6 +717,8 @@ public class ServiceInstancesChangedListener {
     }
 
     /**
+     * 其中读取应用服务名集合的步骤交给 {@link #getServiceNames}。
+     *
      * Since this listener is shared among interfaces, destroy this listener only when all interface listener are unsubscribed
      */
     public void destroy() {
@@ -615,10 +739,20 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * 判断销毁条件是否成立。判定条件为 {@code destroyed.get()}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isDestroyed() {
         return destroyed.get();
     }
 
+    /**
+     * 按本类型的相等规则比较两个对象。
+     *
+     * @return 条件是否成立
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -631,22 +765,42 @@ public class ServiceInstancesChangedListener {
         return Objects.equals(getServiceNames(), that.getServiceNames()) && Objects.equals(listeners, that.listeners);
     }
 
+    /**
+     * 返回对象的散列值，供哈希集合定位条目。
+     * 结果取自 {@code Objects.hash(getClass(), getServiceNames())}。
+     */
     @Override
     public int hashCode() {
         return Objects.hash(getClass(), getServiceNames());
     }
 
+    /**
+     * 应用级服务发现中的任务。内部持有 {@code retryEvent}。
+     */
     protected class AddressRefreshRetryTask implements Runnable {
+        /** 重试事件。 */
         private final RetryServiceInstancesChangedEvent retryEvent;
+
+        /** 在 {@link #run} 中通过 {@code release} 访问的 {@code Semaphore}。 */
         private final Semaphore retryPermission;
+
+        /** 跟踪。 */
         private final RegistryPushTrace trace;
 
+        /**
+         * 构造时保存{@code retryPermission}。
+         *
+         * @param serviceName 服务名
+         */
         public AddressRefreshRetryTask(Semaphore semaphore, String serviceName) {
             this.retryEvent = new RetryServiceInstancesChangedEvent(serviceName);
             this.retryPermission = semaphore;
             this.trace = RegistryPushTrace.current();
         }
 
+        /**
+         * 相关处理委托给 {@code retryPermission.release}。
+         */
         @Override
         public void run() {
             retryPermission.release();
@@ -654,23 +808,50 @@ public class ServiceInstancesChangedListener {
         }
     }
 
+    /**
+     * 保存应用级服务发现所需的带协议的服务键、地址通知监听器。
+     */
     public static class NotifyListenerWithKey {
+        /** 带协议的服务键。保存 {@link #getProtocolServiceKey} 返回的值。 */
         private final ProtocolServiceKey protocolServiceKey;
+
+        /** 地址通知监听器。保存 {@link #getNotifyListener} 返回的值。 */
         private final NotifyListener notifyListener;
 
+        /**
+         * 构造时保存带协议的服务键、地址通知监听器。
+         *
+         * @param protocolServiceKey 带协议的服务键
+         * @param notifyListener 地址通知监听器
+         */
         public NotifyListenerWithKey(ProtocolServiceKey protocolServiceKey, NotifyListener notifyListener) {
             this.protocolServiceKey = protocolServiceKey;
             this.notifyListener = notifyListener;
         }
 
+        /**
+         * 读取带协议的服务键。
+         *
+         * @return 带协议的服务键
+         */
         public ProtocolServiceKey getProtocolServiceKey() {
             return protocolServiceKey;
         }
 
+        /**
+         * 读取地址通知监听器。
+         *
+         * @return 地址通知监听器
+         */
         public NotifyListener getNotifyListener() {
             return notifyListener;
         }
 
+        /**
+         * 按本类型的相等规则比较两个对象。{@code this == o} 成立时返回 {@code true}。
+         *
+         * @return 条件是否成立
+         */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -684,25 +865,51 @@ public class ServiceInstancesChangedListener {
                     && Objects.equals(notifyListener, that.notifyListener);
         }
 
+        /**
+         * 返回对象的散列值，供哈希集合定位条目。
+         * 结果取自 {@code Objects.hash(protocolServiceKey, notifyListener)}。
+         */
         @Override
         public int hashCode() {
             return Objects.hash(protocolServiceKey, notifyListener);
         }
     }
 
+    /**
+     * 保存应用级服务发现所需的带协议的服务键、URL集合。
+     */
     public static class ProtocolServiceKeyWithUrls {
+        /** 带协议的服务键。保存 {@link #getProtocolServiceKey} 返回的值。 */
         private final ProtocolServiceKey protocolServiceKey;
+
+        /** URL集合。保存 {@link #getUrls} 返回的值。 */
         private final List<URL> urls;
 
+        /**
+         * 构造时保存带协议的服务键、URL集合。
+         *
+         * @param protocolServiceKey 带协议的服务键
+         * @param urls URL集合
+         */
         public ProtocolServiceKeyWithUrls(ProtocolServiceKey protocolServiceKey, List<URL> urls) {
             this.protocolServiceKey = protocolServiceKey;
             this.urls = urls;
         }
 
+        /**
+         * 读取带协议的服务键。
+         *
+         * @return 带协议的服务键
+         */
         public ProtocolServiceKey getProtocolServiceKey() {
             return protocolServiceKey;
         }
 
+        /**
+         * 读取URL集合。
+         *
+         * @return URL集合
+         */
         public List<URL> getUrls() {
             return urls;
         }

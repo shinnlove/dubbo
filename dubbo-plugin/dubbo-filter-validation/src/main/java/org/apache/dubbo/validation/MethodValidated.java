@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 方法参数校验使用的注解。可通过 {@code value} 指定相应的元数据。
+ *
  * Method grouping validation.
  * <p>
  * Scenario: this annotation can be used on interface's method when need to check against group before invoke the method
@@ -36,5 +38,10 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 public @interface MethodValidated {
+    /**
+     * 声明注解属性 {@code value}。缺省值为 {}。
+     *
+     * @return 对应的 Java 类型
+     */
     Class<?>[] value() default {};
 }

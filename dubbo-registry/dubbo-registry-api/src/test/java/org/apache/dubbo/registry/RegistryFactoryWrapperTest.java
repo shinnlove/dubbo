@@ -22,10 +22,18 @@ import org.apache.dubbo.common.extension.ExtensionLoader;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+/**
+ * {@link org.apache.dubbo.registry.RegistryFactoryWrapper} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class RegistryFactoryWrapperTest {
+    /** 测试使用的注册中心工厂。 */
     private RegistryFactory registryFactory =
             ExtensionLoader.getExtensionLoader(RegistryFactory.class).getAdaptiveExtension();
 
+    /**
+     * 本用例执行 {@code registry.register}。同时涉及 {@code registryFactory.getRegistry}。
+     */
     @Test
     void test() throws Exception {
         RegistryServiceListener listener1 = Mockito.mock(RegistryServiceListener.class);

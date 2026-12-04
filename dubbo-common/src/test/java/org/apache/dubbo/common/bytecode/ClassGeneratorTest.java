@@ -30,8 +30,20 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 interface Builder<T> {
+    /**
+     * 测试服务的 {@code getName} 契约。调用方接收 {@code T} 类型的结果。
+     *
+     * @param bean Bean对象
+     * @return 名称
+     */
     T getName(Bean bean);
 
+    /**
+     * 测试服务的 {@code setName} 契约。
+     *
+     * @param bean Bean对象
+     * @param name 名称
+     */
     void setName(Bean bean, T name);
 }
 
@@ -39,10 +51,16 @@ class BaseClass {
 
     public BaseClass() {}
 
+    /**
+     * 使用{@code sb} 创建 {@code BaseClass}。
+     */
     public BaseClass(StringBuilder sb) {
         sb.append("constructor comes from BaseClass");
     }
 
+    /**
+     * 该实现固定返回 {@code "method comes from BaseClass"}。
+     */
     public String baseClassMethod() {
         return "method comes from BaseClass";
     }
@@ -50,8 +68,15 @@ class BaseClass {
 
 interface BaseInterface {}
 
+/**
+ * {@link org.apache.dubbo.common.bytecode.ClassGenerator} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class ClassGeneratorTest {
 
+    /**
+     * 核对 {@code "method comes from BaseClass"} 的结果，预期为 {@code res}。
+     */
     @Test
     void test() throws Exception {
         ClassGenerator cg = ClassGenerator.newInstance();
@@ -178,6 +203,9 @@ class ClassGeneratorTest {
         cg.release();
     }
 
+    /**
+     * 核对 {@code b.getName()} 的结果，预期为 {@code "ok"}。
+     */
     @SuppressWarnings("unchecked")
     @Test
     void testMain() throws Exception {
@@ -206,6 +234,9 @@ class ClassGeneratorTest {
         Assertions.assertEquals("ok", b.getName());
     }
 
+    /**
+     * 核对 {@code b.getName()} 的结果，预期为 {@code "ok"}。
+     */
     @Test
     void testMain0() throws Exception {
         Bean b = new Bean();
@@ -233,6 +264,9 @@ class ClassGeneratorTest {
         Assertions.assertEquals("ok", b.getName());
     }
 
+    /**
+     * 本用例执行 {@code currentHashCode.intValue}。同时涉及 {@code LATCH.await}。
+     */
     @Test
     public void test_getClassPool() throws InterruptedException {
         int threadCount = 5;
@@ -263,15 +297,28 @@ class ClassGeneratorTest {
     }
 }
 
+/**
+ * 供代理与字节码生成测试使用的 {@code Bean}。可从 {@code getAge} 访问这个对象。
+ */
 class Bean {
+    /** 保存 {@link #getAge} 返回的值。 */
     int age = 30;
 
+    /** 保存 {@link #getName} 返回的值。 */
     private String name = "qianlei";
 
+    /**
+     * 返回字段 {@code age}。
+     */
     public int getAge() {
         return age;
     }
 
+    /**
+     * 读取名称。
+     *
+     * @return 名称
+     */
     public String getName() {
         return name;
     }

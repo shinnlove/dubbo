@@ -29,6 +29,7 @@ import java.util.Set;
  */
 public class CollectionTypeModel {
 
+    /** 测试使用的字符串集合。 */
     private Collection<String> strings; // The composite element is simple type
 
     private List<Color> colors; // The composite element is Enum type

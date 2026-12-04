@@ -86,16 +86,35 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.withSettings;
 
+/**
+ * {@code ServiceConfig} 的测试。可从 {@code testExport} 查看测试输入和断言。
+ */
 class ServiceConfigTest {
 
+    /** 测试替身，用于控制 {@code Protocol} 的返回行为或验证调用。 */
     private Protocol protocolDelegate = Mockito.mock(Protocol.class);
+
+    /** 测试替身，用于控制 {@code Registry} 的返回行为或验证调用。 */
     private Registry registryDelegate = Mockito.mock(Registry.class);
+
+    /** 测试替身，用于控制 {@code Exporter} 的返回行为或验证调用。 */
     private Exporter exporter = Mockito.mock(Exporter.class);
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ServiceConfig<DemoServiceImpl> service;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ServiceConfig<DemoServiceImpl> service2;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ServiceConfig<DemoServiceImpl> serviceWithoutRegistryConfig;
+
+    /** 由 {@link #setUp} 更新的状态。 */
     private ServiceConfig<DemoServiceImpl> delayService;
 
+    /**
+     * 执行用例前调用 {@code DubboBootstrap.reset}，准备测试环境。
+     */
     @BeforeEach
     public void setUp() throws Exception {
         DubboBootstrap.reset();
@@ -167,12 +186,18 @@ class ServiceConfigTest {
         serviceWithoutRegistryConfig.setGroup("demo4");
     }
 
+    /**
+     * 用例结束后调用 {@code SysProps.clear}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() {
         SysProps.clear();
         DubboBootstrap.reset();
     }
 
+    /**
+     * 本用例执行 {@code service.export}。
+     */
     @Test
     void testExport() throws Exception {
         service.export();
@@ -201,6 +226,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service.export}。同时涉及 {@code service.getProvider}。
+     */
     @Test
     void testVersionAndGroupConfigFromProvider() {
         // Service no configuration version , the Provider configured.
@@ -222,6 +250,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service2.export}。
+     */
     @Test
     void testProxy() throws Exception {
         service2.export();
@@ -235,6 +266,10 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code delayService.export}。
+     * 同时涉及 {@code delayService.addServiceListener}。
+     */
     @Test
     void testDelayExport() throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
@@ -258,6 +293,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service.export}。
+     */
     @Test
     void testUnexport() throws Exception {
         System.setProperty(SHUTDOWN_WAIT_KEY, "0");
@@ -271,6 +309,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service.getInterfaceClass}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testInterfaceClass() throws Exception {
         ServiceConfig<Greeting> service = new ServiceConfig<>();
@@ -282,6 +323,9 @@ class ServiceConfigTest {
         assertThat(service.getInterfaceClass() == GenericService.class, is(true));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalStateException.class} 对应的异常。
+     */
     @Test
     void testInterface1() throws Exception {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -292,6 +336,9 @@ class ServiceConfigTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code DemoService.class.getName}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testInterface2() throws Exception {
         ServiceConfig<DemoService> service = new ServiceConfig<>();
@@ -299,6 +346,10 @@ class ServiceConfigTest {
         assertThat(service.getInterface(), equalTo(DemoService.class.getName()));
     }
 
+    /**
+     * 本用例执行 {@code DemoServiceImpl.class.getName}。
+     * 同时涉及 {@code protocolConfig.setNoInterfaceSupport}。
+     */
     @Test
     void testNoInterfaceSupport() throws Exception {
         ProtocolConfig protocolConfig = new ProtocolConfig(CommonConstants.TRIPLE);
@@ -309,6 +360,9 @@ class ServiceConfigTest {
         assertThat(service.getInterface(), equalTo(DemoServiceImpl.class.getName()));
     }
 
+    /**
+     * 本用例执行 {@code service.getProvider}。同时涉及 {@code service.setProvider}。
+     */
     @Test
     void testProvider() throws Exception {
         ServiceConfig service = new ServiceConfig();
@@ -317,6 +371,9 @@ class ServiceConfigTest {
         assertThat(service.getProvider(), is(provider));
     }
 
+    /**
+     * 本用例执行 {@code service.getGeneric}。同时涉及 {@code service.setGeneric}。
+     */
     @Test
     void testGeneric1() throws Exception {
         ServiceConfig service = new ServiceConfig();
@@ -328,6 +385,9 @@ class ServiceConfigTest {
         assertThat(service.getGeneric(), equalTo(GENERIC_SERIALIZATION_BEAN));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testGeneric2() throws Exception {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -336,6 +396,9 @@ class ServiceConfigTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code service.export}。
+     */
     @Test
     void testApplicationInUrl() {
         service.export();
@@ -347,6 +410,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 核对 {@code metaData.get("async")} 的结果，预期为 {@code "" + config.isAsync()}。
+     */
     @Test
     void testMetaData() {
         // test new instance
@@ -367,6 +433,9 @@ class ServiceConfigTest {
         Assertions.assertEquals("" + config.isAsync(), metaData.get("async"));
     }
 
+    /**
+     * 本用例执行 {@code serviceWithoutRegistryConfig.export}。
+     */
     @Test
     void testExportWithoutRegistryConfig() {
         serviceWithoutRegistryConfig.export();
@@ -395,6 +464,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 验证 {@code mockServiceListener} 有值。
+     */
     @Test
     void testServiceListener() {
         ExtensionLoader<ServiceListener> extensionLoader = ExtensionLoader.getExtensionLoader(ServiceListener.class);
@@ -414,6 +486,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMethodConfigWithInvalidArgumentConfig() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -442,6 +517,9 @@ class ServiceConfigTest {
         });
     }
 
+    /**
+     * 本用例执行 {@code service.export}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testMethodConfigWithConfiguredArgumentTypeAndIndex() {
         ServiceConfig<DemoServiceImpl> service = new ServiceConfig<>();
@@ -477,6 +555,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service.export}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testMethodConfigWithConfiguredArgumentIndex() {
         ServiceConfig<DemoServiceImpl> service = new ServiceConfig<>();
@@ -511,6 +592,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 本用例执行 {@code service.export}。同时涉及 {@code service.setInterface}。
+     */
     @Test
     void testMethodConfigWithConfiguredArgumentType() {
         ServiceConfig<DemoServiceImpl> service = new ServiceConfig<>();
@@ -545,6 +629,9 @@ class ServiceConfigTest {
         }
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMethodConfigWithUnknownArgumentType() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -574,6 +661,9 @@ class ServiceConfigTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMethodConfigWithUnmatchedArgument() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -603,6 +693,9 @@ class ServiceConfigTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testMethodConfigWithInvalidArgumentIndex() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
@@ -632,6 +725,9 @@ class ServiceConfigTest {
         });
     }
 
+    /**
+     * 核对 {@code serviceConfig.getVersion()} 的结果，预期为 {@code "1.0.0"}。
+     */
     @Test
     void testOverride() {
         System.setProperty("dubbo.service.version", "TEST");
@@ -644,6 +740,10 @@ class ServiceConfigTest {
         System.clearProperty("dubbo.service.version");
     }
 
+    /**
+     * 本用例执行 {@code scheduledExecutorService.shutdown}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testMappingRetry() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -706,6 +806,10 @@ class ServiceConfigTest {
         scheduledExecutorService.shutdown();
     }
 
+    /**
+     * 本用例执行 {@code scheduledExecutorService.shutdown}。
+     * 同时涉及 {@code frameworkModel.newApplication}。
+     */
     @Test
     void testMappingNoRetry() {
         FrameworkModel frameworkModel = new FrameworkModel();
@@ -766,6 +870,9 @@ class ServiceConfigTest {
         scheduledExecutorService.shutdown();
     }
 
+    /**
+     * 本用例执行 {@code serviceConfig.toString}。同时涉及 {@code service.setRef}。
+     */
     @Test
     void testToString() {
         ServiceConfig<DemoService> serviceConfig = new ServiceConfig<>();

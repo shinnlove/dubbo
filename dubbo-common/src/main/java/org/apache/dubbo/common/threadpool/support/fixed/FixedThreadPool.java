@@ -40,14 +40,24 @@ import static org.apache.dubbo.common.constants.CommonConstants.THREAD_NAME_KEY;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.COMMON_UNEXPECTED_EXCEPTION;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code fixed} 登记到 {@link org.apache.dubbo.common.threadpool.ThreadPool}。
+ * 所在模块负责线程池与任务调度。
+ *
  * Creates a thread pool that reuses a fixed number of threads
  *
  * @see java.util.concurrent.Executors#newFixedThreadPool(int)
  */
 public class FixedThreadPool implements ThreadPool {
 
+    /** 记录 FixedThreadPool 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(FixedThreadPool.class);
 
+    /**
+     * 读取执行器。相关处理委托给 {@code url.getParameter}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.threadpool.ThreadPool#getExecutor
+     */
     @Override
     public Executor getExecutor(URL url) {
         String name =

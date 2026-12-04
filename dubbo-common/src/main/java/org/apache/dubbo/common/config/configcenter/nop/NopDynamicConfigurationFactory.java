@@ -20,9 +20,19 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationFactory;
 import org.apache.dubbo.common.config.configcenter.DynamicConfiguration;
 
+/**
+ * 在 Dubbo SPI 配置中以 {@code nop} 登记到 {@link org.apache.dubbo.common.config.configcenter.DynamicConfigurationFactory}。
+ * 所在模块负责Dubbo 配置。
+ */
 @Deprecated
 public class NopDynamicConfigurationFactory extends AbstractDynamicConfigurationFactory {
 
+    /**
+     * 新建并返回 {@code NopDynamicConfiguration}。
+     *
+     * @param url 本次操作使用的 URL
+     * @see org.apache.dubbo.common.config.configcenter.AbstractDynamicConfigurationFactory#createDynamicConfiguration
+     */
     @Override
     protected DynamicConfiguration createDynamicConfiguration(URL url) {
         return new NopDynamicConfiguration(url);

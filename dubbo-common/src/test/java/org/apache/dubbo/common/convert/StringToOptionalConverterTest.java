@@ -26,25 +26,38 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@link org.apache.dubbo.common.convert.StringToOptionalConverter} 的测试。
+ * 可从 {@code testAccept} 查看测试输入和断言。
+ *
  * {@link StringToOptionalConverter} Test
  *
  * @since 2.7.6
  */
 class StringToOptionalConverterTest {
 
+    /** 测试使用的转换器。 */
     private StringToOptionalConverter converter;
 
+    /**
+     * 执行用例前调用 {@code getExtensionLoader}，准备测试环境。
+     */
     @BeforeEach
     public void init() {
         converter =
                 (StringToOptionalConverter) getExtensionLoader(Converter.class).getExtension("string-to-optional");
     }
 
+    /**
+     * 验证 {@code converter.accept(String.class, Optional.class)} 为真。
+     */
     @Test
     void testAccept() {
         assertTrue(converter.accept(String.class, Optional.class));
     }
 
+    /**
+     * 核对 {@code converter.convert(null)} 的结果，预期为 {@code Optional.empty()}。
+     */
     @Test
     void testConvert() {
         assertEquals(Optional.of("1"), converter.convert("1"));

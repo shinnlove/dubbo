@@ -50,20 +50,42 @@ import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FA
 import static org.apache.dubbo.remoting.Constants.EVENT_LOOP_BOSS_POOL_NAME;
 import static org.apache.dubbo.remoting.http3.netty4.Constants.PIPELINE_CONFIGURATOR_KEY;
 
+/**
+ * Netty 4 传输中的 {@code NettyHttp3Server}。
+ * 承接 {@link org.apache.dubbo.remoting.transport.AbstractServer} 的约定。
+ */
 public class NettyHttp3Server extends AbstractServer {
 
+    /** 通道集合的索引，映射类型为 {@code Map<String, Channel>}。 */
     private Map<String, Channel> channels;
+
+    /** 启动。由 {@link #doOpen} 更新的状态。 */
     private Bootstrap bootstrap;
+
+    /** 在 {@link #closeBootstrap} 中通过 {@code shutdownGracefully} 访问的 {@code EventLoopGroup}。 */
     private EventLoopGroup bossGroup;
+
+    /** 通道。 */
     private io.netty.channel.Channel channel;
 
     private Consumer<ChannelPipeline> pipelineConfigurator;
     private int serverShutdownTimeoutMills;
 
+    /**
+     * 将 {@code url, ChannelHandlers.wrap(handler, url)} 传给父类构造器。
+     *
+     * @param url 本次操作使用的 URL
+     * @param handler 处理器
+     */
     public NettyHttp3Server(URL url, ChannelHandler handler) throws RemotingException {
         super(url, ChannelHandlers.wrap(handler, url));
     }
 
+    /**
+     * 其中关闭启动的步骤交给 {@link #closeBootstrap}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doOpen
+     */
     @Override
     @SuppressWarnings("unchecked")
     protected void doOpen() throws Throwable {
@@ -102,6 +124,11 @@ public class NettyHttp3Server extends AbstractServer {
         }
     }
 
+    /**
+     * 其中读取通道集合的步骤交给 {@link #getChannels}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#doClose
+     */
     @Override
     protected void doClose() {
         try {
@@ -136,6 +163,9 @@ public class NettyHttp3Server extends AbstractServer {
         }
     }
 
+    /**
+     * 关闭启动。相关处理委托给 {@code ConfigurationUtils.reCalShutdownTime}。
+     */
     private void closeBootstrap() {
         try {
             if (bootstrap != null) {
@@ -149,26 +179,52 @@ public class NettyHttp3Server extends AbstractServer {
         }
     }
 
+    /**
+     * 读取通道集合大小。结果取自 {@code channels.size()}。
+     *
+     * @see org.apache.dubbo.remoting.transport.AbstractServer#getChannelsSize
+     */
     @Override
     protected int getChannelsSize() {
         return channels.size();
     }
 
+    /**
+     * 新建并返回 {@code ArrayList}。读取通道集合。
+     *
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannels
+     */
     @Override
     public Collection<Channel> getChannels() {
         return new ArrayList<>(channels.values());
     }
 
+    /**
+     * 读取通道。结果取自 {@code channels.get(NetUtils.toAddressString(remoteAddress))}。
+     *
+     * @param remoteAddress 对端地址
+     * @see org.apache.dubbo.remoting.RemotingServer#getChannel
+     */
     @Override
     public Channel getChannel(InetSocketAddress remoteAddress) {
         return channels.get(NetUtils.toAddressString(remoteAddress));
     }
 
+    /**
+     * 此实现固定返回 {@code true}。
+     *
+     * @see org.apache.dubbo.remoting.IdleSensible#canHandleIdle
+     */
     @Override
     public boolean canHandleIdle() {
         return true;
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code channel.isActive()}。
+     *
+     * @see org.apache.dubbo.remoting.RemotingServer#isBound
+     */
     @Override
     public boolean isBound() {
         return channel.isActive();

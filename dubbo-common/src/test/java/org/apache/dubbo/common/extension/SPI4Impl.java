@@ -16,8 +16,14 @@
  */
 package org.apache.dubbo.common.extension;
 
+/**
+ * 测试使用的 {@code SPI4Impl}，以 {@link org.apache.dubbo.common.extension.SPI4} 作为协作契约。
+ */
 @Activate
 public class SPI4Impl implements SPI4 {
+    /**
+     * 此实现固定返回 {@code null}。
+     */
     @Override
     public String sayHello() {
         return null;

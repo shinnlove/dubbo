@@ -42,6 +42,8 @@ import org.junit.platform.launcher.TestIdentifier;
 import org.junit.platform.launcher.TestPlan;
 
 /**
+ * 测试基础设施中的 {@code DubboTestChecker}。承接 {@code TestExecutionListener} 的约定。
+ *
  * A test listener to check unclosed threads of test.
  *
  * <pre>
@@ -58,14 +60,28 @@ import org.junit.platform.launcher.TestPlan;
  */
 public class DubboTestChecker implements TestExecutionListener {
 
+    /** 字符串常量，取值为 {@code "checkMode"}。 */
     private static final String CONFIG_CHECK_MODE = "checkMode";
+
+    /** 字符串常量，取值为 {@code "checkThreads"}。 */
     private static final String CONFIG_CHECK_THREADS = "checkThreads";
+
+    /** 字符串常量，取值为 {@code "threadDumpWaitTime"}。 */
     private static final String CONFIG_THREAD_DUMP_WAIT_TIME = "threadDumpWaitTime";
+
+    /** 字符串常量，取值为 {@code "forceDestroy"}。 */
     private static final String CONFIG_FORCE_DESTROY = "forceDestroy";
+
+    /** 字符串常量，取值为 {@code "reportFile"}。 */
     private static final String CONFIG_REPORT_FILE = "reportFile";
+
+    /** 字符串常量，取值为 {@code "class"}。 */
     private static final String MODE_CLASS = "class";
+
+    /** 字符串常量，取值为 {@code "method"}。 */
     private static final String MODE_METHOD = "method";
 
+    /** 记录 DubboTestChecker 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(DubboTestChecker.class);
 
     /**
@@ -88,21 +104,37 @@ public class DubboTestChecker implements TestExecutionListener {
     private boolean forceDestroyDubboAfterClass;
 
     /**
+     * 在 {@link #init} 中通过 {@code isDirectory} 访问的 {@code File}。
+     *
      * Check report file
      */
     private File reportFile;
 
     /**
+     * {@code unclosedThreadMap}的索引，映射类型为 {@code Map<Thread, StackTraceElement[]>}。
+     *
      * thread -> stacktrace
      */
     private Map<Thread, StackTraceElement[]> unclosedThreadMap = new ConcurrentHashMap<>();
     // test class name -> thread list
+    /** {@code unclosedThreadsOfTestMap}的索引，映射类型为 {@code Map<String, List<Thread>>}。 */
     private Map<String, List<Thread>> unclosedThreadsOfTestMap = new ConcurrentHashMap<>();
+
+    /** 由 {@link #init} 更新的状态。 */
     private String identifier;
+
+    /** 由 {@link #testPlanExecutionFinished} 关闭的{@code PrintWriter}。 */
     private PrintWriter reportWriter;
+
+    /** 由 {@link #init} 更新的状态。 */
     private String projectDir;
+
+    /** 在 {@link #flushReportFile} 中通过 {@code getFD} 访问的 {@code FileOutputStream}。 */
     private FileOutputStream reportFileOut;
 
+    /**
+     * 内部调用 {@link #init}。
+     */
     @Override
     public void testPlanExecutionStarted(TestPlan testPlan) {
         try {
@@ -112,6 +144,11 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #log}。
+     *
+     * @param properties 属性集合
+     */
     public void init(Properties properties) throws IOException {
         if (properties == null) {
             properties = new Properties();
@@ -155,6 +192,9 @@ public class DubboTestChecker implements TestExecutionListener {
         flushReportFile();
     }
 
+    /**
+     * 内部调用 {@link #printThreadCheckingSummaryReport}。
+     */
     @Override
     public void testPlanExecutionFinished(TestPlan testPlan) {
 
@@ -169,6 +209,9 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #log}。
+     */
     private void printThreadCheckingSummaryReport() {
         log("===== Thread Checking Summary Report ======");
         log("Project dir: " + projectDir);
@@ -181,6 +224,9 @@ public class DubboTestChecker implements TestExecutionListener {
         flushReportFile();
     }
 
+    /**
+     * 执行期间刷新 {@code reportWriter}。
+     */
     private void flushReportFile() {
         try {
             if (reportWriter != null) {
@@ -194,10 +240,16 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 返回字段 {@code unclosedThreadMap}。
+     */
     public Map<Thread, StackTraceElement[]> getUnclosedThreadMap() {
         return unclosedThreadMap;
     }
 
+    /**
+     * 内部调用 {@link #log}。
+     */
     @Override
     public void executionStarted(TestIdentifier testIdentifier) {
         TestSource testSource = testIdentifier.getSource().orElse(null);
@@ -210,6 +262,9 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #checkUnclosedThreads}。
+     */
     @Override
     public void executionFinished(TestIdentifier testIdentifier, TestExecutionResult testExecutionResult) {
 
@@ -244,6 +299,9 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 内部调用 {@link #log}。
+     */
     public Map<Thread, StackTraceElement[]> checkUnclosedThreads(String testClassName, long waitMs) {
         // wait for shutdown
         log("Wait " + waitMs + "ms to check threads of " + testClassName + " ...");
@@ -284,6 +342,9 @@ public class DubboTestChecker implements TestExecutionListener {
         return unclosedThreadMap;
     }
 
+    /**
+     * 内部调用 {@link #log}。
+     */
     private void printUnclosedThreads(List<Thread> threads, String testClassName) {
         if (threads.size() > 0) {
             log("Found " + threads.size() + " unclosed threads in test: " + testClassName);
@@ -295,6 +356,11 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code reportWriter.println}。
+     *
+     * @param msg 消息
+     */
     private void log(String msg) {
         // logger.info(identifier + msg);
         String s = identifier + msg;
@@ -303,6 +369,11 @@ public class DubboTestChecker implements TestExecutionListener {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code thread.getId}。
+     *
+     * @param thread 线程
+     */
     public static String getFullStacktrace(Thread thread, StackTraceElement[] stackTrace) {
         StringBuilder sb = new StringBuilder("Thread: \"" + thread.getName() + "\"" + " Id=" + thread.getId());
         sb.append(' ').append(thread.getState());

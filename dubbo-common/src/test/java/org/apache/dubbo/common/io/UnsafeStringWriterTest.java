@@ -24,7 +24,14 @@ import org.junit.jupiter.api.Test;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+/**
+ * {@link org.apache.dubbo.common.io.UnsafeStringWriter} 的测试。
+ * 可从 {@code testWrite} 查看测试输入和断言。
+ */
 class UnsafeStringWriterTest {
+    /**
+     * 本用例执行 {@code writer.toString}。同时涉及 {@code writer.write}。
+     */
     @Test
     void testWrite() {
         UnsafeStringWriter writer = new UnsafeStringWriter();
@@ -37,11 +44,17 @@ class UnsafeStringWriterTest {
         assertThat(writer.toString(), is("abc"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IllegalArgumentException.class} 对应的异常。
+     */
     @Test
     void testNegativeSize() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> new UnsafeStringWriter(-1));
     }
 
+    /**
+     * 本用例执行 {@code writer.toString}。同时涉及 {@code writer.append}。
+     */
     @Test
     void testAppend() {
         UnsafeStringWriter writer = new UnsafeStringWriter();
@@ -54,6 +67,9 @@ class UnsafeStringWriterTest {
         assertThat(writer.toString(), is("abc"));
     }
 
+    /**
+     * 本用例执行 {@code writer.toString}。同时涉及 {@code writer.append}。
+     */
     @Test
     void testAppendNull() {
         UnsafeStringWriter writer = new UnsafeStringWriter();
@@ -65,6 +81,9 @@ class UnsafeStringWriterTest {
         assertThat(writer.toString(), is("nullnull"));
     }
 
+    /**
+     * 本用例执行 {@code writer.toString}。同时涉及 {@code writer.write}。
+     */
     @Test
     void testWriteNull() throws IOException {
         UnsafeStringWriter writer = new UnsafeStringWriter(3);
@@ -79,6 +98,9 @@ class UnsafeStringWriterTest {
         assertThat(writer.toString(), is("aba"));
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testWriteCharWithWrongLength() throws IOException {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
@@ -88,6 +110,9 @@ class UnsafeStringWriterTest {
         });
     }
 
+    /**
+     * 验证该场景会抛出 {@code IndexOutOfBoundsException.class} 对应的异常。
+     */
     @Test
     void testWriteCharWithWrongCombineLength() throws IOException {
         Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {

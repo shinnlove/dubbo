@@ -63,8 +63,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.registry.integration.RegistryProtocol} 的测试。
+ * 可从 {@code testConsumerUrlWithoutProtocol} 查看测试输入和断言。
+ */
 class RegistryProtocolTest {
 
+    /**
+     * 用例结束后调用 {@code ApplicationModel.defaultModel}，完成测试清理。
+     */
     @AfterEach
     public void tearDown() throws IOException {
         Mockito.framework().clearInlineMocks();
@@ -72,6 +79,8 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 核对 {@code consumerUrl.getAttribute("key1")} 的结果，预期为 {@code "value1"}。
+     *
      * verify the generated consumer url information
      */
     @Test
@@ -140,6 +149,8 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 核对 {@code consumerUrl.getAttribute("key1")} 的结果，预期为 {@code "value1"}。
+     *
      * verify that when the protocol is configured, the protocol of consumer url is the configured protocol
      */
     @Test
@@ -208,6 +219,8 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 验证 {@code ((MigrationInvoker<?>) invoker).getCluster() instanceof ScopeClusterWrapper} 为真。
+     *
      * verify that if multiple groups are not configured, the service reference of the registration center
      * the default is FailoverCluster
      *
@@ -275,6 +288,8 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 验证 {@code ((MigrationInvoker<?>) invoker).getCluster() instanceof ScopeClusterWrapper} 为真。
+     *
      * verify that if multiple groups are configured, the service reference of the registration center
      *
      * @see MergeableCluster
@@ -342,6 +357,9 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 本用例执行 {@code registryProtocol.interceptInvoker}。
+     * 同时涉及 {@code applicationConfig.setName}。
+     *
      * verify that the default RegistryProtocolListener will be executed
      *
      * @see MigrationRuleListener
@@ -407,6 +425,8 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 核对 {@code CountRegistryProtocolListener.getReferCounter().get()} 的结果，预期为 {@code 1}。
+     *
      * Verify that if registry.protocol.listener is configured,
      * whether the corresponding RegistryProtocolListener will be executed normally
      *
@@ -476,6 +496,8 @@ class RegistryProtocolTest {
     }
 
     /**
+     * 验证 {@code (consumerUrl != null)} 为真。
+     *
      * verify the registered consumer url
      */
     @Test

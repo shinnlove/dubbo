@@ -19,6 +19,9 @@ package org.apache.dubbo.spring.boot.autoconfigure;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Spring Boot 集成中的 {@code DubboMetadataGenerateAutoConfiguration}。
+ */
 @Configuration
 @EnableConfigurationProperties(DubboConfigurationProperties.class)
 public class DubboMetadataGenerateAutoConfiguration {}

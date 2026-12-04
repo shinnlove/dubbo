@@ -18,15 +18,35 @@ package org.apache.dubbo.common.diagnostics;
 
 import java.util.Map;
 
-/** A request's local diagnostic observer. Never serialized or passed to application code. */
+/**
+ * 调用过程诊断的接口。调用方可通过 {@code getId} 使用这一契约。
+ *
+ * A request's local diagnostic observer. Never serialized or passed to application code.
+ */
 public interface DiagnosticSpan {
+    /** 字符串常量，取值为 {@code "dubbo.diagnostic.received-nanos"}。 */
     String RECEIVED_NANOS = "dubbo.diagnostic.received-nanos";
+
+    /** 字符串常量，取值为 {@code "dubbo.diagnostic.queue-nanos"}。 */
     String QUEUE_NANOS = "dubbo.diagnostic.queue-nanos";
 
+    /**
+     * 读取标识。
+     *
+     * @return 标识
+     */
     String getId();
 
+    /**
+     * 实现 {@code stage} 时以{@code stage}、{@code outcome}为输入。
+     */
     void stage(String stage, String outcome, String reason, Map<String, ?> details);
 
+    /**
+     * 相关处理委托给 {@code span.stage}。
+     *
+     * @param span 跨度
+     */
     static void observe(DiagnosticSpan span, String stage, String outcome, String reason, Map<String, ?> details) {
         if (span != null) {
             try {

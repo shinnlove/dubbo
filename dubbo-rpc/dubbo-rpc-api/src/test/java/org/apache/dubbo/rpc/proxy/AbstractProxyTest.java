@@ -31,10 +31,17 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@code AbstractProxy} 的测试。可从 {@code testGetProxy} 查看测试输入和断言。
+ */
 public abstract class AbstractProxyTest {
 
+    /** 测试使用的工厂。 */
     public static ProxyFactory factory;
 
+    /**
+     * 验证 {@code invoker.isDestroyed()} 为真。
+     */
     @Test
     void testGetProxy() {
         URL url = URL.valueOf("test://test:11/test?group=dubbo&version=1.1");
@@ -64,6 +71,9 @@ public abstract class AbstractProxyTest {
         Assertions.assertTrue(invoker.isDestroyed());
     }
 
+    /**
+     * 核对 {@code DemoService.class} 的结果，预期为 {@code invoker.getInterface()}。
+     */
     @Test
     void testGetInvoker() {
         URL url = URL.valueOf("test://test:11/test?group=dubbo&version=1.1");

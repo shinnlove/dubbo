@@ -19,10 +19,18 @@ package org.apache.dubbo.mutiny;
 import org.apache.dubbo.rpc.protocol.tri.observer.ClientCallToObserverAdapter;
 
 /**
+ * org.apache.dubbo.mutiny中的 {@code ClientTripleMutinySubscriber}。
+ * 承接 {@link org.apache.dubbo.mutiny.AbstractTripleMutinySubscriber} 的约定。
+ *
  * The subscriber in client to subscribe user publisher and is subscribed by ClientStreamObserver.
  */
 public class ClientTripleMutinySubscriber<T> extends AbstractTripleMutinySubscriber<T> {
 
+    /**
+     * 相关处理委托给 {@code super.cancel}。
+     *
+     * @see org.apache.dubbo.mutiny.AbstractTripleMutinySubscriber#cancel
+     */
     @Override
     public void cancel() {
         if (!isCancelled()) {

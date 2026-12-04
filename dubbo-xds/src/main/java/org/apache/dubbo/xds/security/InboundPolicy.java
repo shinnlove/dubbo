@@ -45,19 +45,41 @@ import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.http.router.v3.
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager;
 import io.grpc.xds.shaded.io.envoyproxy.envoy.extensions.filters.network.http_connection_manager.v3.HttpFilter;
 
-/** Supported grpcgen inbound layout, validated in full before it becomes callable. */
+/**
+ * 保存xDS 配置与流量管理所需的端口、TLS、{@code rbac}。相关操作从 {@code parse} 进入。
+ *
+ * Supported grpcgen inbound layout, validated in full before it becomes callable.
+ */
 public final class InboundPolicy {
+    /** 端口。保存 {@link #getPort} 返回的值。 */
     private final int port;
+
+    /** TLS。保存 {@link #getTls} 返回的值。 */
     private final TlsPolicy tls;
+
+    /** 在 {@link #parse} 中通过 {@code hasRules} 访问的 {@code RbacPolicy}。 */
     private final RbacPolicy rbac;
+
     private volatile Credentials cachedCredentials;
 
+    /**
+     * 构造时保存端口、TLS、{@code rbac}。
+     *
+     * @param port 端口
+     * @param tls TLS
+     */
     private InboundPolicy(int port, TlsPolicy tls, RbacPolicy rbac) {
         this.port = port;
         this.tls = tls;
         this.rbac = rbac;
     }
 
+    /**
+     * 内部调用 {@link #socketPort}。
+     *
+     * @param listener 监听器
+     * @param bootstrap 启动
+     */
     public static InboundPolicy parse(Listener listener, BootstrapInfo bootstrap) {
         try {
             SecurityFields.only(listener, "name", "address", "filter_chains", "additional_addresses");
@@ -131,6 +153,12 @@ public final class InboundPolicy {
         }
     }
 
+    /**
+     * {@code !address.hasSocketAddress()} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code SecurityFields.only}。
+     *
+     * @param address 地址
+     */
     private static int socketPort(Address address) {
         SecurityFields.only(address, "socket_address");
         if (!address.hasSocketAddress()) {
@@ -146,6 +174,10 @@ public final class InboundPolicy {
         return socket.getPortValue();
     }
 
+    /**
+     * {@code routes.getVirtualHostsCount() != 1} 成立时抛出 {@code IllegalArgumentException}。
+     * 相关处理委托给 {@code SecurityFields.only}。
+     */
     private static void routes(RouteConfiguration routes) {
         SecurityFields.only(routes, "name", "virtual_hosts");
         if (routes.getVirtualHostsCount() != 1) {
@@ -165,14 +197,29 @@ public final class InboundPolicy {
         }
     }
 
+    /**
+     * 读取端口。
+     *
+     * @return 端口
+     */
     public int getPort() {
         return port;
     }
 
+    /**
+     * 读取TLS。
+     *
+     * @return TLS
+     */
     public TlsPolicy getTls() {
         return tls;
     }
 
+    /**
+     * 相关处理委托给 {@code runtime.getEpoch}。
+     *
+     * @param runtime 运行时
+     */
     NativeCertificate credentials(XdsSecurityRuntime runtime) {
         Credentials cached = cachedCredentials;
         if (cached == null || cached.epoch != runtime.getEpoch() || cached.runtime != runtime) {
@@ -188,6 +235,15 @@ public final class InboundPolicy {
         return cached.certificate;
     }
 
+    /**
+     * 内部调用 {@link #credentials}。
+     *
+     * @param runtime 运行时
+     * @param headers 首部集合
+     * @param local 本地
+     * @param remote 远端
+     * @return 条件是否成立
+     */
     public boolean permits(
             XdsSecurityRuntime runtime,
             HttpHeaders headers,
@@ -229,11 +285,21 @@ public final class InboundPolicy {
         return rbac.permits(new RbacRequest(headers, local, remote, session));
     }
 
+    /**
+     * 保存xDS 配置与流量管理所需的运行时、{@code epoch}、{@code certificate}。
+     */
     private static final class Credentials {
+        /** 运行时。 */
         final XdsSecurityRuntime runtime;
+
         final long epoch;
         final NativeCertificate certificate;
 
+        /**
+         * 构造时保存运行时、{@code epoch}、{@code certificate}。
+         *
+         * @param runtime 运行时
+         */
         Credentials(XdsSecurityRuntime runtime, long epoch, NativeCertificate certificate) {
             this.runtime = runtime;
             this.epoch = epoch;

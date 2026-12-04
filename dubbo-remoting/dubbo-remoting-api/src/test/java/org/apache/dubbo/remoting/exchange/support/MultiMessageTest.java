@@ -24,10 +24,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
+ * {@link org.apache.dubbo.remoting.exchange.support.MultiMessage} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ *
  * {@link MultiMessage}
  */
 class MultiMessageTest {
 
+    /**
+     * 核对 {@code multiMessage2.getMessages().toArray()} 的结果，预期为 {@code multiMessage1.getMessages().toArray()}。
+     */
     @Test
     void test() {
         MultiMessage multiMessage = MultiMessage.create();

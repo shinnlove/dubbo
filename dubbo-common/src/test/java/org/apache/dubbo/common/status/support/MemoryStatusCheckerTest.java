@@ -28,9 +28,17 @@ import static org.hamcrest.CoreMatchers.anyOf;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * {@link org.apache.dubbo.common.status.support.MemoryStatusChecker} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MemoryStatusCheckerTest {
+    /** 记录 MemoryStatusCheckerTest 的运行日志。 */
     private static final Logger logger = LoggerFactory.getLogger(MemoryStatusCheckerTest.class);
 
+    /**
+     * 本用例执行 {@code status.getMessage}。同时涉及 {@code statusChecker.check}。
+     */
     @Test
     void test() {
         MemoryStatusChecker statusChecker = new MemoryStatusChecker();

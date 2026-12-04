@@ -47,13 +47,24 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link org.apache.dubbo.config.AbstractReferenceConfig} 的测试。
+ * 可从 {@code testCheck} 查看测试输入和断言。
+ */
 class AbstractReferenceConfigTest {
 
+    /**
+     * 用例结束后调用 {@code FrameworkModel.destroyAll}，完成测试清理。
+     */
     @AfterAll
     public static void afterAll() throws Exception {
         FrameworkModel.destroyAll();
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.isCheck}。
+     * 同时涉及 {@code referenceConfig.setCheck}。
+     */
     @Test
     void testCheck() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -61,6 +72,9 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.isCheck(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.isInit}。同时涉及 {@code referenceConfig.setInit}。
+     */
     @Test
     void testInit() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -68,6 +82,10 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.isInit(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code AbstractInterfaceConfig.appendParameters}。
+     * 同时涉及 {@code referenceConfig.setGeneric}。
+     */
     @Test
     void testGeneric() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -79,6 +97,10 @@ class AbstractReferenceConfigTest {
         assertThat(parameters, hasKey("generic"));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.isInjvm}。
+     * 同时涉及 {@code referenceConfig.setInjvm}。
+     */
     @Test
     void testInjvm() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -86,6 +108,10 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.isInjvm(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code AbstractInterfaceConfig.appendParameters}。
+     * 同时涉及 {@code referenceConfig.setFilter}。
+     */
     @Test
     void testFilter() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -97,6 +123,10 @@ class AbstractReferenceConfigTest {
         assertThat(parameters, hasValue("prefilter,mockfilter"));
     }
 
+    /**
+     * 本用例执行 {@code routerFactories.stream}。
+     * 同时涉及 {@code referenceConfig.setRouter}。
+     */
     @Test
     void testRouter() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -124,6 +154,10 @@ class AbstractReferenceConfigTest {
                 is(true));
     }
 
+    /**
+     * 本用例执行 {@code AbstractInterfaceConfig.appendParameters}。
+     * 同时涉及 {@code referenceConfig.setListener}。
+     */
     @Test
     void testListener() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -135,6 +169,10 @@ class AbstractReferenceConfigTest {
         assertThat(parameters, hasValue("prelistener,mockinvokerlistener"));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getLazy}。
+     * 同时涉及 {@code referenceConfig.setLazy}。
+     */
     @Test
     void testLazy() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -142,6 +180,10 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.getLazy(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getStubevent}。
+     * 同时涉及 {@code referenceConfig.setOnconnect}。
+     */
     @Test
     void testOnconnect() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -150,6 +192,10 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.getStubevent(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getStubevent}。
+     * 同时涉及 {@code referenceConfig.setOndisconnect}。
+     */
     @Test
     void testOndisconnect() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -158,6 +204,10 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.getStubevent(), is(true));
     }
 
+    /**
+     * 本用例执行 {@code AbstractInterfaceConfig.appendParameters}。
+     * 同时涉及 {@code referenceConfig.setOnconnect}。
+     */
     @Test
     void testStubevent() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -167,6 +217,10 @@ class AbstractReferenceConfigTest {
         assertThat(parameters, hasKey(STUB_EVENT_KEY));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getReconnect}。
+     * 同时涉及 {@code referenceConfig.setReconnect}。
+     */
     @Test
     void testReconnect() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -177,6 +231,10 @@ class AbstractReferenceConfigTest {
         assertThat(parameters, hasKey(Constants.RECONNECT_KEY));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getSticky}。
+     * 同时涉及 {@code referenceConfig.setSticky}。
+     */
     @Test
     void testSticky() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -187,6 +245,10 @@ class AbstractReferenceConfigTest {
         assertThat(parameters, hasKey(CLUSTER_STICKY_KEY));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getVersion}。
+     * 同时涉及 {@code referenceConfig.setVersion}。
+     */
     @Test
     void testVersion() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -194,6 +256,10 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.getVersion(), equalTo("version"));
     }
 
+    /**
+     * 本用例执行 {@code referenceConfig.getGroup}。
+     * 同时涉及 {@code referenceConfig.setGroup}。
+     */
     @Test
     void testGroup() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -201,6 +267,9 @@ class AbstractReferenceConfigTest {
         assertThat(referenceConfig.getGroup(), equalTo("group"));
     }
 
+    /**
+     * 验证 {@code referenceConfig2.getGeneric()} 为空。
+     */
     @Test
     void testGenericOverride() {
         ReferenceConfig referenceConfig = new ReferenceConfig();
@@ -220,5 +289,8 @@ class AbstractReferenceConfigTest {
         Assertions.assertNull(referenceConfig2.getGeneric());
     }
 
+    /**
+     * 测试使用的 {@code ReferenceConfig}，以 {@link org.apache.dubbo.config.AbstractReferenceConfig} 作为协作契约。
+     */
     private static class ReferenceConfig extends AbstractReferenceConfig {}
 }

@@ -79,25 +79,37 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
+ * {@code TypeUtils} 的测试。可从 {@code testIsSimpleType} 查看测试输入和断言。
+ *
  * The {@link TypeUtils} Test
  *
  * @since 2.7.6
  */
 class TypeUtilsTest extends AbstractAnnotationProcessingTest {
 
+    /** 由 {@code beforeEach} 更新的状态。 */
     private TypeElement testType;
 
+    /**
+     * 通过 {@code classesToBeCompiled} 追加条目。
+     */
     @Override
     protected void addCompiledClasses(Set<Class<?>> classesToBeCompiled) {
         classesToBeCompiled.add(ArrayTypeModel.class);
         classesToBeCompiled.add(Color.class);
     }
 
+    /**
+     * 将 {@code getType(TestServiceImpl.class)} 保存到字段 {@code testType}。
+     */
     @Override
     protected void beforeEach() {
         testType = getType(TestServiceImpl.class);
     }
 
+    /**
+     * 验证 {@code isSimpleType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsSimpleType() {
 
@@ -121,6 +133,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isSimpleType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isSameType(null, (String) null)} 为假。
+     */
     @Test
     void testIsSameType() {
         assertTrue(isSameType(getType(Void.class).asType(), "java.lang.Void"));
@@ -133,6 +148,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isSameType(null, (String) null));
     }
 
+    /**
+     * 验证 {@code isArrayType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsArrayType() {
         TypeElement type = getType(ArrayTypeModel.class);
@@ -146,6 +164,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isArrayType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isEnumType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsEnumType() {
         TypeElement type = getType(Color.class);
@@ -158,6 +179,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isEnumType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isClassType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsClassType() {
         TypeElement type = getType(ArrayTypeModel.class);
@@ -170,6 +194,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isClassType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isPrimitiveType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsPrimitiveType() {
         TypeElement type = getType(PrimitiveTypeModel.class);
@@ -183,6 +210,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isPrimitiveType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isInterfaceType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsInterfaceType() {
         TypeElement type = getType(CharSequence.class);
@@ -197,6 +227,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isInterfaceType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isAnnotationType((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsAnnotationType() {
         TypeElement type = getType(Override.class);
@@ -212,6 +245,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isAnnotationType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code getHierarchicalTypes((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testGetHierarchicalTypes() {
         Set hierarchicalTypes = getHierarchicalTypes(testType.asType(), true, true, true);
@@ -319,6 +355,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getHierarchicalTypes((TypeMirror) null).isEmpty());
     }
 
+    /**
+     * 验证 {@code getInterfaces((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testGetInterfaces() {
         TypeElement type = getType(Model.class);
@@ -337,6 +376,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getInterfaces((TypeMirror) null).isEmpty());
     }
 
+    /**
+     * 验证 {@code getAllInterfaces((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testGetAllInterfaces() {
         Set<? extends TypeMirror> interfaces = getAllInterfaces(testType.asType());
@@ -363,6 +405,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getAllInterfaces((TypeMirror) null).isEmpty());
     }
 
+    /**
+     * 验证 {@code TypeUtils.getType(null, (CharSequence) null)} 为空。
+     */
     @Test
     void testGetType() {
         TypeElement element = TypeUtils.getType(processingEnv, String.class);
@@ -375,6 +420,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(TypeUtils.getType(null, (CharSequence) null));
     }
 
+    /**
+     * 验证 {@code getSuperType((TypeMirror) null)} 为空。
+     */
     @Test
     void testGetSuperType() {
         TypeElement gtsTypeElement = getSuperType(testType);
@@ -391,6 +439,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(getSuperType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code getAllSuperTypes((TypeMirror) null).isEmpty()} 为真。
+     */
     @Test
     void testGetAllSuperTypes() {
         Set<?> allSuperTypes = getAllSuperTypes(testType);
@@ -411,6 +462,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(getAllSuperTypes((TypeMirror) null).isEmpty());
     }
 
+    /**
+     * 验证 {@code isDeclaredType(types.getArrayType(types.getPrimitiveType(TypeKind.BYTE)))} 为假。
+     */
     @Test
     void testIsDeclaredType() {
         assertTrue(isDeclaredType(testType));
@@ -422,6 +476,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isDeclaredType(types.getArrayType(types.getPrimitiveType(TypeKind.BYTE))));
     }
 
+    /**
+     * 验证 {@code ofDeclaredType((TypeMirror) null)} 为空。
+     */
     @Test
     void testOfDeclaredType() {
         assertEquals(testType.asType(), ofDeclaredType(testType));
@@ -432,6 +489,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(ofDeclaredType((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code isTypeElement((TypeMirror) null)} 为假。
+     */
     @Test
     void testIsTypeElement() {
         assertTrue(isTypeElement(testType));
@@ -441,6 +501,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertFalse(isTypeElement((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code ofTypeElement((TypeMirror) null)} 为空。
+     */
     @Test
     void testOfTypeElement() {
         assertEquals(testType, ofTypeElement(testType));
@@ -450,6 +513,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertNull(ofTypeElement((TypeMirror) null));
     }
 
+    /**
+     * 验证 {@code ofDeclaredTypes(null).isEmpty()} 为真。
+     */
     @Test
     void testOfDeclaredTypes() {
         Set<DeclaredType> declaredTypes =
@@ -461,6 +527,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(ofDeclaredTypes(null).isEmpty());
     }
 
+    /**
+     * 验证 {@code types.isEmpty()} 为真。
+     */
     @Test
     void testListDeclaredTypes() {
         List<DeclaredType> types = listDeclaredTypes(asList(testType, testType, testType));
@@ -471,6 +540,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(types.isEmpty());
     }
 
+    /**
+     * 验证 {@code typeElements.isEmpty()} 为真。
+     */
     @Test
     void testListTypeElements() {
         List<TypeElement> typeElements = listTypeElements(asList(testType.asType(), ofDeclaredType(testType)));
@@ -488,6 +560,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertTrue(typeElements.isEmpty());
     }
 
+    /**
+     * 验证该场景会抛出 {@code RuntimeException.class} 对应的异常。
+     */
     @Test
     @Disabled
     public void testGetResource() throws URISyntaxException {
@@ -500,6 +575,9 @@ class TypeUtilsTest extends AbstractAnnotationProcessingTest {
         assertThrows(RuntimeException.class, () -> getResource(processingEnv, "NotFound"));
     }
 
+    /**
+     * 验证 {@code getResourceName(null)} 为空。
+     */
     @Test
     void testGetResourceName() {
         assertEquals("java/lang/String.class", getResourceName("java.lang.String"));

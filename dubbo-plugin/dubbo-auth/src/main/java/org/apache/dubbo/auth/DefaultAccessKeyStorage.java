@@ -22,9 +22,19 @@ import org.apache.dubbo.common.URL;
 import org.apache.dubbo.rpc.Invocation;
 
 /**
+ * 在 Dubbo SPI 配置中以 {@code urlstorage} 登记到 {@link org.apache.dubbo.auth.spi.AccessKeyStorage}。
+ * 所在模块负责org.apache.dubbo.auth。
+ *
  *  The default implementation of {@link AccessKeyStorage}
  */
 public class DefaultAccessKeyStorage implements AccessKeyStorage {
+    /**
+     * 读取访问键。相关处理委托给 {@code accessKeyPair.setAccessKey}。
+     *
+     * @param url 本次操作使用的 URL
+     * @param invocation 本次调用描述
+     * @see org.apache.dubbo.auth.spi.AccessKeyStorage#getAccessKey
+     */
     @Override
     public AccessKeyPair getAccessKey(URL url, Invocation invocation) {
         AccessKeyPair accessKeyPair = new AccessKeyPair();

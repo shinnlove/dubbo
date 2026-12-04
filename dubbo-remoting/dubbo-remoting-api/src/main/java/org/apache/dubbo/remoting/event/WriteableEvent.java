@@ -19,6 +19,9 @@ package org.apache.dubbo.remoting.event;
 import org.apache.dubbo.remoting.ChannelEvent;
 
 /**
+ * 远程通信中的 {@code WriteableEvent}。
+ * 承接 {@link org.apache.dubbo.remoting.ChannelEvent} 的约定。
+ *
  * Writeable event to resume normal operation after graceful shutdown is cancelled.
  * <p>
  * This event indicates that the server is resuming normal operation and can accept

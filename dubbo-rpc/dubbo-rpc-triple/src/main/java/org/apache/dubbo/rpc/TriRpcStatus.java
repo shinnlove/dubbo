@@ -36,10 +36,14 @@ import static org.apache.dubbo.rpc.RpcException.TIMEOUT_TERMINATE;
 import static org.apache.dubbo.rpc.RpcException.UNKNOWN_EXCEPTION;
 
 /**
+ * RPC 调用中的 {@code TriRpcStatus}。承接 {@code Serializable} 的约定。
+ * 主要处理入口为 {@code decodeMessage}。
+ *
  * See <a href="https://github.com/grpc/grpc/blob/master/doc/statuscodes.md">status codes</a>
  */
 public class TriRpcStatus implements Serializable {
 
+    /** Java 序列化使用的类版本标识。 */
     private static final long serialVersionUID = 1L;
 
     private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
@@ -53,31 +57,66 @@ public class TriRpcStatus implements Serializable {
     public static final TriRpcStatus UNIMPLEMENTED = fromCode(Code.UNIMPLEMENTED);
     public static final TriRpcStatus DEADLINE_EXCEEDED = fromCode(Code.DEADLINE_EXCEEDED);
 
+    /** 代码。保存 {@link #triCodeToDubboCode} 返回的值。 */
     public final Code code;
+
+    /** 异常原因。 */
     public final Throwable cause;
+
+    /** 描述。 */
     public final String description;
 
+    /**
+     * 构造时保存代码、异常原因、描述。
+     *
+     * @param code 代码
+     * @param cause 异常原因
+     * @param description 描述
+     */
     public TriRpcStatus(Code code, Throwable cause, String description) {
         this.code = code;
         this.cause = cause;
         this.description = description;
     }
 
+    /**
+     * 结果取自 {@code fromCode(Code.fromCode(code))}。
+     *
+     * @param code 代码
+     */
     public static TriRpcStatus fromCode(int code) {
         return fromCode(Code.fromCode(code));
     }
 
+    /**
+     * 新建并返回 {@code TriRpcStatus}。
+     *
+     * @param code 代码
+     */
     public static TriRpcStatus fromCode(Code code) {
         return new TriRpcStatus(code, null, null);
     }
 
     /**
+     * 读取状态。结果取自 {@code getStatus(throwable, null)}。
+     *
      * todo The remaining exceptions are converted to status
+     *
+     * @param throwable 异常对象
+     * @return 状态
      */
     public static TriRpcStatus getStatus(Throwable throwable) {
         return getStatus(throwable, null);
     }
 
+    /**
+     * 读取状态。
+     * {@code throwable instanceof StatusRpcException} 成立时返回 {@code ((StatusRpcException) throwable).getStatus()}。
+     *
+     * @param throwable 异常对象
+     * @param description 描述
+     * @return 状态
+     */
     public static TriRpcStatus getStatus(Throwable throwable, String description) {
         if (throwable instanceof HttpStatusException) {
             int statusCode = ((HttpStatusException) throwable).getStatusCode();
@@ -97,6 +136,9 @@ public class TriRpcStatus implements Serializable {
         return new TriRpcStatus(Code.UNKNOWN, throwable, description);
     }
 
+    /**
+     * 返回路径中使用 {@code code} 作为结果。
+     */
     public static int triCodeToDubboCode(Code triCode) {
         int code;
         switch (triCode) {
@@ -118,6 +160,9 @@ public class TriRpcStatus implements Serializable {
         return code;
     }
 
+    /**
+     * 返回路径中使用 {@code code} 作为结果。
+     */
     public static Code dubboCodeToTriCode(int rpcExceptionCode) {
         Code code;
         switch (rpcExceptionCode) {
@@ -148,6 +193,10 @@ public class TriRpcStatus implements Serializable {
         return code;
     }
 
+    /**
+     * {@code desc.length() < 1024} 成立时返回 {@code desc}。
+     * 相关处理委托给 {@code desc.length}。
+     */
     public static String limitSizeTo1KB(String desc) {
         if (desc.length() < 1024) {
             return desc;
@@ -157,8 +206,12 @@ public class TriRpcStatus implements Serializable {
     }
 
     /**
+     * 解码消息。{@code StringUtils.isEmpty(raw)} 成立时返回 {@code ""}。
+     *
      * Percent-decodes a value written by {@link #encodeMessage(String)} or received as grpc-message. As in gRPC,
      * '+' stays '+', and an invalid percent sequence is kept as is instead of failing the decoding.
+     *
+     * @param raw 原始内容
      */
     public static String decodeMessage(String raw) {
         if (StringUtils.isEmpty(raw)) {
@@ -200,10 +253,14 @@ public class TriRpcStatus implements Serializable {
     }
 
     /**
+     * 编码消息。{@code StringUtils.isEmpty(raw)} 成立时返回 {@code ""}。
+     *
      * Percent-encodes a value for grpc-message or tri-header-convert: the UTF-8 bytes outside printable ASCII, '%',
      * the space, so that the value never starts or ends with whitespace, and '+', which Dubbo 3.0 to 3.3.7 decode as
      * a space. Other printable ASCII stays as is, because grpc-js decodes grpc-message with decodeURI, which leaves
      * escapes such as %3A and %2F in place.
+     *
+     * @param raw 原始内容
      */
     public static String encodeMessage(String raw) {
         if (StringUtils.isEmpty(raw)) {
@@ -230,10 +287,21 @@ public class TriRpcStatus implements Serializable {
         return builder.toString();
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code c <= ' ' || c > '~' || c == '%' || c == '+'}。
+     *
+     * @return 条件是否成立
+     */
     private static boolean isEscapedInMessage(int c) {
         return c <= ' ' || c > '~' || c == '%' || c == '+';
     }
 
+    /**
+     * {@code httpStatusCode >= 100 && httpStatusCode < 200} 成立时返回 {@code Code.INTERNAL}。
+     * 相关处理委托给 {@code HttpResponseStatus.BAD_REQUEST.code}。
+     *
+     * @param httpStatusCode HTTP状态代码
+     */
     public static Code httpStatusToGrpcCode(int httpStatusCode) {
         if (httpStatusCode >= 100 && httpStatusCode < 200) {
             return Code.INTERNAL;
@@ -257,6 +325,11 @@ public class TriRpcStatus implements Serializable {
         }
     }
 
+    /**
+     * 相关处理委托给 {@code HttpResponseStatus.OK.code}。
+     *
+     * @param code 代码
+     */
     public static int grpcCodeToHttpStatus(Code code) {
         switch (code) {
             case OK:
@@ -293,18 +366,38 @@ public class TriRpcStatus implements Serializable {
         }
     }
 
+    /**
+     * 检查当前状态。判定条件为 {@code Code.isOk(code.code)}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isOk() {
         return Code.isOk(code.code);
     }
 
+    /**
+     * 新建并返回 {@code TriRpcStatus}。
+     *
+     * @param cause 异常原因
+     */
     public TriRpcStatus withCause(Throwable cause) {
         return new TriRpcStatus(this.code, cause, this.description);
     }
 
+    /**
+     * 新建并返回 {@code TriRpcStatus}。
+     *
+     * @param description 描述
+     */
     public TriRpcStatus withDescription(String description) {
         return new TriRpcStatus(code, cause, description);
     }
 
+    /**
+     * 追加描述。描述为空时返回 {@code withDescription(description)}。
+     *
+     * @param description 描述
+     */
     public TriRpcStatus appendDescription(String description) {
         if (this.description == null) {
             return withDescription(description);
@@ -314,15 +407,24 @@ public class TriRpcStatus implements Serializable {
         }
     }
 
+    /**
+     * 新建并返回 {@code StatusRpcException}。
+     */
     public StatusRpcException asException() {
         return new StatusRpcException(this);
     }
 
+    /**
+     * 内部调用 {@link #limitSizeTo1KB}。
+     */
     public String toEncodedMessage() {
         String output = limitSizeTo1KB(toMessage());
         return encodeMessage(output);
     }
 
+    /**
+     * 描述有值时返回 {@code String.format("%s : %s", code, description)}。
+     */
     public String toMessageWithoutCause() {
         if (description != null) {
             return String.format("%s : %s", code, description);
@@ -331,6 +433,9 @@ public class TriRpcStatus implements Serializable {
         }
     }
 
+    /**
+     * 转换为消息。
+     */
     public String toMessage() {
         String msg = "";
         if (cause == null) {
@@ -342,6 +447,10 @@ public class TriRpcStatus implements Serializable {
         return msg;
     }
 
+    /**
+     * RPC 调用使用的枚举。
+     * 可选值包括 {@code OK}、{@code CANCELLED}、{@code UNKNOWN}、{@code INVALID_ARGUMENT}。
+     */
     public enum Code {
         OK(0),
         CANCELLED(1),
@@ -364,16 +473,33 @@ public class TriRpcStatus implements Serializable {
          */
         UNAUTHENTICATED(16);
 
+        /** 代码。 */
         public final int code;
 
+        /**
+         * 构造时保存代码。
+         *
+         * @param code 代码
+         */
         Code(int code) {
             this.code = code;
         }
 
+        /**
+         * 检查当前状态。判定条件为 {@code status == OK.code}。
+         *
+         * @param status 状态
+         * @return 条件是否成立
+         */
         public static boolean isOk(Integer status) {
             return status == OK.code;
         }
 
+        /**
+         * 相关处理委托给 {@code Code.values}。
+         *
+         * @param code 代码
+         */
         public static Code fromCode(int code) {
             for (Code value : Code.values()) {
                 if (value.code == code) {

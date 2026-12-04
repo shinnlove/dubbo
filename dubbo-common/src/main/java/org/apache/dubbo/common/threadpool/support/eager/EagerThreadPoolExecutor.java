@@ -22,8 +22,15 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 线程池与任务调度中的 {@code EagerThreadPoolExecutor}。
+ * 承接 {@code ThreadPoolExecutor} 的约定。主要处理入口为 {@code execute}。
+ */
 public class EagerThreadPoolExecutor extends ThreadPoolExecutor {
 
+    /**
+     * 将 {@code corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, handler} 传给父类构造器。
+     */
     public EagerThreadPoolExecutor(
             int corePoolSize,
             int maximumPoolSize,
@@ -35,6 +42,11 @@ public class EagerThreadPoolExecutor extends ThreadPoolExecutor {
         super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, handler);
     }
 
+    /**
+     * 命令为空时抛出 {@code NullPointerException}。相关处理委托给 {@code super.execute}。
+     *
+     * @param command 命令
+     */
     @Override
     public void execute(Runnable command) {
         if (command == null) {

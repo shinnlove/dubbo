@@ -24,12 +24,23 @@ import org.apache.dubbo.remoting.Channel;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.PROTOCOL_FAILED_RESPONSE;
 import static org.apache.dubbo.common.constants.LoggerCodeConstants.TRANSPORT_FAILED_CLOSE;
 
+/**
+ * 服务端在缺少原生空闲检测时清理长时间无读或无写的通道。阈值取自关闭超时配置。
+ */
 public class CloseTimerTask extends AbstractTimerTask {
 
+    /** 记录 CloseTimerTask 的运行日志。 */
     private static final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(CloseTimerTask.class);
 
+    /** 关闭超时时间。 */
     private final int closeTimeout;
 
+    /**
+     * 构造时保存关闭超时时间。
+     *
+     * @param channelProvider 通道提供者
+     * @param closeTimeout 关闭超时时间
+     */
     public CloseTimerTask(
             ChannelProvider channelProvider, HashedWheelTimer hashedWheelTimer, Long tick, int closeTimeout) {
         super(channelProvider, hashedWheelTimer, tick);
@@ -37,6 +48,12 @@ public class CloseTimerTask extends AbstractTimerTask {
         start();
     }
 
+    /**
+     * 执行期间关闭 {@code channel}。
+     *
+     * @param channel 通道
+     * @see org.apache.dubbo.remoting.exchange.support.header.AbstractTimerTask#doTask
+     */
     @Override
     protected void doTask(Channel channel) {
         try {

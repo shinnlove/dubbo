@@ -39,9 +39,16 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * {@code IstioResourceCapture} 的测试。
+ * 可从 {@code grpcgenProvidesSeparateClustersForGrpcAndTcpPortsOfTheSameService} 查看测试输入和断言。
+ */
 class IstioResourceCaptureTest {
     private static final String TARGET = "echo-policy.dubbo-xds-test.svc.cluster.local";
 
+    /**
+     * 核对 {@code new XdsRouteTable(routes).match(headers).selectCluster()} 的结果，预期为 {@code triple.getName()}。
+     */
     @Test
     void grpcgenProvidesSeparateClustersForGrpcAndTcpPortsOfTheSameService() throws Exception {
         Cluster triple = read("dual-triple", "cds", Cluster.newBuilder()).build();
@@ -74,6 +81,9 @@ class IstioResourceCaptureTest {
         assertEquals(triple.getName(), new XdsRouteTable(routes).match(headers).selectCluster());
     }
 
+    /**
+     * 核对 {@code endpoints.getEndpoints(0).getLbEndpointsCount()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void grpcgenRingHashIncludesHeaderPolicyAndItsCapturedRoutesAndEndpointsAreExecutable() throws Exception {
         Cluster cluster = read("hash-ring", "cds", Cluster.newBuilder()).build();
@@ -108,6 +118,9 @@ class IstioResourceCaptureTest {
         assertEquals(2, endpoints.getEndpoints(0).getLbEndpointsCount());
     }
 
+    /**
+     * 核对 {@code cluster.getMaglevLbConfig().getTableSize().getValue()} 的结果，预期为 {@code 65537}。
+     */
     @Test
     void grpcgenCanEmitMaglevButNativeDoesNotSilentlyTreatItAsRoundRobin() throws Exception {
         Cluster cluster = read("hash-maglev", "cds", Cluster.newBuilder()).build();
@@ -129,6 +142,9 @@ class IstioResourceCaptureTest {
         assertDoesNotThrow(() -> new XdsRouteTable(routes));
     }
 
+    /**
+     * 核对 {@code endpoints.getEndpoints(0).getLbEndpointsCount()} 的结果，预期为 {@code 2}。
+     */
     @Test
     void grpcgenActuallyEmitsFaultCircuitBreakerLeastRequestAndWorkloadPortsButNoOutlier() throws Exception {
         Listener listener = read("lds", Listener.newBuilder()).build();
@@ -170,6 +186,9 @@ class IstioResourceCaptureTest {
                         endpoint.getEndpoint().getAddress().getSocketAddress().getPortValue())));
     }
 
+    /**
+     * 核对 {@code selected.getTimeoutNanos(1_000)} 的结果，预期为 {@code 0}。
+     */
     @Test
     void completeIstioRouteAcceptsProvenanceAttemptCountAndFaultConfiguration() throws Exception {
         RouteConfiguration captured =
@@ -189,10 +208,23 @@ class IstioResourceCaptureTest {
         assertEquals(0, selected.getTimeoutNanos(1_000));
     }
 
+    /**
+     * 结果取自 {@code read("extension-policy", name, builder)}。
+     *
+     * @param name 名称
+     * @param builder 构建器
+     */
     private static <T extends Message.Builder> T read(String name, T builder) throws Exception {
         return read("extension-policy", name, builder);
     }
 
+    /**
+     * 相关处理委托给 {@code IstioResourceCaptureTest.class.getResourceAsStream}。
+     *
+     * @param directory 调用目录
+     * @param name 名称
+     * @param builder 构建器
+     */
     private static <T extends Message.Builder> T read(String directory, String name, T builder) throws Exception {
         try (InputStream input = IstioResourceCaptureTest.class.getResourceAsStream(
                 "/istio-1.31.1/" + directory + "/" + name + ".textproto")) {

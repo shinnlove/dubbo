@@ -26,11 +26,22 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link org.apache.dubbo.metrics.service.MetricsEntity} 的测试。
+ * 可从 {@code test} 查看测试输入和断言。
+ */
 class MetricsEntityTest {
 
+    /** 由 {@link #setup} 更新的状态。 */
     private static String name;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static Map<String, String> tags;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static MetricsCategory category;
+
+    /** 由 {@link #setup} 更新的状态。 */
     private static Object value;
 
     @BeforeAll
@@ -41,6 +52,9 @@ class MetricsEntityTest {
         value = 1;
     }
 
+    /**
+     * 核对 {@code value} 的结果，预期为 {@code entity.getValue()}。
+     */
     @Test
     void test() {
         MetricsEntity entity = new MetricsEntity(name, tags, category, value);

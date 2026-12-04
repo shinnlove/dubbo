@@ -29,10 +29,22 @@ import org.springframework.validation.DataBinder;
 import org.springframework.validation.FieldError;
 
 /**
+ * Spring 容器中的服务配置中的 {@code DefaultDubboConfigBinder}。
+ * 承接 {@link org.apache.dubbo.config.spring.context.properties.AbstractDubboConfigBinder} 的约定。
+ * 主要处理入口为 {@code buildErrorMsg}。
+ *
  * Default {@link DubboConfigBinder} implementation based on Spring {@link DataBinder}
  */
 public class DefaultDubboConfigBinder extends AbstractDubboConfigBinder {
 
+    /**
+     * {@code bindingResult.hasGlobalErrors()} 成立时抛出 {@code RuntimeException}。
+     * 其中构造错误消息的步骤交给 {@link #buildErrorMsg}。
+     *
+     * @param prefix 前缀
+     * @param dubboConfig Dubbo配置
+     * @see org.apache.dubbo.config.spring.context.properties.DubboConfigBinder#bind
+     */
     @Override
     public <C extends AbstractConfig> void bind(String prefix, C dubboConfig) {
         DataBinder dataBinder = new DataBinder(dubboConfig);
@@ -58,6 +70,12 @@ public class DefaultDubboConfigBinder extends AbstractDubboConfigBinder {
         }
     }
 
+    /**
+     * 构造错误消息。相关处理委托给 {@code IntStream.range}。
+     *
+     * @param prefix 前缀
+     * @param config 配置
+     */
     private String buildErrorMsg(List<FieldError> errors, String prefix, String config) {
         StringBuilder builder = new StringBuilder("Data bind error, please check config. config: " + config
                 + ", prefix: " + prefix + " , error fields: [" + errors.get(0).getField());

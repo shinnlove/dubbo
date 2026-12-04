@@ -35,8 +35,12 @@ import static org.apache.dubbo.registry.Constants.DEFAULT_REGISTRY_RETRY_TIMES;
 import static org.apache.dubbo.registry.Constants.REGISTRY_RETRY_PERIOD_KEY;
 import static org.apache.dubbo.registry.Constants.REGISTRY_RETRY_TIMES_KEY;
 
+/**
+ * 服务注册与发现中的任务。承接 {@link org.apache.dubbo.common.timer.TimerTask} 的约定。
+ */
 public abstract class AbstractRetryTask implements TimerTask {
 
+    /** 记录 AbstractRetryTask 的运行日志。 */
     protected final ErrorTypeAwareLogger logger = LoggerFactory.getErrorTypeAwareLogger(getClass());
 
     /**
@@ -45,6 +49,8 @@ public abstract class AbstractRetryTask implements TimerTask {
     protected final URL url;
 
     /**
+     * 注册中心。
+     *
      * registry for this task
      */
     protected final FailbackRegistry registry;
@@ -55,11 +61,15 @@ public abstract class AbstractRetryTask implements TimerTask {
     private final long retryPeriod;
 
     /**
+     * 重试次数。
+     *
      * define the most retry times
      */
     private final int retryTimes;
 
     /**
+     * 任务名称。
+     *
      * task name for this task
      */
     private final String taskName;
@@ -70,8 +80,16 @@ public abstract class AbstractRetryTask implements TimerTask {
      */
     private int times = 1;
 
+    /** 由 {@link #cancel} 更新，{@link #isCancel} 读取。 */
     private volatile boolean cancel;
 
+    /**
+     * 构造时保存URL、注册中心、任务名称。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     * @param taskName 任务名称
+     */
     AbstractRetryTask(URL url, FailbackRegistry registry, String taskName) {
         if (url == null || StringUtils.isBlank(taskName)) {
             throw new IllegalArgumentException();
@@ -84,14 +102,27 @@ public abstract class AbstractRetryTask implements TimerTask {
         this.retryTimes = url.getParameter(REGISTRY_RETRY_TIMES_KEY, DEFAULT_REGISTRY_RETRY_TIMES);
     }
 
+    /**
+     * 将 {@code true} 保存到字段 {@code cancel}。
+     */
     public void cancel() {
         cancel = true;
     }
 
+    /**
+     * 返回字段 {@code cancel}。
+     *
+     * @return 条件是否成立
+     */
     public boolean isCancel() {
         return cancel;
     }
 
+    /**
+     * 超时时间为空时抛出 {@code IllegalArgumentException}。内部调用 {@link #isCancel}。
+     *
+     * @param timeout 超时时间
+     */
     protected void reput(Timeout timeout, long tick) {
         if (timeout == null) {
             throw new IllegalArgumentException();
@@ -112,6 +143,12 @@ public abstract class AbstractRetryTask implements TimerTask {
         timer.newTimeout(timeout.task(), tick, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 内部调用 {@link #isCancel}。
+     *
+     * @param timeout 超时时间
+     * @see org.apache.dubbo.common.timer.TimerTask#run
+     */
     @Override
     public void run(Timeout timeout) throws Exception {
         if (timeout.isCancelled() || timeout.timer().isStop() || isCancel()) {
@@ -188,5 +225,12 @@ public abstract class AbstractRetryTask implements TimerTask {
         }
     }
 
+    /**
+     * 实现 {@code doRetry} 时以URL、注册中心为输入。
+     *
+     * @param url 本次操作使用的 URL
+     * @param registry 注册中心
+     * @param timeout 超时时间
+     */
     protected abstract void doRetry(URL url, FailbackRegistry registry, Timeout timeout);
 }
